@@ -9012,6 +9012,320 @@ Changes only what you see (Export Video included): metrics, flags, moves and Sen
       <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
       <translation>将每个滤镜的帧列在同一个标题下，而不是每种曝光时长各一个标题，这样按列排序时会把它们放在一起排名。预标记质量和“等级”列仍按每种曝光时长分别比较。</translation>
     </message>
+    <message>
+      <source>Whole set</source>
+      <translation>整组帧</translation>
+    </message>
+    <message>
+      <source>Tracking / guiding</source>
+      <translation>跟踪 / 导星</translation>
+    </message>
+    <message>
+      <source>Doubled stars / guider jump</source>
+      <translation>星点重影 / 导星跳变</translation>
+    </message>
+    <message>
+      <source>Out of focus</source>
+      <translation>失焦</translation>
+    </message>
+    <message>
+      <source>Bad light (LP, Moon, dawn / dusk)</source>
+      <translation>天光不佳（光污染、月光、黎明 / 黄昏）</translation>
+    </message>
+    <message>
+      <source>Haze / clouds</source>
+      <translation>雾霾 / 云</translation>
+    </message>
+    <message>
+      <source>Satellite / plane trails (noted, not flagged)</source>
+      <translation>卫星 / 飞机轨迹（仅备注，未标记）</translation>
+    </message>
+    <message>
+      <source>Notes: 3-5σ from the night (not flagged)</source>
+      <translation>备注：与当夜其余帧相差 3-5σ（未标记）</translation>
+    </message>
+    <message>
+      <source>Select Directory and a dropped folder load only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>“选择目录”和拖放的文件夹只加载亮场帧：文件夹中的平场、暗场、偏置场和主校准帧会被跳过。帧的类型先看文件头 (IMAGETYP)，再看它所在子文件夹的名称 (Lights、Flats、Darks、Bias)，最后看文件名。无法识别类型的帧会被加载。</translation>
+    </message>
+    <message>
+      <source>Interactive Metrics, Culling, and Analysis</source>
+      <translation>交互式指标、剔除和分析</translation>
+    </message>
+    <message>
+      <source>Measures every frame (FWHM, eccentricity, background, star count, grade), plots the
+results in the Frame Metrics window, where you can flag outliers, and judges each
+frame against every frame of its filter (same target, filter and exposure) and
+against the rest of its night, the larger difference counting: bad light,
+focus, tracking, doubled stars (guider jump / wind), haze / clouds and satellite trails.
+5σ or more is flagged; 3-5σ gets a note. The Quality column and the Analysis
+Summary window say why. Measured once per set of frames; clicking again reopens the
+windows and keeps your own flag changes.</source>
+      <translation>测量每一帧（FWHM、离心率、背景、星点数量、等级），
+在“帧指标”窗口中绘制结果（可在其中标记离群帧），
+并将每一帧与同一滤镜的所有帧（相同目标、滤镜和曝光）
+以及当夜的其余帧进行比较，以差异较大者为准：天光不佳、
+对焦、跟踪、星点重影（导星跳变 / 风）、雾霾 / 云和卫星轨迹。
+达到 5σ 或以上会被标记；3-5σ 只加备注。“质量”列和“分析摘要”窗口
+会说明原因。同一批帧只测量一次；再次单击会重新打开这些窗口，
+并保留您自己对标记所做的更改。</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. The analysis and the Grade column still compare each exposure length on its own.</source>
+      <translation>将每个滤镜的帧列在同一个标题下，而不是每种曝光时长各一个标题，这样按列排序时会把它们放在一起排名。分析和“等级”列仍按每种曝光时长分别比较。</translation>
+    </message>
+    <message>
+      <source>Filled in by Interactive Metrics, Culling, and Analysis.</source>
+      <translation>由“交互式指标、剔除和分析”填入。</translation>
+    </message>
+    <message>
+      <source>Why the analysis flagged or noted the frame.</source>
+      <translation>分析标记该帧或为其加备注的原因。</translation>
+    </message>
+    <message>
+      <source>Load frames first: click Select Images, or Select Directory for a whole folder. You can also drop files or folders on this window.</source>
+      <translation>请先加载帧：单击“选择图像”，或单击“选择目录”加载整个文件夹。也可以将文件或文件夹拖放到此窗口。</translation>
+    </message>
+    <message>
+      <source>No frames are flagged yet. Click a frame and press F to flag it, or use Interactive Metrics, Culling, and Analysis.</source>
+      <translation>尚无已标记的帧。单击一帧并按 F 进行标记，或使用“交互式指标、剔除和分析”。</translation>
+    </message>
+    <message>
+      <source>No images to judge.</source>
+      <translation>没有可判定的图像。</translation>
+    </message>
+    <message>
+      <source>Analysis flagged {0} of {1}. The Quality column and the Analysis Summary say why.</source>
+      <translation>分析已标记 {1} 帧中的 {0} 帧。“质量”列和“分析摘要”说明了原因。</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure.</source>
+      <translation>{0} 帧未判定：其目标、滤镜和曝光相同的帧少于 5 帧。</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>AI 模型：</translation>
+    </message>
+    <message>
+      <source>{0} frame was not counted: its only marks were shorter than {1} px (cosmic rays or hot pixels) or an amp-glow ray at the frame edge.
+</source>
+      <translation>{0} 帧未计入：其检测到的痕迹仅为短于 {1} px 的痕迹（宇宙射线或热像素）或帧边缘的放大器辉光条纹。
+</translation>
+    </message>
+    <message>
+      <source>{0} frames were not counted: their only marks were shorter than {1} px (cosmic rays or hot pixels) or amp-glow rays at the frame edge.
+</source>
+      <translation>{0} 帧未计入：其检测到的痕迹仅为短于 {1} px 的痕迹（宇宙射线或热像素）或帧边缘的放大器辉光条纹。
+</translation>
+    </message>
+    <message>
+      <source>Nothing judged yet. Clear Flags removed the findings; Judge Again brings them back.</source>
+      <translation>尚未判定。“清除标记”已移除检测结果；“重新判定”可将其恢复。</translation>
+    </message>
+    <message>
+      <source>The analysis flagged {0} of {1} frames.</source>
+      <translation>分析标记了 {1} 帧中的 {0} 帧。</translation>
+    </message>
+    <message>
+      <source>{0} are flagged now.</source>
+      <translation>当前已标记 {0} 帧。</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure, or not measured.</source>
+      <translation>{0} 帧未判定：其目标、滤镜和曝光相同的帧少于 5 帧，或未经测量。</translation>
+    </message>
+    <message>
+      <source>Nothing Blink can open was dropped. It opens FITS, XISF, TIFF, PNG, JPEG and camera raw files, and folders of them.</source>
+      <translation>拖放的内容中没有 Blink 可以打开的文件。Blink 可打开 FITS、XISF、TIFF、PNG、JPEG 和相机 RAW 文件，以及包含这些文件的文件夹。</translation>
+    </message>
+    <message>
+      <source>Those frames are already in the list.</source>
+      <translation>这些帧已在列表中。</translation>
+    </message>
+    <message>
+      <source>No light frames in what was dropped.</source>
+      <translation>拖放的内容中没有亮场帧。</translation>
+    </message>
+    <message>
+      <source>Skipped 1 dropped item Blink can't open.</source>
+      <translation>已跳过 1 个 Blink 无法打开的拖放项目。</translation>
+    </message>
+    <message>
+      <source>Skipped {0} dropped items Blink can't open.</source>
+      <translation>已跳过 {0} 个 Blink 无法打开的拖放项目。</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): the sky is saturated</source>
+      <translation>天光不佳（光污染、月光或黎明 / 黄昏）：天空已饱和</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): brighter sky, {0:.0f}σ</source>
+      <translation>天光不佳（光污染、月光或黎明 / 黄昏）：天空偏亮，{0:.0f}σ</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}σ</source>
+      <translation>天光不佳（光污染、月光或黎明 / 黄昏）：天空 +{0:.0f}%，{1:.0f}σ</translation>
+    </message>
+    <message>
+      <source>soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.0f}σ</source>
+      <translation>星点发虚（视宁度或对焦）：FWHM {0:.1f} 对比此滤镜的 {1:.1f} px，{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}σ</source>
+      <translation>失焦：FWHM {0:.1f} 对比 {1:.1f} px，{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} px, {1:.1f}x the ideal {2:.1f} px</source>
+      <translation>失焦：FWHM {0:.1f} px，为理想值 {2:.1f} px 的 {1:.1f} 倍</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>跟踪 / 导星：星点长度为宽度的 {0:.1f} 倍（当夜正常值：{1:.1f} 倍）</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars dragged into {0} parallel streaks</source>
+      <translation>跟踪 / 导星：星点被拖成 {0} 条平行条纹</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.0f}σ</source>
+      <translation>跟踪 / 导星：离心率 {0:.2f} 对比此滤镜的 {1:.2f}，{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}σ</source>
+      <translation>跟踪 / 导星：离心率 {0:.2f} 对比 {1:.2f}，{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind): second image {0:.0f} px away</source>
+      <translation>星点重影（导星跳变 / 风）：第二个星像相距 {0:.0f} px</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind)</source>
+      <translation>星点重影（导星跳变 / 风）</translation>
+    </message>
+    <message>
+      <source>guider jump / wind: {0:.1f}x the stars of the frames either side</source>
+      <translation>导星跳变 / 风：星点数为前后帧的 {0:.1f} 倍</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}σ</source>
+      <translation>雾霾 / 云：{0} 颗星点，对比此滤镜的 {1:.0f} 颗，{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f}, {2:.1f}σ</source>
+      <translation>雾霾 / 云：{0} 颗星点，对比 {1:.0f} 颗，{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: {0:.1f}σ</source>
+      <translation>天空偏亮：{0:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: +{0:.0f}%, {1:.1f}σ</source>
+      <translation>天空偏亮：+{0:.0f}%，{1:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}σ</source>
+      <translation>星点略虚：FWHM {0:.1f} 对比此滤镜的 {1:.1f} px，{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}σ</source>
+      <translation>星点略虚：FWHM {0:.1f} 对比 {1:.1f} px，{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>soft all night: FWHM {0:.1f}x the ideal {1:.1f} px</source>
+      <translation>整夜星点发虚：FWHM 为理想值 {1:.1f} px 的 {0:.1f} 倍</translation>
+    </message>
+    <message>
+      <source>slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>星点略被拉长：长度为宽度的 {0:.1f} 倍（当夜正常值：{1:.1f} 倍）</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.1f}σ</source>
+      <translation>星点偏椭圆：离心率 {0:.2f} 对比此滤镜的 {1:.2f}，{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}σ</source>
+      <translation>星点偏椭圆：离心率 {0:.2f} 对比 {1:.2f}，{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars, {0:.0f} px away</source>
+      <translation>星点有微弱的第二个星像，相距 {0:.0f} px</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars</source>
+      <translation>星点有微弱的第二个星像</translation>
+    </message>
+    <message>
+      <source>{0} satellite / plane trails</source>
+      <translation>{0} 条卫星 / 飞机轨迹</translation>
+    </message>
+    <message>
+      <source>satellite / plane trail across {0:.0f}% of the frame</source>
+      <translation>卫星 / 飞机轨迹横跨帧的 {0:.0f}%</translation>
+    </message>
+    <message>
+      <source>brighter sky (+{0:.0f}%)</source>
+      <translation>天空偏亮（+{0:.0f}%）</translation>
+    </message>
+    <message>
+      <source>very bright sky (+{0:.0f}%)</source>
+      <translation>天空非常亮（+{0:.0f}%）</translation>
+    </message>
+    <message>
+      <source>noisy brighter sky (+{0:.0f}%)</source>
+      <translation>天空偏亮且噪声大（+{0:.0f}%）</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f} vs {1:.2f})</source>
+      <translation>背景不均匀（{0:.2f} 对比 {1:.2f}）</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f})</source>
+      <translation>背景不均匀（{0:.2f}）</translation>
+    </message>
+    <message>
+      <source>uneven background</source>
+      <translation>背景不均匀</translation>
+    </message>
+    <message>
+      <source>few stars ({0} vs {1:.0f})</source>
+      <translation>星点少（{0} 对比 {1:.0f}）</translation>
+    </message>
+    <message>
+      <source>no stars (high end {0:.0f})</source>
+      <translation>无星点（最佳帧有 {0:.0f} 颗）</translation>
+    </message>
+    <message>
+      <source>soft stars (FWHM {0:.1f} vs {1:.1f})</source>
+      <translation>星点发虚（FWHM {0:.1f} 对比 {1:.1f}）</translation>
+    </message>
+    <message>
+      <source>eccentricity {0:.2f} vs {1:.2f}</source>
+      <translation>离心率 {0:.2f} 对比 {1:.2f}</translation>
+    </message>
+    <message>
+      <source>trailing (ecc {0:.2f} vs {1:.2f}, FWHM {2:.1f} vs {3:.1f})</source>
+      <translation>拖尾（离心率 {0:.2f} 对比 {1:.2f}，FWHM {2:.1f} 对比 {3:.1f}）</translation>
+    </message>
+    <message>
+      <source>no stars in this set</source>
+      <translation>这组帧中没有星点</translation>
+    </message>
+    <message>
+      <source>no stars, sky much brighter than the rest of the target</source>
+      <translation>无星点，天空比该目标的其余帧亮得多</translation>
+    </message>
+    <message>
+      <source>kept: the only frame on this part of the sky</source>
+      <translation>保留：这是该天区唯一的帧</translation>
+    </message>
+    <message>
+      <source>low grade ({0:.0f})</source>
+      <translation>等级低（{0:.0f}）</translation>
+    </message>
+    <message>
+      <source>low grade</source>
+      <translation>等级低</translation>
+    </message>
   </context>
   <context>
     <name>BlinkTab</name>
@@ -11156,6 +11470,320 @@ Changes only what you see (Export Video included): metrics, flags, moves and Sen
     <message>
       <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
       <translation>将每个滤镜的帧列在同一个标题下，而不是每种曝光时长各一个标题，这样按列排序时会把它们放在一起排名。预标记质量和“等级”列仍按每种曝光时长分别比较。</translation>
+    </message>
+    <message>
+      <source>Whole set</source>
+      <translation>整组帧</translation>
+    </message>
+    <message>
+      <source>Tracking / guiding</source>
+      <translation>跟踪 / 导星</translation>
+    </message>
+    <message>
+      <source>Doubled stars / guider jump</source>
+      <translation>星点重影 / 导星跳变</translation>
+    </message>
+    <message>
+      <source>Out of focus</source>
+      <translation>失焦</translation>
+    </message>
+    <message>
+      <source>Bad light (LP, Moon, dawn / dusk)</source>
+      <translation>天光不佳（光污染、月光、黎明 / 黄昏）</translation>
+    </message>
+    <message>
+      <source>Haze / clouds</source>
+      <translation>雾霾 / 云</translation>
+    </message>
+    <message>
+      <source>Satellite / plane trails (noted, not flagged)</source>
+      <translation>卫星 / 飞机轨迹（仅备注，未标记）</translation>
+    </message>
+    <message>
+      <source>Notes: 3-5σ from the night (not flagged)</source>
+      <translation>备注：与当夜其余帧相差 3-5σ（未标记）</translation>
+    </message>
+    <message>
+      <source>Select Directory and a dropped folder load only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>“选择目录”和拖放的文件夹只加载亮场帧：文件夹中的平场、暗场、偏置场和主校准帧会被跳过。帧的类型先看文件头 (IMAGETYP)，再看它所在子文件夹的名称 (Lights、Flats、Darks、Bias)，最后看文件名。无法识别类型的帧会被加载。</translation>
+    </message>
+    <message>
+      <source>Interactive Metrics, Culling, and Analysis</source>
+      <translation>交互式指标、剔除和分析</translation>
+    </message>
+    <message>
+      <source>Measures every frame (FWHM, eccentricity, background, star count, grade), plots the
+results in the Frame Metrics window, where you can flag outliers, and judges each
+frame against every frame of its filter (same target, filter and exposure) and
+against the rest of its night, the larger difference counting: bad light,
+focus, tracking, doubled stars (guider jump / wind), haze / clouds and satellite trails.
+5σ or more is flagged; 3-5σ gets a note. The Quality column and the Analysis
+Summary window say why. Measured once per set of frames; clicking again reopens the
+windows and keeps your own flag changes.</source>
+      <translation>测量每一帧（FWHM、离心率、背景、星点数量、等级），
+在“帧指标”窗口中绘制结果（可在其中标记离群帧），
+并将每一帧与同一滤镜的所有帧（相同目标、滤镜和曝光）
+以及当夜的其余帧进行比较，以差异较大者为准：天光不佳、
+对焦、跟踪、星点重影（导星跳变 / 风）、雾霾 / 云和卫星轨迹。
+达到 5σ 或以上会被标记；3-5σ 只加备注。“质量”列和“分析摘要”窗口
+会说明原因。同一批帧只测量一次；再次单击会重新打开这些窗口，
+并保留您自己对标记所做的更改。</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. The analysis and the Grade column still compare each exposure length on its own.</source>
+      <translation>将每个滤镜的帧列在同一个标题下，而不是每种曝光时长各一个标题，这样按列排序时会把它们放在一起排名。分析和“等级”列仍按每种曝光时长分别比较。</translation>
+    </message>
+    <message>
+      <source>Filled in by Interactive Metrics, Culling, and Analysis.</source>
+      <translation>由“交互式指标、剔除和分析”填入。</translation>
+    </message>
+    <message>
+      <source>Why the analysis flagged or noted the frame.</source>
+      <translation>分析标记该帧或为其加备注的原因。</translation>
+    </message>
+    <message>
+      <source>Load frames first: click Select Images, or Select Directory for a whole folder. You can also drop files or folders on this window.</source>
+      <translation>请先加载帧：单击“选择图像”，或单击“选择目录”加载整个文件夹。也可以将文件或文件夹拖放到此窗口。</translation>
+    </message>
+    <message>
+      <source>No frames are flagged yet. Click a frame and press F to flag it, or use Interactive Metrics, Culling, and Analysis.</source>
+      <translation>尚无已标记的帧。单击一帧并按 F 进行标记，或使用“交互式指标、剔除和分析”。</translation>
+    </message>
+    <message>
+      <source>No images to judge.</source>
+      <translation>没有可判定的图像。</translation>
+    </message>
+    <message>
+      <source>Analysis flagged {0} of {1}. The Quality column and the Analysis Summary say why.</source>
+      <translation>分析已标记 {1} 帧中的 {0} 帧。“质量”列和“分析摘要”说明了原因。</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure.</source>
+      <translation>{0} 帧未判定：其目标、滤镜和曝光相同的帧少于 5 帧。</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>AI 模型：</translation>
+    </message>
+    <message>
+      <source>{0} frame was not counted: its only marks were shorter than {1} px (cosmic rays or hot pixels) or an amp-glow ray at the frame edge.
+</source>
+      <translation>{0} 帧未计入：其检测到的痕迹仅为短于 {1} px 的痕迹（宇宙射线或热像素）或帧边缘的放大器辉光条纹。
+</translation>
+    </message>
+    <message>
+      <source>{0} frames were not counted: their only marks were shorter than {1} px (cosmic rays or hot pixels) or amp-glow rays at the frame edge.
+</source>
+      <translation>{0} 帧未计入：其检测到的痕迹仅为短于 {1} px 的痕迹（宇宙射线或热像素）或帧边缘的放大器辉光条纹。
+</translation>
+    </message>
+    <message>
+      <source>Nothing judged yet. Clear Flags removed the findings; Judge Again brings them back.</source>
+      <translation>尚未判定。“清除标记”已移除检测结果；“重新判定”可将其恢复。</translation>
+    </message>
+    <message>
+      <source>The analysis flagged {0} of {1} frames.</source>
+      <translation>分析标记了 {1} 帧中的 {0} 帧。</translation>
+    </message>
+    <message>
+      <source>{0} are flagged now.</source>
+      <translation>当前已标记 {0} 帧。</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure, or not measured.</source>
+      <translation>{0} 帧未判定：其目标、滤镜和曝光相同的帧少于 5 帧，或未经测量。</translation>
+    </message>
+    <message>
+      <source>Nothing Blink can open was dropped. It opens FITS, XISF, TIFF, PNG, JPEG and camera raw files, and folders of them.</source>
+      <translation>拖放的内容中没有 Blink 可以打开的文件。Blink 可打开 FITS、XISF、TIFF、PNG、JPEG 和相机 RAW 文件，以及包含这些文件的文件夹。</translation>
+    </message>
+    <message>
+      <source>Those frames are already in the list.</source>
+      <translation>这些帧已在列表中。</translation>
+    </message>
+    <message>
+      <source>No light frames in what was dropped.</source>
+      <translation>拖放的内容中没有亮场帧。</translation>
+    </message>
+    <message>
+      <source>Skipped 1 dropped item Blink can't open.</source>
+      <translation>已跳过 1 个 Blink 无法打开的拖放项目。</translation>
+    </message>
+    <message>
+      <source>Skipped {0} dropped items Blink can't open.</source>
+      <translation>已跳过 {0} 个 Blink 无法打开的拖放项目。</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): the sky is saturated</source>
+      <translation>天光不佳（光污染、月光或黎明 / 黄昏）：天空已饱和</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): brighter sky, {0:.0f}σ</source>
+      <translation>天光不佳（光污染、月光或黎明 / 黄昏）：天空偏亮，{0:.0f}σ</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}σ</source>
+      <translation>天光不佳（光污染、月光或黎明 / 黄昏）：天空 +{0:.0f}%，{1:.0f}σ</translation>
+    </message>
+    <message>
+      <source>soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.0f}σ</source>
+      <translation>星点发虚（视宁度或对焦）：FWHM {0:.1f} 对比此滤镜的 {1:.1f} px，{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}σ</source>
+      <translation>失焦：FWHM {0:.1f} 对比 {1:.1f} px，{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} px, {1:.1f}x the ideal {2:.1f} px</source>
+      <translation>失焦：FWHM {0:.1f} px，为理想值 {2:.1f} px 的 {1:.1f} 倍</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>跟踪 / 导星：星点长度为宽度的 {0:.1f} 倍（当夜正常值：{1:.1f} 倍）</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars dragged into {0} parallel streaks</source>
+      <translation>跟踪 / 导星：星点被拖成 {0} 条平行条纹</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.0f}σ</source>
+      <translation>跟踪 / 导星：离心率 {0:.2f} 对比此滤镜的 {1:.2f}，{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}σ</source>
+      <translation>跟踪 / 导星：离心率 {0:.2f} 对比 {1:.2f}，{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind): second image {0:.0f} px away</source>
+      <translation>星点重影（导星跳变 / 风）：第二个星像相距 {0:.0f} px</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind)</source>
+      <translation>星点重影（导星跳变 / 风）</translation>
+    </message>
+    <message>
+      <source>guider jump / wind: {0:.1f}x the stars of the frames either side</source>
+      <translation>导星跳变 / 风：星点数为前后帧的 {0:.1f} 倍</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}σ</source>
+      <translation>雾霾 / 云：{0} 颗星点，对比此滤镜的 {1:.0f} 颗，{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f}, {2:.1f}σ</source>
+      <translation>雾霾 / 云：{0} 颗星点，对比 {1:.0f} 颗，{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: {0:.1f}σ</source>
+      <translation>天空偏亮：{0:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: +{0:.0f}%, {1:.1f}σ</source>
+      <translation>天空偏亮：+{0:.0f}%，{1:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}σ</source>
+      <translation>星点略虚：FWHM {0:.1f} 对比此滤镜的 {1:.1f} px，{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}σ</source>
+      <translation>星点略虚：FWHM {0:.1f} 对比 {1:.1f} px，{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>soft all night: FWHM {0:.1f}x the ideal {1:.1f} px</source>
+      <translation>整夜星点发虚：FWHM 为理想值 {1:.1f} px 的 {0:.1f} 倍</translation>
+    </message>
+    <message>
+      <source>slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>星点略被拉长：长度为宽度的 {0:.1f} 倍（当夜正常值：{1:.1f} 倍）</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.1f}σ</source>
+      <translation>星点偏椭圆：离心率 {0:.2f} 对比此滤镜的 {1:.2f}，{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}σ</source>
+      <translation>星点偏椭圆：离心率 {0:.2f} 对比 {1:.2f}，{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars, {0:.0f} px away</source>
+      <translation>星点有微弱的第二个星像，相距 {0:.0f} px</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars</source>
+      <translation>星点有微弱的第二个星像</translation>
+    </message>
+    <message>
+      <source>{0} satellite / plane trails</source>
+      <translation>{0} 条卫星 / 飞机轨迹</translation>
+    </message>
+    <message>
+      <source>satellite / plane trail across {0:.0f}% of the frame</source>
+      <translation>卫星 / 飞机轨迹横跨帧的 {0:.0f}%</translation>
+    </message>
+    <message>
+      <source>brighter sky (+{0:.0f}%)</source>
+      <translation>天空偏亮（+{0:.0f}%）</translation>
+    </message>
+    <message>
+      <source>very bright sky (+{0:.0f}%)</source>
+      <translation>天空非常亮（+{0:.0f}%）</translation>
+    </message>
+    <message>
+      <source>noisy brighter sky (+{0:.0f}%)</source>
+      <translation>天空偏亮且噪声大（+{0:.0f}%）</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f} vs {1:.2f})</source>
+      <translation>背景不均匀（{0:.2f} 对比 {1:.2f}）</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f})</source>
+      <translation>背景不均匀（{0:.2f}）</translation>
+    </message>
+    <message>
+      <source>uneven background</source>
+      <translation>背景不均匀</translation>
+    </message>
+    <message>
+      <source>few stars ({0} vs {1:.0f})</source>
+      <translation>星点少（{0} 对比 {1:.0f}）</translation>
+    </message>
+    <message>
+      <source>no stars (high end {0:.0f})</source>
+      <translation>无星点（最佳帧有 {0:.0f} 颗）</translation>
+    </message>
+    <message>
+      <source>soft stars (FWHM {0:.1f} vs {1:.1f})</source>
+      <translation>星点发虚（FWHM {0:.1f} 对比 {1:.1f}）</translation>
+    </message>
+    <message>
+      <source>eccentricity {0:.2f} vs {1:.2f}</source>
+      <translation>离心率 {0:.2f} 对比 {1:.2f}</translation>
+    </message>
+    <message>
+      <source>trailing (ecc {0:.2f} vs {1:.2f}, FWHM {2:.1f} vs {3:.1f})</source>
+      <translation>拖尾（离心率 {0:.2f} 对比 {1:.2f}，FWHM {2:.1f} 对比 {3:.1f}）</translation>
+    </message>
+    <message>
+      <source>no stars in this set</source>
+      <translation>这组帧中没有星点</translation>
+    </message>
+    <message>
+      <source>no stars, sky much brighter than the rest of the target</source>
+      <translation>无星点，天空比该目标的其余帧亮得多</translation>
+    </message>
+    <message>
+      <source>kept: the only frame on this part of the sky</source>
+      <translation>保留：这是该天区唯一的帧</translation>
+    </message>
+    <message>
+      <source>low grade ({0:.0f})</source>
+      <translation>等级低（{0:.0f}）</translation>
+    </message>
+    <message>
+      <source>low grade</source>
+      <translation>等级低</translation>
     </message>
   </context>
   <context>
@@ -37510,6 +38138,238 @@ how many masters its list makes.</source>
       <source>Stack the frames into the masters listed below.</source>
       <translation>将帧叠加为下面列出的各个主场。</translation>
     </message>
+    <message>
+      <source>Whole set</source>
+      <translation>整组帧</translation>
+    </message>
+    <message>
+      <source>Tracking / guiding</source>
+      <translation>跟踪 / 导星</translation>
+    </message>
+    <message>
+      <source>Doubled stars / guider jump</source>
+      <translation>星点重影 / 导星跳变</translation>
+    </message>
+    <message>
+      <source>Out of focus</source>
+      <translation>失焦</translation>
+    </message>
+    <message>
+      <source>Bad light (LP, Moon, dawn / dusk)</source>
+      <translation>天光不佳（光污染、月光、黎明 / 黄昏）</translation>
+    </message>
+    <message>
+      <source>Haze / clouds</source>
+      <translation>雾霾 / 云</translation>
+    </message>
+    <message>
+      <source>Satellite / plane trails (noted, not flagged)</source>
+      <translation>卫星 / 飞机轨迹（仅备注，未标记）</translation>
+    </message>
+    <message>
+      <source>Notes: 3-5σ from the night (not flagged)</source>
+      <translation>备注：与当夜其余帧相差 3-5σ（未标记）</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): the sky is saturated</source>
+      <translation>天光不佳（光污染、月光或黎明 / 黄昏）：天空已饱和</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): brighter sky, {0:.0f}σ</source>
+      <translation>天光不佳（光污染、月光或黎明 / 黄昏）：天空偏亮，{0:.0f}σ</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}σ</source>
+      <translation>天光不佳（光污染、月光或黎明 / 黄昏）：天空 +{0:.0f}%，{1:.0f}σ</translation>
+    </message>
+    <message>
+      <source>soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.0f}σ</source>
+      <translation>星点发虚（视宁度或对焦）：FWHM {0:.1f} 对比此滤镜的 {1:.1f} px，{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}σ</source>
+      <translation>失焦：FWHM {0:.1f} 对比 {1:.1f} px，{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} px, {1:.1f}x the ideal {2:.1f} px</source>
+      <translation>失焦：FWHM {0:.1f} px，为理想值 {2:.1f} px 的 {1:.1f} 倍</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>跟踪 / 导星：星点长度为宽度的 {0:.1f} 倍（当夜正常值：{1:.1f} 倍）</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars dragged into {0} parallel streaks</source>
+      <translation>跟踪 / 导星：星点被拖成 {0} 条平行条纹</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.0f}σ</source>
+      <translation>跟踪 / 导星：离心率 {0:.2f} 对比此滤镜的 {1:.2f}，{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}σ</source>
+      <translation>跟踪 / 导星：离心率 {0:.2f} 对比 {1:.2f}，{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind): second image {0:.0f} px away</source>
+      <translation>星点重影（导星跳变 / 风）：第二个星像相距 {0:.0f} px</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind)</source>
+      <translation>星点重影（导星跳变 / 风）</translation>
+    </message>
+    <message>
+      <source>guider jump / wind: {0:.1f}x the stars of the frames either side</source>
+      <translation>导星跳变 / 风：星点数为前后帧的 {0:.1f} 倍</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}σ</source>
+      <translation>雾霾 / 云：{0} 颗星点，对比此滤镜的 {1:.0f} 颗，{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f}, {2:.1f}σ</source>
+      <translation>雾霾 / 云：{0} 颗星点，对比 {1:.0f} 颗，{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: {0:.1f}σ</source>
+      <translation>天空偏亮：{0:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: +{0:.0f}%, {1:.1f}σ</source>
+      <translation>天空偏亮：+{0:.0f}%，{1:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}σ</source>
+      <translation>星点略虚：FWHM {0:.1f} 对比此滤镜的 {1:.1f} px，{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}σ</source>
+      <translation>星点略虚：FWHM {0:.1f} 对比 {1:.1f} px，{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>soft all night: FWHM {0:.1f}x the ideal {1:.1f} px</source>
+      <translation>整夜星点发虚：FWHM 为理想值 {1:.1f} px 的 {0:.1f} 倍</translation>
+    </message>
+    <message>
+      <source>slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>星点略被拉长：长度为宽度的 {0:.1f} 倍（当夜正常值：{1:.1f} 倍）</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.1f}σ</source>
+      <translation>星点偏椭圆：离心率 {0:.2f} 对比此滤镜的 {1:.2f}，{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}σ</source>
+      <translation>星点偏椭圆：离心率 {0:.2f} 对比 {1:.2f}，{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars, {0:.0f} px away</source>
+      <translation>星点有微弱的第二个星像，相距 {0:.0f} px</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars</source>
+      <translation>星点有微弱的第二个星像</translation>
+    </message>
+    <message>
+      <source>{0} satellite / plane trails</source>
+      <translation>{0} 条卫星 / 飞机轨迹</translation>
+    </message>
+    <message>
+      <source>satellite / plane trail across {0:.0f}% of the frame</source>
+      <translation>卫星 / 飞机轨迹横跨帧的 {0:.0f}%</translation>
+    </message>
+    <message>
+      <source>Click Interactive Metrics, Culling, and Analysis to flag the suspect frames, check them, then right-click the list and use Move All Flagged Images to move them to a folder of your choice. Moved frames leave the Stacking Suite's list too.</source>
+      <translation>单击“交互式指标、剔除和分析”标记可疑的帧并检查它们，然后在列表上右键单击，使用“移动所有标记的图像”将它们移动到您选择的文件夹。被移动的帧也会从 Stacking Suite 的列表中移除。</translation>
+    </message>
+    <message>
+      <source>Analyze subs the way Blink does (flags only)</source>
+      <translation>按 Blink 的方式分析子帧（仅标记）</translation>
+    </message>
+    <message>
+      <source>While measuring, also run Blink's analysis on each sub: bad light (LP, Moon,
+dawn / dusk), focus, tracking / guiding, doubled stars, haze / clouds and
+satellite trails, each sub against its filter and its own night. The stacking log lists what it
+flags and why, the Analysis Summary window shows it grouped by cause, and the
+interactive review rings those subs in amber.
+
+Flags only: it never rejects a sub or changes a weight. About a second more
+per sub on each core the first time; the result is kept with the measurement,
+so a re-stack does not pay it again.</source>
+      <translation>测量时，同时对每个子帧运行 Blink 的分析：天光不佳（光污染、月光、
+黎明 / 黄昏）、对焦、跟踪 / 导星、星点重影、雾霾 / 云和
+卫星轨迹，每个子帧都与其滤镜及其所在当夜比较。叠加日志会列出它标记了什么
+及其原因，“分析摘要”窗口会按原因分组显示，交互式审查
+会用琥珀色圆环圈出这些子帧。
+
+仅作标记：它从不剔除子帧，也不更改权重。首次运行时，每个核心处理每个
+子帧约多花一秒；结果会随测量值一起保存，
+因此重新叠加时无需再花这段时间。</translation>
+    </message>
+    <message>
+      <source>Satellite AI Model:</source>
+      <translation>卫星 AI 模型：</translation>
+    </message>
+    <message>
+      <source>The models the satellite trail pass uses. This is the same AI Model choice as in Cosmic Clarity: changing it here changes it there.</source>
+      <translation>卫星轨迹处理所用的模型。这与 Cosmic Clarity 中的“AI 模型”选项相同：在此处更改也会更改那里的设置。</translation>
+    </message>
+    <message>
+      <source>Flagged subs are only marked: nothing is removed or re-weighted by the analysis. Notes are 3-5σ from the rest of the night and are not flagged. Satellite trails are noted only (rejection in the stack takes them out). Review Subs rings the flagged subs in amber; Check Subs in Blink shows each frame.</source>
+      <translation>被标记的子帧仅作标示：分析不会移除任何子帧，也不会重新调整权重。备注表示与当夜其余帧相差 3-5σ，不会被标记。卫星轨迹仅作备注（叠加时的剔除会将其去除）。“审查子帧”会用琥珀色圆环圈出被标记的子帧；“在 Blink 中检查子帧”会显示每一帧。</translation>
+    </message>
+    <message>
+      <source>Blink's analysis flagged {0} of {1} subs, each against its filter and its own night.</source>
+      <translation>Blink 的分析标记了 {1} 个子帧中的 {0} 个，每个子帧都与其滤镜及其所在当夜比较。</translation>
+    </message>
+    <message>
+      <source>{0} not judged (under 5 subs of their target, filter and exposure).</source>
+      <translation>{0} 个未判定（其目标、滤镜和曝光相同的子帧少于 5 个）。</translation>
+    </message>
+    <message>
+      <source>Acquisition Summary</source>
+      <translation>采集摘要</translation>
+    </message>
+    <message>
+      <source>Target(s):</source>
+      <translation>目标：</translation>
+    </message>
+    <message>
+      <source>Nights of data:</source>
+      <translation>数据夜数：</translation>
+    </message>
+    <message>
+      <source>(not in this log)</source>
+      <translation>（此日志中未记录）</translation>
+    </message>
+    <message>
+      <source>(no DATE-OBS in headers)</source>
+      <translation>（文件头中没有 DATE-OBS）</translation>
+    </message>
+    <message>
+      <source>Total frames:</source>
+      <translation>总帧数：</translation>
+    </message>
+    <message>
+      <source>Total integration:</source>
+      <translation>总积分时间：</translation>
+    </message>
+    <message>
+      <source>── By filter ──</source>
+      <translation>── 按滤镜 ──</translation>
+    </message>
+    <message>
+      <source>── By set ──</source>
+      <translation>── 按配准组 ──</translation>
+    </message>
+    <message>
+      <source>── By night ──</source>
+      <translation>── 按观测夜 ──</translation>
+    </message>
+    <message>
+      <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
+      <translation>（注：有 {0} 个文件的 FITS 文件头无法读取；这些帧已计入，但其元数据为 'Unknown'。）</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -45282,6 +46142,10 @@ CDS（斯特拉斯堡）有计划内和计划外的停机；请查看 https://cd
     <message>
       <source>Set Date to 30 days from today. Time stays as it is.</source>
       <translation>将日期设为从今天起 30 天后。时间保持不变。</translation>
+    </message>
+    <message>
+      <source>📡  Send to NINA</source>
+      <translation>📡  发送到 NINA</translation>
     </message>
   </context>
   <context>
@@ -65460,6 +66324,26 @@ At this level the extracted channels will be dominated by amplified noise rather
       <source>How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.</source>
       <translation>“校准”开始时使用多少颗 Gaia XP 恒星（最亮的优先）来拟合两条谱线如何混入 R、G 和 B。如果用这么多颗拟合仍不稳定，它会继续加入次亮的恒星，直到稳定为止。</translation>
     </message>
+    <message>
+      <source>SEP found sources, but none of them has a measurable star size.</source>
+      <translation>SEP 找到了源，但其中没有一个具有可测量的星点大小。</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px ({1:.1f}″)</source>
+      <translation>{0:.1f} px ({1:.1f}″)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px</source>
+      <translation>{0:.1f} px</translation>
+    </message>
+    <message>
+      <source>Every star found is too large to measure: the limit is a half-flux radius of 10 px, and the median here is {0}.
+
+Stars this large are out of focus or trailed, or the image has been drizzled or upscaled far past its sampling. Calibrate the undrizzled master, or fix focus and tracking at the telescope: no calibration can measure reliable flux on bloated stars.</source>
+      <translation>找到的每颗星都太大，无法测量：上限为半通量半径 (HFR) 10 px，而此处的中位数为 {0}。
+
+这么大的星点说明失焦或拖尾，或者图像经过 drizzle 或放大，已远超其采样率。请对未经 drizzle 的主图像进行校准，或在望远镜端修正对焦和跟踪：对膨胀的星点，任何校准都无法测得可靠的通量。</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -67010,6 +67894,42 @@ The image must be plate-solved.</source>
     <message>
       <source>Type an object name here, then press Enter or click Search.</source>
       <translation>在此处输入天体名称，然后按 Enter 或单击 搜索。</translation>
+    </message>
+    <message>
+      <source>'{0}' isn't in the WIMS catalog, and CDS didn't answer. Check the internet connection, or use Manual RA/Dec.</source>
+      <translation>“{0}”不在 WIMS 星表中，且 CDS 没有响应。请检查网络连接，或使用 手动 RA/Dec。</translation>
+    </message>
+    <message>
+      <source>'{0}' isn't in the WIMS catalog. Looking it up on CDS (SIMBAD, VizieR, NED)…</source>
+      <translation>“{0}”不在 WIMS 星表中。正在 CDS（SIMBAD、VizieR、NED）上查询…</translation>
+    </message>
+    <message>
+      <source>CDS Lookup</source>
+      <translation>CDS 查询</translation>
+    </message>
+    <message>
+      <source>Find a name the WIMS catalog doesn't have (TIC, TOI, HD, HIP, Gaia DR3, variable stars, exoplanet hosts…) with CDS's Sesame name resolver, which asks SIMBAD, VizieR and NED. Search runs it by itself when the catalog has no match.</source>
+      <translation>通过 CDS 的 Sesame 名称解析服务（查询 SIMBAD、VizieR 和 NED）查找 WIMS 星表中没有的名称（TIC、TOI、HD、HIP、Gaia DR3、变星、系外行星宿主星…）。星表中没有匹配项时，搜索 会自动执行它。</translation>
+    </message>
+    <message>
+      <source>Found {0} on CDS. Double-click it to see its best nights over the next 12 months.</source>
+      <translation>已在 CDS 上找到 {0}。双击它，查看其未来 12 个月中的最佳夜晚。</translation>
+    </message>
+    <message>
+      <source>No match for '{0}' in the WIMS catalog or on CDS. Check the spelling, or use Manual RA/Dec.</source>
+      <translation>WIMS 星表和 CDS 中都没有与“{0}”匹配的结果。请检查拼写，或使用 手动 RA/Dec。</translation>
+    </message>
+    <message>
+      <source>Searches catalog names and common names; spaces and case don't matter (M42 = m 42), and a PK number finds its PN G entry. A name the catalog doesn't have is looked up on CDS. Press Enter to search.</source>
+      <translation>搜索星表名称和通用名称；空格和大小写无关（M42 = m 42），PK 编号可以找到其 PN G 条目。星表中没有的名称会在 CDS 上查询。按 Enter 搜索。</translation>
+    </message>
+    <message>
+      <source>Type an object name here, then click CDS Lookup.</source>
+      <translation>在此处输入天体名称，然后单击 CDS 查询。</translation>
+    </message>
+    <message>
+      <source>{0}  [found on CDS]  RA {1:.4f}°  Dec {2:+.4f}°</source>
+      <translation>{0}  [在 CDS 上找到]  RA {1:.4f}°  Dec {2:+.4f}°</translation>
     </message>
   </context>
   <context>
@@ -71422,6 +72342,26 @@ Masters and frames dropped on this window, or added with the lights, are sorted 
       <source>Right-click frames to set their filter or exposure by hand.</source>
       <translation>右键单击帧，可手动设置其滤镜或曝光。</translation>
     </message>
+    <message>
+      <source>Frames are grouped by target (OBJECT), filter, exposure, size and binning; each group becomes one image. Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select several rows. Right-click the selection to set its filter or exposure by hand.</source>
+      <translation>帧按目标 (OBJECT)、滤镜、曝光、尺寸和合并分组；每个分组生成一幅图像。在每个分组下，核对其要使用的暗场和平场。按 Ctrl+单击 或 Shift+单击 可选择多行。右键单击所选内容，可手动设置其滤镜或曝光。</translation>
+    </message>
+    <message>
+      <source>Automatic: one per target, shared by its filters</source>
+      <translation>自动：每个目标一个，由其各滤镜共用</translation>
+    </message>
+    <message>
+      <source>The frame the others are aligned to. Empty = automatic: one reference per target (the header's OBJECT), taken from the target's largest group, so all of its filters come out lined up and ready to combine. A reference you choose does the same for its own target.</source>
+      <translation>其他帧配准时所对准的帧。留空 = 自动：每个目标（文件头中的 OBJECT）一个参考帧，取自该目标最大的分组，因此其所有滤镜的结果都已对齐，可直接合并。您选择的参考帧对其所属目标起同样的作用。</translation>
+    </message>
+    <message>
+      <source>Go back to the automatic reference: one per target, shared by all of its filters.</source>
+      <translation>恢复为自动参考帧：每个目标一个，由其所有滤镜共用。</translation>
+    </message>
+    <message>
+      <source>Each group needs at least two matching frames (same target, filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
+      <translation>每个分组至少需要两个匹配的帧（相同目标、滤镜、曝光和尺寸）。单击 添加文件… 或 添加文件夹…，或将更多帧拖放到此窗口。</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -75464,6 +76404,26 @@ switch to another image or undo.</source>
       <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
       <translation>SPCC 是较旧的技术，已被 SSSC（分光光度标准星校准）取代，后者的颜色更准确。保留 SPCC 是为了兼容现有工作流程；对于新图像，请使用 SSSC。</translation>
     </message>
+    <message>
+      <source>SEP found sources, but none of them has a measurable star size.</source>
+      <translation>SEP 找到了源，但其中没有一个具有可测量的星点大小。</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px ({1:.1f}″)</source>
+      <translation>{0:.1f} px ({1:.1f}″)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px</source>
+      <translation>{0:.1f} px</translation>
+    </message>
+    <message>
+      <source>Every star found is too large to measure: the limit is a half-flux radius of 10 px, and the median here is {0}.
+
+Stars this large are out of focus or trailed, or the image has been drizzled or upscaled far past its sampling. Calibrate the undrizzled master, or fix focus and tracking at the telescope: no calibration can measure reliable flux on bloated stars.</source>
+      <translation>找到的每颗星都太大，无法测量：上限为半通量半径 (HFR) 10 px，而此处的中位数为 {0}。
+
+这么大的星点说明失焦或拖尾，或者图像经过 drizzle 或放大，已远超其采样率。请对未经 drizzle 的主图像进行校准，或在望远镜端修正对焦和跟踪：对膨胀的星点，任何校准都无法测得可靠的通量。</translation>
+    </message>
   </context>
   <context>
     <name>SLaPToolkit</name>
@@ -77986,6 +78946,26 @@ DR4 库比 DR3 深两个星等，
 SSSC 是 SetiAstro Suite Pro 的一部分 &amp;mdash; www.setiastro.com
 &lt;/p&gt;
 </translation>
+    </message>
+    <message>
+      <source>SEP found sources, but none of them has a measurable star size.</source>
+      <translation>SEP 找到了源，但其中没有一个具有可测量的星点大小。</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px ({1:.1f}″)</source>
+      <translation>{0:.1f} px ({1:.1f}″)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px</source>
+      <translation>{0:.1f} px</translation>
+    </message>
+    <message>
+      <source>Every star found is too large to measure: the limit is a half-flux radius of 10 px, and the median here is {0}.
+
+Stars this large are out of focus or trailed, or the image has been drizzled or upscaled far past its sampling. Calibrate the undrizzled master, or fix focus and tracking at the telescope: no calibration can measure reliable flux on bloated stars.</source>
+      <translation>找到的每颗星都太大，无法测量：上限为半通量半径 (HFR) 10 px，而此处的中位数为 {0}。
+
+这么大的星点说明失焦或拖尾，或者图像经过 drizzle 或放大，已远超其采样率。请对未经 drizzle 的主图像进行校准，或在望远镜端修正对焦和跟踪：对膨胀的星点，任何校准都无法测得可靠的通量。</translation>
     </message>
   </context>
   <context>
@@ -83196,6 +84176,46 @@ better</source>
       <source>Show only the log lines that contain this text (upper or lower case alike).</source>
       <translation>仅显示包含此文本的日志行（不区分大小写）。</translation>
     </message>
+    <message>
+      <source>Target(s):</source>
+      <translation>目标：</translation>
+    </message>
+    <message>
+      <source>Nights of data:</source>
+      <translation>数据夜数：</translation>
+    </message>
+    <message>
+      <source>(not in this log)</source>
+      <translation>（此日志中未记录）</translation>
+    </message>
+    <message>
+      <source>(no DATE-OBS in headers)</source>
+      <translation>（文件头中没有 DATE-OBS）</translation>
+    </message>
+    <message>
+      <source>Total frames:</source>
+      <translation>总帧数：</translation>
+    </message>
+    <message>
+      <source>Total integration:</source>
+      <translation>总积分时间：</translation>
+    </message>
+    <message>
+      <source>── By filter ──</source>
+      <translation>── 按滤镜 ──</translation>
+    </message>
+    <message>
+      <source>── By set ──</source>
+      <translation>── 按配准组 ──</translation>
+    </message>
+    <message>
+      <source>── By night ──</source>
+      <translation>── 按观测夜 ──</translation>
+    </message>
+    <message>
+      <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
+      <translation>（注：有 {0} 个文件的 FITS 文件头无法读取；这些帧已计入，但其元数据为 'Unknown'。）</translation>
+    </message>
   </context>
   <context>
     <name>StackingLogAnalysisUi</name>
@@ -86754,6 +87774,26 @@ The original light files go, and SASpro's calibrated copies of them. There is no
     <message>
       <source>Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.</source>
       <translation>停止本次运行，并在 Blink 中打开此处显示的所有子帧，红色的已标记。在那里标记或移除不需要的子帧，然后用 → 堆叠：整合 把其余的送回：对每个送回的滤镜，送回的子帧就是要叠加的子帧。然后重新运行。</translation>
+    </message>
+    <message>
+      <source>Analysis Summary</source>
+      <translation>分析摘要</translation>
+    </message>
+    <message>
+      <source>Amber ring: Blink's analysis flagged the sub ({0} in all: bad light, focus, tracking, doubled stars or clouds, against its filter and its own night). Click a dot for why. A ring does not make a sub red; only the lines do.</source>
+      <translation>琥珀色圆环：Blink 的分析标记了该子帧（共 {0} 个：天光不佳、对焦、跟踪、星点重影或云，与其滤镜及其所在当夜比较）。单击某个点可查看原因。圆环不会使子帧变红；只有阈值线才会。</translation>
+    </message>
+    <message>
+      <source>Shows what Blink's analysis found in these subs, one group per finding.</source>
+      <translation>显示 Blink 的分析在这些子帧中的检测结果，每种结果一组。</translation>
+    </message>
+    <message>
+      <source>Analysis flag: {0}</source>
+      <translation>分析标记：{0}</translation>
+    </message>
+    <message>
+      <source>Analysis note: {0}</source>
+      <translation>分析备注：{0}</translation>
     </message>
   </context>
   <context>
@@ -92200,6 +93240,74 @@ It needs pyqtgraph.opengl and PyOpenGL (pip install PyOpenGL).</source>
     <message>
       <source>Search AstroBin for other people's images of this object, in your web browser.</source>
       <translation>在网页浏览器中搜索 AstroBin 上其他人拍摄的该天体图像。</translation>
+    </message>
+    <message>
+      <source>Send to NINA</source>
+      <translation>发送到 NINA</translation>
+    </message>
+    <message>
+      <source>Brightness range</source>
+      <translation>亮度范围</translation>
+    </message>
+    <message>
+      <source>Category</source>
+      <translation>类别</translation>
+    </message>
+    <message>
+      <source>Constellation</source>
+      <translation>星座</translation>
+    </message>
+    <message>
+      <source>Discoverer</source>
+      <translation>发现者</translation>
+    </message>
+    <message>
+      <source>Epoch (JD)</source>
+      <translation>历元 (JD)</translation>
+    </message>
+    <message>
+      <source>Found by position: {0:.1f}″ from this object, in the AAVSO International Variable Star Index (VSX).</source>
+      <translation>按位置找到：距此天体 {0:.1f}″，来自 AAVSO International Variable Star Index (VSX)。</translation>
+    </message>
+    <message>
+      <source>Make this object the target NINA gets from its planetarium button (Framing Assistant or a sequence target). SASpro answers NINA as Stellarium: in NINA, set Options &gt; Equipment &gt; Planetarium to Stellarium, host localhost.</source>
+      <translation>将此天体设为 NINA 通过其天象仪按钮获取的目标（Framing Assistant 或序列目标）。SASpro 以 Stellarium 的身份响应 NINA：在 NINA 中将 Options &gt; Equipment &gt; Planetarium 设为 Stellarium，主机 localhost。</translation>
+    </message>
+    <message>
+      <source>Open VSX Page</source>
+      <translation>打开 VSX 页面</translation>
+    </message>
+    <message>
+      <source>Period</source>
+      <translation>周期</translation>
+    </message>
+    <message>
+      <source>Spectral type</source>
+      <translation>光谱型</translation>
+    </message>
+    <message>
+      <source>The star's page in AAVSO's International Variable Star Index, in your web browser.</source>
+      <translation>在网页浏览器中打开该星在 AAVSO International Variable Star Index 中的页面。</translation>
+    </message>
+    <message>
+      <source>VSX name</source>
+      <translation>VSX 名称</translation>
+    </message>
+    <message>
+      <source>VSX — {0}</source>
+      <translation>VSX — {0}</translation>
+    </message>
+    <message>
+      <source>Variability type</source>
+      <translation>变光类型</translation>
+    </message>
+    <message>
+      <source>{0} d</source>
+      <translation>{0} 天</translation>
+    </message>
+    <message>
+      <source>{0}, amplitude {1}</source>
+      <translation>{0}，振幅 {1}</translation>
     </message>
   </context>
   <context>
@@ -104223,6 +105331,42 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
       <translation>取消勾选后，运行将直接开始，不再显示此窗口。“流程”页面仍会在“运行完整流程”下方列出这些警告。可在“叠加设置 &gt; 常规”中重新开启。</translation>
     </message>
+    <message>
+      <source>offset {0:g}</source>
+      <translation>偏移 {0:g}</translation>
+    </message>
+    <message>
+      <source>{0}, master {1}</source>
+      <translation>{0}，主帧 {1}</translation>
+    </message>
+    <message>
+      <source>{0:g} s, dark {1:g} s</source>
+      <translation>{0:g} 秒，暗场 {1:g} 秒</translation>
+    </message>
+    <message>
+      <source>gain {0:g}, master {1:g}</source>
+      <translation>增益 {0:g}，主帧 {1:g}</translation>
+    </message>
+    <message>
+      <source>offset {0:g}, master {1:g}</source>
+      <translation>偏移 {0:g}，主帧 {1:g}</translation>
+    </message>
+    <message>
+      <source>{0:+.0f} °C, dark {1:+.0f} °C</source>
+      <translation>{0:+.0f} °C，暗场 {1:+.0f} °C</translation>
+    </message>
+    <message>
+      <source>and {0} more</source>
+      <translation>另有 {0} 个</translation>
+    </message>
+    <message>
+      <source>Frames this master dark doesn't match ({0} of {1}): {2}. The others match it. Run anyway, or give those frames their own dark on the Lights tab: select them, right-click, Override Dark Frame.</source>
+      <translation>与此主暗场不匹配的帧（{1} 帧中有 {0} 帧）：{2}。其余帧与它匹配。可以仍然运行，或在“亮场”标签页中为这些帧指定各自的暗场：选中它们，右键单击，选择“覆盖暗场帧”。</translation>
+    </message>
+    <message>
+      <source>Frames this master flat doesn't match ({0} of {1}): {2}. The others match it. Run anyway, or give those frames their own flat on the Lights tab: select them, right-click, Override Flat Frame.</source>
+      <translation>与此主平场不匹配的帧（{1} 帧中有 {0} 帧）：{2}。其余帧与它匹配。可以仍然运行，或在“亮场”标签页中为这些帧指定各自的平场：选中它们，右键单击，选择“覆盖平场帧”。</translation>
+    </message>
   </context>
   <context>
     <name>WIMIStarSpectra</name>
@@ -106376,6 +107520,14 @@ Mark a halo, let the radial profile settle, and move the midtones slider.</sourc
       <source>The profile mask needs a measured profile and a midtones balance other than 0.5.</source>
       <translation>轮廓蒙版需要已测量的轮廓，以及不等于 0.5 的中间调平衡。</translation>
     </message>
+    <message>
+      <source>Write the measured correction into the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept.
+
+Live preview only overlays the result — without this step, Apply to Document saves the image unchanged. Apply to Document writes every blasted change back.</source>
+      <translation>将测得的校正作为一个步骤写入工作图像（“撤销”可将其恢复），然后清除标记以便处理下一个光晕；设置保持不变。
+
+“实时预览”只是叠加显示结果 — 不执行此步骤，“应用到文档”会将图像原样保存。“应用到文档”会将所有清除光晕的更改写回。</translation>
+    </message>
   </context>
   <context>
     <name>ImageCompareWindow</name>
@@ -107434,6 +108586,107 @@ nvidia-smi 显示：{1}
     <message>
       <source>Fitting the solution to {0} star pairs</source>
       <translation>正在用 {0} 对恒星拟合解</translation>
+    </message>
+  </context>
+  <context>
+    <name>NinaPlanetarium</name>
+    <message>
+      <source>Port {0} on this PC is already in use, usually by Stellarium's Remote Control plugin. Pick another port for SASpro, then set the same port in NINA under Options &gt; Equipment &gt; Planetarium.</source>
+      <translation>此电脑上的端口 {0} 已被占用，通常是 Stellarium 的 Remote Control 插件。请为 SASpro 选择另一个端口，然后在 NINA 的 Options &gt; Equipment &gt; Planetarium 中设置相同的端口。</translation>
+    </message>
+    <message>
+      <source>SASpro could not listen on port {0}: {1}
+
+Pick another port, then set the same port in NINA under Options &gt; Equipment &gt; Planetarium.</source>
+      <translation>SASpro 无法在端口 {0} 上监听：{1}
+
+请选择另一个端口，然后在 NINA 的 Options &gt; Equipment &gt; Planetarium 中设置相同的端口。</translation>
+    </message>
+    <message>
+      <source>SASpro now answers NINA as if it were Stellarium, with {0} as the selected object.
+
+One-time setup in NINA: Options &gt; Equipment &gt; Planetarium, choose Stellarium, host localhost, port {1}.
+
+Then click the planetarium button in NINA's Framing Assistant or in a sequence target to get the coordinates. Send another object from SASpro to change it; SASpro keeps answering until you close it.</source>
+      <translation>SASpro 现在以 Stellarium 的身份响应 NINA，所选天体为 {0}。
+
+NINA 中的一次性设置：Options &gt; Equipment &gt; Planetarium，选择 Stellarium，主机 localhost，端口 {1}。
+
+然后在 NINA 的 Framing Assistant 或序列目标中单击天象仪按钮获取坐标。从 SASpro 发送另一个天体即可更换；SASpro 会一直响应，直到您关闭它。</translation>
+    </message>
+    <message>
+      <source>Send to NINA</source>
+      <translation>发送到 NINA</translation>
+    </message>
+    <message>
+      <source>Sent {0} to NINA (planetarium port {1}). Click the planetarium button in NINA to fetch it.</source>
+      <translation>已将 {0} 发送到 NINA（天象仪端口 {1}）。在 NINA 中单击天象仪按钮即可获取。</translation>
+    </message>
+  </context>
+  <context>
+    <name>AnalysisSummaryWindow</name>
+    <message>
+      <source>Analysis Summary</source>
+      <translation>分析摘要</translation>
+    </message>
+    <message>
+      <source>Why</source>
+      <translation>原因</translation>
+    </message>
+    <message>
+      <source>Finding / frame</source>
+      <translation>检测结果 / 帧</translation>
+    </message>
+    <message>
+      <source>Click a frame, or move with the arrow keys, to show it in Blink. F flags or unflags it and moves on, as in Blink's list; so do Flag / Unflag and the right-click menu, without moving on. Flagged frames are only marked: nothing is moved or deleted. Notes are 3-5σ from the rest of the night and are not flagged. Satellite trails are noted only (rejection in the stack takes them out) and are outlined in amber on their frames.</source>
+      <translation>单击一帧，或用方向键移动，即可在 Blink 中显示该帧。按 F 会标记或取消标记该帧并移到下一帧，与 Blink 列表中的操作相同；“标记 / 取消标记”按钮和右键菜单也可以做到，但不会移到下一帧。标记只是一种标示：不会移动或删除任何帧。备注表示与当夜其余帧相差 3-5σ，不会被标记。卫星轨迹仅作备注（叠加时的剔除会将其去除），并在其所在帧上以琥珀色轮廓标出。</translation>
+    </message>
+    <message>
+      <source>Judge Again</source>
+      <translation>重新判定</translation>
+    </message>
+    <message>
+      <source>Runs the rules again on the measurements already made, for example after Clear Flags. Frames you flagged by hand stay flagged.</source>
+      <translation>对已有的测量结果再次运行判定规则，例如在“清除标记”之后。您手动标记的帧仍保持标记。</translation>
+    </message>
+    <message>
+      <source>Flag / Unflag</source>
+      <translation>标记 / 取消标记</translation>
+    </message>
+    <message>
+      <source>Flags the selected frame, or unflags it if it is flagged (F does the same and moves to the next frame).</source>
+      <translation>标记所选帧；如果它已被标记，则取消标记（按 F 键效果相同，并会移到下一帧）。</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>关闭</translation>
+    </message>
+    <message>
+      <source>Flag</source>
+      <translation>标记</translation>
+    </message>
+    <message>
+      <source>Unflag</source>
+      <translation>取消标记</translation>
+    </message>
+  </context>
+  <context>
+    <name>SatelliteAiPicker</name>
+    <message>
+      <source>Uses the Cosmic Clarity 5 satellite model.</source>
+      <translation>使用 Cosmic Clarity 5 卫星模型。</translation>
+    </message>
+    <message>
+      <source>The Cosmic Clarity 5 satellite model is not on this computer, so AI4 is used.</source>
+      <translation>此计算机上没有 Cosmic Clarity 5 卫星模型，因此使用 AI4。</translation>
+    </message>
+    <message>
+      <source>AI4's satellite models are not installed, so Cosmic Clarity 5 is used.</source>
+      <translation>未安装 AI4 的卫星模型，因此使用 Cosmic Clarity 5。</translation>
+    </message>
+    <message>
+      <source>Uses the AI4 satellite models.</source>
+      <translation>使用 AI4 卫星模型。</translation>
     </message>
   </context>
 </TS>

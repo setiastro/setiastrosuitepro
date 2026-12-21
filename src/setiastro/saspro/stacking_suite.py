@@ -17320,21 +17320,29 @@ class StackingSuiteDialog(QDialog):
                         current, parts) -> dict:
         """A Lights Dark / Flat row as the pre-run window shows it: its list and
         badge, what is off about the masters its frames get (the pre-run rules),
-        whether a loaded master would fit them all, and the master that would."""
+        whether a loaded master would fit them all, and the master that would.
+        off_frames: [(file name, problems)] of the frames off from their master,
+        of n_frames that have one, so the window can name them."""
         exposure = self._exposure_from_label(exposure_text) or 0.0
         at = 3 if kind == "dark" else 4
-        probs = []
+        probs, off, checked = [], [], 0
         for r in mine:
             m = snap["by_path"].get(_norm_path_key(r[at][0])) if r[at][0] else None
             if m is not None:
-                probs += self._cal_mismatch_codes(kind, m, r[2].get("size"), exposure, r[2], filter_name)
+                checked += 1
+                codes = self._cal_mismatch_codes(kind, m, r[2].get("size"), exposure, r[2], filter_name)
+                if codes:
+                    probs += codes
+                    off.append((os.path.basename(r[0].data(0, Qt.ItemDataRole.UserRole) or ""), codes))
         metas = list({(mt.get("size"), mt.get("gain"), mt.get("offset"), mt.get("temp")): mt
                       for _l, _s, mt, _d, _f in mine}.values())
         match = bool(probs) and any(
             all(not self._cal_mismatch_codes(kind, m, mt.get("size"), exposure, mt, filter_name)
                 for mt in metas)
             for m in snap[kind])
-        gains = [mt["gain"] for mt in metas if mt.get("gain") is not None]
+        # Most common by frame, not by distinct (size, gain, offset, temp).
+        gains = [mt["gain"] for _l, _s, mt, _d, _f in mine if mt.get("gain") is not None]
+        offsets = [mt["offset"] for _l, _s, mt, _d, _f in mine if mt.get("offset") is not None]
         temps = sorted(float(mt["temp"]) for _l, _s, mt, _d, _f in mine if mt.get("temp") is not None)
         size = mine[0][2].get("size") if mine else None
         return dict(
@@ -17346,8 +17354,10 @@ class StackingSuiteDialog(QDialog):
             browse_text=self.tr("Add a master dark…") if kind == "dark" else self.tr("Add a master flat…"),
             empty_text=self.tr("None loaded"),
             badge=list(parts), problems=list(dict.fromkeys(probs)), match_loaded=match,
+            off_frames=off, n_frames=checked,
             want=dict(exposure=exposure, filter=filter_name, size=size,
                       gain=max(set(gains), key=gains.count) if gains else None,
+                      offset=max(set(offsets), key=offsets.count) if offsets else None,
                       temp=temps[len(temps) // 2] if temps else None))
 
     def _fill_light_group(self, f_item, e_item, snap, frames_default: bool):
@@ -31224,27 +31234,29 @@ class StackingSuiteDialog(QDialog):
             self._sub_finding_lists[fp] = (
                 _rules.findings(res, self.tr) if res.get("judged") else None)
             if verdict:
-                flagged.append((os.path.basename(fp), verdict))
+                # The log line stays English (logs are English); the review
+                # windows show the translated verdict kept above.
+                flagged.append((os.path.basename(fp), _rules.describe(res)[0] or verdict))
             elif note:
                 noted += 1
         if not judged:
-            self.update_status(self.tr(
+            self.update_status(
                 "🔎 Sub analysis: not judged. It needs 5 or more subs of one target, filter "
-                "and exposure."))
+                "and exposure.")
             return
-        msg = self.tr(
+        msg = (
             "🔎 Sub analysis (Blink's rules, each sub against its filter and its night): {0} of {1} flagged. "
             "Flags only; nothing is removed or re-weighted by it.").format(len(flagged), judged)
         if judged < len(fps):
-            msg += " " + self.tr("{0} not judged (under 5 subs of their target, filter and "
-                                 "exposure).").format(len(fps) - judged)
+            msg += " " + ("{0} not judged (under 5 subs of their target, filter and "
+                          "exposure).").format(len(fps) - judged)
         self.update_status(msg)
         for name, verdict in sorted(flagged):
             self.update_status(f"   ⚠️ {name} — {verdict}")
         if noted:
-            self.update_status(self.tr(
+            self.update_status(
                 "   ℹ️ {0} more have a note (3–5σ from their night, or a satellite trail). "
-                "Check Subs in Blink, or Review subs interactively, shows them.").format(noted))
+                "Check Subs in Blink, or Review subs interactively, shows them.".format(noted))
         self._sub_judged = (judged, len(fps))
         try:
             self._show_sub_summary()

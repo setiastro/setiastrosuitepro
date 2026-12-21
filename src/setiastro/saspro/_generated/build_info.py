@@ -1,3 +1,3 @@
 # Auto-generated at build time. Do not edit.
-BUILD_TIMESTAMP = "2026-12-20T18:24:26Z"
-APP_VERSION = "2.3.4"
+BUILD_TIMESTAMP = "2026-12-21T14:36:40Z"
+APP_VERSION = "2.3.5"

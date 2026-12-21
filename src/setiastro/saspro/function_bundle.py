@@ -8,7 +8,7 @@ from PyQt6.QtCore import (Qt, QSettings, QByteArray, QMimeData, QSize, QPoint, Q
 from PyQt6.QtWidgets import (
     QDialog, QWidget, QHBoxLayout, QVBoxLayout, QListWidget, QListWidgetItem, QProgressBar,
     QPushButton, QSplitter, QMessageBox, QLabel, QAbstractItemView, QDialogButtonBox,
-    QApplication, QMenu, QInputDialog, QPlainTextEdit, QListView
+    QApplication, QMenu, QInputDialog, QPlainTextEdit, QListView, QMdiSubWindow
 )
 from PyQt6.QtGui import QDrag, QCloseEvent, QCursor, QShortcut, QKeySequence
 from PyQt6.QtCore import  QThread
@@ -540,6 +540,138 @@ def _activate_target_sw(mw, sw):
     except Exception:
         pass
 
+
+# ---------- one step of a bundle: what it edited, what it opened ----------
+def _doc_edit_count(doc) -> int:
+    """
+    Best-effort edit-generation counter. Different SASpro doc classes have
+    used different names over time; try each and fall back to len(history).
+    """
+    if doc is None:
+        return -1
+    for attr in ("edit_count", "_edit_count", "revision", "_revision", "version"):
+        try:
+            v = getattr(doc, attr, None)
+            if callable(v):
+                v = v()
+            if isinstance(v, int):
+                return v
+        except Exception:
+            pass
+    # Fallback: length of history / undo stack if present
+    for attr in ("history", "_history", "undo_stack", "_undo_stack"):
+        try:
+            h = getattr(doc, attr, None)
+            if h is not None:
+                return len(h)
+        except Exception:
+            pass
+    return -1
+
+
+def arm_step_watch(mw, sw) -> dict:
+    """Armed before one bundle step on view `sw`: listens for that view's
+    document changing and for documents the step opens (documentAdded, so
+    a step that puts its result in a new view, like Crop or Cosmic Clarity
+    set to open a new view, counts as done). detach_step_watch() undoes it."""
+    try:
+        view = sw.widget() if sw is not None else None
+        doc = getattr(view, "document", None)
+    except Exception:
+        doc = None
+    handle = {"doc": doc, "fired": False, "added": [],
+              "start": _doc_edit_count(doc) if doc is not None else -1,
+              "connected": False, "sig": None, "listener": None,
+              "add_sig": None, "add_listener": None}
+
+    dm = getattr(mw, "docman", None) or getattr(mw, "doc_manager", None)
+    add_sig = getattr(dm, "documentAdded", None)
+    if add_sig is not None:
+        def _on_added(new_doc, *_a):
+            handle["added"].append(new_doc)
+        try:
+            add_sig.connect(_on_added)
+            handle["add_sig"], handle["add_listener"] = add_sig, _on_added
+        except Exception:
+            pass
+
+    if doc is None:
+        return handle
+
+    def _on_changed(*_a, **_kw):
+        handle["fired"] = True
+
+    sig = getattr(doc, "changed", None)
+    if sig is not None:
+        try:
+            sig.connect(_on_changed)
+            handle["sig"] = sig
+            handle["listener"] = _on_changed
+            handle["connected"] = True
+        except Exception:
+            pass
+    return handle
+
+
+def detach_step_watch(handle: dict | None):
+    if not handle:
+        return
+    if handle.get("connected"):
+        try:
+            handle["sig"].disconnect(handle["listener"])
+        except Exception:
+            pass
+        handle["connected"] = False
+    if handle.get("add_sig") is not None:
+        try:
+            handle["add_sig"].disconnect(handle["add_listener"])
+        except Exception:
+            pass
+        handle["add_sig"] = None
+
+
+def view_after_step(mw, sw, handle: dict | None):
+    """The view a bundle's next steps run on, after one step on `sw`. A step
+    that left `sw`'s image alone and opened exactly one new image (Crop or
+    Cosmic Clarity set to open the result in a new view) hands its result
+    on, so later steps work on it. Otherwise `sw`: a step that edits in
+    place, or opens several images (Extract Channels), keeps the bundle
+    where it is. A View Bundle file has no window (its stand-in isn't a
+    QMdiSubWindow), and the file is what gets saved, so it never follows."""
+    if not handle or not isinstance(sw, QMdiSubWindow):
+        return sw
+    added = list(dict.fromkeys(handle.get("added") or ()))
+    if len(added) != 1 or handle.get("fired"):
+        return sw
+    start = int(handle.get("start", -1))
+    if start >= 0 and _doc_edit_count(handle.get("doc")) > start:
+        return sw
+    try:
+        new_sw = mw._find_subwindow_for_doc(added[0])
+    except Exception:
+        new_sw = None
+    if new_sw is None or new_sw is sw:
+        return sw
+    try:
+        print(f"[FunctionBundle] the step opened its result in a new view "
+              f"('{new_sw.windowTitle()}'): later steps run on it", flush=True)
+    except Exception:
+        pass
+    return new_sw
+
+
+def run_bundle_step(mw, st: dict, sw):
+    """One step of a bundle dropped on a view (the main window's
+    function_bundle branch): run it on `sw` and return the view the next
+    step runs on (view_after_step). Every drop step has applied by the time
+    _handle_command_drop returns, so nothing more is waited for."""
+    handle = arm_step_watch(mw, sw)
+    try:
+        mw._handle_command_drop(st, target_sw=sw)
+    finally:
+        detach_step_watch(handle)
+    return view_after_step(mw, sw, handle)
+
 # =============================  FunctionBundleDialog  =============================
 class FunctionBundleDialog(QDialog):
     SETTINGS_KEY = "functionbundles/v1"
@@ -972,65 +1104,10 @@ class FunctionBundleDialog(QDialog):
     })
 
     def _doc_edit_count(self, doc) -> int:
-        """
-        Best-effort edit-generation counter. Different SASpro doc classes have
-        used different names over time; try each and fall back to len(history).
-        """
-        if doc is None:
-            return -1
-        for attr in ("edit_count", "_edit_count", "revision", "_revision", "version"):
-            try:
-                v = getattr(doc, attr, None)
-                if callable(v):
-                    v = v()
-                if isinstance(v, int):
-                    return v
-            except Exception:
-                pass
-        # Fallback: length of history / undo stack if present
-        for attr in ("history", "_history", "undo_stack", "_undo_stack"):
-            try:
-                h = getattr(doc, attr, None)
-                if h is not None:
-                    return len(h)
-            except Exception:
-                pass
-        return -1
+        return _doc_edit_count(doc)
 
-    def arm_doc_change_watcher(self, sw):
-
-        try:
-            view = sw.widget() if sw is not None else None
-            doc  = getattr(view, "document", None)
-        except Exception:
-            doc = None
-
-        handle = {
-            "doc":        doc,
-            "fired":      False,
-            "start":      self._doc_edit_count(doc) if doc is not None else -1,
-            "connected":  False,
-            "sig":        None,
-            "listener":   None,
-        }
-
-        if doc is None:
-            return handle
-
-        def _on_changed(*_a, **_kw):
-            handle["fired"] = True
-
-        sig = getattr(doc, "changed", None)
-        if sig is not None:
-            try:
-                sig.connect(_on_changed)
-                handle["sig"] = sig
-                handle["listener"] = _on_changed
-                handle["connected"] = True
-            except Exception:
-                pass
-
-        return handle
+    def arm_doc_change_watcher(self, sw, mw=None):
+        return arm_step_watch(mw if mw is not None else self.parent(), sw)
 
     def _wait_for_doc_change(self, mw, sw, cid: str, handle: dict | None = None,
                              *, timeout_ms: int = 120_000,
@@ -1052,12 +1129,20 @@ class FunctionBundleDialog(QDialog):
 
         # If caller forgot to arm, do the old behavior (best-effort).
         if handle is None:
-            handle = self.arm_doc_change_watcher(sw)
+            handle = self.arm_doc_change_watcher(sw, mw)
 
         doc = handle.get("doc")
         if doc is None:
             self._pump_events(0)
             return "no_doc"
+
+        # The step put its result in a new view (Crop or Cosmic Clarity set
+        # to open a new view): the target never changes, so that is done too.
+        if handle.get("added") and not handle.get("fired"):
+            self._detach_doc_change_watcher(handle)
+            self._wait_for_cosmicclarity(mw)
+            self._pump_events(0)
+            return "new_view_sync"
 
         # If the signal already fired synchronously between arm and now,
         # we're done immediately.
@@ -1088,6 +1173,9 @@ class FunctionBundleDialog(QDialog):
                 if start_count >= 0 and cur > start_count:
                     reason = "count"
                     break
+                if handle.get("added"):
+                    reason = "new_view"
+                    break
 
                 # Keep spinning while CC is running regardless of timeout
                 if self._is_cc_running(mw):
@@ -1109,13 +1197,7 @@ class FunctionBundleDialog(QDialog):
         return reason
 
     def _detach_doc_change_watcher(self, handle: dict):
-        if not handle or not handle.get("connected"):
-            return
-        try:
-            handle["sig"].disconnect(handle["listener"])
-        except Exception:
-            pass
-        handle["connected"] = False
+        detach_step_watch(handle)
 
     # ---------- CC wait helpers ----------
     def _is_cc_running(self, mw) -> bool:
@@ -1927,19 +2009,19 @@ class FunctionBundleDialog(QDialog):
             else:
                 _fb(f"  BEGIN step[{i}/{total}] cid={cid} payload={repr(_shown)}")
 
+            _watch = None
             try:
                 # Arm BEFORE the step runs — many tools apply synchronously
                 # inside _handle_command_drop and emit `changed` before we'd
                 # otherwise have a listener attached.
-                _watch = self.arm_doc_change_watcher(sw)
+                _watch = self.arm_doc_change_watcher(sw, mw)
 
                 mw._handle_command_drop(st, target_sw=sw)
 
-                # Wait for this step's document mutation to actually land before
-                # moving on. Tools that spawn background workers (Statistical
-                # Stretch, GraXpert, Cosmic Clarity, RC-Astro, etc.) return from
-                # HCD immediately, and the next step would otherwise run on the
-                # pre-edit image. Known no-op cids skip this wait.
+                # Wait for this step's edit to land before moving on: a change
+                # to the target, or a new view holding the result. Every drop
+                # step applies before _handle_command_drop returns (checked
+                # 2026-12-14), so this is a safety net. Known no-op cids skip it.
                 _reason = self._wait_for_doc_change(mw, sw, str(cid), _watch)
 
                 if str(cid).lower().startswith("cosmic"):
@@ -1947,12 +2029,18 @@ class FunctionBundleDialog(QDialog):
                 else:
                     _fb(f"  END   step[{i}/{total}] cid={cid} OK (waiter={_reason})")
 
+                # Crop or Cosmic Clarity set to open a new view: the later
+                # steps work on that result, not on the original.
+                sw = view_after_step(mw, sw, _watch)
+
             except Exception as e:
                 errors.append(str(e))
                 if str(cid).lower().startswith("cosmic"):
                     _fb(f"  <<< END   CC step[{i}/{total}] cid={cid} ERROR: {e!r}")
                 else:
                     _fb(f"  END   step[{i}/{total}] cid={cid} ERROR: {e!r}")
+            finally:
+                detach_step_watch(_watch)
 
             self._progress_set_step(i, total, label, done=i)
             self._pump_events(0)

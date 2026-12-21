@@ -75,11 +75,40 @@ spectrum comes out R&nbsp;=&nbsp;G&nbsp;=&nbsp;B (&sect;2.5).</p>
 flat-unity curve. These are read from the shipped <code>sasp_data.fits</code>
 plus a per-user <code>usercustomcurves.fits</code>, and every choice is
 remembered.</p>
-<p><b>OSC or DSLR camera:</b> pick the camera's own R, G and B colour curves
-(the ones published for ZWO and other colour cameras) as the R/G/B filters and
-<code>100%_QE_CURVE</code> as the <b>Sensor (QE)</b>: those colour curves
-already include the sensor's QE, so choosing the sensor's QE as well would
-count it twice.</p>
+<p><b>Camera</b> picks <i>Mono camera + filters</i> or <i>One-shot colour (OSC)
+camera</i>. For an OSC camera, DSLR or smart telescope, choose it in <b>OSC
+camera</b> (type part of the name to search, e.g. <code>533</code> or
+<code>Seestar</code>). Its own R, G and B curves fill the R/G/B rows, greyed out,
+and the <b>Sensor (QE)</b> row shows <code>100%_QE_CURVE</code>: the camera's
+curves already hold the sensor's QE and its Bayer filters, so the sensor must not
+count twice. Cameras with the same sensor share its curves; each entry's tooltip
+names the sensor, the camera's front window and where the curves came from.</p>
+<ul>
+  <li><b>A camera with a UV/IR-cut window</b> (ZWO's colour cameras, and others
+      whose maker says so; the tooltip tells): the window is part of its curves.
+      Put only extra filters, such as a light-pollution or dual-band filter, in the
+      LP/Cut rows.</li>
+  <li><b>A camera with a clear (AR-coated) window</b>, or one whose maker doesn't
+      say, passes infrared, and its curves do too: put the UV/IR-cut or
+      light-pollution filter you image through in an LP/Cut row. Left empty, the
+      calibration assumes the infrared reached the sensor.</li>
+  <li><b>Smart telescopes</b> (Seestar, DWARF, Vespera, &hellip;) have one entry per
+      built-in filter: pick the one you imaged through, e.g. <i>ZWO Seestar S50
+      (duo-band LP filter)</i>. Makers publish only the passbands of these filters,
+      so their shapes are modelled from those numbers. Two sensors have no
+      published curve at all (the DWARF DRACO's and the Seestar S30 Plus's); their
+      entries use the typical curve of modern Sony sensors, and SSSC's later stages
+      correct what is left. The old <code>IMX462_SEESTAR</code> sensor curve is
+      gone; settings and presets that named it now use <i>ZWO Seestar S50 (UV/IR-cut
+      filter)</i>.</li>
+  <li><b>DSLRs and mirrorless cameras</b> are whole-camera curves with the stock
+      filter in place. A full-spectrum (modified) Canon has its own entries.</li>
+</ul>
+<p>All sensor and camera curves are stored as photon QE. Sensor makers' "relative
+response" charts are per unit of energy, so those were converted (&times; 550&nbsp;nm /
+&lambda;), because the calibration counts photons.</p>
+<p>Switching back to <i>Mono camera + filters</i> brings back the sensor and
+filters you had chosen there.</p>
 <ul>
   <li><b>Filter / Sensor Curves&hellip;</b> &mdash; opens the
       <a href="curve_manager.html" style="color:#88ffcc;">Curve Manager</a>, the one
@@ -99,6 +128,45 @@ count it twice.</p>
       detection threshold. Auto finds it for you (&sect;2.1); uncheck Auto to
       force a value.</li>
 </ul>
+
+<h3>Narrowband filters</h3>
+<p>For narrowband data, <a href="nbextract.html" style="color:#88ffcc;">NBExtract</a>
+is still the better route: it splits the image into its lines and you treat each one
+as a mono image. When you do want SPCC on a narrowband image, <b>Narrowband&hellip;</b>
+(next to <b>Filter / Sensor Curves&hellip;</b>) builds the filters from their line
+and bandwidth:</p>
+<ul>
+  <li><b>Mono camera: one narrowband filter per channel</b> &mdash; pick each
+      channel's line and FWHM, or click <b>SHO</b> / <b>HOO</b>. The filters are
+      named by line and width (<code>NB_SII_3NM</code>, <code>NB_HA_3NM</code>,
+      <code>NB_OIII_3NM</code>) and the camera switches to <i>Mono camera +
+      filters</i>.</li>
+  <li><b>Multi-band filter</b> (dual, tri or quad band, e.g. on an OSC camera)
+      &mdash; tick its lines and set each FWHM. It goes in an LP/Cut row, e.g.
+      <code>NB_OIII_7NM+HA_7NM</code>, and the OSC camera stays chosen.</li>
+</ul>
+<p>Use the FWHM the filter's maker publishes. In fast optics (about f/4 and
+faster) the passband shifts a few nm to the blue and widens: use the maker's
+fast-optics figures, or add 1&ndash;2&nbsp;nm. The curves are flat-topped with
+steep sides and a 95&nbsp;% peak. They are saved to your curve library, where the
+Curve Manager can edit them. A preset, shortcut or command line that names an
+<code>NB_</code> filter this computer doesn't have builds it from the name.</p>
+<p><b>Narrowband balance</b> appears when every channel has one narrowband
+filter on a mono camera:</p>
+<ul>
+  <li><b>White stars</b> (default) &mdash; the White Reference star comes out
+      white, as with broadband filters. Each filter sees only a sliver of the
+      star's spectrum, so the balance is set by starlight at three
+      wavelengths.</li>
+  <li><b>Equal line flux</b> &mdash; equal emission-line energy in each channel's
+      line comes out equal, so the nebula shows its real line ratios (H&alpha;
+      usually dominates). Stars come out tinted.</li>
+</ul>
+<p>Through a narrow H&alpha; or H&beta; filter (15&nbsp;nm or narrower), hot stars
+(B&minus;V below 0.4, or Gaia BP&minus;RP below 0.6) are left out. Their Balmer
+absorption is deeper than the Gaia XP spectra show at XP's resolution, so they
+read fainter than their spectra predict. The cut is skipped if it would leave
+fewer than 20 stars.</p>
 
 <h3>What Calibrate does</h3>
 <ul>
@@ -131,7 +199,8 @@ count it twice.</p>
       predicts the star too blue (on ngc1333, measured/expected R/G had an IQR of
       1.21&ndash;1.79 for templates against 1.02&ndash;1.05 for XP).</li>
   <li><b>Photometry</b> of the <b>brightest 500</b> matched stars that have a
-      spectrum: annulus-background-subtracted aperture sums per channel.</li>
+      spectrum: annulus-background-subtracted aperture sums per channel.
+      Saturated and nearly saturated stars are left out first (&sect;2.4).</li>
   <li><b>The model</b> (&sect;2.4) is fitted and <b>applied</b> (&sect;2.5).</li>
 </ul>
 
@@ -201,6 +270,22 @@ settings saved in the SPCC window. A shortcut or step keeps the settings it was
 made with; a step with an empty preset uses whatever the SPCC window has saved.
 A run from a shortcut or bundle plate-solves an image that isn't solved yet.
 Scripts can call it as <code>ctx.run_command('sfcc', {})</code>.</p>
+<p>From the command line, with no window:
+<code>setiastrosuitepro process spcc -i stack.fits -o spcc.fits</code>. Options
+left out take the settings saved in this window, so a chain set up here needs
+none; <code>--sensor</code>, <code>--r-filter</code> and the others override
+them, and <code>setiastrosuitepro process spcc --list-curves</code> lists the
+names they take. <code>--osc-camera "ASI2600MC Pro"</code> picks an OSC camera
+instead of the sensor and R/G/B filters (a unique part of the name is enough;
+<code>--osc-camera mono</code> goes back to the filters). An unsolved image is
+plate-solved first.</p>
+<p>Narrowband filters are named by line and width and need no curve:
+<code>--r-filter NB_SII_3NM --g-filter NB_HA_3NM --b-filter NB_OIII_3NM</code>,
+or <code>--lp-filter NB_OIII_7NM+HA_7NM</code> for a dual-band filter. The lines
+are <code>HA</code>, <code>HB</code>, <code>OIII</code>, <code>SII</code> and
+<code>NII</code>, or a wavelength in nm (<code>NB_589.0_10NM</code>).
+<code>--nb-balance line</code> picks Equal line flux, <code>white</code> White
+stars.</p>
 
 <h3>The SASP Viewer &mdash; see your optical chain against any star</h3>
 <p>Click <b>Open SASP Viewer</b> (under the filter lists) to launch a
@@ -366,7 +451,18 @@ say, the main-sequence <code>K5V</code> rather than <code>K5III</code>).</p>
 
 <h3>2.4 Photometry &amp; the three-model fit</h3>
 <p>The stars found at detection are measured where they were found (they are
-not detected a second time), capped to the brightest 500. For each kept star the aperture radii scale
+not detected a second time), capped to the brightest 500.</p>
+<p><b>Saturated stars are left out before the cap</b>, so it still fills. A
+star is left out when its core is flat-topped in any channel (4 or more
+pixels within 0.3&nbsp;% of the channel's peak) or reaches 95&nbsp;% of the
+brightest cores' level in any channel; the brightest cores stand for the
+level the frame clips at, which after darks and flats is not 1.0. A clipped
+core loses a different share of its light in each channel, so its colour is
+wrong, and a few such stars tilt the fit. The log line &ldquo;Left out N
+saturated or nearly saturated stars&rdquo; gives the count (48 on an
+NGC&nbsp;6819 2600MC master). When nothing is saturated this costs the
+brightest star or two. SSSC and NBExtract use the same test.</p>
+<p> For each kept star the aperture radii scale
 with the SEP semi-major axis <code>a</code>:</p>
 <div class="matheq">r=\mathrm{clip}(2.5\,a,\,2,\,12)\,,\;r_{\mathrm{in}}=\mathrm{clip}(3r,6,40)\,,\;r_{\mathrm{out}}=\mathrm{clip}(5r,r_{\mathrm{in}}{+}2,60)</div>
 <p>Each channel's background-subtracted flux comes from an annulus-estimated

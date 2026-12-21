@@ -8824,6 +8824,320 @@ Verwendet die Sternpositionen, die die Frame-Metriken messen, und misst sie zuer
       <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
       <translation>Listet die Frames jedes Filters unter einer Überschrift statt unter einer pro Belichtungszeit auf, sodass eine Sortierung nach Spalte alle gemeinsam einordnet. „Qualität vormarkieren“ und die Spalte „Bewertung“ vergleichen weiterhin jede Belichtungszeit für sich.</translation>
     </message>
+    <message>
+      <source>Whole set</source>
+      <translation>Gesamter Satz</translation>
+    </message>
+    <message>
+      <source>Tracking / guiding</source>
+      <translation>Nachführung / Guiding</translation>
+    </message>
+    <message>
+      <source>Doubled stars / guider jump</source>
+      <translation>Verdoppelte Sterne / Guider-Sprung</translation>
+    </message>
+    <message>
+      <source>Out of focus</source>
+      <translation>Defokussiert</translation>
+    </message>
+    <message>
+      <source>Bad light (LP, Moon, dawn / dusk)</source>
+      <translation>Störlicht (Lichtverschmutzung, Mond, Dämmerung)</translation>
+    </message>
+    <message>
+      <source>Haze / clouds</source>
+      <translation>Dunst / Wolken</translation>
+    </message>
+    <message>
+      <source>Satellite / plane trails (noted, not flagged)</source>
+      <translation>Satelliten-/Flugzeugspuren (vermerkt, nicht markiert)</translation>
+    </message>
+    <message>
+      <source>Notes: 3-5σ from the night (not flagged)</source>
+      <translation>Vermerke: 3-5σ Abweichung von der Nacht (nicht markiert)</translation>
+    </message>
+    <message>
+      <source>Select Directory and a dropped folder load only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>„Verzeichnis auswählen“ und ein abgelegter Ordner laden nur Light-Frames: Flats, Darks, Bias-Frames und Master im Ordner werden ausgelassen. Den Typ eines Frames liefert sein Header (IMAGETYP), dann der Name eines Unterordners, in dem er liegt (Lights, Flats, Darks, Bias), dann sein Dateiname. Ein Frame, den nichts zuordnet, wird geladen.</translation>
+    </message>
+    <message>
+      <source>Interactive Metrics, Culling, and Analysis</source>
+      <translation>Interaktive Metriken, Aussortieren und Analyse</translation>
+    </message>
+    <message>
+      <source>Measures every frame (FWHM, eccentricity, background, star count, grade), plots the
+results in the Frame Metrics window, where you can flag outliers, and judges each
+frame against every frame of its filter (same target, filter and exposure) and
+against the rest of its night, the larger difference counting: bad light,
+focus, tracking, doubled stars (guider jump / wind), haze / clouds and satellite trails.
+5σ or more is flagged; 3-5σ gets a note. The Quality column and the Analysis
+Summary window say why. Measured once per set of frames; clicking again reopens the
+windows and keeps your own flag changes.</source>
+      <translation>Misst jeden Frame (FWHM, Exzentrizität, Hintergrund, Sternanzahl, Bewertung), stellt die
+Ergebnisse im Fenster „Frame-Metriken“ dar, wo Sie Ausreißer markieren können, und beurteilt
+jeden Frame im Vergleich zu allen Frames seines Filters (gleiches Ziel, gleicher Filter, gleiche Belichtung)
+und zum Rest seiner Nacht, wobei die größere Abweichung zählt: Störlicht,
+Fokus, Nachführung, verdoppelte Sterne (Guider-Sprung / Wind), Dunst / Wolken und Satellitenspuren.
+Ab 5σ wird markiert; 3-5σ ergibt einen Vermerk. Die Spalte „Qualität“ und das Fenster
+„Analyseübersicht“ nennen den Grund. Gemessen wird einmal pro Satz Frames; ein erneuter Klick öffnet die
+Fenster wieder und behält Ihre eigenen Änderungen an den Markierungen.</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. The analysis and the Grade column still compare each exposure length on its own.</source>
+      <translation>Listet die Frames jedes Filters unter einer Überschrift statt unter einer pro Belichtungszeit auf, sodass eine Sortierung nach Spalte alle gemeinsam einordnet. Die Analyse und die Spalte „Bewertung“ vergleichen weiterhin jede Belichtungszeit für sich.</translation>
+    </message>
+    <message>
+      <source>Filled in by Interactive Metrics, Culling, and Analysis.</source>
+      <translation>Wird von „Interaktive Metriken, Aussortieren und Analyse“ ausgefüllt.</translation>
+    </message>
+    <message>
+      <source>Why the analysis flagged or noted the frame.</source>
+      <translation>Warum die Analyse den Frame markiert oder vermerkt hat.</translation>
+    </message>
+    <message>
+      <source>Load frames first: click Select Images, or Select Directory for a whole folder. You can also drop files or folders on this window.</source>
+      <translation>Laden Sie zuerst Frames: Klicken Sie auf „Bilder auswählen“ oder für einen ganzen Ordner auf „Verzeichnis auswählen“. Sie können auch Dateien oder Ordner auf dieses Fenster ziehen.</translation>
+    </message>
+    <message>
+      <source>No frames are flagged yet. Click a frame and press F to flag it, or use Interactive Metrics, Culling, and Analysis.</source>
+      <translation>Es sind noch keine Frames markiert. Klicken Sie auf einen Frame und drücken Sie F, um ihn zu markieren, oder verwenden Sie „Interaktive Metriken, Aussortieren und Analyse“.</translation>
+    </message>
+    <message>
+      <source>No images to judge.</source>
+      <translation>Keine Bilder zu beurteilen.</translation>
+    </message>
+    <message>
+      <source>Analysis flagged {0} of {1}. The Quality column and the Analysis Summary say why.</source>
+      <translation>Die Analyse hat {0} von {1} markiert. Die Spalte „Qualität“ und die „Analyseübersicht“ nennen den Grund.</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure.</source>
+      <translation>{0} Frame(s) nicht beurteilt: weniger als 5 Frames mit gleichem Ziel, Filter und gleicher Belichtung.</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>KI-Modell:</translation>
+    </message>
+    <message>
+      <source>{0} frame was not counted: its only marks were shorter than {1} px (cosmic rays or hot pixels) or an amp-glow ray at the frame edge.
+</source>
+      <translation>{0} Frame wurde nicht gezählt: Seine einzigen Erkennungen waren kürzer als {1} px (kosmische Strahlung oder Hotpixel) oder ein Amp-Glow-Strahl am Bildrand.
+</translation>
+    </message>
+    <message>
+      <source>{0} frames were not counted: their only marks were shorter than {1} px (cosmic rays or hot pixels) or amp-glow rays at the frame edge.
+</source>
+      <translation>{0} Frames wurden nicht gezählt: Ihre einzigen Erkennungen waren kürzer als {1} px (kosmische Strahlung oder Hotpixel) oder Amp-Glow-Strahlen am Bildrand.
+</translation>
+    </message>
+    <message>
+      <source>Nothing judged yet. Clear Flags removed the findings; Judge Again brings them back.</source>
+      <translation>Noch nichts beurteilt. „Markierungen löschen“ hat die Befunde entfernt; „Erneut beurteilen“ bringt sie zurück.</translation>
+    </message>
+    <message>
+      <source>The analysis flagged {0} of {1} frames.</source>
+      <translation>Die Analyse hat {0} von {1} Frames markiert.</translation>
+    </message>
+    <message>
+      <source>{0} are flagged now.</source>
+      <translation>Jetzt markiert: {0}.</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure, or not measured.</source>
+      <translation>{0} Frame(s) nicht beurteilt: weniger als 5 Frames mit gleichem Ziel, Filter und gleicher Belichtung, oder nicht gemessen.</translation>
+    </message>
+    <message>
+      <source>Nothing Blink can open was dropped. It opens FITS, XISF, TIFF, PNG, JPEG and camera raw files, and folders of them.</source>
+      <translation>Es wurde nichts abgelegt, was Blink öffnen kann. Blink öffnet FITS-, XISF-, TIFF-, PNG-, JPEG- und Kamera-RAW-Dateien sowie Ordner mit solchen Dateien.</translation>
+    </message>
+    <message>
+      <source>Those frames are already in the list.</source>
+      <translation>Diese Frames sind bereits in der Liste.</translation>
+    </message>
+    <message>
+      <source>No light frames in what was dropped.</source>
+      <translation>Unter den abgelegten Elementen sind keine Light-Frames.</translation>
+    </message>
+    <message>
+      <source>Skipped 1 dropped item Blink can't open.</source>
+      <translation>1 abgelegtes Element übersprungen, das Blink nicht öffnen kann.</translation>
+    </message>
+    <message>
+      <source>Skipped {0} dropped items Blink can't open.</source>
+      <translation>{0} abgelegte Elemente übersprungen, die Blink nicht öffnen kann.</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): the sky is saturated</source>
+      <translation>Störlicht (Lichtverschmutzung, Mond oder Dämmerung): Himmel gesättigt</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): brighter sky, {0:.0f}σ</source>
+      <translation>Störlicht (Lichtverschmutzung, Mond oder Dämmerung): hellerer Himmel, {0:.0f}σ</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}σ</source>
+      <translation>Störlicht (Lichtverschmutzung, Mond oder Dämmerung): Himmel +{0:.0f}%, {1:.0f}σ</translation>
+    </message>
+    <message>
+      <source>soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.0f}σ</source>
+      <translation>unscharfe Sterne (Seeing oder Fokus): FWHM {0:.1f} vs. {1:.1f} px bei diesem Filter, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}σ</source>
+      <translation>defokussiert: FWHM {0:.1f} vs. {1:.1f} px, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} px, {1:.1f}x the ideal {2:.1f} px</source>
+      <translation>defokussiert: FWHM {0:.1f} px, das {1:.1f}-Fache des Idealwerts von {2:.1f} px</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>Nachführung / Guiding: Sterne {0:.1f}x so lang wie breit (normal in dieser Nacht: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars dragged into {0} parallel streaks</source>
+      <translation>Nachführung / Guiding: Sterne zu {0} parallelen Strichen verzogen</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.0f}σ</source>
+      <translation>Nachführung / Guiding: Exzentrizität {0:.2f} vs. {1:.2f} bei diesem Filter, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}σ</source>
+      <translation>Nachführung / Guiding: Exzentrizität {0:.2f} vs. {1:.2f}, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind): second image {0:.0f} px away</source>
+      <translation>verdoppelte Sterne (Guider-Sprung / Wind): zweites Bild {0:.0f} px entfernt</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind)</source>
+      <translation>verdoppelte Sterne (Guider-Sprung / Wind)</translation>
+    </message>
+    <message>
+      <source>guider jump / wind: {0:.1f}x the stars of the frames either side</source>
+      <translation>Guider-Sprung / Wind: {0:.1f}-mal so viele Sterne wie die Frames davor und danach</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}σ</source>
+      <translation>Dunst / Wolken: {0} Sterne vs. {1:.0f} bei diesem Filter, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f}, {2:.1f}σ</source>
+      <translation>Dunst / Wolken: {0} Sterne vs. {1:.0f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: {0:.1f}σ</source>
+      <translation>hellerer Himmel: {0:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: +{0:.0f}%, {1:.1f}σ</source>
+      <translation>hellerer Himmel: +{0:.0f}%, {1:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}σ</source>
+      <translation>unschärfere Sterne: FWHM {0:.1f} vs. {1:.1f} px bei diesem Filter, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}σ</source>
+      <translation>unschärfere Sterne: FWHM {0:.1f} vs. {1:.1f} px, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>soft all night: FWHM {0:.1f}x the ideal {1:.1f} px</source>
+      <translation>die ganze Nacht unscharf: FWHM das {0:.1f}-Fache des Idealwerts von {1:.1f} px</translation>
+    </message>
+    <message>
+      <source>slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>leicht gestreckte Sterne: {0:.1f}x so lang wie breit (normal in dieser Nacht: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.1f}σ</source>
+      <translation>länglichere Sterne: Exzentrizität {0:.2f} vs. {1:.2f} bei diesem Filter, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}σ</source>
+      <translation>länglichere Sterne: Exzentrizität {0:.2f} vs. {1:.2f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars, {0:.0f} px away</source>
+      <translation>schwaches zweites Bild der Sterne, {0:.0f} px entfernt</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars</source>
+      <translation>schwaches zweites Bild der Sterne</translation>
+    </message>
+    <message>
+      <source>{0} satellite / plane trails</source>
+      <translation>{0} Satelliten-/Flugzeugspuren</translation>
+    </message>
+    <message>
+      <source>satellite / plane trail across {0:.0f}% of the frame</source>
+      <translation>Satelliten-/Flugzeugspur über {0:.0f}% des Frames</translation>
+    </message>
+    <message>
+      <source>brighter sky (+{0:.0f}%)</source>
+      <translation>hellerer Himmel (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>very bright sky (+{0:.0f}%)</source>
+      <translation>sehr heller Himmel (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>noisy brighter sky (+{0:.0f}%)</source>
+      <translation>hellerer, verrauschter Himmel (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f} vs {1:.2f})</source>
+      <translation>ungleichmäßiger Hintergrund ({0:.2f} vs. {1:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f})</source>
+      <translation>ungleichmäßiger Hintergrund ({0:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background</source>
+      <translation>ungleichmäßiger Hintergrund</translation>
+    </message>
+    <message>
+      <source>few stars ({0} vs {1:.0f})</source>
+      <translation>wenige Sterne ({0} vs. {1:.0f})</translation>
+    </message>
+    <message>
+      <source>no stars (high end {0:.0f})</source>
+      <translation>keine Sterne (die besten Frames haben {0:.0f})</translation>
+    </message>
+    <message>
+      <source>soft stars (FWHM {0:.1f} vs {1:.1f})</source>
+      <translation>unscharfe Sterne (FWHM {0:.1f} vs. {1:.1f})</translation>
+    </message>
+    <message>
+      <source>eccentricity {0:.2f} vs {1:.2f}</source>
+      <translation>Exzentrizität {0:.2f} vs. {1:.2f}</translation>
+    </message>
+    <message>
+      <source>trailing (ecc {0:.2f} vs {1:.2f}, FWHM {2:.1f} vs {3:.1f})</source>
+      <translation>verzogene Sterne (Exz. {0:.2f} vs. {1:.2f}, FWHM {2:.1f} vs. {3:.1f})</translation>
+    </message>
+    <message>
+      <source>no stars in this set</source>
+      <translation>keine Sterne in diesem Satz</translation>
+    </message>
+    <message>
+      <source>no stars, sky much brighter than the rest of the target</source>
+      <translation>keine Sterne, Himmel viel heller als beim Rest des Ziels</translation>
+    </message>
+    <message>
+      <source>kept: the only frame on this part of the sky</source>
+      <translation>behalten: der einzige Frame dieses Himmelsausschnitts</translation>
+    </message>
+    <message>
+      <source>low grade ({0:.0f})</source>
+      <translation>niedrige Bewertung ({0:.0f})</translation>
+    </message>
+    <message>
+      <source>low grade</source>
+      <translation>niedrige Bewertung</translation>
+    </message>
   </context>
   <context>
     <name>BlinkTab</name>
@@ -10960,6 +11274,320 @@ Verwendet die Sternpositionen, die die Frame-Metriken messen, und misst sie zuer
     <message>
       <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
       <translation>Listet die Frames jedes Filters unter einer Überschrift statt unter einer pro Belichtungszeit auf, sodass eine Sortierung nach Spalte alle gemeinsam einordnet. „Qualität vormarkieren“ und die Spalte „Bewertung“ vergleichen weiterhin jede Belichtungszeit für sich.</translation>
+    </message>
+    <message>
+      <source>Whole set</source>
+      <translation>Gesamter Satz</translation>
+    </message>
+    <message>
+      <source>Tracking / guiding</source>
+      <translation>Nachführung / Guiding</translation>
+    </message>
+    <message>
+      <source>Doubled stars / guider jump</source>
+      <translation>Verdoppelte Sterne / Guider-Sprung</translation>
+    </message>
+    <message>
+      <source>Out of focus</source>
+      <translation>Defokussiert</translation>
+    </message>
+    <message>
+      <source>Bad light (LP, Moon, dawn / dusk)</source>
+      <translation>Störlicht (Lichtverschmutzung, Mond, Dämmerung)</translation>
+    </message>
+    <message>
+      <source>Haze / clouds</source>
+      <translation>Dunst / Wolken</translation>
+    </message>
+    <message>
+      <source>Satellite / plane trails (noted, not flagged)</source>
+      <translation>Satelliten-/Flugzeugspuren (vermerkt, nicht markiert)</translation>
+    </message>
+    <message>
+      <source>Notes: 3-5σ from the night (not flagged)</source>
+      <translation>Vermerke: 3-5σ Abweichung von der Nacht (nicht markiert)</translation>
+    </message>
+    <message>
+      <source>Select Directory and a dropped folder load only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>„Verzeichnis auswählen“ und ein abgelegter Ordner laden nur Light-Frames: Flats, Darks, Bias-Frames und Master im Ordner werden ausgelassen. Den Typ eines Frames liefert sein Header (IMAGETYP), dann der Name eines Unterordners, in dem er liegt (Lights, Flats, Darks, Bias), dann sein Dateiname. Ein Frame, den nichts zuordnet, wird geladen.</translation>
+    </message>
+    <message>
+      <source>Interactive Metrics, Culling, and Analysis</source>
+      <translation>Interaktive Metriken, Aussortieren und Analyse</translation>
+    </message>
+    <message>
+      <source>Measures every frame (FWHM, eccentricity, background, star count, grade), plots the
+results in the Frame Metrics window, where you can flag outliers, and judges each
+frame against every frame of its filter (same target, filter and exposure) and
+against the rest of its night, the larger difference counting: bad light,
+focus, tracking, doubled stars (guider jump / wind), haze / clouds and satellite trails.
+5σ or more is flagged; 3-5σ gets a note. The Quality column and the Analysis
+Summary window say why. Measured once per set of frames; clicking again reopens the
+windows and keeps your own flag changes.</source>
+      <translation>Misst jeden Frame (FWHM, Exzentrizität, Hintergrund, Sternanzahl, Bewertung), stellt die
+Ergebnisse im Fenster „Frame-Metriken“ dar, wo Sie Ausreißer markieren können, und beurteilt
+jeden Frame im Vergleich zu allen Frames seines Filters (gleiches Ziel, gleicher Filter, gleiche Belichtung)
+und zum Rest seiner Nacht, wobei die größere Abweichung zählt: Störlicht,
+Fokus, Nachführung, verdoppelte Sterne (Guider-Sprung / Wind), Dunst / Wolken und Satellitenspuren.
+Ab 5σ wird markiert; 3-5σ ergibt einen Vermerk. Die Spalte „Qualität“ und das Fenster
+„Analyseübersicht“ nennen den Grund. Gemessen wird einmal pro Satz Frames; ein erneuter Klick öffnet die
+Fenster wieder und behält Ihre eigenen Änderungen an den Markierungen.</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. The analysis and the Grade column still compare each exposure length on its own.</source>
+      <translation>Listet die Frames jedes Filters unter einer Überschrift statt unter einer pro Belichtungszeit auf, sodass eine Sortierung nach Spalte alle gemeinsam einordnet. Die Analyse und die Spalte „Bewertung“ vergleichen weiterhin jede Belichtungszeit für sich.</translation>
+    </message>
+    <message>
+      <source>Filled in by Interactive Metrics, Culling, and Analysis.</source>
+      <translation>Wird von „Interaktive Metriken, Aussortieren und Analyse“ ausgefüllt.</translation>
+    </message>
+    <message>
+      <source>Why the analysis flagged or noted the frame.</source>
+      <translation>Warum die Analyse den Frame markiert oder vermerkt hat.</translation>
+    </message>
+    <message>
+      <source>Load frames first: click Select Images, or Select Directory for a whole folder. You can also drop files or folders on this window.</source>
+      <translation>Laden Sie zuerst Frames: Klicken Sie auf „Bilder auswählen“ oder für einen ganzen Ordner auf „Verzeichnis auswählen“. Sie können auch Dateien oder Ordner auf dieses Fenster ziehen.</translation>
+    </message>
+    <message>
+      <source>No frames are flagged yet. Click a frame and press F to flag it, or use Interactive Metrics, Culling, and Analysis.</source>
+      <translation>Es sind noch keine Frames markiert. Klicken Sie auf einen Frame und drücken Sie F, um ihn zu markieren, oder verwenden Sie „Interaktive Metriken, Aussortieren und Analyse“.</translation>
+    </message>
+    <message>
+      <source>No images to judge.</source>
+      <translation>Keine Bilder zu beurteilen.</translation>
+    </message>
+    <message>
+      <source>Analysis flagged {0} of {1}. The Quality column and the Analysis Summary say why.</source>
+      <translation>Die Analyse hat {0} von {1} markiert. Die Spalte „Qualität“ und die „Analyseübersicht“ nennen den Grund.</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure.</source>
+      <translation>{0} Frame(s) nicht beurteilt: weniger als 5 Frames mit gleichem Ziel, Filter und gleicher Belichtung.</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>KI-Modell:</translation>
+    </message>
+    <message>
+      <source>{0} frame was not counted: its only marks were shorter than {1} px (cosmic rays or hot pixels) or an amp-glow ray at the frame edge.
+</source>
+      <translation>{0} Frame wurde nicht gezählt: Seine einzigen Erkennungen waren kürzer als {1} px (kosmische Strahlung oder Hotpixel) oder ein Amp-Glow-Strahl am Bildrand.
+</translation>
+    </message>
+    <message>
+      <source>{0} frames were not counted: their only marks were shorter than {1} px (cosmic rays or hot pixels) or amp-glow rays at the frame edge.
+</source>
+      <translation>{0} Frames wurden nicht gezählt: Ihre einzigen Erkennungen waren kürzer als {1} px (kosmische Strahlung oder Hotpixel) oder Amp-Glow-Strahlen am Bildrand.
+</translation>
+    </message>
+    <message>
+      <source>Nothing judged yet. Clear Flags removed the findings; Judge Again brings them back.</source>
+      <translation>Noch nichts beurteilt. „Markierungen löschen“ hat die Befunde entfernt; „Erneut beurteilen“ bringt sie zurück.</translation>
+    </message>
+    <message>
+      <source>The analysis flagged {0} of {1} frames.</source>
+      <translation>Die Analyse hat {0} von {1} Frames markiert.</translation>
+    </message>
+    <message>
+      <source>{0} are flagged now.</source>
+      <translation>Jetzt markiert: {0}.</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure, or not measured.</source>
+      <translation>{0} Frame(s) nicht beurteilt: weniger als 5 Frames mit gleichem Ziel, Filter und gleicher Belichtung, oder nicht gemessen.</translation>
+    </message>
+    <message>
+      <source>Nothing Blink can open was dropped. It opens FITS, XISF, TIFF, PNG, JPEG and camera raw files, and folders of them.</source>
+      <translation>Es wurde nichts abgelegt, was Blink öffnen kann. Blink öffnet FITS-, XISF-, TIFF-, PNG-, JPEG- und Kamera-RAW-Dateien sowie Ordner mit solchen Dateien.</translation>
+    </message>
+    <message>
+      <source>Those frames are already in the list.</source>
+      <translation>Diese Frames sind bereits in der Liste.</translation>
+    </message>
+    <message>
+      <source>No light frames in what was dropped.</source>
+      <translation>Unter den abgelegten Elementen sind keine Light-Frames.</translation>
+    </message>
+    <message>
+      <source>Skipped 1 dropped item Blink can't open.</source>
+      <translation>1 abgelegtes Element übersprungen, das Blink nicht öffnen kann.</translation>
+    </message>
+    <message>
+      <source>Skipped {0} dropped items Blink can't open.</source>
+      <translation>{0} abgelegte Elemente übersprungen, die Blink nicht öffnen kann.</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): the sky is saturated</source>
+      <translation>Störlicht (Lichtverschmutzung, Mond oder Dämmerung): Himmel gesättigt</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): brighter sky, {0:.0f}σ</source>
+      <translation>Störlicht (Lichtverschmutzung, Mond oder Dämmerung): hellerer Himmel, {0:.0f}σ</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}σ</source>
+      <translation>Störlicht (Lichtverschmutzung, Mond oder Dämmerung): Himmel +{0:.0f}%, {1:.0f}σ</translation>
+    </message>
+    <message>
+      <source>soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.0f}σ</source>
+      <translation>unscharfe Sterne (Seeing oder Fokus): FWHM {0:.1f} vs. {1:.1f} px bei diesem Filter, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}σ</source>
+      <translation>defokussiert: FWHM {0:.1f} vs. {1:.1f} px, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} px, {1:.1f}x the ideal {2:.1f} px</source>
+      <translation>defokussiert: FWHM {0:.1f} px, das {1:.1f}-Fache des Idealwerts von {2:.1f} px</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>Nachführung / Guiding: Sterne {0:.1f}x so lang wie breit (normal in dieser Nacht: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars dragged into {0} parallel streaks</source>
+      <translation>Nachführung / Guiding: Sterne zu {0} parallelen Strichen verzogen</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.0f}σ</source>
+      <translation>Nachführung / Guiding: Exzentrizität {0:.2f} vs. {1:.2f} bei diesem Filter, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}σ</source>
+      <translation>Nachführung / Guiding: Exzentrizität {0:.2f} vs. {1:.2f}, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind): second image {0:.0f} px away</source>
+      <translation>verdoppelte Sterne (Guider-Sprung / Wind): zweites Bild {0:.0f} px entfernt</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind)</source>
+      <translation>verdoppelte Sterne (Guider-Sprung / Wind)</translation>
+    </message>
+    <message>
+      <source>guider jump / wind: {0:.1f}x the stars of the frames either side</source>
+      <translation>Guider-Sprung / Wind: {0:.1f}-mal so viele Sterne wie die Frames davor und danach</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}σ</source>
+      <translation>Dunst / Wolken: {0} Sterne vs. {1:.0f} bei diesem Filter, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f}, {2:.1f}σ</source>
+      <translation>Dunst / Wolken: {0} Sterne vs. {1:.0f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: {0:.1f}σ</source>
+      <translation>hellerer Himmel: {0:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: +{0:.0f}%, {1:.1f}σ</source>
+      <translation>hellerer Himmel: +{0:.0f}%, {1:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}σ</source>
+      <translation>unschärfere Sterne: FWHM {0:.1f} vs. {1:.1f} px bei diesem Filter, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}σ</source>
+      <translation>unschärfere Sterne: FWHM {0:.1f} vs. {1:.1f} px, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>soft all night: FWHM {0:.1f}x the ideal {1:.1f} px</source>
+      <translation>die ganze Nacht unscharf: FWHM das {0:.1f}-Fache des Idealwerts von {1:.1f} px</translation>
+    </message>
+    <message>
+      <source>slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>leicht gestreckte Sterne: {0:.1f}x so lang wie breit (normal in dieser Nacht: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.1f}σ</source>
+      <translation>länglichere Sterne: Exzentrizität {0:.2f} vs. {1:.2f} bei diesem Filter, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}σ</source>
+      <translation>länglichere Sterne: Exzentrizität {0:.2f} vs. {1:.2f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars, {0:.0f} px away</source>
+      <translation>schwaches zweites Bild der Sterne, {0:.0f} px entfernt</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars</source>
+      <translation>schwaches zweites Bild der Sterne</translation>
+    </message>
+    <message>
+      <source>{0} satellite / plane trails</source>
+      <translation>{0} Satelliten-/Flugzeugspuren</translation>
+    </message>
+    <message>
+      <source>satellite / plane trail across {0:.0f}% of the frame</source>
+      <translation>Satelliten-/Flugzeugspur über {0:.0f}% des Frames</translation>
+    </message>
+    <message>
+      <source>brighter sky (+{0:.0f}%)</source>
+      <translation>hellerer Himmel (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>very bright sky (+{0:.0f}%)</source>
+      <translation>sehr heller Himmel (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>noisy brighter sky (+{0:.0f}%)</source>
+      <translation>hellerer, verrauschter Himmel (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f} vs {1:.2f})</source>
+      <translation>ungleichmäßiger Hintergrund ({0:.2f} vs. {1:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f})</source>
+      <translation>ungleichmäßiger Hintergrund ({0:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background</source>
+      <translation>ungleichmäßiger Hintergrund</translation>
+    </message>
+    <message>
+      <source>few stars ({0} vs {1:.0f})</source>
+      <translation>wenige Sterne ({0} vs. {1:.0f})</translation>
+    </message>
+    <message>
+      <source>no stars (high end {0:.0f})</source>
+      <translation>keine Sterne (die besten Frames haben {0:.0f})</translation>
+    </message>
+    <message>
+      <source>soft stars (FWHM {0:.1f} vs {1:.1f})</source>
+      <translation>unscharfe Sterne (FWHM {0:.1f} vs. {1:.1f})</translation>
+    </message>
+    <message>
+      <source>eccentricity {0:.2f} vs {1:.2f}</source>
+      <translation>Exzentrizität {0:.2f} vs. {1:.2f}</translation>
+    </message>
+    <message>
+      <source>trailing (ecc {0:.2f} vs {1:.2f}, FWHM {2:.1f} vs {3:.1f})</source>
+      <translation>verzogene Sterne (Exz. {0:.2f} vs. {1:.2f}, FWHM {2:.1f} vs. {3:.1f})</translation>
+    </message>
+    <message>
+      <source>no stars in this set</source>
+      <translation>keine Sterne in diesem Satz</translation>
+    </message>
+    <message>
+      <source>no stars, sky much brighter than the rest of the target</source>
+      <translation>keine Sterne, Himmel viel heller als beim Rest des Ziels</translation>
+    </message>
+    <message>
+      <source>kept: the only frame on this part of the sky</source>
+      <translation>behalten: der einzige Frame dieses Himmelsausschnitts</translation>
+    </message>
+    <message>
+      <source>low grade ({0:.0f})</source>
+      <translation>niedrige Bewertung ({0:.0f})</translation>
+    </message>
+    <message>
+      <source>low grade</source>
+      <translation>niedrige Bewertung</translation>
     </message>
   </context>
   <context>
@@ -37320,6 +37948,238 @@ wie viele Master seine Liste ergibt.</translation>
       <source>Stack the frames into the masters listed below.</source>
       <translation>Die Frames zu den unten aufgeführten Mastern stacken.</translation>
     </message>
+    <message>
+      <source>Whole set</source>
+      <translation>Gesamter Satz</translation>
+    </message>
+    <message>
+      <source>Tracking / guiding</source>
+      <translation>Nachführung / Guiding</translation>
+    </message>
+    <message>
+      <source>Doubled stars / guider jump</source>
+      <translation>Verdoppelte Sterne / Guider-Sprung</translation>
+    </message>
+    <message>
+      <source>Out of focus</source>
+      <translation>Defokussiert</translation>
+    </message>
+    <message>
+      <source>Bad light (LP, Moon, dawn / dusk)</source>
+      <translation>Störlicht (Lichtverschmutzung, Mond, Dämmerung)</translation>
+    </message>
+    <message>
+      <source>Haze / clouds</source>
+      <translation>Dunst / Wolken</translation>
+    </message>
+    <message>
+      <source>Satellite / plane trails (noted, not flagged)</source>
+      <translation>Satelliten-/Flugzeugspuren (vermerkt, nicht markiert)</translation>
+    </message>
+    <message>
+      <source>Notes: 3-5σ from the night (not flagged)</source>
+      <translation>Vermerke: 3-5σ Abweichung von der Nacht (nicht markiert)</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): the sky is saturated</source>
+      <translation>Störlicht (Lichtverschmutzung, Mond oder Dämmerung): Himmel gesättigt</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): brighter sky, {0:.0f}σ</source>
+      <translation>Störlicht (Lichtverschmutzung, Mond oder Dämmerung): hellerer Himmel, {0:.0f}σ</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}σ</source>
+      <translation>Störlicht (Lichtverschmutzung, Mond oder Dämmerung): Himmel +{0:.0f}%, {1:.0f}σ</translation>
+    </message>
+    <message>
+      <source>soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.0f}σ</source>
+      <translation>unscharfe Sterne (Seeing oder Fokus): FWHM {0:.1f} vs. {1:.1f} px bei diesem Filter, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}σ</source>
+      <translation>defokussiert: FWHM {0:.1f} vs. {1:.1f} px, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} px, {1:.1f}x the ideal {2:.1f} px</source>
+      <translation>defokussiert: FWHM {0:.1f} px, das {1:.1f}-Fache des Idealwerts von {2:.1f} px</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>Nachführung / Guiding: Sterne {0:.1f}x so lang wie breit (normal in dieser Nacht: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars dragged into {0} parallel streaks</source>
+      <translation>Nachführung / Guiding: Sterne zu {0} parallelen Strichen verzogen</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.0f}σ</source>
+      <translation>Nachführung / Guiding: Exzentrizität {0:.2f} vs. {1:.2f} bei diesem Filter, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}σ</source>
+      <translation>Nachführung / Guiding: Exzentrizität {0:.2f} vs. {1:.2f}, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind): second image {0:.0f} px away</source>
+      <translation>verdoppelte Sterne (Guider-Sprung / Wind): zweites Bild {0:.0f} px entfernt</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind)</source>
+      <translation>verdoppelte Sterne (Guider-Sprung / Wind)</translation>
+    </message>
+    <message>
+      <source>guider jump / wind: {0:.1f}x the stars of the frames either side</source>
+      <translation>Guider-Sprung / Wind: {0:.1f}-mal so viele Sterne wie die Frames davor und danach</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}σ</source>
+      <translation>Dunst / Wolken: {0} Sterne vs. {1:.0f} bei diesem Filter, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f}, {2:.1f}σ</source>
+      <translation>Dunst / Wolken: {0} Sterne vs. {1:.0f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: {0:.1f}σ</source>
+      <translation>hellerer Himmel: {0:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: +{0:.0f}%, {1:.1f}σ</source>
+      <translation>hellerer Himmel: +{0:.0f}%, {1:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}σ</source>
+      <translation>unschärfere Sterne: FWHM {0:.1f} vs. {1:.1f} px bei diesem Filter, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}σ</source>
+      <translation>unschärfere Sterne: FWHM {0:.1f} vs. {1:.1f} px, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>soft all night: FWHM {0:.1f}x the ideal {1:.1f} px</source>
+      <translation>die ganze Nacht unscharf: FWHM das {0:.1f}-Fache des Idealwerts von {1:.1f} px</translation>
+    </message>
+    <message>
+      <source>slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>leicht gestreckte Sterne: {0:.1f}x so lang wie breit (normal in dieser Nacht: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.1f}σ</source>
+      <translation>länglichere Sterne: Exzentrizität {0:.2f} vs. {1:.2f} bei diesem Filter, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}σ</source>
+      <translation>länglichere Sterne: Exzentrizität {0:.2f} vs. {1:.2f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars, {0:.0f} px away</source>
+      <translation>schwaches zweites Bild der Sterne, {0:.0f} px entfernt</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars</source>
+      <translation>schwaches zweites Bild der Sterne</translation>
+    </message>
+    <message>
+      <source>{0} satellite / plane trails</source>
+      <translation>{0} Satelliten-/Flugzeugspuren</translation>
+    </message>
+    <message>
+      <source>satellite / plane trail across {0:.0f}% of the frame</source>
+      <translation>Satelliten-/Flugzeugspur über {0:.0f}% des Frames</translation>
+    </message>
+    <message>
+      <source>Click Interactive Metrics, Culling, and Analysis to flag the suspect frames, check them, then right-click the list and use Move All Flagged Images to move them to a folder of your choice. Moved frames leave the Stacking Suite's list too.</source>
+      <translation>Klicken Sie auf „Interaktive Metriken, Aussortieren und Analyse“, um die verdächtigen Frames zu markieren, prüfen Sie sie, klicken Sie dann mit der rechten Maustaste auf die Liste und verschieben Sie sie mit „Alle markierten Bilder verschieben“ in einen Ordner Ihrer Wahl. Verschobene Frames verlassen auch die Liste der Stacking Suite.</translation>
+    </message>
+    <message>
+      <source>Analyze subs the way Blink does (flags only)</source>
+      <translation>Subs wie Blink analysieren (nur markieren)</translation>
+    </message>
+    <message>
+      <source>While measuring, also run Blink's analysis on each sub: bad light (LP, Moon,
+dawn / dusk), focus, tracking / guiding, doubled stars, haze / clouds and
+satellite trails, each sub against its filter and its own night. The stacking log lists what it
+flags and why, the Analysis Summary window shows it grouped by cause, and the
+interactive review rings those subs in amber.
+
+Flags only: it never rejects a sub or changes a weight. About a second more
+per sub on each core the first time; the result is kept with the measurement,
+so a re-stack does not pay it again.</source>
+      <translation>Beim Messen zusätzlich die Analyse von Blink auf jedes Sub anwenden: Störlicht (Lichtverschmutzung, Mond,
+Dämmerung), Fokus, Nachführung / Guiding, verdoppelte Sterne, Dunst / Wolken und
+Satellitenspuren, jedes Sub im Vergleich zu seinem Filter und seiner eigenen Nacht. Das Stacking-Log listet auf, was sie
+markiert und warum, das Fenster „Analyseübersicht“ zeigt es nach Ursache gruppiert, und die
+interaktive Prüfung umrandet diese Subs bernsteinfarben.
+
+Nur Markierungen: Sie verwirft nie ein Sub und ändert kein Gewicht. Beim ersten Mal etwa eine Sekunde mehr
+pro Sub und Kern; das Ergebnis wird mit der Messung gespeichert,
+sodass ein erneutes Stacken diese Zeit nicht noch einmal kostet.</translation>
+    </message>
+    <message>
+      <source>Satellite AI Model:</source>
+      <translation>Satelliten-KI-Modell:</translation>
+    </message>
+    <message>
+      <source>The models the satellite trail pass uses. This is the same AI Model choice as in Cosmic Clarity: changing it here changes it there.</source>
+      <translation>Die Modelle, die der Satellitenspur-Durchgang verwendet. Dies ist dieselbe Auswahl „KI-Modell“ wie in Cosmic Clarity: Eine Änderung hier ändert sie auch dort.</translation>
+    </message>
+    <message>
+      <source>Flagged subs are only marked: nothing is removed or re-weighted by the analysis. Notes are 3-5σ from the rest of the night and are not flagged. Satellite trails are noted only (rejection in the stack takes them out). Review Subs rings the flagged subs in amber; Check Subs in Blink shows each frame.</source>
+      <translation>Markierte Subs werden nur gekennzeichnet: Die Analyse entfernt nichts und ändert keine Gewichte. Vermerke liegen 3-5σ vom Rest der Nacht entfernt und werden nicht markiert. Satellitenspuren werden nur vermerkt (die Rejektion im Stack entfernt sie). „Subs prüfen“ umrandet die markierten Subs bernsteinfarben; „Subs in Blink prüfen…“ zeigt jeden Frame.</translation>
+    </message>
+    <message>
+      <source>Blink's analysis flagged {0} of {1} subs, each against its filter and its own night.</source>
+      <translation>Die Analyse von Blink hat {0} von {1} Subs markiert, jedes im Vergleich zu seinem Filter und seiner eigenen Nacht.</translation>
+    </message>
+    <message>
+      <source>{0} not judged (under 5 subs of their target, filter and exposure).</source>
+      <translation>{0} nicht beurteilt (weniger als 5 Subs mit gleichem Ziel, Filter und gleicher Belichtung).</translation>
+    </message>
+    <message>
+      <source>Acquisition Summary</source>
+      <translation>Aufnahmeübersicht</translation>
+    </message>
+    <message>
+      <source>Target(s):</source>
+      <translation>Ziel(e):</translation>
+    </message>
+    <message>
+      <source>Nights of data:</source>
+      <translation>Aufnahmenächte:</translation>
+    </message>
+    <message>
+      <source>(not in this log)</source>
+      <translation>(nicht in diesem Log)</translation>
+    </message>
+    <message>
+      <source>(no DATE-OBS in headers)</source>
+      <translation>(kein DATE-OBS in den Headern)</translation>
+    </message>
+    <message>
+      <source>Total frames:</source>
+      <translation>Frames insgesamt:</translation>
+    </message>
+    <message>
+      <source>Total integration:</source>
+      <translation>Gesamtintegration:</translation>
+    </message>
+    <message>
+      <source>── By filter ──</source>
+      <translation>── Nach Filter ──</translation>
+    </message>
+    <message>
+      <source>── By set ──</source>
+      <translation>── Nach Registrierungssatz ──</translation>
+    </message>
+    <message>
+      <source>── By night ──</source>
+      <translation>── Nach Nacht ──</translation>
+    </message>
+    <message>
+      <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
+      <translation>(Hinweis: Der FITS-Header konnte für {0} Datei(en) nicht gelesen werden; diese Frames werden mitgezählt, haben aber 'Unknown' als Metadaten.)</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -45131,6 +45991,10 @@ Die Kleinkörpersuche, die tiefe VizieR-Suche und die Ergänzung mit lokalem Gai
     <message>
       <source>Set Date to 30 days from today. Time stays as it is.</source>
       <translation>Setzt das Datum auf 30 Tage ab heute. Die Zeit bleibt unverändert.</translation>
+    </message>
+    <message>
+      <source>📡  Send to NINA</source>
+      <translation>📡  An NINA senden</translation>
     </message>
   </context>
   <context>
@@ -65387,6 +66251,26 @@ Auf diesem Niveau werden die extrahierten Kanäle eher von verstärktem Rauschen
       <source>How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.</source>
       <translation>Mit wie vielen Gaia-XP-Sternen, hellste zuerst, Kalibrieren beginnt, um zu fitten, wie sich die beiden Linien auf R, G und B verteilen. Ist der Fit mit so vielen noch nicht stabil, nimmt es die nächsthellsten hinzu, bis er es ist.</translation>
     </message>
+    <message>
+      <source>SEP found sources, but none of them has a measurable star size.</source>
+      <translation>SEP hat Quellen gefunden, aber keine davon hat eine messbare Sterngröße.</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px ({1:.1f}″)</source>
+      <translation>{0:.1f} px ({1:.1f}″)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px</source>
+      <translation>{0:.1f} px</translation>
+    </message>
+    <message>
+      <source>Every star found is too large to measure: the limit is a half-flux radius of 10 px, and the median here is {0}.
+
+Stars this large are out of focus or trailed, or the image has been drizzled or upscaled far past its sampling. Calibrate the undrizzled master, or fix focus and tracking at the telescope: no calibration can measure reliable flux on bloated stars.</source>
+      <translation>Jeder gefundene Stern ist zu groß zum Messen: Die Grenze ist ein Halbflussradius von 10 px, und der Median liegt hier bei {0}.
+
+So große Sterne sind defokussiert oder verzogen, oder das Bild wurde weit über seine Abtastung hinaus gedrizzelt oder hochskaliert. Kalibrieren Sie den nicht gedrizzelten Master, oder beheben Sie Fokus und Nachführung am Teleskop: Keine Kalibrierung kann an aufgeblähten Sternen einen zuverlässigen Fluss messen.</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -66937,6 +67821,42 @@ Das Bild muss per Plate-Solving gelöst sein.</translation>
     <message>
       <source>Type an object name here, then press Enter or click Search.</source>
       <translation>Geben Sie hier einen Objektnamen ein und drücken Sie dann Eingabe oder klicken Sie auf Suchen.</translation>
+    </message>
+    <message>
+      <source>'{0}' isn't in the WIMS catalog, and CDS didn't answer. Check the internet connection, or use Manual RA/Dec.</source>
+      <translation>'{0}' ist nicht im WIMS-Katalog, und CDS hat nicht geantwortet. Prüfen Sie die Internetverbindung oder verwenden Sie RA/Dec manuell.</translation>
+    </message>
+    <message>
+      <source>'{0}' isn't in the WIMS catalog. Looking it up on CDS (SIMBAD, VizieR, NED)…</source>
+      <translation>'{0}' ist nicht im WIMS-Katalog. Suche auf CDS (SIMBAD, VizieR, NED)…</translation>
+    </message>
+    <message>
+      <source>CDS Lookup</source>
+      <translation>CDS-Suche</translation>
+    </message>
+    <message>
+      <source>Find a name the WIMS catalog doesn't have (TIC, TOI, HD, HIP, Gaia DR3, variable stars, exoplanet hosts…) with CDS's Sesame name resolver, which asks SIMBAD, VizieR and NED. Search runs it by itself when the catalog has no match.</source>
+      <translation>Findet einen Namen, den der WIMS-Katalog nicht kennt (TIC, TOI, HD, HIP, Gaia DR3, Veränderliche, Sterne mit Exoplaneten…), mit dem Sesame-Namensauflöser von CDS, der SIMBAD, VizieR und NED abfragt. Suchen startet sie von selbst, wenn der Katalog keinen Treffer hat.</translation>
+    </message>
+    <message>
+      <source>Found {0} on CDS. Double-click it to see its best nights over the next 12 months.</source>
+      <translation>{0} auf CDS gefunden. Doppelklicken Sie darauf, um seine besten Nächte in den nächsten 12 Monaten zu sehen.</translation>
+    </message>
+    <message>
+      <source>No match for '{0}' in the WIMS catalog or on CDS. Check the spelling, or use Manual RA/Dec.</source>
+      <translation>Kein Treffer für '{0}' im WIMS-Katalog oder auf CDS. Prüfen Sie die Schreibweise oder verwenden Sie RA/Dec manuell.</translation>
+    </message>
+    <message>
+      <source>Searches catalog names and common names; spaces and case don't matter (M42 = m 42), and a PK number finds its PN G entry. A name the catalog doesn't have is looked up on CDS. Press Enter to search.</source>
+      <translation>Durchsucht Katalognamen und gebräuchliche Namen; Leerzeichen und Groß-/Kleinschreibung spielen keine Rolle (M42 = m 42), und eine PK-Nummer findet ihren PN-G-Eintrag. Ein Name, den der Katalog nicht kennt, wird auf CDS gesucht. Drücken Sie Eingabe zum Suchen.</translation>
+    </message>
+    <message>
+      <source>Type an object name here, then click CDS Lookup.</source>
+      <translation>Geben Sie hier einen Objektnamen ein und klicken Sie dann auf CDS-Suche.</translation>
+    </message>
+    <message>
+      <source>{0}  [found on CDS]  RA {1:.4f}°  Dec {2:+.4f}°</source>
+      <translation>{0}  [auf CDS gefunden]  RA {1:.4f}°  Dec {2:+.4f}°</translation>
     </message>
   </context>
   <context>
@@ -71391,6 +72311,26 @@ Master und Frames, die auf dieses Fenster gezogen oder mit den Lights hinzugefü
       <source>Right-click frames to set their filter or exposure by hand.</source>
       <translation>Rechtsklick auf Frames, um ihren Filter oder ihre Belichtung von Hand festzulegen.</translation>
     </message>
+    <message>
+      <source>Frames are grouped by target (OBJECT), filter, exposure, size and binning; each group becomes one image. Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select several rows. Right-click the selection to set its filter or exposure by hand.</source>
+      <translation>Frames werden nach Ziel (OBJECT), Filter, Belichtung, Größe und Binning gruppiert; jede Gruppe wird zu einem Bild. Prüfen Sie unter jeder Gruppe das Dark und das Flat, das sie verwenden wird. Strg+Klick oder Umschalt+Klick, um mehrere Zeilen auszuwählen. Rechtsklick auf die Auswahl, um ihren Filter oder ihre Belichtung von Hand festzulegen.</translation>
+    </message>
+    <message>
+      <source>Automatic: one per target, shared by its filters</source>
+      <translation>Automatisch: eine pro Ziel, gemeinsam für seine Filter</translation>
+    </message>
+    <message>
+      <source>The frame the others are aligned to. Empty = automatic: one reference per target (the header's OBJECT), taken from the target's largest group, so all of its filters come out lined up and ready to combine. A reference you choose does the same for its own target.</source>
+      <translation>Der Frame, auf den die anderen ausgerichtet werden. Leer = automatisch: eine Referenz pro Ziel (OBJECT im Header), aus der größten Gruppe des Ziels, sodass alle seine Filter deckungsgleich und bereit zum Kombinieren herauskommen. Eine von Ihnen gewählte Referenz tut dasselbe für ihr eigenes Ziel.</translation>
+    </message>
+    <message>
+      <source>Go back to the automatic reference: one per target, shared by all of its filters.</source>
+      <translation>Zur automatischen Referenz zurückkehren: eine pro Ziel, gemeinsam für alle seine Filter.</translation>
+    </message>
+    <message>
+      <source>Each group needs at least two matching frames (same target, filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
+      <translation>Jede Gruppe braucht mindestens zwei passende Frames (gleiches Ziel, gleicher Filter, gleiche Belichtung und Größe). Klicken Sie auf Dateien hinzufügen… oder Ordner hinzufügen…, oder ziehen Sie weitere Frames auf dieses Fenster.</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -75433,6 +76373,26 @@ zu einem anderen Bild wechseln oder rückgängig machen.</translation>
       <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
       <translation>SPCC ist ältere Technologie und wurde durch SSSC (Spectrophotometric Standard Star Calibration) abgelöst, das genauere Farben liefert. SPCC bleibt für bestehende Workflows erhalten; verwenden Sie für neue Bilder SSSC.</translation>
     </message>
+    <message>
+      <source>SEP found sources, but none of them has a measurable star size.</source>
+      <translation>SEP hat Quellen gefunden, aber keine davon hat eine messbare Sterngröße.</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px ({1:.1f}″)</source>
+      <translation>{0:.1f} px ({1:.1f}″)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px</source>
+      <translation>{0:.1f} px</translation>
+    </message>
+    <message>
+      <source>Every star found is too large to measure: the limit is a half-flux radius of 10 px, and the median here is {0}.
+
+Stars this large are out of focus or trailed, or the image has been drizzled or upscaled far past its sampling. Calibrate the undrizzled master, or fix focus and tracking at the telescope: no calibration can measure reliable flux on bloated stars.</source>
+      <translation>Jeder gefundene Stern ist zu groß zum Messen: Die Grenze ist ein Halbflussradius von 10 px, und der Median liegt hier bei {0}.
+
+So große Sterne sind defokussiert oder verzogen, oder das Bild wurde weit über seine Abtastung hinaus gedrizzelt oder hochskaliert. Kalibrieren Sie den nicht gedrizzelten Master, oder beheben Sie Fokus und Nachführung am Teleskop: Keine Kalibrierung kann an aufgeblähten Sternen einen zuverlässigen Fluss messen.</translation>
+    </message>
   </context>
   <context>
     <name>SLaPToolkit</name>
@@ -77988,6 +78948,26 @@ Sensoralterung und Filterwechsel erscheinen als Drift in R(&amp;lambda;) und lö
 SSSC ist Teil von SetiAstro Suite Pro &amp;mdash; www.setiastro.com
 &lt;/p&gt;
 </translation>
+    </message>
+    <message>
+      <source>SEP found sources, but none of them has a measurable star size.</source>
+      <translation>SEP hat Quellen gefunden, aber keine davon hat eine messbare Sterngröße.</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px ({1:.1f}″)</source>
+      <translation>{0:.1f} px ({1:.1f}″)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px</source>
+      <translation>{0:.1f} px</translation>
+    </message>
+    <message>
+      <source>Every star found is too large to measure: the limit is a half-flux radius of 10 px, and the median here is {0}.
+
+Stars this large are out of focus or trailed, or the image has been drizzled or upscaled far past its sampling. Calibrate the undrizzled master, or fix focus and tracking at the telescope: no calibration can measure reliable flux on bloated stars.</source>
+      <translation>Jeder gefundene Stern ist zu groß zum Messen: Die Grenze ist ein Halbflussradius von 10 px, und der Median liegt hier bei {0}.
+
+So große Sterne sind defokussiert oder verzogen, oder das Bild wurde weit über seine Abtastung hinaus gedrizzelt oder hochskaliert. Kalibrieren Sie den nicht gedrizzelten Master, oder beheben Sie Fokus und Nachführung am Teleskop: Keine Kalibrierung kann an aufgeblähten Sternen einen zuverlässigen Fluss messen.</translation>
     </message>
   </context>
   <context>
@@ -83242,6 +84222,46 @@ besser</translation>
       <source>Show only the log lines that contain this text (upper or lower case alike).</source>
       <translation>Nur die Log-Zeilen anzeigen, die diesen Text enthalten (Groß- und Kleinschreibung egal).</translation>
     </message>
+    <message>
+      <source>Target(s):</source>
+      <translation>Ziel(e):</translation>
+    </message>
+    <message>
+      <source>Nights of data:</source>
+      <translation>Aufnahmenächte:</translation>
+    </message>
+    <message>
+      <source>(not in this log)</source>
+      <translation>(nicht in diesem Log)</translation>
+    </message>
+    <message>
+      <source>(no DATE-OBS in headers)</source>
+      <translation>(kein DATE-OBS in den Headern)</translation>
+    </message>
+    <message>
+      <source>Total frames:</source>
+      <translation>Frames insgesamt:</translation>
+    </message>
+    <message>
+      <source>Total integration:</source>
+      <translation>Gesamtintegration:</translation>
+    </message>
+    <message>
+      <source>── By filter ──</source>
+      <translation>── Nach Filter ──</translation>
+    </message>
+    <message>
+      <source>── By set ──</source>
+      <translation>── Nach Registrierungssatz ──</translation>
+    </message>
+    <message>
+      <source>── By night ──</source>
+      <translation>── Nach Nacht ──</translation>
+    </message>
+    <message>
+      <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
+      <translation>(Hinweis: Der FITS-Header konnte für {0} Datei(en) nicht gelesen werden; diese Frames werden mitgezählt, haben aber 'Unknown' als Metadaten.)</translation>
+    </message>
   </context>
   <context>
     <name>StackingLogAnalysisUi</name>
@@ -86800,6 +87820,26 @@ Die originalen Light-Dateien werden gelöscht, und SASpros kalibrierte Kopien da
     <message>
       <source>Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.</source>
       <translation>Diesen Lauf anhalten und jedes hier gezeigte Sub in Blink öffnen, die roten markiert. Markieren oder entfernen Sie dort die Subs, die Sie nicht wollen, und schicken Sie den Rest mit → Stacking: Integration zurück: Für jeden Filter, den Sie schicken, werden genau die geschickten Subs gestackt. Starten Sie dann erneut.</translation>
+    </message>
+    <message>
+      <source>Analysis Summary</source>
+      <translation>Analyseübersicht</translation>
+    </message>
+    <message>
+      <source>Amber ring: Blink's analysis flagged the sub ({0} in all: bad light, focus, tracking, doubled stars or clouds, against its filter and its own night). Click a dot for why. A ring does not make a sub red; only the lines do.</source>
+      <translation>Bernsteinfarbener Ring: Die Analyse von Blink hat das Sub markiert (insgesamt {0}: Störlicht, Fokus, Nachführung, verdoppelte Sterne oder Wolken, im Vergleich zu seinem Filter und seiner eigenen Nacht). Klicken Sie auf einen Punkt, um den Grund zu sehen. Ein Ring macht ein Sub nicht rot; das tun nur die Linien.</translation>
+    </message>
+    <message>
+      <source>Shows what Blink's analysis found in these subs, one group per finding.</source>
+      <translation>Zeigt, was die Analyse von Blink in diesen Subs gefunden hat, eine Gruppe pro Befund.</translation>
+    </message>
+    <message>
+      <source>Analysis flag: {0}</source>
+      <translation>Analyse-Markierung: {0}</translation>
+    </message>
+    <message>
+      <source>Analysis note: {0}</source>
+      <translation>Analyse-Vermerk: {0}</translation>
     </message>
   </context>
   <context>
@@ -92258,6 +93298,74 @@ Er benötigt pyqtgraph.opengl und PyOpenGL (pip install PyOpenGL).</translation>
     <message>
       <source>Search AstroBin for other people's images of this object, in your web browser.</source>
       <translation>AstroBin in Ihrem Webbrowser nach Bildern anderer von diesem Objekt durchsuchen.</translation>
+    </message>
+    <message>
+      <source>Send to NINA</source>
+      <translation>An NINA senden</translation>
+    </message>
+    <message>
+      <source>Brightness range</source>
+      <translation>Helligkeitsbereich</translation>
+    </message>
+    <message>
+      <source>Category</source>
+      <translation>Kategorie</translation>
+    </message>
+    <message>
+      <source>Constellation</source>
+      <translation>Sternbild</translation>
+    </message>
+    <message>
+      <source>Discoverer</source>
+      <translation>Entdecker</translation>
+    </message>
+    <message>
+      <source>Epoch (JD)</source>
+      <translation>Epoche (JD)</translation>
+    </message>
+    <message>
+      <source>Found by position: {0:.1f}″ from this object, in the AAVSO International Variable Star Index (VSX).</source>
+      <translation>Über die Position gefunden: {0:.1f}″ von diesem Objekt, im AAVSO International Variable Star Index (VSX).</translation>
+    </message>
+    <message>
+      <source>Make this object the target NINA gets from its planetarium button (Framing Assistant or a sequence target). SASpro answers NINA as Stellarium: in NINA, set Options &gt; Equipment &gt; Planetarium to Stellarium, host localhost.</source>
+      <translation>Macht dieses Objekt zum Ziel, das NINA über seine Planetarium-Schaltfläche abruft (Framing Assistant oder ein Sequenzziel). SASpro antwortet NINA wie Stellarium: Stellen Sie in NINA Options &gt; Equipment &gt; Planetarium auf Stellarium, Host localhost.</translation>
+    </message>
+    <message>
+      <source>Open VSX Page</source>
+      <translation>VSX-Seite öffnen</translation>
+    </message>
+    <message>
+      <source>Period</source>
+      <translation>Periode</translation>
+    </message>
+    <message>
+      <source>Spectral type</source>
+      <translation>Spektraltyp</translation>
+    </message>
+    <message>
+      <source>The star's page in AAVSO's International Variable Star Index, in your web browser.</source>
+      <translation>Die Seite des Sterns im International Variable Star Index der AAVSO, in Ihrem Webbrowser.</translation>
+    </message>
+    <message>
+      <source>VSX name</source>
+      <translation>VSX-Name</translation>
+    </message>
+    <message>
+      <source>VSX — {0}</source>
+      <translation>VSX — {0}</translation>
+    </message>
+    <message>
+      <source>Variability type</source>
+      <translation>Veränderlichkeitstyp</translation>
+    </message>
+    <message>
+      <source>{0} d</source>
+      <translation>{0} d</translation>
+    </message>
+    <message>
+      <source>{0}, amplitude {1}</source>
+      <translation>{0}, Amplitude {1}</translation>
     </message>
   </context>
   <context>
@@ -104456,6 +105564,42 @@ Pulsationsveränderlichen, Minimum bei Bedeckungsveränderlichen).</translation>
       <source>Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
       <translation>Haken entfernen, um Läufe ohne dieses Fenster zu starten. Die Pipeline-Seite listet diese Warnungen weiterhin unter „Vollständige Pipeline ausführen“ auf. Wieder einschalten unter Stacking-Einstellungen &gt; Allgemein.</translation>
     </message>
+    <message>
+      <source>offset {0:g}</source>
+      <translation>Offset {0:g}</translation>
+    </message>
+    <message>
+      <source>{0}, master {1}</source>
+      <translation>{0}, Master {1}</translation>
+    </message>
+    <message>
+      <source>{0:g} s, dark {1:g} s</source>
+      <translation>{0:g} s, Dark {1:g} s</translation>
+    </message>
+    <message>
+      <source>gain {0:g}, master {1:g}</source>
+      <translation>Gain {0:g}, Master {1:g}</translation>
+    </message>
+    <message>
+      <source>offset {0:g}, master {1:g}</source>
+      <translation>Offset {0:g}, Master {1:g}</translation>
+    </message>
+    <message>
+      <source>{0:+.0f} °C, dark {1:+.0f} °C</source>
+      <translation>{0:+.0f} °C, Dark {1:+.0f} °C</translation>
+    </message>
+    <message>
+      <source>and {0} more</source>
+      <translation>und {0} weitere</translation>
+    </message>
+    <message>
+      <source>Frames this master dark doesn't match ({0} of {1}): {2}. The others match it. Run anyway, or give those frames their own dark on the Lights tab: select them, right-click, Override Dark Frame.</source>
+      <translation>Frames, zu denen dieses Master-Dark nicht passt ({0} von {1}): {2}. Die übrigen passen dazu. Starten Sie trotzdem, oder geben Sie diesen Frames im Tab Lights ein eigenes Dark: Wählen Sie sie aus, Rechtsklick, Dark-Frame überschreiben.</translation>
+    </message>
+    <message>
+      <source>Frames this master flat doesn't match ({0} of {1}): {2}. The others match it. Run anyway, or give those frames their own flat on the Lights tab: select them, right-click, Override Flat Frame.</source>
+      <translation>Frames, zu denen dieses Master-Flat nicht passt ({0} von {1}): {2}. Die übrigen passen dazu. Starten Sie trotzdem, oder geben Sie diesen Frames im Tab Lights ein eigenes Flat: Wählen Sie sie aus, Rechtsklick, Flat-Frame überschreiben.</translation>
+    </message>
   </context>
   <context>
     <name>WIMIStarSpectra</name>
@@ -106609,6 +107753,14 @@ Markieren Sie einen Halo, warten Sie, bis sich das Radialprofil stabilisiert hat
       <source>The profile mask needs a measured profile and a midtones balance other than 0.5.</source>
       <translation>Die Profilmaske benötigt ein gemessenes Profil und eine Mitteltonbalance ungleich 0.5.</translation>
     </message>
+    <message>
+      <source>Write the measured correction into the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept.
+
+Live preview only overlays the result — without this step, Apply to Document saves the image unchanged. Apply to Document writes every blasted change back.</source>
+      <translation>Die gemessene Korrektur in einem Schritt in das Arbeitsbild schreiben („Rückgängig“ nimmt sie zurück), dann die Markierung für den nächsten Halo löschen; die Einstellungen bleiben erhalten.
+
+„Live-Vorschau“ blendet das Ergebnis nur ein — ohne diesen Schritt speichert „Auf Dokument anwenden“ das Bild unverändert. „Auf Dokument anwenden“ schreibt alle Halo-Entfernungen zurück.</translation>
+    </message>
   </context>
   <context>
     <name>ImageCompareWindow</name>
@@ -107667,6 +108819,107 @@ Um stattdessen die CPU zu verwenden, öffnen Sie Einstellungen &gt; Einstellunge
     <message>
       <source>Fitting the solution to {0} star pairs</source>
       <translation>Die Lösung wird an {0} Sternpaare angepasst</translation>
+    </message>
+  </context>
+  <context>
+    <name>NinaPlanetarium</name>
+    <message>
+      <source>Port {0} on this PC is already in use, usually by Stellarium's Remote Control plugin. Pick another port for SASpro, then set the same port in NINA under Options &gt; Equipment &gt; Planetarium.</source>
+      <translation>Port {0} ist auf diesem PC bereits belegt, meist durch das Remote-Control-Plugin von Stellarium. Wählen Sie einen anderen Port für SASpro und stellen Sie denselben Port in NINA unter Options &gt; Equipment &gt; Planetarium ein.</translation>
+    </message>
+    <message>
+      <source>SASpro could not listen on port {0}: {1}
+
+Pick another port, then set the same port in NINA under Options &gt; Equipment &gt; Planetarium.</source>
+      <translation>SASpro konnte nicht auf Port {0} lauschen: {1}
+
+Wählen Sie einen anderen Port und stellen Sie denselben Port in NINA unter Options &gt; Equipment &gt; Planetarium ein.</translation>
+    </message>
+    <message>
+      <source>SASpro now answers NINA as if it were Stellarium, with {0} as the selected object.
+
+One-time setup in NINA: Options &gt; Equipment &gt; Planetarium, choose Stellarium, host localhost, port {1}.
+
+Then click the planetarium button in NINA's Framing Assistant or in a sequence target to get the coordinates. Send another object from SASpro to change it; SASpro keeps answering until you close it.</source>
+      <translation>SASpro antwortet NINA jetzt wie Stellarium, mit {0} als ausgewähltem Objekt.
+
+Einmalige Einrichtung in NINA: Options &gt; Equipment &gt; Planetarium, Stellarium wählen, Host localhost, Port {1}.
+
+Klicken Sie dann im Framing Assistant von NINA oder in einem Sequenzziel auf die Planetarium-Schaltfläche, um die Koordinaten zu holen. Senden Sie ein anderes Objekt aus SASpro, um es zu ändern; SASpro antwortet, bis Sie es schließen.</translation>
+    </message>
+    <message>
+      <source>Send to NINA</source>
+      <translation>An NINA senden</translation>
+    </message>
+    <message>
+      <source>Sent {0} to NINA (planetarium port {1}). Click the planetarium button in NINA to fetch it.</source>
+      <translation>{0} an NINA gesendet (Planetarium-Port {1}). Klicken Sie in NINA auf die Planetarium-Schaltfläche, um es abzurufen.</translation>
+    </message>
+  </context>
+  <context>
+    <name>AnalysisSummaryWindow</name>
+    <message>
+      <source>Analysis Summary</source>
+      <translation>Analyseübersicht</translation>
+    </message>
+    <message>
+      <source>Why</source>
+      <translation>Grund</translation>
+    </message>
+    <message>
+      <source>Finding / frame</source>
+      <translation>Befund / Frame</translation>
+    </message>
+    <message>
+      <source>Click a frame, or move with the arrow keys, to show it in Blink. F flags or unflags it and moves on, as in Blink's list; so do Flag / Unflag and the right-click menu, without moving on. Flagged frames are only marked: nothing is moved or deleted. Notes are 3-5σ from the rest of the night and are not flagged. Satellite trails are noted only (rejection in the stack takes them out) and are outlined in amber on their frames.</source>
+      <translation>Klicken Sie auf einen Frame oder bewegen Sie sich mit den Pfeiltasten, um ihn in Blink anzuzeigen. F markiert ihn oder hebt die Markierung auf und geht weiter, wie in der Liste von Blink; „Markieren / Markierung aufheben“ und das Rechtsklick-Menü tun dasselbe, ohne weiterzugehen. Markierte Frames werden nur gekennzeichnet: Es wird nichts verschoben oder gelöscht. Vermerke liegen 3-5σ vom Rest der Nacht entfernt und werden nicht markiert. Satellitenspuren werden nur vermerkt (die Rejektion im Stack entfernt sie) und auf ihren Frames bernsteinfarben umrandet.</translation>
+    </message>
+    <message>
+      <source>Judge Again</source>
+      <translation>Erneut beurteilen</translation>
+    </message>
+    <message>
+      <source>Runs the rules again on the measurements already made, for example after Clear Flags. Frames you flagged by hand stay flagged.</source>
+      <translation>Wendet die Regeln erneut auf die bereits vorhandenen Messungen an, zum Beispiel nach „Markierungen löschen“. Von Hand markierte Frames bleiben markiert.</translation>
+    </message>
+    <message>
+      <source>Flag / Unflag</source>
+      <translation>Markieren / Markierung aufheben</translation>
+    </message>
+    <message>
+      <source>Flags the selected frame, or unflags it if it is flagged (F does the same and moves to the next frame).</source>
+      <translation>Markiert den ausgewählten Frame oder hebt seine Markierung auf, falls er markiert ist (F tut dasselbe und geht zum nächsten Frame).</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Schließen</translation>
+    </message>
+    <message>
+      <source>Flag</source>
+      <translation>Markieren</translation>
+    </message>
+    <message>
+      <source>Unflag</source>
+      <translation>Markierung aufheben</translation>
+    </message>
+  </context>
+  <context>
+    <name>SatelliteAiPicker</name>
+    <message>
+      <source>Uses the Cosmic Clarity 5 satellite model.</source>
+      <translation>Verwendet das Satellitenmodell von Cosmic Clarity 5.</translation>
+    </message>
+    <message>
+      <source>The Cosmic Clarity 5 satellite model is not on this computer, so AI4 is used.</source>
+      <translation>Das Satellitenmodell von Cosmic Clarity 5 ist auf diesem Computer nicht vorhanden, daher wird AI4 verwendet.</translation>
+    </message>
+    <message>
+      <source>AI4's satellite models are not installed, so Cosmic Clarity 5 is used.</source>
+      <translation>Die Satellitenmodelle von AI4 sind nicht installiert, daher wird Cosmic Clarity 5 verwendet.</translation>
+    </message>
+    <message>
+      <source>Uses the AI4 satellite models.</source>
+      <translation>Verwendet die Satellitenmodelle von AI4.</translation>
     </message>
   </context>
 </TS>

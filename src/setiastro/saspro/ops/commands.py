@@ -2130,13 +2130,17 @@ register(CommandSpec(
         PresetSpec("line2_name", "str", default="Line2",
                    desc="Custom only: label for the blue-side line."),
         PresetSpec("center1_nm", "float", min=350.0, max=1000.0,
-                   desc="Custom only: line-1 center wavelength (nm)."),
+                   desc="Line-1 filter center wavelength (nm). Omit for the line's "
+                        "own; needed with 'Custom'."),
         PresetSpec("center2_nm", "float", min=350.0, max=1000.0,
-                   desc="Custom only: line-2 center wavelength (nm)."),
+                   desc="Line-2 filter center wavelength (nm). Omit for the line's "
+                        "own; needed with 'Custom'."),
         PresetSpec("bw1_nm", "float", min=0.1, max=60.0,
-                   desc="Custom only: line-1 filter bandwidth FWHM (nm)."),
+                   desc="Line-1 filter bandwidth FWHM (nm), for any filter preset. "
+                        "Omit for the preset's (Ha 7, SII 7); needed with 'Custom'."),
         PresetSpec("bw2_nm", "float", min=0.1, max=60.0,
-                   desc="Custom only: line-2 filter bandwidth FWHM (nm)."),
+                   desc="Line-2 filter bandwidth FWHM (nm), for any filter preset. "
+                        "Omit for the preset's (OIII 6.5, Hβ 6.5); needed with 'Custom'."),
         PresetSpec("max_cal_stars", "int", default=300, min=6, max=2000,
                    desc="Cap on Gaia XP calibration stars (brightest first)."),
         PresetSpec("sep_sigma", "float", default=5.0, min=0.5, max=50.0,
@@ -2178,16 +2182,30 @@ def _spectral_calibration_presets(sssc: bool) -> list:
         PresetSpec("white_reference", "str",
                    desc="SED key of the star that should come out white: 'G2V' "
                         "(the Sun, usual), 'A0V' (Vega) or another Pickles type."),
+        PresetSpec("osc_camera", "str",
+                   desc="One-shot colour camera, DSLR or smart telescope, as in the window's "
+                        "OSC camera list (e.g. 'ZWO ASI533MC Pro'): its own colour curves are "
+                        "used for R, G and B" + ("" if sssc else ", and no sensor curve") +
+                        ". '' for a mono camera + filters."),
     ]
     if not sssc:
         specs.append(PresetSpec("sensor", "str",
                                 desc="Sensor QE curve name, as in the Curve Manager."))
     specs += [
-        PresetSpec("r_filter", "str", desc="R filter curve name, or '(None)'."),
-        PresetSpec("g_filter", "str", desc="G filter curve name, or '(None)'."),
-        PresetSpec("b_filter", "str", desc="B filter curve name, or '(None)'."),
-        PresetSpec("lp_filter", "str", desc="First LP / UV-IR cut filter curve, or '(None)'."),
+        PresetSpec("r_filter", "str",
+                   desc="R filter curve name, or '(None)'. A narrowband filter can be named by "
+                        "line and width: 'NB_SII_7NM' (lines HA, HB, OIII, SII, NII, or a "
+                        "wavelength in nm such as 'NB_589.0_10NM')."),
+        PresetSpec("g_filter", "str", desc="G filter curve name, or '(None)' (e.g. 'NB_HA_7NM')."),
+        PresetSpec("b_filter", "str", desc="B filter curve name, or '(None)' (e.g. 'NB_OIII_7NM')."),
+        PresetSpec("lp_filter", "str",
+                   desc="First LP / UV-IR cut filter curve, or '(None)'. A dual-, tri- or quad-band "
+                        "filter by its lines and widths: 'NB_OIII_7NM+HA_7NM'."),
         PresetSpec("lp_filter2", "str", desc="Second LP / cut filter curve, or '(None)'."),
+        PresetSpec("nb_balance", "enum", enum=["white", "line"],
+                   desc="With one narrowband filter per channel on a mono camera: 'white' (the "
+                        "white reference star comes out white) or 'line' (equal emission-line "
+                        "energy in each filter's line comes out equal)."),
         PresetSpec("neutralize", "bool",
                    desc="Also neutralise the sky background after calibrating "
                         "(off when left out)."),

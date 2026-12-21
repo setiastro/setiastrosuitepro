@@ -32,8 +32,9 @@ from PyQt6.QtWidgets import (
     QGroupBox, QSlider, QFileDialog, QMessageBox, QProgressBar,
     QWidget, QSizePolicy, QCheckBox,
 )
-from PyQt6.QtGui import QImage, QPixmap
+from PyQt6.QtGui import QColor, QImage, QPixmap
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.widgets.theme_colors import keep_themed, mix, theme_colors
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
@@ -1472,6 +1473,51 @@ def _slider_row(label: str, lo: float, hi: float, default: float,
 # Per-layer panel  (unchanged except minor naming)
 # ---------------------------------------------------------------------------
 
+def _luminance(q: QColor) -> float:
+    """WCAG relative luminance of `q`."""
+    def ch(v):
+        v /= 255.0
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    return 0.2126 * ch(q.red()) + 0.7152 * ch(q.green()) + 0.0722 * ch(q.blue())
+
+
+def _accent_text(accent: str) -> str:
+    """`accent` for a panel title. On a dark theme it is used as is; on a
+    light one the pale accents (light blue, yellow, green) are darkened,
+    keeping their hue, until they read against the window at 4.5:1."""
+    c = theme_colors()
+    col = QColor(accent)
+    if c.dark:
+        return col.name()
+    bg = _luminance(c.window)
+    out, t = col, 0.0
+    while t < 0.95 and (bg + 0.05) / (_luminance(out) + 0.05) < 4.5:
+        t += 0.05
+        out = mix(col, QColor(0, 0, 0), t)
+    return out.name()
+
+
+def _panel_sheet(accent: str) -> str:
+    """A layer panel's frame in its accent, the title readable in any theme."""
+    t = _accent_text(accent)
+    return f"""
+        QGroupBox {{
+            border: 2px solid {accent};
+            border-radius: 5px;
+            margin-top: 10px;
+            padding-top: 6px;
+            font-weight: bold;
+            color: {t};
+        }}
+        QGroupBox::title {{
+            subcontrol-origin: margin;
+            subcontrol-position: top left;
+            padding: 0 6px;
+            color: {t};
+        }}
+    """
+
+
 class _LayerPanel(QGroupBox):
     def __init__(self, title: str, accent_colour: str, parent=None,
                  has_source: bool = False, has_blend: bool = True,
@@ -1481,22 +1527,9 @@ class _LayerPanel(QGroupBox):
         self._pick_mode = "start"
         self._star_stabilize = bool(star_stabilize)
 
-        self.setStyleSheet(f"""
-            QGroupBox {{
-                border: 2px solid {accent_colour};
-                border-radius: 5px;
-                margin-top: 10px;
-                padding-top: 6px;
-                font-weight: bold;
-                color: {accent_colour};
-            }}
-            QGroupBox::title {{
-                subcontrol-origin: margin;
-                subcontrol-position: top left;
-                padding: 0 6px;
-                color: {accent_colour};
-            }}
-        """)
+        # set_plain() turns the frame off (the Mid layer's inner panel)
+        self._plain = False
+        keep_themed(self, lambda: "" if self._plain else _panel_sheet(self._accent))
         self._on_pick_activated = None
 
         form = QFormLayout(self)
@@ -1583,14 +1616,18 @@ class _LayerPanel(QGroupBox):
 
         # Effects group
         fx_box = QGroupBox(self.tr("Lens Effects"))
-        fx_box.setStyleSheet(f"""
+        # the accent at alpha 0x88 as rgba(): Qt reads "#rrggbb" + "88" as
+        # #AARRGGBB, which drew this border in some other colour
+        _ac = QColor(accent_colour)
+        fx_border = f"rgba({_ac.red()},{_ac.green()},{_ac.blue()},136)"
+        keep_themed(fx_box, lambda: f"""
             QGroupBox {{
-                border: 1px solid {accent_colour}88;
+                border: 1px solid {fx_border};
                 border-radius: 4px;
                 margin-top: 8px;
                 padding-top: 4px;
                 font-weight: normal;
-                color: {accent_colour};
+                color: {_accent_text(accent_colour)};
             }}
             QGroupBox::title {{
                 subcontrol-origin: margin; subcontrol-position: top left; padding: 0 4px;
@@ -1749,6 +1786,12 @@ class _LayerPanel(QGroupBox):
             self.cmb_blend.currentTextChanged.connect(_on_blend_changed)
             _on_blend_changed(self.cmb_blend.currentText())
 
+    def set_plain(self):
+        """No frame or coloured title: the panel sits inside another one
+        (the Mid layer). Stays plain across a theme switch."""
+        self._plain = True
+        self.setStyleSheet("")
+
     def _on_pick_start(self, checked):
         self._pick_mode = "start" if checked else None
         self.btn_pick_end.setChecked(False)
@@ -1898,22 +1941,7 @@ class _MidLayerPanel(QGroupBox):
     def __init__(self, accent_colour: str = "#88cc88", parent=None):
         super().__init__(_tr("Mid Layer"), parent)
         self._accent = accent_colour
-        self.setStyleSheet(f"""
-            QGroupBox {{
-                border: 2px solid {accent_colour};
-                border-radius: 5px;
-                margin-top: 10px;
-                padding-top: 6px;
-                font-weight: bold;
-                color: {accent_colour};
-            }}
-            QGroupBox::title {{
-                subcontrol-origin: margin;
-                subcontrol-position: top left;
-                padding: 0 6px;
-                color: {accent_colour};
-            }}
-        """)
+        keep_themed(self, lambda: _panel_sheet(self._accent))
 
         root = QVBoxLayout(self)
         root.setSpacing(4)
@@ -1921,7 +1949,7 @@ class _MidLayerPanel(QGroupBox):
 
         # _LayerPanel with source combo embedded (has_source=True)
         self._layer = _LayerPanel("", accent_colour, has_source=True)
-        self._layer.setStyleSheet("")
+        self._layer.set_plain()
         self._layer.setTitle("")
         self._layer.setFlat(True)
         root.addWidget(self._layer)

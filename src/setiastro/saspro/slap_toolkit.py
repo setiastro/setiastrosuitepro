@@ -19,8 +19,9 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from PyQt6.QtCore import Qt, QSettings, QTimer, QCoreApplication, QT_TRANSLATE_NOOP
-from PyQt6.QtGui import QIcon
+from PyQt6.QtGui import QColor, QIcon
 from setiastro.saspro.widgets.factory_reset import make_reset_button
+from setiastro.saspro.widgets.theme_colors import PALETTE_EVENTS, mix, restyle, theme_colors
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
 from PyQt6.QtWidgets import (
     QCheckBox,
@@ -48,6 +49,32 @@ from PyQt6.QtWidgets import (
 
 def _tr(text: str) -> str:
     return QCoreApplication.translate("SLaPToolkit", text)
+
+
+# ─────────────────────────────────────────────────────────────
+# Theme colours: everything neutral comes from the theme's palette, so the
+# toolkit reads in Dark, Gray, Light, System and Custom and follows a switch.
+# The section accents stay the same in every theme.
+# ─────────────────────────────────────────────────────────────
+
+def _rgba(color, alpha: int) -> str:
+    """`color` (a QColor or "#rrggbb") at `alpha` 0-255, as a style sheet
+    rgba(). Not "#rrggbb" + two more digits: Qt reads eight hex digits as
+    #AARRGGBB, which turned every accent tint here into some other colour."""
+    q = QColor(color)
+    return f"rgba({q.red()},{q.green()},{q.blue()},{int(alpha)})"
+
+
+def _veil(c, alpha: int) -> str:
+    """The theme's text colour at `alpha`: the faint white film these panels
+    had on a dark theme, and a faint grey one on a light theme, where the same
+    alpha reads weaker, so it is half as strong again there."""
+    return _rgba(c.text, alpha if c.dark else round(alpha * 1.5))
+
+
+def _hint(c) -> QColor:
+    """The second line on a tool button: a step quieter than theme soft."""
+    return mix(c.text, c.window, 0.4)
 
 # ─────────────────────────────────────────────────────────────
 # SLaP modes
@@ -425,16 +452,6 @@ class _SectionCard(QGroupBox):
 
         # Outer frame provides the colored left border via stylesheet
         self.setObjectName("SLaPCard")
-        self.setStyleSheet(f"""
-            QGroupBox#SLaPCard {{
-                border: none;
-                border-left: 3px solid {accent_color};
-                border-radius: 0px;
-                margin-top: 0px;
-                background: rgba(255,255,255,6);
-                border-radius: 4px;
-            }}
-        """)
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -443,18 +460,7 @@ class _SectionCard(QGroupBox):
         # ── Header ──
         header = QWidget(self)
         header.setObjectName("SLaPSectionHeader")
-        header.setStyleSheet(f"""
-            #SLaPSectionHeader {{
-                background: qlineargradient(
-                    x1:0, y1:0, x2:1, y2:0,
-                    stop:0 {accent_color}40,
-                    stop:0.15 {accent_color}18,
-                    stop:1 rgba(0,0,0,0)
-                );
-                border-radius: 3px;
-                padding: 1px 0px;
-            }}
-        """)
+        self._header = header
         h_lay = QHBoxLayout(header)
         h_lay.setContentsMargins(8, 5, 8, 5)
         h_lay.setSpacing(6)
@@ -464,7 +470,6 @@ class _SectionCard(QGroupBox):
         self._toggle.setCheckable(True)
         self._toggle.setChecked(True)
         self._toggle.setFixedSize(16, 16)
-        self._toggle.setStyleSheet("border: none; background: transparent; color: #aaa;")
         self._toggle.setToolTip(self.tr("Collapse or expand this section."))
 
         # Icon label
@@ -478,7 +483,6 @@ class _SectionCard(QGroupBox):
             h_lay.addWidget(self._toggle)
 
         self._title_lbl = QLabel(f"<b>{title}</b>", header)
-        self._title_lbl.setStyleSheet(f"color: #e8e8e8; font-size: 12px; background: transparent;")
         h_lay.addWidget(self._title_lbl)
         h_lay.addStretch(1)
 
@@ -500,6 +504,38 @@ class _SectionCard(QGroupBox):
         outer.addWidget(self._body)
 
         self._toggle.toggled.connect(self._on_toggled)
+        self._restyle()
+
+    def _restyle(self):
+        """Colours from the theme; SLaPToolkitDialog calls this again when it
+        changes."""
+        c = theme_colors()
+        a = self._accent
+        restyle(self, f"""
+            QGroupBox#SLaPCard {{
+                border: none;
+                border-left: 3px solid {a};
+                margin-top: 0px;
+                background: {_veil(c, 6)};
+                border-radius: 4px;
+            }}
+        """)
+        restyle(self._header, f"""
+            #SLaPSectionHeader {{
+                background: qlineargradient(
+                    x1:0, y1:0, x2:1, y2:0,
+                    stop:0 {_rgba(a, 64)},
+                    stop:0.15 {_rgba(a, 24)},
+                    stop:1 rgba(0,0,0,0)
+                );
+                border-radius: 3px;
+                padding: 1px 0px;
+            }}
+        """)
+        restyle(self._toggle,
+                f"border: none; background: transparent; color: {c.soft.name()};")
+        restyle(self._title_lbl,
+                f"color: {c.text.name()}; font-size: 12px; background: transparent;")
 
     def _on_toggled(self, checked: bool):
         self._body.setVisible(checked)
@@ -526,48 +562,84 @@ class _LaunchButton(QPushButton):
     """
     Styled launch button with name + subtitle, hover highlight.
     accent_color: tints the left border and hover background.
+    tinted: the whole button is a light wash of the accent (the one-click
+    mode mask), not the theme's neutral film.
     """
-    def __init__(self, label: str, tip: str, parent=None, accent_color: str = "#4a9eff"):
+    def __init__(self, label: str, tip: str, parent=None, accent_color: str = "#4a9eff",
+                 tinted: bool = False):
         super().__init__(parent)
         self.setToolTip(tip)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-
-        self.setStyleSheet(f"""
-            QPushButton {{
-                background: rgba(255,255,255,8);
-                border: 1px solid rgba(255,255,255,12);
-                border-left: 2px solid {accent_color}80;
-                border-radius: 4px;
-                padding: 0px;
-                text-align: left;
-            }}
-            QPushButton:hover {{
-                background: rgba(255,255,255,16);
-                border: 1px solid rgba(255,255,255,22);
-                border-left: 2px solid {accent_color};
-            }}
-            QPushButton:pressed {{
-                background: {accent_color}30;
-                border-left: 3px solid {accent_color};
-            }}
-        """)
+        self._accent = accent_color
+        self._tinted = tinted
 
         lay = QVBoxLayout(self)
         lay.setContentsMargins(10, 6, 8, 6)
         lay.setSpacing(1)
 
         lbl_name = QLabel(f"<b>{label}</b>", self)
-        lbl_name.setStyleSheet("color: #e0e0e0; font-size: 11px; background: transparent;")
         lbl_name.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
 
-        lbl_tip = QLabel(f"<span style='color:#888;'>{tip}</span>", self)
-        lbl_tip.setStyleSheet("font-size: 9px; background: transparent;")
+        lbl_tip = QLabel(tip, self)
+        lbl_tip.setTextFormat(Qt.TextFormat.RichText)
         lbl_tip.setWordWrap(True)
         lbl_tip.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
 
         lay.addWidget(lbl_name)
         lay.addWidget(lbl_tip)
+        self._lbl_name, self._lbl_tip = lbl_name, lbl_tip
+        self._restyle()
+
+    def _restyle(self):
+        """Colours from the theme; SLaPToolkitDialog calls this again when it
+        changes."""
+        c = theme_colors()
+        a = self._accent
+        if self._tinted:
+            sheet = f"""
+                QPushButton {{
+                    background: {_rgba(a, 15)};
+                    border: 1px solid {_rgba(a, 40)};
+                    border-left: 2px solid {_rgba(a, 160)};
+                    border-radius: 4px;
+                    padding: 0px;
+                    text-align: left;
+                }}
+                QPushButton:hover {{
+                    background: {_rgba(a, 30)};
+                    border: 1px solid {_rgba(a, 80)};
+                    border-left: 3px solid {a};
+                }}
+                QPushButton:pressed {{
+                    background: {_rgba(a, 50)};
+                }}
+            """
+        else:
+            sheet = f"""
+                QPushButton {{
+                    background: {_veil(c, 8)};
+                    border: 1px solid {_veil(c, 12)};
+                    border-left: 2px solid {_rgba(a, 128)};
+                    border-radius: 4px;
+                    padding: 0px;
+                    text-align: left;
+                }}
+                QPushButton:hover {{
+                    background: {_veil(c, 16)};
+                    border: 1px solid {_veil(c, 22)};
+                    border-left: 2px solid {a};
+                }}
+                QPushButton:pressed {{
+                    background: {_rgba(a, 48)};
+                    border-left: 3px solid {a};
+                }}
+            """
+        restyle(self, sheet)
+        restyle(self._lbl_name,
+                f"color: {c.text.name()}; font-size: 11px; background: transparent;")
+        restyle(self._lbl_tip,
+                f"color: {_hint(c).name()}; font-size: 9px; background: transparent;")
 
 
 # ─────────────────────────────────────────────────────────────
@@ -628,16 +700,7 @@ class SLaPToolkitDialog(QDialog):
         # ── Panel header ─────────────────────────────────────
         header_widget = QWidget(self)
         header_widget.setObjectName("SLaPHeader")
-        header_widget.setStyleSheet("""
-            #SLaPHeader {
-                background: qlineargradient(
-                    x1:0, y1:0, x2:1, y2:1,
-                    stop:0 #1a2a3a,
-                    stop:1 #0d1a26
-                );
-                border-bottom: 1px solid #2a4a6a;
-            }
-        """)
+        self._header_widget = header_widget
         header_lay = QVBoxLayout(header_widget)
         header_lay.setContentsMargins(12, 10, 12, 10)
         header_lay.setSpacing(4)
@@ -646,11 +709,8 @@ class SLaPToolkitDialog(QDialog):
         lbl_sun = QLabel("☀️", header_widget)
         lbl_sun.setStyleSheet("font-size: 22px; background: transparent;")
         lbl_title = QLabel("<b>SLaP Toolkit</b>", header_widget)
-        lbl_title.setStyleSheet(
-            "font-size: 16px; color: #e8d060; letter-spacing: 1px; background: transparent;"
-        )
         lbl_subtitle = QLabel(self.tr("Solar · Lunar · Planetary"), header_widget)
-        lbl_subtitle.setStyleSheet("font-size: 10px; color: #7aaacc; background: transparent;")
+        self._lbl_title, self._lbl_subtitle = lbl_title, lbl_subtitle
         title_row.addWidget(lbl_sun)
         title_row.addSpacing(6)
         title_row.addWidget(lbl_title)
@@ -662,7 +722,7 @@ class SLaPToolkitDialog(QDialog):
         # Mode row inside header
         mode_row = QHBoxLayout()
         lbl_mode = QLabel(self.tr("Mode:"), header_widget)
-        lbl_mode.setStyleSheet("color: #aac; font-size: 11px; background: transparent;")
+        self._lbl_mode = lbl_mode
         self.combo_mode = QComboBox(header_widget)
         self.combo_mode.addItems(SLAP_MODES)
         self.combo_mode.setToolTip(
@@ -671,45 +731,12 @@ class SLaPToolkitDialog(QDialog):
             "(Surface + Prominence clears the mask instead).")
         )
         lbl_mode.setToolTip(self.combo_mode.toolTip())
-        self.combo_mode.setStyleSheet("""
-            QComboBox {
-                background: rgba(255,255,255,12);
-                border: 1px solid rgba(100,160,220,50);
-                border-radius: 4px;
-                color: #e0e8f0;
-                padding: 3px 8px;
-                font-size: 11px;
-            }
-            QComboBox:hover {
-                border: 1px solid rgba(100,160,220,120);
-                background: rgba(255,255,255,18);
-            }
-            QComboBox::drop-down {
-                border: none;
-                width: 20px;
-            }
-        """)
         self.combo_mode.currentIndexChanged.connect(self._on_mode_changed)
 
         self.btn_open_workflow = QPushButton(self.tr("📋 Workflow"), header_widget)
         self.btn_open_workflow.setToolTip(
             self.tr("Load the matching canned workflow for this mode into the Workflow Assistant.")
         )
-        self.btn_open_workflow.setStyleSheet("""
-            QPushButton {
-                background: rgba(80,140,200,40);
-                border: 1px solid rgba(80,140,200,80);
-                border-radius: 4px;
-                color: #9bc;
-                padding: 3px 10px;
-                font-size: 11px;
-            }
-            QPushButton:hover {
-                background: rgba(80,140,200,80);
-                color: #cde;
-                border: 1px solid rgba(80,140,200,140);
-            }
-        """)
         self.btn_open_workflow.clicked.connect(self._open_workflow)
 
         mode_row.addWidget(lbl_mode)
@@ -723,18 +750,14 @@ class SLaPToolkitDialog(QDialog):
         # ── Mode tip banner ──────────────────────────────────
         self.lbl_mode_tip = QLabel("", self)
         self.lbl_mode_tip.setWordWrap(True)
-        self.lbl_mode_tip.setStyleSheet(
-            "background: rgba(80,140,200,20); "
-            "border-bottom: 1px solid rgba(80,140,200,30); "
-            "padding: 5px 12px; font-size: 10px; color: #9ab;"
-        )
         root.addWidget(self.lbl_mode_tip)
 
         # ── Quick actions bar ────────────────────────────────
         qa_widget = QWidget(self)
-        qa_widget.setStyleSheet(
-            "background: rgba(0,0,0,20); border-bottom: 1px solid rgba(255,255,255,8);"
-        )
+        # an id selector: a bare sheet here also gave every child its border
+        qa_widget.setObjectName("SLaPQuickBar")
+        self._qa_widget = qa_widget
+        self._qa_buttons = []        # (button, accent)
         qa_lay = QHBoxLayout(qa_widget)
         qa_lay.setContentsMargins(8, 5, 8, 5)
         qa_lay.setSpacing(4)
@@ -743,25 +766,7 @@ class SLaPToolkitDialog(QDialog):
             b = QPushButton(label, qa_widget)
             b.setToolTip(tip)
             b.setCursor(Qt.CursorShape.PointingHandCursor)
-            b.setStyleSheet(f"""
-                QPushButton {{
-                    background: rgba(255,255,255,8);
-                    border: 1px solid rgba(255,255,255,12);
-                    border-top: 2px solid {color}80;
-                    border-radius: 4px;
-                    color: #bbc;
-                    padding: 3px 7px;
-                    font-size: 10px;
-                }}
-                QPushButton:hover {{
-                    background: rgba(255,255,255,16);
-                    border-top: 2px solid {color};
-                    color: #dde;
-                }}
-                QPushButton:pressed {{
-                    background: {color}30;
-                }}
-            """)
+            self._qa_buttons.append((b, color))
             return b
 
         btn_qa_invert = _qa_btn(self.tr("🔄 Invert Masked Region"),
@@ -795,7 +800,10 @@ class SLaPToolkitDialog(QDialog):
         scroll.setFrameShape(QFrame.Shape.NoFrame)
         scroll.setStyleSheet("QScrollArea { background: transparent; border: none; }")
         scroll_widget = QWidget(self)
-        scroll_widget.setStyleSheet("background: transparent;")
+        # an id selector: a bare "background: transparent" reached every child,
+        # the Palette preset box and its drop-down list too
+        scroll_widget.setObjectName("SLaPScrollBody")
+        scroll_widget.setStyleSheet("QWidget#SLaPScrollBody { background: transparent; }")
         self._scroll_lay = QVBoxLayout(scroll_widget)
         self._scroll_lay.setContentsMargins(8, 8, 8, 4)
         self._scroll_lay.setSpacing(6)
@@ -808,36 +816,21 @@ class SLaPToolkitDialog(QDialog):
 
         # ── Bottom bar ───────────────────────────────────────
         bot_widget = QWidget(self)
-        bot_widget.setStyleSheet(
-            "background: rgba(0,0,0,30); border-top: 1px solid rgba(255,255,255,10);"
-        )
+        # an id selector: a bare sheet here also boxed the status line
+        bot_widget.setObjectName("SLaPBottomBar")
+        self._bot_widget = bot_widget
         bot = QHBoxLayout(bot_widget)
         bot.setContentsMargins(8, 5, 8, 5)
         self.lbl_status = QLabel(self.tr("Ready."), self)
-        self.lbl_status.setStyleSheet("color: #666; font-size: 10px;")
 
         btn_close = QPushButton(self.tr("Close"), self)
-        btn_close.setStyleSheet("""
-            QPushButton {
-                background: rgba(255,255,255,8);
-                border: 1px solid rgba(255,255,255,15);
-                border-radius: 4px;
-                color: #aaa;
-                padding: 3px 14px;
-                font-size: 11px;
-            }
-            QPushButton:hover {
-                background: rgba(255,255,255,15);
-                color: #ddd;
-            }
-        """)
         btn_close.clicked.connect(self.close)
+        self._btn_close = btn_close
 
         self.btn_reset = make_reset_button(self)
         self.btn_reset.setToolTip(self.tr(
             "Set the palette preset back to this mode's default.\n"
             "The Mode is kept: changing it re-masks the active image."))
-        self.btn_reset.setStyleSheet(btn_close.styleSheet())
         self.btn_reset.clicked.connect(self._reset_to_factory)
 
         from setiastro.saspro.shortcuts import ShortcutGrip
@@ -847,14 +840,180 @@ class SLaPToolkitDialog(QDialog):
         bot.addWidget(btn_close)
         root.addWidget(bot_widget)
 
+        self._restyle_all()
+        self._theme_ready = True
+
+    # ─────────────────────────────────────────────────────────
+    # Theme
+    # ─────────────────────────────────────────────────────────
+
+    def changeEvent(self, ev):
+        # The window gets the theme switch; the styled children below do not
+        # (their own sheets pin their palettes), so restyle them from here.
+        if ev.type() in PALETTE_EVENTS and getattr(self, "_theme_ready", False):
+            self._restyle_all()
+        super().changeEvent(ev)
+
+    def _restyle_all(self):
+        """Every colour in the toolkit, from the current theme."""
+        c = theme_colors()
+        text, soft = c.text.name(), c.soft.name()
+
+        # The banner: navy and gold on a dark theme, its pale twin on a light one
+        if c.dark:
+            banner = """
+                #SLaPHeader {
+                    background: qlineargradient(
+                        x1:0, y1:0, x2:1, y2:1,
+                        stop:0 #1a2a3a,
+                        stop:1 #0d1a26
+                    );
+                    border-bottom: 1px solid #2a4a6a;
+                }
+            """
+            title, subtitle, mode = "#e8d060", "#7aaacc", "#aac"
+            combo_bg, combo_bg_hover = "rgba(255,255,255,12)", "rgba(255,255,255,18)"
+            combo_text = "#e0e8f0"
+            combo_line, combo_line_hover = "rgba(100,160,220,50)", "rgba(100,160,220,120)"
+            wf_bg, wf_bg_hover = "rgba(80,140,200,40)", "rgba(80,140,200,80)"
+            wf_line, wf_line_hover = "rgba(80,140,200,80)", "rgba(80,140,200,140)"
+            wf_text, wf_text_hover = "#9bc", "#cde"
+        else:
+            blue = QColor("#3a78b0")
+            banner = f"""
+                #SLaPHeader {{
+                    background: qlineargradient(
+                        x1:0, y1:0, x2:1, y2:1,
+                        stop:0 {mix(c.window, blue, 0.16).name()},
+                        stop:1 {mix(c.window, blue, 0.07).name()}
+                    );
+                    border-bottom: 1px solid {mix(c.window, blue, 0.40).name()};
+                }}
+            """
+            title, subtitle, mode = "#8a6400", "#2f6390", text
+            combo_bg, combo_bg_hover = "rgba(255,255,255,170)", "rgba(255,255,255,235)"
+            combo_text = text
+            combo_line, combo_line_hover = "rgba(58,120,176,110)", "rgba(58,120,176,200)"
+            wf_bg, wf_bg_hover = "rgba(58,120,176,30)", "rgba(58,120,176,60)"
+            wf_line, wf_line_hover = "rgba(58,120,176,110)", "rgba(58,120,176,170)"
+            wf_text, wf_text_hover = "#1f4f7a", "#163a5a"
+
+        restyle(self._header_widget, banner)
+        restyle(self._lbl_title, "font-size: 16px; color: %s; letter-spacing: 1px; "
+                                 "background: transparent;" % title)
+        restyle(self._lbl_subtitle, "font-size: 10px; color: %s; background: transparent;"
+                % subtitle)
+        restyle(self._lbl_mode, "color: %s; font-size: 11px; background: transparent;" % mode)
+        restyle(self.combo_mode, f"""
+            QComboBox {{
+                background: {combo_bg};
+                border: 1px solid {combo_line};
+                border-radius: 4px;
+                color: {combo_text};
+                padding: 3px 8px;
+                font-size: 11px;
+            }}
+            QComboBox:hover {{
+                border: 1px solid {combo_line_hover};
+                background: {combo_bg_hover};
+            }}
+            QComboBox::drop-down {{
+                border: none;
+                width: 20px;
+            }}
+        """)
+        restyle(self.btn_open_workflow, f"""
+            QPushButton {{
+                background: {wf_bg};
+                border: 1px solid {wf_line};
+                border-radius: 4px;
+                color: {wf_text};
+                padding: 3px 10px;
+                font-size: 11px;
+            }}
+            QPushButton:hover {{
+                background: {wf_bg_hover};
+                color: {wf_text_hover};
+                border: 1px solid {wf_line_hover};
+            }}
+        """)
+
+        restyle(self.lbl_mode_tip,
+                "background: rgba(80,140,200,20); "
+                "border-bottom: 1px solid rgba(80,140,200,30); "
+                f"padding: 5px 12px; font-size: 10px; color: {soft};")
+
+        restyle(self._qa_widget, f"""
+            QWidget#SLaPQuickBar {{
+                background: rgba(0,0,0,20);
+                border-bottom: 1px solid {_veil(c, 8)};
+            }}
+        """)
+        for b, color in self._qa_buttons:
+            restyle(b, f"""
+                QPushButton {{
+                    background: {_veil(c, 8)};
+                    border: 1px solid {_veil(c, 12)};
+                    border-top: 2px solid {_rgba(color, 128)};
+                    border-radius: 4px;
+                    color: {soft};
+                    padding: 3px 7px;
+                    font-size: 10px;
+                }}
+                QPushButton:hover {{
+                    background: {_veil(c, 16)};
+                    border-top: 2px solid {color};
+                    color: {text};
+                }}
+                QPushButton:pressed {{
+                    background: {_rgba(color, 48)};
+                }}
+            """)
+
+        for lbl in self._tip_labels:
+            restyle(lbl, f"font-size: 10px; color: {soft}; margin: 0 0 4px 0;")
+        restyle(self.lbl_palette_desc, f"font-size: 10px; color: {soft};")
+        for w in self.findChildren(_SectionCard) + self.findChildren(_LaunchButton):
+            w._restyle()
+
+        restyle(self._bot_widget, f"""
+            QWidget#SLaPBottomBar {{
+                background: rgba(0,0,0,30);
+                border-top: 1px solid {_veil(c, 10)};
+            }}
+        """)
+        restyle(self.lbl_status, f"color: {soft}; font-size: 10px;")
+        bottom_btn = f"""
+            QPushButton {{
+                background: {_veil(c, 8)};
+                border: 1px solid {_veil(c, 15)};
+                border-radius: 4px;
+                color: {soft};
+                padding: 3px 14px;
+                font-size: 11px;
+            }}
+            QPushButton:hover {{
+                background: {_veil(c, 15)};
+                color: {text};
+            }}
+        """
+        restyle(self._btn_close, bottom_btn)
+        restyle(self.btn_reset, bottom_btn)
+
+    def _tip_label(self) -> QLabel:
+        """A section's mode tip; its colour comes from _restyle_all."""
+        lbl = QLabel("", self)
+        lbl.setWordWrap(True)
+        self._tip_labels.append(lbl)
+        return lbl
+
     def _build_sections(self):
         """Build all collapsible tool sections once; tips update on mode change."""
+        self._tip_labels = []
 
         # ── 1. Pre-processing ────────────────────────────────
         sec_pre = _SectionCard(self.tr("1 · Pre-processing"), self, accent_color="#e8a020", icon="✂️")
-        self._tip_pre = QLabel("", self)
-        self._tip_pre.setWordWrap(True)
-        self._tip_pre.setStyleSheet("font-size: 10px; color: #aaa; margin: 0 0 4px 0;")
+        self._tip_pre = self._tip_label()
         sec_pre.add_widget(self._tip_pre)
 
         row_pre = QHBoxLayout()
@@ -879,9 +1038,7 @@ class SLaPToolkitDialog(QDialog):
 
         # ── 2. Masks ─────────────────────────────────────────
         sec_mask = _SectionCard(self.tr("2 · Masks"), self, accent_color="#cc4444", icon="🎭")
-        self._tip_mask = QLabel("", self)
-        self._tip_mask.setWordWrap(True)
-        self._tip_mask.setStyleSheet("font-size: 10px; color: #aaa; margin: 0 0 4px 0;")
+        self._tip_mask = self._tip_label()
         sec_mask.add_widget(self._tip_mask)
 
         # Mask creation — opens MaskCreationDialog directly on the active doc
@@ -906,26 +1063,8 @@ class SLaPToolkitDialog(QDialog):
             self.tr("⚡ Apply SLaP Mode Mask"),
             self.tr("Automatically compute and apply the correct mask for the current mode: "
             "disc mask for Surface, inverted disc for Prominence Only, none for combined."),
-            accent_color="#ddaa00"
+            accent_color="#ddaa00", tinted=True
         )
-        self.btn_auto_mask.setStyleSheet("""
-            QPushButton {
-                background: rgba(221,170,0,15);
-                border: 1px solid rgba(221,170,0,40);
-                border-left: 2px solid rgba(221,170,0,160);
-                border-radius: 4px;
-                padding: 0px;
-                text-align: left;
-            }
-            QPushButton:hover {
-                background: rgba(221,170,0,30);
-                border: 1px solid rgba(221,170,0,80);
-                border-left: 3px solid #ddaa00;
-            }
-            QPushButton:pressed {
-                background: rgba(221,170,0,50);
-            }
-        """)
         self.btn_auto_mask.clicked.connect(self._apply_slap_mask)
         sec_mask.add_widget(self.btn_auto_mask)
 
@@ -946,9 +1085,7 @@ class SLaPToolkitDialog(QDialog):
 
         # ── 3. Deconvolution ─────────────────────────────────
         sec_decon = _SectionCard(self.tr("3 · Deconvolution"), self, accent_color="#9060e0", icon="🔬")
-        self._tip_decon = QLabel("", self)
-        self._tip_decon.setWordWrap(True)
-        self._tip_decon.setStyleSheet("font-size: 10px; color: #aaa; margin: 0 0 4px 0;")
+        self._tip_decon = self._tip_label()
         sec_decon.add_widget(self._tip_decon)
 
         btn_decon = _LaunchButton(
@@ -962,9 +1099,7 @@ class SLaPToolkitDialog(QDialog):
 
         # ── 4. Multiscale Sharpening ─────────────────────────
         sec_ms = _SectionCard(self.tr("4 · Multiscale Sharpening"), self, accent_color="#2080e0", icon="🔷")
-        self._tip_ms = QLabel("", self)
-        self._tip_ms.setWordWrap(True)
-        self._tip_ms.setStyleSheet("font-size: 10px; color: #aaa; margin: 0 0 4px 0;")
+        self._tip_ms = self._tip_label()
         sec_ms.add_widget(self._tip_ms)
 
         btn_ms = _LaunchButton(
@@ -978,9 +1113,7 @@ class SLaPToolkitDialog(QDialog):
 
         # ── 5. Contrast Enhancement ──────────────────────────
         sec_ce = _SectionCard(self.tr("5 · Contrast Enhancement"), self, accent_color="#20a060", icon="📊")
-        self._tip_ce = QLabel("", self)
-        self._tip_ce.setWordWrap(True)
-        self._tip_ce.setStyleSheet("font-size: 10px; color: #aaa; margin: 0 0 4px 0;")
+        self._tip_ce = self._tip_label()
         sec_ce.add_widget(self._tip_ce)
 
         row_ce = QHBoxLayout()
@@ -1003,9 +1136,7 @@ class SLaPToolkitDialog(QDialog):
 
         # ── 6. Noise Reduction ───────────────────────────────
         sec_nr = _SectionCard(self.tr("6 · Noise Reduction"), self, accent_color="#20a0a0", icon="🔇")
-        self._tip_nr = QLabel("", self)
-        self._tip_nr.setWordWrap(True)
-        self._tip_nr.setStyleSheet("font-size: 10px; color: #aaa; margin: 0 0 4px 0;")
+        self._tip_nr = self._tip_label()
         sec_nr.add_widget(self._tip_nr)
 
         btn_cc = _LaunchButton(
@@ -1019,9 +1150,7 @@ class SLaPToolkitDialog(QDialog):
 
         # ── 7. Colorization ──────────────────────────────────
         sec_col = _SectionCard(self.tr("7 · Colorization"), self, accent_color="#e04080", icon="🎨")
-        self._tip_col = QLabel("", self)
-        self._tip_col.setWordWrap(True)
-        self._tip_col.setStyleSheet("font-size: 10px; color: #aaa; margin: 0 0 4px 0;")
+        self._tip_col = self._tip_label()
         sec_col.add_widget(self._tip_col)
 
         # Palette picker
@@ -1040,7 +1169,6 @@ class SLaPToolkitDialog(QDialog):
 
         self.lbl_palette_desc = QLabel("", self)
         self.lbl_palette_desc.setWordWrap(True)
-        self.lbl_palette_desc.setStyleSheet("font-size: 10px; color: #aaa;")
         sec_col.add_widget(self.lbl_palette_desc)
 
         btn_mono_rgb = _LaunchButton(
@@ -1054,9 +1182,7 @@ class SLaPToolkitDialog(QDialog):
 
         # ── 8. Tone and Colour ─────────────────────────────────
         sec_tone = _SectionCard(self.tr("8 · Tone and Colour"), self, accent_color="#e07020", icon="🌗")
-        self._tip_tone = QLabel("", self)
-        self._tip_tone.setWordWrap(True)
-        self._tip_tone.setStyleSheet("font-size: 10px; color: #aaa; margin: 0 0 4px 0;")
+        self._tip_tone = self._tip_label()
         sec_tone.add_widget(self._tip_tone)
         btn_curves = _LaunchButton(
             self.tr("Curves"),

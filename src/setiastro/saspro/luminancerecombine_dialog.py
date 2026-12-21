@@ -75,23 +75,8 @@ def _tr(text: str) -> str:
     return QCoreApplication.translate(_CTX, text)
 
 
-def _root(a):
-    while isinstance(getattr(a, "base", None), np.ndarray):
-        a = a.base
-    return a
-
-
-def _same_img(a, b) -> bool:
-    """The same pixels: the same array, or views of one buffer with the same
-    start, shape and strides. A preview (ROI) tab's document hands out a
-    new slice of its parent on every .image read."""
-    if a is b:
-        return True
-    if not (isinstance(a, np.ndarray) and isinstance(b, np.ndarray)):
-        return False
-    return (a.shape == b.shape and a.strides == b.strides and a.dtype == b.dtype
-            and a.__array_interface__["data"][0] == b.__array_interface__["data"][0]
-            and _root(a) is _root(b))
+# The same pixels (a preview tab's .image is a new slice on every read).
+from setiastro.saspro.memory_utils import same_pixels as _same_img  # noqa: E402
 
 
 def _mask_layer_data(layer):

@@ -9090,6 +9090,320 @@ Changes only what you see (Export Video included): metrics, flags, moves and Sen
       <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
       <translation>Показывает кадры каждого фильтра под одним заголовком вместо отдельного заголовка для каждой выдержки, поэтому сортировка по столбцу ранжирует их все вместе. «Предварительная оценка качества» и столбец «Оценка» по-прежнему сравнивают каждую выдержку отдельно.</translation>
     </message>
+    <message>
+      <source>Whole set</source>
+      <translation>Весь набор</translation>
+    </message>
+    <message>
+      <source>Tracking / guiding</source>
+      <translation>Ведение / гидирование</translation>
+    </message>
+    <message>
+      <source>Doubled stars / guider jump</source>
+      <translation>Раздвоенные звезды / скачок гидирования</translation>
+    </message>
+    <message>
+      <source>Out of focus</source>
+      <translation>Расфокусировка</translation>
+    </message>
+    <message>
+      <source>Bad light (LP, Moon, dawn / dusk)</source>
+      <translation>Посторонний свет (засветка, Луна, рассвет / сумерки)</translation>
+    </message>
+    <message>
+      <source>Haze / clouds</source>
+      <translation>Дымка / облака</translation>
+    </message>
+    <message>
+      <source>Satellite / plane trails (noted, not flagged)</source>
+      <translation>Треки спутников / самолетов (примечание, без отметки)</translation>
+    </message>
+    <message>
+      <source>Notes: 3-5σ from the night (not flagged)</source>
+      <translation>Примечания: отклонение 3-5σ от ночи (без отметки)</translation>
+    </message>
+    <message>
+      <source>Select Directory and a dropped folder load only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>«Выбрать папку» и перетащенная в окно папка загружают только лайты: флэты, дарки, биасы и мастер-кадры из папки пропускаются. Тип кадра определяется по заголовку (IMAGETYP), затем по имени подпапки, в которой он лежит (Lights, Flats, Darks, Bias), затем по имени файла. Кадр, который ничем не определяется, загружается.</translation>
+    </message>
+    <message>
+      <source>Interactive Metrics, Culling, and Analysis</source>
+      <translation>Интерактивные метрики, отбраковка и анализ</translation>
+    </message>
+    <message>
+      <source>Measures every frame (FWHM, eccentricity, background, star count, grade), plots the
+results in the Frame Metrics window, where you can flag outliers, and judges each
+frame against every frame of its filter (same target, filter and exposure) and
+against the rest of its night, the larger difference counting: bad light,
+focus, tracking, doubled stars (guider jump / wind), haze / clouds and satellite trails.
+5σ or more is flagged; 3-5σ gets a note. The Quality column and the Analysis
+Summary window say why. Measured once per set of frames; clicking again reopens the
+windows and keeps your own flag changes.</source>
+      <translation>Измеряет каждый кадр (FWHM, эксцентриситет, фон, число звезд, оценка), строит
+графики результатов в окне «Метрики кадров», где можно отметить выбросы, и проверяет каждый
+кадр относительно всех кадров его фильтра (та же цель, фильтр и выдержка) и
+остальной части его ночи; учитывается большее из двух отклонений: посторонний свет,
+фокус, ведение, раздвоенные звезды (скачок гидирования / ветер), дымка / облака и треки спутников.
+От 5σ — отметка; 3-5σ — примечание. Причину показывают столбец «Качество» и окно
+«Сводка анализа». Измерение выполняется один раз на набор кадров; повторное нажатие снова открывает
+окна и сохраняет ваши собственные изменения отметок.</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. The analysis and the Grade column still compare each exposure length on its own.</source>
+      <translation>Показывает кадры каждого фильтра под одним заголовком вместо отдельного заголовка для каждой выдержки, поэтому сортировка по столбцу ранжирует их все вместе. Анализ и столбец «Оценка» по-прежнему сравнивают каждую выдержку отдельно.</translation>
+    </message>
+    <message>
+      <source>Filled in by Interactive Metrics, Culling, and Analysis.</source>
+      <translation>Заполняется кнопкой «Интерактивные метрики, отбраковка и анализ».</translation>
+    </message>
+    <message>
+      <source>Why the analysis flagged or noted the frame.</source>
+      <translation>Почему анализ отметил кадр или добавил к нему примечание.</translation>
+    </message>
+    <message>
+      <source>Load frames first: click Select Images, or Select Directory for a whole folder. You can also drop files or folders on this window.</source>
+      <translation>Сначала загрузите кадры: нажмите «Выбрать изображения» или «Выбрать папку» для целой папки. Файлы или папки также можно перетащить в это окно.</translation>
+    </message>
+    <message>
+      <source>No frames are flagged yet. Click a frame and press F to flag it, or use Interactive Metrics, Culling, and Analysis.</source>
+      <translation>Отмеченных кадров пока нет. Щелкните по кадру и нажмите F, чтобы отметить его, или используйте кнопку «Интерактивные метрики, отбраковка и анализ».</translation>
+    </message>
+    <message>
+      <source>No images to judge.</source>
+      <translation>Нет изображений для проверки.</translation>
+    </message>
+    <message>
+      <source>Analysis flagged {0} of {1}. The Quality column and the Analysis Summary say why.</source>
+      <translation>Анализ отметил {0} из {1}. Причины — в столбце «Качество» и в окне «Сводка анализа».</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure.</source>
+      <translation>Не проверено кадров: {0} — для их цели, фильтра и выдержки меньше 5 кадров.</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>Модель ИИ:</translation>
+    </message>
+    <message>
+      <source>{0} frame was not counted: its only marks were shorter than {1} px (cosmic rays or hot pixels) or an amp-glow ray at the frame edge.
+</source>
+      <translation>{0} кадр не учтен: единственные найденные на нем следы были короче {1} px (космические лучи или горячие пиксели) либо оказались лучом свечения усилителя у края кадра.
+</translation>
+    </message>
+    <message>
+      <source>{0} frames were not counted: their only marks were shorter than {1} px (cosmic rays or hot pixels) or amp-glow rays at the frame edge.
+</source>
+      <translation>Не учтено кадров: {0} — единственные найденные на них следы были короче {1} px (космические лучи или горячие пиксели) либо оказались лучами свечения усилителя у края кадра.
+</translation>
+    </message>
+    <message>
+      <source>Nothing judged yet. Clear Flags removed the findings; Judge Again brings them back.</source>
+      <translation>Пока ничего не проверено. «Снять отметки» убрало результаты анализа; «Проверить заново» возвращает их.</translation>
+    </message>
+    <message>
+      <source>The analysis flagged {0} of {1} frames.</source>
+      <translation>Анализ отметил кадров: {0} из {1}.</translation>
+    </message>
+    <message>
+      <source>{0} are flagged now.</source>
+      <translation>Сейчас отмечено: {0}.</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure, or not measured.</source>
+      <translation>Не проверено кадров: {0} — для их цели, фильтра и выдержки меньше 5 кадров, или они не измерены.</translation>
+    </message>
+    <message>
+      <source>Nothing Blink can open was dropped. It opens FITS, XISF, TIFF, PNG, JPEG and camera raw files, and folders of them.</source>
+      <translation>Среди перетащенного нет ничего, что Blink может открыть. Он открывает файлы FITS, XISF, TIFF, PNG, JPEG и RAW камер, а также папки с ними.</translation>
+    </message>
+    <message>
+      <source>Those frames are already in the list.</source>
+      <translation>Эти кадры уже в списке.</translation>
+    </message>
+    <message>
+      <source>No light frames in what was dropped.</source>
+      <translation>Среди перетащенного нет лайтов.</translation>
+    </message>
+    <message>
+      <source>Skipped 1 dropped item Blink can't open.</source>
+      <translation>Пропущен 1 перетащенный объект, который Blink не может открыть.</translation>
+    </message>
+    <message>
+      <source>Skipped {0} dropped items Blink can't open.</source>
+      <translation>Пропущено перетащенных объектов, которые Blink не может открыть: {0}.</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): the sky is saturated</source>
+      <translation>посторонний свет (засветка, Луна или рассвет / сумерки): фон неба в насыщении</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): brighter sky, {0:.0f}σ</source>
+      <translation>посторонний свет (засветка, Луна или рассвет / сумерки): небо ярче, {0:.0f}σ</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}σ</source>
+      <translation>посторонний свет (засветка, Луна или рассвет / сумерки): небо +{0:.0f}%, {1:.0f}σ</translation>
+    </message>
+    <message>
+      <source>soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.0f}σ</source>
+      <translation>размытые звезды (сиинг или фокус): FWHM {0:.1f} против {1:.1f} px для этого фильтра, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}σ</source>
+      <translation>расфокусировка: FWHM {0:.1f} против {1:.1f} px, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} px, {1:.1f}x the ideal {2:.1f} px</source>
+      <translation>расфокусировка: FWHM {0:.1f} px — в {1:.1f} раза больше идеальной ({2:.1f} px)</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>ведение / гидирование: длина звезд в {0:.1f} раза больше ширины (норма для этой ночи: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars dragged into {0} parallel streaks</source>
+      <translation>ведение / гидирование: звезды растянуты в параллельные полосы (число полос: {0})</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.0f}σ</source>
+      <translation>ведение / гидирование: эксцентриситет {0:.2f} против {1:.2f} для этого фильтра, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}σ</source>
+      <translation>ведение / гидирование: эксцентриситет {0:.2f} против {1:.2f}, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind): second image {0:.0f} px away</source>
+      <translation>раздвоенные звезды (скачок гидирования / ветер): второе изображение на расстоянии {0:.0f} px</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind)</source>
+      <translation>раздвоенные звезды (скачок гидирования / ветер)</translation>
+    </message>
+    <message>
+      <source>guider jump / wind: {0:.1f}x the stars of the frames either side</source>
+      <translation>скачок гидирования / ветер: звезд в {0:.1f} раза больше, чем на соседних кадрах</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}σ</source>
+      <translation>дымка / облака: число звезд {0} против {1:.0f} для этого фильтра, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f}, {2:.1f}σ</source>
+      <translation>дымка / облака: число звезд {0} против {1:.0f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: {0:.1f}σ</source>
+      <translation>небо ярче: {0:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: +{0:.0f}%, {1:.1f}σ</source>
+      <translation>небо ярче: +{0:.0f}%, {1:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}σ</source>
+      <translation>более размытые звезды: FWHM {0:.1f} против {1:.1f} px для этого фильтра, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}σ</source>
+      <translation>более размытые звезды: FWHM {0:.1f} против {1:.1f} px, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>soft all night: FWHM {0:.1f}x the ideal {1:.1f} px</source>
+      <translation>звезды размыты всю ночь: FWHM в {0:.1f} раза больше идеальной ({1:.1f} px)</translation>
+    </message>
+    <message>
+      <source>slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>слегка вытянутые звезды: длина в {0:.1f} раза больше ширины (норма для этой ночи: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.1f}σ</source>
+      <translation>более вытянутые звезды: эксцентриситет {0:.2f} против {1:.2f} для этого фильтра, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}σ</source>
+      <translation>более вытянутые звезды: эксцентриситет {0:.2f} против {1:.2f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars, {0:.0f} px away</source>
+      <translation>слабое второе изображение звезд на расстоянии {0:.0f} px</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars</source>
+      <translation>слабое второе изображение звезд</translation>
+    </message>
+    <message>
+      <source>{0} satellite / plane trails</source>
+      <translation>треки спутников / самолетов: {0}</translation>
+    </message>
+    <message>
+      <source>satellite / plane trail across {0:.0f}% of the frame</source>
+      <translation>трек спутника / самолета через {0:.0f}% кадра</translation>
+    </message>
+    <message>
+      <source>brighter sky (+{0:.0f}%)</source>
+      <translation>небо ярче (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>very bright sky (+{0:.0f}%)</source>
+      <translation>очень яркое небо (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>noisy brighter sky (+{0:.0f}%)</source>
+      <translation>шумное и более яркое небо (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f} vs {1:.2f})</source>
+      <translation>неравномерный фон ({0:.2f} против {1:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f})</source>
+      <translation>неравномерный фон ({0:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background</source>
+      <translation>неравномерный фон</translation>
+    </message>
+    <message>
+      <source>few stars ({0} vs {1:.0f})</source>
+      <translation>мало звезд ({0} против {1:.0f})</translation>
+    </message>
+    <message>
+      <source>no stars (high end {0:.0f})</source>
+      <translation>нет звезд (у лучших кадров: {0:.0f})</translation>
+    </message>
+    <message>
+      <source>soft stars (FWHM {0:.1f} vs {1:.1f})</source>
+      <translation>размытые звезды (FWHM {0:.1f} против {1:.1f})</translation>
+    </message>
+    <message>
+      <source>eccentricity {0:.2f} vs {1:.2f}</source>
+      <translation>эксцентриситет {0:.2f} против {1:.2f}</translation>
+    </message>
+    <message>
+      <source>trailing (ecc {0:.2f} vs {1:.2f}, FWHM {2:.1f} vs {3:.1f})</source>
+      <translation>смаз звезд (эксц. {0:.2f} против {1:.2f}, FWHM {2:.1f} против {3:.1f})</translation>
+    </message>
+    <message>
+      <source>no stars in this set</source>
+      <translation>нет звезд в этом наборе</translation>
+    </message>
+    <message>
+      <source>no stars, sky much brighter than the rest of the target</source>
+      <translation>нет звезд, небо намного ярче, чем на остальных кадрах этой цели</translation>
+    </message>
+    <message>
+      <source>kept: the only frame on this part of the sky</source>
+      <translation>оставлен: единственный кадр этого участка неба</translation>
+    </message>
+    <message>
+      <source>low grade ({0:.0f})</source>
+      <translation>низкая оценка ({0:.0f})</translation>
+    </message>
+    <message>
+      <source>low grade</source>
+      <translation>низкая оценка</translation>
+    </message>
   </context>
   <context>
     <name>CLAHEDialogPro</name>
@@ -34760,6 +35074,238 @@ how many masters its list makes.</source>
       <source>Stack the frames into the masters listed below.</source>
       <translation>Сложить кадры в мастера, перечисленные ниже.</translation>
     </message>
+    <message>
+      <source>Whole set</source>
+      <translation>Весь набор</translation>
+    </message>
+    <message>
+      <source>Tracking / guiding</source>
+      <translation>Ведение / гидирование</translation>
+    </message>
+    <message>
+      <source>Doubled stars / guider jump</source>
+      <translation>Раздвоенные звезды / скачок гидирования</translation>
+    </message>
+    <message>
+      <source>Out of focus</source>
+      <translation>Расфокусировка</translation>
+    </message>
+    <message>
+      <source>Bad light (LP, Moon, dawn / dusk)</source>
+      <translation>Посторонний свет (засветка, Луна, рассвет / сумерки)</translation>
+    </message>
+    <message>
+      <source>Haze / clouds</source>
+      <translation>Дымка / облака</translation>
+    </message>
+    <message>
+      <source>Satellite / plane trails (noted, not flagged)</source>
+      <translation>Треки спутников / самолетов (примечание, без отметки)</translation>
+    </message>
+    <message>
+      <source>Notes: 3-5σ from the night (not flagged)</source>
+      <translation>Примечания: отклонение 3-5σ от ночи (без отметки)</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): the sky is saturated</source>
+      <translation>посторонний свет (засветка, Луна или рассвет / сумерки): фон неба в насыщении</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): brighter sky, {0:.0f}σ</source>
+      <translation>посторонний свет (засветка, Луна или рассвет / сумерки): небо ярче, {0:.0f}σ</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}σ</source>
+      <translation>посторонний свет (засветка, Луна или рассвет / сумерки): небо +{0:.0f}%, {1:.0f}σ</translation>
+    </message>
+    <message>
+      <source>soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.0f}σ</source>
+      <translation>размытые звезды (сиинг или фокус): FWHM {0:.1f} против {1:.1f} px для этого фильтра, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}σ</source>
+      <translation>расфокусировка: FWHM {0:.1f} против {1:.1f} px, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} px, {1:.1f}x the ideal {2:.1f} px</source>
+      <translation>расфокусировка: FWHM {0:.1f} px — в {1:.1f} раза больше идеальной ({2:.1f} px)</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>ведение / гидирование: длина звезд в {0:.1f} раза больше ширины (норма для этой ночи: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars dragged into {0} parallel streaks</source>
+      <translation>ведение / гидирование: звезды растянуты в параллельные полосы (число полос: {0})</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.0f}σ</source>
+      <translation>ведение / гидирование: эксцентриситет {0:.2f} против {1:.2f} для этого фильтра, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}σ</source>
+      <translation>ведение / гидирование: эксцентриситет {0:.2f} против {1:.2f}, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind): second image {0:.0f} px away</source>
+      <translation>раздвоенные звезды (скачок гидирования / ветер): второе изображение на расстоянии {0:.0f} px</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind)</source>
+      <translation>раздвоенные звезды (скачок гидирования / ветер)</translation>
+    </message>
+    <message>
+      <source>guider jump / wind: {0:.1f}x the stars of the frames either side</source>
+      <translation>скачок гидирования / ветер: звезд в {0:.1f} раза больше, чем на соседних кадрах</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}σ</source>
+      <translation>дымка / облака: число звезд {0} против {1:.0f} для этого фильтра, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f}, {2:.1f}σ</source>
+      <translation>дымка / облака: число звезд {0} против {1:.0f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: {0:.1f}σ</source>
+      <translation>небо ярче: {0:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: +{0:.0f}%, {1:.1f}σ</source>
+      <translation>небо ярче: +{0:.0f}%, {1:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}σ</source>
+      <translation>более размытые звезды: FWHM {0:.1f} против {1:.1f} px для этого фильтра, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}σ</source>
+      <translation>более размытые звезды: FWHM {0:.1f} против {1:.1f} px, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>soft all night: FWHM {0:.1f}x the ideal {1:.1f} px</source>
+      <translation>звезды размыты всю ночь: FWHM в {0:.1f} раза больше идеальной ({1:.1f} px)</translation>
+    </message>
+    <message>
+      <source>slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>слегка вытянутые звезды: длина в {0:.1f} раза больше ширины (норма для этой ночи: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.1f}σ</source>
+      <translation>более вытянутые звезды: эксцентриситет {0:.2f} против {1:.2f} для этого фильтра, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}σ</source>
+      <translation>более вытянутые звезды: эксцентриситет {0:.2f} против {1:.2f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars, {0:.0f} px away</source>
+      <translation>слабое второе изображение звезд на расстоянии {0:.0f} px</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars</source>
+      <translation>слабое второе изображение звезд</translation>
+    </message>
+    <message>
+      <source>{0} satellite / plane trails</source>
+      <translation>треки спутников / самолетов: {0}</translation>
+    </message>
+    <message>
+      <source>satellite / plane trail across {0:.0f}% of the frame</source>
+      <translation>трек спутника / самолета через {0:.0f}% кадра</translation>
+    </message>
+    <message>
+      <source>Click Interactive Metrics, Culling, and Analysis to flag the suspect frames, check them, then right-click the list and use Move All Flagged Images to move them to a folder of your choice. Moved frames leave the Stacking Suite's list too.</source>
+      <translation>Нажмите «Интерактивные метрики, отбраковка и анализ», чтобы отметить подозрительные кадры, проверьте их, затем щелкните правой кнопкой по списку и выберите «Переместить все отмеченные изображения», чтобы переместить их в выбранную вами папку. Перемещенные кадры исчезают и из списка Stacking Suite.</translation>
+    </message>
+    <message>
+      <source>Analyze subs the way Blink does (flags only)</source>
+      <translation>Анализировать кадры как Blink (только отметки)</translation>
+    </message>
+    <message>
+      <source>While measuring, also run Blink's analysis on each sub: bad light (LP, Moon,
+dawn / dusk), focus, tracking / guiding, doubled stars, haze / clouds and
+satellite trails, each sub against its filter and its own night. The stacking log lists what it
+flags and why, the Analysis Summary window shows it grouped by cause, and the
+interactive review rings those subs in amber.
+
+Flags only: it never rejects a sub or changes a weight. About a second more
+per sub on each core the first time; the result is kept with the measurement,
+so a re-stack does not pay it again.</source>
+      <translation>Во время измерения также запускать анализ Blink для каждого кадра: посторонний свет (засветка, Луна,
+рассвет / сумерки), фокус, ведение / гидирование, раздвоенные звезды, дымка / облака и
+треки спутников, каждый кадр — относительно своего фильтра и своей ночи. Лог сложения перечисляет, что
+отмечено и почему, окно «Сводка анализа» группирует это по причинам, а
+интерактивный просмотр обводит эти кадры янтарным кольцом.
+
+Только отметки: кадр никогда не отклоняется и его вес не меняется. В первый раз это примерно на секунду
+дольше на каждый кадр на каждом ядре; результат хранится вместе с измерением,
+поэтому повторное сложение не тратит это время снова.</translation>
+    </message>
+    <message>
+      <source>Satellite AI Model:</source>
+      <translation>Модель ИИ для спутников:</translation>
+    </message>
+    <message>
+      <source>The models the satellite trail pass uses. This is the same AI Model choice as in Cosmic Clarity: changing it here changes it there.</source>
+      <translation>Модели, которые использует проход обнаружения спутниковых треков. Это тот же выбор «Модель ИИ», что и в Cosmic Clarity: изменение здесь меняет его и там.</translation>
+    </message>
+    <message>
+      <source>Flagged subs are only marked: nothing is removed or re-weighted by the analysis. Notes are 3-5σ from the rest of the night and are not flagged. Satellite trails are noted only (rejection in the stack takes them out). Review Subs rings the flagged subs in amber; Check Subs in Blink shows each frame.</source>
+      <translation>Отмеченные кадры остаются как есть: анализ ничего не удаляет и не меняет веса. Примечания — это отклонения 3-5σ от остальной ночи, они не отмечаются. Треки спутников только попадают в примечания (их убирает реджекция при сложении). «Просмотр кадров» обводит отмеченные кадры янтарным кольцом; «Проверить кадры в Blink…» показывает каждый кадр.</translation>
+    </message>
+    <message>
+      <source>Blink's analysis flagged {0} of {1} subs, each against its filter and its own night.</source>
+      <translation>Анализ Blink отметил кадров: {0} из {1} — каждый относительно своего фильтра и своей ночи.</translation>
+    </message>
+    <message>
+      <source>{0} not judged (under 5 subs of their target, filter and exposure).</source>
+      <translation>Не проверено кадров: {0} (для их цели, фильтра и выдержки меньше 5 кадров).</translation>
+    </message>
+    <message>
+      <source>Acquisition Summary</source>
+      <translation>Сводка съемки</translation>
+    </message>
+    <message>
+      <source>Target(s):</source>
+      <translation>Цель(и):</translation>
+    </message>
+    <message>
+      <source>Nights of data:</source>
+      <translation>Ночей съемки:</translation>
+    </message>
+    <message>
+      <source>(not in this log)</source>
+      <translation>(нет в этом логе)</translation>
+    </message>
+    <message>
+      <source>(no DATE-OBS in headers)</source>
+      <translation>(нет DATE-OBS в заголовках)</translation>
+    </message>
+    <message>
+      <source>Total frames:</source>
+      <translation>Всего кадров:</translation>
+    </message>
+    <message>
+      <source>Total integration:</source>
+      <translation>Общая экспозиция:</translation>
+    </message>
+    <message>
+      <source>── By filter ──</source>
+      <translation>── По фильтрам ──</translation>
+    </message>
+    <message>
+      <source>── By set ──</source>
+      <translation>── По наборам ──</translation>
+    </message>
+    <message>
+      <source>── By night ──</source>
+      <translation>── По ночам ──</translation>
+    </message>
+    <message>
+      <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
+      <translation>(Примечание: не удалось прочитать заголовок FITS у файлов: {0}; эти кадры учтены, но их метаданные — «Unknown».)</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -42531,6 +43077,10 @@ Minor-body search, the deep VizieR search and the local Gaia augment do not depe
       <source>Set Date to 30 days from today. Time stays as it is.</source>
       <translation>Устанавливает дату через 30 дней от сегодняшнего дня. Время не меняется.</translation>
     </message>
+    <message>
+      <source>📡  Send to NINA</source>
+      <translation>📡  Отправить в NINA</translation>
+    </message>
   </context>
   <context>
     <name>ABE</name>
@@ -45837,6 +46387,320 @@ Changes only what you see (Export Video included): metrics, flags, moves and Sen
     <message>
       <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
       <translation>Показывает кадры каждого фильтра под одним заголовком вместо отдельного заголовка для каждой выдержки, поэтому сортировка по столбцу ранжирует их все вместе. «Предварительная оценка качества» и столбец «Оценка» по-прежнему сравнивают каждую выдержку отдельно.</translation>
+    </message>
+    <message>
+      <source>Whole set</source>
+      <translation>Весь набор</translation>
+    </message>
+    <message>
+      <source>Tracking / guiding</source>
+      <translation>Ведение / гидирование</translation>
+    </message>
+    <message>
+      <source>Doubled stars / guider jump</source>
+      <translation>Раздвоенные звезды / скачок гидирования</translation>
+    </message>
+    <message>
+      <source>Out of focus</source>
+      <translation>Расфокусировка</translation>
+    </message>
+    <message>
+      <source>Bad light (LP, Moon, dawn / dusk)</source>
+      <translation>Посторонний свет (засветка, Луна, рассвет / сумерки)</translation>
+    </message>
+    <message>
+      <source>Haze / clouds</source>
+      <translation>Дымка / облака</translation>
+    </message>
+    <message>
+      <source>Satellite / plane trails (noted, not flagged)</source>
+      <translation>Треки спутников / самолетов (примечание, без отметки)</translation>
+    </message>
+    <message>
+      <source>Notes: 3-5σ from the night (not flagged)</source>
+      <translation>Примечания: отклонение 3-5σ от ночи (без отметки)</translation>
+    </message>
+    <message>
+      <source>Select Directory and a dropped folder load only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>«Выбрать папку» и перетащенная в окно папка загружают только лайты: флэты, дарки, биасы и мастер-кадры из папки пропускаются. Тип кадра определяется по заголовку (IMAGETYP), затем по имени подпапки, в которой он лежит (Lights, Flats, Darks, Bias), затем по имени файла. Кадр, который ничем не определяется, загружается.</translation>
+    </message>
+    <message>
+      <source>Interactive Metrics, Culling, and Analysis</source>
+      <translation>Интерактивные метрики, отбраковка и анализ</translation>
+    </message>
+    <message>
+      <source>Measures every frame (FWHM, eccentricity, background, star count, grade), plots the
+results in the Frame Metrics window, where you can flag outliers, and judges each
+frame against every frame of its filter (same target, filter and exposure) and
+against the rest of its night, the larger difference counting: bad light,
+focus, tracking, doubled stars (guider jump / wind), haze / clouds and satellite trails.
+5σ or more is flagged; 3-5σ gets a note. The Quality column and the Analysis
+Summary window say why. Measured once per set of frames; clicking again reopens the
+windows and keeps your own flag changes.</source>
+      <translation>Измеряет каждый кадр (FWHM, эксцентриситет, фон, число звезд, оценка), строит
+графики результатов в окне «Метрики кадров», где можно отметить выбросы, и проверяет каждый
+кадр относительно всех кадров его фильтра (та же цель, фильтр и выдержка) и
+остальной части его ночи; учитывается большее из двух отклонений: посторонний свет,
+фокус, ведение, раздвоенные звезды (скачок гидирования / ветер), дымка / облака и треки спутников.
+От 5σ — отметка; 3-5σ — примечание. Причину показывают столбец «Качество» и окно
+«Сводка анализа». Измерение выполняется один раз на набор кадров; повторное нажатие снова открывает
+окна и сохраняет ваши собственные изменения отметок.</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. The analysis and the Grade column still compare each exposure length on its own.</source>
+      <translation>Показывает кадры каждого фильтра под одним заголовком вместо отдельного заголовка для каждой выдержки, поэтому сортировка по столбцу ранжирует их все вместе. Анализ и столбец «Оценка» по-прежнему сравнивают каждую выдержку отдельно.</translation>
+    </message>
+    <message>
+      <source>Filled in by Interactive Metrics, Culling, and Analysis.</source>
+      <translation>Заполняется кнопкой «Интерактивные метрики, отбраковка и анализ».</translation>
+    </message>
+    <message>
+      <source>Why the analysis flagged or noted the frame.</source>
+      <translation>Почему анализ отметил кадр или добавил к нему примечание.</translation>
+    </message>
+    <message>
+      <source>Load frames first: click Select Images, or Select Directory for a whole folder. You can also drop files or folders on this window.</source>
+      <translation>Сначала загрузите кадры: нажмите «Выбрать изображения» или «Выбрать папку» для целой папки. Файлы или папки также можно перетащить в это окно.</translation>
+    </message>
+    <message>
+      <source>No frames are flagged yet. Click a frame and press F to flag it, or use Interactive Metrics, Culling, and Analysis.</source>
+      <translation>Отмеченных кадров пока нет. Щелкните по кадру и нажмите F, чтобы отметить его, или используйте кнопку «Интерактивные метрики, отбраковка и анализ».</translation>
+    </message>
+    <message>
+      <source>No images to judge.</source>
+      <translation>Нет изображений для проверки.</translation>
+    </message>
+    <message>
+      <source>Analysis flagged {0} of {1}. The Quality column and the Analysis Summary say why.</source>
+      <translation>Анализ отметил {0} из {1}. Причины — в столбце «Качество» и в окне «Сводка анализа».</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure.</source>
+      <translation>Не проверено кадров: {0} — для их цели, фильтра и выдержки меньше 5 кадров.</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>Модель ИИ:</translation>
+    </message>
+    <message>
+      <source>{0} frame was not counted: its only marks were shorter than {1} px (cosmic rays or hot pixels) or an amp-glow ray at the frame edge.
+</source>
+      <translation>{0} кадр не учтен: единственные найденные на нем следы были короче {1} px (космические лучи или горячие пиксели) либо оказались лучом свечения усилителя у края кадра.
+</translation>
+    </message>
+    <message>
+      <source>{0} frames were not counted: their only marks were shorter than {1} px (cosmic rays or hot pixels) or amp-glow rays at the frame edge.
+</source>
+      <translation>Не учтено кадров: {0} — единственные найденные на них следы были короче {1} px (космические лучи или горячие пиксели) либо оказались лучами свечения усилителя у края кадра.
+</translation>
+    </message>
+    <message>
+      <source>Nothing judged yet. Clear Flags removed the findings; Judge Again brings them back.</source>
+      <translation>Пока ничего не проверено. «Снять отметки» убрало результаты анализа; «Проверить заново» возвращает их.</translation>
+    </message>
+    <message>
+      <source>The analysis flagged {0} of {1} frames.</source>
+      <translation>Анализ отметил кадров: {0} из {1}.</translation>
+    </message>
+    <message>
+      <source>{0} are flagged now.</source>
+      <translation>Сейчас отмечено: {0}.</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure, or not measured.</source>
+      <translation>Не проверено кадров: {0} — для их цели, фильтра и выдержки меньше 5 кадров, или они не измерены.</translation>
+    </message>
+    <message>
+      <source>Nothing Blink can open was dropped. It opens FITS, XISF, TIFF, PNG, JPEG and camera raw files, and folders of them.</source>
+      <translation>Среди перетащенного нет ничего, что Blink может открыть. Он открывает файлы FITS, XISF, TIFF, PNG, JPEG и RAW камер, а также папки с ними.</translation>
+    </message>
+    <message>
+      <source>Those frames are already in the list.</source>
+      <translation>Эти кадры уже в списке.</translation>
+    </message>
+    <message>
+      <source>No light frames in what was dropped.</source>
+      <translation>Среди перетащенного нет лайтов.</translation>
+    </message>
+    <message>
+      <source>Skipped 1 dropped item Blink can't open.</source>
+      <translation>Пропущен 1 перетащенный объект, который Blink не может открыть.</translation>
+    </message>
+    <message>
+      <source>Skipped {0} dropped items Blink can't open.</source>
+      <translation>Пропущено перетащенных объектов, которые Blink не может открыть: {0}.</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): the sky is saturated</source>
+      <translation>посторонний свет (засветка, Луна или рассвет / сумерки): фон неба в насыщении</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): brighter sky, {0:.0f}σ</source>
+      <translation>посторонний свет (засветка, Луна или рассвет / сумерки): небо ярче, {0:.0f}σ</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}σ</source>
+      <translation>посторонний свет (засветка, Луна или рассвет / сумерки): небо +{0:.0f}%, {1:.0f}σ</translation>
+    </message>
+    <message>
+      <source>soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.0f}σ</source>
+      <translation>размытые звезды (сиинг или фокус): FWHM {0:.1f} против {1:.1f} px для этого фильтра, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}σ</source>
+      <translation>расфокусировка: FWHM {0:.1f} против {1:.1f} px, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} px, {1:.1f}x the ideal {2:.1f} px</source>
+      <translation>расфокусировка: FWHM {0:.1f} px — в {1:.1f} раза больше идеальной ({2:.1f} px)</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>ведение / гидирование: длина звезд в {0:.1f} раза больше ширины (норма для этой ночи: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars dragged into {0} parallel streaks</source>
+      <translation>ведение / гидирование: звезды растянуты в параллельные полосы (число полос: {0})</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.0f}σ</source>
+      <translation>ведение / гидирование: эксцентриситет {0:.2f} против {1:.2f} для этого фильтра, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}σ</source>
+      <translation>ведение / гидирование: эксцентриситет {0:.2f} против {1:.2f}, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind): second image {0:.0f} px away</source>
+      <translation>раздвоенные звезды (скачок гидирования / ветер): второе изображение на расстоянии {0:.0f} px</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind)</source>
+      <translation>раздвоенные звезды (скачок гидирования / ветер)</translation>
+    </message>
+    <message>
+      <source>guider jump / wind: {0:.1f}x the stars of the frames either side</source>
+      <translation>скачок гидирования / ветер: звезд в {0:.1f} раза больше, чем на соседних кадрах</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}σ</source>
+      <translation>дымка / облака: число звезд {0} против {1:.0f} для этого фильтра, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f}, {2:.1f}σ</source>
+      <translation>дымка / облака: число звезд {0} против {1:.0f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: {0:.1f}σ</source>
+      <translation>небо ярче: {0:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: +{0:.0f}%, {1:.1f}σ</source>
+      <translation>небо ярче: +{0:.0f}%, {1:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}σ</source>
+      <translation>более размытые звезды: FWHM {0:.1f} против {1:.1f} px для этого фильтра, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}σ</source>
+      <translation>более размытые звезды: FWHM {0:.1f} против {1:.1f} px, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>soft all night: FWHM {0:.1f}x the ideal {1:.1f} px</source>
+      <translation>звезды размыты всю ночь: FWHM в {0:.1f} раза больше идеальной ({1:.1f} px)</translation>
+    </message>
+    <message>
+      <source>slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>слегка вытянутые звезды: длина в {0:.1f} раза больше ширины (норма для этой ночи: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.1f}σ</source>
+      <translation>более вытянутые звезды: эксцентриситет {0:.2f} против {1:.2f} для этого фильтра, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}σ</source>
+      <translation>более вытянутые звезды: эксцентриситет {0:.2f} против {1:.2f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars, {0:.0f} px away</source>
+      <translation>слабое второе изображение звезд на расстоянии {0:.0f} px</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars</source>
+      <translation>слабое второе изображение звезд</translation>
+    </message>
+    <message>
+      <source>{0} satellite / plane trails</source>
+      <translation>треки спутников / самолетов: {0}</translation>
+    </message>
+    <message>
+      <source>satellite / plane trail across {0:.0f}% of the frame</source>
+      <translation>трек спутника / самолета через {0:.0f}% кадра</translation>
+    </message>
+    <message>
+      <source>brighter sky (+{0:.0f}%)</source>
+      <translation>небо ярче (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>very bright sky (+{0:.0f}%)</source>
+      <translation>очень яркое небо (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>noisy brighter sky (+{0:.0f}%)</source>
+      <translation>шумное и более яркое небо (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f} vs {1:.2f})</source>
+      <translation>неравномерный фон ({0:.2f} против {1:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f})</source>
+      <translation>неравномерный фон ({0:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background</source>
+      <translation>неравномерный фон</translation>
+    </message>
+    <message>
+      <source>few stars ({0} vs {1:.0f})</source>
+      <translation>мало звезд ({0} против {1:.0f})</translation>
+    </message>
+    <message>
+      <source>no stars (high end {0:.0f})</source>
+      <translation>нет звезд (у лучших кадров: {0:.0f})</translation>
+    </message>
+    <message>
+      <source>soft stars (FWHM {0:.1f} vs {1:.1f})</source>
+      <translation>размытые звезды (FWHM {0:.1f} против {1:.1f})</translation>
+    </message>
+    <message>
+      <source>eccentricity {0:.2f} vs {1:.2f}</source>
+      <translation>эксцентриситет {0:.2f} против {1:.2f}</translation>
+    </message>
+    <message>
+      <source>trailing (ecc {0:.2f} vs {1:.2f}, FWHM {2:.1f} vs {3:.1f})</source>
+      <translation>смаз звезд (эксц. {0:.2f} против {1:.2f}, FWHM {2:.1f} против {3:.1f})</translation>
+    </message>
+    <message>
+      <source>no stars in this set</source>
+      <translation>нет звезд в этом наборе</translation>
+    </message>
+    <message>
+      <source>no stars, sky much brighter than the rest of the target</source>
+      <translation>нет звезд, небо намного ярче, чем на остальных кадрах этой цели</translation>
+    </message>
+    <message>
+      <source>kept: the only frame on this part of the sky</source>
+      <translation>оставлен: единственный кадр этого участка неба</translation>
+    </message>
+    <message>
+      <source>low grade ({0:.0f})</source>
+      <translation>низкая оценка ({0:.0f})</translation>
+    </message>
+    <message>
+      <source>low grade</source>
+      <translation>низкая оценка</translation>
     </message>
   </context>
   <context>
@@ -64273,6 +65137,26 @@ At this level the extracted channels will be dominated by amplified noise rather
       <source>How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.</source>
       <translation>Со скольких звезд Gaia XP, начиная с самых ярких, «Калибровать» начинает подгонку смешивания двух линий в R, G и B. Если с таким числом подгонка еще не устоялась, добавляет следующие по яркости, пока она не устоится.</translation>
     </message>
+    <message>
+      <source>SEP found sources, but none of them has a measurable star size.</source>
+      <translation>SEP нашел источники, но ни у одного из них нельзя измерить размер звезды.</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px ({1:.1f}″)</source>
+      <translation>{0:.1f} px ({1:.1f}″)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px</source>
+      <translation>{0:.1f} px</translation>
+    </message>
+    <message>
+      <source>Every star found is too large to measure: the limit is a half-flux radius of 10 px, and the median here is {0}.
+
+Stars this large are out of focus or trailed, or the image has been drizzled or upscaled far past its sampling. Calibrate the undrizzled master, or fix focus and tracking at the telescope: no calibration can measure reliable flux on bloated stars.</source>
+      <translation>Все найденные звезды слишком крупные для измерения: предел — радиус половинного потока 10 px, а медиана здесь — {0}.
+
+Такие крупные звезды бывают при расфокусировке или смазе, либо когда изображение прошло drizzle или было увеличено намного сверх своей дискретизации. Калибруйте мастер без drizzle или исправьте фокус и ведение на телескопе: никакая калибровка не измерит надежный поток у раздутых звезд.</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -65823,6 +66707,42 @@ The image must be plate-solved.</source>
     <message>
       <source>Type an object name here, then press Enter or click Search.</source>
       <translation>Введите здесь имя объекта, затем нажмите Enter или «Поиск».</translation>
+    </message>
+    <message>
+      <source>'{0}' isn't in the WIMS catalog, and CDS didn't answer. Check the internet connection, or use Manual RA/Dec.</source>
+      <translation>'{0}' нет в каталоге WIMS, а CDS не ответил. Проверьте подключение к интернету или используйте «RA/Dec вручную».</translation>
+    </message>
+    <message>
+      <source>'{0}' isn't in the WIMS catalog. Looking it up on CDS (SIMBAD, VizieR, NED)…</source>
+      <translation>'{0}' нет в каталоге WIMS. Поиск в CDS (SIMBAD, VizieR, NED)…</translation>
+    </message>
+    <message>
+      <source>CDS Lookup</source>
+      <translation>Поиск в CDS</translation>
+    </message>
+    <message>
+      <source>Find a name the WIMS catalog doesn't have (TIC, TOI, HD, HIP, Gaia DR3, variable stars, exoplanet hosts…) with CDS's Sesame name resolver, which asks SIMBAD, VizieR and NED. Search runs it by itself when the catalog has no match.</source>
+      <translation>Находит имя, которого нет в каталоге WIMS (TIC, TOI, HD, HIP, Gaia DR3, переменные звезды, звезды с экзопланетами…), через службу разрешения имен Sesame от CDS, которая опрашивает SIMBAD, VizieR и NED. «Поиск» запускает ее сам, когда в каталоге нет совпадений.</translation>
+    </message>
+    <message>
+      <source>Found {0} on CDS. Double-click it to see its best nights over the next 12 months.</source>
+      <translation>{0} найден в CDS. Дважды щелкните его, чтобы увидеть лучшие ночи на ближайшие 12 месяцев.</translation>
+    </message>
+    <message>
+      <source>No match for '{0}' in the WIMS catalog or on CDS. Check the spelling, or use Manual RA/Dec.</source>
+      <translation>Для '{0}' нет совпадений ни в каталоге WIMS, ни в CDS. Проверьте написание или используйте «RA/Dec вручную».</translation>
+    </message>
+    <message>
+      <source>Searches catalog names and common names; spaces and case don't matter (M42 = m 42), and a PK number finds its PN G entry. A name the catalog doesn't have is looked up on CDS. Press Enter to search.</source>
+      <translation>Ищет по каталожным и общепринятым именам; пробелы и регистр не важны (M42 = m 42), а номер PK находит соответствующую запись PN G. Имя, которого нет в каталоге, ищется в CDS. Нажмите Enter для поиска.</translation>
+    </message>
+    <message>
+      <source>Type an object name here, then click CDS Lookup.</source>
+      <translation>Введите здесь имя объекта, затем нажмите «Поиск в CDS».</translation>
+    </message>
+    <message>
+      <source>{0}  [found on CDS]  RA {1:.4f}°  Dec {2:+.4f}°</source>
+      <translation>{0}  [найден в CDS]  RA {1:.4f}°  Dec {2:+.4f}°</translation>
     </message>
   </context>
   <context>
@@ -70308,6 +71228,26 @@ Masters and frames dropped on this window, or added with the lights, are sorted 
       <source>Right-click frames to set their filter or exposure by hand.</source>
       <translation>Щелкните правой кнопкой по кадрам, чтобы задать их фильтр или выдержку вручную.</translation>
     </message>
+    <message>
+      <source>Frames are grouped by target (OBJECT), filter, exposure, size and binning; each group becomes one image. Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select several rows. Right-click the selection to set its filter or exposure by hand.</source>
+      <translation>Кадры группируются по цели (OBJECT), фильтру, выдержке, размеру и биннингу; каждая группа становится одним изображением. Под каждой группой проверьте «Дарк» и «Флэт», которые она будет использовать. Ctrl+клик или Shift+клик выбирает несколько строк. Щелкните правой кнопкой по выделению, чтобы задать его фильтр или выдержку вручную.</translation>
+    </message>
+    <message>
+      <source>Automatic: one per target, shared by its filters</source>
+      <translation>Автоматически: один на цель, общий для ее фильтров</translation>
+    </message>
+    <message>
+      <source>The frame the others are aligned to. Empty = automatic: one reference per target (the header's OBJECT), taken from the target's largest group, so all of its filters come out lined up and ready to combine. A reference you choose does the same for its own target.</source>
+      <translation>Кадр, по которому выравниваются остальные. Пусто = автоматически: один референс на цель (OBJECT из заголовка), взятый из самой большой группы этой цели, поэтому все ее фильтры получаются выровненными и готовыми к объединению. Выбранный вами референс делает то же самое для своей цели.</translation>
+    </message>
+    <message>
+      <source>Go back to the automatic reference: one per target, shared by all of its filters.</source>
+      <translation>Вернуться к автоматическому референсу: один на цель, общий для всех ее фильтров.</translation>
+    </message>
+    <message>
+      <source>Each group needs at least two matching frames (same target, filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
+      <translation>В каждой группе должно быть не менее двух совместимых кадров (одинаковые цель, фильтр, выдержка и размер). Нажмите «Добавить файлы…» или «Добавить папку…» либо перетащите в это окно еще кадры.</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -74474,6 +75414,26 @@ switch to another image or undo.</source>
       <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
       <translation>SPCC — устаревшая технология, ее заменила SSSC (калибровка по спектрофотометрическим стандартным звездам), которая дает более точный цвет. SPCC оставлена для существующих рабочих процессов; для новых изображений используйте SSSC.</translation>
     </message>
+    <message>
+      <source>SEP found sources, but none of them has a measurable star size.</source>
+      <translation>SEP нашел источники, но ни у одного из них нельзя измерить размер звезды.</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px ({1:.1f}″)</source>
+      <translation>{0:.1f} px ({1:.1f}″)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px</source>
+      <translation>{0:.1f} px</translation>
+    </message>
+    <message>
+      <source>Every star found is too large to measure: the limit is a half-flux radius of 10 px, and the median here is {0}.
+
+Stars this large are out of focus or trailed, or the image has been drizzled or upscaled far past its sampling. Calibrate the undrizzled master, or fix focus and tracking at the telescope: no calibration can measure reliable flux on bloated stars.</source>
+      <translation>Все найденные звезды слишком крупные для измерения: предел — радиус половинного потока 10 px, а медиана здесь — {0}.
+
+Такие крупные звезды бывают при расфокусировке или смазе, либо когда изображение прошло drizzle или было увеличено намного сверх своей дискретизации. Калибруйте мастер без drizzle или исправьте фокус и ведение на телескопе: никакая калибровка не измерит надежный поток у раздутых звезд.</translation>
+    </message>
   </context>
   <context>
     <name>SLaPToolkit</name>
@@ -77029,6 +77989,26 @@ SSSC выбирает наивысший этап, который позволя
 SSSC входит в состав SetiAstro Suite Pro &amp;mdash; www.setiastro.com
 &lt;/p&gt;
 </translation>
+    </message>
+    <message>
+      <source>SEP found sources, but none of them has a measurable star size.</source>
+      <translation>SEP нашел источники, но ни у одного из них нельзя измерить размер звезды.</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px ({1:.1f}″)</source>
+      <translation>{0:.1f} px ({1:.1f}″)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px</source>
+      <translation>{0:.1f} px</translation>
+    </message>
+    <message>
+      <source>Every star found is too large to measure: the limit is a half-flux radius of 10 px, and the median here is {0}.
+
+Stars this large are out of focus or trailed, or the image has been drizzled or upscaled far past its sampling. Calibrate the undrizzled master, or fix focus and tracking at the telescope: no calibration can measure reliable flux on bloated stars.</source>
+      <translation>Все найденные звезды слишком крупные для измерения: предел — радиус половинного потока 10 px, а медиана здесь — {0}.
+
+Такие крупные звезды бывают при расфокусировке или смазе, либо когда изображение прошло drizzle или было увеличено намного сверх своей дискретизации. Калибруйте мастер без drizzle или исправьте фокус и ведение на телескопе: никакая калибровка не измерит надежный поток у раздутых звезд.</translation>
     </message>
   </context>
   <context>
@@ -82283,6 +83263,46 @@ better</source>
       <source>Show only the log lines that contain this text (upper or lower case alike).</source>
       <translation>Показывать только строки лога, содержащие этот текст (без учета регистра).</translation>
     </message>
+    <message>
+      <source>Target(s):</source>
+      <translation>Цель(и):</translation>
+    </message>
+    <message>
+      <source>Nights of data:</source>
+      <translation>Ночей съемки:</translation>
+    </message>
+    <message>
+      <source>(not in this log)</source>
+      <translation>(нет в этом логе)</translation>
+    </message>
+    <message>
+      <source>(no DATE-OBS in headers)</source>
+      <translation>(нет DATE-OBS в заголовках)</translation>
+    </message>
+    <message>
+      <source>Total frames:</source>
+      <translation>Всего кадров:</translation>
+    </message>
+    <message>
+      <source>Total integration:</source>
+      <translation>Общая экспозиция:</translation>
+    </message>
+    <message>
+      <source>── By filter ──</source>
+      <translation>── По фильтрам ──</translation>
+    </message>
+    <message>
+      <source>── By set ──</source>
+      <translation>── По наборам ──</translation>
+    </message>
+    <message>
+      <source>── By night ──</source>
+      <translation>── По ночам ──</translation>
+    </message>
+    <message>
+      <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
+      <translation>(Примечание: не удалось прочитать заголовок FITS у файлов: {0}; эти кадры учтены, но их метаданные — «Unknown».)</translation>
+    </message>
   </context>
   <context>
     <name>StackingLogAnalysisUi</name>
@@ -85841,6 +86861,26 @@ The original light files go, and SASpro's calibrated copies of them. There is no
     <message>
       <source>Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.</source>
       <translation>Остановить этот запуск и открыть в Blink все показанные здесь кадры, красные помечены. Пометьте или уберите там ненужные кадры, затем верните остальные кнопкой → Stacking Suite: Сложение: для каждого отправленного фильтра складываются именно отправленные кадры. Затем запустите снова.</translation>
+    </message>
+    <message>
+      <source>Analysis Summary</source>
+      <translation>Сводка анализа</translation>
+    </message>
+    <message>
+      <source>Amber ring: Blink's analysis flagged the sub ({0} in all: bad light, focus, tracking, doubled stars or clouds, against its filter and its own night). Click a dot for why. A ring does not make a sub red; only the lines do.</source>
+      <translation>Янтарное кольцо: анализ Blink отметил кадр (всего отмечено: {0}; причины — посторонний свет, фокус, ведение, раздвоенные звезды или облака, по сравнению со своим фильтром и своей ночью). Щелкните точку, чтобы узнать причину. Кольцо не делает кадр красным — это делают только линии.</translation>
+    </message>
+    <message>
+      <source>Shows what Blink's analysis found in these subs, one group per finding.</source>
+      <translation>Показывает, что анализ Blink нашел в этих кадрах, по одной группе на каждый вывод.</translation>
+    </message>
+    <message>
+      <source>Analysis flag: {0}</source>
+      <translation>Отметка анализа: {0}</translation>
+    </message>
+    <message>
+      <source>Analysis note: {0}</source>
+      <translation>Примечание анализа: {0}</translation>
     </message>
   </context>
   <context>
@@ -91299,6 +92339,74 @@ It needs pyqtgraph.opengl and PyOpenGL (pip install PyOpenGL).</source>
     <message>
       <source>Search AstroBin for other people's images of this object, in your web browser.</source>
       <translation>Искать в AstroBin снимки этого объекта других пользователей, в браузере.</translation>
+    </message>
+    <message>
+      <source>Send to NINA</source>
+      <translation>Отправить в NINA</translation>
+    </message>
+    <message>
+      <source>Brightness range</source>
+      <translation>Диапазон блеска</translation>
+    </message>
+    <message>
+      <source>Category</source>
+      <translation>Категория</translation>
+    </message>
+    <message>
+      <source>Constellation</source>
+      <translation>Созвездие</translation>
+    </message>
+    <message>
+      <source>Discoverer</source>
+      <translation>Первооткрыватель</translation>
+    </message>
+    <message>
+      <source>Epoch (JD)</source>
+      <translation>Эпоха (JD)</translation>
+    </message>
+    <message>
+      <source>Found by position: {0:.1f}″ from this object, in the AAVSO International Variable Star Index (VSX).</source>
+      <translation>Найдена по положению: в {0:.1f}″ от этого объекта, в AAVSO International Variable Star Index (VSX).</translation>
+    </message>
+    <message>
+      <source>Make this object the target NINA gets from its planetarium button (Framing Assistant or a sequence target). SASpro answers NINA as Stellarium: in NINA, set Options &gt; Equipment &gt; Planetarium to Stellarium, host localhost.</source>
+      <translation>Делает этот объект целью, которую NINA получает кнопкой планетария (Framing Assistant или цель последовательности). SASpro отвечает NINA как Stellarium: в NINA установите Options &gt; Equipment &gt; Planetarium на Stellarium, хост localhost.</translation>
+    </message>
+    <message>
+      <source>Open VSX Page</source>
+      <translation>Открыть страницу VSX</translation>
+    </message>
+    <message>
+      <source>Period</source>
+      <translation>Период</translation>
+    </message>
+    <message>
+      <source>Spectral type</source>
+      <translation>Спектральный тип</translation>
+    </message>
+    <message>
+      <source>The star's page in AAVSO's International Variable Star Index, in your web browser.</source>
+      <translation>Страница звезды в International Variable Star Index от AAVSO, в браузере.</translation>
+    </message>
+    <message>
+      <source>VSX name</source>
+      <translation>Имя в VSX</translation>
+    </message>
+    <message>
+      <source>VSX — {0}</source>
+      <translation>VSX — {0}</translation>
+    </message>
+    <message>
+      <source>Variability type</source>
+      <translation>Тип переменности</translation>
+    </message>
+    <message>
+      <source>{0} d</source>
+      <translation>{0} сут</translation>
+    </message>
+    <message>
+      <source>{0}, amplitude {1}</source>
+      <translation>{0}, амплитуда {1}</translation>
     </message>
   </context>
   <context>
@@ -103497,6 +104605,42 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
       <translation>Снимите флажок, чтобы запускать без этого окна. Страница «Конвейер» по-прежнему показывает эти предупреждения под кнопкой «Запустить полный конвейер». Снова включить можно в «Настройки сложения &gt; Общие».</translation>
     </message>
+    <message>
+      <source>offset {0:g}</source>
+      <translation>offset {0:g}</translation>
+    </message>
+    <message>
+      <source>{0}, master {1}</source>
+      <translation>{0}, мастер {1}</translation>
+    </message>
+    <message>
+      <source>{0:g} s, dark {1:g} s</source>
+      <translation>{0:g} с, дарк {1:g} с</translation>
+    </message>
+    <message>
+      <source>gain {0:g}, master {1:g}</source>
+      <translation>gain {0:g}, мастер {1:g}</translation>
+    </message>
+    <message>
+      <source>offset {0:g}, master {1:g}</source>
+      <translation>offset {0:g}, мастер {1:g}</translation>
+    </message>
+    <message>
+      <source>{0:+.0f} °C, dark {1:+.0f} °C</source>
+      <translation>{0:+.0f} °C, дарк {1:+.0f} °C</translation>
+    </message>
+    <message>
+      <source>and {0} more</source>
+      <translation>и ещё {0}</translation>
+    </message>
+    <message>
+      <source>Frames this master dark doesn't match ({0} of {1}): {2}. The others match it. Run anyway, or give those frames their own dark on the Lights tab: select them, right-click, Override Dark Frame.</source>
+      <translation>Кадры, которым не подходит этот мастер-дарк ({0} из {1}): {2}. Остальным он подходит. Запустите всё равно или назначьте этим кадрам собственный дарк на вкладке «Лайты»: выделите их, щёлкните правой кнопкой, «Переопределить дарк-кадр».</translation>
+    </message>
+    <message>
+      <source>Frames this master flat doesn't match ({0} of {1}): {2}. The others match it. Run anyway, or give those frames their own flat on the Lights tab: select them, right-click, Override Flat Frame.</source>
+      <translation>Кадры, которым не подходит этот мастер-флэт ({0} из {1}): {2}. Остальным он подходит. Запустите всё равно или назначьте этим кадрам собственный флэт на вкладке «Лайты»: выделите их, щёлкните правой кнопкой, «Переопределить флэт-кадр».</translation>
+    </message>
   </context>
   <context>
     <name>WIMIStarSpectra</name>
@@ -105491,6 +106635,14 @@ Mark a halo, let the radial profile settle, and move the midtones slider.</sourc
       <source>The profile mask needs a measured profile and a midtones balance other than 0.5.</source>
       <translation>Для маски по профилю нужны измеренный профиль и баланс полутонов, отличный от 0.5.</translation>
     </message>
+    <message>
+      <source>Write the measured correction into the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept.
+
+Live preview only overlays the result — without this step, Apply to Document saves the image unchanged. Apply to Document writes every blasted change back.</source>
+      <translation>Записать измеренную коррекцию в рабочее изображение одним шагом («Отменить» откатывает его), затем очистить разметку для следующего ореола; настройки сохраняются.
+
+«Живой предпросмотр» только накладывает результат — без этого шага «Применить к документу» сохраняет изображение без изменений. «Применить к документу» записывает в документ все изменения от удаления ореолов.</translation>
+    </message>
   </context>
   <context>
     <name>ImageCompareWindow</name>
@@ -106549,6 +107701,107 @@ nvidia-smi сообщает: {1}
     <message>
       <source>Fitting the solution to {0} star pairs</source>
       <translation>Подгонка решения по парам звёзд: {0}</translation>
+    </message>
+  </context>
+  <context>
+    <name>NinaPlanetarium</name>
+    <message>
+      <source>Port {0} on this PC is already in use, usually by Stellarium's Remote Control plugin. Pick another port for SASpro, then set the same port in NINA under Options &gt; Equipment &gt; Planetarium.</source>
+      <translation>Порт {0} на этом ПК уже занят, обычно плагином Remote Control в Stellarium. Выберите другой порт для SASpro, затем задайте тот же порт в NINA в Options &gt; Equipment &gt; Planetarium.</translation>
+    </message>
+    <message>
+      <source>SASpro could not listen on port {0}: {1}
+
+Pick another port, then set the same port in NINA under Options &gt; Equipment &gt; Planetarium.</source>
+      <translation>SASpro не удалось слушать порт {0}: {1}
+
+Выберите другой порт, затем задайте тот же порт в NINA в Options &gt; Equipment &gt; Planetarium.</translation>
+    </message>
+    <message>
+      <source>SASpro now answers NINA as if it were Stellarium, with {0} as the selected object.
+
+One-time setup in NINA: Options &gt; Equipment &gt; Planetarium, choose Stellarium, host localhost, port {1}.
+
+Then click the planetarium button in NINA's Framing Assistant or in a sequence target to get the coordinates. Send another object from SASpro to change it; SASpro keeps answering until you close it.</source>
+      <translation>Теперь SASpro отвечает NINA так, будто это Stellarium, и выбранным объектом является {0}.
+
+Однократная настройка в NINA: Options &gt; Equipment &gt; Planetarium, выберите Stellarium, хост localhost, порт {1}.
+
+Затем нажмите кнопку планетария в Framing Assistant NINA или в цели последовательности, чтобы получить координаты. Чтобы сменить объект, отправьте другой из SASpro; SASpro отвечает, пока вы его не закроете.</translation>
+    </message>
+    <message>
+      <source>Send to NINA</source>
+      <translation>Отправить в NINA</translation>
+    </message>
+    <message>
+      <source>Sent {0} to NINA (planetarium port {1}). Click the planetarium button in NINA to fetch it.</source>
+      <translation>{0} отправлен в NINA (порт планетария {1}). Нажмите кнопку планетария в NINA, чтобы получить его.</translation>
+    </message>
+  </context>
+  <context>
+    <name>AnalysisSummaryWindow</name>
+    <message>
+      <source>Analysis Summary</source>
+      <translation>Сводка анализа</translation>
+    </message>
+    <message>
+      <source>Why</source>
+      <translation>Причина</translation>
+    </message>
+    <message>
+      <source>Finding / frame</source>
+      <translation>Вывод / кадр</translation>
+    </message>
+    <message>
+      <source>Click a frame, or move with the arrow keys, to show it in Blink. F flags or unflags it and moves on, as in Blink's list; so do Flag / Unflag and the right-click menu, without moving on. Flagged frames are only marked: nothing is moved or deleted. Notes are 3-5σ from the rest of the night and are not flagged. Satellite trails are noted only (rejection in the stack takes them out) and are outlined in amber on their frames.</source>
+      <translation>Щелкните кадр или перемещайтесь клавишами со стрелками, чтобы показать его в Blink. F отмечает кадр или снимает с него отметку и переходит к следующему, как в списке Blink; то же делают кнопка «Отметить / снять отметку» и контекстное меню, но без перехода. Отметка ничего не перемещает и не удаляет. Примечания — это отклонения 3-5σ от остальной ночи, они не отмечаются. Треки спутников только попадают в примечания (их убирает реджекция при сложении) и обводятся на своих кадрах янтарным контуром.</translation>
+    </message>
+    <message>
+      <source>Judge Again</source>
+      <translation>Проверить заново</translation>
+    </message>
+    <message>
+      <source>Runs the rules again on the measurements already made, for example after Clear Flags. Frames you flagged by hand stay flagged.</source>
+      <translation>Заново применяет правила к уже сделанным измерениям, например после «Снять отметки». Кадры, отмеченные вручную, остаются отмеченными.</translation>
+    </message>
+    <message>
+      <source>Flag / Unflag</source>
+      <translation>Отметить / снять отметку</translation>
+    </message>
+    <message>
+      <source>Flags the selected frame, or unflags it if it is flagged (F does the same and moves to the next frame).</source>
+      <translation>Отмечает выбранный кадр или снимает с него отметку, если он отмечен (F делает то же самое и переходит к следующему кадру).</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Закрыть</translation>
+    </message>
+    <message>
+      <source>Flag</source>
+      <translation>Отметить</translation>
+    </message>
+    <message>
+      <source>Unflag</source>
+      <translation>Снять отметку</translation>
+    </message>
+  </context>
+  <context>
+    <name>SatelliteAiPicker</name>
+    <message>
+      <source>Uses the Cosmic Clarity 5 satellite model.</source>
+      <translation>Используется модель Cosmic Clarity 5 для спутников.</translation>
+    </message>
+    <message>
+      <source>The Cosmic Clarity 5 satellite model is not on this computer, so AI4 is used.</source>
+      <translation>Модели Cosmic Clarity 5 для спутников нет на этом компьютере, поэтому используется AI4.</translation>
+    </message>
+    <message>
+      <source>AI4's satellite models are not installed, so Cosmic Clarity 5 is used.</source>
+      <translation>Модели AI4 для спутников не установлены, поэтому используется Cosmic Clarity 5.</translation>
+    </message>
+    <message>
+      <source>Uses the AI4 satellite models.</source>
+      <translation>Используются модели AI4 для спутников.</translation>
     </message>
   </context>
 </TS>

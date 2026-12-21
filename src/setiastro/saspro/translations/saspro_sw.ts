@@ -9012,6 +9012,320 @@ Hubadilisha tu unachokiona (pamoja na Hamisha Video): vipimo, alama, uhamishaji 
       <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
       <translation>Huorodhesha fremu za kila kichujio chini ya kichwa kimoja badala ya kichwa kimoja kwa kila urefu wa mfiduo, ili kupanga kwa safu kuzipange zote pamoja. Weka alama ya ubora mapema na safu ya Daraja bado hulinganisha kila urefu wa mfiduo peke yake.</translation>
     </message>
+    <message>
+      <source>Whole set</source>
+      <translation>Seti nzima</translation>
+    </message>
+    <message>
+      <source>Tracking / guiding</source>
+      <translation>Ufuatiliaji / guiding</translation>
+    </message>
+    <message>
+      <source>Doubled stars / guider jump</source>
+      <translation>Nyota zilizojirudia / mruko wa guider</translation>
+    </message>
+    <message>
+      <source>Out of focus</source>
+      <translation>Nje ya focus</translation>
+    </message>
+    <message>
+      <source>Bad light (LP, Moon, dawn / dusk)</source>
+      <translation>Mwanga usiofaa (uchafuzi wa mwanga, Mwezi, alfajiri / machweo)</translation>
+    </message>
+    <message>
+      <source>Haze / clouds</source>
+      <translation>Ukungu / mawingu</translation>
+    </message>
+    <message>
+      <source>Satellite / plane trails (noted, not flagged)</source>
+      <translation>Michirizi ya satelaiti / ndege (imedokezwa, bila kuwekwa alama)</translation>
+    </message>
+    <message>
+      <source>Notes: 3-5σ from the night (not flagged)</source>
+      <translation>Madokezo: 3-5σ mbali na usiku (bila kuwekwa alama)</translation>
+    </message>
+    <message>
+      <source>Select Directory and a dropped folder load only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>Select Directory na folda iliyodondoshwa hupakia fremu za light pekee: flats, darks, fremu za bias na masters zilizo kwenye folda huachwa. Aina ya fremu hutoka kwenye kichwa chake (IMAGETYP), kisha jina la folda ndogo iliyomo (Lights, Flats, Darks, Bias), kisha jina la faili lake. Fremu isiyotambuliwa na chochote hupakiwa.</translation>
+    </message>
+    <message>
+      <source>Interactive Metrics, Culling, and Analysis</source>
+      <translation>Vipimo Shirikishi, Kuondoa na Uchambuzi</translation>
+    </message>
+    <message>
+      <source>Measures every frame (FWHM, eccentricity, background, star count, grade), plots the
+results in the Frame Metrics window, where you can flag outliers, and judges each
+frame against every frame of its filter (same target, filter and exposure) and
+against the rest of its night, the larger difference counting: bad light,
+focus, tracking, doubled stars (guider jump / wind), haze / clouds and satellite trails.
+5σ or more is flagged; 3-5σ gets a note. The Quality column and the Analysis
+Summary window say why. Measured once per set of frames; clicking again reopens the
+windows and keeps your own flag changes.</source>
+      <translation>Hupima kila fremu (FWHM, eccentricity, mandharinyuma, idadi ya nyota, daraja), huchora
+matokeo kwenye dirisha la Vipimo vya Picha, ambapo unaweza kuweka alama kwenye zisizo za kawaida, na hutathmini kila
+fremu dhidi ya kila fremu ya kichujio chake (lengo, kichujio na mfiduo sawa) na
+dhidi ya sehemu nyingine ya usiku wake, tofauti kubwa zaidi ndiyo inayohesabiwa: mwanga usiofaa,
+focus, ufuatiliaji, nyota zilizojirudia (mruko wa guider / upepo), ukungu / mawingu na michirizi ya satelaiti.
+5σ au zaidi huwekwa alama; 3-5σ hupata dokezo. Safu ya Quality na dirisha la Muhtasari
+wa Uchambuzi zinaeleza sababu. Hupimwa mara moja kwa kila seti ya fremu; kubofya tena hufungua upya
+madirisha na huhifadhi mabadiliko yako mwenyewe ya alama.</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. The analysis and the Grade column still compare each exposure length on its own.</source>
+      <translation>Huorodhesha fremu za kila kichujio chini ya kichwa kimoja badala ya kichwa kimoja kwa kila urefu wa mfiduo, ili kupanga kwa safu kuzipange zote pamoja. Uchambuzi na safu ya Daraja bado hulinganisha kila urefu wa mfiduo peke yake.</translation>
+    </message>
+    <message>
+      <source>Filled in by Interactive Metrics, Culling, and Analysis.</source>
+      <translation>Hujazwa na Vipimo Shirikishi, Kuondoa na Uchambuzi.</translation>
+    </message>
+    <message>
+      <source>Why the analysis flagged or noted the frame.</source>
+      <translation>Sababu ya uchambuzi kuiwekea fremu alama au kuipa dokezo.</translation>
+    </message>
+    <message>
+      <source>Load frames first: click Select Images, or Select Directory for a whole folder. You can also drop files or folders on this window.</source>
+      <translation>Pakia fremu kwanza: bofya Select Images, au Select Directory kwa folda nzima. Unaweza pia kudondosha faili au folda kwenye dirisha hili.</translation>
+    </message>
+    <message>
+      <source>No frames are flagged yet. Click a frame and press F to flag it, or use Interactive Metrics, Culling, and Analysis.</source>
+      <translation>Bado hakuna fremu zilizowekwa alama. Bofya fremu na ubonyeze F kuiwekea alama, au tumia Vipimo Shirikishi, Kuondoa na Uchambuzi.</translation>
+    </message>
+    <message>
+      <source>No images to judge.</source>
+      <translation>Hakuna picha za kutathmini.</translation>
+    </message>
+    <message>
+      <source>Analysis flagged {0} of {1}. The Quality column and the Analysis Summary say why.</source>
+      <translation>Uchambuzi umeweka alama kwenye fremu {0} kati ya {1}. Safu ya Quality na Muhtasari wa Uchambuzi zinaeleza sababu.</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure.</source>
+      <translation>Bila tathmini: {0} (chini ya fremu 5 za lengo, kichujio na mfiduo wao).</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>Modeli ya AI:</translation>
+    </message>
+    <message>
+      <source>{0} frame was not counted: its only marks were shorter than {1} px (cosmic rays or hot pixels) or an amp-glow ray at the frame edge.
+</source>
+      <translation>Fremu {0} haikuhesabiwa: michirizi yake pekee ilikuwa mifupi kuliko {1} px (cosmic rays au hot pixels) au mwale wa amp-glow kwenye ukingo wa fremu.
+</translation>
+    </message>
+    <message>
+      <source>{0} frames were not counted: their only marks were shorter than {1} px (cosmic rays or hot pixels) or amp-glow rays at the frame edge.
+</source>
+      <translation>Fremu {0} hazikuhesabiwa: michirizi yao pekee ilikuwa mifupi kuliko {1} px (cosmic rays au hot pixels) au miale ya amp-glow kwenye ukingo wa fremu.
+</translation>
+    </message>
+    <message>
+      <source>Nothing judged yet. Clear Flags removed the findings; Judge Again brings them back.</source>
+      <translation>Bado hakuna kilichotathminiwa. Futa Alama (Flags) iliondoa matokeo; Tathmini Tena huyarudisha.</translation>
+    </message>
+    <message>
+      <source>The analysis flagged {0} of {1} frames.</source>
+      <translation>Uchambuzi uliweka alama kwenye fremu {0} kati ya {1}.</translation>
+    </message>
+    <message>
+      <source>{0} are flagged now.</source>
+      <translation>Zilizowekwa alama sasa: {0}.</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure, or not measured.</source>
+      <translation>Bila tathmini: {0} (chini ya fremu 5 za lengo, kichujio na mfiduo wao, au hazijapimwa).</translation>
+    </message>
+    <message>
+      <source>Nothing Blink can open was dropped. It opens FITS, XISF, TIFF, PNG, JPEG and camera raw files, and folders of them.</source>
+      <translation>Hakuna kilichodondoshwa ambacho Blink inaweza kufungua. Blink hufungua faili za FITS, XISF, TIFF, PNG, JPEG na RAW za kamera, pamoja na folda zenye faili hizo.</translation>
+    </message>
+    <message>
+      <source>Those frames are already in the list.</source>
+      <translation>Fremu hizo tayari ziko kwenye orodha.</translation>
+    </message>
+    <message>
+      <source>No light frames in what was dropped.</source>
+      <translation>Hakuna fremu za light katika vilivyodondoshwa.</translation>
+    </message>
+    <message>
+      <source>Skipped 1 dropped item Blink can't open.</source>
+      <translation>Imeruka kipengee 1 kilichodondoshwa ambacho Blink haiwezi kufungua.</translation>
+    </message>
+    <message>
+      <source>Skipped {0} dropped items Blink can't open.</source>
+      <translation>Imeruka vipengee {0} vilivyodondoshwa ambavyo Blink haiwezi kufungua.</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): the sky is saturated</source>
+      <translation>mwanga usiofaa (uchafuzi wa mwanga, Mwezi au alfajiri / machweo): anga limejaa (saturated)</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): brighter sky, {0:.0f}σ</source>
+      <translation>mwanga usiofaa (uchafuzi wa mwanga, Mwezi au alfajiri / machweo): anga angavu zaidi, {0:.0f}σ</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}σ</source>
+      <translation>mwanga usiofaa (uchafuzi wa mwanga, Mwezi au alfajiri / machweo): anga +{0:.0f}%, {1:.0f}σ</translation>
+    </message>
+    <message>
+      <source>soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.0f}σ</source>
+      <translation>nyota zisizo kali (seeing au focus): FWHM {0:.1f} dhidi ya {1:.1f} px kwa kichujio hiki, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}σ</source>
+      <translation>nje ya focus: FWHM {0:.1f} dhidi ya {1:.1f} px, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} px, {1:.1f}x the ideal {2:.1f} px</source>
+      <translation>nje ya focus: FWHM {0:.1f} px, mara {1:.1f} ya kiwango bora cha {2:.1f} px</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>ufuatiliaji / guiding: nyota ndefu mara {0:.1f} kuliko upana wake (kawaida kwa usiku huu: mara {1:.1f})</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars dragged into {0} parallel streaks</source>
+      <translation>ufuatiliaji / guiding: nyota zimevutwa kuwa michirizi {0} sambamba</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.0f}σ</source>
+      <translation>ufuatiliaji / guiding: eccentricity {0:.2f} dhidi ya {1:.2f} kwa kichujio hiki, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}σ</source>
+      <translation>ufuatiliaji / guiding: eccentricity {0:.2f} dhidi ya {1:.2f}, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind): second image {0:.0f} px away</source>
+      <translation>nyota zilizojirudia (mruko wa guider / upepo): picha ya pili iko {0:.0f} px mbali</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind)</source>
+      <translation>nyota zilizojirudia (mruko wa guider / upepo)</translation>
+    </message>
+    <message>
+      <source>guider jump / wind: {0:.1f}x the stars of the frames either side</source>
+      <translation>mruko wa guider / upepo: idadi ya nyota ni mara {0:.1f} ya fremu zilizo kabla na baada yake</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}σ</source>
+      <translation>ukungu / mawingu: nyota {0} dhidi ya {1:.0f} kwa kichujio hiki, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f}, {2:.1f}σ</source>
+      <translation>ukungu / mawingu: nyota {0} dhidi ya {1:.0f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: {0:.1f}σ</source>
+      <translation>anga angavu zaidi: {0:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: +{0:.0f}%, {1:.1f}σ</source>
+      <translation>anga angavu zaidi: +{0:.0f}%, {1:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}σ</source>
+      <translation>nyota zenye ukali mdogo: FWHM {0:.1f} dhidi ya {1:.1f} px kwa kichujio hiki, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}σ</source>
+      <translation>nyota zenye ukali mdogo: FWHM {0:.1f} dhidi ya {1:.1f} px, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>soft all night: FWHM {0:.1f}x the ideal {1:.1f} px</source>
+      <translation>nyota zisizo kali usiku mzima: FWHM ni mara {0:.1f} ya kiwango bora cha {1:.1f} px</translation>
+    </message>
+    <message>
+      <source>slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>nyota zilizorefushwa kidogo: ndefu mara {0:.1f} kuliko upana wake (kawaida kwa usiku huu: mara {1:.1f})</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.1f}σ</source>
+      <translation>nyota zenye umbo refu zaidi: eccentricity {0:.2f} dhidi ya {1:.2f} kwa kichujio hiki, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}σ</source>
+      <translation>nyota zenye umbo refu zaidi: eccentricity {0:.2f} dhidi ya {1:.2f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars, {0:.0f} px away</source>
+      <translation>picha ya pili hafifu ya nyota, {0:.0f} px mbali</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars</source>
+      <translation>picha ya pili hafifu ya nyota</translation>
+    </message>
+    <message>
+      <source>{0} satellite / plane trails</source>
+      <translation>michirizi {0} ya satelaiti / ndege</translation>
+    </message>
+    <message>
+      <source>satellite / plane trail across {0:.0f}% of the frame</source>
+      <translation>mchirizi wa satelaiti / ndege unaovuka {0:.0f}% ya fremu</translation>
+    </message>
+    <message>
+      <source>brighter sky (+{0:.0f}%)</source>
+      <translation>anga angavu zaidi (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>very bright sky (+{0:.0f}%)</source>
+      <translation>anga angavu sana (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>noisy brighter sky (+{0:.0f}%)</source>
+      <translation>anga angavu zaidi lenye kelele (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f} vs {1:.2f})</source>
+      <translation>mandharinyuma yasiyo sawa ({0:.2f} dhidi ya {1:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f})</source>
+      <translation>mandharinyuma yasiyo sawa ({0:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background</source>
+      <translation>mandharinyuma yasiyo sawa</translation>
+    </message>
+    <message>
+      <source>few stars ({0} vs {1:.0f})</source>
+      <translation>nyota chache ({0} dhidi ya {1:.0f})</translation>
+    </message>
+    <message>
+      <source>no stars (high end {0:.0f})</source>
+      <translation>hakuna nyota (fremu bora zina {0:.0f})</translation>
+    </message>
+    <message>
+      <source>soft stars (FWHM {0:.1f} vs {1:.1f})</source>
+      <translation>nyota zisizo kali (FWHM {0:.1f} dhidi ya {1:.1f})</translation>
+    </message>
+    <message>
+      <source>eccentricity {0:.2f} vs {1:.2f}</source>
+      <translation>eccentricity {0:.2f} dhidi ya {1:.2f}</translation>
+    </message>
+    <message>
+      <source>trailing (ecc {0:.2f} vs {1:.2f}, FWHM {2:.1f} vs {3:.1f})</source>
+      <translation>michirizi ya nyota (ecc {0:.2f} dhidi ya {1:.2f}, FWHM {2:.1f} dhidi ya {3:.1f})</translation>
+    </message>
+    <message>
+      <source>no stars in this set</source>
+      <translation>hakuna nyota katika seti hii</translation>
+    </message>
+    <message>
+      <source>no stars, sky much brighter than the rest of the target</source>
+      <translation>hakuna nyota, anga angavu zaidi sana kuliko fremu nyingine za lengo hili</translation>
+    </message>
+    <message>
+      <source>kept: the only frame on this part of the sky</source>
+      <translation>imebakizwa: fremu pekee kwenye sehemu hii ya anga</translation>
+    </message>
+    <message>
+      <source>low grade ({0:.0f})</source>
+      <translation>daraja la chini ({0:.0f})</translation>
+    </message>
+    <message>
+      <source>low grade</source>
+      <translation>daraja la chini</translation>
+    </message>
   </context>
   <context>
     <name>BlinkTab</name>
@@ -11120,6 +11434,320 @@ Hubadilisha tu unachokiona (pamoja na Hamisha Video): vipimo, alama, uhamishaji 
     <message>
       <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
       <translation>Huorodhesha fremu za kila kichujio chini ya kichwa kimoja badala ya kichwa kimoja kwa kila urefu wa mfiduo, ili kupanga kwa safu kuzipange zote pamoja. Weka alama ya ubora mapema na safu ya Daraja bado hulinganisha kila urefu wa mfiduo peke yake.</translation>
+    </message>
+    <message>
+      <source>Whole set</source>
+      <translation>Seti nzima</translation>
+    </message>
+    <message>
+      <source>Tracking / guiding</source>
+      <translation>Ufuatiliaji / guiding</translation>
+    </message>
+    <message>
+      <source>Doubled stars / guider jump</source>
+      <translation>Nyota zilizojirudia / mruko wa guider</translation>
+    </message>
+    <message>
+      <source>Out of focus</source>
+      <translation>Nje ya focus</translation>
+    </message>
+    <message>
+      <source>Bad light (LP, Moon, dawn / dusk)</source>
+      <translation>Mwanga usiofaa (uchafuzi wa mwanga, Mwezi, alfajiri / machweo)</translation>
+    </message>
+    <message>
+      <source>Haze / clouds</source>
+      <translation>Ukungu / mawingu</translation>
+    </message>
+    <message>
+      <source>Satellite / plane trails (noted, not flagged)</source>
+      <translation>Michirizi ya satelaiti / ndege (imedokezwa, bila kuwekwa alama)</translation>
+    </message>
+    <message>
+      <source>Notes: 3-5σ from the night (not flagged)</source>
+      <translation>Madokezo: 3-5σ mbali na usiku (bila kuwekwa alama)</translation>
+    </message>
+    <message>
+      <source>Select Directory and a dropped folder load only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>Select Directory na folda iliyodondoshwa hupakia fremu za light pekee: flats, darks, fremu za bias na masters zilizo kwenye folda huachwa. Aina ya fremu hutoka kwenye kichwa chake (IMAGETYP), kisha jina la folda ndogo iliyomo (Lights, Flats, Darks, Bias), kisha jina la faili lake. Fremu isiyotambuliwa na chochote hupakiwa.</translation>
+    </message>
+    <message>
+      <source>Interactive Metrics, Culling, and Analysis</source>
+      <translation>Vipimo Shirikishi, Kuondoa na Uchambuzi</translation>
+    </message>
+    <message>
+      <source>Measures every frame (FWHM, eccentricity, background, star count, grade), plots the
+results in the Frame Metrics window, where you can flag outliers, and judges each
+frame against every frame of its filter (same target, filter and exposure) and
+against the rest of its night, the larger difference counting: bad light,
+focus, tracking, doubled stars (guider jump / wind), haze / clouds and satellite trails.
+5σ or more is flagged; 3-5σ gets a note. The Quality column and the Analysis
+Summary window say why. Measured once per set of frames; clicking again reopens the
+windows and keeps your own flag changes.</source>
+      <translation>Hupima kila fremu (FWHM, eccentricity, mandharinyuma, idadi ya nyota, daraja), huchora
+matokeo kwenye dirisha la Vipimo vya Picha, ambapo unaweza kuweka alama kwenye zisizo za kawaida, na hutathmini kila
+fremu dhidi ya kila fremu ya kichujio chake (lengo, kichujio na mfiduo sawa) na
+dhidi ya sehemu nyingine ya usiku wake, tofauti kubwa zaidi ndiyo inayohesabiwa: mwanga usiofaa,
+focus, ufuatiliaji, nyota zilizojirudia (mruko wa guider / upepo), ukungu / mawingu na michirizi ya satelaiti.
+5σ au zaidi huwekwa alama; 3-5σ hupata dokezo. Safu ya Quality na dirisha la Muhtasari
+wa Uchambuzi zinaeleza sababu. Hupimwa mara moja kwa kila seti ya fremu; kubofya tena hufungua upya
+madirisha na huhifadhi mabadiliko yako mwenyewe ya alama.</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. The analysis and the Grade column still compare each exposure length on its own.</source>
+      <translation>Huorodhesha fremu za kila kichujio chini ya kichwa kimoja badala ya kichwa kimoja kwa kila urefu wa mfiduo, ili kupanga kwa safu kuzipange zote pamoja. Uchambuzi na safu ya Daraja bado hulinganisha kila urefu wa mfiduo peke yake.</translation>
+    </message>
+    <message>
+      <source>Filled in by Interactive Metrics, Culling, and Analysis.</source>
+      <translation>Hujazwa na Vipimo Shirikishi, Kuondoa na Uchambuzi.</translation>
+    </message>
+    <message>
+      <source>Why the analysis flagged or noted the frame.</source>
+      <translation>Sababu ya uchambuzi kuiwekea fremu alama au kuipa dokezo.</translation>
+    </message>
+    <message>
+      <source>Load frames first: click Select Images, or Select Directory for a whole folder. You can also drop files or folders on this window.</source>
+      <translation>Pakia fremu kwanza: bofya Select Images, au Select Directory kwa folda nzima. Unaweza pia kudondosha faili au folda kwenye dirisha hili.</translation>
+    </message>
+    <message>
+      <source>No frames are flagged yet. Click a frame and press F to flag it, or use Interactive Metrics, Culling, and Analysis.</source>
+      <translation>Bado hakuna fremu zilizowekwa alama. Bofya fremu na ubonyeze F kuiwekea alama, au tumia Vipimo Shirikishi, Kuondoa na Uchambuzi.</translation>
+    </message>
+    <message>
+      <source>No images to judge.</source>
+      <translation>Hakuna picha za kutathmini.</translation>
+    </message>
+    <message>
+      <source>Analysis flagged {0} of {1}. The Quality column and the Analysis Summary say why.</source>
+      <translation>Uchambuzi umeweka alama kwenye fremu {0} kati ya {1}. Safu ya Quality na Muhtasari wa Uchambuzi zinaeleza sababu.</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure.</source>
+      <translation>Bila tathmini: {0} (chini ya fremu 5 za lengo, kichujio na mfiduo wao).</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>Modeli ya AI:</translation>
+    </message>
+    <message>
+      <source>{0} frame was not counted: its only marks were shorter than {1} px (cosmic rays or hot pixels) or an amp-glow ray at the frame edge.
+</source>
+      <translation>Fremu {0} haikuhesabiwa: michirizi yake pekee ilikuwa mifupi kuliko {1} px (cosmic rays au hot pixels) au mwale wa amp-glow kwenye ukingo wa fremu.
+</translation>
+    </message>
+    <message>
+      <source>{0} frames were not counted: their only marks were shorter than {1} px (cosmic rays or hot pixels) or amp-glow rays at the frame edge.
+</source>
+      <translation>Fremu {0} hazikuhesabiwa: michirizi yao pekee ilikuwa mifupi kuliko {1} px (cosmic rays au hot pixels) au miale ya amp-glow kwenye ukingo wa fremu.
+</translation>
+    </message>
+    <message>
+      <source>Nothing judged yet. Clear Flags removed the findings; Judge Again brings them back.</source>
+      <translation>Bado hakuna kilichotathminiwa. Futa Alama (Flags) iliondoa matokeo; Tathmini Tena huyarudisha.</translation>
+    </message>
+    <message>
+      <source>The analysis flagged {0} of {1} frames.</source>
+      <translation>Uchambuzi uliweka alama kwenye fremu {0} kati ya {1}.</translation>
+    </message>
+    <message>
+      <source>{0} are flagged now.</source>
+      <translation>Zilizowekwa alama sasa: {0}.</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure, or not measured.</source>
+      <translation>Bila tathmini: {0} (chini ya fremu 5 za lengo, kichujio na mfiduo wao, au hazijapimwa).</translation>
+    </message>
+    <message>
+      <source>Nothing Blink can open was dropped. It opens FITS, XISF, TIFF, PNG, JPEG and camera raw files, and folders of them.</source>
+      <translation>Hakuna kilichodondoshwa ambacho Blink inaweza kufungua. Blink hufungua faili za FITS, XISF, TIFF, PNG, JPEG na RAW za kamera, pamoja na folda zenye faili hizo.</translation>
+    </message>
+    <message>
+      <source>Those frames are already in the list.</source>
+      <translation>Fremu hizo tayari ziko kwenye orodha.</translation>
+    </message>
+    <message>
+      <source>No light frames in what was dropped.</source>
+      <translation>Hakuna fremu za light katika vilivyodondoshwa.</translation>
+    </message>
+    <message>
+      <source>Skipped 1 dropped item Blink can't open.</source>
+      <translation>Imeruka kipengee 1 kilichodondoshwa ambacho Blink haiwezi kufungua.</translation>
+    </message>
+    <message>
+      <source>Skipped {0} dropped items Blink can't open.</source>
+      <translation>Imeruka vipengee {0} vilivyodondoshwa ambavyo Blink haiwezi kufungua.</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): the sky is saturated</source>
+      <translation>mwanga usiofaa (uchafuzi wa mwanga, Mwezi au alfajiri / machweo): anga limejaa (saturated)</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): brighter sky, {0:.0f}σ</source>
+      <translation>mwanga usiofaa (uchafuzi wa mwanga, Mwezi au alfajiri / machweo): anga angavu zaidi, {0:.0f}σ</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}σ</source>
+      <translation>mwanga usiofaa (uchafuzi wa mwanga, Mwezi au alfajiri / machweo): anga +{0:.0f}%, {1:.0f}σ</translation>
+    </message>
+    <message>
+      <source>soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.0f}σ</source>
+      <translation>nyota zisizo kali (seeing au focus): FWHM {0:.1f} dhidi ya {1:.1f} px kwa kichujio hiki, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}σ</source>
+      <translation>nje ya focus: FWHM {0:.1f} dhidi ya {1:.1f} px, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} px, {1:.1f}x the ideal {2:.1f} px</source>
+      <translation>nje ya focus: FWHM {0:.1f} px, mara {1:.1f} ya kiwango bora cha {2:.1f} px</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>ufuatiliaji / guiding: nyota ndefu mara {0:.1f} kuliko upana wake (kawaida kwa usiku huu: mara {1:.1f})</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars dragged into {0} parallel streaks</source>
+      <translation>ufuatiliaji / guiding: nyota zimevutwa kuwa michirizi {0} sambamba</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.0f}σ</source>
+      <translation>ufuatiliaji / guiding: eccentricity {0:.2f} dhidi ya {1:.2f} kwa kichujio hiki, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}σ</source>
+      <translation>ufuatiliaji / guiding: eccentricity {0:.2f} dhidi ya {1:.2f}, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind): second image {0:.0f} px away</source>
+      <translation>nyota zilizojirudia (mruko wa guider / upepo): picha ya pili iko {0:.0f} px mbali</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind)</source>
+      <translation>nyota zilizojirudia (mruko wa guider / upepo)</translation>
+    </message>
+    <message>
+      <source>guider jump / wind: {0:.1f}x the stars of the frames either side</source>
+      <translation>mruko wa guider / upepo: idadi ya nyota ni mara {0:.1f} ya fremu zilizo kabla na baada yake</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}σ</source>
+      <translation>ukungu / mawingu: nyota {0} dhidi ya {1:.0f} kwa kichujio hiki, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f}, {2:.1f}σ</source>
+      <translation>ukungu / mawingu: nyota {0} dhidi ya {1:.0f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: {0:.1f}σ</source>
+      <translation>anga angavu zaidi: {0:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: +{0:.0f}%, {1:.1f}σ</source>
+      <translation>anga angavu zaidi: +{0:.0f}%, {1:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}σ</source>
+      <translation>nyota zenye ukali mdogo: FWHM {0:.1f} dhidi ya {1:.1f} px kwa kichujio hiki, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}σ</source>
+      <translation>nyota zenye ukali mdogo: FWHM {0:.1f} dhidi ya {1:.1f} px, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>soft all night: FWHM {0:.1f}x the ideal {1:.1f} px</source>
+      <translation>nyota zisizo kali usiku mzima: FWHM ni mara {0:.1f} ya kiwango bora cha {1:.1f} px</translation>
+    </message>
+    <message>
+      <source>slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>nyota zilizorefushwa kidogo: ndefu mara {0:.1f} kuliko upana wake (kawaida kwa usiku huu: mara {1:.1f})</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.1f}σ</source>
+      <translation>nyota zenye umbo refu zaidi: eccentricity {0:.2f} dhidi ya {1:.2f} kwa kichujio hiki, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}σ</source>
+      <translation>nyota zenye umbo refu zaidi: eccentricity {0:.2f} dhidi ya {1:.2f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars, {0:.0f} px away</source>
+      <translation>picha ya pili hafifu ya nyota, {0:.0f} px mbali</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars</source>
+      <translation>picha ya pili hafifu ya nyota</translation>
+    </message>
+    <message>
+      <source>{0} satellite / plane trails</source>
+      <translation>michirizi {0} ya satelaiti / ndege</translation>
+    </message>
+    <message>
+      <source>satellite / plane trail across {0:.0f}% of the frame</source>
+      <translation>mchirizi wa satelaiti / ndege unaovuka {0:.0f}% ya fremu</translation>
+    </message>
+    <message>
+      <source>brighter sky (+{0:.0f}%)</source>
+      <translation>anga angavu zaidi (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>very bright sky (+{0:.0f}%)</source>
+      <translation>anga angavu sana (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>noisy brighter sky (+{0:.0f}%)</source>
+      <translation>anga angavu zaidi lenye kelele (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f} vs {1:.2f})</source>
+      <translation>mandharinyuma yasiyo sawa ({0:.2f} dhidi ya {1:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f})</source>
+      <translation>mandharinyuma yasiyo sawa ({0:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background</source>
+      <translation>mandharinyuma yasiyo sawa</translation>
+    </message>
+    <message>
+      <source>few stars ({0} vs {1:.0f})</source>
+      <translation>nyota chache ({0} dhidi ya {1:.0f})</translation>
+    </message>
+    <message>
+      <source>no stars (high end {0:.0f})</source>
+      <translation>hakuna nyota (fremu bora zina {0:.0f})</translation>
+    </message>
+    <message>
+      <source>soft stars (FWHM {0:.1f} vs {1:.1f})</source>
+      <translation>nyota zisizo kali (FWHM {0:.1f} dhidi ya {1:.1f})</translation>
+    </message>
+    <message>
+      <source>eccentricity {0:.2f} vs {1:.2f}</source>
+      <translation>eccentricity {0:.2f} dhidi ya {1:.2f}</translation>
+    </message>
+    <message>
+      <source>trailing (ecc {0:.2f} vs {1:.2f}, FWHM {2:.1f} vs {3:.1f})</source>
+      <translation>michirizi ya nyota (ecc {0:.2f} dhidi ya {1:.2f}, FWHM {2:.1f} dhidi ya {3:.1f})</translation>
+    </message>
+    <message>
+      <source>no stars in this set</source>
+      <translation>hakuna nyota katika seti hii</translation>
+    </message>
+    <message>
+      <source>no stars, sky much brighter than the rest of the target</source>
+      <translation>hakuna nyota, anga angavu zaidi sana kuliko fremu nyingine za lengo hili</translation>
+    </message>
+    <message>
+      <source>kept: the only frame on this part of the sky</source>
+      <translation>imebakizwa: fremu pekee kwenye sehemu hii ya anga</translation>
+    </message>
+    <message>
+      <source>low grade ({0:.0f})</source>
+      <translation>daraja la chini ({0:.0f})</translation>
+    </message>
+    <message>
+      <source>low grade</source>
+      <translation>daraja la chini</translation>
     </message>
   </context>
   <context>
@@ -37544,6 +38172,238 @@ kinaonyesha idadi ya master ambazo orodha yake inaunda.</translation>
       <source>Stack the frames into the masters listed below.</source>
       <translation>Staki fremu kuwa master zilizoorodheshwa hapa chini.</translation>
     </message>
+    <message>
+      <source>Whole set</source>
+      <translation>Seti nzima</translation>
+    </message>
+    <message>
+      <source>Tracking / guiding</source>
+      <translation>Ufuatiliaji / guiding</translation>
+    </message>
+    <message>
+      <source>Doubled stars / guider jump</source>
+      <translation>Nyota zilizojirudia / mruko wa guider</translation>
+    </message>
+    <message>
+      <source>Out of focus</source>
+      <translation>Nje ya focus</translation>
+    </message>
+    <message>
+      <source>Bad light (LP, Moon, dawn / dusk)</source>
+      <translation>Mwanga usiofaa (uchafuzi wa mwanga, Mwezi, alfajiri / machweo)</translation>
+    </message>
+    <message>
+      <source>Haze / clouds</source>
+      <translation>Ukungu / mawingu</translation>
+    </message>
+    <message>
+      <source>Satellite / plane trails (noted, not flagged)</source>
+      <translation>Michirizi ya satelaiti / ndege (imedokezwa, bila kuwekwa alama)</translation>
+    </message>
+    <message>
+      <source>Notes: 3-5σ from the night (not flagged)</source>
+      <translation>Madokezo: 3-5σ mbali na usiku (bila kuwekwa alama)</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): the sky is saturated</source>
+      <translation>mwanga usiofaa (uchafuzi wa mwanga, Mwezi au alfajiri / machweo): anga limejaa (saturated)</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): brighter sky, {0:.0f}σ</source>
+      <translation>mwanga usiofaa (uchafuzi wa mwanga, Mwezi au alfajiri / machweo): anga angavu zaidi, {0:.0f}σ</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}σ</source>
+      <translation>mwanga usiofaa (uchafuzi wa mwanga, Mwezi au alfajiri / machweo): anga +{0:.0f}%, {1:.0f}σ</translation>
+    </message>
+    <message>
+      <source>soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.0f}σ</source>
+      <translation>nyota zisizo kali (seeing au focus): FWHM {0:.1f} dhidi ya {1:.1f} px kwa kichujio hiki, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}σ</source>
+      <translation>nje ya focus: FWHM {0:.1f} dhidi ya {1:.1f} px, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} px, {1:.1f}x the ideal {2:.1f} px</source>
+      <translation>nje ya focus: FWHM {0:.1f} px, mara {1:.1f} ya kiwango bora cha {2:.1f} px</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>ufuatiliaji / guiding: nyota ndefu mara {0:.1f} kuliko upana wake (kawaida kwa usiku huu: mara {1:.1f})</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars dragged into {0} parallel streaks</source>
+      <translation>ufuatiliaji / guiding: nyota zimevutwa kuwa michirizi {0} sambamba</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.0f}σ</source>
+      <translation>ufuatiliaji / guiding: eccentricity {0:.2f} dhidi ya {1:.2f} kwa kichujio hiki, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}σ</source>
+      <translation>ufuatiliaji / guiding: eccentricity {0:.2f} dhidi ya {1:.2f}, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind): second image {0:.0f} px away</source>
+      <translation>nyota zilizojirudia (mruko wa guider / upepo): picha ya pili iko {0:.0f} px mbali</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind)</source>
+      <translation>nyota zilizojirudia (mruko wa guider / upepo)</translation>
+    </message>
+    <message>
+      <source>guider jump / wind: {0:.1f}x the stars of the frames either side</source>
+      <translation>mruko wa guider / upepo: idadi ya nyota ni mara {0:.1f} ya fremu zilizo kabla na baada yake</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}σ</source>
+      <translation>ukungu / mawingu: nyota {0} dhidi ya {1:.0f} kwa kichujio hiki, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f}, {2:.1f}σ</source>
+      <translation>ukungu / mawingu: nyota {0} dhidi ya {1:.0f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: {0:.1f}σ</source>
+      <translation>anga angavu zaidi: {0:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: +{0:.0f}%, {1:.1f}σ</source>
+      <translation>anga angavu zaidi: +{0:.0f}%, {1:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}σ</source>
+      <translation>nyota zenye ukali mdogo: FWHM {0:.1f} dhidi ya {1:.1f} px kwa kichujio hiki, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}σ</source>
+      <translation>nyota zenye ukali mdogo: FWHM {0:.1f} dhidi ya {1:.1f} px, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>soft all night: FWHM {0:.1f}x the ideal {1:.1f} px</source>
+      <translation>nyota zisizo kali usiku mzima: FWHM ni mara {0:.1f} ya kiwango bora cha {1:.1f} px</translation>
+    </message>
+    <message>
+      <source>slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>nyota zilizorefushwa kidogo: ndefu mara {0:.1f} kuliko upana wake (kawaida kwa usiku huu: mara {1:.1f})</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.1f}σ</source>
+      <translation>nyota zenye umbo refu zaidi: eccentricity {0:.2f} dhidi ya {1:.2f} kwa kichujio hiki, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}σ</source>
+      <translation>nyota zenye umbo refu zaidi: eccentricity {0:.2f} dhidi ya {1:.2f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars, {0:.0f} px away</source>
+      <translation>picha ya pili hafifu ya nyota, {0:.0f} px mbali</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars</source>
+      <translation>picha ya pili hafifu ya nyota</translation>
+    </message>
+    <message>
+      <source>{0} satellite / plane trails</source>
+      <translation>michirizi {0} ya satelaiti / ndege</translation>
+    </message>
+    <message>
+      <source>satellite / plane trail across {0:.0f}% of the frame</source>
+      <translation>mchirizi wa satelaiti / ndege unaovuka {0:.0f}% ya fremu</translation>
+    </message>
+    <message>
+      <source>Click Interactive Metrics, Culling, and Analysis to flag the suspect frames, check them, then right-click the list and use Move All Flagged Images to move them to a folder of your choice. Moved frames leave the Stacking Suite's list too.</source>
+      <translation>Bofya Vipimo Shirikishi, Kuondoa na Uchambuzi ili kuweka alama kwenye fremu zinazotiliwa shaka, zikague, kisha bofya-kulia orodha na utumie Move All Flagged Images kuzihamisha kwenye folda unayochagua. Fremu zilizohamishwa huondoka kwenye orodha ya Stacking Suite pia.</translation>
+    </message>
+    <message>
+      <source>Analyze subs the way Blink does (flags only)</source>
+      <translation>Chambua subs kama Blink inavyofanya (alama pekee)</translation>
+    </message>
+    <message>
+      <source>While measuring, also run Blink's analysis on each sub: bad light (LP, Moon,
+dawn / dusk), focus, tracking / guiding, doubled stars, haze / clouds and
+satellite trails, each sub against its filter and its own night. The stacking log lists what it
+flags and why, the Analysis Summary window shows it grouped by cause, and the
+interactive review rings those subs in amber.
+
+Flags only: it never rejects a sub or changes a weight. About a second more
+per sub on each core the first time; the result is kept with the measurement,
+so a re-stack does not pay it again.</source>
+      <translation>Wakati wa kupima, endesha pia uchambuzi wa Blink kwenye kila sub: mwanga usiofaa (uchafuzi wa mwanga, Mwezi,
+alfajiri / machweo), focus, ufuatiliaji / guiding, nyota zilizojirudia, ukungu / mawingu na
+michirizi ya satelaiti, kila sub dhidi ya kichujio chake na usiku wake wenyewe. Log ya stacking huorodhesha kile
+inachowekea alama na sababu, dirisha la Muhtasari wa Uchambuzi hukionyesha kwa vikundi kulingana na chanzo, na
+ukaguzi wa maingiliano huzungushia subs hizo pete ya rangi ya kaharabu.
+
+Alama pekee: haikatai sub kamwe wala haibadilishi uzito. Takriban sekunde moja zaidi
+kwa kila sub kwenye kila core mara ya kwanza; matokeo huhifadhiwa pamoja na kipimo,
+kwa hivyo kustack upya hakulipi gharama hiyo tena.</translation>
+    </message>
+    <message>
+      <source>Satellite AI Model:</source>
+      <translation>Modeli ya AI ya Satelaiti:</translation>
+    </message>
+    <message>
+      <source>The models the satellite trail pass uses. This is the same AI Model choice as in Cosmic Clarity: changing it here changes it there.</source>
+      <translation>Modeli zinazotumiwa na mzunguko wa michirizi ya satelaiti. Hili ni chaguo lilelile la Modeli ya AI kama kwenye Cosmic Clarity: ukilibadilisha hapa linabadilika huko pia.</translation>
+    </message>
+    <message>
+      <source>Flagged subs are only marked: nothing is removed or re-weighted by the analysis. Notes are 3-5σ from the rest of the night and are not flagged. Satellite trails are noted only (rejection in the stack takes them out). Review Subs rings the flagged subs in amber; Check Subs in Blink shows each frame.</source>
+      <translation>Subs zilizowekwa alama zinawekewa alama tu: uchambuzi hauondoi chochote wala haubadilishi uzito. Madokezo ni ya subs zilizo 3-5σ mbali na sehemu nyingine ya usiku, na subs hizo hazijawekwa alama. Michirizi ya satelaiti hudokezwa tu (rejection katika stack huiondoa). Kagua Subs huzungushia subs zilizowekwa alama pete ya rangi ya kaharabu; Kagua Subs kwenye Blink huonyesha kila fremu.</translation>
+    </message>
+    <message>
+      <source>Blink's analysis flagged {0} of {1} subs, each against its filter and its own night.</source>
+      <translation>Uchambuzi wa Blink uliweka alama kwenye subs {0} kati ya {1}, kila moja dhidi ya kichujio chake na usiku wake wenyewe.</translation>
+    </message>
+    <message>
+      <source>{0} not judged (under 5 subs of their target, filter and exposure).</source>
+      <translation>Bila tathmini: {0} (chini ya subs 5 za lengo, kichujio na mfiduo wao).</translation>
+    </message>
+    <message>
+      <source>Acquisition Summary</source>
+      <translation>Muhtasari wa Upigaji Picha</translation>
+    </message>
+    <message>
+      <source>Target(s):</source>
+      <translation>Malengo:</translation>
+    </message>
+    <message>
+      <source>Nights of data:</source>
+      <translation>Usiku wenye data:</translation>
+    </message>
+    <message>
+      <source>(not in this log)</source>
+      <translation>(haipo katika log hii)</translation>
+    </message>
+    <message>
+      <source>(no DATE-OBS in headers)</source>
+      <translation>(hakuna DATE-OBS kwenye vichwa)</translation>
+    </message>
+    <message>
+      <source>Total frames:</source>
+      <translation>Jumla ya fremu:</translation>
+    </message>
+    <message>
+      <source>Total integration:</source>
+      <translation>Jumla ya muda:</translation>
+    </message>
+    <message>
+      <source>── By filter ──</source>
+      <translation>── Kwa kichujio ──</translation>
+    </message>
+    <message>
+      <source>── By set ──</source>
+      <translation>── Kwa seti ──</translation>
+    </message>
+    <message>
+      <source>── By night ──</source>
+      <translation>── Kwa usiku ──</translation>
+    </message>
+    <message>
+      <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
+      <translation>(Kumbuka: kichwa cha FITS hakikuweza kusomwa kwa faili {0}; fremu hizo zimehesabiwa lakini zina metadata ya 'Unknown'.)</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -45316,6 +46176,10 @@ Utafutaji wa minor-body, utafutaji wa kina wa VizieR na uongezaji wa Gaia ya nda
     <message>
       <source>Set Date to 30 days from today. Time stays as it is.</source>
       <translation>Huweka Tarehe kuwa siku 30 kuanzia leo. Saa inabaki ilivyo.</translation>
+    </message>
+    <message>
+      <source>📡  Send to NINA</source>
+      <translation>📡  Tuma kwa NINA</translation>
     </message>
   </context>
   <context>
@@ -65568,6 +66432,26 @@ Katika kiwango hiki chaneli zilizotolewa zitatawaliwa na kelele iliyokuzwa badal
       <source>How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.</source>
       <translation>Idadi ya nyota za Gaia XP, angavu zaidi kwanza, ambazo Fanya Calibration huanza nazo kufaa jinsi mistari miwili inavyochanganyika ndani ya R, G na B. Ikiwa ufaaji bado haujatulia kwa idadi hiyo, huongeza nyota angavu zinazofuata hadi utulie.</translation>
     </message>
+    <message>
+      <source>SEP found sources, but none of them has a measurable star size.</source>
+      <translation>SEP imepata vyanzo, lakini hakuna hata kimoja chenye ukubwa wa nyota unaoweza kupimwa.</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px ({1:.1f}″)</source>
+      <translation>{0:.1f} px ({1:.1f}″)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px</source>
+      <translation>{0:.1f} px</translation>
+    </message>
+    <message>
+      <source>Every star found is too large to measure: the limit is a half-flux radius of 10 px, and the median here is {0}.
+
+Stars this large are out of focus or trailed, or the image has been drizzled or upscaled far past its sampling. Calibrate the undrizzled master, or fix focus and tracking at the telescope: no calibration can measure reliable flux on bloated stars.</source>
+      <translation>Kila nyota iliyopatikana ni kubwa mno kupimwa: kikomo ni half-flux radius ya 10 px, na median hapa ni {0}.
+
+Nyota kubwa hivi ziko nje ya focus au zina michirizi, au picha imefanyiwa drizzle au kukuzwa mbali zaidi ya sampling yake. Fanya calibration kwenye master isiyofanyiwa drizzle, au rekebisha focus na ufuatiliaji kwenye darubini: hakuna calibration inayoweza kupima flux ya kuaminika kwenye nyota zilizovimba.</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -67118,6 +68002,42 @@ Picha lazima iwe imefanyiwa plate-solve.</translation>
     <message>
       <source>Type an object name here, then press Enter or click Search.</source>
       <translation>Andika jina la kitu hapa, kisha bonyeza Enter au bofya Tafuta.</translation>
+    </message>
+    <message>
+      <source>'{0}' isn't in the WIMS catalog, and CDS didn't answer. Check the internet connection, or use Manual RA/Dec.</source>
+      <translation>'{0}' haimo kwenye katalogi ya WIMS, na CDS haikujibu. Angalia muunganisho wa intaneti, au tumia RA/Dec kwa Mkono.</translation>
+    </message>
+    <message>
+      <source>'{0}' isn't in the WIMS catalog. Looking it up on CDS (SIMBAD, VizieR, NED)…</source>
+      <translation>'{0}' haimo kwenye katalogi ya WIMS. Inatafutwa kwenye CDS (SIMBAD, VizieR, NED)…</translation>
+    </message>
+    <message>
+      <source>CDS Lookup</source>
+      <translation>Tafuta kwenye CDS</translation>
+    </message>
+    <message>
+      <source>Find a name the WIMS catalog doesn't have (TIC, TOI, HD, HIP, Gaia DR3, variable stars, exoplanet hosts…) with CDS's Sesame name resolver, which asks SIMBAD, VizieR and NED. Search runs it by itself when the catalog has no match.</source>
+      <translation>Hupata jina ambalo katalogi ya WIMS haina (TIC, TOI, HD, HIP, Gaia DR3, nyota badilifu, nyota zenye exoplanet…) kwa kitatuzi cha majina cha Sesame cha CDS, kinachouliza SIMBAD, VizieR na NED. Tafuta hukiendesha chenyewe wakati katalogi haina ulinganifu.</translation>
+    </message>
+    <message>
+      <source>Found {0} on CDS. Double-click it to see its best nights over the next 12 months.</source>
+      <translation>{0} imepatikana kwenye CDS. Ibofye mara mbili ili kuona usiku wake bora katika miezi 12 ijayo.</translation>
+    </message>
+    <message>
+      <source>No match for '{0}' in the WIMS catalog or on CDS. Check the spelling, or use Manual RA/Dec.</source>
+      <translation>Hakuna ulinganifu wa '{0}' kwenye katalogi ya WIMS wala kwenye CDS. Angalia tahajia, au tumia RA/Dec kwa Mkono.</translation>
+    </message>
+    <message>
+      <source>Searches catalog names and common names; spaces and case don't matter (M42 = m 42), and a PK number finds its PN G entry. A name the catalog doesn't have is looked up on CDS. Press Enter to search.</source>
+      <translation>Hutafuta majina ya katalogi na majina ya kawaida; nafasi na herufi kubwa/ndogo hazijalishi (M42 = m 42), na namba ya PK hupata kipengee chake cha PN G. Jina ambalo katalogi haina hutafutwa kwenye CDS. Bonyeza Enter ili kutafuta.</translation>
+    </message>
+    <message>
+      <source>Type an object name here, then click CDS Lookup.</source>
+      <translation>Andika jina la kitu hapa, kisha bofya Tafuta kwenye CDS.</translation>
+    </message>
+    <message>
+      <source>{0}  [found on CDS]  RA {1:.4f}°  Dec {2:+.4f}°</source>
+      <translation>{0}  [imepatikana kwenye CDS]  RA {1:.4f}°  Dec {2:+.4f}°</translation>
     </message>
   </context>
   <context>
@@ -71572,6 +72492,26 @@ Masters na fremu zinazodondoshwa kwenye dirisha hili, au kuongezwa pamoja na lig
       <source>Right-click frames to set their filter or exposure by hand.</source>
       <translation>Bofya kulia fremu ili kuweka kichujio au mfiduo kwa mkono.</translation>
     </message>
+    <message>
+      <source>Frames are grouped by target (OBJECT), filter, exposure, size and binning; each group becomes one image. Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select several rows. Right-click the selection to set its filter or exposure by hand.</source>
+      <translation>Fremu hupangwa kwa lengo (OBJECT), kichujio, muda wa mfiduo, ukubwa na binning; kila kikundi huwa picha moja. Chini ya kila kikundi, kagua Dark na Flat kitakachotumia. Ctrl+bofya au Shift+bofya ili kuchagua safu kadhaa. Bofya kulia uteuzi ili kuweka kichujio au mfiduo wake kwa mkono.</translation>
+    </message>
+    <message>
+      <source>Automatic: one per target, shared by its filters</source>
+      <translation>Kiotomatiki: moja kwa kila lengo, inayoshirikiwa na vichujio vyake</translation>
+    </message>
+    <message>
+      <source>The frame the others are aligned to. Empty = automatic: one reference per target (the header's OBJECT), taken from the target's largest group, so all of its filters come out lined up and ready to combine. A reference you choose does the same for its own target.</source>
+      <translation>Fremu ambayo nyingine hupangiliwa nayo. Tupu = kiotomatiki: rejeleo moja kwa kila lengo (OBJECT ya kichwa), linalochukuliwa kutoka kikundi kikubwa zaidi cha lengo hilo, ili vichujio vyake vyote vitoke vikiwa vimepangiliwa na tayari kuunganishwa. Rejeleo unalochagua hufanya vivyo hivyo kwa lengo lake.</translation>
+    </message>
+    <message>
+      <source>Go back to the automatic reference: one per target, shared by all of its filters.</source>
+      <translation>Rudi kwenye rejeleo la kiotomatiki: moja kwa kila lengo, linaloshirikiwa na vichujio vyake vyote.</translation>
+    </message>
+    <message>
+      <source>Each group needs at least two matching frames (same target, filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
+      <translation>Kila kikundi kinahitaji angalau fremu mbili zinazolingana (lengo, kichujio, muda wa mfiduo na ukubwa sawa). Bofya Ongeza Faili… au Ongeza Folda…, au dondosha fremu zaidi kwenye dirisha hili.</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -75614,6 +76554,26 @@ unapohamia picha nyingine au unapotendua.</translation>
       <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
       <translation>SPCC ni teknolojia ya zamani na imechukuliwa nafasi na SSSC (Spectrophotometric Standard Star Calibration), ambayo hutoa rangi sahihi zaidi. SPCC inabaki kwa mitiririko ya kazi iliyopo; kwa picha mpya, tumia SSSC.</translation>
     </message>
+    <message>
+      <source>SEP found sources, but none of them has a measurable star size.</source>
+      <translation>SEP imepata vyanzo, lakini hakuna hata kimoja chenye ukubwa wa nyota unaoweza kupimwa.</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px ({1:.1f}″)</source>
+      <translation>{0:.1f} px ({1:.1f}″)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px</source>
+      <translation>{0:.1f} px</translation>
+    </message>
+    <message>
+      <source>Every star found is too large to measure: the limit is a half-flux radius of 10 px, and the median here is {0}.
+
+Stars this large are out of focus or trailed, or the image has been drizzled or upscaled far past its sampling. Calibrate the undrizzled master, or fix focus and tracking at the telescope: no calibration can measure reliable flux on bloated stars.</source>
+      <translation>Kila nyota iliyopatikana ni kubwa mno kupimwa: kikomo ni half-flux radius ya 10 px, na median hapa ni {0}.
+
+Nyota kubwa hivi ziko nje ya focus au zina michirizi, au picha imefanyiwa drizzle au kukuzwa mbali zaidi ya sampling yake. Fanya calibration kwenye master isiyofanyiwa drizzle, au rekebisha focus na ufuatiliaji kwenye darubini: hakuna calibration inayoweza kupima flux ya kuaminika kwenye nyota zilizovimba.</translation>
+    </message>
   </context>
   <context>
     <name>SLaPToolkit</name>
@@ -78169,6 +79129,26 @@ kuzeeka kwa sensa, na mabadiliko ya vichujio vyote huonekana kama mteremko katik
 SSSC ni sehemu ya SetiAstro Suite Pro &amp;mdash; www.setiastro.com
 &lt;/p&gt;
 </translation>
+    </message>
+    <message>
+      <source>SEP found sources, but none of them has a measurable star size.</source>
+      <translation>SEP imepata vyanzo, lakini hakuna hata kimoja chenye ukubwa wa nyota unaoweza kupimwa.</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px ({1:.1f}″)</source>
+      <translation>{0:.1f} px ({1:.1f}″)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px</source>
+      <translation>{0:.1f} px</translation>
+    </message>
+    <message>
+      <source>Every star found is too large to measure: the limit is a half-flux radius of 10 px, and the median here is {0}.
+
+Stars this large are out of focus or trailed, or the image has been drizzled or upscaled far past its sampling. Calibrate the undrizzled master, or fix focus and tracking at the telescope: no calibration can measure reliable flux on bloated stars.</source>
+      <translation>Kila nyota iliyopatikana ni kubwa mno kupimwa: kikomo ni half-flux radius ya 10 px, na median hapa ni {0}.
+
+Nyota kubwa hivi ziko nje ya focus au zina michirizi, au picha imefanyiwa drizzle au kukuzwa mbali zaidi ya sampling yake. Fanya calibration kwenye master isiyofanyiwa drizzle, au rekebisha focus na ufuatiliaji kwenye darubini: hakuna calibration inayoweza kupima flux ya kuaminika kwenye nyota zilizovimba.</translation>
     </message>
   </context>
   <context>
@@ -83423,6 +84403,46 @@ bora zaidi</translation>
       <source>Show only the log lines that contain this text (upper or lower case alike).</source>
       <translation>Onyesha tu mistari ya log iliyo na maandishi haya (herufi kubwa au ndogo ni sawa).</translation>
     </message>
+    <message>
+      <source>Target(s):</source>
+      <translation>Malengo:</translation>
+    </message>
+    <message>
+      <source>Nights of data:</source>
+      <translation>Usiku wenye data:</translation>
+    </message>
+    <message>
+      <source>(not in this log)</source>
+      <translation>(haipo katika log hii)</translation>
+    </message>
+    <message>
+      <source>(no DATE-OBS in headers)</source>
+      <translation>(hakuna DATE-OBS kwenye vichwa)</translation>
+    </message>
+    <message>
+      <source>Total frames:</source>
+      <translation>Jumla ya fremu:</translation>
+    </message>
+    <message>
+      <source>Total integration:</source>
+      <translation>Jumla ya muda:</translation>
+    </message>
+    <message>
+      <source>── By filter ──</source>
+      <translation>── Kwa kichujio ──</translation>
+    </message>
+    <message>
+      <source>── By set ──</source>
+      <translation>── Kwa seti ──</translation>
+    </message>
+    <message>
+      <source>── By night ──</source>
+      <translation>── Kwa usiku ──</translation>
+    </message>
+    <message>
+      <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
+      <translation>(Kumbuka: kichwa cha FITS hakikuweza kusomwa kwa faili {0}; fremu hizo zimehesabiwa lakini zina metadata ya 'Unknown'.)</translation>
+    </message>
   </context>
   <context>
     <name>StackingLogAnalysisUi</name>
@@ -86981,6 +88001,26 @@ Faili asili za light zinafutwa, pamoja na nakala zilizosawazishwa za SASpro. Hai
     <message>
       <source>Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.</source>
       <translation>Simamisha uendeshaji huu na ufungue kwenye Blink kila sub inayoonyeshwa hapa, nyekundu zikiwa zimewekewa alama. Huko, wekea alama au ondoa subs usizotaka, kisha rudisha zilizobaki kwa → Stacking: Integration: kwa kila kichujio unachotuma, subs zilizotumwa ndizo zinazofanyiwa stack. Kisha endesha tena.</translation>
+    </message>
+    <message>
+      <source>Analysis Summary</source>
+      <translation>Muhtasari wa Uchambuzi</translation>
+    </message>
+    <message>
+      <source>Amber ring: Blink's analysis flagged the sub ({0} in all: bad light, focus, tracking, doubled stars or clouds, against its filter and its own night). Click a dot for why. A ring does not make a sub red; only the lines do.</source>
+      <translation>Pete ya kaharabu: uchambuzi wa Blink uliweka alama kwenye sub hii ({0} kwa jumla: mwanga usiofaa, focus, ufuatiliaji, nyota zilizojirudia au mawingu, dhidi ya kichujio chake na usiku wake wenyewe). Bofya nukta kuona sababu. Pete haifanyi sub kuwa nyekundu; mistari pekee ndiyo hufanya hivyo.</translation>
+    </message>
+    <message>
+      <source>Shows what Blink's analysis found in these subs, one group per finding.</source>
+      <translation>Huonyesha kile uchambuzi wa Blink ulichogundua katika subs hizi, kikundi kimoja kwa kila tokeo.</translation>
+    </message>
+    <message>
+      <source>Analysis flag: {0}</source>
+      <translation>Alama ya uchambuzi: {0}</translation>
+    </message>
+    <message>
+      <source>Analysis note: {0}</source>
+      <translation>Dokezo la uchambuzi: {0}</translation>
     </message>
   </context>
   <context>
@@ -92439,6 +93479,74 @@ Unahitaji pyqtgraph.opengl na PyOpenGL (pip install PyOpenGL).</translation>
     <message>
       <source>Search AstroBin for other people's images of this object, in your web browser.</source>
       <translation>Tafuta kwenye AstroBin picha za watu wengine za kitu hiki, katika kivinjari chako.</translation>
+    </message>
+    <message>
+      <source>Send to NINA</source>
+      <translation>Tuma kwa NINA</translation>
+    </message>
+    <message>
+      <source>Brightness range</source>
+      <translation>Kiwango cha mwangaza</translation>
+    </message>
+    <message>
+      <source>Category</source>
+      <translation>Kategoria</translation>
+    </message>
+    <message>
+      <source>Constellation</source>
+      <translation>Kundinyota</translation>
+    </message>
+    <message>
+      <source>Discoverer</source>
+      <translation>Mgunduzi</translation>
+    </message>
+    <message>
+      <source>Epoch (JD)</source>
+      <translation>Epoch (JD)</translation>
+    </message>
+    <message>
+      <source>Found by position: {0:.1f}″ from this object, in the AAVSO International Variable Star Index (VSX).</source>
+      <translation>Imepatikana kwa nafasi: {0:.1f}″ kutoka kitu hiki, katika AAVSO International Variable Star Index (VSX).</translation>
+    </message>
+    <message>
+      <source>Make this object the target NINA gets from its planetarium button (Framing Assistant or a sequence target). SASpro answers NINA as Stellarium: in NINA, set Options &gt; Equipment &gt; Planetarium to Stellarium, host localhost.</source>
+      <translation>Hufanya kitu hiki kuwa lengo ambalo NINA hupata kwa kitufe chake cha planetarium (Framing Assistant au lengo la mfuatano). SASpro hujibu NINA kama Stellarium: katika NINA, weka Options &gt; Equipment &gt; Planetarium kuwa Stellarium, host localhost.</translation>
+    </message>
+    <message>
+      <source>Open VSX Page</source>
+      <translation>Fungua Ukurasa wa VSX</translation>
+    </message>
+    <message>
+      <source>Period</source>
+      <translation>Kipindi</translation>
+    </message>
+    <message>
+      <source>Spectral type</source>
+      <translation>Aina ya spectral</translation>
+    </message>
+    <message>
+      <source>The star's page in AAVSO's International Variable Star Index, in your web browser.</source>
+      <translation>Ukurasa wa nyota katika International Variable Star Index ya AAVSO, katika kivinjari chako.</translation>
+    </message>
+    <message>
+      <source>VSX name</source>
+      <translation>Jina la VSX</translation>
+    </message>
+    <message>
+      <source>VSX — {0}</source>
+      <translation>VSX — {0}</translation>
+    </message>
+    <message>
+      <source>Variability type</source>
+      <translation>Aina ya ubadilikaji</translation>
+    </message>
+    <message>
+      <source>{0} d</source>
+      <translation>siku {0}</translation>
+    </message>
+    <message>
+      <source>{0}, amplitude {1}</source>
+      <translation>{0}, amplitudo {1}</translation>
     </message>
   </context>
   <context>
@@ -104637,6 +105745,42 @@ nyota inayopiga, wa chini kabisa kwa eclipsing binary).</translation>
       <source>Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
       <translation>Ondoa alama ili kuanza uendeshaji bila dirisha hili. Ukurasa wa Pipeline bado huorodhesha maonyo haya chini ya Endesha Pipeline Kamili. Iwashe tena katika Mipangilio ya Stacking &gt; Jumla.</translation>
     </message>
+    <message>
+      <source>offset {0:g}</source>
+      <translation>offset {0:g}</translation>
+    </message>
+    <message>
+      <source>{0}, master {1}</source>
+      <translation>{0}, master {1}</translation>
+    </message>
+    <message>
+      <source>{0:g} s, dark {1:g} s</source>
+      <translation>s {0:g}, dark ya s {1:g}</translation>
+    </message>
+    <message>
+      <source>gain {0:g}, master {1:g}</source>
+      <translation>gain {0:g}, master {1:g}</translation>
+    </message>
+    <message>
+      <source>offset {0:g}, master {1:g}</source>
+      <translation>offset {0:g}, master {1:g}</translation>
+    </message>
+    <message>
+      <source>{0:+.0f} °C, dark {1:+.0f} °C</source>
+      <translation>{0:+.0f} °C, dark {1:+.0f} °C</translation>
+    </message>
+    <message>
+      <source>and {0} more</source>
+      <translation>na {0} zaidi</translation>
+    </message>
+    <message>
+      <source>Frames this master dark doesn't match ({0} of {1}): {2}. The others match it. Run anyway, or give those frames their own dark on the Lights tab: select them, right-click, Override Dark Frame.</source>
+      <translation>Fremu ambazo master dark hii hailingani nazo ({0} kati ya {1}): {2}. Nyingine zinalingana nayo. Endesha hata hivyo, au zipe fremu hizo dark yao wenyewe kwenye kichupo cha Lights: zichague, bofya kulia, Puuza Picha ya Dark.</translation>
+    </message>
+    <message>
+      <source>Frames this master flat doesn't match ({0} of {1}): {2}. The others match it. Run anyway, or give those frames their own flat on the Lights tab: select them, right-click, Override Flat Frame.</source>
+      <translation>Fremu ambazo master flat hii hailingani nazo ({0} kati ya {1}): {2}. Nyingine zinalingana nayo. Endesha hata hivyo, au zipe fremu hizo flat yao wenyewe kwenye kichupo cha Lights: zichague, bofya kulia, Puuza Picha ya Flat.</translation>
+    </message>
   </context>
   <context>
     <name>WIMIStarSpectra</name>
@@ -106790,6 +107934,14 @@ Wekea halo alama, acha wasifu wa radial utulie, na usogeze kitelezi cha toni za 
       <source>The profile mask needs a measured profile and a midtones balance other than 0.5.</source>
       <translation>Maski ya wasifu inahitaji wasifu uliopimwa na uwiano wa toni za kati usio 0.5.</translation>
     </message>
+    <message>
+      <source>Write the measured correction into the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept.
+
+Live preview only overlays the result — without this step, Apply to Document saves the image unchanged. Apply to Document writes every blasted change back.</source>
+      <translation>Andika marekebisho yaliyopimwa kwenye picha ya kazi kama hatua moja (Tendua huirudisha), kisha futa alama kwa ajili ya halo inayofuata; mipangilio huhifadhiwa.
+
+Muhtasari wa moja kwa moja huonyesha matokeo juu ya picha tu — bila hatua hii, Tumia kwa Hati huhifadhi picha bila mabadiliko. Tumia kwa Hati huandika kila badiliko lililolipuliwa kurudi kwenye hati.</translation>
+    </message>
   </context>
   <context>
     <name>ImageCompareWindow</name>
@@ -107848,6 +109000,107 @@ Ili kutumia CPU badala yake, fungua Mipangilio &gt; Mapendeleo, weka Upendeleo c
     <message>
       <source>Fitting the solution to {0} star pairs</source>
       <translation>Inalinganisha suluhisho na jozi {0} za nyota</translation>
+    </message>
+  </context>
+  <context>
+    <name>NinaPlanetarium</name>
+    <message>
+      <source>Port {0} on this PC is already in use, usually by Stellarium's Remote Control plugin. Pick another port for SASpro, then set the same port in NINA under Options &gt; Equipment &gt; Planetarium.</source>
+      <translation>Lango {0} kwenye PC hii tayari linatumika, kwa kawaida na programu-jalizi ya Remote Control ya Stellarium. Chagua lango jingine kwa SASpro, kisha weka lango hilohilo katika NINA chini ya Options &gt; Equipment &gt; Planetarium.</translation>
+    </message>
+    <message>
+      <source>SASpro could not listen on port {0}: {1}
+
+Pick another port, then set the same port in NINA under Options &gt; Equipment &gt; Planetarium.</source>
+      <translation>SASpro haikuweza kusikiliza kwenye lango {0}: {1}
+
+Chagua lango jingine, kisha weka lango hilohilo katika NINA chini ya Options &gt; Equipment &gt; Planetarium.</translation>
+    </message>
+    <message>
+      <source>SASpro now answers NINA as if it were Stellarium, with {0} as the selected object.
+
+One-time setup in NINA: Options &gt; Equipment &gt; Planetarium, choose Stellarium, host localhost, port {1}.
+
+Then click the planetarium button in NINA's Framing Assistant or in a sequence target to get the coordinates. Send another object from SASpro to change it; SASpro keeps answering until you close it.</source>
+      <translation>Sasa SASpro inajibu NINA kana kwamba ni Stellarium, ikiwa na {0} kama kitu kilichochaguliwa.
+
+Mpangilio wa mara moja katika NINA: Options &gt; Equipment &gt; Planetarium, chagua Stellarium, host localhost, lango {1}.
+
+Kisha bofya kitufe cha planetarium katika Framing Assistant ya NINA au katika lengo la mfuatano ili kupata viwianishi. Tuma kitu kingine kutoka SASpro ili kukibadilisha; SASpro inaendelea kujibu hadi uifunge.</translation>
+    </message>
+    <message>
+      <source>Send to NINA</source>
+      <translation>Tuma kwa NINA</translation>
+    </message>
+    <message>
+      <source>Sent {0} to NINA (planetarium port {1}). Click the planetarium button in NINA to fetch it.</source>
+      <translation>{0} imetumwa kwa NINA (lango la planetarium {1}). Bofya kitufe cha planetarium katika NINA ili kuileta.</translation>
+    </message>
+  </context>
+  <context>
+    <name>AnalysisSummaryWindow</name>
+    <message>
+      <source>Analysis Summary</source>
+      <translation>Muhtasari wa Uchambuzi</translation>
+    </message>
+    <message>
+      <source>Why</source>
+      <translation>Sababu</translation>
+    </message>
+    <message>
+      <source>Finding / frame</source>
+      <translation>Matokeo / fremu</translation>
+    </message>
+    <message>
+      <source>Click a frame, or move with the arrow keys, to show it in Blink. F flags or unflags it and moves on, as in Blink's list; so do Flag / Unflag and the right-click menu, without moving on. Flagged frames are only marked: nothing is moved or deleted. Notes are 3-5σ from the rest of the night and are not flagged. Satellite trails are noted only (rejection in the stack takes them out) and are outlined in amber on their frames.</source>
+      <translation>Bofya fremu, au sogea kwa vitufe vya mishale, ili kuionyesha kwenye Blink. F huiwekea au kuiondolea alama na kwenda kwenye inayofuata, kama kwenye orodha ya Blink; Weka alama / Ondoa alama na menyu ya kubofya-kulia hufanya vivyo hivyo, bila kwenda mbele. Fremu zilizowekwa alama zinawekewa alama tu: hakuna kinachohamishwa wala kufutwa. Madokezo ni ya fremu zilizo 3-5σ mbali na sehemu nyingine ya usiku, na fremu hizo hazijawekwa alama. Michirizi ya satelaiti hudokezwa tu (rejection katika stack huiondoa) na huzungushiwa mstari wa rangi ya kaharabu kwenye fremu zake.</translation>
+    </message>
+    <message>
+      <source>Judge Again</source>
+      <translation>Tathmini Tena</translation>
+    </message>
+    <message>
+      <source>Runs the rules again on the measurements already made, for example after Clear Flags. Frames you flagged by hand stay flagged.</source>
+      <translation>Huendesha kanuni tena kwenye vipimo vilivyokwisha fanywa, kwa mfano baada ya Futa Alama (Flags). Fremu ulizowekea alama kwa mkono hubaki zimewekwa alama.</translation>
+    </message>
+    <message>
+      <source>Flag / Unflag</source>
+      <translation>Weka alama / Ondoa alama</translation>
+    </message>
+    <message>
+      <source>Flags the selected frame, or unflags it if it is flagged (F does the same and moves to the next frame).</source>
+      <translation>Huweka alama kwenye fremu iliyochaguliwa, au huiondolea alama ikiwa tayari imewekwa alama (F hufanya vivyo hivyo na kwenda kwenye fremu inayofuata).</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Funga</translation>
+    </message>
+    <message>
+      <source>Flag</source>
+      <translation>Weka alama (Flag)</translation>
+    </message>
+    <message>
+      <source>Unflag</source>
+      <translation>Ondoa alama (Unflag)</translation>
+    </message>
+  </context>
+  <context>
+    <name>SatelliteAiPicker</name>
+    <message>
+      <source>Uses the Cosmic Clarity 5 satellite model.</source>
+      <translation>Hutumia modeli ya satelaiti ya Cosmic Clarity 5.</translation>
+    </message>
+    <message>
+      <source>The Cosmic Clarity 5 satellite model is not on this computer, so AI4 is used.</source>
+      <translation>Modeli ya satelaiti ya Cosmic Clarity 5 haipo kwenye kompyuta hii, kwa hivyo AI4 inatumika.</translation>
+    </message>
+    <message>
+      <source>AI4's satellite models are not installed, so Cosmic Clarity 5 is used.</source>
+      <translation>Modeli za satelaiti za AI4 hazijasakinishwa, kwa hivyo Cosmic Clarity 5 inatumika.</translation>
+    </message>
+    <message>
+      <source>Uses the AI4 satellite models.</source>
+      <translation>Hutumia modeli za satelaiti za AI4.</translation>
     </message>
   </context>
 </TS>

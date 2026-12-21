@@ -54,8 +54,41 @@ MASK_EXTS = {".fits", ".fit", ".fts", ".xisf", ".tif", ".tiff"}
 # ── Tool table ──────────────────────────────────────────────────────────────
 
 from setiastro.saspro.ops.tool_registry import (   # noqa: E402  (the one registry; re-exported here)
-    Param, Tool, ToolFailed, TOOLS, _ALIASES, register as _register, resolve as resolve_tool)
+    Param, Tool, ToolFailed, TOOLS, _ALIASES, register as _register, resolve as _resolve_pixel_tool)
 from setiastro.saspro import tool_cores  # noqa: E402,F401  (registers the migrated tools)
+
+
+def _command_tools() -> dict:
+    """SPCC, SSSC and NBExtract (process_cli_spectral): run through the app's own
+    headless entry points, so they are not in TOOLS. See that module."""
+    from setiastro.saspro.process_cli_spectral import tools
+    return tools()
+
+
+def all_tools() -> dict:
+    """Every tool "process" runs: the pixel tools, then SPCC, SSSC and NBExtract."""
+    return {**TOOLS, **_command_tools()}
+
+
+def resolve_tool(name: str) -> Tool | None:
+    """The tool a name means: a pixel tool's id or alias, or one of SPCC, SSSC, NBExtract."""
+    tool = _resolve_pixel_tool(name)
+    if tool is not None:
+        return tool
+    from setiastro.saspro.process_cli_spectral import resolve
+    return resolve(name)
+
+
+def _writes_lines(steps) -> bool:
+    """The run ends with a tool that writes new images (NBExtract's two lines)
+    instead of the one it was given."""
+    return bool(steps) and getattr(steps[-1][0], "line_outputs", None) is not None
+
+
+def _line_path(out: Path, line: str) -> Path:
+    """Where a line image goes: -o m16.fits -> m16_Ha.fits."""
+    safe = "".join(c if (c.isalnum() or c in "-_") else "_" for c in str(line)).strip("_") or "line"
+    return out.parent / f"{out.stem}_{safe}{out.suffix}"
 
 
 # ── Qt / message boxes ──────────────────────────────────────────────────────
@@ -236,6 +269,11 @@ class _RunContext:
         self.extra_docs: list = []
         self.masks: list | None = [] if want_masks else None
         self.warnings: list[str] = []
+        # (line name, document): the images a line-writing tool (NBExtract) made
+        # in place of changing `doc`; written as OUT_<line>.
+        self.line_outputs: list = []
+        # A tool's summary of its run (SPCC's stars and model, say), for --json.
+        self.reports: list[dict] = []
         self.main = _make_main_stub(self)
 
     def warn(self, msg: str):
@@ -292,6 +330,7 @@ def run_step(tool: Tool, doc, preset: dict, ctx: _RunContext) -> None:
     import numpy as np
     n_msgs = len(MESSAGES.items)
     n_steps = len(doc.steps_applied)
+    n_lines = len(ctx.line_outputs)
     before = doc.image
     try:
         tool.run(doc, dict(preset), ctx)
@@ -300,7 +339,8 @@ def run_step(tool: Tool, doc, preset: dict, ctx: _RunContext) -> None:
     except Exception as e:
         raise ToolFailed(f"{tool.name}: {type(e).__name__}: {e}") from e
     problems = MESSAGES.problems_since(n_msgs)
-    changed = len(doc.steps_applied) > n_steps or doc.image is not before
+    changed = (len(doc.steps_applied) > n_steps or doc.image is not before
+               or len(ctx.line_outputs) > n_lines)
     if not changed:
         why = "; ".join(problems) if problems else "the tool made no change"
         raise ToolFailed(f"{tool.name}: {why}")
@@ -407,6 +447,9 @@ def _normalise_steps(raw) -> list[tuple[Tool, dict]]:
         preset = st.get("preset") or {}
         if not isinstance(preset, dict):
             raise ValueError(f"--steps: step {i}: preset must be an object")
+        if getattr(tool, "line_outputs", None) is not None and i < len(raw):
+            raise ValueError(f"--steps: step {i}: {tool.name} writes new images instead of "
+                             "changing this one, so it must be the last step")
         out.append((tool, build_preset(tool, preset, {})))
     return out
 
@@ -421,10 +464,24 @@ def _save_mask(mask, path: Path, row_order: str | None = None) -> None:
     _save_document(doc, str(path), "32-bit floating point", row_order)
 
 
+def _line_clash(src: Path, paths: list[Path], overwrite: bool) -> str:
+    """Why line images can't be written to `paths`, or "" when they can."""
+    for p in paths:
+        try:
+            if p.resolve() == src.resolve():
+                return f"output is the input file: {p}"
+        except Exception:
+            pass
+    exists = [str(p) for p in paths if p.exists()]
+    if exists and not overwrite:
+        return "output already exists (pass --overwrite to replace): " + ", ".join(exists)
+    return ""
+
+
 def _process_file(src: Path, dst: Path, steps: list[tuple[Tool, dict]],
                   bit_depth: str | None, quiet: bool, extra_dir: Path | None,
                   seed: int = 0, mask_path: Path | None = None,
-                  row_order: str = "source") -> dict:
+                  row_order: str = "source", overwrite: bool = True) -> dict:
     import numpy as np
     rec: dict = {"input": str(src), "output": str(dst), "ok": False,
                  "steps": [{"command_id": t.id, "preset": p} for t, p in steps]}
@@ -444,6 +501,21 @@ def _process_file(src: Path, dst: Path, steps: list[tuple[Tool, dict]],
     else:
         from setiastro.saspro.doc_manager import document_source_bottom_up
         save_ro = "bottom-up" if document_source_bottom_up(doc.metadata) else None
+    planned: list[Path] = []
+    if _writes_lines(steps):
+        # NBExtract names its images from the image's own filter, so the files
+        # are known only now; refuse an overwrite before the run, not after it.
+        try:
+            planned = [_line_path(dst, n) for n in steps[-1][0].line_outputs(doc, steps[-1][1])]
+        except ToolFailed as e:
+            rec["error"] = str(e)
+            return rec
+        rec["output"] = str(planned[0]) if planned else None
+        problem = _line_clash(src, planned, overwrite)
+        if problem:
+            rec["error"] = problem
+            rec["io_error"] = True
+            return rec
     ctx = _RunContext(doc, quiet=quiet, want_masks=mask_path is not None)
     try:
         for tool, preset in steps:
@@ -459,16 +531,41 @@ def _process_file(src: Path, dst: Path, steps: list[tuple[Tool, dict]],
         rec["seconds"] = round(time.time() - t0, 2)
         if ctx.warnings:
             rec["warnings"] = ctx.warnings
+        if ctx.reports:
+            rec["reports"] = ctx.reports
         return rec
     if ctx.warnings:
         rec["warnings"] = ctx.warnings
-    try:
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        rec["bit_depth"] = _save_document(doc, str(dst), bit_depth, save_ro)
-    except Exception as e:
-        rec["error"] = f"could not write {dst}: {e}"
-        rec["io_error"] = True
-        return rec
+    if ctx.reports:
+        rec["reports"] = ctx.reports
+    if _writes_lines(steps):
+        # The line images are the output; the input is not written.
+        outs: dict = {}
+        where = dst
+        try:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            for line, line_doc in ctx.line_outputs:
+                where = _line_path(dst, line)
+                if where not in planned:
+                    problem = _line_clash(src, [where], overwrite)
+                    if problem:
+                        raise IOError(problem)
+                rec["bit_depth"] = _save_document(line_doc, str(where), bit_depth, save_ro)
+                outs[str(line)] = str(where)
+        except Exception as e:
+            rec["error"] = f"could not write {where}: {e}"
+            rec["io_error"] = True
+            return rec
+        rec["outputs"] = outs
+        rec["output"] = next(iter(outs.values()), None)
+    else:
+        try:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            rec["bit_depth"] = _save_document(doc, str(dst), bit_depth, save_ro)
+        except Exception as e:
+            rec["error"] = f"could not write {dst}: {e}"
+            rec["io_error"] = True
+            return rec
     if mask_path is not None:
         try:
             if not ctx.masks:
@@ -591,8 +688,16 @@ def _tool_parser(tool: Tool) -> argparse.ArgumentParser:
                 kw["metavar"] = p.type.upper() if p.type != "str" else "TEXT"
             d = p.default
             dtxt = ("true" if d else "false") if isinstance(d, bool) else d
-            kw["help"] = f"{p.help}{rng} Default: {dtxt}. [{p.key}]"
+            # No default (SPCC's curves, NBExtract's Q): the help says what applies.
+            dflt = "" if d is None else f" Default: {dtxt}."
+            kw["help"] = f"{p.help}{rng}{dflt} [{p.key}]"
             g.add_argument(p.option, **kw)
+        if getattr(tool, "list_curves", None) is not None:
+            # Read by main() before parsing, so it needs no -i or -o.
+            g.add_argument("--list-curves", action="store_true",
+                           help="List the white references, sensors and filters this computer "
+                                "has (the names the options above take), then exit. Needs no "
+                                "-i or -o.")
     _common_options(ap, mask=tool.mask)
     return ap
 
@@ -665,15 +770,19 @@ def _run_jobs(args, steps: list[tuple[Tool, dict]]) -> int:
             if clash:
                 print(f"ERROR: --save-mask would write over an input or output: {m}", file=sys.stderr)
                 return 2
+    # A run ending in NBExtract writes OUT_<line> files, never OUT itself; those
+    # names depend on each image, so _process_file checks them once it is open.
+    lines = _writes_lines(steps)
     if not args.overwrite:
-        exists = [str(o) for _, o in jobs if o.exists()] + [str(m) for m in masks if m and m.exists()]
+        exists = ([] if lines else [str(o) for _, o in jobs if o.exists()]) \
+            + [str(m) for m in masks if m and m.exists()]
         if exists:
             print("ERROR: output already exists (pass --overwrite to replace): "
                   + ", ".join(exists[:5]) + (" ..." if len(exists) > 5 else ""), file=sys.stderr)
             return 2
     for i, o in jobs:
         try:
-            if i.resolve() == o.resolve():
+            if not lines and i.resolve() == o.resolve():
                 print(f"ERROR: output is the input file: {o}", file=sys.stderr)
                 return 2
         except Exception:
@@ -706,10 +815,15 @@ def _run_jobs(args, steps: list[tuple[Tool, dict]]) -> int:
         with contextlib.redirect_stdout(chatter):
             rec = _process_file(path, out, steps, bit_depth, quiet, None, seed=args.seed,
                                 mask_path=mask_path,
-                                row_order=getattr(args, "row_order", "source"))
+                                row_order=getattr(args, "row_order", "source"),
+                                overwrite=bool(args.overwrite))
         results.append(rec)
         if rec["ok"]:
-            if not quiet:
+            if not quiet and rec.get("outputs"):
+                for line, p in rec["outputs"].items():
+                    print(f"   saved {p} ({line}, {rec['bit_depth']})", file=sys.stderr, flush=True)
+                print(f"   done in {rec['seconds']}s", file=sys.stderr, flush=True)
+            elif not quiet:
                 print(f"   saved {rec['output']} ({rec['bit_depth']}, {rec['seconds']}s)",
                       file=sys.stderr, flush=True)
                 if rec.get("mask_output"):
@@ -734,10 +848,11 @@ def _run_jobs(args, steps: list[tuple[Tool, dict]]) -> int:
 
 def _list_tools(stream=sys.stdout) -> int:
     import textwrap
-    w = max(len(t.id) for t in TOOLS.values()) if TOOLS else 10
+    tools = all_tools()
+    w = max(len(t.id) for t in tools.values()) if tools else 10
     indent = " " * (w + 4)
     stream.write("Tools (setiastrosuitepro process TOOL --help for each one's options):\n\n")
-    for t in sorted(TOOLS.values(), key=lambda t: t.id):
+    for t in sorted(tools.values(), key=lambda t: t.id):
         text = textwrap.wrap(f"{t.name}: {t.summary}", 78 - len(indent))
         stream.write(f"  {t.id:<{w}}  {text[0]}\n")
         for line in text[1:]:
@@ -817,6 +932,18 @@ PIPELINES
      {{"command_id": "stat_stretch", "preset": {{"target_median": 0.25}}}}]
   Pipelines take the options above except --preset.
 
+COLOUR CALIBRATION AND NARROWBAND (spcc, sssc, nbextract)
+  These need a colour image with stars that is plate-solved, or that your
+  plate-solve settings can solve (an unsolved image is solved first, and the
+  solution goes into the output), plus the Gaia data the app uses. They run
+  the app's own headless code, so a setting gives the same result as in the
+  window.
+  spcc and sssc: an option left out takes the setting saved in the SPCC or
+  SSSC window, so a set-up optical chain needs no options at all.
+  "process spcc --list-curves" lists the sensor and filter names.
+  nbextract writes two images named after -o (m16.fits -> m16_Ha.fits and
+  m16_OIII.fits) instead of the input, so in a pipeline it is the last step.
+
 EXAMPLES
   Stretch one image:
     setiastrosuitepro process stat_stretch -i stack.fits -o stretched.fits --target-median 0.2
@@ -829,6 +956,12 @@ EXAMPLES
 
   Background, colour and stretch in one pass, machine-readable result:
     setiastrosuitepro process pipeline -i stack.fits -o final.tif --steps steps.json --json
+
+  Colour-calibrate with SSSC, using the settings saved in its window:
+    setiastrosuitepro process sssc -i stack.fits -o calibrated.fits
+
+  Split a dual-band colour stack into Ha and OIII (m16_Ha.fits, m16_OIII.fits):
+    setiastrosuitepro process nbextract -i duoband.fits -o m16.fits
 
 EXIT CODES
   0 success, 1 a tool failed, 2 a usage or file error. With --batch, 1 if any
@@ -922,6 +1055,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"setiastrosuitepro process: no tool named {head!r}\n", file=sys.stderr)
         _list_tools(sys.stderr)
         return 2
+    lister = getattr(tool, "list_curves", None)
+    if lister is not None and "--list-curves" in argv[1:] and "--help" not in argv[1:]:
+        return int(lister())
     ap = _tool_parser(tool)
     args = ap.parse_args(argv[1:])
     explicit = {p.key: getattr(args, "opt__" + p.key) for p in tool.params}

@@ -60,8 +60,8 @@ def _cc_subcommands() -> list[str]:
 def _process_tools() -> list[str]:
     """The process tool names, read off its own table so they cannot drift."""
     try:
-        from setiastro.saspro.process_cli import TOOLS
-        return sorted(TOOLS)
+        from setiastro.saspro.process_cli import all_tools
+        return sorted(all_tools())
     except Exception:
         return []
 
@@ -190,6 +190,13 @@ EXAMPLES
 
   Several tools in one pass (steps.json in Function Bundle form):
     setiastrosuitepro process pipeline -i stack.fits -o final.tif --steps steps.json
+
+  Colour-calibrate with SPCC or SSSC (options left out: the window's settings):
+    setiastrosuitepro process spcc -i stack.fits -o spcc.fits
+    setiastrosuitepro process sssc -i stack.fits -o sssc.fits
+
+  Split a dual-band colour stack into its two lines (m16_Ha.fits, m16_OIII.fits):
+    setiastrosuitepro process nbextract -i duoband.fits -o m16.fits
 
   One tool's options and examples:
     setiastrosuitepro process wavescale_hdr --help

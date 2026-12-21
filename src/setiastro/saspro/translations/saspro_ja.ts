@@ -8836,6 +8836,320 @@ Changes only what you see (Export Video included): metrics, flags, moves and Sen
       <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
       <translation>各フィルターのフレームを露出時間ごとの見出しに分けず、1 つの見出しの下に並べます。列で並べ替えると全フレームがまとめて順位付けされます。「品質で事前フラグ付け」と「グレード」列は、引き続き露出時間ごとに比較します。</translation>
     </message>
+    <message>
+      <source>Whole set</source>
+      <translation>セット全体</translation>
+    </message>
+    <message>
+      <source>Tracking / guiding</source>
+      <translation>追尾 / ガイド</translation>
+    </message>
+    <message>
+      <source>Doubled stars / guider jump</source>
+      <translation>星像の二重化 / ガイドの飛び</translation>
+    </message>
+    <message>
+      <source>Out of focus</source>
+      <translation>ピント外れ</translation>
+    </message>
+    <message>
+      <source>Bad light (LP, Moon, dawn / dusk)</source>
+      <translation>光かぶり (光害、月、明け方 / 夕暮れ)</translation>
+    </message>
+    <message>
+      <source>Haze / clouds</source>
+      <translation>もや / 雲</translation>
+    </message>
+    <message>
+      <source>Satellite / plane trails (noted, not flagged)</source>
+      <translation>衛星 / 飛行機の軌跡 (注記のみ、フラグなし)</translation>
+    </message>
+    <message>
+      <source>Notes: 3-5σ from the night (not flagged)</source>
+      <translation>注記: その夜の他のフレームから 3-5σ (フラグなし)</translation>
+    </message>
+    <message>
+      <source>Select Directory and a dropped folder load only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>「ディレクトリを選択」とドロップしたフォルダーは、ライトフレームだけを読み込みます。フォルダー内のフラット、ダーク、バイアス、マスターは除外されます。フレームの種類は、まずヘッダー (IMAGETYP)、次にそのフレームがあるサブフォルダーの名前 (Lights、Flats、Darks、Bias)、最後にファイル名で判断します。どれでも判別できないフレームは読み込まれます。</translation>
+    </message>
+    <message>
+      <source>Interactive Metrics, Culling, and Analysis</source>
+      <translation>インタラクティブ メトリクス、選別、分析</translation>
+    </message>
+    <message>
+      <source>Measures every frame (FWHM, eccentricity, background, star count, grade), plots the
+results in the Frame Metrics window, where you can flag outliers, and judges each
+frame against every frame of its filter (same target, filter and exposure) and
+against the rest of its night, the larger difference counting: bad light,
+focus, tracking, doubled stars (guider jump / wind), haze / clouds and satellite trails.
+5σ or more is flagged; 3-5σ gets a note. The Quality column and the Analysis
+Summary window say why. Measured once per set of frames; clicking again reopens the
+windows and keeps your own flag changes.</source>
+      <translation>すべてのフレームを測定し (FWHM、離心率、背景、星の数、グレード)、
+結果を「フレーム メトリクス」ウィンドウにプロットします (そこで外れ値にフラグを付けられます)。
+さらに各フレームを、同じフィルターのすべてのフレーム (同じターゲット、フィルター、露出)
+およびその夜の他のフレームと比較し、差の大きいほうで判定します: 光かぶり、
+ピント、追尾、星像の二重化 (ガイドの飛び / 風)、もや / 雲、衛星の軌跡。
+5σ 以上はフラグ付け、3-5σ は注記になります。理由は「品質」列と
+「分析サマリー」ウィンドウに表示されます。測定はフレームのセットごとに 1 回だけで、
+もう一度クリックするとウィンドウを再び開き、自分で変更したフラグは保持されます。</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. The analysis and the Grade column still compare each exposure length on its own.</source>
+      <translation>各フィルターのフレームを露出時間ごとの見出しに分けず、1 つの見出しの下に並べます。列で並べ替えると全フレームがまとめて順位付けされます。分析と「グレード」列は、引き続き露出時間ごとに比較します。</translation>
+    </message>
+    <message>
+      <source>Filled in by Interactive Metrics, Culling, and Analysis.</source>
+      <translation>「インタラクティブ メトリクス、選別、分析」で入力されます。</translation>
+    </message>
+    <message>
+      <source>Why the analysis flagged or noted the frame.</source>
+      <translation>分析がフレームにフラグを付けた、または注記した理由。</translation>
+    </message>
+    <message>
+      <source>Load frames first: click Select Images, or Select Directory for a whole folder. You can also drop files or folders on this window.</source>
+      <translation>先にフレームを読み込んでください: 「画像を選択」をクリックするか、フォルダー全体の場合は「ディレクトリを選択」をクリックします。このウィンドウにファイルやフォルダーをドロップすることもできます。</translation>
+    </message>
+    <message>
+      <source>No frames are flagged yet. Click a frame and press F to flag it, or use Interactive Metrics, Culling, and Analysis.</source>
+      <translation>まだフラグ付きのフレームがありません。フレームをクリックして F キーを押すとフラグを付けられます。または「インタラクティブ メトリクス、選別、分析」を使用してください。</translation>
+    </message>
+    <message>
+      <source>No images to judge.</source>
+      <translation>判定する画像がありません。</translation>
+    </message>
+    <message>
+      <source>Analysis flagged {0} of {1}. The Quality column and the Analysis Summary say why.</source>
+      <translation>分析で {1} 枚中 {0} 枚にフラグを付けました。理由は「品質」列と「分析サマリー」に表示されます。</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure.</source>
+      <translation>{0} 枚は未判定です: ターゲット、フィルター、露出が同じフレームが 5 枚未満です。</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>AI モデル:</translation>
+    </message>
+    <message>
+      <source>{0} frame was not counted: its only marks were shorter than {1} px (cosmic rays or hot pixels) or an amp-glow ray at the frame edge.
+</source>
+      <translation>{0} 枚のフレームはカウントされませんでした: 検出された痕跡が {1} px より短いもの (宇宙線またはホットピクセル) か、フレーム端のアンプグローの筋だけでした。
+</translation>
+    </message>
+    <message>
+      <source>{0} frames were not counted: their only marks were shorter than {1} px (cosmic rays or hot pixels) or amp-glow rays at the frame edge.
+</source>
+      <translation>{0} 枚のフレームはカウントされませんでした: 検出された痕跡が {1} px より短いもの (宇宙線またはホットピクセル) か、フレーム端のアンプグローの筋だけでした。
+</translation>
+    </message>
+    <message>
+      <source>Nothing judged yet. Clear Flags removed the findings; Judge Again brings them back.</source>
+      <translation>まだ判定されていません。「フラグをクリア」で検出結果が削除されました。「再判定」で元に戻せます。</translation>
+    </message>
+    <message>
+      <source>The analysis flagged {0} of {1} frames.</source>
+      <translation>分析で {1} 枚中 {0} 枚のフレームにフラグを付けました。</translation>
+    </message>
+    <message>
+      <source>{0} are flagged now.</source>
+      <translation>現在フラグ付きのフレームは {0} 枚です。</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure, or not measured.</source>
+      <translation>{0} 枚は未判定です: ターゲット、フィルター、露出が同じフレームが 5 枚未満か、未測定です。</translation>
+    </message>
+    <message>
+      <source>Nothing Blink can open was dropped. It opens FITS, XISF, TIFF, PNG, JPEG and camera raw files, and folders of them.</source>
+      <translation>Blink で開けるものはドロップされませんでした。Blink で開けるのは FITS、XISF、TIFF、PNG、JPEG、カメラ RAW の各ファイルと、それらを含むフォルダーです。</translation>
+    </message>
+    <message>
+      <source>Those frames are already in the list.</source>
+      <translation>それらのフレームはすでにリストにあります。</translation>
+    </message>
+    <message>
+      <source>No light frames in what was dropped.</source>
+      <translation>ドロップされたものにライトフレームはありません。</translation>
+    </message>
+    <message>
+      <source>Skipped 1 dropped item Blink can't open.</source>
+      <translation>Blink で開けないドロップ項目を 1 個スキップしました。</translation>
+    </message>
+    <message>
+      <source>Skipped {0} dropped items Blink can't open.</source>
+      <translation>Blink で開けないドロップ項目を {0} 個スキップしました。</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): the sky is saturated</source>
+      <translation>光かぶり (光害、月、明け方 / 夕暮れ): 空が飽和</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): brighter sky, {0:.0f}σ</source>
+      <translation>光かぶり (光害、月、明け方 / 夕暮れ): 空が明るい、{0:.0f}σ</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}σ</source>
+      <translation>光かぶり (光害、月、明け方 / 夕暮れ): 空 +{0:.0f}%、{1:.0f}σ</translation>
+    </message>
+    <message>
+      <source>soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.0f}σ</source>
+      <translation>甘い星像 (シーイングまたはピント): FWHM {0:.1f} 対 このフィルターの {1:.1f} px、{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}σ</source>
+      <translation>ピント外れ: FWHM {0:.1f} 対 {1:.1f} px、{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} px, {1:.1f}x the ideal {2:.1f} px</source>
+      <translation>ピント外れ: FWHM {0:.1f} px、理想値 {2:.1f} px の {1:.1f} 倍</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>追尾 / ガイド: 星像の長さが幅の {0:.1f} 倍 (その夜の通常値: {1:.1f} 倍)</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars dragged into {0} parallel streaks</source>
+      <translation>追尾 / ガイド: 星像が {0} 本の平行な筋状に流れている</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.0f}σ</source>
+      <translation>追尾 / ガイド: 離心率 {0:.2f} 対 このフィルターの {1:.2f}、{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}σ</source>
+      <translation>追尾 / ガイド: 離心率 {0:.2f} 対 {1:.2f}、{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind): second image {0:.0f} px away</source>
+      <translation>星像の二重化 (ガイドの飛び / 風): {0:.0f} px 離れた位置に 2 つ目の像</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind)</source>
+      <translation>星像の二重化 (ガイドの飛び / 風)</translation>
+    </message>
+    <message>
+      <source>guider jump / wind: {0:.1f}x the stars of the frames either side</source>
+      <translation>ガイドの飛び / 風: 星の数が前後のフレームの {0:.1f} 倍</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}σ</source>
+      <translation>もや / 雲: 星 {0} 個 対 このフィルターの {1:.0f} 個、{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f}, {2:.1f}σ</source>
+      <translation>もや / 雲: 星 {0} 個 対 {1:.0f} 個、{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: {0:.1f}σ</source>
+      <translation>空が明るい: {0:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: +{0:.0f}%, {1:.1f}σ</source>
+      <translation>空が明るい: +{0:.0f}%、{1:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}σ</source>
+      <translation>やや甘い星像: FWHM {0:.1f} 対 このフィルターの {1:.1f} px、{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}σ</source>
+      <translation>やや甘い星像: FWHM {0:.1f} 対 {1:.1f} px、{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>soft all night: FWHM {0:.1f}x the ideal {1:.1f} px</source>
+      <translation>一晩中甘い星像: FWHM が理想値 {1:.1f} px の {0:.1f} 倍</translation>
+    </message>
+    <message>
+      <source>slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>やや伸びた星像: 長さが幅の {0:.1f} 倍 (その夜の通常値: {1:.1f} 倍)</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.1f}σ</source>
+      <translation>やや楕円の星像: 離心率 {0:.2f} 対 このフィルターの {1:.2f}、{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}σ</source>
+      <translation>やや楕円の星像: 離心率 {0:.2f} 対 {1:.2f}、{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars, {0:.0f} px away</source>
+      <translation>星の淡い 2 つ目の像、{0:.0f} px 離れた位置</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars</source>
+      <translation>星の淡い 2 つ目の像</translation>
+    </message>
+    <message>
+      <source>{0} satellite / plane trails</source>
+      <translation>衛星 / 飛行機の軌跡 {0} 本</translation>
+    </message>
+    <message>
+      <source>satellite / plane trail across {0:.0f}% of the frame</source>
+      <translation>衛星 / 飛行機の軌跡がフレームの {0:.0f}% を横断</translation>
+    </message>
+    <message>
+      <source>brighter sky (+{0:.0f}%)</source>
+      <translation>空が明るい (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>very bright sky (+{0:.0f}%)</source>
+      <translation>空が非常に明るい (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>noisy brighter sky (+{0:.0f}%)</source>
+      <translation>ノイズの多い明るい空 (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f} vs {1:.2f})</source>
+      <translation>背景が不均一 ({0:.2f} 対 {1:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f})</source>
+      <translation>背景が不均一 ({0:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background</source>
+      <translation>背景が不均一</translation>
+    </message>
+    <message>
+      <source>few stars ({0} vs {1:.0f})</source>
+      <translation>星が少ない ({0} 対 {1:.0f})</translation>
+    </message>
+    <message>
+      <source>no stars (high end {0:.0f})</source>
+      <translation>星なし (最良のフレームは {0:.0f} 個)</translation>
+    </message>
+    <message>
+      <source>soft stars (FWHM {0:.1f} vs {1:.1f})</source>
+      <translation>甘い星像 (FWHM {0:.1f} 対 {1:.1f})</translation>
+    </message>
+    <message>
+      <source>eccentricity {0:.2f} vs {1:.2f}</source>
+      <translation>離心率 {0:.2f} 対 {1:.2f}</translation>
+    </message>
+    <message>
+      <source>trailing (ecc {0:.2f} vs {1:.2f}, FWHM {2:.1f} vs {3:.1f})</source>
+      <translation>星の流れ (離心率 {0:.2f} 対 {1:.2f}、FWHM {2:.1f} 対 {3:.1f})</translation>
+    </message>
+    <message>
+      <source>no stars in this set</source>
+      <translation>このセットに星なし</translation>
+    </message>
+    <message>
+      <source>no stars, sky much brighter than the rest of the target</source>
+      <translation>星なし、空がこのターゲットの他のフレームよりかなり明るい</translation>
+    </message>
+    <message>
+      <source>kept: the only frame on this part of the sky</source>
+      <translation>保持: この領域の空を写した唯一のフレーム</translation>
+    </message>
+    <message>
+      <source>low grade ({0:.0f})</source>
+      <translation>低グレード ({0:.0f})</translation>
+    </message>
+    <message>
+      <source>low grade</source>
+      <translation>低グレード</translation>
+    </message>
   </context>
   <context>
     <name>BlinkTab</name>
@@ -10976,6 +11290,320 @@ Changes only what you see (Export Video included): metrics, flags, moves and Sen
     <message>
       <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
       <translation>各フィルターのフレームを露出時間ごとの見出しに分けず、1 つの見出しの下に並べます。列で並べ替えると全フレームがまとめて順位付けされます。「品質で事前フラグ付け」と「グレード」列は、引き続き露出時間ごとに比較します。</translation>
+    </message>
+    <message>
+      <source>Whole set</source>
+      <translation>セット全体</translation>
+    </message>
+    <message>
+      <source>Tracking / guiding</source>
+      <translation>追尾 / ガイド</translation>
+    </message>
+    <message>
+      <source>Doubled stars / guider jump</source>
+      <translation>星像の二重化 / ガイドの飛び</translation>
+    </message>
+    <message>
+      <source>Out of focus</source>
+      <translation>ピント外れ</translation>
+    </message>
+    <message>
+      <source>Bad light (LP, Moon, dawn / dusk)</source>
+      <translation>光かぶり (光害、月、明け方 / 夕暮れ)</translation>
+    </message>
+    <message>
+      <source>Haze / clouds</source>
+      <translation>もや / 雲</translation>
+    </message>
+    <message>
+      <source>Satellite / plane trails (noted, not flagged)</source>
+      <translation>衛星 / 飛行機の軌跡 (注記のみ、フラグなし)</translation>
+    </message>
+    <message>
+      <source>Notes: 3-5σ from the night (not flagged)</source>
+      <translation>注記: その夜の他のフレームから 3-5σ (フラグなし)</translation>
+    </message>
+    <message>
+      <source>Select Directory and a dropped folder load only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>「ディレクトリを選択」とドロップしたフォルダーは、ライトフレームだけを読み込みます。フォルダー内のフラット、ダーク、バイアス、マスターは除外されます。フレームの種類は、まずヘッダー (IMAGETYP)、次にそのフレームがあるサブフォルダーの名前 (Lights、Flats、Darks、Bias)、最後にファイル名で判断します。どれでも判別できないフレームは読み込まれます。</translation>
+    </message>
+    <message>
+      <source>Interactive Metrics, Culling, and Analysis</source>
+      <translation>インタラクティブ メトリクス、選別、分析</translation>
+    </message>
+    <message>
+      <source>Measures every frame (FWHM, eccentricity, background, star count, grade), plots the
+results in the Frame Metrics window, where you can flag outliers, and judges each
+frame against every frame of its filter (same target, filter and exposure) and
+against the rest of its night, the larger difference counting: bad light,
+focus, tracking, doubled stars (guider jump / wind), haze / clouds and satellite trails.
+5σ or more is flagged; 3-5σ gets a note. The Quality column and the Analysis
+Summary window say why. Measured once per set of frames; clicking again reopens the
+windows and keeps your own flag changes.</source>
+      <translation>すべてのフレームを測定し (FWHM、離心率、背景、星の数、グレード)、
+結果を「フレーム メトリクス」ウィンドウにプロットします (そこで外れ値にフラグを付けられます)。
+さらに各フレームを、同じフィルターのすべてのフレーム (同じターゲット、フィルター、露出)
+およびその夜の他のフレームと比較し、差の大きいほうで判定します: 光かぶり、
+ピント、追尾、星像の二重化 (ガイドの飛び / 風)、もや / 雲、衛星の軌跡。
+5σ 以上はフラグ付け、3-5σ は注記になります。理由は「品質」列と
+「分析サマリー」ウィンドウに表示されます。測定はフレームのセットごとに 1 回だけで、
+もう一度クリックするとウィンドウを再び開き、自分で変更したフラグは保持されます。</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. The analysis and the Grade column still compare each exposure length on its own.</source>
+      <translation>各フィルターのフレームを露出時間ごとの見出しに分けず、1 つの見出しの下に並べます。列で並べ替えると全フレームがまとめて順位付けされます。分析と「グレード」列は、引き続き露出時間ごとに比較します。</translation>
+    </message>
+    <message>
+      <source>Filled in by Interactive Metrics, Culling, and Analysis.</source>
+      <translation>「インタラクティブ メトリクス、選別、分析」で入力されます。</translation>
+    </message>
+    <message>
+      <source>Why the analysis flagged or noted the frame.</source>
+      <translation>分析がフレームにフラグを付けた、または注記した理由。</translation>
+    </message>
+    <message>
+      <source>Load frames first: click Select Images, or Select Directory for a whole folder. You can also drop files or folders on this window.</source>
+      <translation>先にフレームを読み込んでください: 「画像を選択」をクリックするか、フォルダー全体の場合は「ディレクトリを選択」をクリックします。このウィンドウにファイルやフォルダーをドロップすることもできます。</translation>
+    </message>
+    <message>
+      <source>No frames are flagged yet. Click a frame and press F to flag it, or use Interactive Metrics, Culling, and Analysis.</source>
+      <translation>まだフラグ付きのフレームがありません。フレームをクリックして F キーを押すとフラグを付けられます。または「インタラクティブ メトリクス、選別、分析」を使用してください。</translation>
+    </message>
+    <message>
+      <source>No images to judge.</source>
+      <translation>判定する画像がありません。</translation>
+    </message>
+    <message>
+      <source>Analysis flagged {0} of {1}. The Quality column and the Analysis Summary say why.</source>
+      <translation>分析で {1} 枚中 {0} 枚にフラグを付けました。理由は「品質」列と「分析サマリー」に表示されます。</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure.</source>
+      <translation>{0} 枚は未判定です: ターゲット、フィルター、露出が同じフレームが 5 枚未満です。</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>AI モデル:</translation>
+    </message>
+    <message>
+      <source>{0} frame was not counted: its only marks were shorter than {1} px (cosmic rays or hot pixels) or an amp-glow ray at the frame edge.
+</source>
+      <translation>{0} 枚のフレームはカウントされませんでした: 検出された痕跡が {1} px より短いもの (宇宙線またはホットピクセル) か、フレーム端のアンプグローの筋だけでした。
+</translation>
+    </message>
+    <message>
+      <source>{0} frames were not counted: their only marks were shorter than {1} px (cosmic rays or hot pixels) or amp-glow rays at the frame edge.
+</source>
+      <translation>{0} 枚のフレームはカウントされませんでした: 検出された痕跡が {1} px より短いもの (宇宙線またはホットピクセル) か、フレーム端のアンプグローの筋だけでした。
+</translation>
+    </message>
+    <message>
+      <source>Nothing judged yet. Clear Flags removed the findings; Judge Again brings them back.</source>
+      <translation>まだ判定されていません。「フラグをクリア」で検出結果が削除されました。「再判定」で元に戻せます。</translation>
+    </message>
+    <message>
+      <source>The analysis flagged {0} of {1} frames.</source>
+      <translation>分析で {1} 枚中 {0} 枚のフレームにフラグを付けました。</translation>
+    </message>
+    <message>
+      <source>{0} are flagged now.</source>
+      <translation>現在フラグ付きのフレームは {0} 枚です。</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure, or not measured.</source>
+      <translation>{0} 枚は未判定です: ターゲット、フィルター、露出が同じフレームが 5 枚未満か、未測定です。</translation>
+    </message>
+    <message>
+      <source>Nothing Blink can open was dropped. It opens FITS, XISF, TIFF, PNG, JPEG and camera raw files, and folders of them.</source>
+      <translation>Blink で開けるものはドロップされませんでした。Blink で開けるのは FITS、XISF、TIFF、PNG、JPEG、カメラ RAW の各ファイルと、それらを含むフォルダーです。</translation>
+    </message>
+    <message>
+      <source>Those frames are already in the list.</source>
+      <translation>それらのフレームはすでにリストにあります。</translation>
+    </message>
+    <message>
+      <source>No light frames in what was dropped.</source>
+      <translation>ドロップされたものにライトフレームはありません。</translation>
+    </message>
+    <message>
+      <source>Skipped 1 dropped item Blink can't open.</source>
+      <translation>Blink で開けないドロップ項目を 1 個スキップしました。</translation>
+    </message>
+    <message>
+      <source>Skipped {0} dropped items Blink can't open.</source>
+      <translation>Blink で開けないドロップ項目を {0} 個スキップしました。</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): the sky is saturated</source>
+      <translation>光かぶり (光害、月、明け方 / 夕暮れ): 空が飽和</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): brighter sky, {0:.0f}σ</source>
+      <translation>光かぶり (光害、月、明け方 / 夕暮れ): 空が明るい、{0:.0f}σ</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}σ</source>
+      <translation>光かぶり (光害、月、明け方 / 夕暮れ): 空 +{0:.0f}%、{1:.0f}σ</translation>
+    </message>
+    <message>
+      <source>soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.0f}σ</source>
+      <translation>甘い星像 (シーイングまたはピント): FWHM {0:.1f} 対 このフィルターの {1:.1f} px、{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}σ</source>
+      <translation>ピント外れ: FWHM {0:.1f} 対 {1:.1f} px、{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} px, {1:.1f}x the ideal {2:.1f} px</source>
+      <translation>ピント外れ: FWHM {0:.1f} px、理想値 {2:.1f} px の {1:.1f} 倍</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>追尾 / ガイド: 星像の長さが幅の {0:.1f} 倍 (その夜の通常値: {1:.1f} 倍)</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars dragged into {0} parallel streaks</source>
+      <translation>追尾 / ガイド: 星像が {0} 本の平行な筋状に流れている</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.0f}σ</source>
+      <translation>追尾 / ガイド: 離心率 {0:.2f} 対 このフィルターの {1:.2f}、{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}σ</source>
+      <translation>追尾 / ガイド: 離心率 {0:.2f} 対 {1:.2f}、{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind): second image {0:.0f} px away</source>
+      <translation>星像の二重化 (ガイドの飛び / 風): {0:.0f} px 離れた位置に 2 つ目の像</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind)</source>
+      <translation>星像の二重化 (ガイドの飛び / 風)</translation>
+    </message>
+    <message>
+      <source>guider jump / wind: {0:.1f}x the stars of the frames either side</source>
+      <translation>ガイドの飛び / 風: 星の数が前後のフレームの {0:.1f} 倍</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}σ</source>
+      <translation>もや / 雲: 星 {0} 個 対 このフィルターの {1:.0f} 個、{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f}, {2:.1f}σ</source>
+      <translation>もや / 雲: 星 {0} 個 対 {1:.0f} 個、{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: {0:.1f}σ</source>
+      <translation>空が明るい: {0:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: +{0:.0f}%, {1:.1f}σ</source>
+      <translation>空が明るい: +{0:.0f}%、{1:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}σ</source>
+      <translation>やや甘い星像: FWHM {0:.1f} 対 このフィルターの {1:.1f} px、{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}σ</source>
+      <translation>やや甘い星像: FWHM {0:.1f} 対 {1:.1f} px、{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>soft all night: FWHM {0:.1f}x the ideal {1:.1f} px</source>
+      <translation>一晩中甘い星像: FWHM が理想値 {1:.1f} px の {0:.1f} 倍</translation>
+    </message>
+    <message>
+      <source>slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>やや伸びた星像: 長さが幅の {0:.1f} 倍 (その夜の通常値: {1:.1f} 倍)</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.1f}σ</source>
+      <translation>やや楕円の星像: 離心率 {0:.2f} 対 このフィルターの {1:.2f}、{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}σ</source>
+      <translation>やや楕円の星像: 離心率 {0:.2f} 対 {1:.2f}、{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars, {0:.0f} px away</source>
+      <translation>星の淡い 2 つ目の像、{0:.0f} px 離れた位置</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars</source>
+      <translation>星の淡い 2 つ目の像</translation>
+    </message>
+    <message>
+      <source>{0} satellite / plane trails</source>
+      <translation>衛星 / 飛行機の軌跡 {0} 本</translation>
+    </message>
+    <message>
+      <source>satellite / plane trail across {0:.0f}% of the frame</source>
+      <translation>衛星 / 飛行機の軌跡がフレームの {0:.0f}% を横断</translation>
+    </message>
+    <message>
+      <source>brighter sky (+{0:.0f}%)</source>
+      <translation>空が明るい (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>very bright sky (+{0:.0f}%)</source>
+      <translation>空が非常に明るい (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>noisy brighter sky (+{0:.0f}%)</source>
+      <translation>ノイズの多い明るい空 (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f} vs {1:.2f})</source>
+      <translation>背景が不均一 ({0:.2f} 対 {1:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f})</source>
+      <translation>背景が不均一 ({0:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background</source>
+      <translation>背景が不均一</translation>
+    </message>
+    <message>
+      <source>few stars ({0} vs {1:.0f})</source>
+      <translation>星が少ない ({0} 対 {1:.0f})</translation>
+    </message>
+    <message>
+      <source>no stars (high end {0:.0f})</source>
+      <translation>星なし (最良のフレームは {0:.0f} 個)</translation>
+    </message>
+    <message>
+      <source>soft stars (FWHM {0:.1f} vs {1:.1f})</source>
+      <translation>甘い星像 (FWHM {0:.1f} 対 {1:.1f})</translation>
+    </message>
+    <message>
+      <source>eccentricity {0:.2f} vs {1:.2f}</source>
+      <translation>離心率 {0:.2f} 対 {1:.2f}</translation>
+    </message>
+    <message>
+      <source>trailing (ecc {0:.2f} vs {1:.2f}, FWHM {2:.1f} vs {3:.1f})</source>
+      <translation>星の流れ (離心率 {0:.2f} 対 {1:.2f}、FWHM {2:.1f} 対 {3:.1f})</translation>
+    </message>
+    <message>
+      <source>no stars in this set</source>
+      <translation>このセットに星なし</translation>
+    </message>
+    <message>
+      <source>no stars, sky much brighter than the rest of the target</source>
+      <translation>星なし、空がこのターゲットの他のフレームよりかなり明るい</translation>
+    </message>
+    <message>
+      <source>kept: the only frame on this part of the sky</source>
+      <translation>保持: この領域の空を写した唯一のフレーム</translation>
+    </message>
+    <message>
+      <source>low grade ({0:.0f})</source>
+      <translation>低グレード ({0:.0f})</translation>
+    </message>
+    <message>
+      <source>low grade</source>
+      <translation>低グレード</translation>
     </message>
   </context>
   <context>
@@ -37294,6 +37922,238 @@ how many masters its list makes.</source>
       <source>Stack the frames into the masters listed below.</source>
       <translation>フレームをスタックして、以下に一覧表示された各マスターを作成します。</translation>
     </message>
+    <message>
+      <source>Whole set</source>
+      <translation>セット全体</translation>
+    </message>
+    <message>
+      <source>Tracking / guiding</source>
+      <translation>追尾 / ガイド</translation>
+    </message>
+    <message>
+      <source>Doubled stars / guider jump</source>
+      <translation>星像の二重化 / ガイドの飛び</translation>
+    </message>
+    <message>
+      <source>Out of focus</source>
+      <translation>ピント外れ</translation>
+    </message>
+    <message>
+      <source>Bad light (LP, Moon, dawn / dusk)</source>
+      <translation>光かぶり (光害、月、明け方 / 夕暮れ)</translation>
+    </message>
+    <message>
+      <source>Haze / clouds</source>
+      <translation>もや / 雲</translation>
+    </message>
+    <message>
+      <source>Satellite / plane trails (noted, not flagged)</source>
+      <translation>衛星 / 飛行機の軌跡 (注記のみ、フラグなし)</translation>
+    </message>
+    <message>
+      <source>Notes: 3-5σ from the night (not flagged)</source>
+      <translation>注記: その夜の他のフレームから 3-5σ (フラグなし)</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): the sky is saturated</source>
+      <translation>光かぶり (光害、月、明け方 / 夕暮れ): 空が飽和</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): brighter sky, {0:.0f}σ</source>
+      <translation>光かぶり (光害、月、明け方 / 夕暮れ): 空が明るい、{0:.0f}σ</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}σ</source>
+      <translation>光かぶり (光害、月、明け方 / 夕暮れ): 空 +{0:.0f}%、{1:.0f}σ</translation>
+    </message>
+    <message>
+      <source>soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.0f}σ</source>
+      <translation>甘い星像 (シーイングまたはピント): FWHM {0:.1f} 対 このフィルターの {1:.1f} px、{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}σ</source>
+      <translation>ピント外れ: FWHM {0:.1f} 対 {1:.1f} px、{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} px, {1:.1f}x the ideal {2:.1f} px</source>
+      <translation>ピント外れ: FWHM {0:.1f} px、理想値 {2:.1f} px の {1:.1f} 倍</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>追尾 / ガイド: 星像の長さが幅の {0:.1f} 倍 (その夜の通常値: {1:.1f} 倍)</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars dragged into {0} parallel streaks</source>
+      <translation>追尾 / ガイド: 星像が {0} 本の平行な筋状に流れている</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.0f}σ</source>
+      <translation>追尾 / ガイド: 離心率 {0:.2f} 対 このフィルターの {1:.2f}、{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}σ</source>
+      <translation>追尾 / ガイド: 離心率 {0:.2f} 対 {1:.2f}、{2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind): second image {0:.0f} px away</source>
+      <translation>星像の二重化 (ガイドの飛び / 風): {0:.0f} px 離れた位置に 2 つ目の像</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind)</source>
+      <translation>星像の二重化 (ガイドの飛び / 風)</translation>
+    </message>
+    <message>
+      <source>guider jump / wind: {0:.1f}x the stars of the frames either side</source>
+      <translation>ガイドの飛び / 風: 星の数が前後のフレームの {0:.1f} 倍</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}σ</source>
+      <translation>もや / 雲: 星 {0} 個 対 このフィルターの {1:.0f} 個、{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f}, {2:.1f}σ</source>
+      <translation>もや / 雲: 星 {0} 個 対 {1:.0f} 個、{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: {0:.1f}σ</source>
+      <translation>空が明るい: {0:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: +{0:.0f}%, {1:.1f}σ</source>
+      <translation>空が明るい: +{0:.0f}%、{1:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}σ</source>
+      <translation>やや甘い星像: FWHM {0:.1f} 対 このフィルターの {1:.1f} px、{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}σ</source>
+      <translation>やや甘い星像: FWHM {0:.1f} 対 {1:.1f} px、{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>soft all night: FWHM {0:.1f}x the ideal {1:.1f} px</source>
+      <translation>一晩中甘い星像: FWHM が理想値 {1:.1f} px の {0:.1f} 倍</translation>
+    </message>
+    <message>
+      <source>slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>やや伸びた星像: 長さが幅の {0:.1f} 倍 (その夜の通常値: {1:.1f} 倍)</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.1f}σ</source>
+      <translation>やや楕円の星像: 離心率 {0:.2f} 対 このフィルターの {1:.2f}、{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}σ</source>
+      <translation>やや楕円の星像: 離心率 {0:.2f} 対 {1:.2f}、{2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars, {0:.0f} px away</source>
+      <translation>星の淡い 2 つ目の像、{0:.0f} px 離れた位置</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars</source>
+      <translation>星の淡い 2 つ目の像</translation>
+    </message>
+    <message>
+      <source>{0} satellite / plane trails</source>
+      <translation>衛星 / 飛行機の軌跡 {0} 本</translation>
+    </message>
+    <message>
+      <source>satellite / plane trail across {0:.0f}% of the frame</source>
+      <translation>衛星 / 飛行機の軌跡がフレームの {0:.0f}% を横断</translation>
+    </message>
+    <message>
+      <source>Click Interactive Metrics, Culling, and Analysis to flag the suspect frames, check them, then right-click the list and use Move All Flagged Images to move them to a folder of your choice. Moved frames leave the Stacking Suite's list too.</source>
+      <translation>「インタラクティブ メトリクス、選別、分析」をクリックして疑わしいフレームにフラグを付けて確認し、リストを右クリックして「すべてのフラグ付き画像を移動」で任意のフォルダーに移動します。移動したフレームは Stacking Suite のリストからも外れます。</translation>
+    </message>
+    <message>
+      <source>Analyze subs the way Blink does (flags only)</source>
+      <translation>Blink と同じ方法でサブフレームを分析 (フラグのみ)</translation>
+    </message>
+    <message>
+      <source>While measuring, also run Blink's analysis on each sub: bad light (LP, Moon,
+dawn / dusk), focus, tracking / guiding, doubled stars, haze / clouds and
+satellite trails, each sub against its filter and its own night. The stacking log lists what it
+flags and why, the Analysis Summary window shows it grouped by cause, and the
+interactive review rings those subs in amber.
+
+Flags only: it never rejects a sub or changes a weight. About a second more
+per sub on each core the first time; the result is kept with the measurement,
+so a re-stack does not pay it again.</source>
+      <translation>測定中に、各サブフレームに対して Blink の分析も実行します: 光かぶり (光害、月、
+明け方 / 夕暮れ)、ピント、追尾 / ガイド、星像の二重化、もや / 雲、
+衛星の軌跡を、そのフィルターとその夜を基準に判定します。スタッキングログには
+フラグを付けたものとその理由が記録され、「分析サマリー」ウィンドウには原因別にまとめて表示され、
+対話的な確認ではそれらのサブフレームが琥珀色のリングで囲まれます。
+
+フラグのみ: サブフレームを除外したり重みを変えたりすることはありません。初回は
+コアあたりサブフレーム 1 枚につき約 1 秒余分にかかります。結果は測定値と一緒に保存されるため、
+再スタック時にこの時間が再びかかることはありません。</translation>
+    </message>
+    <message>
+      <source>Satellite AI Model:</source>
+      <translation>衛星 AI モデル:</translation>
+    </message>
+    <message>
+      <source>The models the satellite trail pass uses. This is the same AI Model choice as in Cosmic Clarity: changing it here changes it there.</source>
+      <translation>衛星の軌跡パスで使用するモデルです。Cosmic Clarity の「AI モデル」と同じ選択肢で、ここで変更すると Cosmic Clarity 側も変わります。</translation>
+    </message>
+    <message>
+      <source>Flagged subs are only marked: nothing is removed or re-weighted by the analysis. Notes are 3-5σ from the rest of the night and are not flagged. Satellite trails are noted only (rejection in the stack takes them out). Review Subs rings the flagged subs in amber; Check Subs in Blink shows each frame.</source>
+      <translation>フラグ付きのサブフレームは印が付くだけで、分析によって削除されたり重みが変更されたりすることはありません。注記はその夜の他のフレームから 3-5σ 離れたもので、フラグは付きません。衛星の軌跡は注記のみです (スタック時の除外処理で取り除かれます)。「サブフレームの確認」ではフラグ付きのサブフレームが琥珀色のリングで囲まれ、「Blink でサブフレームを確認」では各フレームを表示できます。</translation>
+    </message>
+    <message>
+      <source>Blink's analysis flagged {0} of {1} subs, each against its filter and its own night.</source>
+      <translation>Blink の分析で {1} 枚中 {0} 枚のサブフレームにフラグが付きました (各サブフレームをそのフィルターとその夜を基準に判定)。</translation>
+    </message>
+    <message>
+      <source>{0} not judged (under 5 subs of their target, filter and exposure).</source>
+      <translation>{0} 枚は未判定です (ターゲット、フィルター、露出が同じサブフレームが 5 枚未満)。</translation>
+    </message>
+    <message>
+      <source>Acquisition Summary</source>
+      <translation>撮影サマリー</translation>
+    </message>
+    <message>
+      <source>Target(s):</source>
+      <translation>ターゲット:</translation>
+    </message>
+    <message>
+      <source>Nights of data:</source>
+      <translation>撮影夜数:</translation>
+    </message>
+    <message>
+      <source>(not in this log)</source>
+      <translation>(このログには記録なし)</translation>
+    </message>
+    <message>
+      <source>(no DATE-OBS in headers)</source>
+      <translation>(ヘッダーに DATE-OBS なし)</translation>
+    </message>
+    <message>
+      <source>Total frames:</source>
+      <translation>総フレーム数:</translation>
+    </message>
+    <message>
+      <source>Total integration:</source>
+      <translation>総露出時間:</translation>
+    </message>
+    <message>
+      <source>── By filter ──</source>
+      <translation>── フィルター別 ──</translation>
+    </message>
+    <message>
+      <source>── By set ──</source>
+      <translation>── セット別 ──</translation>
+    </message>
+    <message>
+      <source>── By night ──</source>
+      <translation>── 撮影夜別 ──</translation>
+    </message>
+    <message>
+      <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
+      <translation>(注: {0} 個のファイルの FITS ヘッダーを読み取れませんでした。これらのフレームはカウントされますが、メタデータは 'Unknown' になります。)</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -45097,6 +45957,10 @@ CDS (ストラスブール) には計画的および予定外の停止があり�
     <message>
       <source>Set Date to 30 days from today. Time stays as it is.</source>
       <translation>日付を今日から 30 日後に設定します。時刻は変わりません。</translation>
+    </message>
+    <message>
+      <source>📡  Send to NINA</source>
+      <translation>📡  NINA に送信</translation>
     </message>
   </context>
   <context>
@@ -65275,6 +66139,26 @@ At this level the extracted channels will be dominated by amplified noise rather
       <source>How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.</source>
       <translation>「キャリブレーション」が最初に使用する Gaia XP 星の数 (明るい順) です。2 つの輝線が R、G、B にどう混ざるかをフィットします。その数でフィットが安定しない場合は、安定するまで次に明るい星を追加します。</translation>
     </message>
+    <message>
+      <source>SEP found sources, but none of them has a measurable star size.</source>
+      <translation>SEP でソースが見つかりましたが、星のサイズを測定できるものはありませんでした。</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px ({1:.1f}″)</source>
+      <translation>{0:.1f} px ({1:.1f}″)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px</source>
+      <translation>{0:.1f} px</translation>
+    </message>
+    <message>
+      <source>Every star found is too large to measure: the limit is a half-flux radius of 10 px, and the median here is {0}.
+
+Stars this large are out of focus or trailed, or the image has been drizzled or upscaled far past its sampling. Calibrate the undrizzled master, or fix focus and tracking at the telescope: no calibration can measure reliable flux on bloated stars.</source>
+      <translation>検出されたすべての星が大きすぎて測定できません: 上限はハーフフラックス半径 (HFR) 10 px で、この画像の中央値は {0} です。
+
+これほど大きな星像は、ピント外れや星の流れ、あるいはドリズルや拡大でサンプリングを大きく超えた画像であることを示しています。ドリズルしていないマスターをキャリブレーションするか、望遠鏡側でピントと追尾を直してください: 肥大した星像では、どのキャリブレーションでも信頼できるフラックスは測定できません。</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -66825,6 +67709,42 @@ The image must be plate-solved.</source>
     <message>
       <source>Type an object name here, then press Enter or click Search.</source>
       <translation>ここに天体名を入力してから、Enter を押すか「検索」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>'{0}' isn't in the WIMS catalog, and CDS didn't answer. Check the internet connection, or use Manual RA/Dec.</source>
+      <translation>'{0}' は WIMS のカタログになく、CDS も応答しませんでした。インターネット接続を確認するか、「RA/Dec を手動入力」を使ってください。</translation>
+    </message>
+    <message>
+      <source>'{0}' isn't in the WIMS catalog. Looking it up on CDS (SIMBAD, VizieR, NED)…</source>
+      <translation>'{0}' は WIMS のカタログにありません。CDS (SIMBAD、VizieR、NED) で検索しています…</translation>
+    </message>
+    <message>
+      <source>CDS Lookup</source>
+      <translation>CDS で検索</translation>
+    </message>
+    <message>
+      <source>Find a name the WIMS catalog doesn't have (TIC, TOI, HD, HIP, Gaia DR3, variable stars, exoplanet hosts…) with CDS's Sesame name resolver, which asks SIMBAD, VizieR and NED. Search runs it by itself when the catalog has no match.</source>
+      <translation>WIMS のカタログにない名前 (TIC、TOI、HD、HIP、Gaia DR3、変光星、系外惑星の主星…) を、SIMBAD、VizieR、NED に問い合わせる CDS の名前解決サービス Sesame で探します。カタログに一致がないときは「検索」が自動で実行します。</translation>
+    </message>
+    <message>
+      <source>Found {0} on CDS. Double-click it to see its best nights over the next 12 months.</source>
+      <translation>CDS で {0} が見つかりました。ダブルクリックすると、今後 12 か月の最適な夜が表示されます。</translation>
+    </message>
+    <message>
+      <source>No match for '{0}' in the WIMS catalog or on CDS. Check the spelling, or use Manual RA/Dec.</source>
+      <translation>WIMS のカタログにも CDS にも '{0}' に一致するものがありません。つづりを確認するか、「RA/Dec を手動入力」を使ってください。</translation>
+    </message>
+    <message>
+      <source>Searches catalog names and common names; spaces and case don't matter (M42 = m 42), and a PK number finds its PN G entry. A name the catalog doesn't have is looked up on CDS. Press Enter to search.</source>
+      <translation>カタログ名と一般名を検索します。スペースや大文字・小文字は区別しません (M42 = m 42)。PK 番号で対応する PN G の項目が見つかります。カタログにない名前は CDS で検索します。Enter を押すと検索します。</translation>
+    </message>
+    <message>
+      <source>Type an object name here, then click CDS Lookup.</source>
+      <translation>ここに天体名を入力してから、「CDS で検索」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>{0}  [found on CDS]  RA {1:.4f}°  Dec {2:+.4f}°</source>
+      <translation>{0}  [CDS で検出]  RA {1:.4f}°  Dec {2:+.4f}°</translation>
     </message>
   </context>
   <context>
@@ -71237,6 +72157,26 @@ Masters and frames dropped on this window, or added with the lights, are sorted 
       <source>Right-click frames to set their filter or exposure by hand.</source>
       <translation>フレームを右クリックすると、フィルターや露出を手動で設定できます。</translation>
     </message>
+    <message>
+      <source>Frames are grouped by target (OBJECT), filter, exposure, size and binning; each group becomes one image. Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select several rows. Right-click the selection to set its filter or exposure by hand.</source>
+      <translation>フレームはターゲット (OBJECT)、フィルター、露出、サイズ、ビニングでグループ化され、各グループが 1 枚の画像になります。各グループの下で、使用するダークとフラットを確認してください。複数の行を選択するには Ctrl+クリックまたは Shift+クリックします。選択範囲を右クリックすると、フィルターや露出を手動で設定できます。</translation>
+    </message>
+    <message>
+      <source>Automatic: one per target, shared by its filters</source>
+      <translation>自動: ターゲットごとに 1 つ、そのフィルター間で共有</translation>
+    </message>
+    <message>
+      <source>The frame the others are aligned to. Empty = automatic: one reference per target (the header's OBJECT), taken from the target's largest group, so all of its filters come out lined up and ready to combine. A reference you choose does the same for its own target.</source>
+      <translation>他のフレームの位置合わせの基準となるフレーム。空欄 = 自動: ターゲット (ヘッダーの OBJECT) ごとに 1 つの参照を、そのターゲットの最大のグループから選ぶため、すべてのフィルターが揃った状態で出力され、そのまま合成できます。自分で選んだ参照も、そのターゲットに対して同じように働きます。</translation>
+    </message>
+    <message>
+      <source>Go back to the automatic reference: one per target, shared by all of its filters.</source>
+      <translation>自動の参照 (ターゲットごとに 1 つ、そのすべてのフィルターで共有) に戻します。</translation>
+    </message>
+    <message>
+      <source>Each group needs at least two matching frames (same target, filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
+      <translation>各グループには一致するフレーム (同じターゲット、フィルター、露出、サイズ) が少なくとも 2 枚必要です。「ファイルを追加…」または「フォルダを追加…」をクリックするか、このウィンドウにフレームをさらにドロップしてください。</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -75279,6 +76219,26 @@ switch to another image or undo.</source>
       <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
       <translation>SPCC は古い技術で、より正確な色が得られる SSSC (分光測光標準星キャリブレーション) に置き換えられました。SPCC は既存のワークフロー用に残されています。新しい画像には SSSC を使用してください。</translation>
     </message>
+    <message>
+      <source>SEP found sources, but none of them has a measurable star size.</source>
+      <translation>SEP でソースが見つかりましたが、星のサイズを測定できるものはありませんでした。</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px ({1:.1f}″)</source>
+      <translation>{0:.1f} px ({1:.1f}″)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px</source>
+      <translation>{0:.1f} px</translation>
+    </message>
+    <message>
+      <source>Every star found is too large to measure: the limit is a half-flux radius of 10 px, and the median here is {0}.
+
+Stars this large are out of focus or trailed, or the image has been drizzled or upscaled far past its sampling. Calibrate the undrizzled master, or fix focus and tracking at the telescope: no calibration can measure reliable flux on bloated stars.</source>
+      <translation>検出されたすべての星が大きすぎて測定できません: 上限はハーフフラックス半径 (HFR) 10 px で、この画像の中央値は {0} です。
+
+これほど大きな星像は、ピント外れや星の流れ、あるいはドリズルや拡大でサンプリングを大きく超えた画像であることを示しています。ドリズルしていないマスターをキャリブレーションするか、望遠鏡側でピントと追尾を直してください: 肥大した星像では、どのキャリブレーションでも信頼できるフラックスは測定できません。</translation>
+    </message>
   </context>
   <context>
     <name>SLaPToolkit</name>
@@ -77800,6 +78760,26 @@ DR4 ライブラリは DR3 より 2 等級深くまで届き、&lt;b&gt;スペ�
 SSSC は SetiAstro Suite Pro の一部です &amp;mdash; www.setiastro.com
 &lt;/p&gt;
 </translation>
+    </message>
+    <message>
+      <source>SEP found sources, but none of them has a measurable star size.</source>
+      <translation>SEP でソースが見つかりましたが、星のサイズを測定できるものはありませんでした。</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px ({1:.1f}″)</source>
+      <translation>{0:.1f} px ({1:.1f}″)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px</source>
+      <translation>{0:.1f} px</translation>
+    </message>
+    <message>
+      <source>Every star found is too large to measure: the limit is a half-flux radius of 10 px, and the median here is {0}.
+
+Stars this large are out of focus or trailed, or the image has been drizzled or upscaled far past its sampling. Calibrate the undrizzled master, or fix focus and tracking at the telescope: no calibration can measure reliable flux on bloated stars.</source>
+      <translation>検出されたすべての星が大きすぎて測定できません: 上限はハーフフラックス半径 (HFR) 10 px で、この画像の中央値は {0} です。
+
+これほど大きな星像は、ピント外れや星の流れ、あるいはドリズルや拡大でサンプリングを大きく超えた画像であることを示しています。ドリズルしていないマスターをキャリブレーションするか、望遠鏡側でピントと追尾を直してください: 肥大した星像では、どのキャリブレーションでも信頼できるフラックスは測定できません。</translation>
     </message>
   </context>
   <context>
@@ -83010,6 +83990,46 @@ better</source>
       <source>Show only the log lines that contain this text (upper or lower case alike).</source>
       <translation>このテキストを含むログ行だけを表示します (大文字と小文字は区別しません)。</translation>
     </message>
+    <message>
+      <source>Target(s):</source>
+      <translation>ターゲット:</translation>
+    </message>
+    <message>
+      <source>Nights of data:</source>
+      <translation>撮影夜数:</translation>
+    </message>
+    <message>
+      <source>(not in this log)</source>
+      <translation>(このログには記録なし)</translation>
+    </message>
+    <message>
+      <source>(no DATE-OBS in headers)</source>
+      <translation>(ヘッダーに DATE-OBS なし)</translation>
+    </message>
+    <message>
+      <source>Total frames:</source>
+      <translation>総フレーム数:</translation>
+    </message>
+    <message>
+      <source>Total integration:</source>
+      <translation>総露出時間:</translation>
+    </message>
+    <message>
+      <source>── By filter ──</source>
+      <translation>── フィルター別 ──</translation>
+    </message>
+    <message>
+      <source>── By set ──</source>
+      <translation>── セット別 ──</translation>
+    </message>
+    <message>
+      <source>── By night ──</source>
+      <translation>── 撮影夜別 ──</translation>
+    </message>
+    <message>
+      <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
+      <translation>(注: {0} 個のファイルの FITS ヘッダーを読み取れませんでした。これらのフレームはカウントされますが、メタデータは 'Unknown' になります。)</translation>
+    </message>
   </context>
   <context>
     <name>StackingLogAnalysisUi</name>
@@ -86568,6 +87588,26 @@ The original light files go, and SASpro's calibrated copies of them. There is no
     <message>
       <source>Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.</source>
       <translation>この実行を止め、ここに表示されたすべてのサブフレームを Blink で開きます (赤いものにはフラグ付き)。不要なサブフレームはそこでフラグを付けるかリストから外し、残りを → Stacking: 結合 で戻してください。戻したフィルターごとに、戻したサブフレームだけがスタックされます。その後、もう一度実行してください。</translation>
+    </message>
+    <message>
+      <source>Analysis Summary</source>
+      <translation>分析サマリー</translation>
+    </message>
+    <message>
+      <source>Amber ring: Blink's analysis flagged the sub ({0} in all: bad light, focus, tracking, doubled stars or clouds, against its filter and its own night). Click a dot for why. A ring does not make a sub red; only the lines do.</source>
+      <translation>琥珀色のリング: Blink の分析でフラグが付いたサブフレーム (計 {0} 枚。光かぶり、ピント、追尾、星像の二重化、雲を、そのフィルターとその夜を基準に判定)。ドットをクリックすると理由が表示されます。リングが付いてもサブフレームは赤くなりません。赤くなるのは線を越えた場合だけです。</translation>
+    </message>
+    <message>
+      <source>Shows what Blink's analysis found in these subs, one group per finding.</source>
+      <translation>Blink の分析がこれらのサブフレームで検出した内容を、検出結果ごとにグループ化して表示します。</translation>
+    </message>
+    <message>
+      <source>Analysis flag: {0}</source>
+      <translation>分析フラグ: {0}</translation>
+    </message>
+    <message>
+      <source>Analysis note: {0}</source>
+      <translation>分析注記: {0}</translation>
     </message>
   </context>
   <context>
@@ -92014,6 +93054,74 @@ pyqtgraph.opengl と PyOpenGL (pip install PyOpenGL) が必要です。</transla
     <message>
       <source>Search AstroBin for other people's images of this object, in your web browser.</source>
       <translation>Web ブラウザーで AstroBin を検索し、この天体の他の人の画像を見ます。</translation>
+    </message>
+    <message>
+      <source>Send to NINA</source>
+      <translation>NINA に送信</translation>
+    </message>
+    <message>
+      <source>Brightness range</source>
+      <translation>変光範囲</translation>
+    </message>
+    <message>
+      <source>Category</source>
+      <translation>カテゴリー</translation>
+    </message>
+    <message>
+      <source>Constellation</source>
+      <translation>星座</translation>
+    </message>
+    <message>
+      <source>Discoverer</source>
+      <translation>発見者</translation>
+    </message>
+    <message>
+      <source>Epoch (JD)</source>
+      <translation>エポック (JD)</translation>
+    </message>
+    <message>
+      <source>Found by position: {0:.1f}″ from this object, in the AAVSO International Variable Star Index (VSX).</source>
+      <translation>位置で検出: この天体から {0:.1f}″、AAVSO International Variable Star Index (VSX) より。</translation>
+    </message>
+    <message>
+      <source>Make this object the target NINA gets from its planetarium button (Framing Assistant or a sequence target). SASpro answers NINA as Stellarium: in NINA, set Options &gt; Equipment &gt; Planetarium to Stellarium, host localhost.</source>
+      <translation>この天体を、NINA がプラネタリウムボタン (Framing Assistant またはシーケンスのターゲット) で取得するターゲットにします。SASpro は NINA に Stellarium として応答します: NINA で Options &gt; Equipment &gt; Planetarium を Stellarium、ホスト localhost に設定してください。</translation>
+    </message>
+    <message>
+      <source>Open VSX Page</source>
+      <translation>VSX ページを開く</translation>
+    </message>
+    <message>
+      <source>Period</source>
+      <translation>周期</translation>
+    </message>
+    <message>
+      <source>Spectral type</source>
+      <translation>スペクトル型</translation>
+    </message>
+    <message>
+      <source>The star's page in AAVSO's International Variable Star Index, in your web browser.</source>
+      <translation>AAVSO の International Variable Star Index にあるこの星のページを Web ブラウザーで開きます。</translation>
+    </message>
+    <message>
+      <source>VSX name</source>
+      <translation>VSX 名</translation>
+    </message>
+    <message>
+      <source>VSX — {0}</source>
+      <translation>VSX — {0}</translation>
+    </message>
+    <message>
+      <source>Variability type</source>
+      <translation>変光型</translation>
+    </message>
+    <message>
+      <source>{0} d</source>
+      <translation>{0} 日</translation>
+    </message>
+    <message>
+      <source>{0}, amplitude {1}</source>
+      <translation>{0}、振幅 {1}</translation>
     </message>
   </context>
   <context>
@@ -104037,6 +105145,42 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
       <translation>チェックを外すと、このウィンドウを出さずに実行を開始します。「パイプライン」ページには、引き続き「フルパイプラインを実行」の下にこれらの警告が表示されます。「スタッキング設定 &gt; 一般」で再びオンにできます。</translation>
     </message>
+    <message>
+      <source>offset {0:g}</source>
+      <translation>オフセット {0:g}</translation>
+    </message>
+    <message>
+      <source>{0}, master {1}</source>
+      <translation>{0}、マスター {1}</translation>
+    </message>
+    <message>
+      <source>{0:g} s, dark {1:g} s</source>
+      <translation>{0:g} 秒、ダーク {1:g} 秒</translation>
+    </message>
+    <message>
+      <source>gain {0:g}, master {1:g}</source>
+      <translation>ゲイン {0:g}、マスター {1:g}</translation>
+    </message>
+    <message>
+      <source>offset {0:g}, master {1:g}</source>
+      <translation>オフセット {0:g}、マスター {1:g}</translation>
+    </message>
+    <message>
+      <source>{0:+.0f} °C, dark {1:+.0f} °C</source>
+      <translation>{0:+.0f} °C、ダーク {1:+.0f} °C</translation>
+    </message>
+    <message>
+      <source>and {0} more</source>
+      <translation>ほか {0} 件</translation>
+    </message>
+    <message>
+      <source>Frames this master dark doesn't match ({0} of {1}): {2}. The others match it. Run anyway, or give those frames their own dark on the Lights tab: select them, right-click, Override Dark Frame.</source>
+      <translation>このマスターダークに合わないフレーム ({1} 枚中 {0} 枚): {2}。ほかのフレームには合っています。このまま実行するか、「ライト」タブでこれらのフレームに個別のダークを割り当ててください。選択して右クリックし、「ダークフレームを上書き」を選びます。</translation>
+    </message>
+    <message>
+      <source>Frames this master flat doesn't match ({0} of {1}): {2}. The others match it. Run anyway, or give those frames their own flat on the Lights tab: select them, right-click, Override Flat Frame.</source>
+      <translation>このマスターフラットに合わないフレーム ({1} 枚中 {0} 枚): {2}。ほかのフレームには合っています。このまま実行するか、「ライト」タブでこれらのフレームに個別のフラットを割り当ててください。選択して右クリックし、「フラットフレームを上書き」を選びます。</translation>
+    </message>
   </context>
   <context>
     <name>WIMIStarSpectra</name>
@@ -106190,6 +107334,14 @@ Mark a halo, let the radial profile settle, and move the midtones slider.</sourc
       <source>The profile mask needs a measured profile and a midtones balance other than 0.5.</source>
       <translation>プロファイルマスクには、測定済みのプロファイルと 0.5 以外の中間調バランスが必要です。</translation>
     </message>
+    <message>
+      <source>Write the measured correction into the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept.
+
+Live preview only overlays the result — without this step, Apply to Document saves the image unchanged. Apply to Document writes every blasted change back.</source>
+      <translation>測定した補正を作業中の画像にひとつのステップとして書き込み (「元に戻す」で取り消せます)、次のハローのためにマークをクリアします。設定は保持されます。
+
+「ライブプレビュー」は結果を重ねて表示するだけです — このステップを行わないと、「ドキュメントに適用」は画像を変更せずに保存します。「ドキュメントに適用」で Blast したすべての変更を書き戻します。</translation>
+    </message>
   </context>
   <context>
     <name>ImageCompareWindow</name>
@@ -107248,6 +108400,107 @@ NVIDIA ドライバーをインストールまたは修復し (Ubuntu では sud
     <message>
       <source>Fitting the solution to {0} star pairs</source>
       <translation>{0} 組の星のペアに解をフィット中</translation>
+    </message>
+  </context>
+  <context>
+    <name>NinaPlanetarium</name>
+    <message>
+      <source>Port {0} on this PC is already in use, usually by Stellarium's Remote Control plugin. Pick another port for SASpro, then set the same port in NINA under Options &gt; Equipment &gt; Planetarium.</source>
+      <translation>この PC のポート {0} はすでに使用中です (多くの場合、Stellarium の Remote Control プラグイン)。SASpro 用に別のポートを選び、NINA の Options &gt; Equipment &gt; Planetarium で同じポートを設定してください。</translation>
+    </message>
+    <message>
+      <source>SASpro could not listen on port {0}: {1}
+
+Pick another port, then set the same port in NINA under Options &gt; Equipment &gt; Planetarium.</source>
+      <translation>SASpro はポート {0} で待ち受けできませんでした: {1}
+
+別のポートを選び、NINA の Options &gt; Equipment &gt; Planetarium で同じポートを設定してください。</translation>
+    </message>
+    <message>
+      <source>SASpro now answers NINA as if it were Stellarium, with {0} as the selected object.
+
+One-time setup in NINA: Options &gt; Equipment &gt; Planetarium, choose Stellarium, host localhost, port {1}.
+
+Then click the planetarium button in NINA's Framing Assistant or in a sequence target to get the coordinates. Send another object from SASpro to change it; SASpro keeps answering until you close it.</source>
+      <translation>SASpro は NINA に対して Stellarium として応答するようになりました。選択中の天体は {0} です。
+
+NINA での初回設定: Options &gt; Equipment &gt; Planetarium で Stellarium を選び、ホスト localhost、ポート {1}。
+
+その後、NINA の Framing Assistant またはシーケンスのターゲットでプラネタリウムボタンをクリックすると座標を取得できます。変更するには SASpro から別の天体を送信してください。SASpro は閉じるまで応答を続けます。</translation>
+    </message>
+    <message>
+      <source>Send to NINA</source>
+      <translation>NINA に送信</translation>
+    </message>
+    <message>
+      <source>Sent {0} to NINA (planetarium port {1}). Click the planetarium button in NINA to fetch it.</source>
+      <translation>{0} を NINA に送信しました (プラネタリウムのポート {1})。NINA でプラネタリウムボタンをクリックすると取得できます。</translation>
+    </message>
+  </context>
+  <context>
+    <name>AnalysisSummaryWindow</name>
+    <message>
+      <source>Analysis Summary</source>
+      <translation>分析サマリー</translation>
+    </message>
+    <message>
+      <source>Why</source>
+      <translation>理由</translation>
+    </message>
+    <message>
+      <source>Finding / frame</source>
+      <translation>検出結果 / フレーム</translation>
+    </message>
+    <message>
+      <source>Click a frame, or move with the arrow keys, to show it in Blink. F flags or unflags it and moves on, as in Blink's list; so do Flag / Unflag and the right-click menu, without moving on. Flagged frames are only marked: nothing is moved or deleted. Notes are 3-5σ from the rest of the night and are not flagged. Satellite trails are noted only (rejection in the stack takes them out) and are outlined in amber on their frames.</source>
+      <translation>フレームをクリックするか矢印キーで移動すると、Blink に表示されます。F キーを押すと、Blink のリストと同様にフラグを付ける/外して次のフレームに進みます。「フラグ / フラグ解除」ボタンと右クリック メニューでも同じ操作ができますが、次のフレームには進みません。フラグ付きのフレームは印が付くだけで、何も移動・削除されません。注記はその夜の他のフレームから 3-5σ 離れたもので、フラグは付きません。衛星の軌跡は注記のみで (スタック時の除外処理で取り除かれます)、そのフレーム上に琥珀色の輪郭で表示されます。</translation>
+    </message>
+    <message>
+      <source>Judge Again</source>
+      <translation>再判定</translation>
+    </message>
+    <message>
+      <source>Runs the rules again on the measurements already made, for example after Clear Flags. Frames you flagged by hand stay flagged.</source>
+      <translation>測定済みの結果にもう一度ルールを適用します。たとえば「フラグをクリア」の後に使います。手動でフラグを付けたフレームはフラグ付きのままです。</translation>
+    </message>
+    <message>
+      <source>Flag / Unflag</source>
+      <translation>フラグ / フラグ解除</translation>
+    </message>
+    <message>
+      <source>Flags the selected frame, or unflags it if it is flagged (F does the same and moves to the next frame).</source>
+      <translation>選択したフレームにフラグを付けます。すでにフラグ付きの場合はフラグを解除します (F キーも同じ操作を行い、次のフレームに進みます)。</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>閉じる</translation>
+    </message>
+    <message>
+      <source>Flag</source>
+      <translation>フラグ</translation>
+    </message>
+    <message>
+      <source>Unflag</source>
+      <translation>フラグ解除</translation>
+    </message>
+  </context>
+  <context>
+    <name>SatelliteAiPicker</name>
+    <message>
+      <source>Uses the Cosmic Clarity 5 satellite model.</source>
+      <translation>Cosmic Clarity 5 の衛星モデルを使用します。</translation>
+    </message>
+    <message>
+      <source>The Cosmic Clarity 5 satellite model is not on this computer, so AI4 is used.</source>
+      <translation>このコンピューターには Cosmic Clarity 5 の衛星モデルがないため、AI4 を使用します。</translation>
+    </message>
+    <message>
+      <source>AI4's satellite models are not installed, so Cosmic Clarity 5 is used.</source>
+      <translation>AI4 の衛星モデルがインストールされていないため、Cosmic Clarity 5 を使用します。</translation>
+    </message>
+    <message>
+      <source>Uses the AI4 satellite models.</source>
+      <translation>AI4 の衛星モデルを使用します。</translation>
     </message>
   </context>
 </TS>

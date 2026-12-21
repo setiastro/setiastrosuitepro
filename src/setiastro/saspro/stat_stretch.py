@@ -21,6 +21,7 @@ from setiastro.saspro.imageops.stretch import (
 )
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
+from setiastro.saspro.memory_utils import same_pixels
 
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 from setiastro.saspro.luminancerecombine import LUMA_PROFILES
@@ -1444,8 +1445,10 @@ class StatisticalStretchDialog(QDialog):
         # write in _apply_out_to_doc — both go through _target_doc()/_job_doc.
         self._job_doc = self.doc
         if mode == "preview":
+            # same_pixels, not `is`: a preview tab's .image is a new slice
+            # of its parent on every read.
             self._job_image = self.doc.image
-            if self._job_image is not self._preview_source:
+            if not same_pixels(self._job_image, self._preview_source):
                 self._populate_initial_preview()
 
         self._set_controls_enabled(False)
@@ -1619,7 +1622,7 @@ class StatisticalStretchDialog(QDialog):
             return
         if doc is None or getattr(doc, "image", None) is None:
             return
-        if doc is self.doc and doc.image is self._preview_source:
+        if doc is self.doc and same_pixels(doc.image, self._preview_source):
             return
         self.doc = doc
         self._populate_initial_preview()
@@ -1627,6 +1630,9 @@ class StatisticalStretchDialog(QDialog):
             self._schedule_clip_stats()
         except Exception:
             pass
+        # That shows the unstretched new view (near black for linear data):
+        # with auto-refresh on, stretch it as a control change would.
+        self._on_any_control_changed()
 
     def _set_preview_pixmap(self, arr: np.ndarray):
         rendered = self._render_preview_image(arr)
@@ -1710,8 +1716,9 @@ class StatisticalStretchDialog(QDialog):
             if self._job_mode == "preview":
                 if self._job_doc is not self.doc:
                     return
-                if self._job_image is not self.doc.image:
-                    if self._preview_source is not self.doc.image:
+                cur = self.doc.image
+                if not same_pixels(self._job_image, cur):
+                    if not same_pixels(self._preview_source, cur):
                         self._populate_initial_preview()
                     return
             if err:
@@ -1728,16 +1735,16 @@ class StatisticalStretchDialog(QDialog):
                 return
 
             self._apply_out_to_doc(out)
-
-            if getattr(self, "_pending_close", False):
-                self._pending_close = False
-                self.close()
         finally:
             # Release the pin so later interactive edits use the live document.
             self._job_doc = self._job_image = None
+            if not sip.isdeleted(self) and getattr(self, "_pending_close", False):
+                # Closed while the job ran: closeEvent only hid the window. Close
+                # it now (preview jobs too), which also unhooks the view follow.
+                self._pending_close = False
+                self.close()
             # Changes made while the job ran (queued above, never dropped).
-            if (not sip.isdeleted(self) and self.isVisible()
-                    and not getattr(self, "_pending_close", False)):
+            elif (not sip.isdeleted(self) and self.isVisible()):
                 if rerun_clip:
                     self._schedule_clip_stats()
                 if rerun_preview and self.chk_auto_refresh.isChecked():

@@ -1416,9 +1416,10 @@ class NBExtractDialog(SFCCDialog):
             return cb
 
         self.sens_combo       = _chain_combo(self.sensor_list)
-        self.r_filter_combo   = _chain_combo(self.filter_list)
-        self.g_filter_combo   = _chain_combo(self.filter_list)
-        self.b_filter_combo   = _chain_combo(self.filter_list)
+        _rgb_all = getattr(self, "filter_list_all", self.filter_list)    # OSC camera curves too
+        self.r_filter_combo   = _chain_combo(_rgb_all)
+        self.g_filter_combo   = _chain_combo(_rgb_all)
+        self.b_filter_combo   = _chain_combo(_rgb_all)
         self.lp_filter_combo  = _chain_combo(self.filter_list)
         self.lp_filter_combo2 = _chain_combo(self.filter_list)
 
@@ -2400,7 +2401,11 @@ class NBExtractDialog(SFCCDialog):
         self._A_matrix        = A
         self._fallback_mode   = False
         self._nb_star_records = star_records
-        self._save_nb_settings()
+        if not self._headless:
+            # The window remembers what it calibrated with. A headless run (a
+            # script, bundle step, the Stacking Suite's per-sub calibration or
+            # the command line) must not change what the window opens with.
+            self._save_nb_settings()
 
         k = float(np.linalg.cond(A))
 
@@ -2764,7 +2769,25 @@ class NBExtractDialog(SFCCDialog):
             self._calibrate_mixing_matrix()
 
     def _apply_preset(self, preset: dict):
-        """Push a preset dict onto the dialog widgets (used by headless runs)."""
+        """Push a preset dict onto the dialog widgets (used by headless runs).
+
+        Nothing here is saved as the window's own setting: a script, bundle
+        step or command-line run must not change what the window opens with
+        next time (SPCC and SSSC keep the same rule). Each control saves itself
+        on change, so the save hooks are held off while the preset goes on.
+        """
+        was_loading = getattr(self, "_nb_loading_settings", False)
+        self._nb_loading_settings = True
+        sig = getattr(self, "sep_thr_spin", None)
+        sig_blocked = sig.blockSignals(True) if sig is not None else None
+        try:
+            self._apply_preset_values(preset)
+        finally:
+            self._nb_loading_settings = was_loading
+            if sig is not None:
+                sig.blockSignals(sig_blocked)
+
+    def _apply_preset_values(self, preset: dict):
         name = preset.get("preset", preset.get("filter"))
         if name:
             idx = self.nb_preset_combo.findText(str(name))
@@ -2786,19 +2809,25 @@ class NBExtractDialog(SFCCDialog):
                 self.nb_line1_name.setText(str(preset["line1_name"]))
             if preset.get("line2_name"):
                 self.nb_line2_name.setText(str(preset["line2_name"]))
-            for key, spin in (
-                ("center1_nm", self.nb_center1_spin),
-                ("center2_nm", self.nb_center2_spin),
-                ("bw1_nm",     self.nb_bw1_spin),
-                ("bw2_nm",     self.nb_bw2_spin),
-            ):
-                if preset.get(key) is not None:
-                    spin.setValue(float(preset[key]))
+        # Centres and bandwidths win for every filter, not only Custom: a 3 nm
+        # Ha / OIII filter is still "Ha / OIII", and the window keeps a
+        # bandpass per filter for the same reason. (Custom-only before, so a
+        # bw1_nm given with a named filter was silently dropped.)
+        for key, spin in (
+            ("center1_nm", self.nb_center1_spin),
+            ("center2_nm", self.nb_center2_spin),
+            ("bw1_nm",     self.nb_bw1_spin),
+            ("bw2_nm",     self.nb_bw2_spin),
+        ):
+            if preset.get(key) is not None:
+                spin.setValue(float(preset[key]))
 
         if preset.get("max_cal_stars") is not None and hasattr(self, "nb_max_cal_spin"):
             self.nb_max_cal_spin.setValue(int(preset["max_cal_stars"]))
         if preset.get("sep_sigma") is not None and hasattr(self, "sep_thr_spin"):
-            self.sep_thr_spin.setValue(float(preset["sep_sigma"]))
+            # A QSpinBox: PyQt6 refuses a float, and the command table's
+            # default (5.0) made every ctx.run_command('nbextract') raise here.
+            self.sep_thr_spin.setValue(int(round(float(preset["sep_sigma"]))))
         if preset.get("stretch") is not None and hasattr(self, "nb_stretch_chk"):
             self.nb_stretch_chk.setChecked(bool(preset["stretch"]))
 

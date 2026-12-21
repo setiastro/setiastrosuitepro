@@ -57,6 +57,7 @@ _SAVED_KEYS = {
         "r_filter": "SFCC/RFilter", "g_filter": "SFCC/GFilter", "b_filter": "SFCC/BFilter",
         "lp_filter": "SFCC/LPFilter", "lp_filter2": "SFCC/LPFilter2",
         "sep_sigma": "SFCC/SEPThreshold", "auto_sigma": "SFCC/AutoSigma",
+        "nb_balance": "SFCC/NBBalance",
     },
     "sssc": {
         "white_reference": "SSSC/WhiteReference",
@@ -64,13 +65,14 @@ _SAVED_KEYS = {
         "lp_filter": "SSSC/LPFilter", "lp_filter2": "SSSC/LPFilter2",
         "sep_sigma": "SSSC/SEPThreshold", "auto_sigma": "SSSC/AutoSigma",
         "n_ctrl": "SSSC/NCtrlPoints", "max_stars": "SSSC/MaxStars",
-        "camera_label": "SSSC/CameraLabel",
+        "camera_label": "SSSC/CameraLabel", "nb_balance": "SSSC/NBBalance",
     },
 }
 _DEFAULTS = {
-    "sfcc": {"white_reference": "G2V", "sep_sigma": 5, "auto_sigma": True, "neutralize": False},
+    "sfcc": {"white_reference": "G2V", "sep_sigma": 5, "auto_sigma": True, "neutralize": False,
+             "nb_balance": "white"},
     "sssc": {"white_reference": "G2V", "sep_sigma": 15, "auto_sigma": True, "neutralize": False,
-             "n_ctrl": 8, "max_stars": 500, "camera_label": ""},
+             "n_ctrl": 8, "max_stars": 500, "camera_label": "", "nb_balance": "white"},
 }
 # SSSC saves the white reference's display text, SFCC its SED key.
 _WHITE_TEXT_TO_KEY = {"G2V (Solar)": "G2V", "Vega (A0V)": "A0V"}
@@ -93,6 +95,8 @@ def dialog_settings(dlg, command_id: str) -> dict:
     """Every setting a preset can hold, read from an SFCC / SSSC window."""
     cid = _cid(command_id)
     out = {"white_reference": str(dlg.star_combo.currentData() or "")}
+    chooser = getattr(dlg, "osc_chooser", None)
+    out["osc_camera"] = chooser.camera() if chooser is not None else ""
     if cid == "sfcc":
         out["sensor"] = dlg.sens_combo.currentText()
     for k in _FILTER_KEYS:
@@ -100,6 +104,8 @@ def dialog_settings(dlg, command_id: str) -> dict:
     out["neutralize"] = bool(dlg.neutralize_chk.isChecked())
     out["auto_sigma"] = bool(dlg.auto_sigma_chk.isChecked())
     out["sep_sigma"] = int(dlg.sep_thr_spin.value())
+    from setiastro.saspro.spectral_nb import balance_choice
+    out["nb_balance"] = balance_choice(dlg)
     if cid == "sssc":
         out["camera_label"] = dlg.camera_label_edit.text().strip()
         out["n_ctrl"] = int(dlg.nctrl_spin.value())
@@ -125,6 +131,8 @@ def apply_preset_to_dialog(dlg, command_id: str, preset: dict | None, *,
         widgets.append(dlg.sens_combo)
     else:
         widgets += [dlg.camera_label_edit, dlg.nctrl_spin, dlg.max_stars_spin]
+    if getattr(dlg, "nb_balance_combo", None) is not None:
+        widgets.append(dlg.nb_balance_combo)
     blocked = [(w, w.blockSignals(True)) for w in widgets] if keep_saved_settings else []
     try:
         ref = p.get("white_reference")
@@ -137,17 +145,31 @@ def apply_preset_to_dialog(dlg, command_id: str, preset: dict | None, *,
                 missing.append(f"white_reference: {ref}")
             else:
                 dlg.star_combo.setCurrentIndex(i)
+        chooser = getattr(dlg, "osc_chooser", None)
+        if chooser is not None:
+            _apply_camera(chooser, p, missing, save=not keep_saved_settings)
         keys = list(_FILTER_KEYS) + (["sensor"] if cid == "sfcc" else [])
+        if chooser is not None and chooser.is_osc():
+            keys = [k for k in keys if k in ("lp_filter", "lp_filter2")]   # set by the camera
         for k in keys:
             if k not in p or p[k] is None:
                 continue
             name = str(p[k]).strip() or NONE
             cb = getattr(dlg, _COMBO_ATTR[k])
             i = cb.findText(name)
+            if i < 0 and k != "sensor":
+                # A narrowband filter named by line and width (NB_HA_7NM) is
+                # built from its name when this library doesn't hold it.
+                from setiastro.saspro.spectral_nb import ensure_item
+                canon = ensure_item(cb, name)
+                i = cb.findText(canon) if canon else -1
             if i < 0:
                 missing.append(f"{k}: {name}")
             else:
                 cb.setCurrentIndex(i)
+        if p.get("nb_balance"):
+            from setiastro.saspro.spectral_nb import set_balance
+            set_balance(dlg, p["nb_balance"])
         if "neutralize" in p:
             dlg.neutralize_chk.setChecked(bool(p["neutralize"]))
         if "auto_sigma" in p:
@@ -165,7 +187,45 @@ def apply_preset_to_dialog(dlg, command_id: str, preset: dict | None, *,
     finally:
         for w, was in blocked:
             w.blockSignals(was)
+    upd = getattr(dlg, "_nb_balance_update", None)
+    if callable(upd):
+        upd()             # the filter combos' signals were blocked
     return missing
+
+
+def _apply_camera(chooser, p: dict, missing: list, *, save: bool) -> None:
+    """The preset's camera: "osc_camera" names an OSC camera ("" = mono +
+    filters). A preset without the key that names a camera's three curves as
+    R, G and B (made before the camera list) means that camera; a sensor QE it
+    names as well is not used (the camera's curves hold the QE, so it counted
+    the sensor twice), and a line says so. One that names other R/G/B curves
+    means mono."""
+    if "osc_camera" in p and p["osc_camera"] is not None:
+        name = str(p["osc_camera"]).strip()
+        if name and name.lower() not in ("none", "(none)", "mono"):
+            if not chooser.set_choice(name, save=save):
+                missing.append(f"osc_camera: {name}")
+        else:
+            chooser.set_choice(None, save=save)
+        return
+    gone = chooser.camera_for_sensor(p.get("sensor"))
+    if gone:
+        chooser.set_choice(gone, save=save)
+        print(f"[OSC cameras] The sensor curve {p.get('sensor')} is no longer in the "
+              f"curve library: using the camera {gone}.")
+        return
+    rgb = [p.get(k) for k in ("r_filter", "g_filter", "b_filter")]
+    if not any(rgb):
+        return
+    cam = chooser.camera_for(*rgb)
+    if cam:
+        chooser.set_choice(cam, save=save)
+        from setiastro.saspro.spectral_osc import is_flat_sensor
+        if not is_flat_sensor(p.get("sensor")):
+            print(f"[OSC cameras] R, G and B name the curves of {cam}: using that camera. "
+                  f"Its curves hold the sensor QE, so the sensor {p.get('sensor')} is not used.")
+    elif chooser.is_osc():
+        chooser.set_choice(None, save=save)
 
 
 def saved_settings(command_id: str) -> dict:
@@ -186,10 +246,17 @@ def saved_settings(command_id: str) -> dict:
                 pass
         elif k == "white_reference":
             out[k] = _WHITE_TEXT_TO_KEY.get(str(v), "A0V" if "A0V" in str(v) else str(v))
+        elif k == "nb_balance":
+            out[k] = "line" if str(v).strip().lower() == "line" else "white"
         else:
             out[k] = str(v)
     for k in _FILTER_KEYS + (("sensor",) if cid == "sfcc" else ()):
         out.setdefault(k, NONE)
+    # The camera choice (spectral_osc.OscCameraChooser's keys).
+    prefix = "SFCC" if cid == "sfcc" else "SSSC"
+    out["osc_camera"] = ""
+    if str(s.value(f"{prefix}/CameraType", "") or "") == "osc":
+        out["osc_camera"] = str(s.value(f"{prefix}/OscCamera", "") or "")
     return out
 
 
@@ -535,9 +602,16 @@ def _user_custom_path() -> str:
     return os.path.join(base, "usercustomcurves.fits")
 
 
+def osc_camera_list(data_path: str) -> dict:
+    """The OSC cameras, as the windows list them (spectral_osc)."""
+    from setiastro.saspro.spectral_osc import osc_cameras
+    return osc_cameras((_user_custom_path(), data_path))
+
+
 def curve_names(data_path: str) -> tuple:
     """(SEDs, filters, sensors) as the windows list them: SEDs from the SASP
-    data, filters and sensors from it and the user's own curves."""
+    data, filters and sensors from it and the user's own curves. The OSC
+    cameras' curves are left out of the filters (osc_camera_list)."""
     from astropy.io import fits
     seds, filters, sensors = [], [], []
     for path, own in ((data_path, False), (_user_custom_path(), True)):
@@ -558,6 +632,12 @@ def curve_names(data_path: str) -> tuple:
                         sensors.append(e)
         except Exception as ex:
             print(f"[SpectralCalibrationPreset] could not read {path}: {ex}")
+    try:
+        from setiastro.saspro.spectral_osc import osc_curve_names
+        cam_curves = osc_curve_names(osc_camera_list(data_path))
+        filters = [f for f in filters if f not in cam_curves]
+    except Exception as ex:
+        print(f"[SpectralCalibrationPreset] OSC camera list unavailable: {ex}")
     return sorted(seds), sorted(filters), sorted(sensors)
 
 
@@ -576,14 +656,18 @@ class SpectralCalibrationPresetDialog(QDialog):
         sssc = self._cid == "sssc"
         self.setWindowTitle(self.tr("{0} — Preset").format(TITLES[self._cid]))
         cur = saved_settings(self._cid)
-        cur.update({k: v for k, v in dict(initial or {}).items() if v is not None})
+        init = dict(initial or {})
+        if "osc_camera" not in init and any(init.get(k) for k in ("r_filter", "g_filter", "b_filter")):
+            cur.pop("osc_camera", None)   # a preset from before the camera list: its curves decide
+        cur.update({k: v for k, v in init.items() if v is not None})
 
         try:
             from setiastro.saspro.resources import sasp_data_path
             seds, filters, sensors = curve_names(str(sasp_data_path))
+            cameras = osc_camera_list(str(sasp_data_path))
         except Exception as ex:
             print(f"[SpectralCalibrationPreset] curve lists unavailable: {ex}")
-            seds, filters, sensors = [], [], []
+            seds, filters, sensors, cameras = [], [], [], {}
 
         v = QVBoxLayout(self)
         intro = QLabel(self.tr(
@@ -607,17 +691,17 @@ class SpectralCalibrationPresetDialog(QDialog):
         form.addRow(self.tr("White Reference:"), self.white)
 
         rgb_tip = self.tr(
-            "This channel's curve. Mono + filters: your filter (e.g. ANTLIA_V_PRO_SERIES_R). "
-            "OSC: the camera's color curve (e.g. SONY_COLOR_SENSOR_R-UVIRCUT behind a UV/IR cut); "
-            "DSLRs are listed by model.")
+            "This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot "
+            "colour camera, DSLR or smart telescope, choose it under Camera above: these rows then "
+            "show its own colour curves.")
         lp_tip = self.tr(
-            "Light-pollution or UV/IR-cut filters in the light path, or (None). Leave out a cut "
-            "filter the R, G and B curves already include (the -UVIRCUT ones).")
+            "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC "
+            "camera's curves already include its own window.")
         tips = {
             "sensor": self.tr(
-                "The sensor's QE curve, applied to every channel. Mono camera: its chip (e.g. IMX571). "
-                "OSC or DSLR using its own color curves for R, G and B: 100%_QE_CURVE, since those "
-                "curves already include the sensor."),
+                "The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a "
+                "one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold "
+                "the sensor."),
             "r_filter": rgb_tip, "g_filter": rgb_tip, "b_filter": rgb_tip,
             "lp_filter": lp_tip, "lp_filter2": lp_tip,
         }
@@ -637,6 +721,14 @@ class SpectralCalibrationPresetDialog(QDialog):
             cb.setToolTip(tips[key])
             self.combos[key] = cb
             form.addRow(label, cb)
+        from setiastro.saspro.spectral_osc import OscCameraChooser
+        self.osc = OscCameraChooser(
+            chain, cameras, (self.combos["r_filter"], self.combos["g_filter"],
+                             self.combos["b_filter"]),
+            sens_combo=self.combos.get("sensor"), filter_items=lambda: filters,
+            sensor_items=lambda: sensors)
+        self.osc.add_rows(form, self.combos.get("sensor") or self.combos["r_filter"])
+        _apply_camera(self.osc, cur, [], save=False)
         if sssc:
             self.camera = QLineEdit(str(cur.get("camera_label") or ""))
             self.camera.setMaxLength(80)
@@ -677,6 +769,20 @@ class SpectralCalibrationPresetDialog(QDialog):
         sig_lbl = of.labelForField(sig_row)
         if sig_lbl is not None:
             sig_lbl.setToolTip(self.sigma.toolTip())
+        self.nb_balance = QComboBox()
+        self.nb_balance.addItem(self.tr("White stars"), userData="white")
+        self.nb_balance.addItem(self.tr("Equal line flux"), userData="line")
+        self.nb_balance.setCurrentIndex(max(0, self.nb_balance.findData(
+            "line" if str(cur.get("nb_balance", "white")).lower() == "line" else "white")))
+        self.nb_balance.setToolTip(self.tr(
+            "Used only with one narrowband filter per channel on a mono camera.\n"
+            "White stars: the white reference star comes out white.\n"
+            "Equal line flux: equal emission-line energy in each filter's line comes out equal, "
+            "so the nebula shows its real line ratios; stars come out tinted."))
+        of.addRow(self.tr("Narrowband balance:"), self.nb_balance)
+        nb_lbl = of.labelForField(self.nb_balance)
+        if nb_lbl is not None:
+            nb_lbl.setToolTip(self.nb_balance.toolTip())
         if sssc:
             self.nctrl = QSpinBox()
             self.nctrl.setRange(4, 24)
@@ -719,17 +825,22 @@ class SpectralCalibrationPresetDialog(QDialog):
         if i < 0 and value:
             cb.addItem(value, userData=value) if by_data else cb.addItem(value)
             i = cb.count() - 1
-            cb.setItemData(i, self.tr("Not in your curve library"), Qt.ItemDataRole.ToolTipRole)
+            from setiastro.saspro.spectral_nb import canonical
+            tip = (self.tr("Narrowband filter, built from its name") if canonical(value)
+                   else self.tr("Not in your curve library"))
+            cb.setItemData(i, tip, Qt.ItemDataRole.ToolTipRole)
         if i >= 0:
             cb.setCurrentIndex(i)
 
     def result_dict(self) -> dict:
         out = {"white_reference": str(self.white.currentData() or self.white.currentText())}
+        out["osc_camera"] = self.osc.camera()
         for key, cb in self.combos.items():
             out[key] = cb.currentText()
         out["neutralize"] = bool(self.neutralize.isChecked())
         out["auto_sigma"] = bool(self.auto_sigma.isChecked())
         out["sep_sigma"] = int(self.sigma.value())
+        out["nb_balance"] = str(self.nb_balance.currentData() or "white")
         if self._cid == "sssc":
             out["camera_label"] = self.camera.text().strip()
             out["n_ctrl"] = int(self.nctrl.value())

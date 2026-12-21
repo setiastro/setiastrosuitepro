@@ -348,12 +348,30 @@ def _pickable_gl_view_cls():
     return _GL_VIEW_CLS
 
 
-# ── Backblaze public URLs ──────────────────────────────────────────────────────
-# DR4 files live under dr4/ in both buckets; the bucket roots keep DR3 for
-# older SASpro builds, which fetch fixed names and would misread DR4 files
-# (XP: 16-bit XPH1 blobs read as float32; astrometry: NULL ref_epoch).
-LIBRARY_DOWNLOAD_BASE       = "https://f005.backblazeb2.com/file/setiastro-gaia/dr4/"
-ASTRO_LIBRARY_DOWNLOAD_BASE = "https://f005.backblazeb2.com/file/setiastro-astrometry/dr4/"
+# ── Download addresses ─────────────────────────────────────────────────────────
+# DR4 files live under dr4/ in both Backblaze buckets; the bucket roots keep
+# DR3 for older SASpro builds, which fetch fixed names and would misread DR4
+# files (XP: 16-bit XPH1 blobs read as float32; astrometry: NULL ref_epoch).
+#
+# Tried in order, per file. Cloudflare R2 first (the gaia-dr4 Worker serves
+# the R2 bucket saspro-gaia under the same paths): downloads from it cost
+# nothing. Then Backblaze, which charges per download and is capped per day
+# (a tripped cap answers HTTP 403 for every file), by both its addresses:
+# f005 does not resolve on every network (seen on VPN resolvers) while the
+# s3 address does. All three send the file's SHA-1, so a download that drops
+# on one can finish from another.
+LIBRARY_DOWNLOAD_BASES = (
+    "https://gaia-dr4.ai5-keys.workers.dev/setiastro-gaia/dr4/",
+    "https://f005.backblazeb2.com/file/setiastro-gaia/dr4/",
+    "https://s3.us-east-005.backblazeb2.com/setiastro-gaia/dr4/",
+)
+ASTRO_LIBRARY_DOWNLOAD_BASES = (
+    "https://gaia-dr4.ai5-keys.workers.dev/setiastro-astrometry/dr4/",
+    "https://f005.backblazeb2.com/file/setiastro-astrometry/dr4/",
+    "https://s3.us-east-005.backblazeb2.com/setiastro-astrometry/dr4/",
+)
+LIBRARY_DOWNLOAD_BASE       = LIBRARY_DOWNLOAD_BASES[0]
+ASTRO_LIBRARY_DOWNLOAD_BASE = ASTRO_LIBRARY_DOWNLOAD_BASES[0]
 
 # Precomputed 3D neighborhood extract (built by gaia_neighborhood_builder.py).
 # Lives in the astrometric library dir alongside the magnitude tiers, but has
@@ -2887,10 +2905,32 @@ def _verify_sqlite_download(tmp, done: int, total: int) -> None:
 # sidecar next to the .tmp records the server's identity for the file (B2's
 # x-bz-file-id names one upload exactly; ETag or Last-Modified elsewhere) and
 # a resume that comes back under any other identity starts over. When the
-# server publishes a SHA-1 (B2 does), the finished file is checked against it.
+# server publishes a SHA-1 (every address in LIBRARY_DOWNLOAD_BASES does),
+# the finished file is checked against it, and a matching SHA-1 also lets a
+# partial from one address resume from another.
 
 _RESUME_ATTEMPTS = 6        # per file, within one Install
 _STALL_TIMEOUT_S = 120      # a read that waits this long is a dropped line
+
+# An address that did not answer at all (name lookup, refused, timed out)
+# goes to the back of the list for a while, so a blocked first address costs
+# one wait per session rather than one per file.
+_HOST_DEMOTE_S = 600
+_host_failed_at: Dict[str, float] = {}
+
+
+def _url_host(url: str) -> str:
+    from urllib.parse import urlsplit
+    return urlsplit(url).netloc
+
+
+def _order_mirrors(urls: List[str]) -> List[str]:
+    now = time.monotonic()
+
+    def _demoted(u):
+        t = _host_failed_at.get(_url_host(u))
+        return t is not None and now - t < _HOST_DEMOTE_S
+    return [u for u in urls if not _demoted(u)] + [u for u in urls if _demoted(u)]
 
 
 def _resume_sidecar(dest: Path) -> Path:
@@ -2995,7 +3035,9 @@ def _server_file_identity(headers) -> str:
 
 
 def _server_sha1(headers) -> str:
-    for k in ("x-bz-content-sha1", "x-bz-info-large_file_sha1"):
+    # gaia-dr4 Worker; Backblaze f005 (small, large files); Backblaze s3 address
+    for k in ("X-Content-SHA1", "x-bz-content-sha1", "x-bz-info-large_file_sha1",
+              "x-amz-meta-large_file_sha1"):
         v = (headers.get(k) or "").strip().lower()
         if v.startswith("unverified:"):
             v = v[len("unverified:"):]
@@ -3094,27 +3136,33 @@ def _download_failure_kind(exc) -> Tuple[str, Optional[int]]:
     return "", None
 
 
-def _download_library_file(url: str, dest: Path, on_progress, is_cancelled) -> bool:
-    """Download url to dest through dest.tmp, resuming a dropped transfer.
+def _download_library_file(urls, dest: Path, on_progress, is_cancelled) -> bool:
+    """Download one file to dest through dest.tmp, resuming a dropped transfer.
 
+    urls is the file's address, or its addresses in order of preference (see
+    LIBRARY_DOWNLOAD_BASES): each attempt takes the first that answers.
     on_progress(done_bytes, total_bytes) is called per chunk; is_cancelled()
     is polled per chunk and during back-off. Returns False when cancelled
     (the partial file is deleted: the user stopped it). Raises IOError when
-    the file cannot be had; a partial file the next Install can resume is
-    kept in that case.
+    the file cannot be had from any address; a partial file the next Install
+    can resume is kept in that case.
     """
     import hashlib
     import json
     import re
 
+    urls  = [urls] if isinstance(urls, str) else list(urls)
     tmp   = dest.with_suffix(".tmp")
     side  = _resume_sidecar(dest)
     chunk = 1024 * 1024
+    partial_hash = {}       # bytes on disk -> their SHA-1 so far, hashed once
 
     def _saved():
+        # Only a partial of one of THESE addresses: the same name at another
+        # address (a DR3 bucket root) is another file.
         try:
             s = json.loads(side.read_text(encoding="utf-8"))
-            if s.get("url") == url and s.get("id") and tmp.exists():
+            if s.get("url") in urls and s.get("id") and tmp.exists():
                 return s
         except Exception:
             pass
@@ -3126,7 +3174,10 @@ def _download_library_file(url: str, dest: Path, on_progress, is_cancelled) -> b
 
     def _hash_partial(have: int, total: int):
         # The bytes already on disk go into the hash first, so the finished
-        # file is checked whole, not just its tail.
+        # file is checked whole, not just its tail. Kept for the next
+        # address: re-reading a 14 GB partial per address would be slow.
+        if have in partial_hash:
+            return partial_hash[have].copy()
         h = hashlib.sha1()
         with open(tmp, "rb") as f:
             pos = 0
@@ -3138,10 +3189,13 @@ def _download_library_file(url: str, dest: Path, on_progress, is_cancelled) -> b
                 h.update(buf)
                 pos += len(buf)
                 on_progress(pos, total)
+        if pos == have:
+            partial_hash.clear()
+            partial_hash[have] = h.copy()
         return h
 
-    def _fetch():
-        """One attempt. Returns (done, total, sha1, hasher)."""
+    def _fetch(url):
+        """One try at one address. Returns (done, total, sha1, hasher)."""
         saved = _saved()
         have  = tmp.stat().st_size if saved else 0
         saved_total = int((saved or {}).get("total") or 0)
@@ -3174,7 +3228,10 @@ def _download_library_file(url: str, dest: Path, on_progress, is_cancelled) -> b
                 if have and status == 206:
                     m = re.match(r"bytes\s+(\d+)-\d+/(\d+)",
                                  resp.headers.get("Content-Range", "") or "")
-                    if not m or int(m.group(1)) != have or ident != saved.get("id"):
+                    # The same file: the same upload, or -- from another
+                    # address, whose identity differs -- the same SHA-1.
+                    same = ident == saved.get("id") or (sha1 and sha1 == saved.get("sha1"))
+                    if not m or int(m.group(1)) != have or not same:
                         # A different upload now (or a reply we cannot line up
                         # with the partial): start this file over.
                         _discard_partial_download(dest)
@@ -3221,6 +3278,44 @@ def _download_library_file(url: str, dest: Path, on_progress, is_cancelled) -> b
     if _saved() is None:
         _discard_partial_download(dest)
 
+    tried = {"others": ""}      # the other addresses' errors, for the message
+
+    def _try_addresses():
+        """One attempt: each address in turn until one delivers. Raises
+        _RetryDownload when some address may answer later, else the error to
+        report: the first address's own, unless that was a 404 (a file the
+        mirror lacks is not the user's problem) and another said more."""
+        errors = []             # (url, exception, retryable)
+        for url in _order_mirrors(urls):
+            size_before = tmp.stat().st_size if tmp.exists() else 0
+            try:
+                result = _fetch(url)
+            except _DownloadCancelled:
+                raise
+            except Exception as e:
+                errors.append((url, e, isinstance(e, _RetryDownload)))
+                got_bytes = (tmp.stat().st_size if tmp.exists() else 0) > size_before
+                if not got_bytes and _download_failure_kind(e)[0] in (
+                        "dns", "refused", "timeout", "offline"):
+                    _host_failed_at[_url_host(url)] = time.monotonic()
+                if len(urls) > 1:
+                    print(f"[GaiaLibrary] {dest.name}: {_url_host(url)} failed: {e}")
+                continue
+            if len(urls) > 1:
+                print(f"[GaiaLibrary] {dest.name}: from {_url_host(url)}")
+            return result
+
+        errors.sort(key=lambda t: urls.index(t[0]))
+        main = next((t for t in errors if _download_failure_kind(t[1]) != ("http", 404)),
+                    errors[0])
+        tried["others"] = "; ".join(f"{_url_host(u)}: {e}" for u, e, _ in errors
+                                    if u != main[0])
+        if any(retry for _, _, retry in errors):
+            raise main[1] if main[2] else _RetryDownload(main[1])
+        if not tried["others"]:
+            raise main[1]
+        raise IOError(f"{main[1]} (also tried {tried['others']})") from main[1]
+
     last_err = None
     try:
         for attempt in range(_RESUME_ATTEMPTS):
@@ -3230,7 +3325,7 @@ def _download_library_file(url: str, dest: Path, on_progress, is_cancelled) -> b
                     _check_cancel()
                     time.sleep(0.1)
             try:
-                done, total, sha1, hasher = _fetch()
+                done, total, sha1, hasher = _try_addresses()
             except _RetryDownload as e:
                 last_err = e
                 continue
@@ -3250,8 +3345,9 @@ def _download_library_file(url: str, dest: Path, on_progress, is_cancelled) -> b
         _discard_partial_download(dest)
         return False
 
+    also = f" (also tried {tried['others']})" if tried["others"] else ""
     raise IOError(
-        f"{last_err} (gave up after {_RESUME_ATTEMPTS} attempts). "
+        f"{last_err}{also} (gave up after {_RESUME_ATTEMPTS} attempts). "
         + ("Retry -- the download resumes where it stopped."
            if _saved() is not None else "Retry -- completed files are skipped.")
     ) from last_err                     # _download_failure_kind reads the chain
@@ -3317,13 +3413,15 @@ class _GroupDownloadWorker(QThread):
     cancelled      = _Signal()
 
     def __init__(self, group: GroupDef, missing: List[str],
-                 dest_dir: Path, download_base: str = LIBRARY_DOWNLOAD_BASE,
+                 dest_dir: Path, download_bases=LIBRARY_DOWNLOAD_BASES,
                  parent=None):
         super().__init__(parent)
         self._group         = group
         self._missing       = missing
         self._dir           = dest_dir
-        self._download_base = download_base
+        # addresses in order of preference; one base string also works
+        self._download_bases = ([download_bases] if isinstance(download_bases, str)
+                                else list(download_bases))
         self._cancel        = False
         # Set when a file fails: what the dialog needs to explain it and to
         # offer the file's link (file, url, error, done, total).
@@ -3342,7 +3440,8 @@ class _GroupDownloadWorker(QThread):
                 self.cancelled.emit()
                 return
 
-            url  = self._download_base + fname
+            urls = [b + fname for b in self._download_bases]
+            url  = urls[0]          # the one offered for a browser download
             dest = self._dir / fname
             if dest.exists():
                 # An Update: the installed file is open; the dialog swaps
@@ -3363,7 +3462,7 @@ class _GroupDownloadWorker(QThread):
             try:
                 # Resumes a .tmp a dropped connection left behind; the partial
                 # file survives a failure here so Resume Download picks it up.
-                if not _download_library_file(url, dest, _progress,
+                if not _download_library_file(urls, dest, _progress,
                                               lambda: self._cancel):
                     self.cancelled.emit()
                     return
@@ -6771,7 +6870,11 @@ class GaiaDatabaseDialog(QDialog):
             return False
 
     def _download_base(self, kind: str) -> str:
-        return LIBRARY_DOWNLOAD_BASE if kind == "spectral" else ASTRO_LIBRARY_DOWNLOAD_BASE
+        """The preferred address (Cloudflare), for links a user opens."""
+        return self._download_bases(kind)[0]
+
+    def _download_bases(self, kind: str) -> Tuple[str, ...]:
+        return LIBRARY_DOWNLOAD_BASES if kind == "spectral" else ASTRO_LIBRARY_DOWNLOAD_BASES
 
     def _lib_dir(self, kind: str) -> Path:
         return get_library_dir() if kind == "spectral" else get_astro_library_dir()
@@ -7411,7 +7514,7 @@ class GaiaDatabaseDialog(QDialog):
 
         worker = _GroupDownloadWorker(
             group_def, missing, lib_dir,
-            download_base=self._download_base(kind), parent=None)
+            download_bases=self._download_bases(kind), parent=None)
         self._workers_dict(kind)[key] = worker
         self._last_progress.pop((kind, key), None)
 

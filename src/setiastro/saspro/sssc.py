@@ -198,6 +198,7 @@ from setiastro.saspro.sfcc import (
     _MAX_STAR_HFR_PX,
     sep_detect_auto_sigma,
     measure_stars_rgb_photometry,
+    drop_saturated_matches,
     _read_sasp_tables,
     _SimbadPrefetch,
     _primary_button_sheet,
@@ -320,9 +321,18 @@ class SystemResponse:
         since 2026-11-28, "cov" (their covariance) and "solver". Kept in the
         session history for the multi-session Stage 4.
     stage_rms : dict
-        Per-stage residual RMS waterfall — {1: rms1, 2: rms2, 3: rms3} for
-        each stage that ran.  Used by the diagnostics panel.  Older cached
-        solutions without this field default to {solved_stage: residual_rms}.
+        Per-stage star colour error, {1: rms1, 2: rms2, 3: rms3} for each
+        stage that ran: the stars' corrected colours against their expected
+        colours, the same stars and formula for every stage. A Stage 3 run
+        applies Stage 2's colour model, so its entry equals Stage 2's (until
+        2026-12-21 it was the R(λ) fit, on other stars and measured another
+        way, and could read worse than Stage 2). Older cached solutions
+        without this field default to {solved_stage: residual_rms}.
+    response_fit : dict | None
+        Stage 3 only: how well R(λ) predicts the measured colours,
+        {"rms", "flat_rms", "n"}: the fractional R/G and B/G residual RMS of
+        the solved R(λ) and of a flat one (the filter curves as they are,
+        Stage 1's model), on the same n stars.
     """
 
     def __init__(
@@ -342,6 +352,7 @@ class SystemResponse:
         stage_rms: dict | None = None,
         channel_response: dict | None = None,
         meta: dict | None = None,
+        response_fit: dict | None = None,
     ):
         self.wl_ang       = np.asarray(wl_ang,    dtype=np.float64)
         self.response     = np.asarray(response,  dtype=np.float64)
@@ -363,6 +374,7 @@ class SystemResponse:
         # reference, image name, and the header's DATE-OBS / AIRMASS /
         # altitude, the observations the multi-night Stage 4 will need.
         self.meta: dict = dict(meta or {})
+        self.response_fit: dict | None = dict(response_fit) if response_fit else None
 
     def evaluate(self, wl_ang: np.ndarray) -> np.ndarray:
         """Interpolate R(λ) onto an arbitrary wavelength grid."""
@@ -396,6 +408,9 @@ class SystemResponse:
                 d["ctrl_points"][ch] = e
         if self.meta:
             d["meta"] = self.meta
+        if self.response_fit:
+            d["response_fit"] = {k: (float(v) if k != "n" else int(v))
+                                 for k, v in self.response_fit.items()}
         if self.channel_response is not None:
             d["channel_response"] = {
                 ch: v.tolist() for ch, v in self.channel_response.items()
@@ -437,6 +452,7 @@ class SystemResponse:
             channel_response = {ch: np.array(v) for ch, v in d["channel_response"].items()}
                                if "channel_response" in d else None,
             meta         = d.get("meta") or {},
+            response_fit = d.get("response_fit"),
         )
 
     @property
@@ -508,6 +524,7 @@ def _solve_system_response(
     prior_response: "SystemResponse | None" = None,
     n_ctrl: int = 8,
     status_cb=None,
+    max_stage: int = 3,
 ) -> SystemResponse:
     """
     Solve for the effective system throughput R(λ) from stellar photometry.
@@ -602,6 +619,11 @@ def _solve_system_response(
         stage = 2
     else:
         stage = 1
+    if stage > max_stage:
+        # Narrowband: the Stage 2 / 3 colour terms need broadband star colours.
+        status_cb(f"[SSSC] Narrowband filters: stopping at Stage {max_stage} "
+                  f"(Stage {stage} needs broadband filters).")
+        stage = max(1, int(max_stage))
 
     status_cb(
         f"[SSSC] {n_stars} calibrator stars · B-V span={bv_span:.2f} · "
@@ -640,6 +662,7 @@ def _solve_system_response(
     poly_coeffs      = None
     ctrl_points      = None   # populated by Stage 3
     ch_response_norm = None   # populated by Stage 3 — per-channel normalized R(λ)
+    response_fit     = None   # Stage 3: how well R(λ) fits the measured colours
 
     # ── Stage 2: color-dependent gain — quadratic model per channel ──────────
     if stage >= 2:
@@ -910,7 +933,11 @@ def _solve_system_response(
                       f"channel, {n_xp_s3} stars…")
             W_ch = {cn: cd["W"] for cn, cd in active_channels}
             m_ch = {cn: cd["meas_n"] for cn, cd in active_channels}
-            a_ch, _grey, keep3, cov3 = _solve_stage3_response(W_ch, m_ch)
+            pull3 = _choose_stage3_pull(W_ch, m_ch)
+            status_cb("[SSSC] Stage 3: R(λ) held to the filter curves' shape "
+                      + ("completely (no bend confirmed by held-out stars)"
+                         if pull3 >= _STAGE3_PULLS[-1] else f"with pull {pull3:g}"))
+            a_ch, _grey, keep3, cov3 = _solve_stage3_response(W_ch, m_ch, pull=pull3)
             # One overall level is free: mean G control value = 1. The channels'
             # relative levels are kept (they are the camera's channel balance).
             lev = float(np.mean(a_ch["G"]))
@@ -971,39 +998,58 @@ def _solve_system_response(
             for ch_name, R_full in R_channels.items():
                 ch_response_norm[ch_name] = R_full / global_ch_max
 
-            # ── Final RMS — colour-ratio space, the stars the solve kept ──────
+            # ── How well R(λ) fits: measured colour ratios, the stars it kept ──
+            # Against a flat R(λ) (the filter curves as they are: Stage 1's one
+            # gain per channel) on the same stars, measured the same way.
             I_f = {c: W_ch[c] @ a_ch[c] for c in ("R", "G", "B")}
             IG_f = np.where(I_f["G"] > eps, I_f["G"], eps)
             rRG_f = meas_RG_s3 / np.maximum(I_f["R"] / IG_f, eps) - 1.0
             rBG_f = meas_BG_s3 / np.maximum(I_f["B"] / IG_f, eps) - 1.0
-            residual_rms = float(np.sqrt(np.mean(
+            fit3 = float(np.sqrt(np.mean(
                 np.concatenate([rRG_f[keep3], rBG_f[keep3]]) ** 2)))
-            stage_rms[3] = residual_rms
+            e0_G = np.maximum(W_ch["G"].sum(axis=1), eps)
+            e0_RG = np.maximum(W_ch["R"].sum(axis=1) / e0_G, eps)
+            e0_BG = np.maximum(W_ch["B"].sum(axis=1) / e0_G, eps)
+            k0_R = float(np.median((meas_RG_s3 / e0_RG)[keep3]))
+            k0_B = float(np.median((meas_BG_s3 / e0_BG)[keep3]))
+            r0_RG = meas_RG_s3 / max(k0_R, eps) / e0_RG - 1.0
+            r0_BG = meas_BG_s3 / max(k0_B, eps) / e0_BG - 1.0
+            fit_flat = float(np.sqrt(np.mean(
+                np.concatenate([r0_RG[keep3], r0_BG[keep3]]) ** 2)))
+            status_cb(f"[SSSC] Stage 3 R(λ) fits {int(np.count_nonzero(keep3))} stars' "
+                      f"measured colours to {fit3:.4f} (flat filter curves: {fit_flat:.4f})")
 
             # ── Guard ─────────────────────────────────────────────────────────
-            # Stage 3 is a physical model (one R(λ) per channel for every star),
-            # Stage 2 a free quadratic fitted straight to the ratios, so Stage 3
-            # can sit a little above Stage 2's ratio RMS and still be right
-            # (synthetic: 0.0211 against 0.0209 with R(λ) recovered to ~1.5%).
-            # Far above it means the solve is wrong (bad curves, a pathological
-            # field): keep Stage 2 then.
-            _s2 = stage_rms.get(2)
-            if _s2 is not None and residual_rms > 1.25 * _s2 + 1e-6:
+            # A flat R(λ) is one of the shapes the solve can return, so R(λ)
+            # fitting its own stars clearly worse than flat means the solve
+            # failed: keep Stage 2 then. (This compared Stage 3's R(λ) fit
+            # with Stage 2's colour error until 2026-12-21: two different
+            # measures on different stars. On an NGC 6819 master it threw out
+            # every real-data Stage 3.)
+            if not np.isfinite(fit3) or fit3 > 1.25 * fit_flat + 1e-6:
                 status_cb(
-                    f"[SSSC] Stage 3 RMS={residual_rms:.4f} > 1.25 x "
-                    f"Stage 2 RMS={_s2:.4f} — reverting to Stage 2"
+                    f"[SSSC] Stage 3 R(λ) fits worse than flat curves "
+                    f"({fit3:.4f} > 1.25 x {fit_flat:.4f}) — reverting to Stage 2"
                 )
                 stage            = 2
-                residual_rms     = _s2
                 response         = np.ones_like(_WL_GRID, dtype=np.float64)
                 ctrl_points      = None
                 ch_response_norm = None
+            else:
+                response_fit = {"rms": fit3, "flat_rms": fit_flat,
+                                "n": int(np.count_nonzero(keep3))}
 
+            # A Stage 3 run's colours are Stage 2's: R(λ) is the measurement
+            # (chart and session history), Stage 2's colour model is what
+            # apply_sssc_correction applies. So its colour error, the number
+            # the stage chart compares, is Stage 2's.
+            residual_rms = stage_rms[2]
             if stage >= 3:
+                stage_rms[3] = residual_rms
                 status_cb(
                     f"[SSSC] Stage 3 complete — "
                     f"k_R={k_R:.4f}  k_G=1.0000  k_B={k_B:.4f}  "
-                    f"RMS={residual_rms:.4f}"
+                    f"colour RMS={residual_rms:.4f} (Stage 2's colour model)"
                 )
 
     # If Stage 2 never ran (< _STAGE2_MIN stars), fill stage_rms[1] with the
@@ -1024,6 +1070,7 @@ def _solve_system_response(
         ctrl_points     = ctrl_points,
         stage_rms       = stage_rms,
         channel_response = ch_response_norm if stage >= 3 else None,
+        response_fit    = response_fit if stage >= 3 else None,
     )
 
 
@@ -1186,8 +1233,87 @@ def _diff2_matrix(n_ctrl: int) -> np.ndarray:
     return D
 
 
+# How strongly Stage 3's R(λ) is held to the filter curves' own shape
+# (a flat R(λ)): 0 = only the curvature penalty, 1000 = flat. One is chosen
+# per run by _choose_stage3_pull.
+_STAGE3_PULLS = (0.0, 0.003, 0.01, 0.02, 0.05, 0.07, 0.1, 0.2, 1000.0)
+# Largest departure of any R(λ) control value from its channel's mean. Real
+# departures from a curve (QE, atmosphere) recovered from synthetic stars
+# reached 0.22; a 2600MC frame whose star colours carry a position-dependent
+# red error bent R(λ) to 1.23 (ramps down to zero).
+_STAGE3_MAX_BEND = 0.5
+
+
+def _stage3_ratio_residuals(W: dict, m: dict, a: dict, idx: np.ndarray) -> np.ndarray:
+    """(len(idx), 2) residuals of the measured R/G and B/G against the ratios
+    the response `a` predicts: the per-star grey factor cancels in a ratio."""
+    I = {c: np.maximum(W[c][idx] @ a[c], 1e-30) for c in ("R", "G", "B")}
+    mG = np.maximum(m["G"][idx], 1e-30)
+    return np.stack([(m["R"][idx] / mG) / (I["R"] / I["G"]) - 1.0,
+                     (m["B"][idx] / mG) / (I["B"] / I["G"]) - 1.0], axis=1)
+
+
+def _choose_stage3_pull(W: dict, m: dict, *, folds: int = 5) -> float:
+    """How far R(λ) may leave the filter curves' shape, chosen by stars the
+    fit has not seen.
+
+    Without a pull, the only penalty is on curvature, so a straight tilt
+    across a band costs nothing: on a real 2600MC frame with the right
+    curves R(λ) came out as ramps from 2.2 down to 0 that predicted held-out
+    stars no better than a flat R(λ) (9.8 % against 10.0 %), while with the
+    wrong curves for that camera the bends were real (15.2 % flat, 9.2 %
+    bent). Each candidate is fitted on four fifths of the stars and scored on
+    the fifth it left out; the flattest one within one standard error of the
+    best is kept, so a bend stays only when new stars confirm it. A small,
+    consistent gain can still come from a colour-correlated quirk of the
+    frame, so the shape is then also held within _STAGE3_MAX_BEND of flat.
+    """
+    n = int(len(m["G"]))
+    if n < 4 * folds:
+        return float(_STAGE3_PULLS[-1])
+    order = np.random.default_rng(0).permutation(n)
+    fold = np.empty(n, dtype=np.intp)
+    fold[order] = np.arange(n) % folds
+    losses = {}
+    for p in _STAGE3_PULLS:
+        res = np.full((n, 2), np.nan)
+        for f in range(folds):
+            tr = fold != f
+            te = np.where(~tr)[0]
+            a, _s, _k, _c = _solve_stage3_response(
+                {c: W[c][tr] for c in W}, {c: m[c][tr] for c in m}, pull=p)
+            res[te] = _stage3_ratio_residuals(W, m, a, te)
+        losses[p] = res
+    # Outlying stars (blends, variables) are capped at 3 sigma of the flat
+    # fit, the same cap for every candidate.
+    flat = losses[_STAGE3_PULLS[-1]]
+    fin = flat[np.isfinite(flat)]
+    sig = 1.4826 * float(np.median(np.abs(fin - np.median(fin)))) if fin.size else 0.0
+    cap = (3.0 * sig) ** 2 if sig > 0 else np.inf
+    per_star = {p: np.nan_to_num(np.minimum(np.mean(r ** 2, axis=1), cap), nan=cap if np.isfinite(cap) else 0.0)
+                for p, r in losses.items()}
+    best = min(per_star, key=lambda p: float(np.mean(per_star[p])))
+    chosen = best
+    for p in sorted(per_star, reverse=True):          # flattest first
+        d = per_star[p] - per_star[best]
+        se = float(np.std(d, ddof=1)) / np.sqrt(n) if n > 1 else 0.0
+        if float(np.mean(d)) <= se:
+            chosen = p
+            break
+    # Then hold the shape to what a filter curve that is even roughly right
+    # allows: no control value more than _STAGE3_MAX_BEND from its channel's
+    # mean. A camera's own departures (QE, atmosphere) stay well inside it.
+    for p in sorted(q for q in _STAGE3_PULLS if q >= chosen):
+        a, _s, _k, _c = _solve_stage3_response(W, m, pull=p)
+        dev = max(float(np.max(np.abs(a[c] / max(float(np.mean(a[c])), 1e-30) - 1.0)))
+                  for c in a)
+        if dev <= _STAGE3_MAX_BEND:
+            return float(p)
+    return float(_STAGE3_PULLS[-1])
+
+
 def _solve_stage3_response(W: dict, m: dict, *, smooth: float = 0.05,
-                           iters: int = 6, clip: float = 3.0):
+                           iters: int = 6, clip: float = 3.0, pull: float = 0.0):
     """Stage 3: each channel's response control values, solved exactly.
 
     Model, per star i and channel c (spectra and measurements both divided by
@@ -1202,7 +1328,9 @@ def _solve_stage3_response(W: dict, m: dict, *, smooth: float = 0.05,
     right-hand side; given a, s_i is the mean over channels of m/(W a).
     Rows are weighted by the model (iteratively), so a residual is a
     fractional error; a mild second-difference penalty keeps R(λ) smooth;
-    stars beyond `clip` sigma (MAD) are dropped each pass.
+    `pull` holds each channel's values toward their own mean, i.e. R(λ)
+    toward the filter curve's shape (see _choose_stage3_pull); stars beyond
+    `clip` sigma (MAD) are dropped each pass.
 
     This replaced (2026-11-28) a coordinate descent in colour-ratio space,
     which (1) moved control values in ±10-20% steps, too coarse to follow
@@ -1218,7 +1346,9 @@ def _solve_stage3_response(W: dict, m: dict, *, smooth: float = 0.05,
     from scipy.optimize import lsq_linear
     chans = ("R", "G", "B")
     n, N = W["G"].shape
-    D = _diff2_matrix(N)
+    D = smooth * _diff2_matrix(N)
+    if pull > 0:
+        D = np.vstack([D, pull * (np.eye(N) - np.full((N, N), 1.0 / N))])
     s = np.ones(n, dtype=np.float64)
     a = {}
     for c in chans:
@@ -1234,7 +1364,7 @@ def _solve_stage3_response(W: dict, m: dict, *, smooth: float = 0.05,
             b = m[c] / pred
             A, b = A[keep], b[keep]
             lev = max(float(np.mean(a[c])), 1e-30)
-            reg = D * (smooth * np.sqrt(max(int(keep.sum()), 1)) / lev)
+            reg = D * (np.sqrt(max(int(keep.sum()), 1)) / lev)
             Ar = np.vstack([A, reg])
             br = np.concatenate([b, np.zeros(D.shape[0])])
             a[c] = lsq_linear(Ar, br, bounds=(0.0, np.inf), method="bvls").x
@@ -1412,9 +1542,9 @@ def build_sssc_diagnostics_figure(
     # For Stage 1/2 we fall back to the stitched composite.
     ch_resp = getattr(sr, "channel_response", None)
     ch_cfg = [
-        ("R", T_sys_R, "#ee4444", "R channel R(λ)"),
-        ("G", T_sys_G, "#44cc44", "G channel R(λ)"),
-        ("B", T_sys_B, "#4488ee", "B channel R(λ)"),
+        ("R", T_sys_R, "#ee4444", "R channel, measured"),
+        ("G", T_sys_G, "#44cc44", "G channel, measured"),
+        ("B", T_sys_B, "#4488ee", "B channel, measured"),
     ]
 
     if ch_resp is not None:
@@ -1426,32 +1556,30 @@ def build_sssc_diagnostics_figure(
         if all_near_one:
             ch_resp = None   # treat as Stage 1/2 and fall through to composite
 
+    y_top = 1.15
     if ch_resp is not None:
-        # channel_response values are already normalized together globally
-        # (divided by the single max across all channels in the solver).
-        # Just plot them directly with zero-anchor points at passband edges.
+        # What each channel responds to: its filter curve times the solved
+        # R(λ), scaled so that a flat R(λ) lies exactly on the dotted filter
+        # curve; a departure is where the stars disagree with the curve.
+        # (R(λ) alone, drawn across the whole curve, looked as if light far
+        # outside a filter's band counted fully. There the filter passes
+        # almost nothing, and the product shows it.)
         for ch_name, T_c, color, label in ch_cfg:
             R_ch = ch_resp.get(ch_name)
             if R_ch is None:
                 continue
+            R_ch = np.asarray(R_ch, dtype=np.float64)
             T_peak = float(np.max(T_c))
-            if T_peak < eps:
+            if T_peak < eps or R_ch.shape != np.shape(T_c):
                 continue
-            pb_mask = T_c >= 0.05 * T_peak
-            pb_indices = np.where(pb_mask)[0]
-            if len(pb_indices) == 0:
+            T_norm = np.asarray(T_c, dtype=np.float64) / T_peak
+            level = float(np.sum(T_norm * R_ch)) / max(float(np.sum(T_norm)), eps)
+            if level < eps:
                 continue
-
-            i_lo = pb_indices[0]
-            i_hi = pb_indices[-1]
-            lo_wl = wl_nm[max(0, i_lo - 1)]
-            hi_wl = wl_nm[min(len(wl_nm) - 1, i_hi + 1)]
-
-            wl_plot = np.concatenate([[lo_wl], wl_nm[pb_mask], [hi_wl]])
-            R_plot  = np.concatenate([[0.0],   R_ch[pb_mask],  [0.0]])
-
-            ax1.plot(wl_plot, R_plot, color=color, linewidth=2.5,
-                     label=label, zorder=4)
+            eff = T_norm * R_ch / level
+            ax1.plot(wl_nm, np.where(T_norm >= 0.005, eff, np.nan), color=color,
+                     linewidth=2.5, label=label, zorder=4)
+            y_top = max(y_top, 1.05 * float(np.nanmax(eff)))
     else:
         # Stage 1/2: single composite (stitched) — grey to distinguish from Stage 3
         ax1.plot(wl_nm, sr.response, color="#888888", linewidth=2.0,
@@ -1464,6 +1592,7 @@ def build_sssc_diagnostics_figure(
                  linestyle="--", label=manufacturer_qe_label, alpha=0.85, zorder=3)
 
     # Filter passband fills — light shading only
+    _first_curve = True
     for T_c, color in [(T_sys_R, "red"), (T_sys_G, "green"), (T_sys_B, "blue")]:
         T_peak = float(np.max(T_c))
         if T_peak < eps:
@@ -1471,18 +1600,29 @@ def build_sssc_diagnostics_figure(
         T_norm = T_c / T_peak
         ax1.fill_between(wl_nm, T_norm, alpha=0.07, color=color, zorder=1)
         ax1.plot(wl_nm, T_norm, color=color, linewidth=0.7,
-                 linestyle=":", alpha=0.5, zorder=2)
+                 linestyle=":", alpha=0.5, zorder=2,
+                 label="filter curves" if (_first_curve and ch_resp is not None) else None)
+        _first_curve = False
 
     ax1.set_xlim(300, 1100)
-    ax1.set_ylim(0, 1.15)
+    ax1.set_ylim(0, y_top)
     ax1.set_xlabel("Wavelength (nm)")
     ax1.set_ylabel("Normalized throughput")
     if ch_resp is not None:
-        ax1.set_title("Solved R(λ) per Channel  [Stage 3]")
+        ax1.set_title("Measured Response  [Stage 3]")
     elif manufacturer_qe is not None:
         ax1.set_title("Solved R(λ)  vs  Manufacturer QE")
     else:
         ax1.set_title(f"System Response  [{sr.stage_label}]")
+    # How well R(λ) fits the stars' measured colours, beside the flat
+    # R(λ) (the curves as they are), as a legend line.
+    _rf = getattr(sr, "response_fit", None)
+    if ch_resp is not None and _rf:
+        try:
+            ax1.plot([], [], " ", label=f"fits {int(_rf['n'])} stars to {float(_rf['rms']):.1%} "
+                                        f"(flat: {float(_rf['flat_rms']):.1%})")
+        except (KeyError, TypeError, ValueError):
+            pass
     ax1.legend(fontsize=7, loc="upper right")
     ax1.grid(True, alpha=0.3)
 
@@ -1548,12 +1688,16 @@ def build_sssc_diagnostics_figure(
         ax2.grid(True, alpha=0.3)
 
     # ── Panel 3: Per-stage RMS waterfall ─────────────────────────────────────
-    # Shows how much each bootstrap stage contributed to calibration quality.
-    # Bar length = RMS (longer = worse), so improvement reads left-to-right.
+    # Each bar is the stars' colour error after that stage's correction: the
+    # same stars, the same formula. Bar length = RMS (longer = worse).
     ax3 = fig.add_subplot(2, ncols, _cell(3))
 
     # Collect per-stage RMS from sr.stage_rms (may be missing for old cached sessions)
-    s_rms = getattr(sr, "stage_rms", {sr.stage: sr.residual_rms})
+    s_rms = dict(getattr(sr, "stage_rms", None) or {sr.stage: sr.residual_rms})
+    # A Stage 3 run's colours are Stage 2's (R(λ) is the measurement, panel 1).
+    # Runs saved before 2026-12-21 stored Stage 3's R(λ) fit here instead.
+    if 3 in s_rms and 2 in s_rms:
+        s_rms[3] = s_rms[2]
 
     wf_rows = [
         (1, "Stage 1\nScalar gains",   "#888888", _STAGE1_MIN),
@@ -1579,6 +1723,11 @@ def build_sssc_diagnostics_figure(
             ax3.text(rms_val + rms_max * 0.01, i, f"{rms_val:.4f}",
                      va="center", ha="left", fontsize=8,
                      color=col, fontweight="bold", zorder=4)
+            if stg == 3:
+                ax3.text(rms_val + rms_max * 0.01, i - 0.36,
+                         "colours: Stage 2's model; adds R(\u03bb)",
+                         va="center", ha="left", fontsize=6.5,
+                         color="#666666", style="italic", zorder=4)
         else:
             # Stage not yet reached — show as a faint placeholder
             ax3.barh(i, rms_max * 0.15, color=bar_color, alpha=bar_alpha,
@@ -1597,7 +1746,7 @@ def build_sssc_diagnostics_figure(
     ax3.set_yticks(range(4))
     ax3.set_yticklabels([r[1] for r in wf_rows], fontsize=8)
     ax3.set_xlim(0, rms_max)
-    ax3.set_xlabel("Fractional residual RMS  (lower = better)")
+    ax3.set_xlabel("Star colour error, RMS  (lower = better)")
     ax3.set_title("Calibration Quality by Stage")
     ax3.grid(True, axis="x", alpha=0.25, zorder=1)
     ax3.set_axisbelow(True)
@@ -1638,7 +1787,7 @@ def build_sssc_diagnostics_figure(
         ax4.set_title("Calibrator Spectral Coverage")
 
     # Build suptitle with per-stage RMS waterfall summary if available
-    _sr = getattr(sr, "stage_rms", {sr.stage: sr.residual_rms})
+    _sr = s_rms
     _rms_parts = []
     for _stg, _lbl in [(1, "S1"), (2, "S2"), (3, "S3")]:
         if _stg in _sr:
@@ -1705,8 +1854,13 @@ def _count_nights(runs) -> int:
 
 
 def _run_rms(sr) -> float:
+    """A run's star colour error. A Stage 3 run's colours are Stage 2's, so
+    its Stage 2 entry (runs before 2026-12-21 stored the R(λ) fit as Stage 3)."""
     try:
-        return float((sr.stage_rms or {}).get(sr.stage, sr.residual_rms))
+        _rms = sr.stage_rms or {}
+        if sr.stage >= 3 and 2 in _rms:
+            return float(_rms[2])
+        return float(_rms.get(sr.stage, sr.residual_rms))
     except Exception:
         return float(sr.residual_rms)
 
@@ -2062,6 +2216,9 @@ class SSSCDialog(QDialog):
         # curve library is user data.
         self._factory = snapshot_controls(self)
         self.load_settings()
+        self.osc_chooser.load_saved()
+        from setiastro.saspro.spectral_nb import load_balance
+        load_balance(self)
         self._update_session_info_label()
         self._restore_geometry()
         self.finished.connect(lambda *_: self._cleanup())
@@ -2131,6 +2288,12 @@ class SSSCDialog(QDialog):
             except Exception:
                 pass
  
+        # OSC cameras: their curves are chosen by camera, not listed as filters.
+        from setiastro.saspro.spectral_osc import osc_cameras, osc_curve_names
+        self.osc_cameras = osc_cameras((self.user_custom_path, self.sasp_data_path))
+        _cam_curves = osc_curve_names(self.osc_cameras)
+        self.filter_list = [f for f in self.filter_list if f not in _cam_curves]
+
         self.sed_list.sort()
         self.filter_list.sort()
         self.sensor_list.sort()
@@ -2177,15 +2340,15 @@ class SSSCDialog(QDialog):
         self.lp_filter_combo  = _combo()
         self.lp_filter_combo2 = _combo()
         rgb_tip = self.tr(
-            "This channel's curve. Mono + filters: your filter (e.g. ANTLIA_V_PRO_SERIES_R). "
-            "OSC: the camera's color curve (e.g. SONY_COLOR_SENSOR_R-UVIRCUT behind a UV/IR cut); "
-            "DSLRs are listed by model.")
+            "This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot "
+            "colour camera, DSLR or smart telescope, choose it under Camera above: these rows then "
+            "show its own colour curves.")
         for cb in (self.r_filter_combo, self.g_filter_combo, self.b_filter_combo):
             cb.setToolTip(rgb_tip)
         for cb in (self.lp_filter_combo, self.lp_filter_combo2):
             cb.setToolTip(self.tr(
-                "Light-pollution or UV/IR-cut filters in the light path, or (None). Leave out a cut "
-                "filter the R, G and B curves already include (the -UVIRCUT ones)."))
+                "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC "
+                "camera's curves already include its own window."))
 
         form.addRow(self.tr("White Reference:"), self.star_combo)
         form.addRow(self.tr("R Filter:"), self.r_filter_combo)
@@ -2198,6 +2361,16 @@ class SSSCDialog(QDialog):
             lbl = form.labelForField(cb)
             if lbl is not None:
                 lbl.setToolTip(cb.toolTip())
+        from setiastro.saspro.spectral_osc import OscCameraChooser
+        self.osc_chooser = OscCameraChooser(
+            chain, getattr(self, "osc_cameras", {}),
+            (self.r_filter_combo, self.g_filter_combo, self.b_filter_combo),
+            filter_items=lambda: self.filter_list, settings_prefix="SSSC")
+        self.osc_chooser.add_rows(form, self.r_filter_combo)
+        from setiastro.saspro import spectral_nb
+        self.nb_balance_combo = spectral_nb.add_balance_row(
+            self, form, "SSSC", (self.r_filter_combo, self.g_filter_combo, self.b_filter_combo,
+                                 self.lp_filter_combo, self.lp_filter_combo2))
         note = QLabel(self.tr("No sensor curve: SSSC solves the sensor's response from the stars."))
         note.setWordWrap(True)
         note.setEnabled(False)            # the theme's quieter text colour
@@ -2212,7 +2385,13 @@ class SSSCDialog(QDialog):
         self.sasp_btn.setToolTip(
             self.tr("Plot the filter curves against any star's spectrum."))
         self.sasp_btn.clicked.connect(self.open_sasp_viewer)
+        self.nb_btn = QPushButton(self.tr("Narrowband…"))
+        self.nb_btn.setToolTip(self.tr(
+            "Narrowband filters from their line and bandwidth: one per channel on a mono camera\n"
+            "(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row."))
+        self.nb_btn.clicked.connect(lambda: spectral_nb.open_narrowband(self))
         tools.addWidget(self.curve_mgr_btn)
+        tools.addWidget(self.nb_btn)
         tools.addWidget(self.sasp_btn)
         chain_l = QVBoxLayout(chain)
         chain_l.addLayout(form)
@@ -2408,7 +2587,8 @@ class SSSCDialog(QDialog):
         self._run_state.watch(self.star_combo, self.r_filter_combo, self.g_filter_combo,
                               self.b_filter_combo, self.lp_filter_combo, self.lp_filter_combo2,
                               self.camera_label_edit, self.neutralize_chk, self.sep_thr_spin,
-                              self.auto_sigma_chk, self.nctrl_spin, self.max_stars_spin)
+                              self.auto_sigma_chk, self.nctrl_spin, self.max_stars_spin,
+                              self.osc_chooser.type_combo, self.osc_chooser.cam_combo)
         self.finished.connect(self._run_state.shutdown)
 
         # Grip + help: their own row, last in the controls column. The grip
@@ -2506,8 +2686,8 @@ class SSSCDialog(QDialog):
         if all(cb.currentText() == "(None)"
                for cb in (self.r_filter_combo, self.g_filter_combo, self.b_filter_combo)):
             point_at(self.r_filter_combo, self.tr(
-                "Pick the R, G and B curves here: your filters for a mono camera, or the camera's "
-                "own color curves for an OSC or DSLR."))
+                "Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart "
+                "telescope, choose One-shot colour (OSC) camera under Camera instead."))
             return
         if not self.star_combo.currentData():
             point_at(self.star_combo, self.tr(
@@ -2607,7 +2787,21 @@ class SSSCDialog(QDialog):
 
     def _on_curve_library_changed(self):
         self._reload_hdu_lists()
-        self._refresh_filter_combos()
+        osc = getattr(self, "osc_chooser", None)
+        if osc is not None and osc.is_osc():
+            # R/G/B show the camera's curves: only the LP rows and the camera
+            # list change.
+            for cb in (self.lp_filter_combo, self.lp_filter_combo2):
+                prev = cb.currentText()
+                cb.blockSignals(True)
+                cb.clear(); cb.addItem("(None)"); cb.addItems(self.filter_list)
+                idx = cb.findText(prev)
+                cb.setCurrentIndex(idx if idx >= 0 else 0)
+                cb.blockSignals(False)
+        else:
+            self._refresh_filter_combos()
+        if osc is not None:
+            osc.set_cameras(self.osc_cameras)
 
     def load_settings(self):
         s = QSettings()
@@ -2616,6 +2810,10 @@ class SSSCDialog(QDialog):
             val = s.value(key, "")
             if val:
                 idx = cb.findText(val)
+                if idx == -1:
+                    from setiastro.saspro.spectral_nb import ensure_item
+                    canon = ensure_item(cb, val)     # NB_ name no longer in the library
+                    idx = cb.findText(canon) if canon else -1
                 if idx != -1:
                     cb.setCurrentIndex(idx)
 
@@ -3718,6 +3916,16 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
                 self.tr("None of the stars detected in this image matched a catalog star."))
             return
 
+        # Saturated stars out, before the cap so it still fills.
+        n_sat = drop_saturated_matches(base, raw_matches)
+        if n_sat:
+            _sfcc_status(self, f"Left out {n_sat} saturated or nearly saturated stars "
+                               f"(their colours are clipped)")
+        if not raw_matches:
+            QMessageBox.warning(self, self.tr("No Matches"),
+                self.tr("Every matched star is saturated: there is none to measure a colour from."))
+            return
+
         MAX_PHOT_STARS = int(self.max_stars_spin.value()) if hasattr(self, "max_stars_spin") else 500
         if len(raw_matches) > MAX_PHOT_STARS:
             def _match_priority(m):
@@ -3759,6 +3967,11 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
         T_sys_R = T_R * LP
         T_sys_G = T_G * LP
         T_sys_B = T_B * LP
+
+        from setiastro.saspro import spectral_nb as _nb
+        nb_chain = _nb.ChainBands(wl_grid, (T_sys_R, T_sys_G, T_sys_B))
+        if nb_chain.narrow:
+            print(f"[SSSC] Narrowband chain: {nb_chain.summary()}")
 
         # The WHOLE green curve, as the green pixels see it. Until 2026-11-28
         # the expected green integrals used only the half-power core
@@ -3853,6 +4066,17 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
             if n_dropped:
                 _sfcc_status(self, f"{n_xp_only} Gaia XP stars: calibrating on XP spectra only "
                                    f"({n_dropped} Pickles-template stars left out).")
+        if nb_chain.balmer:
+            # Hot stars' Balmer absorption is deeper than their XP spectra show
+            # at XP's resolution: through a narrow H-alpha / H-beta filter they
+            # read fainter than their spectra predict.
+            raw_matches_with_spectrum, n_hot = _nb.drop_hot_stars(
+                raw_matches_with_spectrum,
+                lambda m: (self.star_list[int(m["sim_index"])]
+                           if 0 <= int(m["sim_index"]) < len(self.star_list) else {}))
+            if n_hot:
+                _sfcc_status(self, f"Narrow H-alpha / H-beta filter: {n_hot} hot stars "
+                                   f"(B-V < 0.4) left out.")
 
         n_with_spectrum = len(raw_matches_with_spectrum)
         _sfcc_status(self,
@@ -4016,6 +4240,7 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
                 prior_response=prior_sr,
                 n_ctrl=n_ctrl_pts,
                 status_cb=lambda m: _sfcc_status(self, m),
+                max_stage=1 if nb_chain.narrow else 3,
             )
         except Exception as e:
             QMessageBox.critical(self, self.tr("Solver Error"),
@@ -4044,6 +4269,20 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
         except Exception as e:
             print(f"[SSSC] White reference {ref_sed} unavailable ({e}); not applied.")
         print(f"[SSSC] White reference {ref_sed}: expected R/G {white_ref[0]:.4f}, B/G {white_ref[1]:.4f}")
+        if _nb.balance_choice(self) == _nb.LINE:
+            # Equal line flux: equal emission-line energy in each channel's line
+            # comes out equal.
+            lr = None
+            if nb_chain.lines is not None and not self.osc_chooser.is_osc():
+                lr = _nb.line_reference(wl_grid, (T_sys_R, T_sys_G_integrals, T_sys_B),
+                                        nb_chain.lines, photon_weight=True)
+            if lr:
+                white_ref = lr
+                print(f"[SSSC] Equal line flux at {', '.join(f'{x:.1f}' for x in nb_chain.lines)} nm: "
+                      f"R/G {lr[0]:.4f}, B/G {lr[1]:.4f}")
+            else:
+                print("[SSSC] Equal line flux needs one narrowband filter per channel on a mono "
+                      "camera; balancing on the white reference.")
 
         calibrated = apply_sssc_correction(
             img_float, sr, enriched,
@@ -4149,8 +4388,8 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
         if _s1 is not None and np.isfinite(_s1) and _s1 > SSSC_CURVE_MISMATCH_RMS:
             _curve_warning = self.tr(
                 "The stars do not follow these filter curves well (scalar fit residual {0:.0%}). "
-                "Check the filters chosen: an OSC camera behind a UV/IR cut needs the UV/IR-cut "
-                "curves, or the cut filter as LP/Cut.").format(_s1)
+                "Check the camera and filters chosen: for a one-shot colour camera pick it under "
+                "Camera, and add any UV/IR-cut or light-pollution filter you use as LP/Cut.").format(_s1)
             print(f"[SSSC] Stage 1 residual {_s1:.3f} > {SSSC_CURVE_MISMATCH_RMS}: curves may not match the camera")
         self._last_result = {
             "n_stars": len(enriched), "n_xp": n_xp, "n_pickles": n_pkl,

@@ -7956,6 +7956,7 @@ class AstroSuiteProMainWindow(
         # ----- Function bundle: run a sequence of steps on the target view(s) -----
         # ----- Function bundle: run a sequence of steps on the target view(s) -----
         if cid in ("function_bundle", "bundle_functions"):
+            from setiastro.saspro.function_bundle import run_bundle_step
 
             payload = payload or {}
             steps   = list((payload or {}).get("steps") or [])
@@ -7993,7 +7994,8 @@ class AstroSuiteProMainWindow(
                             print(f"[HCD]     BEGIN step[{i}/{len(steps)}] cid={cid2}", flush=True)
                             QApplication.processEvents()
                             try:
-                                self._handle_command_drop(st, target_sw=sw)
+                                # a step that opens its result in a new view hands it on
+                                sw = run_bundle_step(self, st, sw)
                                 print(f"[HCD]     END   step[{i}/{len(steps)}] cid={cid2} OK", flush=True)
                             except Exception as e:
                                 print(f"[HCD]     END   step[{i}/{len(steps)}] cid={cid2} ERROR={e!r}", flush=True)
@@ -8023,7 +8025,7 @@ class AstroSuiteProMainWindow(
                                 print(f"[HCD]     BEGIN step[{i}/{len(steps)}] cid={cid2}", flush=True)
                                 QApplication.processEvents()
                                 try:
-                                    self._handle_command_drop(st, target_sw=sw)
+                                    sw = run_bundle_step(self, st, sw)
                                     print(f"[HCD]     END   step[{i}/{len(steps)}] cid={cid2} OK", flush=True)
                                 except Exception as e:
                                     print(f"[HCD]     END   step[{i}/{len(steps)}] cid={cid2} ERROR={e!r}", flush=True)
@@ -8064,7 +8066,11 @@ class AstroSuiteProMainWindow(
                 QApplication.processEvents()
 
                 try:
-                    self._handle_command_drop(st, target_sw=target_sw if inherit else None)
+                    if inherit:
+                        # a step that opens its result in a new view hands it on
+                        target_sw = run_bundle_step(self, st, target_sw)
+                    else:
+                        self._handle_command_drop(st, target_sw=None)
                     print(
                         f"[HCD]   END   step[{i}/{len(steps)}]{' (CC)' if is_cc else ''} cid={cid2} OK",
                         flush=True,

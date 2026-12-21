@@ -206,6 +206,8 @@ def _want_text(kind: str, want: dict, codes) -> str:
         parts.append(str(want["filter"]))
     if want.get("gain") is not None:
         parts.append(_t("gain {0:g}").format(want["gain"]))
+    if kind == "dark" and "offset" in codes and want.get("offset") is not None:
+        parts.append(_t("offset {0:g}").format(want["offset"]))
     if kind == "dark" and want.get("temp") is not None:
         parts.append("{0:+.0f} °C".format(want["temp"]))
     if "size" in codes and want.get("size"):
@@ -213,12 +215,54 @@ def _want_text(kind: str, want: dict, codes) -> str:
     return ", ".join(parts)
 
 
+FRAMES_NAMED = 3    # off frames a hint names before "and N more"
+
+
+def _frame_problem_text(kind: str, code: str, master, frame) -> str:
+    """One frame against its master: '-7 °C, dark -15 °C'."""
+    if code == "size":
+        return _t("{0}, master {1}").format(frame, master)
+    if code == "exposure":
+        return _t("{0:g} s, dark {1:g} s").format(frame, master)
+    if code == "gain":
+        return _t("gain {0:g}, master {1:g}").format(frame, master)
+    if code == "offset":
+        return _t("offset {0:g}, master {1:g}").format(frame, master)
+    if code == "temp":
+        return _t("{0:+.0f} °C, dark {1:+.0f} °C").format(frame, master)
+    return _cal_problem_text(kind, code, master, frame)
+
+
+def _off_frames_text(kind: str, off, n: int) -> str:
+    """The master fits most of the group: name the frames it doesn't, and why."""
+    shown = []
+    for name, codes in off[:FRAMES_NAMED]:
+        what = "; ".join(dict.fromkeys(_frame_problem_text(kind, *c) for c in codes))
+        shown.append("{0} ({1})".format(name, what))
+    names = ", ".join(shown)
+    if len(off) > FRAMES_NAMED:
+        names += " " + _t("and {0} more").format(len(off) - FRAMES_NAMED)
+    if kind == "dark":
+        return _t("Frames this master dark doesn't match ({0} of {1}): {2}. The others match "
+                  "it. Run anyway, or give those frames their own dark on the Lights tab: "
+                  "select them, right-click, Override Dark Frame.").format(len(off), n, names)
+    return _t("Frames this master flat doesn't match ({0} of {1}): {2}. The others match "
+              "it. Run anyway, or give those frames their own flat on the Lights tab: "
+              "select them, right-click, Override Flat Frame.").format(len(off), n, names)
+
+
 def pick_hint(kind: str, spec: dict) -> str:
-    """Under a group's master list in the window: what would fix it."""
+    """Under a group's master list in the window: what would fix it. When the
+    master fits most of the group, the frames it doesn't fit, by name; when
+    it fits none, the master that would."""
     if not spec.get("problems"):
         return ""
     if spec.get("match_loaded"):
         return _t("A loaded master matches these frames: pick it in the list.")
+    off = list(spec.get("off_frames") or ())
+    n = int(spec.get("n_frames") or 0)
+    if off and len(off) < n:
+        return _off_frames_text(kind, off, n)
     want = _want_text(kind, spec.get("want"), {p[0] for p in spec["problems"]})
     if kind == "dark":
         return _t("No loaded master dark is {0}. Build one from darks shot that way, or "

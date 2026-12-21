@@ -81,6 +81,17 @@ edit.</p>
       (R&nbsp;=&nbsp;G&nbsp;=&nbsp;B). Default G2V, the Sun. The correction divides
       every star's expected colour by this star's, through the same filter curves
       (&sect;2.4). It does <i>not</i> affect the solved R(&lambda;).</li>
+  <li><b>Camera</b> &mdash; <i>Mono camera + filters</i>, or <i>One-shot colour
+      (OSC) camera</i>. For an OSC camera, DSLR or smart telescope, choose it in
+      <b>OSC camera</b> (type part of the name, e.g. <code>533</code> or
+      <code>Seestar</code>): its own R, G and B curves fill the R/G/B rows, greyed
+      out. Those curves are the Bayer filters times the sensor's QE (and the
+      camera's UV/IR-cut window, where it has one), so SSSC solves for what the
+      published curves leave out rather than for the whole QE. A camera with a
+      clear (AR) window passes infrared: put the UV/IR-cut or light-pollution
+      filter you use in an LP/Cut row. Each camera's tooltip names its sensor,
+      window and the curves' source; switching back to mono brings your filters
+      back. The <a href="sfcc.html" style="color:#88ffcc;">SPCC help</a> (&sect;1, The settings) has the details.</li>
   <li><b>R / G / B Filter</b> &mdash; the channel filter curves. Reliable
       interferometric data for these is published by every reputable filter
       vendor, so filter curves <i>are</i> an input to SSSC &mdash; the only
@@ -116,9 +127,49 @@ edit.</p>
             field.</li>
         <li><b>Max stars</b> &mdash; max stars used for photometry (default 500).
             Stars are chosen brightest-first with Gaia-spectrum stars
-            prioritized; dim stars add noise, not accuracy.</li>
+            prioritized; dim stars add noise, not accuracy. Saturated and
+            nearly saturated stars are left out before the count is filled.</li>
       </ul></li>
 </ul>
+
+<h3>Narrowband filters</h3>
+<p>For narrowband data, <a href="nbextract.html" style="color:#88ffcc;">NBExtract</a>
+is still the better route: it splits the image into its lines and you treat each one
+as a mono image. When you do want SSSC on a narrowband image, <b>Narrowband&hellip;</b>
+(next to <b>Filter / Sensor Curves&hellip;</b>) builds the filters from their line
+and bandwidth:</p>
+<ul>
+  <li><b>Mono camera: one narrowband filter per channel</b> &mdash; pick each
+      channel's line and FWHM, or click <b>SHO</b> / <b>HOO</b>. The filters are
+      named by line and width (<code>NB_SII_3NM</code>, <code>NB_HA_3NM</code>,
+      <code>NB_OIII_3NM</code>) and the camera switches to <i>Mono camera +
+      filters</i>.</li>
+  <li><b>Multi-band filter</b> (dual, tri or quad band, e.g. on an OSC camera)
+      &mdash; tick its lines and set each FWHM. It goes in an LP/Cut row, e.g.
+      <code>NB_OIII_7NM+HA_7NM</code>, and the OSC camera stays chosen.</li>
+</ul>
+<p>Use the FWHM the filter's maker publishes. In fast optics (about f/4 and
+faster) the passband shifts a few nm to the blue and widens: use the maker's
+fast-optics figures, or add 1&ndash;2&nbsp;nm. The curves are flat-topped with
+steep sides and a 95&nbsp;% peak. They are saved to your curve library, where the
+Curve Manager can edit them. A preset, shortcut or command line that names an
+<code>NB_</code> filter this computer doesn't have builds it from the name.</p>
+<p><b>Narrowband balance</b> appears when every channel has one narrowband
+filter on a mono camera:</p>
+<ul>
+  <li><b>White stars</b> (default) &mdash; the White Reference star comes out
+      white, as with broadband filters. Each filter sees only a sliver of the
+      star's spectrum, so the balance is set by starlight at three
+      wavelengths.</li>
+  <li><b>Equal line flux</b> &mdash; equal emission-line energy in each channel's
+      line comes out equal, so the nebula shows its real line ratios (H&alpha;
+      usually dominates). Stars come out tinted.</li>
+</ul>
+<p>Through a narrow H&alpha; or H&beta; filter (15&nbsp;nm or narrower), hot stars
+(B&minus;V below 0.4, or Gaia BP&minus;RP below 0.6) are left out. Their Balmer
+absorption is deeper than the Gaia XP spectra show at XP's resolution, so they
+read fainter than their spectra predict. The cut is skipped if it would leave
+fewer than 20 stars. SSSC stops at Stage&nbsp;1 with narrowband filters: its later stages fit how the response changes with a star's broadband colour, which a narrowband filter barely sees (&sect;2.2).</p>
 
 <h3>What Calibrate does</h3>
 <p>Finding the stars and their spectra is mechanically identical to SFCC (same
@@ -129,9 +180,14 @@ measured where they were found; the old two-step window detected them all over
 again for the solve. The calibrators are the stars with a Gaia XP spectrum;
 Pickles templates (from SIMBAD spectral types) fill in only when there are fewer
 than 50 of them, because a template is a dust-free spectrum and predicts a
-reddened star too blue. Then the calibrators are measured, the response is solved
-at the highest bootstrap stage the field supports (&sect;2.2), the correction is
-applied, and the solution is saved to the session history.</p>
+reddened star too blue. Saturated and nearly saturated stars are left out
+before the <b>Max stars</b> count is filled, with the same test as SPCC's (see
+the SPCC doc, &sect;2.4): a clipped core gives the star a wrong colour, and a
+few of them tilt the fit. The log line &ldquo;Left out N saturated or nearly
+saturated stars&rdquo; gives the count. Then the calibrators are measured, the
+response is solved at the highest bootstrap stage the field supports
+(&sect;2.2), the correction is applied, and the solution is saved to the
+session history.</p>
 
 <h3>Session memory &mdash; the long game</h3>
 <p>SSSC accumulates calibration quality across runs. Every solve is saved,
@@ -186,22 +242,27 @@ see the SFCC doc for reading them). The suptitle names the stage reached, star
 count, and per-stage RMS waterfall.</p>
 <p>An amber warning under the summary means the stars do not follow the chosen
 filter curves (the scalar Stage&nbsp;1 fit leaves more than 8&nbsp;%; about 2&nbsp;%
-is normal). The usual cause is an OSC camera behind a UV/IR cut described by
-UV-cut-only curves: pick the UV/IR-cut curves, or add the cut filter as
-LP/Cut.</p>
+is normal). The usual cause is a colour camera whose curves don't match how it
+was used: pick the camera under <b>Camera</b>, and if it has a clear window, add
+the UV/IR-cut or light-pollution filter you image through as LP/Cut.</p>
 
-<h4>Panel 1 &mdash; Solved R(&lambda;) per channel</h4>
-<p>The headline plot. For <b>Stage&nbsp;3</b> each channel's own solved
-<code>R(&lambda;)</code> is drawn as a solid colored line (R red, G green, B blue)
-<i>inside its filter passband</i>, with the three filter transmission curves
-shaded faintly behind. For <b>Stage&nbsp;1/2</b> a single stitched dashed grey
+<h4>Panel 1 &mdash; Measured response per channel</h4>
+<p>The headline plot. For <b>Stage&nbsp;3</b> each channel's measured response
+is drawn as a solid colored line (R red, G green, B blue): its filter curve
+times the solved <code>R(&lambda;)</code>, scaled so that where the stars agree
+with the filter curve the solid line lies on the dotted one. Where it leaves
+the dotted curve, the stars say the channel responds more or less there than
+the curve does. The three filter curves are dotted and shaded faintly behind.
+(Before 2026-12-21 the panel drew <code>R(&lambda;)</code> by itself across
+each curve's whole range, held flat past its outer points, which looked as if
+light far outside a filter's band counted fully.) For <b>Stage&nbsp;1/2</b> a single stitched dashed grey
 composite is drawn instead, because the stages don't solve for the detailed
 shape. If a manufacturer QE curve is passed in (not by default), it's
 overlaid in dashed amber for comparison. This panel is the plot that
 <i>replaces the QE datasheet</i>: it's what the solver saw, through this
 camera, on this night. A healthy Stage&nbsp;3 result shows three smooth
-response lobes, one per channel, each covering its own filter without wild
-spikes or dropouts.</p>
+response lobes, one per channel, each following its own filter curve
+closely, without wild spikes or dropouts.</p>
 
 <h4>Panel 2 &mdash; Residuals before / after</h4>
 <p>Scatter of fractional residuals <code>(meas/exp &minus; 1)</code> in R/G
@@ -214,16 +275,23 @@ reference. If a residual slope or curvature remains, the curves (or the
 model) do not describe this camera well.</p>
 
 <h4>Panel 3 &mdash; Calibration quality by stage (the waterfall)</h4>
-<p>A horizontal bar chart with one row per bootstrap stage, bar length =
-fractional-residual RMS, <b>shorter is better</b>. Stages that ran show as
-coloured bars with their RMS number; a green <code>&#9660; delta</code>
-annotation on the right side of a row quantifies the improvement
-<i>over the previous stage</i>. Stages that did not run show as faint
+<p>A horizontal bar chart with one row per bootstrap stage. Each bar is the
+stars' <b>colour error after that stage's correction</b>: every star's
+corrected R/G and B/G against its expected colour, the RMS of the fractional
+differences. <b>Shorter is better</b>. Every bar is the same measure on the
+same stars, so the bars compare directly (&sect;2.3). Stages that ran show as
+coloured bars with their number. Stages that did not run show as faint
 placeholder bars with an italic note (<i>&ldquo;need 142 more stars&rdquo;</i>
-or <i>&ldquo;Requires DR4 + multi-night airmass data&rdquo;</i>). The small
-monospace block at the bottom right of this panel reports the final gains
-<code>k_R, k_G=1, k_B</code> and the B&minus;V span of the calibrator
-population &mdash; the two numbers that gate stage selection.</p>
+or <i>&ldquo;DR4 + multi-night&rdquo;</i>).</p>
+<p>A Stage&nbsp;3 run colours the image with Stage&nbsp;2's colour model
+(&sect;2.5, <i>What drives the pixel correction</i>), so its bar is the same
+length as Stage&nbsp;2's and says so. What Stage&nbsp;3 adds is the measured
+<code>R(&lambda;)</code> in Panel&nbsp;1. How well that fits the stars is on
+Panel&nbsp;1's legend, beside the flat curves' fit to the same stars. That
+number is measured on the stars' measured colours, so it is not comparable
+with the bars. Until 2026-12-21 the Stage&nbsp;3 bar <i>was</i> that number,
+on fewer stars, and it often drew longer than Stage&nbsp;2's although the
+image was the same.</p>
 
 <h4>Panel 4 &mdash; Calibrator spectral coverage</h4>
 <p>Histogram of the <code>B&minus;V</code> colour index of the valid
@@ -251,6 +319,19 @@ made with; a step with an empty preset uses whatever the SSSC window has saved.<
 <p>A run from a shortcut or bundle plate-solves an image that isn't solved yet,
 and is saved to the session history like a run from the window. Scripts can
 call it as <code>ctx.run_command('sssc', {})</code>.</p>
+<p>From the command line, with no window:
+<code>setiastrosuitepro process sssc -i stack.fits -o sssc.fits</code>. Options
+left out take the settings saved in this window; <code>--camera-label</code>
+names the session history the run is saved to, and
+<code>setiastrosuitepro process sssc --list-curves</code> lists the filter
+and camera names. <code>--osc-camera "ASI533MC Pro"</code> picks an OSC camera
+instead of R/G/B filters (a unique part of the name is enough). An unsolved
+image is plate-solved first.</p>
+<p>Narrowband filters are named by line and width and need no curve:
+<code>--r-filter NB_SII_3NM --g-filter NB_HA_3NM --b-filter NB_OIII_3NM</code>,
+or <code>--lp-filter NB_OIII_7NM+HA_7NM</code> for a dual-band filter (see
+<i>Narrowband filters</i> above). <code>--nb-balance line</code> picks Equal line
+flux, <code>white</code> White stars.</p>
 
 <h2>2. Technical details</h2>
 <p class="tech-lead">RGB only. The core departure from SFCC: SSSC never
@@ -295,8 +376,12 @@ colour span of the population:</p>
 <div class="eq">Stage = 3   if  N &ge; 200  AND  Δ(B-V) &ge; 1.5
          2   if  50 &le; N &lt; 200
          1   if  N &lt; 50</div>
-<p>Stage&nbsp;3 is kept unless its RMS is more than 1.25&times; Stage&nbsp;2's
-(&sect;2.5). With a field of 50 or more Gaia XP stars, <code>N</code> counts only
+<p>With narrowband filters in the chain (&sect;1, <i>Narrowband filters</i>)
+the solve stops at Stage&nbsp;1: Stages&nbsp;2 and 3 fit how each channel's
+response changes with a star's broadband colour, and a narrowband filter sees too
+little of the spectrum for that.</p>
+<p>Stage&nbsp;3 is kept unless its <code>R(&lambda;)</code> fits its own stars
+more than 1.25&times; worse than flat curves do (&sect;2.5). With a field of 50 or more Gaia XP stars, <code>N</code> counts only
 those: Pickles templates fill in below that.</p>
 
 <h3>2.3 Stage 1 &mdash; scalar per-channel gains</h3>
@@ -308,10 +393,10 @@ is the median ratio of ratios:</p>
 <p>with <code>k_G = 1</code> (G is the reference), each gain clipped to
 <code>[0.1, 10]</code>. Equivalent to a traditional scalar SPCC white
 balance &mdash; but computed with no QE curve.</p>
-<p>Every stage's RMS is a fractional residual on the same 3&sigma;-clipped stars:
-for Stage&nbsp;1, <code>(m/k)/exp &minus; 1</code>; for Stage&nbsp;2,
-<code>p(m)/exp &minus; 1</code>; for Stage&nbsp;3, the measured ratio against the
-solved one. (Until 2026-11-28 Stage&nbsp;1 used <code>k&middot;m</code> and
+<p>Every stage's RMS is the stars' colour error after its correction, a
+fractional residual on the same 3&sigma;-clipped stars: for Stage&nbsp;1,
+<code>(m/k)/exp &minus; 1</code>; for Stage&nbsp;2 and for a Stage&nbsp;3 run
+(which applies Stage&nbsp;2's model), <code>p(m)/exp &minus; 1</code>. (Until 2026-11-28 Stage&nbsp;1 used <code>k&middot;m</code> and
 Stage&nbsp;2 <code>m/p(m)</code>, which measure the gain, not the fit: 0.31 and
 0.17 on ngc1333, where the true numbers are 0.018 and 0.017.) A Stage&nbsp;1
 RMS above 0.08 raises the curve-mismatch warning.</p>
@@ -407,6 +492,23 @@ keeps <code>R(&lambda;)</code> smooth; stars beyond 3&sigma; (MAD) are dropped o
 each pass, and only stars Stage&nbsp;2's clip kept take part at all. One overall
 level is free and is fixed by mean(<code>a^(G)</code>) = 1, which keeps the
 channels' relative levels: the camera's channel balance.</p>
+<p><b>Held to the filter curves.</b> The smoothness penalty only charges for
+curvature, so a straight tilt across a band was free, and star colours pin
+the shape inside a band only weakly. On a real 2600MC frame with the right
+curves, <code>R(&lambda;)</code> came out as ramps from 2.2 down to 0 that
+predicted stars the fit had not seen no better than a flat
+<code>R(&lambda;)</code>. A second penalty now pulls each channel toward a
+flat <code>R(&lambda;)</code>, which is the filter curve's own shape. Its
+strength is chosen on every run by held-out stars: the solve is repeated five
+times, each time on four fifths of the stars and scored on the fifth it left
+out, and the flattest shape that scores within one standard error of the best
+is kept. A small but steady gain can still come from something in the frame
+that goes with star colour (a colour error that changes across the field, for
+example), so the shape is also kept within &plusmn;50&nbsp;% of each channel's
+mean. A camera's own departures from its curves (QE, atmosphere) stay well
+inside that; in simulations they reached about 22&nbsp;%. The log line
+&ldquo;Stage 3: R(&lambda;) held to the filter curves' shape&rdquo; gives the
+strength chosen.</p>
 <p>This replaced (2026-11-28) a coordinate descent in colour-ratio space,
 which stepped control values by &plusmn;10&ndash;20&nbsp;%. That is about
 1&nbsp;% in an integral, coarser than the colour signal it chases, so the curve
@@ -424,13 +526,22 @@ no longer seed it. Each session's control values are stored with their
 covariance (&sect;2.6); that is what the multi-session Stage&nbsp;4 needs to
 combine sessions, each weighted by how well it was measured.</p>
 
-<h4>Guard</h4>
-<p>Stage&nbsp;3 is a physical model (one <code>R(&lambda;)</code> per channel for
-every star); Stage&nbsp;2 is a free quadratic fitted straight to the ratios. So
-Stage&nbsp;3's ratio RMS can sit a little above Stage&nbsp;2's and still be right.
-Far above means a wrong solve (unsuitable curves, a pathological field):</p>
-<div class="matheq">\mathrm{if}\;\mathrm{RMS}_3>1.25\,\mathrm{RMS}_2\;\Rightarrow\;\mathrm{keep\ Stage\ 2}</div>
-<p>and nothing from the rejected solve is saved.</p>
+<h4>How well R(&lambda;) fits, and the guard</h4>
+<p>The fit is scored on the stars the solve kept, by their measured colours:
+each star's measured R/G and B/G against what <code>R(&lambda;)</code>
+predicts, as an RMS of the fractional differences. The same stars are scored
+with a flat <code>R(&lambda;)</code> (the filter curves as they are, one gain
+per channel: Stage&nbsp;1's model). The log line &ldquo;Stage 3 R(&lambda;)
+fits N stars' measured colours to &hellip; (flat filter curves: &hellip;)&rdquo;
+and Panel&nbsp;1's legend give both. On an NGC&nbsp;6819 2600MC master with
+the right curves: 10.7&nbsp;% against 13.5&nbsp;% flat.</p>
+<p>A flat <code>R(&lambda;)</code> is one of the shapes the solve can return,
+so fitting its own stars clearly worse than flat means the solve failed:</p>
+<div class="matheq">\mathrm{if}\;\mathrm{RMS}_{R(\lambda)}>1.25\,\mathrm{RMS}_{\mathrm{flat}}\;\Rightarrow\;\mathrm{keep\ Stage\ 2}</div>
+<p>and nothing from the rejected solve is saved. Until 2026-12-21 the guard
+compared the <code>R(&lambda;)</code> fit with Stage&nbsp;2's colour error,
+two different measures on different stars; on real data it threw out nearly
+every Stage&nbsp;3.</p>
 
 <h4>What drives the pixel correction</h4>
 <p>Even for a Stage&nbsp;3 solve, the per-pixel correction applied to the

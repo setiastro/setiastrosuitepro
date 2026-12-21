@@ -1090,6 +1090,84 @@ def measure_stars_rgb_photometry(img_rgb_f32: np.ndarray, xs, ys, r, rin, rout) 
     return out
 
 
+def saturated_star_mask(img_rgb: np.ndarray, xs, ys, rs, *, frac: float = 0.95) -> np.ndarray:
+    """True for each star too bright to measure a colour from.
+
+    A star is flagged when its core (the pixels within r of its centre) is
+    flat-topped in some channel, 4 or more pixels within 0.3 % of that
+    channel's peak, or reaches `frac` of the brightest cores' level in any
+    channel. The brightest cores stand for the level the frame clips at: a
+    calibrated master does not clip at 1.0 once darks and flats are applied.
+    The same test as NBExtract's (nbextract.star_aperture_photometry).
+
+    A clipped core loses a different share of its flux in each channel, so
+    the star's measured colour is wrong, and a few such stars tilt the colour
+    fit (46 of 500 calibrators on an NGC 6819 master, 2026-12-21). When no
+    star is saturated this costs the one or two brightest.
+
+    Stars whose core has no finite pixel are not flagged here; the
+    photometry drops them itself.
+    """
+    xs = np.asarray(xs, dtype=np.float64)
+    ys = np.asarray(ys, dtype=np.float64)
+    n = int(xs.size)
+    flagged = np.zeros(n, dtype=bool)
+    if n == 0:
+        return flagged
+    rs = np.broadcast_to(np.asarray(rs, dtype=np.float64), (n,))
+    img = np.asarray(img_rgb)
+    if img.ndim == 2:
+        img = img[..., None]
+    H, W = img.shape[:2]
+    nch = min(3, img.shape[2])
+    scale = 255.0 if img.dtype == np.uint8 else 1.0
+    peaks = np.full((n, nch), np.nan, dtype=np.float64)
+    for i in range(n):
+        x, y, r = float(xs[i]), float(ys[i]), float(rs[i])
+        if not (np.isfinite(x) and np.isfinite(y) and np.isfinite(r)):
+            continue
+        rr = int(np.ceil(r))
+        x0 = max(0, int(x) - rr); x1 = min(W, int(x) + rr + 2)
+        y0 = max(0, int(y) - rr); y1 = min(H, int(y) + rr + 2)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        gy, gx = np.mgrid[y0:y1, x0:x1]
+        inside = np.hypot(gx - x, gy - y) <= r
+        if not inside.any():
+            continue
+        core = img[y0:y1, x0:x1, :nch][inside].astype(np.float64) / scale
+        for c in range(nch):
+            v = core[:, c]
+            v = v[np.isfinite(v)]
+            if v.size == 0:
+                continue
+            top = float(v.max())
+            peaks[i, c] = top
+            if top > 0 and int(np.count_nonzero(v >= top * (1.0 - 0.003))) >= 4:
+                flagged[i] = True
+    ok = np.all(np.isfinite(peaks), axis=1)
+    if np.any(ok):
+        ref = peaks[ok].max(axis=0)
+        near = ok & np.any(peaks >= frac * ref[None, :], axis=1) & np.all(ref > 0)
+        flagged |= near
+    return flagged
+
+
+def drop_saturated_matches(img_rgb: np.ndarray, matches: list) -> int:
+    """Remove (in place) the matched stars saturated_star_mask flags, each
+    measured over the photometry aperture r = clip(2.5 a, 2, 12). Returns how
+    many were removed."""
+    if not matches:
+        return 0
+    rs = [float(np.clip(2.5 * float(m.get("a", 1.5)), 2.0, 12.0)) for m in matches]
+    sat = saturated_star_mask(img_rgb, [float(m["x"]) for m in matches],
+                              [float(m["y"]) for m in matches], rs)
+    n = int(np.count_nonzero(sat))
+    if n:
+        matches[:] = [m for m, s in zip(matches, sat) if not s]
+    return n
+
+
 _SASP_TABLE_CACHE: dict = {}      # path -> ((mtime_ns, size), {EXTNAME: {...}})
 
 
@@ -1145,6 +1223,15 @@ def _read_sasp_tables(paths, names, value_col: str) -> dict:
             if t is not None and "WAVELENGTH" in t and value_col in t:
                 out[n] = (_ensure_angstrom(np.asarray(t["WAVELENGTH"]).astype(float)),
                           np.asarray(t[value_col]).astype(float))
+    if value_col == "THROUGHPUT":
+        # An NB_ narrowband name no file holds (a preset from another computer,
+        # the command line) is built from the line and bandwidth it names.
+        from setiastro.saspro.spectral_nb import curve as _nb_curve
+        for n in want:
+            if n not in out:
+                c = _nb_curve(n)
+                if c is not None:
+                    out[n] = c
     return out
 
 
@@ -1952,6 +2039,11 @@ class SFCCDialog(QDialog):
         # (custom filters / sensors) is user data and is never touched.
         self._factory = snapshot_controls(self)
         self.load_settings()
+        if getattr(self, "osc_chooser", None) is not None:     # NBExtract has no camera rows
+            self.osc_chooser.load_saved()
+        if getattr(self, "nb_balance_combo", None) is not None:  # NBExtract has none
+            from setiastro.saspro.spectral_nb import load_balance
+            load_balance(self)
 
         # persist combobox choices
         self.r_filter_combo.currentIndexChanged.connect(self.save_r_filter_setting)
@@ -2138,19 +2230,19 @@ class SFCCDialog(QDialog):
         self.lp_filter_combo  = _combo(self.filter_list)
         self.lp_filter_combo2 = _combo(self.filter_list)
         self.sens_combo.setToolTip(self.tr(
-            "The sensor's QE curve, applied to every channel. Mono camera: its chip (e.g. IMX571). "
-            "OSC or DSLR using its own color curves for R, G and B: 100%_QE_CURVE, since those "
-            "curves already include the sensor."))
+            "The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a "
+            "one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold "
+            "the sensor."))
         rgb_tip = self.tr(
-            "This channel's curve. Mono + filters: your filter (e.g. ANTLIA_V_PRO_SERIES_R). "
-            "OSC: the camera's color curve (e.g. SONY_COLOR_SENSOR_R-UVIRCUT behind a UV/IR cut); "
-            "DSLRs are listed by model.")
+            "This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot "
+            "colour camera, DSLR or smart telescope, choose it under Camera above: these rows then "
+            "show its own colour curves.")
         for cb in (self.r_filter_combo, self.g_filter_combo, self.b_filter_combo):
             cb.setToolTip(rgb_tip)
         for cb in (self.lp_filter_combo, self.lp_filter_combo2):
             cb.setToolTip(self.tr(
-                "Light-pollution or UV/IR-cut filters in the light path, or (None). Leave out a cut "
-                "filter the R, G and B curves already include (the -UVIRCUT ones)."))
+                "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC "
+                "camera's curves already include its own window."))
 
         form.addRow(self.tr("Select White Reference:"), self.star_combo)
         form.addRow(self.tr("Sensor (QE):"), self.sens_combo)
@@ -2164,6 +2256,17 @@ class SFCCDialog(QDialog):
             lbl = form.labelForField(cb)
             if lbl is not None:
                 lbl.setToolTip(cb.toolTip())
+        from setiastro.saspro.spectral_osc import OscCameraChooser
+        self.osc_chooser = OscCameraChooser(
+            chain, getattr(self, "osc_cameras", {}),
+            (self.r_filter_combo, self.g_filter_combo, self.b_filter_combo),
+            sens_combo=self.sens_combo, filter_items=lambda: self.filter_list,
+            sensor_items=lambda: self.sensor_list, settings_prefix="SFCC")
+        self.osc_chooser.add_rows(form, self.sens_combo)
+        from setiastro.saspro import spectral_nb
+        self.nb_balance_combo = spectral_nb.add_balance_row(
+            self, form, "SFCC", (self.r_filter_combo, self.g_filter_combo, self.b_filter_combo,
+                                 self.lp_filter_combo, self.lp_filter_combo2))
 
         tools = QHBoxLayout()
         self.curve_mgr_btn = QPushButton(self.tr("Filter / Sensor Curves…"))
@@ -2175,7 +2278,13 @@ class SFCCDialog(QDialog):
         self.open_sasp_btn.setToolTip(self.tr(
             "Plot the filter, sensor and star curves against each other."))
         self.open_sasp_btn.clicked.connect(self.open_sasp_viewer)
+        self.nb_btn = QPushButton(self.tr("Narrowband…"))
+        self.nb_btn.setToolTip(self.tr(
+            "Narrowband filters from their line and bandwidth: one per channel on a mono camera\n"
+            "(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row."))
+        self.nb_btn.clicked.connect(lambda: spectral_nb.open_narrowband(self))
         tools.addWidget(self.curve_mgr_btn)
+        tools.addWidget(self.nb_btn)
         tools.addWidget(self.open_sasp_btn)
         form.addRow(tools)
         col.addWidget(chain)
@@ -2257,7 +2366,8 @@ class SFCCDialog(QDialog):
         self._run_state.watch(self.star_combo, self.sens_combo, self.r_filter_combo,
                               self.g_filter_combo, self.b_filter_combo, self.lp_filter_combo,
                               self.lp_filter_combo2, self.neutralize_chk, self.sep_thr_spin,
-                              self.auto_sigma_chk)
+                              self.auto_sigma_chk, self.osc_chooser.type_combo,
+                              self.osc_chooser.cam_combo)
         self.finished.connect(self._run_state.shutdown)
 
         # Grip + help: their own row, last in the controls column. The grip
@@ -2344,13 +2454,13 @@ class SFCCDialog(QDialog):
         if all(cb.currentText() == "(None)"
                for cb in (self.r_filter_combo, self.g_filter_combo, self.b_filter_combo)):
             point_at(self.r_filter_combo, self.tr(
-                "Pick the R, G and B curves here: your filters for a mono camera, or the camera's "
-                "own color curves for an OSC or DSLR."))
+                "Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart "
+                "telescope, choose One-shot colour (OSC) camera under Camera instead."))
             return False
         if self.sens_combo.currentText() == "(None)":
             point_at(self.sens_combo, self.tr(
-                "Pick the sensor curve here: your camera's chip for a mono camera, or "
-                "100%_QE_CURVE when R, G and B are an OSC or DSLR's own color curves."))
+                "Pick your mono camera's sensor (its chip) here. For a one-shot colour camera, "
+                "choose One-shot colour (OSC) camera under Camera instead."))
             return False
         doc = self.doc_manager.get_active_document()
         img = getattr(doc, "image", None) if doc is not None else None
@@ -2403,12 +2513,8 @@ class SFCCDialog(QDialog):
 
     def _reload_hdu_lists(self):
         self.sed_list = []
-        with fits.open(self.sasp_data_path, mode="readonly", memmap=False) as base:
-            for hdu in base:
-                if isinstance(hdu, fits.BinTableHDU) and hdu.header.get("CTYPE","").upper()=="SED":
-                    self.sed_list.append(hdu.header["EXTNAME"])
-
         self.filter_list = []; self.sensor_list = []
+        # One pass per file: the library has ~600 tables, and each header read costs.
         for path in (self.sasp_data_path, self.user_custom_path):
             with fits.open(path, mode="readonly", memmap=False) as hdul:
                 for hdu in hdul:
@@ -2416,6 +2522,15 @@ class SFCCDialog(QDialog):
                     c = hdu.header.get("CTYPE","").upper(); e = hdu.header.get("EXTNAME","")
                     if c=="FILTER": self.filter_list.append(e)
                     elif c=="SENSOR": self.sensor_list.append(e)
+                    elif c=="SED" and path == self.sasp_data_path: self.sed_list.append(e)
+        # OSC cameras: their curves are chosen by camera, not listed as filters.
+        from setiastro.saspro.spectral_osc import osc_cameras, osc_curve_names
+        self.osc_cameras = osc_cameras((self.user_custom_path, self.sasp_data_path))
+        _cam_curves = osc_curve_names(self.osc_cameras)
+        # Every filter curve, the cameras' too: a chain without the camera rows
+        # (NBExtract's hidden one) must still hold SPCC's saved R/G/B.
+        self.filter_list_all = sorted(self.filter_list)
+        self.filter_list = [f for f in self.filter_list if f not in _cam_curves]
         self.sed_list.sort(); self.filter_list.sort(); self.sensor_list.sort()
 
     def load_settings(self):
@@ -2424,6 +2539,10 @@ class SFCCDialog(QDialog):
             val = s.value(key, "")
             if val:
                 idx = cb.findText(val)
+                if idx == -1 and cb is not self.sens_combo:
+                    from setiastro.saspro.spectral_nb import ensure_item
+                    canon = ensure_item(cb, val)     # NB_ name no longer in the library
+                    idx = cb.findText(canon) if canon else -1
                 if idx != -1:
                     cb.setCurrentIndex(idx)
 
@@ -2559,6 +2678,16 @@ class SFCCDialog(QDialog):
 
     def refresh_filter_sensor_lists(self):
         self._reload_hdu_lists()
+        osc = getattr(self, "osc_chooser", None)
+        if osc is not None and osc.is_osc():
+            # R/G/B and the sensor show the camera's curves: only the LP rows
+            # and the camera list change.
+            for cb in (self.lp_filter_combo, self.lp_filter_combo2):
+                prev = cb.currentText()
+                cb.clear(); cb.addItem("(None)"); cb.addItems(self.filter_list)
+                idx = cb.findText(prev);  cb.setCurrentIndex(idx if idx != -1 else 0)
+            osc.set_cameras(self.osc_cameras)
+            return
         current_r = self.r_filter_combo.currentText()
         current_g = self.g_filter_combo.currentText()
         current_b = self.b_filter_combo.currentText()
@@ -2566,10 +2695,11 @@ class SFCCDialog(QDialog):
         current_lp  = self.lp_filter_combo.currentText()
         current_lp2 = self.lp_filter_combo2.currentText()
 
+        rgb_list = self.filter_list if osc is not None else getattr(self, "filter_list_all", self.filter_list)
         for cb, lst, prev in [
-            (self.r_filter_combo, self.filter_list, current_r),
-            (self.g_filter_combo, self.filter_list, current_g),
-            (self.b_filter_combo, self.filter_list, current_b),
+            (self.r_filter_combo, rgb_list, current_r),
+            (self.g_filter_combo, rgb_list, current_g),
+            (self.b_filter_combo, rgb_list, current_b),
         ]:
             cb.clear(); cb.addItem("(None)"); cb.addItems(lst)
             idx = cb.findText(prev);  cb.setCurrentIndex(idx if idx != -1 else 0)
@@ -2580,6 +2710,8 @@ class SFCCDialog(QDialog):
 
         self.sens_combo.clear(); self.sens_combo.addItem("(None)"); self.sens_combo.addItems(self.sensor_list)
         idx = self.sens_combo.findText(current_s); self.sens_combo.setCurrentIndex(idx if idx != -1 else 0)
+        if osc is not None:
+            osc.set_cameras(self.osc_cameras)
 
     # ── WCS utilities ──────────────────────────────────────────────────
     def calculate_orientation(self, header):
@@ -4199,6 +4331,16 @@ class SFCCDialog(QDialog):
                 self.tr("None of the stars detected in this image matched a catalog star."))
             return
 
+        # ── Saturated stars out, before the cap so it still fills ─────────
+        n_sat = drop_saturated_matches(base, raw_matches)
+        if n_sat:
+            _sfcc_status(self, f"Left out {n_sat} saturated or nearly saturated stars "
+                               f"(their colours are clipped)")
+        if not raw_matches:
+            QMessageBox.warning(self, self.tr("No Matches"),
+                self.tr("Every matched star is saturated: there is none to measure a colour from."))
+            return
+
         # ── Cap to brightest 500 by SEP flux ──────────────────────────────
         MAX_PHOT_STARS = 500
         if len(raw_matches) > MAX_PHOT_STARS:
@@ -4243,6 +4385,11 @@ class SFCCDialog(QDialog):
         LP1 = interp_tp(*load_curve(lp_filt))   if lp_filt  != "(None)" else np.ones_like(wl_grid)
         LP2 = interp_tp(*load_curve(lp_filt2))  if lp_filt2 != "(None)" else np.ones_like(wl_grid)
         LP  = LP1 * LP2
+
+        from setiastro.saspro import spectral_nb as _nb
+        nb_chain = _nb.ChainBands(wl_grid, (T_R * LP, T_G * LP, T_B * LP))
+        if nb_chain.narrow:
+            print(f"[SPCC] Narrowband chain: {nb_chain.summary()}")
 
         # Photon-counting: a sensor counts photons, and a photon's energy is
         # hc/λ, so the counts a spectrum F_λ gives through T are ∫F_λ·λ·T dλ.
@@ -4345,6 +4492,17 @@ class SFCCDialog(QDialog):
             if n_dropped:
                 _sfcc_status(self, f"{n_xp_only} Gaia XP stars: calibrating on XP spectra only "
                                    f"({n_dropped} Pickles-template stars left out).")
+        if nb_chain.balmer:
+            # Hot stars' Balmer absorption is deeper than their XP spectra show
+            # at XP's resolution: through a narrow H-alpha / H-beta filter they
+            # read fainter than their spectra predict.
+            raw_matches_with_spectrum, n_hot = _nb.drop_hot_stars(
+                raw_matches_with_spectrum,
+                lambda m: (self.star_list[int(m["sim_index"])]
+                           if 0 <= int(m["sim_index"]) < len(self.star_list) else {}))
+            if n_hot:
+                _sfcc_status(self, f"Narrow H-alpha / H-beta filter: {n_hot} hot stars "
+                                   f"(B-V < 0.4) left out.")
 
         n_total_matches = len(raw_matches_with_spectrum)
 
@@ -4626,6 +4784,21 @@ class SFCCDialog(QDialog):
         if not (np.isfinite(ref_RG) and ref_RG > 0 and np.isfinite(ref_BG) and ref_BG > 0):
             ref_RG = ref_BG = 1.0
         print(f"[SPCC] White reference {ref_sed_name}: expected R/G {ref_RG:.4f}, B/G {ref_BG:.4f}")
+        if _nb.balance_choice(self) == _nb.LINE:
+            # Equal line flux: equal emission-line energy in each channel's line
+            # comes out equal (T_sys already holds the photon weighting).
+            _osc = getattr(self, "osc_chooser", None)
+            lr = None
+            if nb_chain.lines is not None and not (_osc is not None and _osc.is_osc()):
+                lr = _nb.line_reference(wl_grid, (T_sys_R, T_sys_G, T_sys_B), nb_chain.lines,
+                                        photon_weight=False)
+            if lr:
+                ref_RG, ref_BG = lr
+                print(f"[SPCC] Equal line flux at {', '.join(f'{x:.1f}' for x in nb_chain.lines)} nm: "
+                      f"R/G {ref_RG:.4f}, B/G {ref_BG:.4f}")
+            else:
+                print("[SPCC] Equal line flux needs one narrowband filter per channel on a mono "
+                      "camera; balancing on the white reference.")
 
         calibrated = img_float.copy()
         G = calibrated[..., 1]
@@ -4817,6 +4990,10 @@ class SFCCDialog(QDialog):
                         wl = _ensure_angstrom(d["WAVELENGTH"].astype(float))
                         tp = d["THROUGHPUT"].astype(float)
                         return wl, tp
+            from setiastro.saspro.spectral_nb import curve as _nb_curve
+            c = _nb_curve(ext)
+            if c is not None:
+                return c
             raise KeyError(f"Curve '{ext}' not found")
 
         def load_sed(ext):

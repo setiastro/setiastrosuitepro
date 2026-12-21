@@ -9000,6 +9000,320 @@ Changes only what you see (Export Video included): metrics, flags, moves and Sen
       <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
       <translation>हर फ़िल्टर के फ़्रेमों को हर एक्सपोज़र अवधि के अलग शीर्षक के बजाय एक ही शीर्षक के नीचे दिखाता है, ताकि किसी कॉलम से क्रमबद्ध करने पर सभी एक साथ क्रम में आएँ। गुणवत्ता पूर्व-फ़्लैग करें और ग्रेड कॉलम अब भी हर एक्सपोज़र अवधि की तुलना अलग से करते हैं।</translation>
     </message>
+    <message>
+      <source>Whole set</source>
+      <translation>पूरा सेट</translation>
+    </message>
+    <message>
+      <source>Tracking / guiding</source>
+      <translation>ट्रैकिंग / गाइडिंग</translation>
+    </message>
+    <message>
+      <source>Doubled stars / guider jump</source>
+      <translation>दोहरे तारे / गाइडर जंप</translation>
+    </message>
+    <message>
+      <source>Out of focus</source>
+      <translation>फ़ोकस से बाहर</translation>
+    </message>
+    <message>
+      <source>Bad light (LP, Moon, dawn / dusk)</source>
+      <translation>खराब रोशनी (प्रकाश प्रदूषण, चंद्रमा, भोर / संध्या)</translation>
+    </message>
+    <message>
+      <source>Haze / clouds</source>
+      <translation>धुंध / बादल</translation>
+    </message>
+    <message>
+      <source>Satellite / plane trails (noted, not flagged)</source>
+      <translation>सैटेलाइट / विमान ट्रेल (नोट किए गए, फ़्लैग नहीं)</translation>
+    </message>
+    <message>
+      <source>Notes: 3-5σ from the night (not flagged)</source>
+      <translation>नोट: रात से 3-5σ (फ़्लैग नहीं)</translation>
+    </message>
+    <message>
+      <source>Select Directory and a dropped folder load only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>"निर्देशिका चुनें" और ड्रैग करके छोड़ा गया फ़ोल्डर केवल लाइट फ़्रेम लोड करते हैं: फ़ोल्डर के फ्लैट, डार्क, बायस फ़्रेम और मास्टर शामिल नहीं किए जाते। फ़्रेम का प्रकार पहले उसके हेडर (IMAGETYP) से, फिर उस सबफ़ोल्डर के नाम से जिसमें वह है (Lights, Flats, Darks, Bias), फिर उसके फ़ाइल नाम से तय होता है। जिस फ़्रेम की पहचान किसी से नहीं होती, वह लोड किया जाता है।</translation>
+    </message>
+    <message>
+      <source>Interactive Metrics, Culling, and Analysis</source>
+      <translation>इंटरैक्टिव मेट्रिक्स, छँटाई और विश्लेषण</translation>
+    </message>
+    <message>
+      <source>Measures every frame (FWHM, eccentricity, background, star count, grade), plots the
+results in the Frame Metrics window, where you can flag outliers, and judges each
+frame against every frame of its filter (same target, filter and exposure) and
+against the rest of its night, the larger difference counting: bad light,
+focus, tracking, doubled stars (guider jump / wind), haze / clouds and satellite trails.
+5σ or more is flagged; 3-5σ gets a note. The Quality column and the Analysis
+Summary window say why. Measured once per set of frames; clicking again reopens the
+windows and keeps your own flag changes.</source>
+      <translation>हर फ़्रेम मापता है (FWHM, उत्केंद्रता, पृष्ठभूमि, तारों की संख्या, ग्रेड), परिणामों को
+फ्रेम मेट्रिक्स विंडो में प्लॉट करता है, जहाँ आप असामान्य फ़्रेम फ़्लैग कर सकते हैं, और हर फ़्रेम
+की तुलना उसके फ़िल्टर के हर फ़्रेम (वही लक्ष्य, फ़िल्टर और एक्सपोज़र) से और उसकी रात के
+बाकी फ़्रेमों से करता है, जिनमें से बड़ा अंतर गिना जाता है: खराब रोशनी,
+फ़ोकस, ट्रैकिंग, दोहरे तारे (गाइडर जंप / हवा), धुंध / बादल और सैटेलाइट ट्रेल।
+5σ या अधिक पर फ़्लैग होता है; 3-5σ पर नोट मिलता है। गुणवत्ता कॉलम और
+विश्लेषण सारांश विंडो कारण बताते हैं। फ़्रेमों के हर सेट के लिए एक बार मापा जाता है; फिर से क्लिक करने पर
+विंडो फिर से खुलती हैं और आपके अपने फ़्लैग बदलाव बने रहते हैं।</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. The analysis and the Grade column still compare each exposure length on its own.</source>
+      <translation>हर फ़िल्टर के फ़्रेमों को हर एक्सपोज़र अवधि के अलग शीर्षक के बजाय एक ही शीर्षक के नीचे दिखाता है, ताकि किसी कॉलम से क्रमबद्ध करने पर सभी एक साथ क्रम में आएँ। विश्लेषण और ग्रेड कॉलम अब भी हर एक्सपोज़र अवधि की तुलना अलग से करते हैं।</translation>
+    </message>
+    <message>
+      <source>Filled in by Interactive Metrics, Culling, and Analysis.</source>
+      <translation>"इंटरैक्टिव मेट्रिक्स, छँटाई और विश्लेषण" द्वारा भरा जाता है।</translation>
+    </message>
+    <message>
+      <source>Why the analysis flagged or noted the frame.</source>
+      <translation>विश्लेषण ने फ़्रेम को क्यों फ़्लैग या नोट किया।</translation>
+    </message>
+    <message>
+      <source>Load frames first: click Select Images, or Select Directory for a whole folder. You can also drop files or folders on this window.</source>
+      <translation>पहले फ़्रेम लोड करें: "चित्र चुनें" पर, या पूरे फ़ोल्डर के लिए "निर्देशिका चुनें" पर क्लिक करें। आप इस विंडो पर फ़ाइलें या फ़ोल्डर छोड़ भी सकते हैं।</translation>
+    </message>
+    <message>
+      <source>No frames are flagged yet. Click a frame and press F to flag it, or use Interactive Metrics, Culling, and Analysis.</source>
+      <translation>अभी कोई फ़्रेम फ़्लैग नहीं है। किसी फ़्रेम पर क्लिक करके उसे फ़्लैग करने के लिए F दबाएँ, या "इंटरैक्टिव मेट्रिक्स, छँटाई और विश्लेषण" का उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>No images to judge.</source>
+      <translation>आकलन के लिए कोई छवि नहीं है।</translation>
+    </message>
+    <message>
+      <source>Analysis flagged {0} of {1}. The Quality column and the Analysis Summary say why.</source>
+      <translation>विश्लेषण ने {1} में से {0} को फ़्लैग किया। गुणवत्ता कॉलम और विश्लेषण सारांश कारण बताते हैं।</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure.</source>
+      <translation>{0} का आकलन नहीं हुआ: उनके लक्ष्य, फ़िल्टर और एक्सपोज़र के 5 से कम फ़्रेम हैं।</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>AI मॉडल:</translation>
+    </message>
+    <message>
+      <source>{0} frame was not counted: its only marks were shorter than {1} px (cosmic rays or hot pixels) or an amp-glow ray at the frame edge.
+</source>
+      <translation>{0} फ़्रेम नहीं गिना गया: उस पर केवल {1} px से छोटे निशान (कॉस्मिक किरणें या हॉट पिक्सेल) या फ़्रेम के किनारे पर amp-glow की किरण थी।
+</translation>
+    </message>
+    <message>
+      <source>{0} frames were not counted: their only marks were shorter than {1} px (cosmic rays or hot pixels) or amp-glow rays at the frame edge.
+</source>
+      <translation>{0} फ़्रेम नहीं गिने गए: उन पर केवल {1} px से छोटे निशान (कॉस्मिक किरणें या हॉट पिक्सेल) या फ़्रेम के किनारे पर amp-glow की किरणें थीं।
+</translation>
+    </message>
+    <message>
+      <source>Nothing judged yet. Clear Flags removed the findings; Judge Again brings them back.</source>
+      <translation>अभी तक किसी का आकलन नहीं हुआ। "फ़्लैग साफ़ करें" ने निष्कर्ष हटा दिए; "फिर से आकलन करें" उन्हें वापस लाता है।</translation>
+    </message>
+    <message>
+      <source>The analysis flagged {0} of {1} frames.</source>
+      <translation>विश्लेषण ने {1} फ़्रेमों में से {0} को फ़्लैग किया।</translation>
+    </message>
+    <message>
+      <source>{0} are flagged now.</source>
+      <translation>अभी फ़्लैग किए गए फ़्रेम: {0}।</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure, or not measured.</source>
+      <translation>{0} का आकलन नहीं हुआ: उनके लक्ष्य, फ़िल्टर और एक्सपोज़र के 5 से कम फ़्रेम हैं, या उन्हें मापा नहीं गया।</translation>
+    </message>
+    <message>
+      <source>Nothing Blink can open was dropped. It opens FITS, XISF, TIFF, PNG, JPEG and camera raw files, and folders of them.</source>
+      <translation>छोड़ी गई सामग्री में ऐसा कुछ नहीं है जिसे Blink खोल सके। यह FITS, XISF, TIFF, PNG, JPEG और कैमरा RAW फ़ाइलें, और उनके फ़ोल्डर खोलता है।</translation>
+    </message>
+    <message>
+      <source>Those frames are already in the list.</source>
+      <translation>वे फ़्रेम पहले से ही सूची में हैं।</translation>
+    </message>
+    <message>
+      <source>No light frames in what was dropped.</source>
+      <translation>छोड़ी गई सामग्री में कोई लाइट फ़्रेम नहीं है।</translation>
+    </message>
+    <message>
+      <source>Skipped 1 dropped item Blink can't open.</source>
+      <translation>ड्रैग करके छोड़ी गई 1 वस्तु अनदेखी की गई, जिसे Blink नहीं खोल सकता।</translation>
+    </message>
+    <message>
+      <source>Skipped {0} dropped items Blink can't open.</source>
+      <translation>ड्रैग करके छोड़ी गई {0} वस्तुएँ अनदेखी की गईं, जिन्हें Blink नहीं खोल सकता।</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): the sky is saturated</source>
+      <translation>खराब रोशनी (प्रकाश प्रदूषण, चंद्रमा या भोर / संध्या): आकाश संतृप्त है</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): brighter sky, {0:.0f}σ</source>
+      <translation>खराब रोशनी (प्रकाश प्रदूषण, चंद्रमा या भोर / संध्या): अधिक चमकीला आकाश, {0:.0f}σ</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}σ</source>
+      <translation>खराब रोशनी (प्रकाश प्रदूषण, चंद्रमा या भोर / संध्या): आकाश +{0:.0f}%, {1:.0f}σ</translation>
+    </message>
+    <message>
+      <source>soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.0f}σ</source>
+      <translation>धुंधले तारे (सीइंग या फ़ोकस): FWHM {0:.1f} बनाम इस फ़िल्टर का {1:.1f} px, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}σ</source>
+      <translation>फ़ोकस से बाहर: FWHM {0:.1f} बनाम {1:.1f} px, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} px, {1:.1f}x the ideal {2:.1f} px</source>
+      <translation>फ़ोकस से बाहर: FWHM {0:.1f} px, आदर्श {2:.1f} px का {1:.1f}x</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>ट्रैकिंग / गाइडिंग: तारे चौड़ाई से {0:.1f}x लंबे (इस रात के लिए सामान्य: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars dragged into {0} parallel streaks</source>
+      <translation>ट्रैकिंग / गाइडिंग: तारे {0} समानांतर लकीरों में खिंचे हुए</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.0f}σ</source>
+      <translation>ट्रैकिंग / गाइडिंग: उत्केंद्रता {0:.2f} बनाम इस फ़िल्टर का {1:.2f}, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}σ</source>
+      <translation>ट्रैकिंग / गाइडिंग: उत्केंद्रता {0:.2f} बनाम {1:.2f}, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind): second image {0:.0f} px away</source>
+      <translation>दोहरे तारे (गाइडर जंप / हवा): दूसरी छवि {0:.0f} px दूर</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind)</source>
+      <translation>दोहरे तारे (गाइडर जंप / हवा)</translation>
+    </message>
+    <message>
+      <source>guider jump / wind: {0:.1f}x the stars of the frames either side</source>
+      <translation>गाइडर जंप / हवा: दोनों ओर के फ़्रेमों के {0:.1f}x तारे</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}σ</source>
+      <translation>धुंध / बादल: {0} तारे बनाम इस फ़िल्टर के {1:.0f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f}, {2:.1f}σ</source>
+      <translation>धुंध / बादल: {0} तारे बनाम {1:.0f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: {0:.1f}σ</source>
+      <translation>अधिक चमकीला आकाश: {0:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: +{0:.0f}%, {1:.1f}σ</source>
+      <translation>अधिक चमकीला आकाश: +{0:.0f}%, {1:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}σ</source>
+      <translation>अधिक धुंधले तारे: FWHM {0:.1f} बनाम इस फ़िल्टर का {1:.1f} px, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}σ</source>
+      <translation>अधिक धुंधले तारे: FWHM {0:.1f} बनाम {1:.1f} px, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>soft all night: FWHM {0:.1f}x the ideal {1:.1f} px</source>
+      <translation>पूरी रात धुंधले तारे: FWHM आदर्श {1:.1f} px का {0:.1f}x</translation>
+    </message>
+    <message>
+      <source>slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>थोड़े खिंचे हुए तारे: चौड़ाई से {0:.1f}x लंबे (इस रात के लिए सामान्य: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.1f}σ</source>
+      <translation>अधिक लंबूतरे तारे: उत्केंद्रता {0:.2f} बनाम इस फ़िल्टर का {1:.2f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}σ</source>
+      <translation>अधिक लंबूतरे तारे: उत्केंद्रता {0:.2f} बनाम {1:.2f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars, {0:.0f} px away</source>
+      <translation>तारों की हल्की दूसरी छवि, {0:.0f} px दूर</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars</source>
+      <translation>तारों की हल्की दूसरी छवि</translation>
+    </message>
+    <message>
+      <source>{0} satellite / plane trails</source>
+      <translation>{0} सैटेलाइट / विमान ट्रेल</translation>
+    </message>
+    <message>
+      <source>satellite / plane trail across {0:.0f}% of the frame</source>
+      <translation>फ़्रेम के {0:.0f}% हिस्से में फैली सैटेलाइट / विमान ट्रेल</translation>
+    </message>
+    <message>
+      <source>brighter sky (+{0:.0f}%)</source>
+      <translation>अधिक चमकीला आकाश (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>very bright sky (+{0:.0f}%)</source>
+      <translation>बहुत चमकीला आकाश (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>noisy brighter sky (+{0:.0f}%)</source>
+      <translation>शोरयुक्त, अधिक चमकीला आकाश (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f} vs {1:.2f})</source>
+      <translation>असमान पृष्ठभूमि ({0:.2f} बनाम {1:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f})</source>
+      <translation>असमान पृष्ठभूमि ({0:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background</source>
+      <translation>असमान पृष्ठभूमि</translation>
+    </message>
+    <message>
+      <source>few stars ({0} vs {1:.0f})</source>
+      <translation>कम तारे ({0} बनाम {1:.0f})</translation>
+    </message>
+    <message>
+      <source>no stars (high end {0:.0f})</source>
+      <translation>कोई तारा नहीं (सबसे अच्छे फ़्रेमों में {0:.0f} तारे)</translation>
+    </message>
+    <message>
+      <source>soft stars (FWHM {0:.1f} vs {1:.1f})</source>
+      <translation>धुंधले तारे (FWHM {0:.1f} बनाम {1:.1f})</translation>
+    </message>
+    <message>
+      <source>eccentricity {0:.2f} vs {1:.2f}</source>
+      <translation>उत्केंद्रता {0:.2f} बनाम {1:.2f}</translation>
+    </message>
+    <message>
+      <source>trailing (ecc {0:.2f} vs {1:.2f}, FWHM {2:.1f} vs {3:.1f})</source>
+      <translation>ट्रेलिंग (उत्केंद्रता {0:.2f} बनाम {1:.2f}, FWHM {2:.1f} बनाम {3:.1f})</translation>
+    </message>
+    <message>
+      <source>no stars in this set</source>
+      <translation>इस सेट में कोई तारा नहीं</translation>
+    </message>
+    <message>
+      <source>no stars, sky much brighter than the rest of the target</source>
+      <translation>कोई तारा नहीं, आकाश लक्ष्य के बाकी फ़्रेमों से बहुत अधिक चमकीला</translation>
+    </message>
+    <message>
+      <source>kept: the only frame on this part of the sky</source>
+      <translation>रखा गया: आकाश के इस हिस्से पर एकमात्र फ़्रेम</translation>
+    </message>
+    <message>
+      <source>low grade ({0:.0f})</source>
+      <translation>कम ग्रेड ({0:.0f})</translation>
+    </message>
+    <message>
+      <source>low grade</source>
+      <translation>कम ग्रेड</translation>
+    </message>
   </context>
   <context>
     <name>BlinkTab</name>
@@ -11144,6 +11458,320 @@ Changes only what you see (Export Video included): metrics, flags, moves and Sen
     <message>
       <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
       <translation>हर फ़िल्टर के फ़्रेमों को हर एक्सपोज़र अवधि के अलग शीर्षक के बजाय एक ही शीर्षक के नीचे दिखाता है, ताकि किसी कॉलम से क्रमबद्ध करने पर सभी एक साथ क्रम में आएँ। गुणवत्ता पूर्व-फ़्लैग करें और ग्रेड कॉलम अब भी हर एक्सपोज़र अवधि की तुलना अलग से करते हैं।</translation>
+    </message>
+    <message>
+      <source>Whole set</source>
+      <translation>पूरा सेट</translation>
+    </message>
+    <message>
+      <source>Tracking / guiding</source>
+      <translation>ट्रैकिंग / गाइडिंग</translation>
+    </message>
+    <message>
+      <source>Doubled stars / guider jump</source>
+      <translation>दोहरे तारे / गाइडर जंप</translation>
+    </message>
+    <message>
+      <source>Out of focus</source>
+      <translation>फ़ोकस से बाहर</translation>
+    </message>
+    <message>
+      <source>Bad light (LP, Moon, dawn / dusk)</source>
+      <translation>खराब रोशनी (प्रकाश प्रदूषण, चंद्रमा, भोर / संध्या)</translation>
+    </message>
+    <message>
+      <source>Haze / clouds</source>
+      <translation>धुंध / बादल</translation>
+    </message>
+    <message>
+      <source>Satellite / plane trails (noted, not flagged)</source>
+      <translation>सैटेलाइट / विमान ट्रेल (नोट किए गए, फ़्लैग नहीं)</translation>
+    </message>
+    <message>
+      <source>Notes: 3-5σ from the night (not flagged)</source>
+      <translation>नोट: रात से 3-5σ (फ़्लैग नहीं)</translation>
+    </message>
+    <message>
+      <source>Select Directory and a dropped folder load only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>"निर्देशिका चुनें" और ड्रैग करके छोड़ा गया फ़ोल्डर केवल लाइट फ़्रेम लोड करते हैं: फ़ोल्डर के फ्लैट, डार्क, बायस फ़्रेम और मास्टर शामिल नहीं किए जाते। फ़्रेम का प्रकार पहले उसके हेडर (IMAGETYP) से, फिर उस सबफ़ोल्डर के नाम से जिसमें वह है (Lights, Flats, Darks, Bias), फिर उसके फ़ाइल नाम से तय होता है। जिस फ़्रेम की पहचान किसी से नहीं होती, वह लोड किया जाता है।</translation>
+    </message>
+    <message>
+      <source>Interactive Metrics, Culling, and Analysis</source>
+      <translation>इंटरैक्टिव मेट्रिक्स, छँटाई और विश्लेषण</translation>
+    </message>
+    <message>
+      <source>Measures every frame (FWHM, eccentricity, background, star count, grade), plots the
+results in the Frame Metrics window, where you can flag outliers, and judges each
+frame against every frame of its filter (same target, filter and exposure) and
+against the rest of its night, the larger difference counting: bad light,
+focus, tracking, doubled stars (guider jump / wind), haze / clouds and satellite trails.
+5σ or more is flagged; 3-5σ gets a note. The Quality column and the Analysis
+Summary window say why. Measured once per set of frames; clicking again reopens the
+windows and keeps your own flag changes.</source>
+      <translation>हर फ़्रेम मापता है (FWHM, उत्केंद्रता, पृष्ठभूमि, तारों की संख्या, ग्रेड), परिणामों को
+फ्रेम मेट्रिक्स विंडो में प्लॉट करता है, जहाँ आप असामान्य फ़्रेम फ़्लैग कर सकते हैं, और हर फ़्रेम
+की तुलना उसके फ़िल्टर के हर फ़्रेम (वही लक्ष्य, फ़िल्टर और एक्सपोज़र) से और उसकी रात के
+बाकी फ़्रेमों से करता है, जिनमें से बड़ा अंतर गिना जाता है: खराब रोशनी,
+फ़ोकस, ट्रैकिंग, दोहरे तारे (गाइडर जंप / हवा), धुंध / बादल और सैटेलाइट ट्रेल।
+5σ या अधिक पर फ़्लैग होता है; 3-5σ पर नोट मिलता है। गुणवत्ता कॉलम और
+विश्लेषण सारांश विंडो कारण बताते हैं। फ़्रेमों के हर सेट के लिए एक बार मापा जाता है; फिर से क्लिक करने पर
+विंडो फिर से खुलती हैं और आपके अपने फ़्लैग बदलाव बने रहते हैं।</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. The analysis and the Grade column still compare each exposure length on its own.</source>
+      <translation>हर फ़िल्टर के फ़्रेमों को हर एक्सपोज़र अवधि के अलग शीर्षक के बजाय एक ही शीर्षक के नीचे दिखाता है, ताकि किसी कॉलम से क्रमबद्ध करने पर सभी एक साथ क्रम में आएँ। विश्लेषण और ग्रेड कॉलम अब भी हर एक्सपोज़र अवधि की तुलना अलग से करते हैं।</translation>
+    </message>
+    <message>
+      <source>Filled in by Interactive Metrics, Culling, and Analysis.</source>
+      <translation>"इंटरैक्टिव मेट्रिक्स, छँटाई और विश्लेषण" द्वारा भरा जाता है।</translation>
+    </message>
+    <message>
+      <source>Why the analysis flagged or noted the frame.</source>
+      <translation>विश्लेषण ने फ़्रेम को क्यों फ़्लैग या नोट किया।</translation>
+    </message>
+    <message>
+      <source>Load frames first: click Select Images, or Select Directory for a whole folder. You can also drop files or folders on this window.</source>
+      <translation>पहले फ़्रेम लोड करें: "चित्र चुनें" पर, या पूरे फ़ोल्डर के लिए "निर्देशिका चुनें" पर क्लिक करें। आप इस विंडो पर फ़ाइलें या फ़ोल्डर छोड़ भी सकते हैं।</translation>
+    </message>
+    <message>
+      <source>No frames are flagged yet. Click a frame and press F to flag it, or use Interactive Metrics, Culling, and Analysis.</source>
+      <translation>अभी कोई फ़्रेम फ़्लैग नहीं है। किसी फ़्रेम पर क्लिक करके उसे फ़्लैग करने के लिए F दबाएँ, या "इंटरैक्टिव मेट्रिक्स, छँटाई और विश्लेषण" का उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>No images to judge.</source>
+      <translation>आकलन के लिए कोई छवि नहीं है।</translation>
+    </message>
+    <message>
+      <source>Analysis flagged {0} of {1}. The Quality column and the Analysis Summary say why.</source>
+      <translation>विश्लेषण ने {1} में से {0} को फ़्लैग किया। गुणवत्ता कॉलम और विश्लेषण सारांश कारण बताते हैं।</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure.</source>
+      <translation>{0} का आकलन नहीं हुआ: उनके लक्ष्य, फ़िल्टर और एक्सपोज़र के 5 से कम फ़्रेम हैं।</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>AI मॉडल:</translation>
+    </message>
+    <message>
+      <source>{0} frame was not counted: its only marks were shorter than {1} px (cosmic rays or hot pixels) or an amp-glow ray at the frame edge.
+</source>
+      <translation>{0} फ़्रेम नहीं गिना गया: उस पर केवल {1} px से छोटे निशान (कॉस्मिक किरणें या हॉट पिक्सेल) या फ़्रेम के किनारे पर amp-glow की किरण थी।
+</translation>
+    </message>
+    <message>
+      <source>{0} frames were not counted: their only marks were shorter than {1} px (cosmic rays or hot pixels) or amp-glow rays at the frame edge.
+</source>
+      <translation>{0} फ़्रेम नहीं गिने गए: उन पर केवल {1} px से छोटे निशान (कॉस्मिक किरणें या हॉट पिक्सेल) या फ़्रेम के किनारे पर amp-glow की किरणें थीं।
+</translation>
+    </message>
+    <message>
+      <source>Nothing judged yet. Clear Flags removed the findings; Judge Again brings them back.</source>
+      <translation>अभी तक किसी का आकलन नहीं हुआ। "फ़्लैग साफ़ करें" ने निष्कर्ष हटा दिए; "फिर से आकलन करें" उन्हें वापस लाता है।</translation>
+    </message>
+    <message>
+      <source>The analysis flagged {0} of {1} frames.</source>
+      <translation>विश्लेषण ने {1} फ़्रेमों में से {0} को फ़्लैग किया।</translation>
+    </message>
+    <message>
+      <source>{0} are flagged now.</source>
+      <translation>अभी फ़्लैग किए गए फ़्रेम: {0}।</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure, or not measured.</source>
+      <translation>{0} का आकलन नहीं हुआ: उनके लक्ष्य, फ़िल्टर और एक्सपोज़र के 5 से कम फ़्रेम हैं, या उन्हें मापा नहीं गया।</translation>
+    </message>
+    <message>
+      <source>Nothing Blink can open was dropped. It opens FITS, XISF, TIFF, PNG, JPEG and camera raw files, and folders of them.</source>
+      <translation>छोड़ी गई सामग्री में ऐसा कुछ नहीं है जिसे Blink खोल सके। यह FITS, XISF, TIFF, PNG, JPEG और कैमरा RAW फ़ाइलें, और उनके फ़ोल्डर खोलता है।</translation>
+    </message>
+    <message>
+      <source>Those frames are already in the list.</source>
+      <translation>वे फ़्रेम पहले से ही सूची में हैं।</translation>
+    </message>
+    <message>
+      <source>No light frames in what was dropped.</source>
+      <translation>छोड़ी गई सामग्री में कोई लाइट फ़्रेम नहीं है।</translation>
+    </message>
+    <message>
+      <source>Skipped 1 dropped item Blink can't open.</source>
+      <translation>ड्रैग करके छोड़ी गई 1 वस्तु अनदेखी की गई, जिसे Blink नहीं खोल सकता।</translation>
+    </message>
+    <message>
+      <source>Skipped {0} dropped items Blink can't open.</source>
+      <translation>ड्रैग करके छोड़ी गई {0} वस्तुएँ अनदेखी की गईं, जिन्हें Blink नहीं खोल सकता।</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): the sky is saturated</source>
+      <translation>खराब रोशनी (प्रकाश प्रदूषण, चंद्रमा या भोर / संध्या): आकाश संतृप्त है</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): brighter sky, {0:.0f}σ</source>
+      <translation>खराब रोशनी (प्रकाश प्रदूषण, चंद्रमा या भोर / संध्या): अधिक चमकीला आकाश, {0:.0f}σ</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}σ</source>
+      <translation>खराब रोशनी (प्रकाश प्रदूषण, चंद्रमा या भोर / संध्या): आकाश +{0:.0f}%, {1:.0f}σ</translation>
+    </message>
+    <message>
+      <source>soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.0f}σ</source>
+      <translation>धुंधले तारे (सीइंग या फ़ोकस): FWHM {0:.1f} बनाम इस फ़िल्टर का {1:.1f} px, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}σ</source>
+      <translation>फ़ोकस से बाहर: FWHM {0:.1f} बनाम {1:.1f} px, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} px, {1:.1f}x the ideal {2:.1f} px</source>
+      <translation>फ़ोकस से बाहर: FWHM {0:.1f} px, आदर्श {2:.1f} px का {1:.1f}x</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>ट्रैकिंग / गाइडिंग: तारे चौड़ाई से {0:.1f}x लंबे (इस रात के लिए सामान्य: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars dragged into {0} parallel streaks</source>
+      <translation>ट्रैकिंग / गाइडिंग: तारे {0} समानांतर लकीरों में खिंचे हुए</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.0f}σ</source>
+      <translation>ट्रैकिंग / गाइडिंग: उत्केंद्रता {0:.2f} बनाम इस फ़िल्टर का {1:.2f}, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}σ</source>
+      <translation>ट्रैकिंग / गाइडिंग: उत्केंद्रता {0:.2f} बनाम {1:.2f}, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind): second image {0:.0f} px away</source>
+      <translation>दोहरे तारे (गाइडर जंप / हवा): दूसरी छवि {0:.0f} px दूर</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind)</source>
+      <translation>दोहरे तारे (गाइडर जंप / हवा)</translation>
+    </message>
+    <message>
+      <source>guider jump / wind: {0:.1f}x the stars of the frames either side</source>
+      <translation>गाइडर जंप / हवा: दोनों ओर के फ़्रेमों के {0:.1f}x तारे</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}σ</source>
+      <translation>धुंध / बादल: {0} तारे बनाम इस फ़िल्टर के {1:.0f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f}, {2:.1f}σ</source>
+      <translation>धुंध / बादल: {0} तारे बनाम {1:.0f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: {0:.1f}σ</source>
+      <translation>अधिक चमकीला आकाश: {0:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: +{0:.0f}%, {1:.1f}σ</source>
+      <translation>अधिक चमकीला आकाश: +{0:.0f}%, {1:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}σ</source>
+      <translation>अधिक धुंधले तारे: FWHM {0:.1f} बनाम इस फ़िल्टर का {1:.1f} px, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}σ</source>
+      <translation>अधिक धुंधले तारे: FWHM {0:.1f} बनाम {1:.1f} px, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>soft all night: FWHM {0:.1f}x the ideal {1:.1f} px</source>
+      <translation>पूरी रात धुंधले तारे: FWHM आदर्श {1:.1f} px का {0:.1f}x</translation>
+    </message>
+    <message>
+      <source>slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>थोड़े खिंचे हुए तारे: चौड़ाई से {0:.1f}x लंबे (इस रात के लिए सामान्य: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.1f}σ</source>
+      <translation>अधिक लंबूतरे तारे: उत्केंद्रता {0:.2f} बनाम इस फ़िल्टर का {1:.2f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}σ</source>
+      <translation>अधिक लंबूतरे तारे: उत्केंद्रता {0:.2f} बनाम {1:.2f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars, {0:.0f} px away</source>
+      <translation>तारों की हल्की दूसरी छवि, {0:.0f} px दूर</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars</source>
+      <translation>तारों की हल्की दूसरी छवि</translation>
+    </message>
+    <message>
+      <source>{0} satellite / plane trails</source>
+      <translation>{0} सैटेलाइट / विमान ट्रेल</translation>
+    </message>
+    <message>
+      <source>satellite / plane trail across {0:.0f}% of the frame</source>
+      <translation>फ़्रेम के {0:.0f}% हिस्से में फैली सैटेलाइट / विमान ट्रेल</translation>
+    </message>
+    <message>
+      <source>brighter sky (+{0:.0f}%)</source>
+      <translation>अधिक चमकीला आकाश (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>very bright sky (+{0:.0f}%)</source>
+      <translation>बहुत चमकीला आकाश (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>noisy brighter sky (+{0:.0f}%)</source>
+      <translation>शोरयुक्त, अधिक चमकीला आकाश (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f} vs {1:.2f})</source>
+      <translation>असमान पृष्ठभूमि ({0:.2f} बनाम {1:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f})</source>
+      <translation>असमान पृष्ठभूमि ({0:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background</source>
+      <translation>असमान पृष्ठभूमि</translation>
+    </message>
+    <message>
+      <source>few stars ({0} vs {1:.0f})</source>
+      <translation>कम तारे ({0} बनाम {1:.0f})</translation>
+    </message>
+    <message>
+      <source>no stars (high end {0:.0f})</source>
+      <translation>कोई तारा नहीं (सबसे अच्छे फ़्रेमों में {0:.0f} तारे)</translation>
+    </message>
+    <message>
+      <source>soft stars (FWHM {0:.1f} vs {1:.1f})</source>
+      <translation>धुंधले तारे (FWHM {0:.1f} बनाम {1:.1f})</translation>
+    </message>
+    <message>
+      <source>eccentricity {0:.2f} vs {1:.2f}</source>
+      <translation>उत्केंद्रता {0:.2f} बनाम {1:.2f}</translation>
+    </message>
+    <message>
+      <source>trailing (ecc {0:.2f} vs {1:.2f}, FWHM {2:.1f} vs {3:.1f})</source>
+      <translation>ट्रेलिंग (उत्केंद्रता {0:.2f} बनाम {1:.2f}, FWHM {2:.1f} बनाम {3:.1f})</translation>
+    </message>
+    <message>
+      <source>no stars in this set</source>
+      <translation>इस सेट में कोई तारा नहीं</translation>
+    </message>
+    <message>
+      <source>no stars, sky much brighter than the rest of the target</source>
+      <translation>कोई तारा नहीं, आकाश लक्ष्य के बाकी फ़्रेमों से बहुत अधिक चमकीला</translation>
+    </message>
+    <message>
+      <source>kept: the only frame on this part of the sky</source>
+      <translation>रखा गया: आकाश के इस हिस्से पर एकमात्र फ़्रेम</translation>
+    </message>
+    <message>
+      <source>low grade ({0:.0f})</source>
+      <translation>कम ग्रेड ({0:.0f})</translation>
+    </message>
+    <message>
+      <source>low grade</source>
+      <translation>कम ग्रेड</translation>
     </message>
   </context>
   <context>
@@ -37240,6 +37868,238 @@ how many masters its list makes.</source>
       <source>Stack the frames into the masters listed below.</source>
       <translation>फ़्रेमों को नीचे सूचीबद्ध मास्टर में स्टैक करें।</translation>
     </message>
+    <message>
+      <source>Whole set</source>
+      <translation>पूरा सेट</translation>
+    </message>
+    <message>
+      <source>Tracking / guiding</source>
+      <translation>ट्रैकिंग / गाइडिंग</translation>
+    </message>
+    <message>
+      <source>Doubled stars / guider jump</source>
+      <translation>दोहरे तारे / गाइडर जंप</translation>
+    </message>
+    <message>
+      <source>Out of focus</source>
+      <translation>फ़ोकस से बाहर</translation>
+    </message>
+    <message>
+      <source>Bad light (LP, Moon, dawn / dusk)</source>
+      <translation>खराब रोशनी (प्रकाश प्रदूषण, चंद्रमा, भोर / संध्या)</translation>
+    </message>
+    <message>
+      <source>Haze / clouds</source>
+      <translation>धुंध / बादल</translation>
+    </message>
+    <message>
+      <source>Satellite / plane trails (noted, not flagged)</source>
+      <translation>सैटेलाइट / विमान ट्रेल (नोट किए गए, फ़्लैग नहीं)</translation>
+    </message>
+    <message>
+      <source>Notes: 3-5σ from the night (not flagged)</source>
+      <translation>नोट: रात से 3-5σ (फ़्लैग नहीं)</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): the sky is saturated</source>
+      <translation>खराब रोशनी (प्रकाश प्रदूषण, चंद्रमा या भोर / संध्या): आकाश संतृप्त है</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): brighter sky, {0:.0f}σ</source>
+      <translation>खराब रोशनी (प्रकाश प्रदूषण, चंद्रमा या भोर / संध्या): अधिक चमकीला आकाश, {0:.0f}σ</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}σ</source>
+      <translation>खराब रोशनी (प्रकाश प्रदूषण, चंद्रमा या भोर / संध्या): आकाश +{0:.0f}%, {1:.0f}σ</translation>
+    </message>
+    <message>
+      <source>soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.0f}σ</source>
+      <translation>धुंधले तारे (सीइंग या फ़ोकस): FWHM {0:.1f} बनाम इस फ़िल्टर का {1:.1f} px, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}σ</source>
+      <translation>फ़ोकस से बाहर: FWHM {0:.1f} बनाम {1:.1f} px, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} px, {1:.1f}x the ideal {2:.1f} px</source>
+      <translation>फ़ोकस से बाहर: FWHM {0:.1f} px, आदर्श {2:.1f} px का {1:.1f}x</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>ट्रैकिंग / गाइडिंग: तारे चौड़ाई से {0:.1f}x लंबे (इस रात के लिए सामान्य: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars dragged into {0} parallel streaks</source>
+      <translation>ट्रैकिंग / गाइडिंग: तारे {0} समानांतर लकीरों में खिंचे हुए</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.0f}σ</source>
+      <translation>ट्रैकिंग / गाइडिंग: उत्केंद्रता {0:.2f} बनाम इस फ़िल्टर का {1:.2f}, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}σ</source>
+      <translation>ट्रैकिंग / गाइडिंग: उत्केंद्रता {0:.2f} बनाम {1:.2f}, {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind): second image {0:.0f} px away</source>
+      <translation>दोहरे तारे (गाइडर जंप / हवा): दूसरी छवि {0:.0f} px दूर</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind)</source>
+      <translation>दोहरे तारे (गाइडर जंप / हवा)</translation>
+    </message>
+    <message>
+      <source>guider jump / wind: {0:.1f}x the stars of the frames either side</source>
+      <translation>गाइडर जंप / हवा: दोनों ओर के फ़्रेमों के {0:.1f}x तारे</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}σ</source>
+      <translation>धुंध / बादल: {0} तारे बनाम इस फ़िल्टर के {1:.0f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f}, {2:.1f}σ</source>
+      <translation>धुंध / बादल: {0} तारे बनाम {1:.0f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: {0:.1f}σ</source>
+      <translation>अधिक चमकीला आकाश: {0:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: +{0:.0f}%, {1:.1f}σ</source>
+      <translation>अधिक चमकीला आकाश: +{0:.0f}%, {1:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}σ</source>
+      <translation>अधिक धुंधले तारे: FWHM {0:.1f} बनाम इस फ़िल्टर का {1:.1f} px, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}σ</source>
+      <translation>अधिक धुंधले तारे: FWHM {0:.1f} बनाम {1:.1f} px, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>soft all night: FWHM {0:.1f}x the ideal {1:.1f} px</source>
+      <translation>पूरी रात धुंधले तारे: FWHM आदर्श {1:.1f} px का {0:.1f}x</translation>
+    </message>
+    <message>
+      <source>slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>थोड़े खिंचे हुए तारे: चौड़ाई से {0:.1f}x लंबे (इस रात के लिए सामान्य: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.1f}σ</source>
+      <translation>अधिक लंबूतरे तारे: उत्केंद्रता {0:.2f} बनाम इस फ़िल्टर का {1:.2f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}σ</source>
+      <translation>अधिक लंबूतरे तारे: उत्केंद्रता {0:.2f} बनाम {1:.2f}, {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars, {0:.0f} px away</source>
+      <translation>तारों की हल्की दूसरी छवि, {0:.0f} px दूर</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars</source>
+      <translation>तारों की हल्की दूसरी छवि</translation>
+    </message>
+    <message>
+      <source>{0} satellite / plane trails</source>
+      <translation>{0} सैटेलाइट / विमान ट्रेल</translation>
+    </message>
+    <message>
+      <source>satellite / plane trail across {0:.0f}% of the frame</source>
+      <translation>फ़्रेम के {0:.0f}% हिस्से में फैली सैटेलाइट / विमान ट्रेल</translation>
+    </message>
+    <message>
+      <source>Click Interactive Metrics, Culling, and Analysis to flag the suspect frames, check them, then right-click the list and use Move All Flagged Images to move them to a folder of your choice. Moved frames leave the Stacking Suite's list too.</source>
+      <translation>संदिग्ध फ़्रेमों को फ़्लैग करने के लिए 'इंटरैक्टिव मेट्रिक्स, छँटाई और विश्लेषण' पर क्लिक करें, उन्हें जाँचें, फिर सूची पर राइट-क्लिक करें और उन्हें अपनी पसंद के फ़ोल्डर में ले जाने के लिए 'सभी फ़्लैग की गई छवियों को स्थानांतरित करें' का उपयोग करें। स्थानांतरित फ़्रेम Stacking Suite की सूची से भी हट जाते हैं।</translation>
+    </message>
+    <message>
+      <source>Analyze subs the way Blink does (flags only)</source>
+      <translation>सब-फ़्रेमों का विश्लेषण Blink की तरह करें (केवल फ़्लैग)</translation>
+    </message>
+    <message>
+      <source>While measuring, also run Blink's analysis on each sub: bad light (LP, Moon,
+dawn / dusk), focus, tracking / guiding, doubled stars, haze / clouds and
+satellite trails, each sub against its filter and its own night. The stacking log lists what it
+flags and why, the Analysis Summary window shows it grouped by cause, and the
+interactive review rings those subs in amber.
+
+Flags only: it never rejects a sub or changes a weight. About a second more
+per sub on each core the first time; the result is kept with the measurement,
+so a re-stack does not pay it again.</source>
+      <translation>माप के दौरान हर सब-फ़्रेम पर Blink का विश्लेषण भी चलाएँ: खराब रोशनी (प्रकाश प्रदूषण, चंद्रमा,
+भोर / संध्या), फ़ोकस, ट्रैकिंग / गाइडिंग, दोहरे तारे, धुंध / बादल और
+सैटेलाइट ट्रेल, हर सब-फ़्रेम की तुलना उसके फ़िल्टर और उसकी अपनी रात से। स्टैकिंग लॉग बताता है कि यह
+क्या फ़्लैग करता है और क्यों, विश्लेषण सारांश विंडो इसे कारण के अनुसार समूहों में दिखाती है, और
+इंटरैक्टिव समीक्षा उन सब-फ़्रेमों पर एम्बर घेरा लगाती है।
+
+केवल फ़्लैग: यह कभी कोई सब-फ़्रेम अस्वीकृत नहीं करता, न कोई भार बदलता है। पहली बार हर कोर पर
+प्रति सब-फ़्रेम लगभग एक सेकंड अधिक लगता है; परिणाम माप के साथ रखा जाता है,
+इसलिए दोबारा स्टैक करने पर यह समय फिर नहीं लगता।</translation>
+    </message>
+    <message>
+      <source>Satellite AI Model:</source>
+      <translation>सैटेलाइट AI मॉडल:</translation>
+    </message>
+    <message>
+      <source>The models the satellite trail pass uses. This is the same AI Model choice as in Cosmic Clarity: changing it here changes it there.</source>
+      <translation>सैटेलाइट ट्रेल पास द्वारा उपयोग किए जाने वाले मॉडल। यह वही "AI मॉडल" विकल्प है जो Cosmic Clarity में है: इसे यहाँ बदलने पर वहाँ भी बदल जाता है।</translation>
+    </message>
+    <message>
+      <source>Flagged subs are only marked: nothing is removed or re-weighted by the analysis. Notes are 3-5σ from the rest of the night and are not flagged. Satellite trails are noted only (rejection in the stack takes them out). Review Subs rings the flagged subs in amber; Check Subs in Blink shows each frame.</source>
+      <translation>फ़्लैग किए गए सब-फ़्रेम केवल चिह्नित होते हैं: विश्लेषण न कुछ हटाता है, न किसी का भार बदलता है। नोट रात के बाकी सब-फ़्रेमों से 3-5σ हटकर होते हैं और फ़्लैग नहीं किए जाते। सैटेलाइट ट्रेल केवल नोट किए जाते हैं (स्टैक में अस्वीकृति उन्हें हटा देती है)। "सब-फ़्रेम समीक्षा" फ़्लैग किए गए सब-फ़्रेमों पर एम्बर घेरा लगाती है; "Blink में सब-फ़्रेम जाँचें" हर फ़्रेम दिखाता है।</translation>
+    </message>
+    <message>
+      <source>Blink's analysis flagged {0} of {1} subs, each against its filter and its own night.</source>
+      <translation>Blink के विश्लेषण ने {1} सब-फ़्रेमों में से {0} को फ़्लैग किया, हर एक की तुलना उसके फ़िल्टर और उसकी अपनी रात से करके।</translation>
+    </message>
+    <message>
+      <source>{0} not judged (under 5 subs of their target, filter and exposure).</source>
+      <translation>{0} का आकलन नहीं हुआ (उनके लक्ष्य, फ़िल्टर और एक्सपोज़र के 5 से कम सब-फ़्रेम)।</translation>
+    </message>
+    <message>
+      <source>Acquisition Summary</source>
+      <translation>अधिग्रहण सारांश</translation>
+    </message>
+    <message>
+      <source>Target(s):</source>
+      <translation>लक्ष्य:</translation>
+    </message>
+    <message>
+      <source>Nights of data:</source>
+      <translation>डेटा की रातें:</translation>
+    </message>
+    <message>
+      <source>(not in this log)</source>
+      <translation>(इस लॉग में नहीं)</translation>
+    </message>
+    <message>
+      <source>(no DATE-OBS in headers)</source>
+      <translation>(हेडर में DATE-OBS नहीं)</translation>
+    </message>
+    <message>
+      <source>Total frames:</source>
+      <translation>कुल फ़्रेम:</translation>
+    </message>
+    <message>
+      <source>Total integration:</source>
+      <translation>कुल एकीकरण समय:</translation>
+    </message>
+    <message>
+      <source>── By filter ──</source>
+      <translation>── फ़िल्टर के अनुसार ──</translation>
+    </message>
+    <message>
+      <source>── By set ──</source>
+      <translation>── सेट के अनुसार ──</translation>
+    </message>
+    <message>
+      <source>── By night ──</source>
+      <translation>── रात के अनुसार ──</translation>
+    </message>
+    <message>
+      <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
+      <translation>(नोट: {0} फ़ाइल(ओं) का FITS हेडर नहीं पढ़ा जा सका; वे फ़्रेम गिने गए हैं, पर उनका मेटाडेटा 'Unknown' है।)</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -45012,6 +45872,10 @@ CDS (Strasbourg) में निर्धारित और अनिर्ध
     <message>
       <source>Set Date to 30 days from today. Time stays as it is.</source>
       <translation>दिनांक को आज से 30 दिन बाद पर सेट करता है। समय वही रहता है।</translation>
+    </message>
+    <message>
+      <source>📡  Send to NINA</source>
+      <translation>📡  NINA को भेजें</translation>
     </message>
   </context>
   <context>
@@ -65190,6 +66054,26 @@ At this level the extracted channels will be dominated by amplified noise rather
       <source>How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.</source>
       <translation>कैलिब्रेट करें शुरुआत में कितने Gaia XP तारों (सबसे चमकीले पहले) से यह फ़िट करता है कि दोनों लाइनें R, G और B में कैसे मिलती हैं। यदि इतने तारों से फ़िट स्थिर नहीं होता, तो यह स्थिर होने तक अगले सबसे चमकीले तारे जोड़ता है।</translation>
     </message>
+    <message>
+      <source>SEP found sources, but none of them has a measurable star size.</source>
+      <translation>SEP को स्रोत मिले, लेकिन उनमें से किसी का भी तारा आकार मापने योग्य नहीं है।</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px ({1:.1f}″)</source>
+      <translation>{0:.1f} px ({1:.1f}″)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px</source>
+      <translation>{0:.1f} px</translation>
+    </message>
+    <message>
+      <source>Every star found is too large to measure: the limit is a half-flux radius of 10 px, and the median here is {0}.
+
+Stars this large are out of focus or trailed, or the image has been drizzled or upscaled far past its sampling. Calibrate the undrizzled master, or fix focus and tracking at the telescope: no calibration can measure reliable flux on bloated stars.</source>
+      <translation>मिला हर तारा मापने के लिए बहुत बड़ा है: सीमा 10 px की अर्ध-फ्लक्स त्रिज्या है, और यहाँ माध्यिका {0} है।
+
+इतने बड़े तारे फ़ोकस से बाहर या खिंचे हुए होते हैं, या छवि को उसकी सैंपलिंग से बहुत आगे तक ड्रिज़ल या अपस्केल किया गया है। बिना ड्रिज़ल वाले मास्टर को कैलिब्रेट करें, या टेलीस्कोप पर फ़ोकस और ट्रैकिंग ठीक करें: कोई भी कैलिब्रेशन फूले हुए तारों पर विश्वसनीय फ्लक्स नहीं माप सकता।</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -66740,6 +67624,42 @@ The image must be plate-solved.</source>
     <message>
       <source>Type an object name here, then press Enter or click Search.</source>
       <translation>यहाँ एक ऑब्जेक्ट का नाम टाइप करें, फिर Enter दबाएं या खोजें पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>'{0}' isn't in the WIMS catalog, and CDS didn't answer. Check the internet connection, or use Manual RA/Dec.</source>
+      <translation>'{0}' WIMS कैटलॉग में नहीं है, और CDS ने उत्तर नहीं दिया। इंटरनेट कनेक्शन जाँचें, या मैन्युअल RA/Dec का उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>'{0}' isn't in the WIMS catalog. Looking it up on CDS (SIMBAD, VizieR, NED)…</source>
+      <translation>'{0}' WIMS कैटलॉग में नहीं है। CDS (SIMBAD, VizieR, NED) पर खोजा जा रहा है…</translation>
+    </message>
+    <message>
+      <source>CDS Lookup</source>
+      <translation>CDS लुकअप</translation>
+    </message>
+    <message>
+      <source>Find a name the WIMS catalog doesn't have (TIC, TOI, HD, HIP, Gaia DR3, variable stars, exoplanet hosts…) with CDS's Sesame name resolver, which asks SIMBAD, VizieR and NED. Search runs it by itself when the catalog has no match.</source>
+      <translation>ऐसा नाम ढूँढता है जो WIMS कैटलॉग में नहीं है (TIC, TOI, HD, HIP, Gaia DR3, परिवर्ती तारे, एक्सोप्लैनेट वाले तारे…), CDS के Sesame नाम रिज़ॉल्वर से, जो SIMBAD, VizieR और NED से पूछता है। जब कैटलॉग में कोई मिलान नहीं होता, तो खोजें इसे अपने आप चलाता है।</translation>
+    </message>
+    <message>
+      <source>Found {0} on CDS. Double-click it to see its best nights over the next 12 months.</source>
+      <translation>CDS पर {0} मिला। अगले 12 महीनों में उसकी सबसे अच्छी रातें देखने के लिए उस पर डबल-क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>No match for '{0}' in the WIMS catalog or on CDS. Check the spelling, or use Manual RA/Dec.</source>
+      <translation>WIMS कैटलॉग या CDS पर '{0}' के लिए कोई मिलान नहीं। वर्तनी जाँचें, या मैन्युअल RA/Dec का उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>Searches catalog names and common names; spaces and case don't matter (M42 = m 42), and a PK number finds its PN G entry. A name the catalog doesn't have is looked up on CDS. Press Enter to search.</source>
+      <translation>कैटलॉग नाम और सामान्य नाम खोजता है; स्पेस और बड़े-छोटे अक्षर से फ़र्क नहीं पड़ता (M42 = m 42), और PK संख्या उसकी PN G प्रविष्टि ढूँढती है। जो नाम कैटलॉग में नहीं है, उसे CDS पर खोजा जाता है। खोजने के लिए Enter दबाएं।</translation>
+    </message>
+    <message>
+      <source>Type an object name here, then click CDS Lookup.</source>
+      <translation>यहाँ एक ऑब्जेक्ट का नाम टाइप करें, फिर CDS लुकअप पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>{0}  [found on CDS]  RA {1:.4f}°  Dec {2:+.4f}°</source>
+      <translation>{0}  [CDS पर मिला]  RA {1:.4f}°  Dec {2:+.4f}°</translation>
     </message>
   </context>
   <context>
@@ -71152,6 +72072,26 @@ Masters and frames dropped on this window, or added with the lights, are sorted 
       <source>Right-click frames to set their filter or exposure by hand.</source>
       <translation>फ़्रेमों पर राइट-क्लिक करके उनका फ़िल्टर या एक्सपोज़र हाथ से सेट करें।</translation>
     </message>
+    <message>
+      <source>Frames are grouped by target (OBJECT), filter, exposure, size and binning; each group becomes one image. Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select several rows. Right-click the selection to set its filter or exposure by hand.</source>
+      <translation>फ़्रेमों को लक्ष्य (OBJECT), फ़िल्टर, एक्सपोज़र, आकार और बिनिंग के आधार पर समूहित किया जाता है; हर समूह एक छवि बनता है। हर समूह के नीचे देख लें कि वह कौन-सा डार्क और फ्लैट उपयोग करेगा। कई पंक्तियाँ चुनने के लिए Ctrl+क्लिक या Shift+क्लिक करें। चयन पर राइट-क्लिक करके उसका फ़िल्टर या एक्सपोज़र हाथ से सेट करें।</translation>
+    </message>
+    <message>
+      <source>Automatic: one per target, shared by its filters</source>
+      <translation>स्वचालित: हर लक्ष्य के लिए एक, उसके फ़िल्टरों द्वारा साझा</translation>
+    </message>
+    <message>
+      <source>The frame the others are aligned to. Empty = automatic: one reference per target (the header's OBJECT), taken from the target's largest group, so all of its filters come out lined up and ready to combine. A reference you choose does the same for its own target.</source>
+      <translation>वह फ़्रेम जिस पर बाकी संरेखित किए जाते हैं। खाली = स्वचालित: हर लक्ष्य (हेडर का OBJECT) के लिए एक संदर्भ, जो लक्ष्य के सबसे बड़े समूह से लिया जाता है, ताकि उसके सभी फ़िल्टर संरेखित होकर संयोजन के लिए तैयार निकलें। आपके द्वारा चुना गया संदर्भ अपने लक्ष्य के लिए यही करता है।</translation>
+    </message>
+    <message>
+      <source>Go back to the automatic reference: one per target, shared by all of its filters.</source>
+      <translation>स्वचालित संदर्भ पर वापस जाएँ: हर लक्ष्य के लिए एक, उसके सभी फ़िल्टरों द्वारा साझा।</translation>
+    </message>
+    <message>
+      <source>Each group needs at least two matching frames (same target, filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
+      <translation>हर समूह को कम से कम दो मेल खाते फ़्रेम चाहिए (समान लक्ष्य, फ़िल्टर, एक्सपोज़र और आकार)। फ़ाइलें जोड़ें… या फ़ोल्डर जोड़ें… पर क्लिक करें, या इस विंडो पर और फ़्रेम छोड़ें।</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -75194,6 +76134,26 @@ switch to another image or undo.</source>
       <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
       <translation>SPCC पुरानी तकनीक है और इसकी जगह SSSC (Spectrophotometric Standard Star Calibration) ने ले ली है, जो अधिक सटीक रंग देता है। SPCC मौजूदा वर्कफ़्लो के लिए बना रहता है; नई छवियों के लिए SSSC का उपयोग करें।</translation>
     </message>
+    <message>
+      <source>SEP found sources, but none of them has a measurable star size.</source>
+      <translation>SEP को स्रोत मिले, लेकिन उनमें से किसी का भी तारा आकार मापने योग्य नहीं है।</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px ({1:.1f}″)</source>
+      <translation>{0:.1f} px ({1:.1f}″)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px</source>
+      <translation>{0:.1f} px</translation>
+    </message>
+    <message>
+      <source>Every star found is too large to measure: the limit is a half-flux radius of 10 px, and the median here is {0}.
+
+Stars this large are out of focus or trailed, or the image has been drizzled or upscaled far past its sampling. Calibrate the undrizzled master, or fix focus and tracking at the telescope: no calibration can measure reliable flux on bloated stars.</source>
+      <translation>मिला हर तारा मापने के लिए बहुत बड़ा है: सीमा 10 px की अर्ध-फ्लक्स त्रिज्या है, और यहाँ माध्यिका {0} है।
+
+इतने बड़े तारे फ़ोकस से बाहर या खिंचे हुए होते हैं, या छवि को उसकी सैंपलिंग से बहुत आगे तक ड्रिज़ल या अपस्केल किया गया है। बिना ड्रिज़ल वाले मास्टर को कैलिब्रेट करें, या टेलीस्कोप पर फ़ोकस और ट्रैकिंग ठीक करें: कोई भी कैलिब्रेशन फूले हुए तारों पर विश्वसनीय फ्लक्स नहीं माप सकता।</translation>
+    </message>
   </context>
   <context>
     <name>SLaPToolkit</name>
@@ -77717,6 +78677,26 @@ DR4 लाइब्रेरी DR3 से दो मैग्निट्यू
 SSSC, SetiAstro Suite Pro का हिस्सा है &amp;mdash; www.setiastro.com
 &lt;/p&gt;
 </translation>
+    </message>
+    <message>
+      <source>SEP found sources, but none of them has a measurable star size.</source>
+      <translation>SEP को स्रोत मिले, लेकिन उनमें से किसी का भी तारा आकार मापने योग्य नहीं है।</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px ({1:.1f}″)</source>
+      <translation>{0:.1f} px ({1:.1f}″)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px</source>
+      <translation>{0:.1f} px</translation>
+    </message>
+    <message>
+      <source>Every star found is too large to measure: the limit is a half-flux radius of 10 px, and the median here is {0}.
+
+Stars this large are out of focus or trailed, or the image has been drizzled or upscaled far past its sampling. Calibrate the undrizzled master, or fix focus and tracking at the telescope: no calibration can measure reliable flux on bloated stars.</source>
+      <translation>मिला हर तारा मापने के लिए बहुत बड़ा है: सीमा 10 px की अर्ध-फ्लक्स त्रिज्या है, और यहाँ माध्यिका {0} है।
+
+इतने बड़े तारे फ़ोकस से बाहर या खिंचे हुए होते हैं, या छवि को उसकी सैंपलिंग से बहुत आगे तक ड्रिज़ल या अपस्केल किया गया है। बिना ड्रिज़ल वाले मास्टर को कैलिब्रेट करें, या टेलीस्कोप पर फ़ोकस और ट्रैकिंग ठीक करें: कोई भी कैलिब्रेशन फूले हुए तारों पर विश्वसनीय फ्लक्स नहीं माप सकता।</translation>
     </message>
   </context>
   <context>
@@ -82927,6 +83907,46 @@ better</source>
       <source>Show only the log lines that contain this text (upper or lower case alike).</source>
       <translation>केवल वे लॉग पंक्तियाँ दिखाएं जिनमें यह टेक्स्ट है (बड़े या छोटे अक्षर एक समान)।</translation>
     </message>
+    <message>
+      <source>Target(s):</source>
+      <translation>लक्ष्य:</translation>
+    </message>
+    <message>
+      <source>Nights of data:</source>
+      <translation>डेटा की रातें:</translation>
+    </message>
+    <message>
+      <source>(not in this log)</source>
+      <translation>(इस लॉग में नहीं)</translation>
+    </message>
+    <message>
+      <source>(no DATE-OBS in headers)</source>
+      <translation>(हेडर में DATE-OBS नहीं)</translation>
+    </message>
+    <message>
+      <source>Total frames:</source>
+      <translation>कुल फ़्रेम:</translation>
+    </message>
+    <message>
+      <source>Total integration:</source>
+      <translation>कुल एकीकरण समय:</translation>
+    </message>
+    <message>
+      <source>── By filter ──</source>
+      <translation>── फ़िल्टर के अनुसार ──</translation>
+    </message>
+    <message>
+      <source>── By set ──</source>
+      <translation>── सेट के अनुसार ──</translation>
+    </message>
+    <message>
+      <source>── By night ──</source>
+      <translation>── रात के अनुसार ──</translation>
+    </message>
+    <message>
+      <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
+      <translation>(नोट: {0} फ़ाइल(ओं) का FITS हेडर नहीं पढ़ा जा सका; वे फ़्रेम गिने गए हैं, पर उनका मेटाडेटा 'Unknown' है।)</translation>
+    </message>
   </context>
   <context>
     <name>StackingLogAnalysisUi</name>
@@ -86485,6 +87505,26 @@ The original light files go, and SASpro's calibrated copies of them. There is no
     <message>
       <source>Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.</source>
       <translation>यह रन रोकें और यहाँ दिखाया हर सब-फ़्रेम Blink में खोलें, लाल वाले चिह्नित। वहाँ जो सब-फ़्रेम नहीं चाहिए उन्हें चिह्नित करें या हटाएँ, फिर बाकी को → स्टैकिंग: एकीकरण से वापस भेजें: भेजे गए हर फ़िल्टर के लिए, भेजे गए सब-फ़्रेम ही स्टैक होते हैं। फिर दोबारा चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Analysis Summary</source>
+      <translation>विश्लेषण सारांश</translation>
+    </message>
+    <message>
+      <source>Amber ring: Blink's analysis flagged the sub ({0} in all: bad light, focus, tracking, doubled stars or clouds, against its filter and its own night). Click a dot for why. A ring does not make a sub red; only the lines do.</source>
+      <translation>एम्बर घेरा: Blink के विश्लेषण ने सब-फ़्रेम को फ़्लैग किया (कुल {0}: खराब रोशनी, फ़ोकस, ट्रैकिंग, दोहरे तारे या बादल, उसके फ़िल्टर और उसकी अपनी रात के सापेक्ष)। कारण जानने के लिए किसी बिंदु पर क्लिक करें। घेरे से कोई सब-फ़्रेम लाल नहीं होता; केवल रेखाएँ ऐसा करती हैं।</translation>
+    </message>
+    <message>
+      <source>Shows what Blink's analysis found in these subs, one group per finding.</source>
+      <translation>दिखाता है कि Blink के विश्लेषण को इन सब-फ़्रेमों में क्या मिला, हर निष्कर्ष के लिए एक समूह।</translation>
+    </message>
+    <message>
+      <source>Analysis flag: {0}</source>
+      <translation>विश्लेषण फ़्लैग: {0}</translation>
+    </message>
+    <message>
+      <source>Analysis note: {0}</source>
+      <translation>विश्लेषण नोट: {0}</translation>
     </message>
   </context>
   <context>
@@ -91931,6 +92971,74 @@ It needs pyqtgraph.opengl and PyOpenGL (pip install PyOpenGL).</source>
     <message>
       <source>Search AstroBin for other people's images of this object, in your web browser.</source>
       <translation>अपने वेब ब्राउज़र में AstroBin पर इस ऑब्जेक्ट की अन्य लोगों की छवियाँ खोजें।</translation>
+    </message>
+    <message>
+      <source>Send to NINA</source>
+      <translation>NINA को भेजें</translation>
+    </message>
+    <message>
+      <source>Brightness range</source>
+      <translation>चमक की सीमा</translation>
+    </message>
+    <message>
+      <source>Category</source>
+      <translation>श्रेणी</translation>
+    </message>
+    <message>
+      <source>Constellation</source>
+      <translation>नक्षत्र (Constellation)</translation>
+    </message>
+    <message>
+      <source>Discoverer</source>
+      <translation>खोजकर्ता</translation>
+    </message>
+    <message>
+      <source>Epoch (JD)</source>
+      <translation>Epoch (JD)</translation>
+    </message>
+    <message>
+      <source>Found by position: {0:.1f}″ from this object, in the AAVSO International Variable Star Index (VSX).</source>
+      <translation>स्थिति से मिला: इस ऑब्जेक्ट से {0:.1f}″ दूर, AAVSO International Variable Star Index (VSX) में।</translation>
+    </message>
+    <message>
+      <source>Make this object the target NINA gets from its planetarium button (Framing Assistant or a sequence target). SASpro answers NINA as Stellarium: in NINA, set Options &gt; Equipment &gt; Planetarium to Stellarium, host localhost.</source>
+      <translation>इस ऑब्जेक्ट को वह टारगेट बनाता है जो NINA अपने प्लैनेटेरियम बटन (Framing Assistant या कोई सीक्वेंस टारगेट) से लेता है। SASpro, NINA को Stellarium की तरह उत्तर देता है: NINA में Options &gt; Equipment &gt; Planetarium को Stellarium, होस्ट localhost पर सेट करें।</translation>
+    </message>
+    <message>
+      <source>Open VSX Page</source>
+      <translation>VSX पेज खोलें</translation>
+    </message>
+    <message>
+      <source>Period</source>
+      <translation>आवर्तकाल</translation>
+    </message>
+    <message>
+      <source>Spectral type</source>
+      <translation>स्पेक्ट्रल प्रकार</translation>
+    </message>
+    <message>
+      <source>The star's page in AAVSO's International Variable Star Index, in your web browser.</source>
+      <translation>AAVSO के International Variable Star Index में तारे का पेज, आपके वेब ब्राउज़र में।</translation>
+    </message>
+    <message>
+      <source>VSX name</source>
+      <translation>VSX नाम</translation>
+    </message>
+    <message>
+      <source>VSX — {0}</source>
+      <translation>VSX — {0}</translation>
+    </message>
+    <message>
+      <source>Variability type</source>
+      <translation>परिवर्तनशीलता का प्रकार</translation>
+    </message>
+    <message>
+      <source>{0} d</source>
+      <translation>{0} दिन</translation>
+    </message>
+    <message>
+      <source>{0}, amplitude {1}</source>
+      <translation>{0}, आयाम {1}</translation>
     </message>
   </context>
   <context>
@@ -103954,6 +105062,42 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
       <translation>इस विंडो के बिना रन शुरू करने के लिए अनटिक करें। पाइपलाइन पेज फिर भी इन चेतावनियों को 'पूर्ण पाइपलाइन चलाएँ' के नीचे सूचीबद्ध करता है। इसे स्टैकिंग सेटिंग्स &gt; सामान्य में फिर से चालू करें।</translation>
     </message>
+    <message>
+      <source>offset {0:g}</source>
+      <translation>ऑफ़सेट {0:g}</translation>
+    </message>
+    <message>
+      <source>{0}, master {1}</source>
+      <translation>{0}, मास्टर {1}</translation>
+    </message>
+    <message>
+      <source>{0:g} s, dark {1:g} s</source>
+      <translation>{0:g} s, डार्क {1:g} s</translation>
+    </message>
+    <message>
+      <source>gain {0:g}, master {1:g}</source>
+      <translation>गेन {0:g}, मास्टर {1:g}</translation>
+    </message>
+    <message>
+      <source>offset {0:g}, master {1:g}</source>
+      <translation>ऑफ़सेट {0:g}, मास्टर {1:g}</translation>
+    </message>
+    <message>
+      <source>{0:+.0f} °C, dark {1:+.0f} °C</source>
+      <translation>{0:+.0f} °C, डार्क {1:+.0f} °C</translation>
+    </message>
+    <message>
+      <source>and {0} more</source>
+      <translation>और {0} अन्य</translation>
+    </message>
+    <message>
+      <source>Frames this master dark doesn't match ({0} of {1}): {2}. The others match it. Run anyway, or give those frames their own dark on the Lights tab: select them, right-click, Override Dark Frame.</source>
+      <translation>वे फ़्रेम जिनसे यह मास्टर डार्क मेल नहीं खाता ({1} में से {0}): {2}। बाकी फ़्रेम इससे मेल खाते हैं। फिर भी चलाएँ, या लाइट्स (Lights) टैब पर उन फ़्रेमों को उनका अपना डार्क दें: उन्हें चुनें, राइट-क्लिक करें, डार्क फ़्रेम को ओवरराइड करें।</translation>
+    </message>
+    <message>
+      <source>Frames this master flat doesn't match ({0} of {1}): {2}. The others match it. Run anyway, or give those frames their own flat on the Lights tab: select them, right-click, Override Flat Frame.</source>
+      <translation>वे फ़्रेम जिनसे यह मास्टर फ्लैट मेल नहीं खाता ({1} में से {0}): {2}। बाकी फ़्रेम इससे मेल खाते हैं। फिर भी चलाएँ, या लाइट्स (Lights) टैब पर उन फ़्रेमों को उनका अपना फ्लैट दें: उन्हें चुनें, राइट-क्लिक करें, फ्लैट फ़्रेम को ओवरराइड करें।</translation>
+    </message>
   </context>
   <context>
     <name>WIMIStarSpectra</name>
@@ -106107,6 +107251,14 @@ Mark a halo, let the radial profile settle, and move the midtones slider.</sourc
       <source>The profile mask needs a measured profile and a midtones balance other than 0.5.</source>
       <translation>प्रोफ़ाइल मास्क के लिए मापा गया प्रोफ़ाइल और 0.5 के अलावा कोई मिडटोन संतुलन चाहिए।</translation>
     </message>
+    <message>
+      <source>Write the measured correction into the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept.
+
+Live preview only overlays the result — without this step, Apply to Document saves the image unchanged. Apply to Document writes every blasted change back.</source>
+      <translation>मापा गया सुधार कार्यशील छवि में एक चरण में लिखें ("पूर्ववत करें" इसे वापस लेता है), फिर अगले हेलो के लिए चिह्न साफ़ करें; सेटिंग्स बनी रहती हैं।
+
+"लाइव पूर्वावलोकन" परिणाम को केवल ओवरले के रूप में दिखाता है — इस चरण के बिना "दस्तावेज़ पर लागू करें" छवि को बिना बदलाव के सहेजता है। "दस्तावेज़ पर लागू करें" ब्लास्ट किया गया हर बदलाव वापस लिखता है।</translation>
+    </message>
   </context>
   <context>
     <name>ImageCompareWindow</name>
@@ -107165,6 +108317,107 @@ NVIDIA ड्राइवर इंस्टॉल या रिपेयर क
     <message>
       <source>Fitting the solution to {0} star pairs</source>
       <translation>समाधान को {0} तारा जोड़ों पर फ़िट किया जा रहा है</translation>
+    </message>
+  </context>
+  <context>
+    <name>NinaPlanetarium</name>
+    <message>
+      <source>Port {0} on this PC is already in use, usually by Stellarium's Remote Control plugin. Pick another port for SASpro, then set the same port in NINA under Options &gt; Equipment &gt; Planetarium.</source>
+      <translation>इस PC पर पोर्ट {0} पहले से उपयोग में है, आमतौर पर Stellarium के Remote Control प्लगइन द्वारा। SASpro के लिए दूसरा पोर्ट चुनें, फिर NINA में Options &gt; Equipment &gt; Planetarium के अंतर्गत वही पोर्ट सेट करें।</translation>
+    </message>
+    <message>
+      <source>SASpro could not listen on port {0}: {1}
+
+Pick another port, then set the same port in NINA under Options &gt; Equipment &gt; Planetarium.</source>
+      <translation>SASpro पोर्ट {0} पर सुन नहीं सका: {1}
+
+दूसरा पोर्ट चुनें, फिर NINA में Options &gt; Equipment &gt; Planetarium के अंतर्गत वही पोर्ट सेट करें।</translation>
+    </message>
+    <message>
+      <source>SASpro now answers NINA as if it were Stellarium, with {0} as the selected object.
+
+One-time setup in NINA: Options &gt; Equipment &gt; Planetarium, choose Stellarium, host localhost, port {1}.
+
+Then click the planetarium button in NINA's Framing Assistant or in a sequence target to get the coordinates. Send another object from SASpro to change it; SASpro keeps answering until you close it.</source>
+      <translation>अब SASpro, NINA को ऐसे उत्तर देता है जैसे वह Stellarium हो, और {0} चुना गया ऑब्जेक्ट है।
+
+NINA में एक बार की सेटिंग: Options &gt; Equipment &gt; Planetarium, Stellarium चुनें, होस्ट localhost, पोर्ट {1}।
+
+फिर निर्देशांक पाने के लिए NINA के Framing Assistant में या किसी सीक्वेंस टारगेट में प्लैनेटेरियम बटन पर क्लिक करें। इसे बदलने के लिए SASpro से कोई दूसरा ऑब्जेक्ट भेजें; SASpro तब तक उत्तर देता रहता है जब तक आप उसे बंद नहीं करते।</translation>
+    </message>
+    <message>
+      <source>Send to NINA</source>
+      <translation>NINA को भेजें</translation>
+    </message>
+    <message>
+      <source>Sent {0} to NINA (planetarium port {1}). Click the planetarium button in NINA to fetch it.</source>
+      <translation>{0} NINA को भेजा गया (प्लैनेटेरियम पोर्ट {1})। इसे लाने के लिए NINA में प्लैनेटेरियम बटन पर क्लिक करें।</translation>
+    </message>
+  </context>
+  <context>
+    <name>AnalysisSummaryWindow</name>
+    <message>
+      <source>Analysis Summary</source>
+      <translation>विश्लेषण सारांश</translation>
+    </message>
+    <message>
+      <source>Why</source>
+      <translation>कारण</translation>
+    </message>
+    <message>
+      <source>Finding / frame</source>
+      <translation>निष्कर्ष / फ़्रेम</translation>
+    </message>
+    <message>
+      <source>Click a frame, or move with the arrow keys, to show it in Blink. F flags or unflags it and moves on, as in Blink's list; so do Flag / Unflag and the right-click menu, without moving on. Flagged frames are only marked: nothing is moved or deleted. Notes are 3-5σ from the rest of the night and are not flagged. Satellite trails are noted only (rejection in the stack takes them out) and are outlined in amber on their frames.</source>
+      <translation>किसी फ़्रेम को Blink में दिखाने के लिए उस पर क्लिक करें, या तीर कुंजियों से आगे-पीछे जाएँ। F उसे फ़्लैग या अनफ़्लैग करके अगले फ़्रेम पर चला जाता है, जैसे Blink की सूची में; "फ़्लैग / अनफ़्लैग" और राइट-क्लिक मेनू भी यही करते हैं, पर आगे नहीं बढ़ते। फ़्लैग किए गए फ़्रेम केवल चिह्नित होते हैं: कुछ भी स्थानांतरित या हटाया नहीं जाता। नोट रात के बाकी फ़्रेमों से 3-5σ हटकर होते हैं और फ़्लैग नहीं किए जाते। सैटेलाइट ट्रेल केवल नोट किए जाते हैं (स्टैक में अस्वीकृति उन्हें हटा देती है) और उनके फ़्रेमों पर एम्बर रंग से घेरे जाते हैं।</translation>
+    </message>
+    <message>
+      <source>Judge Again</source>
+      <translation>फिर से आकलन करें</translation>
+    </message>
+    <message>
+      <source>Runs the rules again on the measurements already made, for example after Clear Flags. Frames you flagged by hand stay flagged.</source>
+      <translation>पहले से किए गए मापों पर नियम फिर से चलाता है, उदाहरण के लिए "फ़्लैग साफ़ करें" के बाद। जिन फ़्रेमों को आपने हाथ से फ़्लैग किया है, वे फ़्लैग ही रहते हैं।</translation>
+    </message>
+    <message>
+      <source>Flag / Unflag</source>
+      <translation>फ़्लैग / अनफ़्लैग</translation>
+    </message>
+    <message>
+      <source>Flags the selected frame, or unflags it if it is flagged (F does the same and moves to the next frame).</source>
+      <translation>चयनित फ़्रेम को फ़्लैग करता है, या यदि वह फ़्लैग है तो अनफ़्लैग करता है (F भी यही करता है और अगले फ़्रेम पर चला जाता है)।</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>बंद करें</translation>
+    </message>
+    <message>
+      <source>Flag</source>
+      <translation>फ़्लैग करें</translation>
+    </message>
+    <message>
+      <source>Unflag</source>
+      <translation>अनफ़्लैग करें</translation>
+    </message>
+  </context>
+  <context>
+    <name>SatelliteAiPicker</name>
+    <message>
+      <source>Uses the Cosmic Clarity 5 satellite model.</source>
+      <translation>Cosmic Clarity 5 सैटेलाइट मॉडल का उपयोग करता है।</translation>
+    </message>
+    <message>
+      <source>The Cosmic Clarity 5 satellite model is not on this computer, so AI4 is used.</source>
+      <translation>Cosmic Clarity 5 सैटेलाइट मॉडल इस कंप्यूटर पर नहीं है, इसलिए AI4 का उपयोग होता है।</translation>
+    </message>
+    <message>
+      <source>AI4's satellite models are not installed, so Cosmic Clarity 5 is used.</source>
+      <translation>AI4 के सैटेलाइट मॉडल इंस्टॉल नहीं हैं, इसलिए Cosmic Clarity 5 का उपयोग होता है।</translation>
+    </message>
+    <message>
+      <source>Uses the AI4 satellite models.</source>
+      <translation>AI4 सैटेलाइट मॉडल का उपयोग करता है।</translation>
     </message>
   </context>
 </TS>

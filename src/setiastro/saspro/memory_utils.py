@@ -19,6 +19,31 @@ import weakref
 
 
 # ============================================================================
+# SAME PIXELS: ONE BUFFER, ANY VIEW OF IT
+# ============================================================================
+
+def buffer_root(a):
+    """The array at the bottom of a chain of numpy views."""
+    while isinstance(getattr(a, "base", None), np.ndarray):
+        a = a.base
+    return a
+
+
+def same_pixels(a, b) -> bool:
+    """The same pixels: the same array, or views of one buffer with the same
+    start, shape and strides. Use it instead of `a is b` on a document's
+    .image: a preview (ROI) tab's document hands out a new slice of its
+    parent on every read, so `doc.image is doc.image` is False there."""
+    if a is b:
+        return True
+    if not (isinstance(a, np.ndarray) and isinstance(b, np.ndarray)):
+        return False
+    return (a.shape == b.shape and a.strides == b.strides and a.dtype == b.dtype
+            and a.__array_interface__["data"][0] == b.__array_interface__["data"][0]
+            and buffer_root(a) is buffer_root(b))
+
+
+# ============================================================================
 # COPY-ON-WRITE ARRAY WRAPPER
 # ============================================================================
 

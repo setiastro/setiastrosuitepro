@@ -9258,6 +9258,320 @@ Changes only what you see (Export Video included): metrics, flags, moves and Sen
       <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
       <translation>يعرض إطارات كل مرشح تحت عنوان واحد بدلًا من عنوان لكل مدة تعرض، بحيث يرتّبها الفرز حسب عمود كلها معًا. أما «تعليم مسبق حسب الجودة» وعمود «التقدير» فما زالا يقارنان كل مدة تعرض على حدة.</translation>
     </message>
+    <message>
+      <source>Whole set</source>
+      <translation>المجموعة كاملة</translation>
+    </message>
+    <message>
+      <source>Tracking / guiding</source>
+      <translation>التتبع / التوجيه</translation>
+    </message>
+    <message>
+      <source>Doubled stars / guider jump</source>
+      <translation>نجوم مزدوجة / قفزة الموجِّه</translation>
+    </message>
+    <message>
+      <source>Out of focus</source>
+      <translation>خارج البؤرة</translation>
+    </message>
+    <message>
+      <source>Bad light (LP, Moon, dawn / dusk)</source>
+      <translation>ضوء دخيل (التلوث الضوئي، القمر، الفجر / الغسق)</translation>
+    </message>
+    <message>
+      <source>Haze / clouds</source>
+      <translation>ضباب / غيوم</translation>
+    </message>
+    <message>
+      <source>Satellite / plane trails (noted, not flagged)</source>
+      <translation>مسارات الأقمار الصناعية / الطائرات (ملاحظة فقط، دون تعليم)</translation>
+    </message>
+    <message>
+      <source>Notes: 3-5σ from the night (not flagged)</source>
+      <translation>ملاحظات: 3-5σ عن بقية الليلة (دون تعليم)</translation>
+    </message>
+    <message>
+      <source>Select Directory and a dropped folder load only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>يحمّل «تحديد دليل» والمجلد المُفلَت إطارات Light فقط: تُستبعد إطارات Flat وDark وBias والإطارات الرئيسية (Master) الموجودة في المجلد. يُحدَّد نوع الإطار من ترويسته (IMAGETYP)، ثم من اسم المجلد الفرعي الذي يوجد فيه (Lights وFlats وDarks وBias)، ثم من اسم ملفه. يُحمَّل الإطار الذي لا يحدد نوعَه شيء.</translation>
+    </message>
+    <message>
+      <source>Interactive Metrics, Culling, and Analysis</source>
+      <translation>المقاييس التفاعلية والاستبعاد والتحليل</translation>
+    </message>
+    <message>
+      <source>Measures every frame (FWHM, eccentricity, background, star count, grade), plots the
+results in the Frame Metrics window, where you can flag outliers, and judges each
+frame against every frame of its filter (same target, filter and exposure) and
+against the rest of its night, the larger difference counting: bad light,
+focus, tracking, doubled stars (guider jump / wind), haze / clouds and satellite trails.
+5σ or more is flagged; 3-5σ gets a note. The Quality column and the Analysis
+Summary window say why. Measured once per set of frames; clicking again reopens the
+windows and keeps your own flag changes.</source>
+      <translation>يقيس كل إطار (FWHM، اللاتمركز، الخلفية، عدد النجوم، التقدير)، ويرسم
+النتائج في نافذة «مقاييس الإطار» حيث يمكنك تعليم القيم الشاذة، ويقيّم كل
+إطار مقارنةً بكل إطارات مرشحه (الهدف والمرشح والتعرض نفسها) وببقية
+ليلته، ويُعتدّ بالفرق الأكبر بينهما: ضوء دخيل،
+البؤرة، التتبع، نجوم مزدوجة (قفزة الموجِّه / الرياح)، ضباب / غيوم ومسارات الأقمار الصناعية.
+ما بلغ 5σ أو أكثر يُعلَّم؛ وما بين 3-5σ يحصل على ملاحظة. يوضح عمود «الجودة» ونافذة
+«ملخص التحليل» السبب. يُقاس مرة واحدة لكل مجموعة إطارات؛ والنقر مجددًا يعيد فتح
+النوافذ ويحتفظ بتغييرات التعليم التي أجريتها بنفسك.</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. The analysis and the Grade column still compare each exposure length on its own.</source>
+      <translation>يعرض إطارات كل مرشح تحت عنوان واحد بدلًا من عنوان لكل مدة تعرض، بحيث يرتّبها الفرز حسب عمود كلها معًا. أما التحليل وعمود «التقدير» فما زالا يقارنان كل مدة تعرض على حدة.</translation>
+    </message>
+    <message>
+      <source>Filled in by Interactive Metrics, Culling, and Analysis.</source>
+      <translation>تُملأ بواسطة «المقاييس التفاعلية والاستبعاد والتحليل».</translation>
+    </message>
+    <message>
+      <source>Why the analysis flagged or noted the frame.</source>
+      <translation>سبب تعليم التحليل للإطار أو تدوين ملاحظة عنه.</translation>
+    </message>
+    <message>
+      <source>Load frames first: click Select Images, or Select Directory for a whole folder. You can also drop files or folders on this window.</source>
+      <translation>حمّل الإطارات أولًا: انقر «تحديد الصور»، أو «تحديد دليل» لمجلد كامل. يمكنك أيضًا إفلات ملفات أو مجلدات على هذه النافذة.</translation>
+    </message>
+    <message>
+      <source>No frames are flagged yet. Click a frame and press F to flag it, or use Interactive Metrics, Culling, and Analysis.</source>
+      <translation>لا توجد إطارات مُعلَّمة بعد. انقر إطارًا واضغط F لتعليمه، أو استخدم «المقاييس التفاعلية والاستبعاد والتحليل».</translation>
+    </message>
+    <message>
+      <source>No images to judge.</source>
+      <translation>لا توجد صور لتقييمها.</translation>
+    </message>
+    <message>
+      <source>Analysis flagged {0} of {1}. The Quality column and the Analysis Summary say why.</source>
+      <translation>علّم التحليل {0} من {1}. يوضح عمود «الجودة» و«ملخص التحليل» السبب.</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure.</source>
+      <translation>إطارات لم تُقيَّم: {0} (أقل من 5 إطارات بالهدف والمرشح والتعرض نفسها).</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>نموذج الذكاء الاصطناعي:</translation>
+    </message>
+    <message>
+      <source>{0} frame was not counted: its only marks were shorter than {1} px (cosmic rays or hot pixels) or an amp-glow ray at the frame edge.
+</source>
+      <translation>لم يُحتسب {0} إطار: كانت علاماته الوحيدة أقصر من {1} بكسل (أشعة كونية أو بكسلات ساخنة) أو شعاع توهج المضخم عند حافة الإطار.
+</translation>
+    </message>
+    <message>
+      <source>{0} frames were not counted: their only marks were shorter than {1} px (cosmic rays or hot pixels) or amp-glow rays at the frame edge.
+</source>
+      <translation>عدد الإطارات غير المحتسبة: {0}؛ كانت علاماتها الوحيدة أقصر من {1} بكسل (أشعة كونية أو بكسلات ساخنة) أو أشعة توهج المضخم عند حافة الإطار.
+</translation>
+    </message>
+    <message>
+      <source>Nothing judged yet. Clear Flags removed the findings; Judge Again brings them back.</source>
+      <translation>لم يُقيَّم شيء بعد. أزال «مسح العلامات» الاستنتاجات؛ و«إعادة التقييم» يعيدها.</translation>
+    </message>
+    <message>
+      <source>The analysis flagged {0} of {1} frames.</source>
+      <translation>الإطارات التي علّمها التحليل: {0} من {1}.</translation>
+    </message>
+    <message>
+      <source>{0} are flagged now.</source>
+      <translation>المُعلَّمة الآن: {0}.</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure, or not measured.</source>
+      <translation>إطارات لم تُقيَّم: {0} (أقل من 5 إطارات بالهدف والمرشح والتعرض نفسها، أو لم تُقَس).</translation>
+    </message>
+    <message>
+      <source>Nothing Blink can open was dropped. It opens FITS, XISF, TIFF, PNG, JPEG and camera raw files, and folders of them.</source>
+      <translation>لم يُفلَت أي شيء يستطيع Blink فتحه. فهو يفتح ملفات FITS وXISF وTIFF وPNG وJPEG وملفات RAW للكاميرات، والمجلدات التي تحتويها.</translation>
+    </message>
+    <message>
+      <source>Those frames are already in the list.</source>
+      <translation>هذه الإطارات موجودة بالفعل في القائمة.</translation>
+    </message>
+    <message>
+      <source>No light frames in what was dropped.</source>
+      <translation>لا توجد إطارات Light فيما تم إفلاته.</translation>
+    </message>
+    <message>
+      <source>Skipped 1 dropped item Blink can't open.</source>
+      <translation>تم تخطي عنصر واحد مُفلَت لا يستطيع Blink فتحه.</translation>
+    </message>
+    <message>
+      <source>Skipped {0} dropped items Blink can't open.</source>
+      <translation>تم تخطي عناصر مُفلَتة لا يستطيع Blink فتحها (العدد: {0}).</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): the sky is saturated</source>
+      <translation>ضوء دخيل (التلوث الضوئي أو القمر أو الفجر / الغسق): السماء مشبعة</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): brighter sky, {0:.0f}σ</source>
+      <translation>ضوء دخيل (التلوث الضوئي أو القمر أو الفجر / الغسق): سماء أسطع، {0:.0f}σ</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}σ</source>
+      <translation>ضوء دخيل (التلوث الضوئي أو القمر أو الفجر / الغسق): السماء +{0:.0f}%، {1:.0f}σ</translation>
+    </message>
+    <message>
+      <source>soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.0f}σ</source>
+      <translation>نجوم غير حادة (الاضطراب الجوي أو البؤرة): FWHM {0:.1f} مقابل {1:.1f} بكسل لهذا المرشح، {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}σ</source>
+      <translation>خارج البؤرة: FWHM {0:.1f} مقابل {1:.1f} بكسل، {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} px, {1:.1f}x the ideal {2:.1f} px</source>
+      <translation>خارج البؤرة: FWHM {0:.1f} بكسل، {1:.1f}x القيمة المثالية {2:.1f} بكسل</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>التتبع / التوجيه: النجوم أطول من عرضها {0:.1f}x (المعتاد لهذه الليلة: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars dragged into {0} parallel streaks</source>
+      <translation>التتبع / التوجيه: النجوم مسحوبة في خطوط متوازية (العدد: {0})</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.0f}σ</source>
+      <translation>التتبع / التوجيه: اللاتمركز {0:.2f} مقابل {1:.2f} لهذا المرشح، {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}σ</source>
+      <translation>التتبع / التوجيه: اللاتمركز {0:.2f} مقابل {1:.2f}، {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind): second image {0:.0f} px away</source>
+      <translation>نجوم مزدوجة (قفزة الموجِّه / الرياح): صورة ثانية على بعد {0:.0f} بكسل</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind)</source>
+      <translation>نجوم مزدوجة (قفزة الموجِّه / الرياح)</translation>
+    </message>
+    <message>
+      <source>guider jump / wind: {0:.1f}x the stars of the frames either side</source>
+      <translation>قفزة الموجِّه / الرياح: عدد النجوم {0:.1f}x عددها في الإطارين المجاورين</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}σ</source>
+      <translation>ضباب / غيوم: عدد النجوم {0} مقابل {1:.0f} لهذا المرشح، {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f}, {2:.1f}σ</source>
+      <translation>ضباب / غيوم: عدد النجوم {0} مقابل {1:.0f}، {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: {0:.1f}σ</source>
+      <translation>سماء أسطع: {0:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: +{0:.0f}%, {1:.1f}σ</source>
+      <translation>سماء أسطع: +{0:.0f}%، {1:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}σ</source>
+      <translation>نجوم أقل حدة: FWHM {0:.1f} مقابل {1:.1f} بكسل لهذا المرشح، {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}σ</source>
+      <translation>نجوم أقل حدة: FWHM {0:.1f} مقابل {1:.1f} بكسل، {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>soft all night: FWHM {0:.1f}x the ideal {1:.1f} px</source>
+      <translation>نجوم غير حادة طوال الليلة: FWHM {0:.1f}x القيمة المثالية {1:.1f} بكسل</translation>
+    </message>
+    <message>
+      <source>slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>نجوم مستطيلة قليلًا: أطول من عرضها {0:.1f}x (المعتاد لهذه الليلة: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.1f}σ</source>
+      <translation>نجوم أكثر استطالة: اللاتمركز {0:.2f} مقابل {1:.2f} لهذا المرشح، {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}σ</source>
+      <translation>نجوم أكثر استطالة: اللاتمركز {0:.2f} مقابل {1:.2f}، {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars, {0:.0f} px away</source>
+      <translation>صورة ثانية خافتة للنجوم، على بعد {0:.0f} بكسل</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars</source>
+      <translation>صورة ثانية خافتة للنجوم</translation>
+    </message>
+    <message>
+      <source>{0} satellite / plane trails</source>
+      <translation>مسارات أقمار صناعية / طائرات (العدد: {0})</translation>
+    </message>
+    <message>
+      <source>satellite / plane trail across {0:.0f}% of the frame</source>
+      <translation>مسار قمر صناعي / طائرة يعبر {0:.0f}% من الإطار</translation>
+    </message>
+    <message>
+      <source>brighter sky (+{0:.0f}%)</source>
+      <translation>سماء أسطع (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>very bright sky (+{0:.0f}%)</source>
+      <translation>سماء ساطعة جدًا (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>noisy brighter sky (+{0:.0f}%)</source>
+      <translation>سماء أسطع مع ضوضاء (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f} vs {1:.2f})</source>
+      <translation>خلفية غير متجانسة ({0:.2f} مقابل {1:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f})</source>
+      <translation>خلفية غير متجانسة ({0:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background</source>
+      <translation>خلفية غير متجانسة</translation>
+    </message>
+    <message>
+      <source>few stars ({0} vs {1:.0f})</source>
+      <translation>نجوم قليلة ({0} مقابل {1:.0f})</translation>
+    </message>
+    <message>
+      <source>no stars (high end {0:.0f})</source>
+      <translation>لا نجوم (عدد النجوم في أفضل الإطارات: {0:.0f})</translation>
+    </message>
+    <message>
+      <source>soft stars (FWHM {0:.1f} vs {1:.1f})</source>
+      <translation>نجوم غير حادة (FWHM {0:.1f} مقابل {1:.1f})</translation>
+    </message>
+    <message>
+      <source>eccentricity {0:.2f} vs {1:.2f}</source>
+      <translation>اللاتمركز {0:.2f} مقابل {1:.2f}</translation>
+    </message>
+    <message>
+      <source>trailing (ecc {0:.2f} vs {1:.2f}, FWHM {2:.1f} vs {3:.1f})</source>
+      <translation>استطالة النجوم (اللاتمركز {0:.2f} مقابل {1:.2f}، FWHM {2:.1f} مقابل {3:.1f})</translation>
+    </message>
+    <message>
+      <source>no stars in this set</source>
+      <translation>لا نجوم في هذه المجموعة</translation>
+    </message>
+    <message>
+      <source>no stars, sky much brighter than the rest of the target</source>
+      <translation>لا نجوم، والسماء أسطع بكثير من بقية إطارات الهدف</translation>
+    </message>
+    <message>
+      <source>kept: the only frame on this part of the sky</source>
+      <translation>أُبقي عليه: الإطار الوحيد لهذا الجزء من السماء</translation>
+    </message>
+    <message>
+      <source>low grade ({0:.0f})</source>
+      <translation>تقدير منخفض ({0:.0f})</translation>
+    </message>
+    <message>
+      <source>low grade</source>
+      <translation>تقدير منخفض</translation>
+    </message>
   </context>
   <context>
     <name>BlinkTab</name>
@@ -11080,6 +11394,320 @@ Changes only what you see (Export Video included): metrics, flags, moves and Sen
     <message>
       <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
       <translation>يعرض إطارات كل مرشح تحت عنوان واحد بدلًا من عنوان لكل مدة تعرض، بحيث يرتّبها الفرز حسب عمود كلها معًا. أما «تعليم مسبق حسب الجودة» وعمود «التقدير» فما زالا يقارنان كل مدة تعرض على حدة.</translation>
+    </message>
+    <message>
+      <source>Whole set</source>
+      <translation>المجموعة كاملة</translation>
+    </message>
+    <message>
+      <source>Tracking / guiding</source>
+      <translation>التتبع / التوجيه</translation>
+    </message>
+    <message>
+      <source>Doubled stars / guider jump</source>
+      <translation>نجوم مزدوجة / قفزة الموجِّه</translation>
+    </message>
+    <message>
+      <source>Out of focus</source>
+      <translation>خارج البؤرة</translation>
+    </message>
+    <message>
+      <source>Bad light (LP, Moon, dawn / dusk)</source>
+      <translation>ضوء دخيل (التلوث الضوئي، القمر، الفجر / الغسق)</translation>
+    </message>
+    <message>
+      <source>Haze / clouds</source>
+      <translation>ضباب / غيوم</translation>
+    </message>
+    <message>
+      <source>Satellite / plane trails (noted, not flagged)</source>
+      <translation>مسارات الأقمار الصناعية / الطائرات (ملاحظة فقط، دون تعليم)</translation>
+    </message>
+    <message>
+      <source>Notes: 3-5σ from the night (not flagged)</source>
+      <translation>ملاحظات: 3-5σ عن بقية الليلة (دون تعليم)</translation>
+    </message>
+    <message>
+      <source>Select Directory and a dropped folder load only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>يحمّل «تحديد دليل» والمجلد المُفلَت إطارات Light فقط: تُستبعد إطارات Flat وDark وBias والإطارات الرئيسية (Master) الموجودة في المجلد. يُحدَّد نوع الإطار من ترويسته (IMAGETYP)، ثم من اسم المجلد الفرعي الذي يوجد فيه (Lights وFlats وDarks وBias)، ثم من اسم ملفه. يُحمَّل الإطار الذي لا يحدد نوعَه شيء.</translation>
+    </message>
+    <message>
+      <source>Interactive Metrics, Culling, and Analysis</source>
+      <translation>المقاييس التفاعلية والاستبعاد والتحليل</translation>
+    </message>
+    <message>
+      <source>Measures every frame (FWHM, eccentricity, background, star count, grade), plots the
+results in the Frame Metrics window, where you can flag outliers, and judges each
+frame against every frame of its filter (same target, filter and exposure) and
+against the rest of its night, the larger difference counting: bad light,
+focus, tracking, doubled stars (guider jump / wind), haze / clouds and satellite trails.
+5σ or more is flagged; 3-5σ gets a note. The Quality column and the Analysis
+Summary window say why. Measured once per set of frames; clicking again reopens the
+windows and keeps your own flag changes.</source>
+      <translation>يقيس كل إطار (FWHM، اللاتمركز، الخلفية، عدد النجوم، التقدير)، ويرسم
+النتائج في نافذة «مقاييس الإطار» حيث يمكنك تعليم القيم الشاذة، ويقيّم كل
+إطار مقارنةً بكل إطارات مرشحه (الهدف والمرشح والتعرض نفسها) وببقية
+ليلته، ويُعتدّ بالفرق الأكبر بينهما: ضوء دخيل،
+البؤرة، التتبع، نجوم مزدوجة (قفزة الموجِّه / الرياح)، ضباب / غيوم ومسارات الأقمار الصناعية.
+ما بلغ 5σ أو أكثر يُعلَّم؛ وما بين 3-5σ يحصل على ملاحظة. يوضح عمود «الجودة» ونافذة
+«ملخص التحليل» السبب. يُقاس مرة واحدة لكل مجموعة إطارات؛ والنقر مجددًا يعيد فتح
+النوافذ ويحتفظ بتغييرات التعليم التي أجريتها بنفسك.</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. The analysis and the Grade column still compare each exposure length on its own.</source>
+      <translation>يعرض إطارات كل مرشح تحت عنوان واحد بدلًا من عنوان لكل مدة تعرض، بحيث يرتّبها الفرز حسب عمود كلها معًا. أما التحليل وعمود «التقدير» فما زالا يقارنان كل مدة تعرض على حدة.</translation>
+    </message>
+    <message>
+      <source>Filled in by Interactive Metrics, Culling, and Analysis.</source>
+      <translation>تُملأ بواسطة «المقاييس التفاعلية والاستبعاد والتحليل».</translation>
+    </message>
+    <message>
+      <source>Why the analysis flagged or noted the frame.</source>
+      <translation>سبب تعليم التحليل للإطار أو تدوين ملاحظة عنه.</translation>
+    </message>
+    <message>
+      <source>Load frames first: click Select Images, or Select Directory for a whole folder. You can also drop files or folders on this window.</source>
+      <translation>حمّل الإطارات أولًا: انقر «تحديد الصور»، أو «تحديد دليل» لمجلد كامل. يمكنك أيضًا إفلات ملفات أو مجلدات على هذه النافذة.</translation>
+    </message>
+    <message>
+      <source>No frames are flagged yet. Click a frame and press F to flag it, or use Interactive Metrics, Culling, and Analysis.</source>
+      <translation>لا توجد إطارات مُعلَّمة بعد. انقر إطارًا واضغط F لتعليمه، أو استخدم «المقاييس التفاعلية والاستبعاد والتحليل».</translation>
+    </message>
+    <message>
+      <source>No images to judge.</source>
+      <translation>لا توجد صور لتقييمها.</translation>
+    </message>
+    <message>
+      <source>Analysis flagged {0} of {1}. The Quality column and the Analysis Summary say why.</source>
+      <translation>علّم التحليل {0} من {1}. يوضح عمود «الجودة» و«ملخص التحليل» السبب.</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure.</source>
+      <translation>إطارات لم تُقيَّم: {0} (أقل من 5 إطارات بالهدف والمرشح والتعرض نفسها).</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>نموذج الذكاء الاصطناعي:</translation>
+    </message>
+    <message>
+      <source>{0} frame was not counted: its only marks were shorter than {1} px (cosmic rays or hot pixels) or an amp-glow ray at the frame edge.
+</source>
+      <translation>لم يُحتسب {0} إطار: كانت علاماته الوحيدة أقصر من {1} بكسل (أشعة كونية أو بكسلات ساخنة) أو شعاع توهج المضخم عند حافة الإطار.
+</translation>
+    </message>
+    <message>
+      <source>{0} frames were not counted: their only marks were shorter than {1} px (cosmic rays or hot pixels) or amp-glow rays at the frame edge.
+</source>
+      <translation>عدد الإطارات غير المحتسبة: {0}؛ كانت علاماتها الوحيدة أقصر من {1} بكسل (أشعة كونية أو بكسلات ساخنة) أو أشعة توهج المضخم عند حافة الإطار.
+</translation>
+    </message>
+    <message>
+      <source>Nothing judged yet. Clear Flags removed the findings; Judge Again brings them back.</source>
+      <translation>لم يُقيَّم شيء بعد. أزال «مسح العلامات» الاستنتاجات؛ و«إعادة التقييم» يعيدها.</translation>
+    </message>
+    <message>
+      <source>The analysis flagged {0} of {1} frames.</source>
+      <translation>الإطارات التي علّمها التحليل: {0} من {1}.</translation>
+    </message>
+    <message>
+      <source>{0} are flagged now.</source>
+      <translation>المُعلَّمة الآن: {0}.</translation>
+    </message>
+    <message>
+      <source>{0} not judged: under 5 frames of their target, filter and exposure, or not measured.</source>
+      <translation>إطارات لم تُقيَّم: {0} (أقل من 5 إطارات بالهدف والمرشح والتعرض نفسها، أو لم تُقَس).</translation>
+    </message>
+    <message>
+      <source>Nothing Blink can open was dropped. It opens FITS, XISF, TIFF, PNG, JPEG and camera raw files, and folders of them.</source>
+      <translation>لم يُفلَت أي شيء يستطيع Blink فتحه. فهو يفتح ملفات FITS وXISF وTIFF وPNG وJPEG وملفات RAW للكاميرات، والمجلدات التي تحتويها.</translation>
+    </message>
+    <message>
+      <source>Those frames are already in the list.</source>
+      <translation>هذه الإطارات موجودة بالفعل في القائمة.</translation>
+    </message>
+    <message>
+      <source>No light frames in what was dropped.</source>
+      <translation>لا توجد إطارات Light فيما تم إفلاته.</translation>
+    </message>
+    <message>
+      <source>Skipped 1 dropped item Blink can't open.</source>
+      <translation>تم تخطي عنصر واحد مُفلَت لا يستطيع Blink فتحه.</translation>
+    </message>
+    <message>
+      <source>Skipped {0} dropped items Blink can't open.</source>
+      <translation>تم تخطي عناصر مُفلَتة لا يستطيع Blink فتحها (العدد: {0}).</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): the sky is saturated</source>
+      <translation>ضوء دخيل (التلوث الضوئي أو القمر أو الفجر / الغسق): السماء مشبعة</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): brighter sky, {0:.0f}σ</source>
+      <translation>ضوء دخيل (التلوث الضوئي أو القمر أو الفجر / الغسق): سماء أسطع، {0:.0f}σ</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}σ</source>
+      <translation>ضوء دخيل (التلوث الضوئي أو القمر أو الفجر / الغسق): السماء +{0:.0f}%، {1:.0f}σ</translation>
+    </message>
+    <message>
+      <source>soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.0f}σ</source>
+      <translation>نجوم غير حادة (الاضطراب الجوي أو البؤرة): FWHM {0:.1f} مقابل {1:.1f} بكسل لهذا المرشح، {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}σ</source>
+      <translation>خارج البؤرة: FWHM {0:.1f} مقابل {1:.1f} بكسل، {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} px, {1:.1f}x the ideal {2:.1f} px</source>
+      <translation>خارج البؤرة: FWHM {0:.1f} بكسل، {1:.1f}x القيمة المثالية {2:.1f} بكسل</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>التتبع / التوجيه: النجوم أطول من عرضها {0:.1f}x (المعتاد لهذه الليلة: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars dragged into {0} parallel streaks</source>
+      <translation>التتبع / التوجيه: النجوم مسحوبة في خطوط متوازية (العدد: {0})</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.0f}σ</source>
+      <translation>التتبع / التوجيه: اللاتمركز {0:.2f} مقابل {1:.2f} لهذا المرشح، {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}σ</source>
+      <translation>التتبع / التوجيه: اللاتمركز {0:.2f} مقابل {1:.2f}، {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind): second image {0:.0f} px away</source>
+      <translation>نجوم مزدوجة (قفزة الموجِّه / الرياح): صورة ثانية على بعد {0:.0f} بكسل</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind)</source>
+      <translation>نجوم مزدوجة (قفزة الموجِّه / الرياح)</translation>
+    </message>
+    <message>
+      <source>guider jump / wind: {0:.1f}x the stars of the frames either side</source>
+      <translation>قفزة الموجِّه / الرياح: عدد النجوم {0:.1f}x عددها في الإطارين المجاورين</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}σ</source>
+      <translation>ضباب / غيوم: عدد النجوم {0} مقابل {1:.0f} لهذا المرشح، {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f}, {2:.1f}σ</source>
+      <translation>ضباب / غيوم: عدد النجوم {0} مقابل {1:.0f}، {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: {0:.1f}σ</source>
+      <translation>سماء أسطع: {0:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: +{0:.0f}%, {1:.1f}σ</source>
+      <translation>سماء أسطع: +{0:.0f}%، {1:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}σ</source>
+      <translation>نجوم أقل حدة: FWHM {0:.1f} مقابل {1:.1f} بكسل لهذا المرشح، {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}σ</source>
+      <translation>نجوم أقل حدة: FWHM {0:.1f} مقابل {1:.1f} بكسل، {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>soft all night: FWHM {0:.1f}x the ideal {1:.1f} px</source>
+      <translation>نجوم غير حادة طوال الليلة: FWHM {0:.1f}x القيمة المثالية {1:.1f} بكسل</translation>
+    </message>
+    <message>
+      <source>slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>نجوم مستطيلة قليلًا: أطول من عرضها {0:.1f}x (المعتاد لهذه الليلة: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.1f}σ</source>
+      <translation>نجوم أكثر استطالة: اللاتمركز {0:.2f} مقابل {1:.2f} لهذا المرشح، {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}σ</source>
+      <translation>نجوم أكثر استطالة: اللاتمركز {0:.2f} مقابل {1:.2f}، {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars, {0:.0f} px away</source>
+      <translation>صورة ثانية خافتة للنجوم، على بعد {0:.0f} بكسل</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars</source>
+      <translation>صورة ثانية خافتة للنجوم</translation>
+    </message>
+    <message>
+      <source>{0} satellite / plane trails</source>
+      <translation>مسارات أقمار صناعية / طائرات (العدد: {0})</translation>
+    </message>
+    <message>
+      <source>satellite / plane trail across {0:.0f}% of the frame</source>
+      <translation>مسار قمر صناعي / طائرة يعبر {0:.0f}% من الإطار</translation>
+    </message>
+    <message>
+      <source>brighter sky (+{0:.0f}%)</source>
+      <translation>سماء أسطع (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>very bright sky (+{0:.0f}%)</source>
+      <translation>سماء ساطعة جدًا (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>noisy brighter sky (+{0:.0f}%)</source>
+      <translation>سماء أسطع مع ضوضاء (+{0:.0f}%)</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f} vs {1:.2f})</source>
+      <translation>خلفية غير متجانسة ({0:.2f} مقابل {1:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background ({0:.2f})</source>
+      <translation>خلفية غير متجانسة ({0:.2f})</translation>
+    </message>
+    <message>
+      <source>uneven background</source>
+      <translation>خلفية غير متجانسة</translation>
+    </message>
+    <message>
+      <source>few stars ({0} vs {1:.0f})</source>
+      <translation>نجوم قليلة ({0} مقابل {1:.0f})</translation>
+    </message>
+    <message>
+      <source>no stars (high end {0:.0f})</source>
+      <translation>لا نجوم (عدد النجوم في أفضل الإطارات: {0:.0f})</translation>
+    </message>
+    <message>
+      <source>soft stars (FWHM {0:.1f} vs {1:.1f})</source>
+      <translation>نجوم غير حادة (FWHM {0:.1f} مقابل {1:.1f})</translation>
+    </message>
+    <message>
+      <source>eccentricity {0:.2f} vs {1:.2f}</source>
+      <translation>اللاتمركز {0:.2f} مقابل {1:.2f}</translation>
+    </message>
+    <message>
+      <source>trailing (ecc {0:.2f} vs {1:.2f}, FWHM {2:.1f} vs {3:.1f})</source>
+      <translation>استطالة النجوم (اللاتمركز {0:.2f} مقابل {1:.2f}، FWHM {2:.1f} مقابل {3:.1f})</translation>
+    </message>
+    <message>
+      <source>no stars in this set</source>
+      <translation>لا نجوم في هذه المجموعة</translation>
+    </message>
+    <message>
+      <source>no stars, sky much brighter than the rest of the target</source>
+      <translation>لا نجوم، والسماء أسطع بكثير من بقية إطارات الهدف</translation>
+    </message>
+    <message>
+      <source>kept: the only frame on this part of the sky</source>
+      <translation>أُبقي عليه: الإطار الوحيد لهذا الجزء من السماء</translation>
+    </message>
+    <message>
+      <source>low grade ({0:.0f})</source>
+      <translation>تقدير منخفض ({0:.0f})</translation>
+    </message>
+    <message>
+      <source>low grade</source>
+      <translation>تقدير منخفض</translation>
     </message>
   </context>
   <context>
@@ -38466,6 +39094,238 @@ how many masters its list makes.</source>
       <source>Stack the frames into the masters listed below.</source>
       <translation>تكديس الإطارات في ملفات Master المدرجة أدناه.</translation>
     </message>
+    <message>
+      <source>Whole set</source>
+      <translation>المجموعة كاملة</translation>
+    </message>
+    <message>
+      <source>Tracking / guiding</source>
+      <translation>التتبع / التوجيه</translation>
+    </message>
+    <message>
+      <source>Doubled stars / guider jump</source>
+      <translation>نجوم مزدوجة / قفزة الموجِّه</translation>
+    </message>
+    <message>
+      <source>Out of focus</source>
+      <translation>خارج البؤرة</translation>
+    </message>
+    <message>
+      <source>Bad light (LP, Moon, dawn / dusk)</source>
+      <translation>ضوء دخيل (التلوث الضوئي، القمر، الفجر / الغسق)</translation>
+    </message>
+    <message>
+      <source>Haze / clouds</source>
+      <translation>ضباب / غيوم</translation>
+    </message>
+    <message>
+      <source>Satellite / plane trails (noted, not flagged)</source>
+      <translation>مسارات الأقمار الصناعية / الطائرات (ملاحظة فقط، دون تعليم)</translation>
+    </message>
+    <message>
+      <source>Notes: 3-5σ from the night (not flagged)</source>
+      <translation>ملاحظات: 3-5σ عن بقية الليلة (دون تعليم)</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): the sky is saturated</source>
+      <translation>ضوء دخيل (التلوث الضوئي أو القمر أو الفجر / الغسق): السماء مشبعة</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): brighter sky, {0:.0f}σ</source>
+      <translation>ضوء دخيل (التلوث الضوئي أو القمر أو الفجر / الغسق): سماء أسطع، {0:.0f}σ</translation>
+    </message>
+    <message>
+      <source>bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}σ</source>
+      <translation>ضوء دخيل (التلوث الضوئي أو القمر أو الفجر / الغسق): السماء +{0:.0f}%، {1:.0f}σ</translation>
+    </message>
+    <message>
+      <source>soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.0f}σ</source>
+      <translation>نجوم غير حادة (الاضطراب الجوي أو البؤرة): FWHM {0:.1f} مقابل {1:.1f} بكسل لهذا المرشح، {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}σ</source>
+      <translation>خارج البؤرة: FWHM {0:.1f} مقابل {1:.1f} بكسل، {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>out of focus: FWHM {0:.1f} px, {1:.1f}x the ideal {2:.1f} px</source>
+      <translation>خارج البؤرة: FWHM {0:.1f} بكسل، {1:.1f}x القيمة المثالية {2:.1f} بكسل</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>التتبع / التوجيه: النجوم أطول من عرضها {0:.1f}x (المعتاد لهذه الليلة: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: stars dragged into {0} parallel streaks</source>
+      <translation>التتبع / التوجيه: النجوم مسحوبة في خطوط متوازية (العدد: {0})</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.0f}σ</source>
+      <translation>التتبع / التوجيه: اللاتمركز {0:.2f} مقابل {1:.2f} لهذا المرشح، {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}σ</source>
+      <translation>التتبع / التوجيه: اللاتمركز {0:.2f} مقابل {1:.2f}، {2:.0f}σ</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind): second image {0:.0f} px away</source>
+      <translation>نجوم مزدوجة (قفزة الموجِّه / الرياح): صورة ثانية على بعد {0:.0f} بكسل</translation>
+    </message>
+    <message>
+      <source>doubled stars (guider jump / wind)</source>
+      <translation>نجوم مزدوجة (قفزة الموجِّه / الرياح)</translation>
+    </message>
+    <message>
+      <source>guider jump / wind: {0:.1f}x the stars of the frames either side</source>
+      <translation>قفزة الموجِّه / الرياح: عدد النجوم {0:.1f}x عددها في الإطارين المجاورين</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}σ</source>
+      <translation>ضباب / غيوم: عدد النجوم {0} مقابل {1:.0f} لهذا المرشح، {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>haze / clouds: {0} stars vs {1:.0f}, {2:.1f}σ</source>
+      <translation>ضباب / غيوم: عدد النجوم {0} مقابل {1:.0f}، {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: {0:.1f}σ</source>
+      <translation>سماء أسطع: {0:.1f}σ</translation>
+    </message>
+    <message>
+      <source>brighter sky: +{0:.0f}%, {1:.1f}σ</source>
+      <translation>سماء أسطع: +{0:.0f}%، {1:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}σ</source>
+      <translation>نجوم أقل حدة: FWHM {0:.1f} مقابل {1:.1f} بكسل لهذا المرشح، {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}σ</source>
+      <translation>نجوم أقل حدة: FWHM {0:.1f} مقابل {1:.1f} بكسل، {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>soft all night: FWHM {0:.1f}x the ideal {1:.1f} px</source>
+      <translation>نجوم غير حادة طوال الليلة: FWHM {0:.1f}x القيمة المثالية {1:.1f} بكسل</translation>
+    </message>
+    <message>
+      <source>slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)</source>
+      <translation>نجوم مستطيلة قليلًا: أطول من عرضها {0:.1f}x (المعتاد لهذه الليلة: {1:.1f}x)</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, {2:.1f}σ</source>
+      <translation>نجوم أكثر استطالة: اللاتمركز {0:.2f} مقابل {1:.2f} لهذا المرشح، {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}σ</source>
+      <translation>نجوم أكثر استطالة: اللاتمركز {0:.2f} مقابل {1:.2f}، {2:.1f}σ</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars, {0:.0f} px away</source>
+      <translation>صورة ثانية خافتة للنجوم، على بعد {0:.0f} بكسل</translation>
+    </message>
+    <message>
+      <source>faint second image of the stars</source>
+      <translation>صورة ثانية خافتة للنجوم</translation>
+    </message>
+    <message>
+      <source>{0} satellite / plane trails</source>
+      <translation>مسارات أقمار صناعية / طائرات (العدد: {0})</translation>
+    </message>
+    <message>
+      <source>satellite / plane trail across {0:.0f}% of the frame</source>
+      <translation>مسار قمر صناعي / طائرة يعبر {0:.0f}% من الإطار</translation>
+    </message>
+    <message>
+      <source>Click Interactive Metrics, Culling, and Analysis to flag the suspect frames, check them, then right-click the list and use Move All Flagged Images to move them to a folder of your choice. Moved frames leave the Stacking Suite's list too.</source>
+      <translation>انقر «المقاييس التفاعلية والاستبعاد والتحليل» لتعليم الإطارات المشبوهة، وافحصها، ثم انقر بزر الماوس الأيمن على القائمة واستخدم «نقل جميع الصور المُعلَّمة» لنقلها إلى مجلد تختاره. تخرج الإطارات المنقولة من قائمة Stacking Suite أيضاً.</translation>
+    </message>
+    <message>
+      <source>Analyze subs the way Blink does (flags only)</source>
+      <translation>تحليل الإطارات الفرعية كما يفعل Blink (تعليم فقط)</translation>
+    </message>
+    <message>
+      <source>While measuring, also run Blink's analysis on each sub: bad light (LP, Moon,
+dawn / dusk), focus, tracking / guiding, doubled stars, haze / clouds and
+satellite trails, each sub against its filter and its own night. The stacking log lists what it
+flags and why, the Analysis Summary window shows it grouped by cause, and the
+interactive review rings those subs in amber.
+
+Flags only: it never rejects a sub or changes a weight. About a second more
+per sub on each core the first time; the result is kept with the measurement,
+so a re-stack does not pay it again.</source>
+      <translation>أثناء القياس، يُشغَّل أيضًا تحليل Blink على كل إطار فرعي: ضوء دخيل (التلوث الضوئي، القمر،
+الفجر / الغسق)، البؤرة، التتبع / التوجيه، نجوم مزدوجة، ضباب / غيوم
+ومسارات الأقمار الصناعية، كل إطار فرعي مقارنةً بمرشحه وليلته نفسها. يسرد سجل التكديس ما
+يعلّمه وسبب ذلك، وتعرضه نافذة «ملخص التحليل» مجمّعًا حسب السبب، وتحيط
+المراجعة التفاعلية تلك الإطارات الفرعية بحلقة كهرمانية.
+
+تعليم فقط: لا يرفض أي إطار فرعي ولا يغيّر أي وزن. يستغرق نحو ثانية إضافية
+لكل إطار فرعي على كل نواة في المرة الأولى؛ وتُحفظ النتيجة مع القياس،
+فلا تتكرر هذه الكلفة عند إعادة التكديس.</translation>
+    </message>
+    <message>
+      <source>Satellite AI Model:</source>
+      <translation>نموذج الذكاء الاصطناعي للأقمار الصناعية:</translation>
+    </message>
+    <message>
+      <source>The models the satellite trail pass uses. This is the same AI Model choice as in Cosmic Clarity: changing it here changes it there.</source>
+      <translation>النماذج التي تستخدمها تمريرة مسارات الأقمار الصناعية. هذا هو خيار «نموذج الذكاء الاصطناعي» نفسه الموجود في Cosmic Clarity: تغييره هنا يغيّره هناك.</translation>
+    </message>
+    <message>
+      <source>Flagged subs are only marked: nothing is removed or re-weighted by the analysis. Notes are 3-5σ from the rest of the night and are not flagged. Satellite trails are noted only (rejection in the stack takes them out). Review Subs rings the flagged subs in amber; Check Subs in Blink shows each frame.</source>
+      <translation>التعليم مجرد علامة على الإطارات الفرعية: لا يزيل التحليل شيئًا ولا يعيد ترجيح أي إطار. الملاحظات هي ما يبتعد 3-5σ عن بقية الليلة، ولا تُعلَّم. مسارات الأقمار الصناعية تُدوَّن كملاحظة فقط (يزيلها الرفض أثناء التكديس). تحيط «مراجعة الإطارات الفرعية» الإطارات الفرعية المُعلَّمة بحلقة كهرمانية؛ ويعرض «فحص الإطارات الفرعية في Blink» كل إطار.</translation>
+    </message>
+    <message>
+      <source>Blink's analysis flagged {0} of {1} subs, each against its filter and its own night.</source>
+      <translation>الإطارات الفرعية التي علّمها تحليل Blink: {0} من {1}، كلٌّ منها مقارنةً بمرشحه وليلته نفسها.</translation>
+    </message>
+    <message>
+      <source>{0} not judged (under 5 subs of their target, filter and exposure).</source>
+      <translation>إطارات فرعية لم تُقيَّم: {0} (أقل من 5 إطارات فرعية بالهدف والمرشح والتعرض نفسها).</translation>
+    </message>
+    <message>
+      <source>Acquisition Summary</source>
+      <translation>ملخص الالتقاط</translation>
+    </message>
+    <message>
+      <source>Target(s):</source>
+      <translation>الأهداف:</translation>
+    </message>
+    <message>
+      <source>Nights of data:</source>
+      <translation>ليالي التصوير:</translation>
+    </message>
+    <message>
+      <source>(not in this log)</source>
+      <translation>(ليست في هذا السجل)</translation>
+    </message>
+    <message>
+      <source>(no DATE-OBS in headers)</source>
+      <translation>(لا يوجد DATE-OBS في الترويسات)</translation>
+    </message>
+    <message>
+      <source>Total frames:</source>
+      <translation>إجمالي الإطارات:</translation>
+    </message>
+    <message>
+      <source>Total integration:</source>
+      <translation>إجمالي زمن التكامل:</translation>
+    </message>
+    <message>
+      <source>── By filter ──</source>
+      <translation>── حسب المرشح ──</translation>
+    </message>
+    <message>
+      <source>── By set ──</source>
+      <translation>── حسب مجموعة المحاذاة ──</translation>
+    </message>
+    <message>
+      <source>── By night ──</source>
+      <translation>── حسب الليلة ──</translation>
+    </message>
+    <message>
+      <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
+      <translation>(ملاحظة: تعذرت قراءة ترويسة FITS في {0} من الملفات؛ هذه الإطارات محتسبة لكن بياناتها الوصفية 'Unknown'.)</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -46222,6 +47082,10 @@ Minor-body search, the deep VizieR search and the local Gaia augment do not depe
     <message>
       <source>Set Date to 30 days from today. Time stays as it is.</source>
       <translation>يضبط التاريخ على 30 يومًا من اليوم. يبقى الوقت كما هو.</translation>
+    </message>
+    <message>
+      <source>📡  Send to NINA</source>
+      <translation>📡  إرسال إلى NINA</translation>
     </message>
   </context>
   <context>
@@ -66338,6 +67202,26 @@ At this level the extracted channels will be dominated by amplified noise rather
       <source>How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.</source>
       <translation>عدد نجوم Gaia XP، الأسطع أولًا، التي تبدأ بها «معايرة» لملاءمة كيفية امتزاج الخطين في R وG وB. إذا لم تستقر الملاءمة بهذا العدد، تضيف النجوم الأسطع التالية حتى تستقر.</translation>
     </message>
+    <message>
+      <source>SEP found sources, but none of them has a measurable star size.</source>
+      <translation>عثر SEP على مصادر، لكن لا يمكن قياس حجم النجم في أيٍّ منها.</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px ({1:.1f}″)</source>
+      <translation>{0:.1f} بكسل ({1:.1f}″)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px</source>
+      <translation>{0:.1f} بكسل</translation>
+    </message>
+    <message>
+      <source>Every star found is too large to measure: the limit is a half-flux radius of 10 px, and the median here is {0}.
+
+Stars this large are out of focus or trailed, or the image has been drizzled or upscaled far past its sampling. Calibrate the undrizzled master, or fix focus and tracking at the telescope: no calibration can measure reliable flux on bloated stars.</source>
+      <translation>كل نجم عُثر عليه أكبر من أن يُقاس: الحد هو نصف قطر نصف التدفق 10 بكسل، والوسيط هنا {0}.
+
+النجوم بهذا الحجم خارج البؤرة أو مستطيلة بسبب التتبع، أو أن الصورة خضعت لـ Drizzle أو كُبِّرت إلى ما يتجاوز معدل أخذ العينات الأصلي بكثير. عاير ملف Master غير المعالج بـ Drizzle، أو أصلح البؤرة والتتبع عند التلسكوب: لا يمكن لأي معايرة أن تقيس تدفقًا موثوقًا على نجوم منتفخة.</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -67888,6 +68772,42 @@ The image must be plate-solved.</source>
     <message>
       <source>Type an object name here, then press Enter or click Search.</source>
       <translation>اكتب اسم جرم هنا، ثم اضغط Enter أو انقر «بحث».</translation>
+    </message>
+    <message>
+      <source>'{0}' isn't in the WIMS catalog, and CDS didn't answer. Check the internet connection, or use Manual RA/Dec.</source>
+      <translation>'{0}' غير موجود في كتالوج WIMS، ولم يستجب CDS. تحقق من الاتصال بالإنترنت، أو استخدم RA/Dec يدويًا.</translation>
+    </message>
+    <message>
+      <source>'{0}' isn't in the WIMS catalog. Looking it up on CDS (SIMBAD, VizieR, NED)…</source>
+      <translation>'{0}' غير موجود في كتالوج WIMS. جارٍ البحث عنه في CDS (SIMBAD وVizieR وNED)…</translation>
+    </message>
+    <message>
+      <source>CDS Lookup</source>
+      <translation>البحث في CDS</translation>
+    </message>
+    <message>
+      <source>Find a name the WIMS catalog doesn't have (TIC, TOI, HD, HIP, Gaia DR3, variable stars, exoplanet hosts…) with CDS's Sesame name resolver, which asks SIMBAD, VizieR and NED. Search runs it by itself when the catalog has no match.</source>
+      <translation>يجد اسمًا غير موجود في كتالوج WIMS (TIC وTOI وHD وHIP وGaia DR3 والنجوم المتغيرة والنجوم المضيفة لكواكب خارجية…) عبر خدمة Sesame لحل الأسماء من CDS، التي تستعلم SIMBAD وVizieR وNED. يشغّله «بحث» تلقائيًا عندما لا يحتوي الكتالوج على تطابق.</translation>
+    </message>
+    <message>
+      <source>Found {0} on CDS. Double-click it to see its best nights over the next 12 months.</source>
+      <translation>تم العثور على {0} في CDS. انقر عليه نقرًا مزدوجًا لرؤية أفضل لياليه خلال الأشهر الـ 12 القادمة.</translation>
+    </message>
+    <message>
+      <source>No match for '{0}' in the WIMS catalog or on CDS. Check the spelling, or use Manual RA/Dec.</source>
+      <translation>لا يوجد تطابق لـ '{0}' في كتالوج WIMS ولا في CDS. تحقق من الإملاء، أو استخدم RA/Dec يدويًا.</translation>
+    </message>
+    <message>
+      <source>Searches catalog names and common names; spaces and case don't matter (M42 = m 42), and a PK number finds its PN G entry. A name the catalog doesn't have is looked up on CDS. Press Enter to search.</source>
+      <translation>يبحث في أسماء الكتالوجات والأسماء الشائعة؛ لا تهم المسافات ولا حالة الأحرف (M42 = m 42)، ورقم PK يجد مدخل PN G الخاص به. يُبحث عن الاسم غير الموجود في الكتالوج في CDS. اضغط Enter للبحث.</translation>
+    </message>
+    <message>
+      <source>Type an object name here, then click CDS Lookup.</source>
+      <translation>اكتب اسم جرم هنا، ثم انقر «البحث في CDS».</translation>
+    </message>
+    <message>
+      <source>{0}  [found on CDS]  RA {1:.4f}°  Dec {2:+.4f}°</source>
+      <translation>{0}  [عُثر عليه في CDS]  RA {1:.4f}°  Dec {2:+.4f}°</translation>
     </message>
   </context>
   <context>
@@ -72292,6 +73212,26 @@ Masters and frames dropped on this window, or added with the lights, are sorted 
       <source>Right-click frames to set their filter or exposure by hand.</source>
       <translation>انقر بزر الماوس الأيمن على الإطارات لتعيين مرشحها أو تعرضها يدويًا.</translation>
     </message>
+    <message>
+      <source>Frames are grouped by target (OBJECT), filter, exposure, size and binning; each group becomes one image. Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select several rows. Right-click the selection to set its filter or exposure by hand.</source>
+      <translation>تُجمَّع الإطارات حسب الهدف (OBJECT) والمرشح والتعرض والحجم والتجميع؛ وتصبح كل مجموعة صورة واحدة. تحت كل مجموعة، تحقّق من Dark وFlat اللذين ستستخدمهما. استخدم Ctrl+نقر أو Shift+نقر لتحديد عدة صفوف. انقر بزر الماوس الأيمن على التحديد لتعيين مرشحه أو تعرضه يدويًا.</translation>
+    </message>
+    <message>
+      <source>Automatic: one per target, shared by its filters</source>
+      <translation>تلقائي: واحد لكل هدف، تتشاركه مرشحاته</translation>
+    </message>
+    <message>
+      <source>The frame the others are aligned to. Empty = automatic: one reference per target (the header's OBJECT), taken from the target's largest group, so all of its filters come out lined up and ready to combine. A reference you choose does the same for its own target.</source>
+      <translation>الإطار الذي تُحاذى إليه الإطارات الأخرى. فارغ = تلقائي: مرجع واحد لكل هدف (OBJECT في الترويسة)، يؤخذ من أكبر مجموعة للهدف، فتخرج كل مرشحاته محاذاةً وجاهزة للدمج. المرجع الذي تختاره يفعل الشيء نفسه لهدفه.</translation>
+    </message>
+    <message>
+      <source>Go back to the automatic reference: one per target, shared by all of its filters.</source>
+      <translation>العودة إلى المرجع التلقائي: واحد لكل هدف، تتشاركه كل مرشحاته.</translation>
+    </message>
+    <message>
+      <source>Each group needs at least two matching frames (same target, filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
+      <translation>تحتاج كل مجموعة إلى إطارين متطابقين على الأقل (الهدف والمرشح والتعرض والحجم نفسها). انقر «إضافة ملفات...» أو «إضافة مجلد…»، أو أفلت المزيد من الإطارات على هذه النافذة.</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -76330,6 +77270,26 @@ switch to another image or undo.</source>
       <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
       <translation>SPCC تقنية أقدم وحلّت محلها SSSC (معايرة النجوم القياسية الطيفية الضوئية)، التي تعطي ألواناً أدق. يبقى SPCC لمسارات العمل الحالية؛ أما للصور الجديدة فاستخدم SSSC.</translation>
     </message>
+    <message>
+      <source>SEP found sources, but none of them has a measurable star size.</source>
+      <translation>عثر SEP على مصادر، لكن لا يمكن قياس حجم النجم في أيٍّ منها.</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px ({1:.1f}″)</source>
+      <translation>{0:.1f} بكسل ({1:.1f}″)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px</source>
+      <translation>{0:.1f} بكسل</translation>
+    </message>
+    <message>
+      <source>Every star found is too large to measure: the limit is a half-flux radius of 10 px, and the median here is {0}.
+
+Stars this large are out of focus or trailed, or the image has been drizzled or upscaled far past its sampling. Calibrate the undrizzled master, or fix focus and tracking at the telescope: no calibration can measure reliable flux on bloated stars.</source>
+      <translation>كل نجم عُثر عليه أكبر من أن يُقاس: الحد هو نصف قطر نصف التدفق 10 بكسل، والوسيط هنا {0}.
+
+النجوم بهذا الحجم خارج البؤرة أو مستطيلة بسبب التتبع، أو أن الصورة خضعت لـ Drizzle أو كُبِّرت إلى ما يتجاوز معدل أخذ العينات الأصلي بكثير. عاير ملف Master غير المعالج بـ Drizzle، أو أصلح البؤرة والتتبع عند التلسكوب: لا يمكن لأي معايرة أن تقيس تدفقًا موثوقًا على نجوم منتفخة.</translation>
+    </message>
   </context>
   <context>
     <name>SLaPToolkit</name>
@@ -78853,6 +79813,26 @@ measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp
 SSSC جزء من SetiAstro Suite Pro &amp;mdash; www.setiastro.com
 &lt;/p&gt;
 </translation>
+    </message>
+    <message>
+      <source>SEP found sources, but none of them has a measurable star size.</source>
+      <translation>عثر SEP على مصادر، لكن لا يمكن قياس حجم النجم في أيٍّ منها.</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px ({1:.1f}″)</source>
+      <translation>{0:.1f} بكسل ({1:.1f}″)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} px</source>
+      <translation>{0:.1f} بكسل</translation>
+    </message>
+    <message>
+      <source>Every star found is too large to measure: the limit is a half-flux radius of 10 px, and the median here is {0}.
+
+Stars this large are out of focus or trailed, or the image has been drizzled or upscaled far past its sampling. Calibrate the undrizzled master, or fix focus and tracking at the telescope: no calibration can measure reliable flux on bloated stars.</source>
+      <translation>كل نجم عُثر عليه أكبر من أن يُقاس: الحد هو نصف قطر نصف التدفق 10 بكسل، والوسيط هنا {0}.
+
+النجوم بهذا الحجم خارج البؤرة أو مستطيلة بسبب التتبع، أو أن الصورة خضعت لـ Drizzle أو كُبِّرت إلى ما يتجاوز معدل أخذ العينات الأصلي بكثير. عاير ملف Master غير المعالج بـ Drizzle، أو أصلح البؤرة والتتبع عند التلسكوب: لا يمكن لأي معايرة أن تقيس تدفقًا موثوقًا على نجوم منتفخة.</translation>
     </message>
   </context>
   <context>
@@ -84055,6 +85035,46 @@ better</source>
       <source>Show only the log lines that contain this text (upper or lower case alike).</source>
       <translation>عرض أسطر السجل التي تحتوي هذا النص فقط (دون تمييز بين الأحرف الكبيرة والصغيرة).</translation>
     </message>
+    <message>
+      <source>Target(s):</source>
+      <translation>الأهداف:</translation>
+    </message>
+    <message>
+      <source>Nights of data:</source>
+      <translation>ليالي التصوير:</translation>
+    </message>
+    <message>
+      <source>(not in this log)</source>
+      <translation>(ليست في هذا السجل)</translation>
+    </message>
+    <message>
+      <source>(no DATE-OBS in headers)</source>
+      <translation>(لا يوجد DATE-OBS في الترويسات)</translation>
+    </message>
+    <message>
+      <source>Total frames:</source>
+      <translation>إجمالي الإطارات:</translation>
+    </message>
+    <message>
+      <source>Total integration:</source>
+      <translation>إجمالي زمن التكامل:</translation>
+    </message>
+    <message>
+      <source>── By filter ──</source>
+      <translation>── حسب المرشح ──</translation>
+    </message>
+    <message>
+      <source>── By set ──</source>
+      <translation>── حسب مجموعة المحاذاة ──</translation>
+    </message>
+    <message>
+      <source>── By night ──</source>
+      <translation>── حسب الليلة ──</translation>
+    </message>
+    <message>
+      <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
+      <translation>(ملاحظة: تعذرت قراءة ترويسة FITS في {0} من الملفات؛ هذه الإطارات محتسبة لكن بياناتها الوصفية 'Unknown'.)</translation>
+    </message>
   </context>
   <context>
     <name>StackingLogAnalysisUi</name>
@@ -87603,6 +88623,26 @@ The original light files go, and SASpro's calibrated copies of them. There is no
     <message>
       <source>Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.</source>
       <translation>إيقاف هذا التشغيل وفتح كل إطار فرعي معروض هنا في Blink، مع تعليم الحمراء. علّم هناك الإطارات التي لا تريدها أو أزلها، ثم أعد الباقي عبر → التكديس: التكامل: لكل مرشح ترسله، الإطارات المرسلة هي التي تُكدَّس. ثم شغّل مرة أخرى.</translation>
+    </message>
+    <message>
+      <source>Analysis Summary</source>
+      <translation>ملخص التحليل</translation>
+    </message>
+    <message>
+      <source>Amber ring: Blink's analysis flagged the sub ({0} in all: bad light, focus, tracking, doubled stars or clouds, against its filter and its own night). Click a dot for why. A ring does not make a sub red; only the lines do.</source>
+      <translation>حلقة كهرمانية: علّم تحليل Blink الإطار الفرعي (المُعلَّمة إجمالًا: {0}؛ بسبب ضوء دخيل أو البؤرة أو التتبع أو نجوم مزدوجة أو غيوم، مقارنةً بمرشحه وليلته نفسها). انقر نقطة لمعرفة السبب. الحلقة لا تجعل الإطار الفرعي أحمر؛ الخطوط وحدها تفعل ذلك.</translation>
+    </message>
+    <message>
+      <source>Shows what Blink's analysis found in these subs, one group per finding.</source>
+      <translation>يعرض ما وجده تحليل Blink في هذه الإطارات الفرعية، مجموعة لكل استنتاج.</translation>
+    </message>
+    <message>
+      <source>Analysis flag: {0}</source>
+      <translation>علامة التحليل: {0}</translation>
+    </message>
+    <message>
+      <source>Analysis note: {0}</source>
+      <translation>ملاحظة التحليل: {0}</translation>
     </message>
   </context>
   <context>
@@ -93049,6 +94089,74 @@ It needs pyqtgraph.opengl and PyOpenGL (pip install PyOpenGL).</source>
     <message>
       <source>Search AstroBin for other people's images of this object, in your web browser.</source>
       <translation>البحث في AstroBin عن صور الآخرين لهذا الجرم، في متصفح الويب.</translation>
+    </message>
+    <message>
+      <source>Send to NINA</source>
+      <translation>إرسال إلى NINA</translation>
+    </message>
+    <message>
+      <source>Brightness range</source>
+      <translation>نطاق السطوع</translation>
+    </message>
+    <message>
+      <source>Category</source>
+      <translation>الفئة</translation>
+    </message>
+    <message>
+      <source>Constellation</source>
+      <translation>كوكبة</translation>
+    </message>
+    <message>
+      <source>Discoverer</source>
+      <translation>المكتشف</translation>
+    </message>
+    <message>
+      <source>Epoch (JD)</source>
+      <translation>الحقبة (JD)</translation>
+    </message>
+    <message>
+      <source>Found by position: {0:.1f}″ from this object, in the AAVSO International Variable Star Index (VSX).</source>
+      <translation>عُثر عليه حسب الموقع: على بعد {0:.1f}″ من هذا الجرم، في AAVSO International Variable Star Index (VSX).</translation>
+    </message>
+    <message>
+      <source>Make this object the target NINA gets from its planetarium button (Framing Assistant or a sequence target). SASpro answers NINA as Stellarium: in NINA, set Options &gt; Equipment &gt; Planetarium to Stellarium, host localhost.</source>
+      <translation>يجعل هذا الجرم الهدف الذي يحصل عليه NINA من زر القبة السماوية (Framing Assistant أو هدف تسلسل). يجيب SASpro على NINA بوصفه Stellarium: في NINA اضبط Options &gt; Equipment &gt; Planetarium على Stellarium، المضيف localhost.</translation>
+    </message>
+    <message>
+      <source>Open VSX Page</source>
+      <translation>فتح صفحة VSX</translation>
+    </message>
+    <message>
+      <source>Period</source>
+      <translation>الدورة</translation>
+    </message>
+    <message>
+      <source>Spectral type</source>
+      <translation>النوع الطيفي</translation>
+    </message>
+    <message>
+      <source>The star's page in AAVSO's International Variable Star Index, in your web browser.</source>
+      <translation>صفحة النجم في International Variable Star Index من AAVSO، في متصفح الويب.</translation>
+    </message>
+    <message>
+      <source>VSX name</source>
+      <translation>الاسم في VSX</translation>
+    </message>
+    <message>
+      <source>VSX — {0}</source>
+      <translation>VSX — {0}</translation>
+    </message>
+    <message>
+      <source>Variability type</source>
+      <translation>نوع التغير</translation>
+    </message>
+    <message>
+      <source>{0} d</source>
+      <translation>{0} يوم</translation>
+    </message>
+    <message>
+      <source>{0}, amplitude {1}</source>
+      <translation>{0}، السعة {1}</translation>
     </message>
   </context>
   <context>
@@ -105072,6 +106180,42 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
       <translation>ألغِ التحديد لبدء التشغيل دون هذه النافذة. تظل صفحة خط المعالجة تسرد هذه التحذيرات تحت «تشغيل خط المعالجة الكامل». أعد تفعيله من «إعدادات التكديس &gt; عام».</translation>
     </message>
+    <message>
+      <source>offset {0:g}</source>
+      <translation>الإزاحة {0:g}</translation>
+    </message>
+    <message>
+      <source>{0}, master {1}</source>
+      <translation>{0}، والرئيسي {1}</translation>
+    </message>
+    <message>
+      <source>{0:g} s, dark {1:g} s</source>
+      <translation>{0:g} ث، والـ Dark مدته {1:g} ث</translation>
+    </message>
+    <message>
+      <source>gain {0:g}, master {1:g}</source>
+      <translation>الكسب {0:g}، والرئيسي {1:g}</translation>
+    </message>
+    <message>
+      <source>offset {0:g}, master {1:g}</source>
+      <translation>الإزاحة {0:g}، والرئيسي {1:g}</translation>
+    </message>
+    <message>
+      <source>{0:+.0f} °C, dark {1:+.0f} °C</source>
+      <translation>{0:+.0f} °C، والـ Dark عند {1:+.0f} °C</translation>
+    </message>
+    <message>
+      <source>and {0} more</source>
+      <translation>وإطارات أخرى: {0}</translation>
+    </message>
+    <message>
+      <source>Frames this master dark doesn't match ({0} of {1}): {2}. The others match it. Run anyway, or give those frames their own dark on the Lights tab: select them, right-click, Override Dark Frame.</source>
+      <translation>الإطارات التي لا يطابقها هذا الـ Master Dark ({0} من {1}): {2}. أما البقية فتطابقه. شغّل على أي حال، أو امنح هذه الإطارات Dark خاصًا بها في تبويب Lights: حدّدها، وانقر بزر الفأرة الأيمن، ثم اختر تجاوز إطار Dark.</translation>
+    </message>
+    <message>
+      <source>Frames this master flat doesn't match ({0} of {1}): {2}. The others match it. Run anyway, or give those frames their own flat on the Lights tab: select them, right-click, Override Flat Frame.</source>
+      <translation>الإطارات التي لا يطابقها هذا الـ Master Flat ({0} من {1}): {2}. أما البقية فتطابقه. شغّل على أي حال، أو امنح هذه الإطارات Flat خاصًا بها في تبويب Lights: حدّدها، وانقر بزر الفأرة الأيمن، ثم اختر تجاوز إطار Flat.</translation>
+    </message>
   </context>
   <context>
     <name>WIMIStarSpectra</name>
@@ -107225,6 +108369,14 @@ Mark a halo, let the radial profile settle, and move the midtones slider.</sourc
       <source>The profile mask needs a measured profile and a midtones balance other than 0.5.</source>
       <translation>يتطلب قناع المقطع مقطعًا مقاسًا وتوازن درجات متوسطة غير 0.5.</translation>
     </message>
+    <message>
+      <source>Write the measured correction into the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept.
+
+Live preview only overlays the result — without this step, Apply to Document saves the image unchanged. Apply to Document writes every blasted change back.</source>
+      <translation>كتابة التصحيح المُقاس في الصورة العاملة كخطوة واحدة (يلغيه «تراجع»)، ثم مسح التحديد للهالة التالية؛ وتُحفظ الإعدادات.
+
+«معاينة حية» تعرض النتيجة فوق الصورة فقط — دون هذه الخطوة يحفظ «تطبيق على المستند» الصورة دون تغيير. «تطبيق على المستند» يكتب كل تغييرات إزالة الهالة إلى المستند.</translation>
+    </message>
   </context>
   <context>
     <name>ImageCompareWindow</name>
@@ -108283,6 +109435,107 @@ To run on the CPU instead, open Settings &gt; Preferences, set Preference under 
     <message>
       <source>Fitting the solution to {0} star pairs</source>
       <translation>توفيق الحل على {0} زوجًا من النجوم</translation>
+    </message>
+  </context>
+  <context>
+    <name>NinaPlanetarium</name>
+    <message>
+      <source>Port {0} on this PC is already in use, usually by Stellarium's Remote Control plugin. Pick another port for SASpro, then set the same port in NINA under Options &gt; Equipment &gt; Planetarium.</source>
+      <translation>المنفذ {0} على هذا الحاسوب مستخدم بالفعل، عادةً بواسطة إضافة Remote Control في Stellarium. اختر منفذًا آخر لـ SASpro، ثم اضبط المنفذ نفسه في NINA ضمن Options &gt; Equipment &gt; Planetarium.</translation>
+    </message>
+    <message>
+      <source>SASpro could not listen on port {0}: {1}
+
+Pick another port, then set the same port in NINA under Options &gt; Equipment &gt; Planetarium.</source>
+      <translation>تعذّر على SASpro الاستماع على المنفذ {0}: {1}
+
+اختر منفذًا آخر، ثم اضبط المنفذ نفسه في NINA ضمن Options &gt; Equipment &gt; Planetarium.</translation>
+    </message>
+    <message>
+      <source>SASpro now answers NINA as if it were Stellarium, with {0} as the selected object.
+
+One-time setup in NINA: Options &gt; Equipment &gt; Planetarium, choose Stellarium, host localhost, port {1}.
+
+Then click the planetarium button in NINA's Framing Assistant or in a sequence target to get the coordinates. Send another object from SASpro to change it; SASpro keeps answering until you close it.</source>
+      <translation>يجيب SASpro الآن على NINA كما لو كان Stellarium، و{0} هو الجرم المحدد.
+
+إعداد لمرة واحدة في NINA: Options &gt; Equipment &gt; Planetarium، اختر Stellarium، المضيف localhost، المنفذ {1}.
+
+ثم انقر زر القبة السماوية في Framing Assistant في NINA أو في هدف تسلسل للحصول على الإحداثيات. أرسل جرمًا آخر من SASpro لتغييره؛ يظل SASpro يجيب إلى أن تغلقه.</translation>
+    </message>
+    <message>
+      <source>Send to NINA</source>
+      <translation>إرسال إلى NINA</translation>
+    </message>
+    <message>
+      <source>Sent {0} to NINA (planetarium port {1}). Click the planetarium button in NINA to fetch it.</source>
+      <translation>تم إرسال {0} إلى NINA (منفذ القبة السماوية {1}). انقر زر القبة السماوية في NINA لجلبه.</translation>
+    </message>
+  </context>
+  <context>
+    <name>AnalysisSummaryWindow</name>
+    <message>
+      <source>Analysis Summary</source>
+      <translation>ملخص التحليل</translation>
+    </message>
+    <message>
+      <source>Why</source>
+      <translation>السبب</translation>
+    </message>
+    <message>
+      <source>Finding / frame</source>
+      <translation>الاستنتاج / الإطار</translation>
+    </message>
+    <message>
+      <source>Click a frame, or move with the arrow keys, to show it in Blink. F flags or unflags it and moves on, as in Blink's list; so do Flag / Unflag and the right-click menu, without moving on. Flagged frames are only marked: nothing is moved or deleted. Notes are 3-5σ from the rest of the night and are not flagged. Satellite trails are noted only (rejection in the stack takes them out) and are outlined in amber on their frames.</source>
+      <translation>انقر إطارًا، أو تنقّل بمفاتيح الأسهم، لعرضه في Blink. يعلّم المفتاح F الإطار أو يلغي تعليمه ثم ينتقل إلى التالي، كما في قائمة Blink؛ ويفعل «تعليم / إلغاء التعليم» وقائمة النقر بالزر الأيمن الشيء نفسه، لكن دون الانتقال. التعليم مجرد علامة: لا يُنقل أي إطار ولا يُحذف. الملاحظات هي ما يبتعد 3-5σ عن بقية الليلة، ولا تُعلَّم. مسارات الأقمار الصناعية تُدوَّن كملاحظة فقط (يزيلها الرفض أثناء التكديس)، وتُحدَّد بخط كهرماني على إطاراتها.</translation>
+    </message>
+    <message>
+      <source>Judge Again</source>
+      <translation>إعادة التقييم</translation>
+    </message>
+    <message>
+      <source>Runs the rules again on the measurements already made, for example after Clear Flags. Frames you flagged by hand stay flagged.</source>
+      <translation>يعيد تطبيق القواعد على القياسات التي أُجريت بالفعل، مثلًا بعد «مسح العلامات». تبقى الإطارات التي علّمتها يدويًا مُعلَّمة.</translation>
+    </message>
+    <message>
+      <source>Flag / Unflag</source>
+      <translation>تعليم / إلغاء التعليم</translation>
+    </message>
+    <message>
+      <source>Flags the selected frame, or unflags it if it is flagged (F does the same and moves to the next frame).</source>
+      <translation>يعلّم الإطار المحدد، أو يلغي تعليمه إن كان مُعلَّمًا (يفعل F الشيء نفسه وينتقل إلى الإطار التالي).</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>إغلاق</translation>
+    </message>
+    <message>
+      <source>Flag</source>
+      <translation>تعليم</translation>
+    </message>
+    <message>
+      <source>Unflag</source>
+      <translation>إلغاء التعليم</translation>
+    </message>
+  </context>
+  <context>
+    <name>SatelliteAiPicker</name>
+    <message>
+      <source>Uses the Cosmic Clarity 5 satellite model.</source>
+      <translation>يستخدم نموذج الأقمار الصناعية من Cosmic Clarity 5.</translation>
+    </message>
+    <message>
+      <source>The Cosmic Clarity 5 satellite model is not on this computer, so AI4 is used.</source>
+      <translation>نموذج الأقمار الصناعية من Cosmic Clarity 5 غير موجود على هذا الحاسوب، لذا يُستخدم AI4.</translation>
+    </message>
+    <message>
+      <source>AI4's satellite models are not installed, so Cosmic Clarity 5 is used.</source>
+      <translation>نماذج الأقمار الصناعية الخاصة بـ AI4 غير مثبتة، لذا يُستخدم Cosmic Clarity 5.</translation>
+    </message>
+    <message>
+      <source>Uses the AI4 satellite models.</source>
+      <translation>يستخدم نماذج الأقمار الصناعية الخاصة بـ AI4.</translation>
     </message>
   </context>
 </TS>

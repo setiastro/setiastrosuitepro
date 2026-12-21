@@ -23,13 +23,14 @@ from astropy.time import Time
 import erfa
 
 # --- Qt / PyQt6 ---
+from PyQt6 import sip
 from PyQt6.QtCore import Qt, QThread, pyqtSignal, QSettings, QTimer, QCoreApplication
 from PyQt6.QtGui import QIcon, QPixmap, QAction
 from PyQt6.QtWidgets import (
     QDialog, QLabel, QLineEdit, QComboBox, QCheckBox, QRadioButton, QButtonGroup,
     QPushButton, QGridLayout, QTreeWidget, QTreeWidgetItem, QHeaderView, QFileDialog,
     QScrollArea, QInputDialog, QMessageBox, QWidget, QHBoxLayout, QVBoxLayout,
-    QSplitter, QFrame, QTabWidget, QTextEdit, QMenu, QDoubleSpinBox
+    QSplitter, QFrame, QTabWidget, QTextEdit, QMenu, QDoubleSpinBox, QToolTip
 )
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
@@ -570,6 +571,8 @@ class ObjectSearchResultDialog(QDialog):
         sb_lay.addWidget(self._simbad_text)
         tabs.addTab(simbad_tab, self.tr("SIMBAD Details"))
         self._start_simbad(name, ra, dec)
+        # Tab 5, only for a known variable star: its VSX record
+        _start_vsx_lookup(self, tabs, name, ra, dec, self.obj_data.get("source", "catalog"))
 
         # Bottom row
         btn_row = QHBoxLayout()
@@ -609,7 +612,8 @@ class ObjectSearchResultDialog(QDialog):
             "prefilled at its highest point."))
         btn_fieldrot.clicked.connect(self._open_field_rotation)
         btn_row.addWidget(btn_fieldrot)
- 
+        _add_nina_button(btn_row, self, lambda: self.obj_data)
+
         btn_close = QPushButton(self.tr("Close"))
         btn_close.clicked.connect(self.accept)
         btn_row.addWidget(btn_close)
@@ -974,8 +978,10 @@ class ObjectSearchDialog(QDialog):
         self.observer     = observer
         self._df          = None
         self._search_thread = None
+        self._cds_thread  = None
+        self._cds_token   = 0          # newest lookup or search; older answers are dropped
         self.setWindowTitle(self.tr("Object Search"))
-        self.resize(560, 420)
+        self.resize(640, 420)
         self._build_ui()
         self._load_catalog()
 
@@ -996,12 +1002,20 @@ class ObjectSearchDialog(QDialog):
         self._search_box.setPlaceholderText(self.tr("Type object name, e.g. M42, NGC 891, Abell 1242…"))
         self._search_box.setToolTip(self.tr(
             "Searches catalog names and common names; spaces and case don't matter (M42 = m 42), "
-            "and a PK number finds its PN G entry. Press Enter to search."))
+            "and a PK number finds its PN G entry. A name the catalog doesn't have is looked up "
+            "on CDS. Press Enter to search."))
         self._search_box.returnPressed.connect(self._do_search)
         search_row.addWidget(self._search_box, 1)
         btn_search = QPushButton(self.tr("Search"))
         btn_search.clicked.connect(self._do_search)
         search_row.addWidget(btn_search)
+        btn_cds = QPushButton(self.tr("CDS Lookup"))
+        btn_cds.setToolTip(self.tr(
+            "Find a name the WIMS catalog doesn't have (TIC, TOI, HD, HIP, Gaia DR3, variable "
+            "stars, exoplanet hosts…) with CDS's Sesame name resolver, which asks SIMBAD, VizieR "
+            "and NED. Search runs it by itself when the catalog has no match."))
+        btn_cds.clicked.connect(lambda: self._start_cds_lookup(self._search_box.text().strip()))
+        search_row.addWidget(btn_cds)
         search_row.addSpacing(20)
         btn_manual = QPushButton(self.tr("Manual RA/Dec…"))
         btn_manual.setToolTip(self.tr(
@@ -1117,7 +1131,7 @@ class ObjectSearchDialog(QDialog):
         dec = dlg._dec
         name = name_edit.text().strip() or f"RA {ra:.4f}° Dec {dec:+.4f}°"
 
-        obj = {"name": name, "alt_name": "", "ra": ra, "dec": dec}
+        obj = {"name": name, "alt_name": "", "ra": ra, "dec": dec, "source": "manual"}
 
         self._btn_analyse.setEnabled(False)
         self._progress.setValue(0)
@@ -1147,6 +1161,7 @@ class ObjectSearchDialog(QDialog):
         if self._df is None:
             self._status.setText(self.tr("Catalog not loaded."))
             return
+        self._cds_token += 1               # a lookup still running belongs to an older search
 
         import re as _re
         q = query.lower().strip()
@@ -1213,7 +1228,7 @@ class ObjectSearchDialog(QDialog):
         self._matched_rows = []
 
         if matches.empty:
-            self._status.setText(self.tr("No matches found for '{0}'.").format(query))
+            self._start_cds_lookup(query)
             return
 
         self._status.setText((self.tr("{0} matches found.") if len(matches) != 1
@@ -1231,6 +1246,48 @@ class ObjectSearchDialog(QDialog):
                 disp += f"  mag {mag}"
             self._results_list.addItem(disp)
             self._matched_rows.append(row)
+
+    def _start_cds_lookup(self, query: str):
+        if not query:
+            point_at(self._search_box,
+                     self.tr("Type an object name here, then click CDS Lookup."))
+            return
+        self._cds_token += 1
+        self._status.setText(self.tr(
+            "'{0}' isn't in the WIMS catalog. Looking it up on CDS (SIMBAD, VizieR, NED)…"
+        ).format(query))
+        th = _NameResolveThread(self._cds_token, query)
+        th.done.connect(self._on_cds_result)
+        _keep_thread(th)
+        self._cds_thread = th
+        th.start()
+
+    def _on_cds_result(self, token, name, hit, why):
+        if token != self._cds_token or sip.isdeleted(self._status):
+            return
+        if hit is None:
+            if why == "not found":
+                self._status.setText(self.tr(
+                    "No match for '{0}' in the WIMS catalog or on CDS. Check the spelling, or "
+                    "use Manual RA/Dec.").format(name))
+            else:
+                self._status.setText(self.tr(
+                    "'{0}' isn't in the WIMS catalog, and CDS didn't answer. Check the internet "
+                    "connection, or use Manual RA/Dec.").format(name))
+            return
+        ra, dec = hit
+        if self._matched_rows and isinstance(self._matched_rows[0], dict) \
+                and self._matched_rows[0].get("Name") == name:
+            self._results_list.setCurrentRow(0)        # looked up twice: one row
+        else:
+            self._results_list.insertItem(0, self.tr(
+                "{0}  [found on CDS]  RA {1:.4f}°  Dec {2:+.4f}°").format(name, ra, dec))
+            self._matched_rows.insert(0, {"Name": name, "Alt Name": "", "RA": ra, "Dec": dec,
+                                          "_source": "cds"})
+            self._results_list.setCurrentRow(0)
+        self._status.setText(self.tr(
+            "Found {0} on CDS. Double-click it to see its best nights over the next 12 months."
+        ).format(name))
 
     def _on_item_selected(self, item):
         self._on_analyse()
@@ -1253,6 +1310,7 @@ class ObjectSearchDialog(QDialog):
             "alt_name": str(row.get("Alt Name", "") or ""),
             "ra":       float(row["RA"]),
             "dec":      float(row["Dec"]),
+            "source":   str(row.get("_source", "catalog") or "catalog"),
         }
 
         if not self.observer:
@@ -2015,6 +2073,223 @@ class ObjectDetailThread(QThread):
             info["error"] = str(e)
         self.result_ready.emit(info)
 
+
+# ---------------------------------------------------
+#  CDS name lookup, VSX details, Send to NINA
+# ---------------------------------------------------
+# Lookup threads are parentless and can outlive the dialog that started them
+# (Sesame can take ~17 s): keep a reference until each one finishes.
+_LIVE_THREADS: set = set()
+
+
+def _keep_thread(th: QThread) -> None:
+    _LIVE_THREADS.add(th)
+    th.finished.connect(lambda t=th: _LIVE_THREADS.discard(t))
+
+
+class _NameResolveThread(QThread):
+    """A name the WIMS catalog doesn't have -> J2000 position, through CDS's
+    Sesame (SIMBAD, VizieR, NED), racing the mirrors cds_health knows."""
+    done = pyqtSignal(int, str, object, str)     # token, name, (ra, dec) or None, why
+
+    def __init__(self, token: int, name: str):
+        super().__init__()
+        self.token = token
+        self.name = name
+
+    def run(self):
+        hit, why = None, ""
+        try:
+            from setiastro.saspro import cds_health
+            res = cds_health.sesame_resolve(self.name, timeout=10.0)
+            if res is not None:
+                hit = (float(res[0]), float(res[1]))
+            else:
+                why = cds_health.sesame_resolve.last or "not found"
+        except Exception as e:
+            why = f"{type(e).__name__}: {e}"
+        print(f"[WIMS] CDS lookup '{self.name}': {hit if hit else why}")
+        self.done.emit(self.token, self.name, hit, why)
+
+
+# Deep-sky designations: VSX has nothing under them, and a position search at
+# a galaxy or nebula centre would only turn up an unrelated star.
+_DSO_NAME_RE = re.compile(
+    r"^\s*(m|ngc|ic|ugc|pgc|eso|mcg|arp|hcg|abell|aco|sh\s*2|sh2|sharpless|lbn|ldn|vdb|ced|"
+    r"cederblad|rcw|barnard|b|collinder|cr|melotte|mel|trumpler|tr|stock|berkeley|be|king|"
+    r"ruprecht|ru|png|pn\s*g|pn-g|pk|mbm|gum|dwb|caldwell|c)[\s\-_]*\d", re.IGNORECASE)
+
+_VSX_API = "https://aavso.org/vsx/index.php"      # www.aavso.org answers with a 301
+_VSX_HEADERS = {"User-Agent": "SetiAstroSuitePro (What's In My Sky)"}  # curl's is challenged
+_VSX_CONE_DEG = 15.0 / 3600.0
+
+
+def _looks_like_dso(name: str) -> bool:
+    return bool(_DSO_NAME_RE.match(name or ""))
+
+
+def _sep_arcsec(ra1, dec1, ra2, dec2) -> float:
+    r1, d1, r2, d2 = map(np.radians, (ra1, dec1, ra2, dec2))
+    c = np.sin(d1) * np.sin(d2) + np.cos(d1) * np.cos(d2) * np.cos(r1 - r2)
+    return float(np.degrees(np.arccos(np.clip(c, -1.0, 1.0))) * 3600.0)
+
+
+class _VSXLookupThread(QThread):
+    """The object's AAVSO VSX record: by name, then (for star-like names and
+    positions from CDS or typed in) the nearest variable within 15 arcsec.
+    Emits {"rec": VSX object dict, "sep": arcsec or None}, or None."""
+    done = pyqtSignal(object)
+
+    def __init__(self, name: str, ra: float, dec: float, source: str = "catalog"):
+        super().__init__()
+        self.name = (name or "").strip()
+        self.ra, self.dec = float(ra), float(dec)
+        self.source = source or "catalog"
+
+    def run(self):
+        out = None
+        is_dso = _looks_like_dso(self.name)
+        by_name = bool(self.name) and not is_dso
+        by_pos = self.source in ("cds", "manual") or not is_dso
+        try:
+            import requests
+            if by_name:
+                r = requests.get(_VSX_API, params={"view": "api.object", "ident": self.name,
+                                                   "format": "json"},
+                                 headers=_VSX_HEADERS, timeout=15)
+                o = (r.json() or {}).get("VSXObject") if r.ok else None
+                if isinstance(o, dict) and o:
+                    out = {"rec": o, "sep": None}
+            if out is None and by_pos:
+                r = requests.get(_VSX_API, params={
+                    "view": "api.list", "ra": f"{self.ra:.6f}", "dec": f"{self.dec:.6f}",
+                    "radius": f"{_VSX_CONE_DEG:.6f}", "format": "json"},
+                    headers=_VSX_HEADERS, timeout=15)
+                objs = []
+                if r.ok:
+                    objs = ((r.json() or {}).get("VSXObjects") or {}).get("VSXObject") or []
+                if isinstance(objs, dict):
+                    objs = [objs]
+                best = None
+                for o in objs:
+                    try:
+                        sep = _sep_arcsec(self.ra, self.dec, float(o["RA2000"]),
+                                          float(o["Declination2000"]))
+                    except (KeyError, TypeError, ValueError):
+                        continue
+                    if best is None or sep < best[0]:
+                        best = (sep, o)
+                if best is not None:
+                    out = {"rec": best[1], "sep": best[0]}
+        except Exception as e:
+            print(f"[WIMS] VSX lookup '{self.name}': {type(e).__name__}: {e}")
+        self.done.emit(out)
+
+
+def _vsx_url(rec: dict) -> str:
+    from urllib.parse import quote
+    oid = str(rec.get("OID") or "").strip()
+    if oid:
+        return f"{_VSX_API}?view=detail.top&oid={quote(oid)}"
+    return f"{_VSX_API}?view=results.get&ident={quote(str(rec.get('Name') or ''))}"
+
+
+def _vsx_html(rec: dict, sep) -> str:
+    """The VSX record as a two-column table (labels line up in any font)."""
+    from html import escape
+
+    def v(key):
+        s = str(rec.get(key) or "").strip()
+        return s or "—"
+    hi, lo = str(rec.get("MaxMag") or "").strip(), str(rec.get("MinMag") or "").strip()
+    if hi and lo.startswith("("):
+        rng = _tr("{0}, amplitude {1}").format(hi, lo)
+    else:
+        rng = " – ".join(x for x in (hi, lo) if x) or "—"
+    per = v("Period")
+    groups = [
+        [(_tr("VSX name"), v("Name")), ("AUID", v("AUID")), (_tr("Category"), v("Category"))],
+        [(_tr("Variability type"), v("VariabilityType")),
+         (_tr("Period"), per if per == "—" else _tr("{0} d").format(per)),
+         (_tr("Brightness range"), rng),
+         (_tr("Epoch (JD)"), v("Epoch")),
+         (_tr("Spectral type"), v("SpectralType")),
+         (_tr("Constellation"), v("Constellation")),
+         (_tr("Discoverer"), v("Discoverer"))],
+        [("RA (J2000)", f"{v('RA2000')}°"), ("Dec (J2000)", f"{v('Declination2000')}°")],
+    ]
+    rows = []
+    for gi, group in enumerate(groups):
+        for li, (label, value) in enumerate(group):
+            pad = "padding-top:10px; " if gi and not li else ""
+            rows.append(f"<tr><td style='{pad}padding-right:18px;'>{escape(label)}</td>"
+                        f"<td style='{pad}'>{escape(value)}</td></tr>")
+    html = "<table cellspacing='0' cellpadding='1'>" + "".join(rows) + "</table>"
+    if sep is not None:
+        html += "<p>" + escape(_tr(
+            "Found by position: {0:.1f}\u2033 from this object, in the AAVSO International "
+            "Variable Star Index (VSX).").format(sep)) + "</p>"
+    return html
+
+
+def _add_vsx_tab(tabs: QTabWidget, found: dict) -> None:
+    """A VSX tab at the end, so the tab numbers the context menu opens by stay put."""
+    rec, sep = found["rec"], found.get("sep")
+    w = QWidget()
+    lay = QVBoxLayout(w)
+    txt = QTextEdit()
+    txt.setReadOnly(True)
+    txt.setStyleSheet("font-size: 13px;")
+    txt.setHtml(_vsx_html(rec, sep))
+    lay.addWidget(txt, 1)
+    row = QHBoxLayout()
+    row.addStretch()
+    btn = QPushButton(_tr("Open VSX Page"))
+    btn.setToolTip(_tr("The star's page in AAVSO's International Variable Star Index, in your "
+                       "web browser."))
+    url = _vsx_url(rec)
+    btn.clicked.connect(lambda: webbrowser.open(url))
+    row.addWidget(btn)
+    lay.addLayout(row)
+    tabs.addTab(w, _tr("VSX — {0}").format(str(rec.get("Name") or "").strip()))
+
+
+def _start_vsx_lookup(owner, tabs: QTabWidget, name: str, ra: float, dec: float,
+                      source: str = "catalog") -> None:
+    """Look the object up in VSX in the background; add a VSX tab only if it is
+    a known variable star."""
+    th = _VSXLookupThread(name, ra, dec, source)
+
+    def _ready(found, tabs=tabs):
+        if found and not sip.isdeleted(tabs):
+            _add_vsx_tab(tabs, found)
+    th.done.connect(_ready)
+    _keep_thread(th)
+    owner._vsx_thread = th
+    th.start()
+
+
+def _add_nina_button(row: QHBoxLayout, parent: QWidget, get_obj) -> None:
+    """A Send to NINA button (Windows only: NINA runs there and the answer is
+    served to this PC only). get_obj() -> {"name", "ra", "dec"}."""
+    from setiastro.saspro import nina_planetarium as nina
+    if not nina.available():
+        return
+    btn = QPushButton(_tr("Send to NINA"))
+    btn.setToolTip(_tr(
+        "Make this object the target NINA gets from its planetarium button (Framing Assistant "
+        "or a sequence target). SASpro answers NINA as Stellarium: in NINA, set Options > "
+        "Equipment > Planetarium to Stellarium, host localhost."))
+
+    def _go():
+        d = get_obj()
+        msg = nina.send_to_nina(parent, d["name"], d["ra"], d["dec"])
+        if msg and not sip.isdeleted(btn):
+            QToolTip.showText(btn.mapToGlobal(btn.rect().bottomLeft()), msg, btn)
+    btn.clicked.connect(_go)
+    row.addWidget(btn)
+
+
 # ---------------------------------------------------
 #  Fast sky geometry
 # ---------------------------------------------------
@@ -2362,6 +2637,9 @@ class ObjectVisibilityDialog(QDialog):
         self._build_ui()
         self._compute_and_plot()
         self._fetch_simbad()
+        # A fifth tab, only for a known variable star: its VSX record
+        _start_vsx_lookup(self, self.tabs, name, item_data["ra"], item_data["dec"],
+                          item_data.get("source", "catalog"))
 
     def _build_ui(self):
         outer = QVBoxLayout(self)
@@ -2443,8 +2721,10 @@ class ObjectVisibilityDialog(QDialog):
         open_astrobin.clicked.connect(self._open_astrobin)
         close_btn = QPushButton(self.tr("Close"))
         close_btn.clicked.connect(self.close)
-        for b in (open_finder, open_aladin, open_astrobin, close_btn):
+        for b in (open_finder, open_aladin, open_astrobin):
             btn_row.addWidget(b)
+        _add_nina_button(btn_row, self, lambda: self.item_data)
+        btn_row.addWidget(close_btn)
         outer.addLayout(btn_row, 0)
 
     def _open_finder_chart(self):
@@ -4453,6 +4733,12 @@ class WhatsInMySkyDialog(QDialog):
         act_telescopius.triggered.connect(lambda: self.update_status(
             _open_telescopius(self, item.text(0), item.text(8))))
         menu.addAction(act_telescopius)
+        from setiastro.saspro import nina_planetarium as _nina
+        if _nina.available():
+            menu.addSeparator()
+            act_nina = QAction(self.tr("📡  Send to NINA"), self)
+            act_nina.triggered.connect(lambda: self._send_to_nina(item))
+            menu.addAction(act_nina)
         menu.addSeparator()
         act_atlas = QAction(self.tr("🌌  View in Seti Astro Community Atlas…"), self)
         menu.addAction(act_atlas)
@@ -4467,6 +4753,16 @@ class WhatsInMySkyDialog(QDialog):
         act_yearly.triggered.connect(lambda: self._open_yearly_analysis(item))
 
         menu.exec(self.tree.viewport().mapToGlobal(pos))
+
+    def _send_to_nina(self, item):
+        data = self._item_data(item)
+        if data is None:
+            QMessageBox.warning(self, "WIMS", self.tr("Could not parse RA/Dec for this object."))
+            return
+        from setiastro.saspro import nina_planetarium as nina
+        msg = nina.send_to_nina(self, data["name"], data["ra"], data["dec"])
+        if msg:
+            self.update_status(msg)
 
     def _open_atlas_for(self, item):
         import webbrowser
