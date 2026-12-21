@@ -7,6 +7,11 @@ from PyQt6.QtCore import QEvent, QObject, QPoint, Qt
 from PyQt6.QtGui import QGuiApplication, QInputDevice
 from PyQt6.QtWidgets import QAbstractScrollArea, QGraphicsView
 
+def platform_is_wayland():
+    return  QGuiApplication.platformName().startswith('wayland')
+
+def platform_is_xcb():
+    return QGuiApplication.platformName().startswith('xcb')
 
 def _device_is_touchpad(device):
     """Whether a wheel event's device can be trusted to mean a touchpad.
@@ -26,10 +31,9 @@ def _device_is_touchpad(device):
     """
     if device is None or device.type() != QInputDevice.DeviceType.TouchPad:
         return False
-    platform = QGuiApplication.platformName()
-    if platform.startswith('wayland'):
+    if platform_is_wayland():
         return False
-    if platform == 'xcb':
+    if platform_is_xcb():
         return device.maximumPoints() > 1
     return True
 
@@ -43,9 +47,7 @@ def wheel_pixel_delta(event):
     just the wheel step, so it can't mark a touchpad or set a zoom speed.
     angleDelta is the reliable value there.
     """
-    if QGuiApplication.platformName() == 'xcb':
-        return QPoint()
-    return event.pixelDelta()
+    return QPoint() if platform_is_xcb() else event.pixelDelta()
 
 
 def is_image_zoom_wheel(event):
@@ -152,7 +154,7 @@ def pan_touchpad(widget, event):
     device = event.pointingDevice()
     phased = event.phase() != Qt.ScrollPhase.NoScrollPhase
     pixels = not wheel_pixel_delta(event).isNull()
-    if sys.platform == 'darwin' and pixels:
+    if pixels and (sys.platform == 'darwin' or platform_is_wayland()):
         # Cocoa also supplies pixel deltas for discrete wheels. Use scroll
         # phases to distinguish a continuous gesture from those wheel ticks.
         touchpad = phased or event.angleDelta().isNull()
