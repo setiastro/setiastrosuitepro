@@ -1,10 +1,10 @@
 {
-  "version": "2.3.4",
+  "version": "2.3.5",
   "downloads": {
-      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.4/setiastrosuitepro_windows.zip",
-      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.4/SetiAstroSuitePro_macOS_Intel.dmg",
-      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.4/SetiAstroSuitePro_AppleSilicon.dmg",
-      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.4/SetiAstroSuitePro_linux.tar.xz"
+      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.5/setiastrosuitepro_windows.zip",
+      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.5/SetiAstroSuitePro_macOS_Intel.dmg",
+      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.5/SetiAstroSuitePro_AppleSilicon.dmg",
+      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.5/SetiAstroSuitePro_linux.tar.xz"
   },
-  "notes": "Seti Astro Suite Pro\n\nV2.3.4\nTwo new Cosmic Clarity 5 models in model set 5.5.0: AI5 satellite trail removal, also offered in Blink and the Stacking Suite, and a new network for Denoise's Normal mode that keeps fine detail the old one smoothed away. Blink's Pre-flag becomes Interactive Metrics, Culling, and Analysis: each frame is judged against its own night for bad light, focus, tracking, doubled stars, haze and trails, with an Analysis Summary window. The Stacking Suite runs the same analysis on your subs (flags only). Also: Quick Stack lines up every filter of a target on one reference; light masters record when their subs were taken; What's In My Image shows and lets you change the observation time; chips can move into the Function Icon Table; easier-to-see scroll bars on the Dark and Gray themes; and drag-and-drop into Blink. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
+  "notes": "Seti Astro Suite Pro\n\nV2.3.5\nDark Star no longer leaves lighter, smooth patches where stars were (the mottled look in dense star fields): it now reverses its stretch exactly, in AI4 and AI5, and so do Sharpen and Super Resolution. SPCC and SSSC are rewritten: 172 colour cameras, DSLRs and smart telescopes to pick from, R/G/B lists that show only their own channel's filters, narrowband filters built from line and bandwidth, Background Neutralization first and on by default, faint nebula corrected like the stars, saturated stars left out, saved rigs in SSSC, and a new SASP Viewer. The Stacking Suite, Quick Stack, SPCC, SSSC and NBExtract now run from the command line. Also: What's In My Sky looks names up on CDS, shows VSX records and sends targets to NINA; Blink judges each frame against its filter as well as its night; the plate solver's Watch it solve chart adds constellations and object names; Gaia library downloads use a new mirror. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
 }
