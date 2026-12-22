@@ -51,12 +51,6 @@ _RESULT_ICON = QSize(138, 84)       # the Start panel's thumbnail shape, three q
 _AUTO, _NONE, _BROWSE = "\x00auto", "\x00none", "\x00browse"
 _BADGE_COLOUR = {"ok": "#3fb950", "warn": "#d29922", "info": "#58a6ff"}
 
-# The Stacking Suite's pipeline output folders (StackingSuiteDialog
-# ._PIPELINE_OUTPUT_DIRS): never picked up when a folder is added.
-_PIPELINE_OUTPUT_DIRS = frozenset({
-    "aligned_images", "calibrated", "master_calibration_files", "master_lights",
-    "master_light", "normalized_images",
-})
 
 # Threads still winding down after their window closed (a QThread must not be
 # destroyed while it runs).
@@ -68,24 +62,8 @@ def _keep_until_finished(thread: QThread) -> None:
     thread.finished.connect(lambda t=thread: _LIVE_THREADS.discard(t))
 
 
-def collect_frames(paths) -> list:
-    """Frame files among `paths`; folders are walked, SASpro output folders skipped."""
-    out, seen = [], set()
-    for p in paths:
-        if os.path.isdir(p):
-            for d, subdirs, files in os.walk(p):
-                subdirs[:] = sorted(s for s in subdirs if s.casefold() not in _PIPELINE_OUTPUT_DIRS)
-                found = [os.path.join(d, f) for f in sorted(files) if engine.is_frame_path(f)]
-                out.extend(found)
-        elif engine.is_frame_path(p):
-            out.append(p)
-    uniq = []
-    for p in out:
-        k = os.path.normcase(os.path.normpath(p))
-        if k not in seen:
-            seen.add(k)
-            uniq.append(os.path.normpath(p))
-    return uniq
+# Frame files among the paths given; folders walked, SASpro output folders skipped.
+collect_frames = engine.collect_frames
 
 
 class _ProbeThread(QThread):
@@ -143,88 +121,13 @@ class _StackThread(QThread):
         return self._stop.is_set()
 
     def run(self):
-        ok = 0
-        groups = engine.reference_order(self._groups)
-        n = len(groups)
-        # One reference per target and frame size: the first group stacked
-        # (its largest) picks it, and the target's other groups line up on it,
-        # so every filter comes out on the same pixels. A reference chosen by
-        # hand stands in for its own target's.
-        own_target, own_name = None, ""
-        if self._ref:
-            try:
-                info = engine.probe_frame(self._ref)
-                own_target, own_name = engine.target_key(info), info.obj
-            except Exception:
-                pass
-        shared = {}                         # (target, w, h) -> reference path
-        for gi, g in enumerate(groups, 1):
-            if self._stop.is_set():
-                break
-            prefix = f"[{gi}/{n}] " if n > 1 else ""
-            self.log_line.emit(f"{prefix}{g.label}: {len(g.frames)} frames")
-            w, h = g.frames[0].width, g.frames[0].height
-            tkey = (g.target, w, h)
-            ref = self._ref
-            if ref and own_target and g.target and own_target != g.target:
-                self.log_line.emit(f"{prefix}The chosen reference is {own_name}, these frames are "
-                                   f"{g.frames[0].obj}: they line up on a reference of their own.")
-                ref = None
-            if ref:
-                info = engine.probe_frame(ref)
-                if (w and info.width and (w, h) != (info.width, info.height)):
-                    self.log_line.emit(f"{prefix}The chosen reference is {info.width} x {info.height}, "
-                                       f"these frames are {w} x {h}: they line up on a reference "
-                                       f"of their own.")
-                    ref = None
-            borrowed = False
-            if not ref and tkey in shared:
-                ref, borrowed = shared[tkey], True
-                self.log_line.emit(f"{prefix}Lined up on {os.path.basename(ref)}, the reference of "
-                                   f"this target's first stack, so the stacks line up.")
-            masters = None
-            if self._darks or self._flats:
-                try:
-                    masters, notes = engine.pick_masters(g.frames[0], self._darks, self._flats,
-                                                         self._chosen.get(g.key))
-                except Exception as e:          # never a reason not to stack
-                    masters, notes = None, [f"⚠ The masters could not be matched to these frames "
-                                            f"({type(e).__name__}: {e}): none was applied."]
-                for line in notes:
-                    self.log_line.emit(prefix + line)
-            try:
-                if masters:
-                    engine.ensure_made(masters, self._darks + self._flats, self.log_line.emit,
-                                       progress=lambda d, t, m, p=prefix: self.step.emit(d, t, p + m),
-                                       stopped=self._stop.is_set)
-
-                def _stack(ref_path):
-                    return engine.stack_frames([f.path for f in g.frames], ref_path=ref_path,
-                                               masters=masters, workers=self._workers,
-                                               log=self.log_line.emit,
-                                               progress=lambda d, t, m, p=prefix: self.step.emit(d, t, p + m),
-                                               should_stop=self._stop.is_set, session=self._session)
-                try:
-                    r = _stack(ref)
-                except engine.NothingAligned:
-                    if not borrowed:
-                        raise
-                    # Another target with the same (or no) name: it stacks
-                    # on its own first frame rather than not at all.
-                    self.log_line.emit(f"{prefix}⚠ None of these frames matched {os.path.basename(ref)}: "
-                                       f"stacked on their own first frame instead, so this stack "
-                                       f"does not line up with the others.")
-                    r = _stack(None)
-                if r.ref and tkey not in shared:
-                    shared[tkey] = r.ref
-                ok += 1
-                self.stacked.emit(r, g)
-            except InterruptedError:
-                break
-            except Exception as e:
-                import traceback
-                self.log_line.emit(traceback.format_exc())
-                self.group_failed.emit(g.label, str(e) or type(e).__name__)
+        # The loop is the engine's (quick_stack_worker.stack_groups), shared
+        # with the quickstack command.
+        ok, n = engine.stack_groups(
+            self._groups, ref_path=self._ref, darks=self._darks, flats=self._flats,
+            chosen=self._chosen, workers=self._workers, session=self._session,
+            log=self.log_line.emit, progress=self.step.emit, should_stop=self._stop.is_set,
+            on_stacked=self.stacked.emit, on_failed=self.group_failed.emit)
         self.all_done.emit(ok, n)
 
 
@@ -1186,13 +1089,7 @@ class QuickStackDialog(QDialog):
             mw = self.parent()
             dm = getattr(mw, "docman", None) or getattr(mw, "doc_manager", None)
         info = group.frames[0]
-        parts = ["QuickStack"]
-        if info.obj:
-            parts.append(info.obj)
-        if info.filter and info.filter != "Unknown":
-            parts.append(info.filter)
-        parts.append(f"{r.used}x{info.exposure:g}s" if info.exposure else f"{r.used}f")
-        title = "_".join("".join(c if (c.isalnum() or c in "-+.") else "-" for c in p).strip("-") for p in parts)
+        title = engine.stack_name(info, r.used)
         n_hand = self._n_by_hand(group)
         if n_hand:
             # The header is the reference's: it says what that file says.

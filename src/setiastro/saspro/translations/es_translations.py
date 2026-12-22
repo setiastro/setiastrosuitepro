@@ -28221,3 +28221,211 @@ _ADDITIONS_2026_12_21_PRERUN_OFF_FRAMES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_21_PRERUN_OFF_FRAMES.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-21: translation sync - SASP Viewer rewrite, OSC camera chooser, Narrowband Filters dialog, per-channel filter lists, Curve Manager label tooltips.
+_ADDITIONS_2026_12_21_SPECTRAL_VIEWER = {
+    'OscCameraChooser': {
+        'Mono camera + filters': 'Cámara mono + filtros',
+        'One-shot colour (OSC) camera': 'Cámara a color de un solo disparo (OSC)',
+        'Mono camera + filters: pick your sensor and your R, G and B filters below.\nOne-shot colour (OSC) camera: pick the camera, and its own colour curves are used\nfor R, G and B (sensor and Bayer filters together). DSLRs and smart telescopes\nare in the OSC camera list.': 'Cámara mono + filtros: elija su sensor y sus filtros R, G y B más abajo.\nCámara a color de un solo disparo (OSC): elija la cámara; sus propias curvas de color se\nusan para R, G y B (sensor y filtros Bayer juntos). Las DSLR y los telescopios\ninteligentes están en la lista de cámaras OSC.',
+        'Type to search, e.g. 533 or Seestar': 'Escriba para buscar, p. ej. 533 o Seestar',
+        'Your one-shot colour camera, DSLR or smart telescope. Type part of its name to\nsearch. Cameras with the same sensor share its curves; the tooltip of each\nentry names the sensor and where its curves came from.': 'Su cámara a color de un solo disparo, DSLR o telescopio inteligente. Escriba parte de\nsu nombre para buscarla. Las cámaras con el mismo sensor comparten sus curvas; la descripción\nemergente de cada entrada indica el sensor y de dónde proceden sus curvas.',
+        'Camera:': 'Cámara:',
+        'OSC camera:': 'Cámara OSC:',
+    },
+    'NBExtractDialog': {
+        "The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold the sensor.": 'El sensor de la cámara mono (su chip, p. ej. IMX571), aplicado a cada canal. Con una cámara a color de un solo disparo aquí aparece 100%_QE_CURVE: las curvas de la cámara ya incluyen el sensor.',
+        "This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.": 'El filtro de este canal (p. ej. ANTLIA_V_PRO_SERIES_R) en una cámara mono. Con una cámara a color de un solo disparo, DSLR o telescopio inteligente, elíjala en Cámara, más arriba: estas filas muestran entonces sus propias curvas de color.',
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.": 'Filtros de contaminación lumínica o UV/IR-cut que haya añadido en el camino óptico, o (None). Las curvas de una cámara OSC ya incluyen su propia ventana.',
+        'Narrowband…': 'Banda estrecha…',
+        'Narrowband filters from their line and bandwidth: one per channel on a mono camera\n(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.': 'Filtros de banda estrecha a partir de su línea y su ancho de banda: uno por canal en una cámara\nmono (SHO, HOO), o un filtro de doble, triple o cuádruple banda en la fila LP/corte.',
+        'Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart telescope, choose One-shot colour (OSC) camera under Camera instead.': 'Elija aquí sus filtros R, G y B. Para una cámara a color de un solo disparo, DSLR o telescopio inteligente, elija en su lugar Cámara a color de un solo disparo (OSC) en Cámara.',
+        "Pick your mono camera's sensor (its chip) here. For a one-shot colour camera, choose One-shot colour (OSC) camera under Camera instead.": 'Elija aquí el sensor de su cámara mono (su chip). Para una cámara a color de un solo disparo, elija en su lugar Cámara a color de un solo disparo (OSC) en Cámara.',
+        'Every matched star is saturated: there is none to measure a colour from.': 'Todas las estrellas emparejadas están saturadas: no hay ninguna de la que medir un color.',
+        'SASP Viewer': 'Visor SASP',
+        'Could not open SASP viewer:\n{0}': 'No se pudo abrir el visor SASP:\n{0}',
+    },
+    'SFCCDialog': {
+        "The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold the sensor.": 'El sensor de la cámara mono (su chip, p. ej. IMX571), aplicado a cada canal. Con una cámara a color de un solo disparo aquí aparece 100%_QE_CURVE: las curvas de la cámara ya incluyen el sensor.',
+        "This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.": 'El filtro de este canal (p. ej. ANTLIA_V_PRO_SERIES_R) en una cámara mono. Con una cámara a color de un solo disparo, DSLR o telescopio inteligente, elíjala en Cámara, más arriba: estas filas muestran entonces sus propias curvas de color.',
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.": 'Filtros de contaminación lumínica o UV/IR-cut que haya añadido en el camino óptico, o (None). Las curvas de una cámara OSC ya incluyen su propia ventana.',
+        'Narrowband…': 'Banda estrecha…',
+        'Narrowband filters from their line and bandwidth: one per channel on a mono camera\n(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.': 'Filtros de banda estrecha a partir de su línea y su ancho de banda: uno por canal en una cámara\nmono (SHO, HOO), o un filtro de doble, triple o cuádruple banda en la fila LP/corte.',
+        'Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart telescope, choose One-shot colour (OSC) camera under Camera instead.': 'Elija aquí sus filtros R, G y B. Para una cámara a color de un solo disparo, DSLR o telescopio inteligente, elija en su lugar Cámara a color de un solo disparo (OSC) en Cámara.',
+        "Pick your mono camera's sensor (its chip) here. For a one-shot colour camera, choose One-shot colour (OSC) camera under Camera instead.": 'Elija aquí el sensor de su cámara mono (su chip). Para una cámara a color de un solo disparo, elija en su lugar Cámara a color de un solo disparo (OSC) en Cámara.',
+        'Every matched star is saturated: there is none to measure a colour from.': 'Todas las estrellas emparejadas están saturadas: no hay ninguna de la que medir un color.',
+        'SASP Viewer': 'Visor SASP',
+        'Could not open SASP viewer:\n{0}': 'No se pudo abrir el visor SASP:\n{0}',
+    },
+    'SpectralCalibrationPresetDialog': {
+        "The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold the sensor.": 'El sensor de la cámara mono (su chip, p. ej. IMX571), aplicado a cada canal. Con una cámara a color de un solo disparo aquí aparece 100%_QE_CURVE: las curvas de la cámara ya incluyen el sensor.',
+        "This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.": 'El filtro de este canal (p. ej. ANTLIA_V_PRO_SERIES_R) en una cámara mono. Con una cámara a color de un solo disparo, DSLR o telescopio inteligente, elíjala en Cámara, más arriba: estas filas muestran entonces sus propias curvas de color.',
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.": 'Filtros de contaminación lumínica o UV/IR-cut que haya añadido en el camino óptico, o (None). Las curvas de una cámara OSC ya incluyen su propia ventana.',
+        'White stars': 'Estrellas blancas',
+        'Equal line flux': 'Igual flujo de línea',
+        "Used only with one narrowband filter per channel on a mono camera.\nWhite stars: the white reference star comes out white.\nEqual line flux: equal emission-line energy in each filter's line comes out equal, so the nebula shows its real line ratios; stars come out tinted.": 'Solo se usa con un filtro de banda estrecha por canal en una cámara mono.\nEstrellas blancas: la estrella de referencia de blanco sale blanca.\nIgual flujo de línea: la misma energía de línea de emisión en la línea de cada filtro sale igual, así que la nebulosa muestra las proporciones reales entre sus líneas; las estrellas salen teñidas.',
+        'Narrowband balance:': 'Balance de banda estrecha:',
+        'Narrowband filter, built from its name': 'Filtro de banda estrecha, construido a partir de su nombre',
+    },
+    'SSSCDialog': {
+        "This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.": 'El filtro de este canal (p. ej. ANTLIA_V_PRO_SERIES_R) en una cámara mono. Con una cámara a color de un solo disparo, DSLR o telescopio inteligente, elíjala en Cámara, más arriba: estas filas muestran entonces sus propias curvas de color.',
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.": 'Filtros de contaminación lumínica o UV/IR-cut que haya añadido en el camino óptico, o (None). Las curvas de una cámara OSC ya incluyen su propia ventana.',
+        'Narrowband…': 'Banda estrecha…',
+        'Narrowband filters from their line and bandwidth: one per channel on a mono camera\n(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.': 'Filtros de banda estrecha a partir de su línea y su ancho de banda: uno por canal en una cámara\nmono (SHO, HOO), o un filtro de doble, triple o cuádruple banda en la fila LP/corte.',
+        'Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart telescope, choose One-shot colour (OSC) camera under Camera instead.': 'Elija aquí sus filtros R, G y B. Para una cámara a color de un solo disparo, DSLR o telescopio inteligente, elija en su lugar Cámara a color de un solo disparo (OSC) en Cámara.',
+        'Every matched star is saturated: there is none to measure a colour from.': 'Todas las estrellas emparejadas están saturadas: no hay ninguna de la que medir un color.',
+        'The stars do not follow these filter curves well (scalar fit residual {0:.0%}). Check the camera and filters chosen: for a one-shot colour camera pick it under Camera, and add any UV/IR-cut or light-pollution filter you use as LP/Cut.': 'Las estrellas no siguen bien estas curvas de filtro (residuo del ajuste escalar {0:.0%}). Revise la cámara y los filtros elegidos: para una cámara a color de un solo disparo, elíjala en Cámara, y añada como LP/corte cualquier filtro UV/IR-cut o de contaminación lumínica que use.',
+    },
+    'SaspViewer': {
+        'Narrowband…': 'Banda estrecha…',
+        'Narrowband filters from their line and bandwidth: one per channel on a mono camera\n(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.': 'Filtros de banda estrecha a partir de su línea y su ancho de banda: uno por canal en una cámara\nmono (SHO, HOO), o un filtro de doble, triple o cuádruple banda en la fila LP/corte.',
+        'SASP Viewer — a star through your optical chain': 'Visor SASP — una estrella a través de su cadena óptica',
+        'G2V (Solar)': 'G2V (solar)',
+        'Vega (A0V)': 'Vega (A0V)',
+        'Star': 'Estrella',
+        'The star sent through the chain, from the Pickles library: main-sequence stars\n(V) first, O to M, then subgiants, giants and supergiants; galaxies last.': 'La estrella que se envía a través de la cadena, de la biblioteca Pickles: primero las estrellas\nde la secuencia principal (V), de O a M; luego subgigantes, gigantes y supergigantes; al final, galaxias.',
+        'The star that comes out white after calibration, as in SPCC and SSSC. The\ncolours below are relative to it.': 'La estrella que sale blanca tras la calibración, como en SPCC y SSSC. Los\ncolores de abajo son relativos a ella.',
+        'Star:': 'Estrella:',
+        'White reference:': 'Referencia de blanco:',
+        'Optical Chain': 'Cadena óptica',
+        "The mono camera's sensor QE, applied to every channel. (None) leaves it out, as\nSSSC does (it solves the sensor's response from the stars). With an OSC camera\nthis shows 100%_QE_CURVE: the camera's curves hold the sensor.": 'La QE del sensor de la cámara mono, aplicada a cada canal. (None) la omite, como\nhace SSSC (que obtiene la respuesta del sensor a partir de las estrellas). Con una cámara OSC\naquí aparece 100%_QE_CURVE: las curvas de la cámara contienen el sensor.',
+        "This channel's filter on a mono camera. With an OSC camera, its own\ncolour curves show here, greyed out.": 'El filtro de este canal en una cámara mono. Con una cámara OSC, aquí aparecen sus\npropias curvas de color, en gris.',
+        'Light-pollution, UV/IR-cut or multi-band filters in the light path,\nor (None).': 'Filtros de contaminación lumínica, UV/IR-cut o multibanda en el camino óptico,\no (None).',
+        'R Filter:': 'Filtro R:',
+        'G Filter:': 'Filtro G:',
+        'B Filter:': 'Filtro B:',
+        'LP/Cut 1:': 'LP/Corte 1:',
+        'LP/Cut 2:': 'LP/Corte 2:',
+        "Effective wavelength: where this channel's photons come from, on average, for this star.\nFrom beyond 700 nm: the share of the channel's photons that are near infrared.\nSignal relative to G: this star's raw counts, before calibration.\nAfter calibration: this star's colour once the white reference comes out white.": 'Longitud de onda efectiva: de dónde vienen, en promedio, los fotones de este canal para esta estrella.\nPor encima de 700 nm: la parte de los fotones del canal que son del infrarrojo cercano.\nSeñal relativa a G: las cuentas brutas de esta estrella, antes de la calibración.\nTras la calibración: el color de esta estrella una vez que la referencia de blanco sale blanca.',
+        "Opened with {0}'s optical chain. Changes here are for this plot only; they don't change {0}.": 'Abierto con la cadena óptica de {0}. Los cambios aquí solo afectan a este gráfico; no modifican {0}.',
+        "SSSC solves the sensor's response from the stars, so its chain has no sensor: pick yours under Sensor (QE) to see it.": 'SSSC obtiene la respuesta del sensor a partir de las estrellas, así que su cadena no tiene sensor: elija el suyo en Sensor (QE) para verlo.',
+        'The curve {0} is not in your curve library.': 'La curva {0} no está en su biblioteca de curvas.',
+        '{0} spectrum (photons, scaled)': 'Espectro de {0} (fotones, escalado)',
+        '{0}: camera curve × LP': '{0}: curva de la cámara × LP',
+        '{0}: filter × QE × LP': '{0}: filtro × QE × LP',
+        'signal from this star (scaled)': 'señal de esta estrella (escalada)',
+        'Wavelength (nm)': 'Longitud de onda (nm)',
+        'Throughput / relative signal': 'Transmisión / señal relativa',
+        'R / G': 'R / G',
+        'B / G': 'B / G',
+        'Main-sequence star colours after calibration (white = {0})': 'Colores de estrellas de la secuencia principal tras la calibración (blanco = {0})',
+        'Spectral type': 'Tipo espectral',
+        'Relative to white': 'Relativo al blanco',
+        'Effective wavelength': 'Longitud de onda efectiva',
+        'From beyond 700 nm': 'Por encima de 700 nm',
+        'Signal relative to G': 'Señal relativa a G',
+        'After calibration (white = {0})': 'Tras la calibración (blanco = {0})',
+        'Narrowband chain: {0}': 'Cadena de banda estrecha: {0}',
+        'Camera: {0} ({1})': 'Cámara: {0} ({1})',
+    },
+    'SpectralNarrowband': {
+        'White stars': 'Estrellas blancas',
+        'Equal line flux': 'Igual flujo de línea',
+        'Narrowband balance:': 'Balance de banda estrecha:',
+        'Narrowband filter: {0} (built from its name)': 'Filtro de banda estrecha: {0} (construido a partir de su nombre)',
+        "With one narrowband filter per channel:\nWhite stars — the white reference star comes out white (the starlight through each filter sets the balance).\nEqual line flux — equal emission-line energy in each filter's line comes out equal, so the nebula's colours show its real line ratios; stars come out tinted.": 'Con un filtro de banda estrecha por canal:\nEstrellas blancas — la estrella de referencia de blanco sale blanca (la luz estelar que pasa por cada filtro fija el balance).\nIgual flujo de línea — la misma energía de línea de emisión en la línea de cada filtro sale igual, así que los colores de la nebulosa muestran las proporciones reales entre sus líneas; las estrellas salen teñidas.',
+        'Narrowband Filters': 'Filtros de banda estrecha',
+        'Mono camera: one narrowband filter per channel': 'Cámara mono: un filtro de banda estrecha por canal',
+        'Multi-band filter (dual, tri or quad band) in the light path, e.g. on an OSC camera': 'Filtro multibanda (doble, triple o cuádruple banda) en el camino óptico, p. ej. en una cámara OSC',
+        'Filter per channel': 'Filtro por canal',
+        '{0} channel:': 'Canal {0}:',
+        'FWHM:': 'FWHM:',
+        'Palette:': 'Paleta:',
+        'SHO': 'SHO',
+        'HOO': 'HOO',
+        'R = {0}, G = {1}, B = {2}': 'R = {0}, G = {1}, B = {2}',
+        'Bands of the filter': 'Bandas del filtro',
+        'Put it in:': 'Colocarlo en:',
+        'LP/Cut Filter1': 'Filtro LP/corte 1',
+        'LP/Cut Filter2': 'Filtro LP/corte 2',
+        "Use the bandwidth (FWHM) your filter's maker publishes. In fast optics (about f/4 and faster) the passband shifts a few nm to the blue and widens: use the maker's fast-optics figures, or add 1–2 nm to the FWHM. The filters are saved to your curve library, where the Filter / Sensor Curve Manager can edit them.": 'Use el ancho de banda (FWHM) que publica el fabricante de su filtro. En ópticas rápidas (aprox. f/4 y más rápidas) la banda de paso se desplaza unos nm hacia el azul y se ensancha: use las cifras del fabricante para ópticas rápidas, o añada 1–2 nm al FWHM. Los filtros se guardan en su biblioteca de curvas, donde el Gestor de curvas de filtro / sensor puede editarlos.',
+        'OK': 'OK',
+        'Cancel': 'Cancelar',
+        "The filter's bandwidth (FWHM), as its maker publishes it.": 'El ancho de banda (FWHM) del filtro, tal como lo publica su fabricante.',
+        'Tick at least one band.': 'Marque al menos una banda.',
+        'Could not save the filters to your curve library:\n{0}': 'No se pudieron guardar los filtros en su biblioteca de curvas:\n{0}',
+    },
+    'SpectralCurveManager': {
+        'A label shown in the library\'s Category column and found by search; it doesn\'t change the data. An OSC color channel is a color camera\'s own response (sensor × color filter).\nIt also picks the SPCC / SSSC lists a filter shows in: "Luminance / UV-IR cut", "Light-pollution / broadband" and "Dual / multi-band" go to the LP/Cut lists, "Narrowband (single line)" to all of them.': 'Una etiqueta que se muestra en la columna Categoría de la biblioteca y que la búsqueda encuentra; no cambia los datos. Un canal de color OSC es la respuesta propia de una cámara en color (sensor × filtro de color).\nTambién decide en qué listas de SPCC / SSSC aparece un filtro: "Luminance / UV-IR cut", "Light-pollution / broadband" y "Dual / multi-band" van a las listas LP/corte, "Narrowband (single line)" a todas ellas.',
+        "The channel or line this curve passes. With Auto on, it ends the curve's name.\nR, G or B puts a filter in that channel's list in SPCC and SSSC.": 'El canal o la línea que deja pasar esta curva. Con Auto activado, cierra el nombre de la curva.\nR, G o B pone un filtro en la lista de ese canal en SPCC y SSSC.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_21_SPECTRAL_VIEWER.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-21: reworded spectral strings - OSC cover-glass note, Equal line flux tooltips, SASP Viewer near-IR share heading.
+_ADDITIONS_2026_12_21_SPECTRAL_REWORD = {
+    'NBExtractDialog': {
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.": 'Filtros de contaminación lumínica o UV/IR-cut que haya añadido en el camino óptico, o (None). Las curvas de una cámara OSC ya incluyen el vidrio protector o el filtro IR-cut integrados en la cámara.',
+    },
+    'SFCCDialog': {
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.": 'Filtros de contaminación lumínica o UV/IR-cut que haya añadido en el camino óptico, o (None). Las curvas de una cámara OSC ya incluyen el vidrio protector o el filtro IR-cut integrados en la cámara.',
+    },
+    'SSSCDialog': {
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.": 'Filtros de contaminación lumínica o UV/IR-cut que haya añadido en el camino óptico, o (None). Las curvas de una cámara OSC ya incluyen el vidrio protector o el filtro IR-cut integrados en la cámara.',
+    },
+    'SpectralCalibrationPresetDialog': {
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.": 'Filtros de contaminación lumínica o UV/IR-cut que haya añadido en el camino óptico, o (None). Las curvas de una cámara OSC ya incluyen el vidrio protector o el filtro IR-cut integrados en la cámara.',
+        'Used only with one narrowband filter per channel on a mono camera.\nWhite stars: the white reference star comes out white.\nEqual line flux: the same emission-line flux through each filter gives the same signal in each channel, so the nebula shows its real line ratios; stars come out tinted.': 'Solo se usa con un filtro de banda estrecha por canal en una cámara mono.\nEstrellas blancas: la estrella de referencia de blanco sale blanca.\nIgual flujo de línea: el mismo flujo de línea de emisión a través de cada filtro da la misma señal en cada canal, así que la nebulosa muestra las proporciones reales entre sus líneas; las estrellas salen teñidas.',
+    },
+    'SpectralNarrowband': {
+        "With one narrowband filter per channel:\nWhite stars — the white reference star comes out white (the starlight through each filter sets the balance).\nEqual line flux — the same emission-line flux through each filter gives the same signal in each channel, so the nebula's colours show its real line ratios; stars come out tinted.": 'Con un filtro de banda estrecha por canal:\nEstrellas blancas — la estrella de referencia de blanco sale blanca (la luz estelar que pasa por cada filtro fija el balance).\nIgual flujo de línea — el mismo flujo de línea de emisión a través de cada filtro da la misma señal en cada canal, así que los colores de la nebulosa muestran las proporciones reales entre sus líneas; las estrellas salen teñidas.',
+    },
+    'SaspViewer': {
+        "Effective wavelength: the average wavelength of this channel's photons, for this star.\nShare beyond 700 nm: the share of the channel's photons that are near infrared.\nSignal relative to G: this star's raw counts, before calibration.\nAfter calibration: this star's colour once the white reference comes out white.": 'Longitud de onda efectiva: la longitud de onda media de los fotones de este canal, para esta estrella.\nFracción por encima de 700 nm: la parte de los fotones del canal que son del infrarrojo cercano.\nSeñal relativa a G: las cuentas brutas de esta estrella, antes de la calibración.\nTras la calibración: el color de esta estrella una vez que la referencia de blanco sale blanca.',
+        'Share beyond 700 nm': 'Fracción por encima de 700 nm',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_21_SPECTRAL_REWORD.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-21: SSSC saved-rig dropdown (Session History -> Camera / Rig).
+_ADDITIONS_2026_12_21_SSSC_SAVED_RIGS = {
+    'SSSCDialog': {
+        'A name for this camera and telescope. With the filters it picks the session runs are saved under, so two rigs with the same filters keep separate histories. Leave blank with one setup. The arrow next to it lists your saved rigs, to fill one in again.': 'Un nombre para esta cámara y telescopio. Junto con los filtros elige la sesión en la que se guardan las ejecuciones, así que dos equipos con los mismos filtros mantienen historiales separados. Déjelo en blanco si solo tiene un equipo. La flecha de al lado muestra sus equipos guardados, para volver a rellenar uno.',
+        'Saved rigs: pick one to fill in its name, camera and filters from its latest run.': 'Equipos guardados: elija uno para rellenar su nombre, cámara y filtros a partir de su última ejecución.',
+        'No saved rigs yet. Type a name for your rig and calibrate once: the name is saved with its filters.': 'Aún no hay equipos guardados. Escriba un nombre para su equipo y calibre una vez: el nombre se guarda con sus filtros.',
+        'Camera: {0}': 'Cámara: {0}',
+        'Saved Rigs': 'Equipos guardados',
+        "Some of this rig's curves are not in your curve library, so those rows were left as they were:\n{0}": 'Algunas curvas de este equipo no están en su biblioteca de curvas, así que esas filas se dejaron como estaban:\n{0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_21_SSSC_SAVED_RIGS.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-21: SPCC/SSSC Background Neutralization runs first, default on (tooltip).
+_ADDITIONS_2026_12_21_SPECTRAL_BN_FIRST = {
+    'NBExtractDialog': {
+        "Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.": 'Antes de calibrar, elimina el pedestal de cada canal y deja el fondo del cielo en gris neutro. La calibración conserva el color del cielo tal como está, así que un cielo que no es gris al entrar queda teñido. Desmárquelo si ya neutralizó el fondo con una muestra de cielo que eligió usted.',
+    },
+    'SFCCDialog': {
+        "Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.": 'Antes de calibrar, elimina el pedestal de cada canal y deja el fondo del cielo en gris neutro. La calibración conserva el color del cielo tal como está, así que un cielo que no es gris al entrar queda teñido. Desmárquelo si ya neutralizó el fondo con una muestra de cielo que eligió usted.',
+    },
+    'SSSCDialog': {
+        "Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.": 'Antes de calibrar, elimina el pedestal de cada canal y deja el fondo del cielo en gris neutro. La calibración conserva el color del cielo tal como está, así que un cielo que no es gris al entrar queda teñido. Desmárquelo si ya neutralizó el fondo con una muestra de cielo que eligió usted.',
+    },
+    'SpectralCalibrationPresetDialog': {
+        "Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.": 'Antes de calibrar, elimina el pedestal de cada canal y deja el fondo del cielo en gris neutro. La calibración conserva el color del cielo tal como está, así que un cielo que no es gris al entrar queda teñido. Desmárquelo si ya neutralizó el fondo con una muestra de cielo que eligió usted.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_21_SPECTRAL_BN_FIRST.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-22: help page title for the Stacking Suite command line (setiastrosuitepro stack).
+_ADDITIONS_2026_12_22_STACK_CLI_HELP = {
+    'HelpSupport': {
+        'Stacking Suite from the Command Line': 'Stacking Suite desde la línea de comandos',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -27821,3 +27821,200 @@ _ADDITIONS_2026_12_21_PRERUN_OFF_FRAMES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_21_PRERUN_OFF_FRAMES.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-21: translation sync - SASP Viewer rewrite, OSC camera chooser, Narrowband Filters dialog, per-channel filter lists, Curve Manager label tooltips.
+_ADDITIONS_2026_12_21_SPECTRAL_VIEWER = {
+    'OscCameraChooser': {
+        'Mono camera + filters': 'मोनो कैमरा + फ़िल्टर',
+        'One-shot colour (OSC) camera': 'वन-शॉट कलर (OSC) कैमरा',
+        'Mono camera + filters: pick your sensor and your R, G and B filters below.\nOne-shot colour (OSC) camera: pick the camera, and its own colour curves are used\nfor R, G and B (sensor and Bayer filters together). DSLRs and smart telescopes\nare in the OSC camera list.': 'मोनो कैमरा + फ़िल्टर: नीचे अपना सेंसर और अपने R, G और B फ़िल्टर चुनें।\nवन-शॉट कलर (OSC) कैमरा: कैमरा चुनें, और R, G और B के लिए उसके अपने कलर कर्व\nउपयोग होते हैं (सेंसर और बायर फ़िल्टर एक साथ)। DSLR और स्मार्ट टेलीस्कोप\nOSC कैमरा सूची में हैं।',
+        'Type to search, e.g. 533 or Seestar': 'खोजने के लिए टाइप करें, उदा. 533 या Seestar',
+        'Your one-shot colour camera, DSLR or smart telescope. Type part of its name to\nsearch. Cameras with the same sensor share its curves; the tooltip of each\nentry names the sensor and where its curves came from.': 'आपका वन-शॉट कलर कैमरा, DSLR या स्मार्ट टेलीस्कोप। खोजने के लिए उसके नाम का\nकुछ हिस्सा टाइप करें। एक ही सेंसर वाले कैमरे उसके कर्व साझा करते हैं; हर प्रविष्टि का\nटूलटिप सेंसर का नाम और उसके कर्व का स्रोत बताता है।',
+        'Camera:': 'कैमरा:',
+        'OSC camera:': 'OSC कैमरा:',
+    },
+    'NBExtractDialog': {
+        "The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold the sensor.": 'मोनो कैमरे का सेंसर (उसकी चिप, उदा. IMX571), हर चैनल पर लागू। वन-शॉट कलर कैमरे के साथ यहाँ 100%_QE_CURVE दिखता है: कैमरे के कर्व में सेंसर पहले से शामिल है।',
+        "This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.": 'मोनो कैमरे पर इस चैनल का फ़िल्टर (उदा. ANTLIA_V_PRO_SERIES_R)। वन-शॉट कलर कैमरा, DSLR या स्मार्ट टेलीस्कोप के लिए उसे ऊपर कैमरा विकल्प में चुनें: तब ये पंक्तियाँ उसके अपने कलर कर्व दिखाती हैं।',
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.": 'प्रकाश पथ में आपके द्वारा जोड़े गए लाइट-पॉल्यूशन या UV/IR-कट फ़िल्टर, या (None)। OSC कैमरे के कर्व में उसकी अपनी विंडो (सेंसर के आगे का कांच) पहले से शामिल है।',
+        'Narrowband…': 'नैरोबैंड…',
+        'Narrowband filters from their line and bandwidth: one per channel on a mono camera\n(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.': 'लाइन और बैंडविड्थ से नैरोबैंड फ़िल्टर: मोनो कैमरे पर प्रति चैनल एक\n(SHO, HOO), या LP/Cut पंक्ति में एक ड्यूल-, ट्राई- या क्वाड-बैंड फ़िल्टर।',
+        'Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart telescope, choose One-shot colour (OSC) camera under Camera instead.': 'अपने R, G और B फ़िल्टर यहाँ चुनें। वन-शॉट कलर कैमरा, DSLR या स्मार्ट टेलीस्कोप के लिए, इसके बजाय कैमरा में वन-शॉट कलर (OSC) कैमरा चुनें।',
+        "Pick your mono camera's sensor (its chip) here. For a one-shot colour camera, choose One-shot colour (OSC) camera under Camera instead.": 'अपने मोनो कैमरे का सेंसर (उसकी चिप) यहाँ चुनें। वन-शॉट कलर कैमरे के लिए, इसके बजाय कैमरा में वन-शॉट कलर (OSC) कैमरा चुनें।',
+        'Every matched star is saturated: there is none to measure a colour from.': 'मिलान किया गया हर तारा संतृप्त है: रंग मापने के लिए कोई भी तारा नहीं बचा।',
+        'SASP Viewer': 'SASP व्यूअर',
+        'Could not open SASP viewer:\n{0}': 'SASP व्यूअर नहीं खोला जा सका:\n{0}',
+    },
+    'SFCCDialog': {
+        "The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold the sensor.": 'मोनो कैमरे का सेंसर (उसकी चिप, उदा. IMX571), हर चैनल पर लागू। वन-शॉट कलर कैमरे के साथ यहाँ 100%_QE_CURVE दिखता है: कैमरे के कर्व में सेंसर पहले से शामिल है।',
+        "This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.": 'मोनो कैमरे पर इस चैनल का फ़िल्टर (उदा. ANTLIA_V_PRO_SERIES_R)। वन-शॉट कलर कैमरा, DSLR या स्मार्ट टेलीस्कोप के लिए उसे ऊपर कैमरा विकल्प में चुनें: तब ये पंक्तियाँ उसके अपने कलर कर्व दिखाती हैं।',
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.": 'प्रकाश पथ में आपके द्वारा जोड़े गए लाइट-पॉल्यूशन या UV/IR-कट फ़िल्टर, या (None)। OSC कैमरे के कर्व में उसकी अपनी विंडो (सेंसर के आगे का कांच) पहले से शामिल है।',
+        'Narrowband…': 'नैरोबैंड…',
+        'Narrowband filters from their line and bandwidth: one per channel on a mono camera\n(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.': 'लाइन और बैंडविड्थ से नैरोबैंड फ़िल्टर: मोनो कैमरे पर प्रति चैनल एक\n(SHO, HOO), या LP/Cut पंक्ति में एक ड्यूल-, ट्राई- या क्वाड-बैंड फ़िल्टर।',
+        'Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart telescope, choose One-shot colour (OSC) camera under Camera instead.': 'अपने R, G और B फ़िल्टर यहाँ चुनें। वन-शॉट कलर कैमरा, DSLR या स्मार्ट टेलीस्कोप के लिए, इसके बजाय कैमरा में वन-शॉट कलर (OSC) कैमरा चुनें।',
+        "Pick your mono camera's sensor (its chip) here. For a one-shot colour camera, choose One-shot colour (OSC) camera under Camera instead.": 'अपने मोनो कैमरे का सेंसर (उसकी चिप) यहाँ चुनें। वन-शॉट कलर कैमरे के लिए, इसके बजाय कैमरा में वन-शॉट कलर (OSC) कैमरा चुनें।',
+        'Every matched star is saturated: there is none to measure a colour from.': 'मिलान किया गया हर तारा संतृप्त है: रंग मापने के लिए कोई भी तारा नहीं बचा।',
+        'SASP Viewer': 'SASP व्यूअर',
+        'Could not open SASP viewer:\n{0}': 'SASP व्यूअर नहीं खोला जा सका:\n{0}',
+    },
+    'SpectralCalibrationPresetDialog': {
+        "The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold the sensor.": 'मोनो कैमरे का सेंसर (उसकी चिप, उदा. IMX571), हर चैनल पर लागू। वन-शॉट कलर कैमरे के साथ यहाँ 100%_QE_CURVE दिखता है: कैमरे के कर्व में सेंसर पहले से शामिल है।',
+        "This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.": 'मोनो कैमरे पर इस चैनल का फ़िल्टर (उदा. ANTLIA_V_PRO_SERIES_R)। वन-शॉट कलर कैमरा, DSLR या स्मार्ट टेलीस्कोप के लिए उसे ऊपर कैमरा विकल्प में चुनें: तब ये पंक्तियाँ उसके अपने कलर कर्व दिखाती हैं।',
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.": 'प्रकाश पथ में आपके द्वारा जोड़े गए लाइट-पॉल्यूशन या UV/IR-कट फ़िल्टर, या (None)। OSC कैमरे के कर्व में उसकी अपनी विंडो (सेंसर के आगे का कांच) पहले से शामिल है।',
+        'White stars': 'सफ़ेद तारे',
+        'Equal line flux': 'समान लाइन फ्लक्स',
+        "Used only with one narrowband filter per channel on a mono camera.\nWhite stars: the white reference star comes out white.\nEqual line flux: equal emission-line energy in each filter's line comes out equal, so the nebula shows its real line ratios; stars come out tinted.": 'केवल मोनो कैमरे पर प्रति चैनल एक नैरोबैंड फ़िल्टर के साथ उपयोग होता है।\nसफ़ेद तारे: श्वेत संदर्भ तारा सफ़ेद दिखता है।\nसमान लाइन फ्लक्स: हर फ़िल्टर की लाइन में समान उत्सर्जन-लाइन ऊर्जा बराबर दिखती है, इसलिए नीहारिका अपने वास्तविक लाइन अनुपात दिखाती है; तारे हल्की रंगत लिए दिखते हैं।',
+        'Narrowband balance:': 'नैरोबैंड संतुलन:',
+        'Narrowband filter, built from its name': 'नैरोबैंड फ़िल्टर, उसके नाम से बनाया गया',
+    },
+    'SSSCDialog': {
+        "This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.": 'मोनो कैमरे पर इस चैनल का फ़िल्टर (उदा. ANTLIA_V_PRO_SERIES_R)। वन-शॉट कलर कैमरा, DSLR या स्मार्ट टेलीस्कोप के लिए उसे ऊपर कैमरा विकल्प में चुनें: तब ये पंक्तियाँ उसके अपने कलर कर्व दिखाती हैं।',
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.": 'प्रकाश पथ में आपके द्वारा जोड़े गए लाइट-पॉल्यूशन या UV/IR-कट फ़िल्टर, या (None)। OSC कैमरे के कर्व में उसकी अपनी विंडो (सेंसर के आगे का कांच) पहले से शामिल है।',
+        'Narrowband…': 'नैरोबैंड…',
+        'Narrowband filters from their line and bandwidth: one per channel on a mono camera\n(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.': 'लाइन और बैंडविड्थ से नैरोबैंड फ़िल्टर: मोनो कैमरे पर प्रति चैनल एक\n(SHO, HOO), या LP/Cut पंक्ति में एक ड्यूल-, ट्राई- या क्वाड-बैंड फ़िल्टर।',
+        'Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart telescope, choose One-shot colour (OSC) camera under Camera instead.': 'अपने R, G और B फ़िल्टर यहाँ चुनें। वन-शॉट कलर कैमरा, DSLR या स्मार्ट टेलीस्कोप के लिए, इसके बजाय कैमरा में वन-शॉट कलर (OSC) कैमरा चुनें।',
+        'Every matched star is saturated: there is none to measure a colour from.': 'मिलान किया गया हर तारा संतृप्त है: रंग मापने के लिए कोई भी तारा नहीं बचा।',
+        'The stars do not follow these filter curves well (scalar fit residual {0:.0%}). Check the camera and filters chosen: for a one-shot colour camera pick it under Camera, and add any UV/IR-cut or light-pollution filter you use as LP/Cut.': 'तारे इन फ़िल्टर वक्रों का ठीक से पालन नहीं करते (स्केलर फ़िट अवशिष्ट {0:.0%})। चुने गए कैमरा और फ़िल्टर जाँचें: वन-शॉट कलर कैमरे को कैमरा में चुनें, और आप जो भी UV/IR-कट या लाइट-पॉल्यूशन फ़िल्टर उपयोग करते हैं उसे LP/Cut के रूप में जोड़ें।',
+    },
+    'SaspViewer': {
+        'Narrowband…': 'नैरोबैंड…',
+        'Narrowband filters from their line and bandwidth: one per channel on a mono camera\n(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.': 'लाइन और बैंडविड्थ से नैरोबैंड फ़िल्टर: मोनो कैमरे पर प्रति चैनल एक\n(SHO, HOO), या LP/Cut पंक्ति में एक ड्यूल-, ट्राई- या क्वाड-बैंड फ़िल्टर।',
+        'SASP Viewer — a star through your optical chain': 'SASP व्यूअर — आपकी ऑप्टिकल श्रृंखला से गुज़रता एक तारा',
+        'G2V (Solar)': 'G2V (सौर)',
+        'Vega (A0V)': 'Vega (A0V)',
+        'Star': 'तारा',
+        'The star sent through the chain, from the Pickles library: main-sequence stars\n(V) first, O to M, then subgiants, giants and supergiants; galaxies last.': 'श्रृंखला से भेजा गया तारा, Pickles लाइब्रेरी से: पहले मुख्य-अनुक्रम तारे\n(V), O से M तक, फिर उपदानव, दानव और महादानव तारे; आकाशगंगाएँ अंत में।',
+        'The star that comes out white after calibration, as in SPCC and SSSC. The\ncolours below are relative to it.': 'वह तारा जो कैलिब्रेशन के बाद सफ़ेद दिखता है, जैसे SPCC और SSSC में। नीचे\nके रंग उसी के सापेक्ष हैं।',
+        'Star:': 'तारा:',
+        'White reference:': 'व्हाइट संदर्भ:',
+        'Optical Chain': 'ऑप्टिकल श्रृंखला',
+        "The mono camera's sensor QE, applied to every channel. (None) leaves it out, as\nSSSC does (it solves the sensor's response from the stars). With an OSC camera\nthis shows 100%_QE_CURVE: the camera's curves hold the sensor.": 'मोनो कैमरे के सेंसर का QE, हर चैनल पर लागू। (None) इसे छोड़ देता है, जैसा\nSSSC करता है (वह सेंसर की प्रतिक्रिया तारों से हल करता है)। OSC कैमरे के साथ\nयहाँ 100%_QE_CURVE दिखता है: कैमरे के कर्व में सेंसर शामिल है।',
+        "This channel's filter on a mono camera. With an OSC camera, its own\ncolour curves show here, greyed out.": 'मोनो कैमरे पर इस चैनल का फ़िल्टर। OSC कैमरे के साथ, उसके अपने\nकलर कर्व यहाँ धूसर (निष्क्रिय) रूप में दिखते हैं।',
+        'Light-pollution, UV/IR-cut or multi-band filters in the light path,\nor (None).': 'प्रकाश पथ में लाइट-पॉल्यूशन, UV/IR-कट या मल्टी-बैंड फ़िल्टर,\nया (None)।',
+        'R Filter:': 'R फ़िल्टर:',
+        'G Filter:': 'G फ़िल्टर:',
+        'B Filter:': 'B फ़िल्टर:',
+        'LP/Cut 1:': 'LP/Cut 1:',
+        'LP/Cut 2:': 'LP/Cut 2:',
+        "Effective wavelength: where this channel's photons come from, on average, for this star.\nFrom beyond 700 nm: the share of the channel's photons that are near infrared.\nSignal relative to G: this star's raw counts, before calibration.\nAfter calibration: this star's colour once the white reference comes out white.": 'प्रभावी तरंगदैर्ध्य: इस तारे के लिए, इस चैनल के फ़ोटॉन औसतन किस तरंगदैर्ध्य से आते हैं।\n700 nm से परे: चैनल के फ़ोटॉनों का वह हिस्सा जो निकट अवरक्त हैं।\nG के सापेक्ष सिग्नल: कैलिब्रेशन से पहले, इस तारे के कच्चे काउंट।\nकैलिब्रेशन के बाद: व्हाइट संदर्भ के सफ़ेद दिखने पर इस तारे का रंग।',
+        "Opened with {0}'s optical chain. Changes here are for this plot only; they don't change {0}.": '{0} की ऑप्टिकल श्रृंखला के साथ खोला गया। यहाँ के बदलाव केवल इस प्लॉट के लिए हैं; वे {0} को नहीं बदलते।',
+        "SSSC solves the sensor's response from the stars, so its chain has no sensor: pick yours under Sensor (QE) to see it.": 'SSSC सेंसर की प्रतिक्रिया तारों से हल करता है, इसलिए उसकी श्रृंखला में कोई सेंसर नहीं है: उसे देखने के लिए सेंसर (QE) में अपना सेंसर चुनें।',
+        'The curve {0} is not in your curve library.': 'कर्व {0} आपकी कर्व लाइब्रेरी में नहीं है।',
+        'Effective wavelength': 'प्रभावी तरंगदैर्ध्य',
+        'From beyond 700 nm': '700 nm से परे',
+        'Signal relative to G': 'G के सापेक्ष सिग्नल',
+        'After calibration (white = {0})': 'कैलिब्रेशन के बाद (सफ़ेद = {0})',
+        'Narrowband chain: {0}': 'नैरोबैंड श्रृंखला: {0}',
+        'Camera: {0} ({1})': 'कैमरा: {0} ({1})',
+    },
+    'SpectralNarrowband': {
+        'White stars': 'सफ़ेद तारे',
+        'Equal line flux': 'समान लाइन फ्लक्स',
+        'Narrowband balance:': 'नैरोबैंड संतुलन:',
+        'Narrowband filter: {0} (built from its name)': 'नैरोबैंड फ़िल्टर: {0} (उसके नाम से बनाया गया)',
+        "With one narrowband filter per channel:\nWhite stars — the white reference star comes out white (the starlight through each filter sets the balance).\nEqual line flux — equal emission-line energy in each filter's line comes out equal, so the nebula's colours show its real line ratios; stars come out tinted.": 'प्रति चैनल एक नैरोबैंड फ़िल्टर के साथ:\nसफ़ेद तारे — श्वेत संदर्भ तारा सफ़ेद दिखता है (हर फ़िल्टर से आने वाला तारों का प्रकाश संतुलन तय करता है)।\nसमान लाइन फ्लक्स — हर फ़िल्टर की लाइन में समान उत्सर्जन-लाइन ऊर्जा बराबर दिखती है, इसलिए नीहारिका के रंग उसके वास्तविक लाइन अनुपात दिखाते हैं; तारे हल्की रंगत लिए दिखते हैं।',
+        'Narrowband Filters': 'नैरोबैंड फ़िल्टर',
+        'Mono camera: one narrowband filter per channel': 'मोनो कैमरा: प्रति चैनल एक नैरोबैंड फ़िल्टर',
+        'Multi-band filter (dual, tri or quad band) in the light path, e.g. on an OSC camera': 'प्रकाश पथ में मल्टी-बैंड फ़िल्टर (ड्यूल, ट्राई या क्वाड बैंड), उदा. OSC कैमरे पर',
+        'Filter per channel': 'प्रति चैनल फ़िल्टर',
+        '{0} channel:': '{0} चैनल:',
+        'FWHM:': 'FWHM:',
+        'Palette:': 'पैलेट:',
+        'SHO': 'SHO',
+        'HOO': 'HOO',
+        'R = {0}, G = {1}, B = {2}': 'R = {0}, G = {1}, B = {2}',
+        'Bands of the filter': 'फ़िल्टर के बैंड',
+        'Put it in:': 'इसमें रखें:',
+        'LP/Cut Filter1': 'LP/Cut फ़िल्टर1',
+        'LP/Cut Filter2': 'LP/Cut फ़िल्टर2',
+        "Use the bandwidth (FWHM) your filter's maker publishes. In fast optics (about f/4 and faster) the passband shifts a few nm to the blue and widens: use the maker's fast-optics figures, or add 1–2 nm to the FWHM. The filters are saved to your curve library, where the Filter / Sensor Curve Manager can edit them.": 'अपने फ़िल्टर के निर्माता द्वारा प्रकाशित बैंडविड्थ (FWHM) का उपयोग करें। तेज़ ऑप्टिक्स (लगभग f/4 और उससे तेज़) में पासबैंड कुछ nm नीले की ओर खिसक जाता है और चौड़ा हो जाता है: निर्माता के तेज़-ऑप्टिक्स आँकड़ों का उपयोग करें, या FWHM में 1–2 nm जोड़ें। फ़िल्टर आपकी कर्व लाइब्रेरी में सहेजे जाते हैं, जहाँ फ़िल्टर / सेंसर वक्र प्रबंधक उन्हें संपादित कर सकता है।',
+        'OK': 'ठीक है',
+        'Cancel': 'रद्द करें',
+        "The filter's bandwidth (FWHM), as its maker publishes it.": 'फ़िल्टर की बैंडविड्थ (FWHM), जैसी उसका निर्माता प्रकाशित करता है।',
+        'Tick at least one band.': 'कम से कम एक बैंड पर टिक करें।',
+        'Could not save the filters to your curve library:\n{0}': 'फ़िल्टर आपकी कर्व लाइब्रेरी में सहेजे नहीं जा सके:\n{0}',
+    },
+    'SpectralCurveManager': {
+        'A label shown in the library\'s Category column and found by search; it doesn\'t change the data. An OSC color channel is a color camera\'s own response (sensor × color filter).\nIt also picks the SPCC / SSSC lists a filter shows in: "Luminance / UV-IR cut", "Light-pollution / broadband" and "Dual / multi-band" go to the LP/Cut lists, "Narrowband (single line)" to all of them.': 'लाइब्रेरी के श्रेणी कॉलम में दिखने वाला और खोज से मिलने वाला लेबल; यह डेटा नहीं बदलता। OSC कलर चैनल किसी कलर कैमरे की अपनी प्रतिक्रिया है (सेंसर × कलर फ़िल्टर)।\nयह यह भी तय करता है कि कोई फ़िल्टर SPCC / SSSC की किन सूचियों में दिखता है: "Luminance / UV-IR cut", "Light-pollution / broadband" और "Dual / multi-band" LP/Cut सूचियों में जाते हैं, "Narrowband (single line)" उन सभी में।',
+        "The channel or line this curve passes. With Auto on, it ends the curve's name.\nR, G or B puts a filter in that channel's list in SPCC and SSSC.": 'वह चैनल या लाइन जिसे यह कर्व पास करता है। स्वचालित (Auto) चालू होने पर, यह कर्व के नाम के अंत में आता है।\nR, G या B किसी फ़िल्टर को SPCC और SSSC में उस चैनल की सूची में रखता है।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_21_SPECTRAL_VIEWER.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-21: reworded spectral strings - OSC cover-glass note, Equal line flux tooltips, SASP Viewer near-IR share heading.
+_ADDITIONS_2026_12_21_SPECTRAL_REWORD = {
+    'NBExtractDialog': {
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.": 'प्रकाश पथ में आपके द्वारा जोड़े गए लाइट-पॉल्यूशन या UV/IR-कट फ़िल्टर, या (None)। OSC कैमरे के कर्व में कैमरे में लगा सुरक्षा कांच या IR-कट फ़िल्टर पहले से शामिल है।',
+    },
+    'SFCCDialog': {
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.": 'प्रकाश पथ में आपके द्वारा जोड़े गए लाइट-पॉल्यूशन या UV/IR-कट फ़िल्टर, या (None)। OSC कैमरे के कर्व में कैमरे में लगा सुरक्षा कांच या IR-कट फ़िल्टर पहले से शामिल है।',
+    },
+    'SSSCDialog': {
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.": 'प्रकाश पथ में आपके द्वारा जोड़े गए लाइट-पॉल्यूशन या UV/IR-कट फ़िल्टर, या (None)। OSC कैमरे के कर्व में कैमरे में लगा सुरक्षा कांच या IR-कट फ़िल्टर पहले से शामिल है।',
+    },
+    'SpectralCalibrationPresetDialog': {
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.": 'प्रकाश पथ में आपके द्वारा जोड़े गए लाइट-पॉल्यूशन या UV/IR-कट फ़िल्टर, या (None)। OSC कैमरे के कर्व में कैमरे में लगा सुरक्षा कांच या IR-कट फ़िल्टर पहले से शामिल है।',
+        'Used only with one narrowband filter per channel on a mono camera.\nWhite stars: the white reference star comes out white.\nEqual line flux: the same emission-line flux through each filter gives the same signal in each channel, so the nebula shows its real line ratios; stars come out tinted.': 'केवल मोनो कैमरे पर प्रति चैनल एक नैरोबैंड फ़िल्टर के साथ उपयोग होता है।\nसफ़ेद तारे: श्वेत संदर्भ तारा सफ़ेद दिखता है।\nसमान लाइन फ्लक्स: हर फ़िल्टर से गुज़रने वाला समान उत्सर्जन-लाइन फ्लक्स हर चैनल में समान सिग्नल देता है, इसलिए नीहारिका अपने वास्तविक लाइन अनुपात दिखाती है; तारे हल्की रंगत लिए दिखते हैं।',
+    },
+    'SpectralNarrowband': {
+        "With one narrowband filter per channel:\nWhite stars — the white reference star comes out white (the starlight through each filter sets the balance).\nEqual line flux — the same emission-line flux through each filter gives the same signal in each channel, so the nebula's colours show its real line ratios; stars come out tinted.": 'प्रति चैनल एक नैरोबैंड फ़िल्टर के साथ:\nसफ़ेद तारे — श्वेत संदर्भ तारा सफ़ेद दिखता है (हर फ़िल्टर से आने वाला तारों का प्रकाश संतुलन तय करता है)।\nसमान लाइन फ्लक्स — हर फ़िल्टर से गुज़रने वाला समान उत्सर्जन-लाइन फ्लक्स हर चैनल में समान सिग्नल देता है, इसलिए नीहारिका के रंग उसके वास्तविक लाइन अनुपात दिखाते हैं; तारे हल्की रंगत लिए दिखते हैं।',
+    },
+    'SaspViewer': {
+        "Effective wavelength: the average wavelength of this channel's photons, for this star.\nShare beyond 700 nm: the share of the channel's photons that are near infrared.\nSignal relative to G: this star's raw counts, before calibration.\nAfter calibration: this star's colour once the white reference comes out white.": 'प्रभावी तरंगदैर्ध्य: इस तारे के लिए, इस चैनल के फ़ोटॉनों का औसत तरंगदैर्ध्य।\n700 nm से परे का हिस्सा: चैनल के फ़ोटॉनों का वह हिस्सा जो निकट अवरक्त हैं।\nG के सापेक्ष सिग्नल: कैलिब्रेशन से पहले, इस तारे के कच्चे काउंट।\nकैलिब्रेशन के बाद: व्हाइट संदर्भ के सफ़ेद दिखने पर इस तारे का रंग।',
+        'Share beyond 700 nm': '700 nm से परे का हिस्सा',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_21_SPECTRAL_REWORD.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-21: SSSC saved-rig dropdown (Session History -> Camera / Rig).
+_ADDITIONS_2026_12_21_SSSC_SAVED_RIGS = {
+    'SSSCDialog': {
+        'A name for this camera and telescope. With the filters it picks the session runs are saved under, so two rigs with the same filters keep separate histories. Leave blank with one setup. The arrow next to it lists your saved rigs, to fill one in again.': 'इस कैमरा और टेलीस्कोप के लिए एक नाम। फ़िल्टरों के साथ यह वह सत्र चुनता है जिसमें रन सहेजे जाते हैं, ताकि समान फ़िल्टर वाले दो रिग का इतिहास अलग रहे। एक ही सेटअप हो तो खाली छोड़ दें। इसके बगल वाला तीर आपके सहेजे गए रिग दिखाता है, ताकि किसी एक को फिर से भरा जा सके।',
+        'Saved rigs: pick one to fill in its name, camera and filters from its latest run.': 'सहेजे गए रिग: किसी एक को चुनें, उसके पिछले रन से उसका नाम, कैमरा और फ़िल्टर भर जाएँगे।',
+        'No saved rigs yet. Type a name for your rig and calibrate once: the name is saved with its filters.': 'अभी कोई रिग सहेजा नहीं गया है। अपने रिग का नाम लिखें और एक बार कैलिब्रेट करें: नाम उसके फ़िल्टरों के साथ सहेजा जाता है।',
+        'Camera: {0}': 'कैमरा: {0}',
+        'Saved Rigs': 'सहेजे गए रिग',
+        "Some of this rig's curves are not in your curve library, so those rows were left as they were:\n{0}": 'इस रिग के कुछ कर्व आपकी कर्व लाइब्रेरी में नहीं हैं, इसलिए वे पंक्तियाँ जैसी थीं वैसी छोड़ दी गईं:\n{0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_21_SSSC_SAVED_RIGS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-21: SPCC/SSSC Background Neutralization runs first, default on (tooltip).
+_ADDITIONS_2026_12_21_SPECTRAL_BN_FIRST = {
+    'NBExtractDialog': {
+        "Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.": 'कैलिब्रेशन से पहले, हर चैनल का पेडस्टल हटाता है और आकाश की पृष्ठभूमि को तटस्थ ग्रे बनाता है। कैलिब्रेशन आकाश का रंग जैसा है वैसा ही रखता है, इसलिए जो आकाश शुरू में ग्रे नहीं है वह रंगा हुआ रहता है। अगर आपने अपने चुने हुए आकाश के नमूने से पृष्ठभूमि पहले ही तटस्थ कर ली है, तो इसे अनचेक करें।',
+    },
+    'SFCCDialog': {
+        "Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.": 'कैलिब्रेशन से पहले, हर चैनल का पेडस्टल हटाता है और आकाश की पृष्ठभूमि को तटस्थ ग्रे बनाता है। कैलिब्रेशन आकाश का रंग जैसा है वैसा ही रखता है, इसलिए जो आकाश शुरू में ग्रे नहीं है वह रंगा हुआ रहता है। अगर आपने अपने चुने हुए आकाश के नमूने से पृष्ठभूमि पहले ही तटस्थ कर ली है, तो इसे अनचेक करें।',
+    },
+    'SSSCDialog': {
+        "Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.": 'कैलिब्रेशन से पहले, हर चैनल का पेडस्टल हटाता है और आकाश की पृष्ठभूमि को तटस्थ ग्रे बनाता है। कैलिब्रेशन आकाश का रंग जैसा है वैसा ही रखता है, इसलिए जो आकाश शुरू में ग्रे नहीं है वह रंगा हुआ रहता है। अगर आपने अपने चुने हुए आकाश के नमूने से पृष्ठभूमि पहले ही तटस्थ कर ली है, तो इसे अनचेक करें।',
+    },
+    'SpectralCalibrationPresetDialog': {
+        "Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.": 'कैलिब्रेशन से पहले, हर चैनल का पेडस्टल हटाता है और आकाश की पृष्ठभूमि को तटस्थ ग्रे बनाता है। कैलिब्रेशन आकाश का रंग जैसा है वैसा ही रखता है, इसलिए जो आकाश शुरू में ग्रे नहीं है वह रंगा हुआ रहता है। अगर आपने अपने चुने हुए आकाश के नमूने से पृष्ठभूमि पहले ही तटस्थ कर ली है, तो इसे अनचेक करें।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_21_SPECTRAL_BN_FIRST.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-22: help page title for the Stacking Suite command line (setiastrosuitepro stack).
+_ADDITIONS_2026_12_22_STACK_CLI_HELP = {
+    'HelpSupport': {
+        'Stacking Suite from the Command Line': 'कमांड लाइन से Stacking Suite',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

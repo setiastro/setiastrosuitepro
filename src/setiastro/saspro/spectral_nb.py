@@ -233,8 +233,8 @@ def add_balance_row(dlg, form, settings_prefix: str | None, combos) -> QComboBox
         "With one narrowband filter per channel:\n"
         "White stars — the white reference star comes out white (the starlight through each "
         "filter sets the balance).\n"
-        "Equal line flux — equal emission-line energy in each filter's line comes out equal, "
-        "so the nebula's colours show its real line ratios; stars come out tinted."))
+        "Equal line flux — the same emission-line flux through each filter gives the same signal "
+        "in each channel, so the nebula's colours show its real line ratios; stars come out tinted."))
     # Built on the factory value: the window snapshots its controls for Reset
     # before load_balance() puts the saved one in.
     cb._nb_prefix = settings_prefix
@@ -404,7 +404,7 @@ class NarrowbandDialog(QDialog):
             "Use the bandwidth (FWHM) your filter's maker publishes. In fast optics (about f/4 "
             "and faster) the passband shifts a few nm to the blue and widens: use the maker's "
             "fast-optics figures, or add 1–2 nm to the FWHM. The filters are saved to your curve "
-            "library, where the Filter / Sensor Curves manager can edit them."))
+            "library, where the Filter / Sensor Curve Manager can edit them."))
         note.setWordWrap(True)
         from setiastro.saspro.widgets.theme_colors import soft_text
         soft_text(note)

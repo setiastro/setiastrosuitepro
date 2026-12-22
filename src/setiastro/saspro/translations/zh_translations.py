@@ -27925,3 +27925,200 @@ _ADDITIONS_2026_12_21_PRERUN_OFF_FRAMES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_21_PRERUN_OFF_FRAMES.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-21: translation sync - SASP Viewer rewrite, OSC camera chooser, Narrowband Filters dialog, per-channel filter lists, Curve Manager label tooltips.
+_ADDITIONS_2026_12_21_SPECTRAL_VIEWER = {
+    'OscCameraChooser': {
+        'Mono camera + filters': '单色相机 + 滤镜',
+        'One-shot colour (OSC) camera': '一次成像彩色 (OSC) 相机',
+        'Mono camera + filters: pick your sensor and your R, G and B filters below.\nOne-shot colour (OSC) camera: pick the camera, and its own colour curves are used\nfor R, G and B (sensor and Bayer filters together). DSLRs and smart telescopes\nare in the OSC camera list.': '单色相机 + 滤镜：在下方选择您的传感器以及 R、G 和 B 滤镜。\n一次成像彩色 (OSC) 相机：选择相机，其自身的颜色曲线将用于\nR、G 和 B（传感器与拜耳滤镜合为一体）。数码单反相机和智能望远镜\n也在 OSC 相机列表中。',
+        'Type to search, e.g. 533 or Seestar': '输入以搜索，例如 533 或 Seestar',
+        'Your one-shot colour camera, DSLR or smart telescope. Type part of its name to\nsearch. Cameras with the same sensor share its curves; the tooltip of each\nentry names the sensor and where its curves came from.': '您的一次成像彩色相机、数码单反相机或智能望远镜。输入其名称的一部分\n即可搜索。使用相同传感器的相机共用其曲线；每个条目的工具提示\n会注明传感器及其曲线的来源。',
+        'Camera:': '相机：',
+        'OSC camera:': 'OSC 相机：',
+    },
+    'NBExtractDialog': {
+        "The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold the sensor.": '单色相机的传感器（其芯片，例如 IMX571），应用于每个通道。使用一次成像彩色相机时，此处显示 100%_QE_CURVE：相机的曲线已包含传感器响应。',
+        "This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.": '此通道在单色相机上的滤镜（例如 ANTLIA_V_PRO_SERIES_R）。如果是一次成像彩色相机、数码单反相机或智能望远镜，请在上方的“相机”中选择：这些行随后会显示其自身的颜色曲线。',
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.": '您在光路中添加的光害滤镜或 UV/IR 截止滤镜，或 (None)。OSC 相机的曲线已包含其自带的保护窗。',
+        'Narrowband…': '窄带…',
+        'Narrowband filters from their line and bandwidth: one per channel on a mono camera\n(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.': '根据谱线和带宽构建窄带滤镜：单色相机每个通道一个\n（SHO、HOO），或在 LP/截止 行中放入一个双带、三带或四带滤镜。',
+        'Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart telescope, choose One-shot colour (OSC) camera under Camera instead.': '请在此处选择您的 R、G 和 B 滤镜。如果是一次成像彩色相机、数码单反相机或智能望远镜，请改为在“相机”中选择“一次成像彩色 (OSC) 相机”。',
+        "Pick your mono camera's sensor (its chip) here. For a one-shot colour camera, choose One-shot colour (OSC) camera under Camera instead.": '请在此处选择单色相机的传感器（其芯片）。如果是一次成像彩色相机，请改为在“相机”中选择“一次成像彩色 (OSC) 相机”。',
+        'Every matched star is saturated: there is none to measure a colour from.': '所有匹配的恒星都已饱和：没有可用于测量颜色的恒星。',
+        'SASP Viewer': 'SASP 查看器',
+        'Could not open SASP viewer:\n{0}': '无法打开 SASP 查看器：\n{0}',
+    },
+    'SFCCDialog': {
+        "The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold the sensor.": '单色相机的传感器（其芯片，例如 IMX571），应用于每个通道。使用一次成像彩色相机时，此处显示 100%_QE_CURVE：相机的曲线已包含传感器响应。',
+        "This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.": '此通道在单色相机上的滤镜（例如 ANTLIA_V_PRO_SERIES_R）。如果是一次成像彩色相机、数码单反相机或智能望远镜，请在上方的“相机”中选择：这些行随后会显示其自身的颜色曲线。',
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.": '您在光路中添加的光害滤镜或 UV/IR 截止滤镜，或 (None)。OSC 相机的曲线已包含其自带的保护窗。',
+        'Narrowband…': '窄带…',
+        'Narrowband filters from their line and bandwidth: one per channel on a mono camera\n(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.': '根据谱线和带宽构建窄带滤镜：单色相机每个通道一个\n（SHO、HOO），或在 LP/截止 行中放入一个双带、三带或四带滤镜。',
+        'Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart telescope, choose One-shot colour (OSC) camera under Camera instead.': '请在此处选择您的 R、G 和 B 滤镜。如果是一次成像彩色相机、数码单反相机或智能望远镜，请改为在“相机”中选择“一次成像彩色 (OSC) 相机”。',
+        "Pick your mono camera's sensor (its chip) here. For a one-shot colour camera, choose One-shot colour (OSC) camera under Camera instead.": '请在此处选择单色相机的传感器（其芯片）。如果是一次成像彩色相机，请改为在“相机”中选择“一次成像彩色 (OSC) 相机”。',
+        'Every matched star is saturated: there is none to measure a colour from.': '所有匹配的恒星都已饱和：没有可用于测量颜色的恒星。',
+        'SASP Viewer': 'SASP 查看器',
+        'Could not open SASP viewer:\n{0}': '无法打开 SASP 查看器：\n{0}',
+    },
+    'SpectralCalibrationPresetDialog': {
+        "The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold the sensor.": '单色相机的传感器（其芯片，例如 IMX571），应用于每个通道。使用一次成像彩色相机时，此处显示 100%_QE_CURVE：相机的曲线已包含传感器响应。',
+        "This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.": '此通道在单色相机上的滤镜（例如 ANTLIA_V_PRO_SERIES_R）。如果是一次成像彩色相机、数码单反相机或智能望远镜，请在上方的“相机”中选择：这些行随后会显示其自身的颜色曲线。',
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.": '您在光路中添加的光害滤镜或 UV/IR 截止滤镜，或 (None)。OSC 相机的曲线已包含其自带的保护窗。',
+        'White stars': '白色恒星',
+        'Equal line flux': '谱线通量相等',
+        "Used only with one narrowband filter per channel on a mono camera.\nWhite stars: the white reference star comes out white.\nEqual line flux: equal emission-line energy in each filter's line comes out equal, so the nebula shows its real line ratios; stars come out tinted.": '仅在单色相机的每个通道各使用一个窄带滤镜时使用。\n白色恒星：白色参考星呈现为白色。\n谱线通量相等：各滤镜谱线中相等的发射线能量呈现为相等，因此星云显示其真实的谱线比；恒星会带有色调。',
+        'Narrowband balance:': '窄带平衡：',
+        'Narrowband filter, built from its name': '窄带滤镜，根据其名称构建',
+    },
+    'SSSCDialog': {
+        "This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.": '此通道在单色相机上的滤镜（例如 ANTLIA_V_PRO_SERIES_R）。如果是一次成像彩色相机、数码单反相机或智能望远镜，请在上方的“相机”中选择：这些行随后会显示其自身的颜色曲线。',
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.": '您在光路中添加的光害滤镜或 UV/IR 截止滤镜，或 (None)。OSC 相机的曲线已包含其自带的保护窗。',
+        'Narrowband…': '窄带…',
+        'Narrowband filters from their line and bandwidth: one per channel on a mono camera\n(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.': '根据谱线和带宽构建窄带滤镜：单色相机每个通道一个\n（SHO、HOO），或在 LP/截止 行中放入一个双带、三带或四带滤镜。',
+        'Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart telescope, choose One-shot colour (OSC) camera under Camera instead.': '请在此处选择您的 R、G 和 B 滤镜。如果是一次成像彩色相机、数码单反相机或智能望远镜，请改为在“相机”中选择“一次成像彩色 (OSC) 相机”。',
+        'Every matched star is saturated: there is none to measure a colour from.': '所有匹配的恒星都已饱和：没有可用于测量颜色的恒星。',
+        'The stars do not follow these filter curves well (scalar fit residual {0:.0%}). Check the camera and filters chosen: for a one-shot colour camera pick it under Camera, and add any UV/IR-cut or light-pollution filter you use as LP/Cut.': '恒星与这些滤镜曲线不太吻合（标量拟合残差 {0:.0%}）。请检查所选的相机和滤镜：一次成像彩色相机请在“相机”中选择，并将您使用的任何 UV/IR 截止滤镜或光害滤镜添加为 LP/截止 滤镜。',
+    },
+    'SaspViewer': {
+        'Narrowband…': '窄带…',
+        'Narrowband filters from their line and bandwidth: one per channel on a mono camera\n(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.': '根据谱线和带宽构建窄带滤镜：单色相机每个通道一个\n（SHO、HOO），或在 LP/截止 行中放入一个双带、三带或四带滤镜。',
+        'SASP Viewer — a star through your optical chain': 'SASP 查看器 — 恒星穿过您的光学链路',
+        'G2V (Solar)': 'G2V (太阳)',
+        'Vega (A0V)': '织女星 (A0V)',
+        'Star': '恒星',
+        'The star sent through the chain, from the Pickles library: main-sequence stars\n(V) first, O to M, then subgiants, giants and supergiants; galaxies last.': '通过整个链路的恒星，来自 Pickles 库：先是主序星\n(V)，从 O 到 M，然后是亚巨星、巨星和超巨星；星系排在最后。',
+        'The star that comes out white after calibration, as in SPCC and SSSC. The\ncolours below are relative to it.': '校准后呈现为白色的恒星，与 SPCC 和 SSSC 中相同。下方的\n颜色均相对于它。',
+        'Star:': '恒星：',
+        'White reference:': '白色参考：',
+        'Optical Chain': '光学链路',
+        "The mono camera's sensor QE, applied to every channel. (None) leaves it out, as\nSSSC does (it solves the sensor's response from the stars). With an OSC camera\nthis shows 100%_QE_CURVE: the camera's curves hold the sensor.": '单色相机传感器的 QE，应用于每个通道。(None) 表示不包含传感器，与 SSSC\n相同（SSSC 根据恒星求解传感器响应）。使用 OSC 相机时\n此处显示 100%_QE_CURVE：相机的曲线已包含传感器响应。',
+        "This channel's filter on a mono camera. With an OSC camera, its own\ncolour curves show here, greyed out.": '此通道在单色相机上的滤镜。使用 OSC 相机时，此处以灰色\n显示其自身的颜色曲线。',
+        'Light-pollution, UV/IR-cut or multi-band filters in the light path,\nor (None).': '光路中的光害滤镜、UV/IR 截止滤镜或多带滤镜，\n或 (None)。',
+        'R Filter:': 'R 滤镜：',
+        'G Filter:': 'G 滤镜：',
+        'B Filter:': 'B 滤镜：',
+        'LP/Cut 1:': 'LP/截止 1：',
+        'LP/Cut 2:': 'LP/截止 2：',
+        "Effective wavelength: where this channel's photons come from, on average, for this star.\nFrom beyond 700 nm: the share of the channel's photons that are near infrared.\nSignal relative to G: this star's raw counts, before calibration.\nAfter calibration: this star's colour once the white reference comes out white.": '有效波长：对于这颗恒星，此通道的光子平均来自哪个波长。\n来自 700 nm 以上波段：此通道光子中近红外光子所占的比例。\n相对于 G 的信号：这颗恒星在校准前的原始计数。\n校准后：白色参考呈现为白色时，这颗恒星的颜色。',
+        "Opened with {0}'s optical chain. Changes here are for this plot only; they don't change {0}.": '已使用 {0} 的光学链路打开。此处的更改仅用于此图表；不会更改 {0}。',
+        "SSSC solves the sensor's response from the stars, so its chain has no sensor: pick yours under Sensor (QE) to see it.": 'SSSC 根据恒星求解传感器响应，因此其链路中没有传感器：请在“传感器 (QE)”中选择您的传感器以查看它。',
+        'The curve {0} is not in your curve library.': '曲线 {0} 不在您的曲线库中。',
+        'Effective wavelength': '有效波长',
+        'From beyond 700 nm': '来自 700 nm 以上波段',
+        'Signal relative to G': '相对于 G 的信号',
+        'After calibration (white = {0})': '校准后（白色 = {0}）',
+        'Narrowband chain: {0}': '窄带链路：{0}',
+        'Camera: {0} ({1})': '相机：{0}（{1}）',
+    },
+    'SpectralNarrowband': {
+        'White stars': '白色恒星',
+        'Equal line flux': '谱线通量相等',
+        'Narrowband balance:': '窄带平衡：',
+        'Narrowband filter: {0} (built from its name)': '窄带滤镜：{0}（根据其名称构建）',
+        "With one narrowband filter per channel:\nWhite stars — the white reference star comes out white (the starlight through each filter sets the balance).\nEqual line flux — equal emission-line energy in each filter's line comes out equal, so the nebula's colours show its real line ratios; stars come out tinted.": '每个通道各使用一个窄带滤镜时：\n白色恒星 — 白色参考星呈现为白色（由穿过各滤镜的星光决定平衡）。\n谱线通量相等 — 各滤镜谱线中相等的发射线能量呈现为相等，因此星云的颜色显示其真实的谱线比；恒星会带有色调。',
+        'Narrowband Filters': '窄带滤镜',
+        'Mono camera: one narrowband filter per channel': '单色相机：每个通道一个窄带滤镜',
+        'Multi-band filter (dual, tri or quad band) in the light path, e.g. on an OSC camera': '光路中的多带滤镜（双带、三带或四带），例如用于 OSC 相机',
+        'Filter per channel': '每通道滤镜',
+        '{0} channel:': '{0} 通道：',
+        'FWHM:': 'FWHM：',
+        'Palette:': '调色板：',
+        'SHO': 'SHO',
+        'HOO': 'HOO',
+        'R = {0}, G = {1}, B = {2}': 'R = {0}, G = {1}, B = {2}',
+        'Bands of the filter': '滤镜的波段',
+        'Put it in:': '放入：',
+        'LP/Cut Filter1': 'LP/截止滤镜 1',
+        'LP/Cut Filter2': 'LP/截止滤镜 2',
+        "Use the bandwidth (FWHM) your filter's maker publishes. In fast optics (about f/4 and faster) the passband shifts a few nm to the blue and widens: use the maker's fast-optics figures, or add 1–2 nm to the FWHM. The filters are saved to your curve library, where the Filter / Sensor Curve Manager can edit them.": '请使用滤镜制造商公布的带宽 (FWHM)。在快速光学系统中（约 f/4 及更快），通带会向蓝端偏移几 nm 并变宽：请使用制造商针对快速光学系统给出的数值，或在 FWHM 上加 1–2 nm。这些滤镜会保存到您的曲线库中，可在“滤镜/传感器曲线管理器”中编辑。',
+        'OK': '确定',
+        'Cancel': '取消',
+        "The filter's bandwidth (FWHM), as its maker publishes it.": '滤镜的带宽 (FWHM)，以制造商公布的数值为准。',
+        'Tick at least one band.': '请至少勾选一个波段。',
+        'Could not save the filters to your curve library:\n{0}': '无法将滤镜保存到您的曲线库：\n{0}',
+    },
+    'SpectralCurveManager': {
+        'A label shown in the library\'s Category column and found by search; it doesn\'t change the data. An OSC color channel is a color camera\'s own response (sensor × color filter).\nIt also picks the SPCC / SSSC lists a filter shows in: "Luminance / UV-IR cut", "Light-pollution / broadband" and "Dual / multi-band" go to the LP/Cut lists, "Narrowband (single line)" to all of them.': '显示在曲线库 类别 列中、可被搜索到的标签；它不会改变数据。OSC 颜色通道是彩色相机自身的响应（传感器 × 彩色滤镜）。\n它还决定滤镜出现在 SPCC / SSSC 的哪些列表中："Luminance / UV-IR cut"、"Light-pollution / broadband" 和 "Dual / multi-band" 进入 LP/截止 列表，"Narrowband (single line)" 进入所有列表。',
+        "The channel or line this curve passes. With Auto on, it ends the curve's name.\nR, G or B puts a filter in that channel's list in SPCC and SSSC.": '此曲线通过的通道或谱线。开启 自动 时，它会作为曲线名称的结尾。\n选择 R、G 或 B 会将滤镜放入 SPCC 和 SSSC 中该通道的列表。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_21_SPECTRAL_VIEWER.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-21: reworded spectral strings - OSC cover-glass note, Equal line flux tooltips, SASP Viewer near-IR share heading.
+_ADDITIONS_2026_12_21_SPECTRAL_REWORD = {
+    'NBExtractDialog': {
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.": '您在光路中添加的光害滤镜或 UV/IR 截止滤镜，或 (None)。OSC 相机的曲线已包含相机内置的保护玻璃或红外截止滤镜。',
+    },
+    'SFCCDialog': {
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.": '您在光路中添加的光害滤镜或 UV/IR 截止滤镜，或 (None)。OSC 相机的曲线已包含相机内置的保护玻璃或红外截止滤镜。',
+    },
+    'SSSCDialog': {
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.": '您在光路中添加的光害滤镜或 UV/IR 截止滤镜，或 (None)。OSC 相机的曲线已包含相机内置的保护玻璃或红外截止滤镜。',
+    },
+    'SpectralCalibrationPresetDialog': {
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.": '您在光路中添加的光害滤镜或 UV/IR 截止滤镜，或 (None)。OSC 相机的曲线已包含相机内置的保护玻璃或红外截止滤镜。',
+        'Used only with one narrowband filter per channel on a mono camera.\nWhite stars: the white reference star comes out white.\nEqual line flux: the same emission-line flux through each filter gives the same signal in each channel, so the nebula shows its real line ratios; stars come out tinted.': '仅在单色相机的每个通道各使用一个窄带滤镜时使用。\n白色恒星：白色参考星呈现为白色。\n谱线通量相等：通过各滤镜的相同发射线通量在各通道中产生相同的信号，因此星云显示其真实的谱线比；恒星会带有色调。',
+    },
+    'SpectralNarrowband': {
+        "With one narrowband filter per channel:\nWhite stars — the white reference star comes out white (the starlight through each filter sets the balance).\nEqual line flux — the same emission-line flux through each filter gives the same signal in each channel, so the nebula's colours show its real line ratios; stars come out tinted.": '每个通道各使用一个窄带滤镜时：\n白色恒星 — 白色参考星呈现为白色（由穿过各滤镜的星光决定平衡）。\n谱线通量相等 — 通过各滤镜的相同发射线通量在各通道中产生相同的信号，因此星云的颜色显示其真实的谱线比；恒星会带有色调。',
+    },
+    'SaspViewer': {
+        "Effective wavelength: the average wavelength of this channel's photons, for this star.\nShare beyond 700 nm: the share of the channel's photons that are near infrared.\nSignal relative to G: this star's raw counts, before calibration.\nAfter calibration: this star's colour once the white reference comes out white.": '有效波长：对于这颗恒星，此通道光子的平均波长。\n700 nm 以上占比：此通道光子中近红外光子所占的比例。\n相对于 G 的信号：这颗恒星在校准前的原始计数。\n校准后：白色参考呈现为白色时，这颗恒星的颜色。',
+        'Share beyond 700 nm': '700 nm 以上占比',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_21_SPECTRAL_REWORD.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-21: SSSC saved-rig dropdown (Session History -> Camera / Rig).
+_ADDITIONS_2026_12_21_SSSC_SAVED_RIGS = {
+    'SSSCDialog': {
+        'A name for this camera and telescope. With the filters it picks the session runs are saved under, so two rigs with the same filters keep separate histories. Leave blank with one setup. The arrow next to it lists your saved rigs, to fill one in again.': '此相机和望远镜的名称。它与滤镜一起决定运行结果保存在哪个会话下，因此使用相同滤镜的两套设备会保留各自的历史。只有一套设备时可留空。旁边的箭头会列出您已保存的设备，以便再次填入。',
+        'Saved rigs: pick one to fill in its name, camera and filters from its latest run.': '已保存的设备：选择一套，即可从其最近一次运行中填入名称、相机和滤镜。',
+        'No saved rigs yet. Type a name for your rig and calibrate once: the name is saved with its filters.': '尚无已保存的设备。为您的设备输入名称并校准一次：名称会与其滤镜一起保存。',
+        'Camera: {0}': '相机：{0}',
+        'Saved Rigs': '已保存的设备',
+        "Some of this rig's curves are not in your curve library, so those rows were left as they were:\n{0}": '此设备的部分曲线不在您的曲线库中，因此这些行保持不变：\n{0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_21_SSSC_SAVED_RIGS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-21: SPCC/SSSC Background Neutralization runs first, default on (tooltip).
+_ADDITIONS_2026_12_21_SPECTRAL_BN_FIRST = {
+    'NBExtractDialog': {
+        "Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.": '校准前，先移除每个通道的基底（pedestal），并把天空背景调为中性灰。校准会保持天空的颜色不变，因此输入时不是灰色的天空会保留色偏。如果您已经用自己选择的天空样本中和过背景，请取消勾选。',
+    },
+    'SFCCDialog': {
+        "Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.": '校准前，先移除每个通道的基底（pedestal），并把天空背景调为中性灰。校准会保持天空的颜色不变，因此输入时不是灰色的天空会保留色偏。如果您已经用自己选择的天空样本中和过背景，请取消勾选。',
+    },
+    'SSSCDialog': {
+        "Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.": '校准前，先移除每个通道的基底（pedestal），并把天空背景调为中性灰。校准会保持天空的颜色不变，因此输入时不是灰色的天空会保留色偏。如果您已经用自己选择的天空样本中和过背景，请取消勾选。',
+    },
+    'SpectralCalibrationPresetDialog': {
+        "Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.": '校准前，先移除每个通道的基底（pedestal），并把天空背景调为中性灰。校准会保持天空的颜色不变，因此输入时不是灰色的天空会保留色偏。如果您已经用自己选择的天空样本中和过背景，请取消勾选。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_21_SPECTRAL_BN_FIRST.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-22: help page title for the Stacking Suite command line (setiastrosuitepro stack).
+_ADDITIONS_2026_12_22_STACK_CLI_HELP = {
+    'HelpSupport': {
+        'Stacking Suite from the Command Line': '从命令行使用 Stacking Suite',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

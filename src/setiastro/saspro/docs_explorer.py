@@ -56,6 +56,7 @@ _DOC_ACTIONS: dict[str, str] = {
     "perfect_palette_picker": "act_ppp",
     "planetary_batch": "act_planetary_stacker",
     "plate_solver": "act_plate_solve",
+    "stacking_suite_cli": "act_stacking_suite",
     "rgb_combination": "act_rgb_combine",
     "selective_luma": "act_selective_lum",
     "star_alignment": "act_star_align",

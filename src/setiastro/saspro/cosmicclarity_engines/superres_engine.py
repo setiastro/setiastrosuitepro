@@ -96,8 +96,8 @@ def stretch_image(image: np.ndarray):
     target_median = 0.25
 
     # Each median is bounded by stretch_median so a full-disc image is not driven
-    # against 1.0 (_stretch_guard). orig_medians keep the true medians, which
-    # the unstretch maps back to; used_medians are the ones stretched by.
+    # against 1.0 (_stretch_guard). orig_medians keep the true medians;
+    # used_medians are the ones stretched by, which the unstretch inverts with.
     if is_single:
         med = float(np.median(stretched))
         orig_medians = [med]
@@ -126,32 +126,41 @@ def _exact_unstretch(x: np.ndarray, mu: float, t: float = 0.25) -> np.ndarray:
     return ((t - 1) * mu * x) / (t * (mu + x - 1) - mu * x)
 
 
-def unstretch_image(image: np.ndarray, original_medians, original_min: float, used_medians=None):
+def unstretch_image(image: np.ndarray, original_medians, original_min: float, used_medians=None,
+                    exact: bool = True):
     """
-    Maps each channel's current median back to its original median, as before.
-    A channel whose stretch stretch_median bounded (used_medians above
-    original_medians: a full-disc image) gets the exact inverse instead; its
-    median is the dark sky, and mapping a slightly moved sky level back bends
-    the curve for the whole disc (a full-disc Moon came out with twice the
+    The exact inverse of stretch_image: each channel goes back through the curve
+    it was stretched by (used_medians -> 0.25).
+
+    exact=False is the old way, kept for comparison only: a channel stretched by
+    its own median had its CURRENT median mapped back to the original one, a
+    curve refitted to the result, which assumes the net leaves the median where
+    it was (see sharpen_engine.unstretch_image_unlinked_rgb for what that did on
+    a dense star field). Exact for every channel since 2026-12-22. A channel
+    whose stretch stretch_median had bounded (used_medians above
+    original_medians: a full-disc image) took the exact inverse before that and
+    is unchanged (with the refit a full-disc Moon came out with twice the
     contrast, measured 2026-11-30).
     """
     is_single = (image.ndim == 2) or (image.ndim == 3 and image.shape[2] == 1)
     used = original_medians if used_medians is None else used_medians
     if is_single:
-        med = float(np.median(image))
-        if used[0] > original_medians[0]:
+        if used[0] > original_medians[0] or (exact and used[0] != 0):
             image = _exact_unstretch(image, float(used[0]))
-        elif med != 0 and original_medians[0] != 0:
-            image = ((med - 1) * original_medians[0] * image) / (med * (original_medians[0] + image - 1) - original_medians[0] * image)
+        elif not exact:
+            med = float(np.median(image))
+            if med != 0 and original_medians[0] != 0:
+                image = ((med - 1) * original_medians[0] * image) / (med * (original_medians[0] + image - 1) - original_medians[0] * image)
     else:
         for c in range(3):
-            med = float(np.median(image[..., c]))
-            if used[c] > original_medians[c]:
+            if used[c] > original_medians[c] or (exact and used[c] != 0):
                 image[..., c] = _exact_unstretch(image[..., c], float(used[c]))
-            elif med != 0 and original_medians[c] != 0:
-                image[..., c] = ((med - 1) * original_medians[c] * image[..., c]) / (
-                    med * (original_medians[c] + image[..., c] - 1) - original_medians[c] * image[..., c]
-                )
+            elif not exact:
+                med = float(np.median(image[..., c]))
+                if med != 0 and original_medians[c] != 0:
+                    image[..., c] = ((med - 1) * original_medians[c] * image[..., c]) / (
+                        med * (original_medians[c] + image[..., c] - 1) - original_medians[c] * image[..., c]
+                    )
 
     image = image + original_min
     return np.clip(image, 0, 1).astype(np.float32)

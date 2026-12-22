@@ -58738,6 +58738,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Image Compare</source>
       <translation>مقارنة الصور</translation>
     </message>
+    <message>
+      <source>Stacking Suite from the Command Line</source>
+      <translation>Stacking Suite من سطر الأوامر</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -67221,6 +67225,58 @@ Stars this large are out of focus or trailed, or the image has been drizzled or 
       <translation>كل نجم عُثر عليه أكبر من أن يُقاس: الحد هو نصف قطر نصف التدفق 10 بكسل، والوسيط هنا {0}.
 
 النجوم بهذا الحجم خارج البؤرة أو مستطيلة بسبب التتبع، أو أن الصورة خضعت لـ Drizzle أو كُبِّرت إلى ما يتجاوز معدل أخذ العينات الأصلي بكثير. عاير ملف Master غير المعالج بـ Drizzle، أو أصلح البؤرة والتتبع عند التلسكوب: لا يمكن لأي معايرة أن تقيس تدفقًا موثوقًا على نجوم منتفخة.</translation>
+    </message>
+    <message>
+      <source>The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold the sensor.</source>
+      <translation>مستشعر الكاميرا الأحادية (شريحتها، مثل IMX571)، ويُطبَّق على كل قناة. مع كاميرا ملونة بلقطة واحدة يظهر هنا 100%_QE_CURVE: فمنحنيات الكاميرا تشمل المستشعر مسبقاً.</translation>
+    </message>
+    <message>
+      <source>This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.</source>
+      <translation>مرشح هذه القناة (مثل ANTLIA_V_PRO_SERIES_R) على كاميرا أحادية. مع كاميرا ملونة بلقطة واحدة أو DSLR أو تلسكوب ذكي، اخترها ضمن «الكاميرا» أعلاه: فتعرض هذه الصفوف حينها منحنيات ألوانها الخاصة.</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.</source>
+      <translation>مرشحات التلوث الضوئي أو قطع UV/IR التي أضفتها في مسار الضوء، أو (None). منحنيات كاميرا OSC تشمل مسبقاً نافذتها الخاصة (الزجاج أمام المستشعر).</translation>
+    </message>
+    <message>
+      <source>Narrowband…</source>
+      <translation>النطاق الضيق…</translation>
+    </message>
+    <message>
+      <source>Narrowband filters from their line and bandwidth: one per channel on a mono camera
+(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.</source>
+      <translation>مرشحات النطاق الضيق من خطها وعرض نطاقها: واحد لكل قناة على كاميرا أحادية
+(SHO، HOO)، أو مرشح ثنائي أو ثلاثي أو رباعي النطاق في صف LP/القطع.</translation>
+    </message>
+    <message>
+      <source>Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart telescope, choose One-shot colour (OSC) camera under Camera instead.</source>
+      <translation>اختر مرشحات R وG وB هنا. لكاميرا ملونة بلقطة واحدة أو DSLR أو تلسكوب ذكي، اختر بدلاً من ذلك «كاميرا ملونة بلقطة واحدة (OSC)» ضمن «الكاميرا».</translation>
+    </message>
+    <message>
+      <source>Pick your mono camera's sensor (its chip) here. For a one-shot colour camera, choose One-shot colour (OSC) camera under Camera instead.</source>
+      <translation>اختر مستشعر كاميرتك الأحادية (شريحتها) هنا. لكاميرا ملونة بلقطة واحدة، اختر بدلاً من ذلك «كاميرا ملونة بلقطة واحدة (OSC)» ضمن «الكاميرا».</translation>
+    </message>
+    <message>
+      <source>Every matched star is saturated: there is none to measure a colour from.</source>
+      <translation>كل النجوم المطابقة مشبعة: لا يوجد نجم يمكن قياس اللون منه.</translation>
+    </message>
+    <message>
+      <source>SASP Viewer</source>
+      <translation>عارض SASP</translation>
+    </message>
+    <message>
+      <source>Could not open SASP viewer:
+{0}</source>
+      <translation>تعذر فتح عارض SASP:
+{0}</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.</source>
+      <translation>مرشحات التلوث الضوئي أو قطع UV/IR التي أضفتها في مسار الضوء، أو (None). منحنيات كاميرا OSC تشمل مسبقاً الزجاج الواقي أو مرشح قطع الأشعة تحت الحمراء المدمج في الكاميرا.</translation>
+    </message>
+    <message>
+      <source>Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.</source>
+      <translation>قبل المعايرة، يزيل القاعدة (pedestal) من كل قناة ويجعل خلفية السماء رمادية محايدة. تحافظ المعايرة على لون السماء كما هو، لذا تبقى السماء التي ليست رمادية عند الإدخال مصبوغة بلون. ألغِ التحديد إذا كنت قد حيّدت الخلفية بالفعل باستخدام عينة سماء اخترتها بنفسك.</translation>
     </message>
   </context>
   <context>
@@ -77290,6 +77346,58 @@ Stars this large are out of focus or trailed, or the image has been drizzled or 
 
 النجوم بهذا الحجم خارج البؤرة أو مستطيلة بسبب التتبع، أو أن الصورة خضعت لـ Drizzle أو كُبِّرت إلى ما يتجاوز معدل أخذ العينات الأصلي بكثير. عاير ملف Master غير المعالج بـ Drizzle، أو أصلح البؤرة والتتبع عند التلسكوب: لا يمكن لأي معايرة أن تقيس تدفقًا موثوقًا على نجوم منتفخة.</translation>
     </message>
+    <message>
+      <source>The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold the sensor.</source>
+      <translation>مستشعر الكاميرا الأحادية (شريحتها، مثل IMX571)، ويُطبَّق على كل قناة. مع كاميرا ملونة بلقطة واحدة يظهر هنا 100%_QE_CURVE: فمنحنيات الكاميرا تشمل المستشعر مسبقاً.</translation>
+    </message>
+    <message>
+      <source>This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.</source>
+      <translation>مرشح هذه القناة (مثل ANTLIA_V_PRO_SERIES_R) على كاميرا أحادية. مع كاميرا ملونة بلقطة واحدة أو DSLR أو تلسكوب ذكي، اخترها ضمن «الكاميرا» أعلاه: فتعرض هذه الصفوف حينها منحنيات ألوانها الخاصة.</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.</source>
+      <translation>مرشحات التلوث الضوئي أو قطع UV/IR التي أضفتها في مسار الضوء، أو (None). منحنيات كاميرا OSC تشمل مسبقاً نافذتها الخاصة (الزجاج أمام المستشعر).</translation>
+    </message>
+    <message>
+      <source>Narrowband…</source>
+      <translation>النطاق الضيق…</translation>
+    </message>
+    <message>
+      <source>Narrowband filters from their line and bandwidth: one per channel on a mono camera
+(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.</source>
+      <translation>مرشحات النطاق الضيق من خطها وعرض نطاقها: واحد لكل قناة على كاميرا أحادية
+(SHO، HOO)، أو مرشح ثنائي أو ثلاثي أو رباعي النطاق في صف LP/القطع.</translation>
+    </message>
+    <message>
+      <source>Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart telescope, choose One-shot colour (OSC) camera under Camera instead.</source>
+      <translation>اختر مرشحات R وG وB هنا. لكاميرا ملونة بلقطة واحدة أو DSLR أو تلسكوب ذكي، اختر بدلاً من ذلك «كاميرا ملونة بلقطة واحدة (OSC)» ضمن «الكاميرا».</translation>
+    </message>
+    <message>
+      <source>Pick your mono camera's sensor (its chip) here. For a one-shot colour camera, choose One-shot colour (OSC) camera under Camera instead.</source>
+      <translation>اختر مستشعر كاميرتك الأحادية (شريحتها) هنا. لكاميرا ملونة بلقطة واحدة، اختر بدلاً من ذلك «كاميرا ملونة بلقطة واحدة (OSC)» ضمن «الكاميرا».</translation>
+    </message>
+    <message>
+      <source>Every matched star is saturated: there is none to measure a colour from.</source>
+      <translation>كل النجوم المطابقة مشبعة: لا يوجد نجم يمكن قياس اللون منه.</translation>
+    </message>
+    <message>
+      <source>SASP Viewer</source>
+      <translation>عارض SASP</translation>
+    </message>
+    <message>
+      <source>Could not open SASP viewer:
+{0}</source>
+      <translation>تعذر فتح عارض SASP:
+{0}</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.</source>
+      <translation>مرشحات التلوث الضوئي أو قطع UV/IR التي أضفتها في مسار الضوء، أو (None). منحنيات كاميرا OSC تشمل مسبقاً الزجاج الواقي أو مرشح قطع الأشعة تحت الحمراء المدمج في الكاميرا.</translation>
+    </message>
+    <message>
+      <source>Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.</source>
+      <translation>قبل المعايرة، يزيل القاعدة (pedestal) من كل قناة ويجعل خلفية السماء رمادية محايدة. تحافظ المعايرة على لون السماء كما هو، لذا تبقى السماء التي ليست رمادية عند الإدخال مصبوغة بلون. ألغِ التحديد إذا كنت قد حيّدت الخلفية بالفعل باستخدام عينة سماء اخترتها بنفسك.</translation>
+    </message>
   </context>
   <context>
     <name>SLaPToolkit</name>
@@ -79834,6 +79942,70 @@ Stars this large are out of focus or trailed, or the image has been drizzled or 
 
 النجوم بهذا الحجم خارج البؤرة أو مستطيلة بسبب التتبع، أو أن الصورة خضعت لـ Drizzle أو كُبِّرت إلى ما يتجاوز معدل أخذ العينات الأصلي بكثير. عاير ملف Master غير المعالج بـ Drizzle، أو أصلح البؤرة والتتبع عند التلسكوب: لا يمكن لأي معايرة أن تقيس تدفقًا موثوقًا على نجوم منتفخة.</translation>
     </message>
+    <message>
+      <source>This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.</source>
+      <translation>مرشح هذه القناة (مثل ANTLIA_V_PRO_SERIES_R) على كاميرا أحادية. مع كاميرا ملونة بلقطة واحدة أو DSLR أو تلسكوب ذكي، اخترها ضمن «الكاميرا» أعلاه: فتعرض هذه الصفوف حينها منحنيات ألوانها الخاصة.</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.</source>
+      <translation>مرشحات التلوث الضوئي أو قطع UV/IR التي أضفتها في مسار الضوء، أو (None). منحنيات كاميرا OSC تشمل مسبقاً نافذتها الخاصة (الزجاج أمام المستشعر).</translation>
+    </message>
+    <message>
+      <source>Narrowband…</source>
+      <translation>النطاق الضيق…</translation>
+    </message>
+    <message>
+      <source>Narrowband filters from their line and bandwidth: one per channel on a mono camera
+(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.</source>
+      <translation>مرشحات النطاق الضيق من خطها وعرض نطاقها: واحد لكل قناة على كاميرا أحادية
+(SHO، HOO)، أو مرشح ثنائي أو ثلاثي أو رباعي النطاق في صف LP/القطع.</translation>
+    </message>
+    <message>
+      <source>Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart telescope, choose One-shot colour (OSC) camera under Camera instead.</source>
+      <translation>اختر مرشحات R وG وB هنا. لكاميرا ملونة بلقطة واحدة أو DSLR أو تلسكوب ذكي، اختر بدلاً من ذلك «كاميرا ملونة بلقطة واحدة (OSC)» ضمن «الكاميرا».</translation>
+    </message>
+    <message>
+      <source>Every matched star is saturated: there is none to measure a colour from.</source>
+      <translation>كل النجوم المطابقة مشبعة: لا يوجد نجم يمكن قياس اللون منه.</translation>
+    </message>
+    <message>
+      <source>The stars do not follow these filter curves well (scalar fit residual {0:.0%}). Check the camera and filters chosen: for a one-shot colour camera pick it under Camera, and add any UV/IR-cut or light-pollution filter you use as LP/Cut.</source>
+      <translation>لا تتبع النجوم منحنيات المرشحات هذه جيدًا (متبقي الملاءمة القياسية {0:.0%}). تحقق من الكاميرا والمرشحات المختارة: للكاميرا الملونة بلقطة واحدة اخترها ضمن «الكاميرا»، وأضف أي مرشح UV/IR-cut أو مرشح تلوث ضوئي تستخدمه بصفته LP/القطع.</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.</source>
+      <translation>مرشحات التلوث الضوئي أو قطع UV/IR التي أضفتها في مسار الضوء، أو (None). منحنيات كاميرا OSC تشمل مسبقاً الزجاج الواقي أو مرشح قطع الأشعة تحت الحمراء المدمج في الكاميرا.</translation>
+    </message>
+    <message>
+      <source>A name for this camera and telescope. With the filters it picks the session runs are saved under, so two rigs with the same filters keep separate histories. Leave blank with one setup. The arrow next to it lists your saved rigs, to fill one in again.</source>
+      <translation>اسم لهذه الكاميرا والتلسكوب. مع المرشحات يحدد الجلسة التي تُحفظ تحتها التشغيلات، فتحتفظ معدّتان بالمرشحات نفسها بسجلين منفصلين. اتركه فارغاً مع إعداد واحد. يعرض السهم المجاور إعداداتك المحفوظة، لملء أحدها من جديد.</translation>
+    </message>
+    <message>
+      <source>Saved rigs: pick one to fill in its name, camera and filters from its latest run.</source>
+      <translation>الإعدادات المحفوظة: اختر واحداً لملء اسمه وكاميرته ومرشحاته من آخر تشغيل له.</translation>
+    </message>
+    <message>
+      <source>No saved rigs yet. Type a name for your rig and calibrate once: the name is saved with its filters.</source>
+      <translation>لا توجد إعدادات محفوظة بعد. اكتب اسماً لإعدادك وأجرِ المعايرة مرة واحدة: يُحفظ الاسم مع مرشحاته.</translation>
+    </message>
+    <message>
+      <source>Camera: {0}</source>
+      <translation>الكاميرا: {0}</translation>
+    </message>
+    <message>
+      <source>Saved Rigs</source>
+      <translation>الإعدادات المحفوظة</translation>
+    </message>
+    <message>
+      <source>Some of this rig's curves are not in your curve library, so those rows were left as they were:
+{0}</source>
+      <translation>بعض منحنيات هذا الإعداد غير موجودة في مكتبة المنحنيات لديك، لذا تُركت تلك الصفوف كما كانت:
+{0}</translation>
+    </message>
+    <message>
+      <source>Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.</source>
+      <translation>قبل المعايرة، يزيل القاعدة (pedestal) من كل قناة ويجعل خلفية السماء رمادية محايدة. تحافظ المعايرة على لون السماء كما هو، لذا تبقى السماء التي ليست رمادية عند الإدخال مصبوغة بلون. ألغِ التحديد إذا كنت قد حيّدت الخلفية بالفعل باستخدام عينة سماء اخترتها بنفسك.</translation>
+    </message>
   </context>
   <context>
     <name>SSSCLoader</name>
@@ -79926,6 +80098,156 @@ Stars this large are out of focus or trailed, or the image has been drizzled or 
     <message>
       <source>Redraw the plot with the choices above. Changing a list does not redraw it by itself.</source>
       <translation>إعادة رسم المخطط بالاختيارات أعلاه. تغيير القائمة لا يعيد رسمه من تلقاء نفسه.</translation>
+    </message>
+    <message>
+      <source>Narrowband…</source>
+      <translation>النطاق الضيق…</translation>
+    </message>
+    <message>
+      <source>Narrowband filters from their line and bandwidth: one per channel on a mono camera
+(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.</source>
+      <translation>مرشحات النطاق الضيق من خطها وعرض نطاقها: واحد لكل قناة على كاميرا أحادية
+(SHO، HOO)، أو مرشح ثنائي أو ثلاثي أو رباعي النطاق في صف LP/القطع.</translation>
+    </message>
+    <message>
+      <source>SASP Viewer — a star through your optical chain</source>
+      <translation>عارض SASP — نجم عبر سلسلتك البصرية</translation>
+    </message>
+    <message>
+      <source>G2V (Solar)</source>
+      <translation>G2V (شمسي)</translation>
+    </message>
+    <message>
+      <source>Vega (A0V)</source>
+      <translation>Vega (A0V)</translation>
+    </message>
+    <message>
+      <source>Star</source>
+      <translation>نجم</translation>
+    </message>
+    <message>
+      <source>The star sent through the chain, from the Pickles library: main-sequence stars
+(V) first, O to M, then subgiants, giants and supergiants; galaxies last.</source>
+      <translation>النجم المُرسل عبر السلسلة، من مكتبة Pickles: نجوم النسق الأساسي
+(V) أولاً، من O إلى M، ثم النجوم دون العملاقة والعملاقة والعملاقة الفائقة؛ والمجرات أخيراً.</translation>
+    </message>
+    <message>
+      <source>The star that comes out white after calibration, as in SPCC and SSSC. The
+colours below are relative to it.</source>
+      <translation>النجم الذي يظهر أبيض بعد المعايرة، كما في SPCC وSSSC. الألوان
+أدناه نسبية إليه.</translation>
+    </message>
+    <message>
+      <source>Star:</source>
+      <translation>النجم:</translation>
+    </message>
+    <message>
+      <source>White reference:</source>
+      <translation>المرجع الأبيض:</translation>
+    </message>
+    <message>
+      <source>Optical Chain</source>
+      <translation>السلسلة البصرية</translation>
+    </message>
+    <message>
+      <source>The mono camera's sensor QE, applied to every channel. (None) leaves it out, as
+SSSC does (it solves the sensor's response from the stars). With an OSC camera
+this shows 100%_QE_CURVE: the camera's curves hold the sensor.</source>
+      <translation>منحنى QE لمستشعر الكاميرا الأحادية، ويُطبَّق على كل قناة. الخيار (None) يستبعده، كما
+يفعل SSSC (الذي يحل استجابة المستشعر من النجوم). مع كاميرا OSC
+يظهر هنا 100%_QE_CURVE: فمنحنيات الكاميرا تشمل المستشعر.</translation>
+    </message>
+    <message>
+      <source>This channel's filter on a mono camera. With an OSC camera, its own
+colour curves show here, greyed out.</source>
+      <translation>مرشح هذه القناة على كاميرا أحادية. مع كاميرا OSC، تظهر هنا منحنيات
+ألوانها الخاصة باللون الرمادي (معطّلة).</translation>
+    </message>
+    <message>
+      <source>Light-pollution, UV/IR-cut or multi-band filters in the light path,
+or (None).</source>
+      <translation>مرشحات التلوث الضوئي أو قطع UV/IR أو متعددة النطاقات في مسار الضوء،
+أو (None).</translation>
+    </message>
+    <message>
+      <source>R Filter:</source>
+      <translation>مرشح R:</translation>
+    </message>
+    <message>
+      <source>G Filter:</source>
+      <translation>مرشح G:</translation>
+    </message>
+    <message>
+      <source>B Filter:</source>
+      <translation>مرشح B:</translation>
+    </message>
+    <message>
+      <source>LP/Cut 1:</source>
+      <translation>LP/القطع 1:</translation>
+    </message>
+    <message>
+      <source>LP/Cut 2:</source>
+      <translation>LP/القطع 2:</translation>
+    </message>
+    <message>
+      <source>Effective wavelength: where this channel's photons come from, on average, for this star.
+From beyond 700 nm: the share of the channel's photons that are near infrared.
+Signal relative to G: this star's raw counts, before calibration.
+After calibration: this star's colour once the white reference comes out white.</source>
+      <translation>الطول الموجي الفعال: الطول الموجي الذي تأتي منه فوتونات هذه القناة في المتوسط لهذا النجم.
+ما وراء 700 نانومتر: حصة فوتونات القناة الواقعة في الأشعة تحت الحمراء القريبة.
+الإشارة بالنسبة إلى G: العدّ الخام لهذا النجم قبل المعايرة.
+بعد المعايرة: لون هذا النجم عندما يظهر المرجع الأبيض أبيض.</translation>
+    </message>
+    <message>
+      <source>Opened with {0}'s optical chain. Changes here are for this plot only; they don't change {0}.</source>
+      <translation>فُتح بالسلسلة البصرية لـ {0}. التغييرات هنا لهذا الرسم فقط؛ ولا تغيّر {0}.</translation>
+    </message>
+    <message>
+      <source>SSSC solves the sensor's response from the stars, so its chain has no sensor: pick yours under Sensor (QE) to see it.</source>
+      <translation>يحل SSSC استجابة المستشعر من النجوم، لذا لا تحتوي سلسلته على مستشعر: اختر مستشعرك ضمن «المستشعر (QE)» لرؤيته.</translation>
+    </message>
+    <message>
+      <source>The curve {0} is not in your curve library.</source>
+      <translation>المنحنى {0} غير موجود في مكتبة المنحنيات لديك.</translation>
+    </message>
+    <message>
+      <source>Effective wavelength</source>
+      <translation>الطول الموجي الفعال</translation>
+    </message>
+    <message>
+      <source>From beyond 700 nm</source>
+      <translation>ما وراء 700 نانومتر</translation>
+    </message>
+    <message>
+      <source>Signal relative to G</source>
+      <translation>الإشارة بالنسبة إلى G</translation>
+    </message>
+    <message>
+      <source>After calibration (white = {0})</source>
+      <translation>بعد المعايرة (الأبيض = {0})</translation>
+    </message>
+    <message>
+      <source>Narrowband chain: {0}</source>
+      <translation>سلسلة النطاق الضيق: {0}</translation>
+    </message>
+    <message>
+      <source>Camera: {0} ({1})</source>
+      <translation>الكاميرا: {0} ({1})</translation>
+    </message>
+    <message>
+      <source>Effective wavelength: the average wavelength of this channel's photons, for this star.
+Share beyond 700 nm: the share of the channel's photons that are near infrared.
+Signal relative to G: this star's raw counts, before calibration.
+After calibration: this star's colour once the white reference comes out white.</source>
+      <translation>الطول الموجي الفعال: متوسط الطول الموجي لفوتونات هذه القناة لهذا النجم.
+الحصة ما وراء 700 نانومتر: حصة فوتونات القناة الواقعة في الأشعة تحت الحمراء القريبة.
+الإشارة بالنسبة إلى G: العدّ الخام لهذا النجم قبل المعايرة.
+بعد المعايرة: لون هذا النجم عندما يظهر المرجع الأبيض أبيض.</translation>
+    </message>
+    <message>
+      <source>Share beyond 700 nm</source>
+      <translation>الحصة ما وراء 700 نانومتر</translation>
     </message>
   </context>
   <context>
@@ -84404,6 +84726,18 @@ Overwrite yours? (No keeps yours and skips those.)</source>
     <message>
       <source>Replaces your curves with the pack's.</source>
       <translation>يستبدل منحنياتك بمنحنيات الحزمة.</translation>
+    </message>
+    <message>
+      <source>A label shown in the library's Category column and found by search; it doesn't change the data. An OSC color channel is a color camera's own response (sensor × color filter).
+It also picks the SPCC / SSSC lists a filter shows in: "Luminance / UV-IR cut", "Light-pollution / broadband" and "Dual / multi-band" go to the LP/Cut lists, "Narrowband (single line)" to all of them.</source>
+      <translation>تسمية تظهر في عمود «الفئة» في المكتبة ويُعثر عليها بالبحث؛ ولا تغيّر البيانات. قناة الألوان OSC هي استجابة الكاميرا الملونة الخاصة (المستشعر × مرشح الألوان).
+كما تحدد قوائم SPCC / SSSC التي يظهر فيها المرشح: "Luminance / UV-IR cut" و"Light-pollution / broadband" و"Dual / multi-band" تذهب إلى قوائم LP/القطع، و"Narrowband (single line)" إلى جميعها.</translation>
+    </message>
+    <message>
+      <source>The channel or line this curve passes. With Auto on, it ends the curve's name.
+R, G or B puts a filter in that channel's list in SPCC and SSSC.</source>
+      <translation>القناة أو الخط الذي يمرره هذا المنحنى. مع تفعيل «تلقائي»، يُختم به اسم المنحنى.
+اختيار R أو G أو B يضع المرشح في قائمة تلك القناة في SPCC وSSSC.</translation>
     </message>
   </context>
   <context>
@@ -103930,6 +104264,58 @@ Only the sunlit part is outlined unless 'Label the unlit side too' is checked.</
       <source>Most stars measured, brightest first with Gaia XP stars preferred. 500 is recommended: dim stars add noise, not accuracy.</source>
       <translation>أقصى عدد من النجوم المقاسة، الأسطع أولاً مع تفضيل نجوم Gaia XP. يوصى بـ 500: النجوم الخافتة تضيف ضوضاء لا دقة.</translation>
     </message>
+    <message>
+      <source>The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold the sensor.</source>
+      <translation>مستشعر الكاميرا الأحادية (شريحتها، مثل IMX571)، ويُطبَّق على كل قناة. مع كاميرا ملونة بلقطة واحدة يظهر هنا 100%_QE_CURVE: فمنحنيات الكاميرا تشمل المستشعر مسبقاً.</translation>
+    </message>
+    <message>
+      <source>This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.</source>
+      <translation>مرشح هذه القناة (مثل ANTLIA_V_PRO_SERIES_R) على كاميرا أحادية. مع كاميرا ملونة بلقطة واحدة أو DSLR أو تلسكوب ذكي، اخترها ضمن «الكاميرا» أعلاه: فتعرض هذه الصفوف حينها منحنيات ألوانها الخاصة.</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.</source>
+      <translation>مرشحات التلوث الضوئي أو قطع UV/IR التي أضفتها في مسار الضوء، أو (None). منحنيات كاميرا OSC تشمل مسبقاً نافذتها الخاصة (الزجاج أمام المستشعر).</translation>
+    </message>
+    <message>
+      <source>White stars</source>
+      <translation>نجوم بيضاء</translation>
+    </message>
+    <message>
+      <source>Equal line flux</source>
+      <translation>تساوي تدفق الخطوط</translation>
+    </message>
+    <message>
+      <source>Used only with one narrowband filter per channel on a mono camera.
+White stars: the white reference star comes out white.
+Equal line flux: equal emission-line energy in each filter's line comes out equal, so the nebula shows its real line ratios; stars come out tinted.</source>
+      <translation>يُستخدم فقط مع مرشح نطاق ضيق واحد لكل قناة على كاميرا أحادية.
+نجوم بيضاء: يظهر نجم المرجع الأبيض أبيض.
+تساوي تدفق الخطوط: تظهر طاقة خطوط الانبعاث المتساوية في خط كل مرشح متساوية، فيُظهر السديم نسب خطوطه الحقيقية؛ وتظهر النجوم مائلة إلى لون ما.</translation>
+    </message>
+    <message>
+      <source>Narrowband balance:</source>
+      <translation>توازن النطاق الضيق:</translation>
+    </message>
+    <message>
+      <source>Narrowband filter, built from its name</source>
+      <translation>مرشح نطاق ضيق، مبني من اسمه</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.</source>
+      <translation>مرشحات التلوث الضوئي أو قطع UV/IR التي أضفتها في مسار الضوء، أو (None). منحنيات كاميرا OSC تشمل مسبقاً الزجاج الواقي أو مرشح قطع الأشعة تحت الحمراء المدمج في الكاميرا.</translation>
+    </message>
+    <message>
+      <source>Used only with one narrowband filter per channel on a mono camera.
+White stars: the white reference star comes out white.
+Equal line flux: the same emission-line flux through each filter gives the same signal in each channel, so the nebula shows its real line ratios; stars come out tinted.</source>
+      <translation>يُستخدم فقط مع مرشح نطاق ضيق واحد لكل قناة على كاميرا أحادية.
+نجوم بيضاء: يظهر نجم المرجع الأبيض أبيض.
+تساوي تدفق الخطوط: التدفق نفسه لخط الانبعاث عبر كل مرشح يعطي الإشارة نفسها في كل قناة، فيُظهر السديم نسب خطوطه الحقيقية؛ وتظهر النجوم مائلة إلى لون ما.</translation>
+    </message>
+    <message>
+      <source>Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.</source>
+      <translation>قبل المعايرة، يزيل القاعدة (pedestal) من كل قناة ويجعل خلفية السماء رمادية محايدة. تحافظ المعايرة على لون السماء كما هو، لذا تبقى السماء التي ليست رمادية عند الإدخال مصبوغة بلون. ألغِ التحديد إذا كنت قد حيّدت الخلفية بالفعل باستخدام عينة سماء اخترتها بنفسك.</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPreset</name>
@@ -109536,6 +109922,164 @@ Then click the planetarium button in NINA's Framing Assistant or in a sequence t
     <message>
       <source>Uses the AI4 satellite models.</source>
       <translation>يستخدم نماذج الأقمار الصناعية الخاصة بـ AI4.</translation>
+    </message>
+  </context>
+  <context>
+    <name>OscCameraChooser</name>
+    <message>
+      <source>Mono camera + filters</source>
+      <translation>كاميرا أحادية + مرشحات</translation>
+    </message>
+    <message>
+      <source>One-shot colour (OSC) camera</source>
+      <translation>كاميرا ملونة بلقطة واحدة (OSC)</translation>
+    </message>
+    <message>
+      <source>Mono camera + filters: pick your sensor and your R, G and B filters below.
+One-shot colour (OSC) camera: pick the camera, and its own colour curves are used
+for R, G and B (sensor and Bayer filters together). DSLRs and smart telescopes
+are in the OSC camera list.</source>
+      <translation>كاميرا أحادية + مرشحات: اختر المستشعر ومرشحات R وG وB أدناه.
+كاميرا ملونة بلقطة واحدة (OSC): اختر الكاميرا، فتُستخدم منحنيات ألوانها الخاصة
+لـ R وG وB (المستشعر ومرشحات Bayer معًا). كاميرات DSLR والتلسكوبات الذكية
+مدرجة في قائمة كاميرات OSC.</translation>
+    </message>
+    <message>
+      <source>Type to search, e.g. 533 or Seestar</source>
+      <translation>اكتب للبحث، مثل 533 أو Seestar</translation>
+    </message>
+    <message>
+      <source>Your one-shot colour camera, DSLR or smart telescope. Type part of its name to
+search. Cameras with the same sensor share its curves; the tooltip of each
+entry names the sensor and where its curves came from.</source>
+      <translation>كاميرتك الملونة بلقطة واحدة أو كاميرا DSLR أو تلسكوبك الذكي. اكتب جزءًا من اسمها
+للبحث. الكاميرات ذات المستشعر نفسه تتشارك منحنياته؛ ويذكر تلميح كل
+إدخال المستشعر ومصدر منحنياته.</translation>
+    </message>
+    <message>
+      <source>Camera:</source>
+      <translation>الكاميرا:</translation>
+    </message>
+    <message>
+      <source>OSC camera:</source>
+      <translation>كاميرا OSC:</translation>
+    </message>
+  </context>
+  <context>
+    <name>SpectralNarrowband</name>
+    <message>
+      <source>White stars</source>
+      <translation>نجوم بيضاء</translation>
+    </message>
+    <message>
+      <source>Equal line flux</source>
+      <translation>تساوي تدفق الخطوط</translation>
+    </message>
+    <message>
+      <source>Narrowband balance:</source>
+      <translation>توازن النطاق الضيق:</translation>
+    </message>
+    <message>
+      <source>Narrowband filter: {0} (built from its name)</source>
+      <translation>مرشح نطاق ضيق: {0} (مبني من اسمه)</translation>
+    </message>
+    <message>
+      <source>With one narrowband filter per channel:
+White stars — the white reference star comes out white (the starlight through each filter sets the balance).
+Equal line flux — equal emission-line energy in each filter's line comes out equal, so the nebula's colours show its real line ratios; stars come out tinted.</source>
+      <translation>مع مرشح نطاق ضيق واحد لكل قناة:
+نجوم بيضاء — يظهر نجم المرجع الأبيض أبيض (ضوء النجوم عبر كل مرشح يحدد التوازن).
+تساوي تدفق الخطوط — تظهر طاقة خطوط الانبعاث المتساوية في خط كل مرشح متساوية، فتُظهر ألوان السديم نسب خطوطه الحقيقية؛ وتظهر النجوم مائلة إلى لون ما.</translation>
+    </message>
+    <message>
+      <source>Narrowband Filters</source>
+      <translation>مرشحات النطاق الضيق</translation>
+    </message>
+    <message>
+      <source>Mono camera: one narrowband filter per channel</source>
+      <translation>كاميرا أحادية: مرشح نطاق ضيق واحد لكل قناة</translation>
+    </message>
+    <message>
+      <source>Multi-band filter (dual, tri or quad band) in the light path, e.g. on an OSC camera</source>
+      <translation>مرشح متعدد النطاقات (ثنائي أو ثلاثي أو رباعي النطاق) في مسار الضوء، مثلاً على كاميرا OSC</translation>
+    </message>
+    <message>
+      <source>Filter per channel</source>
+      <translation>مرشح لكل قناة</translation>
+    </message>
+    <message>
+      <source>{0} channel:</source>
+      <translation>القناة {0}:</translation>
+    </message>
+    <message>
+      <source>FWHM:</source>
+      <translation>FWHM:</translation>
+    </message>
+    <message>
+      <source>Palette:</source>
+      <translation>لوحة الألوان:</translation>
+    </message>
+    <message>
+      <source>SHO</source>
+      <translation>SHO</translation>
+    </message>
+    <message>
+      <source>HOO</source>
+      <translation>HOO</translation>
+    </message>
+    <message>
+      <source>R = {0}, G = {1}, B = {2}</source>
+      <translation>R = {0}, G = {1}, B = {2}</translation>
+    </message>
+    <message>
+      <source>Bands of the filter</source>
+      <translation>نطاقات المرشح</translation>
+    </message>
+    <message>
+      <source>Put it in:</source>
+      <translation>ضعه في:</translation>
+    </message>
+    <message>
+      <source>LP/Cut Filter1</source>
+      <translation>مرشح LP/القطع 1</translation>
+    </message>
+    <message>
+      <source>LP/Cut Filter2</source>
+      <translation>مرشح LP/القطع 2</translation>
+    </message>
+    <message>
+      <source>Use the bandwidth (FWHM) your filter's maker publishes. In fast optics (about f/4 and faster) the passband shifts a few nm to the blue and widens: use the maker's fast-optics figures, or add 1–2 nm to the FWHM. The filters are saved to your curve library, where the Filter / Sensor Curve Manager can edit them.</source>
+      <translation>استخدم عرض النطاق (FWHM) الذي ينشره صانع مرشحك. في البصريات السريعة (نحو f/4 وأسرع) ينزاح نطاق التمرير بضعة نانومترات نحو الأزرق ويتسع: استخدم أرقام الصانع الخاصة بالبصريات السريعة، أو أضف 1–2 نانومتر إلى FWHM. تُحفظ المرشحات في مكتبة المنحنيات لديك، حيث يمكن تحريرها في «مدير منحنيات المرشح / المستشعر».</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>موافق</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
+    </message>
+    <message>
+      <source>The filter's bandwidth (FWHM), as its maker publishes it.</source>
+      <translation>عرض نطاق المرشح (FWHM) كما ينشره صانعه.</translation>
+    </message>
+    <message>
+      <source>Tick at least one band.</source>
+      <translation>حدد نطاقًا واحدًا على الأقل.</translation>
+    </message>
+    <message>
+      <source>Could not save the filters to your curve library:
+{0}</source>
+      <translation>تعذّر حفظ المرشحات في مكتبة المنحنيات لديك:
+{0}</translation>
+    </message>
+    <message>
+      <source>With one narrowband filter per channel:
+White stars — the white reference star comes out white (the starlight through each filter sets the balance).
+Equal line flux — the same emission-line flux through each filter gives the same signal in each channel, so the nebula's colours show its real line ratios; stars come out tinted.</source>
+      <translation>مع مرشح نطاق ضيق واحد لكل قناة:
+نجوم بيضاء — يظهر نجم المرجع الأبيض أبيض (ضوء النجوم عبر كل مرشح يحدد التوازن).
+تساوي تدفق الخطوط — التدفق نفسه لخط الانبعاث عبر كل مرشح يعطي الإشارة نفسها في كل قناة، فتُظهر ألوان السديم نسب خطوطه الحقيقية؛ وتظهر النجوم مائلة إلى لون ما.</translation>
     </message>
   </context>
 </TS>

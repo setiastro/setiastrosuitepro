@@ -866,6 +866,68 @@ def _pivot_scale_channel(ch: np.ndarray, gain: np.ndarray | float, pivot: float)
     return pivot + (ch - pivot) * gain
 
 
+# Noise-floor pedestal for the per-pixel band/G ratio the colour-dependent
+# gains are read from (SPCC, SSSC Stage 2 and 3), since 2026-12-22. With the
+# sky near 0 after pedestal removal and background neutralization, a sky
+# pixel's R/G is noise over noise and the gain turned sky noise into colour
+# (B sky noise x0.57 against x1.02 on the stars, faint nebula B/G x0.33, on
+# NGC1333). Luminance Recombination meets the same problem by lifting by
+# 0.05, working, and taking the lift off again; the same round trip is used
+# here. The median-pivot scale commutes with any per-channel lift: the
+# lifted pivot is the lifted median, and unlifting
+# pivot_p + (x_p - pivot_p) * g gives median + (x - median) * g. So the
+# round trip changes only the ratio the gain is read from.
+#
+# The smidge goes back in the calibrators' typical colour c (their median
+# ratio), not gray: (X + p*c) / (G + p). A pixel lost in the noise then reads
+# as a typical star and gets that star's gain; a bright one reads its own
+# colour. Gray sat outside every calibrator on NGC1333 (B/G 0.49-0.89 after
+# BN), so a gray lift gave the whole faint image the gain of the bluest star:
+# stars 1-4 % off the fit's own answer. Lifted in c, SSSC's stars came out
+# within 0.3 % of it, and stars, nebula and sky noise all got the same change.
+#
+# The ratio is then held inside the range of colours the gain was fitted on:
+# a polynomial says nothing outside its data. SPCC's quadratic, bent by one
+# odd calibrator at B/G 1.085, took the B gain from ~1.05 on the stars to
+# 0.88 at gray and 0.52 at B/G 1.3, where the blue reflection nebula sits.
+# The range is the middle 90 % of the calibrators' ratios, so one odd star
+# can't stretch it; a pixel bluer (redder) than that takes the edge's gain.
+# Star photometry subtracts a local sky annulus and is untouched by all this.
+_RATIO_PEDESTAL = 0.05
+
+
+def _pedestal_band_ratio(X: np.ndarray, G: np.ndarray, pedestal: float | None = None,
+                         support: tuple | None = None) -> np.ndarray:
+    """Per-pixel X/G read through the noise-floor pedestal (see _RATIO_PEDESTAL).
+
+    `support` is (low, typical, high) from _ratio_support: the lift is in the
+    typical colour and the ratio is held to [low, high]. Without it the lift
+    is gray and nothing is held.
+    """
+    p = _RATIO_PEDESTAL if pedestal is None else float(pedestal)
+    lo = mid = hi = None
+    if support is not None and len(support) >= 2:
+        lo, hi = float(support[0]), float(support[-1])
+        mid = float(support[1]) if len(support) >= 3 else float(np.sqrt(abs(lo * hi)))
+        if not (np.isfinite(lo) and np.isfinite(hi) and np.isfinite(mid) and 0.0 < lo < hi):
+            lo = mid = hi = None
+    r = (X + p * (1.0 if mid is None else mid)) / np.maximum(G + p, 1e-8)
+    if lo is not None:
+        np.clip(r, lo, hi, out=r)
+    return r
+
+
+def _ratio_support(ratios, pct: tuple[float, float] = (5.0, 95.0)) -> tuple[float, float, float] | None:
+    """(low, typical, high) of the finite, positive star ratios a gain was
+    fitted on: their 5th percentile, median and 95th percentile."""
+    a = np.asarray(ratios, dtype=np.float64).ravel()
+    a = a[np.isfinite(a) & (a > 0)]
+    if a.size < 2:
+        return None
+    lo, mid, hi = np.percentile(a, (pct[0], 50.0, pct[1]))
+    return (float(lo), float(mid), float(hi)) if hi > lo else None
+
+
 # ──────────────────────────────────────────────────────────────────────────────
 # Shared fast paths (SFCC, SSSC, NBExtract)
 #
@@ -1526,170 +1588,8 @@ def _draw_star_summary(ax_types, ax_sources, star_list: list, templates_for_hist
     ax_sources.set_title("Calibration Source Breakdown")
     return n_gaia_xp, n_simbad_pickles, n_bv_pickles, n_none
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Simple responses viewer (unchanged core logic; useful for diagnostics)
-# ──────────────────────────────────────────────────────────────────────────────
-class SaspViewer(QMainWindow):
-    def __init__(self, sasp_data_path: str, user_custom_path: str):
-        super().__init__()
-        _force_mpl_no_tex()
-        self.setWindowTitle(self.tr("SASP Viewer (Pickles + RGB Responses)"))
+# The SASP Viewer lives in sasp_viewer.py (a star through the optical chain).
 
-        self.base_hdul   = fits.open(sasp_data_path,   mode="readonly", memmap=False)
-        # Read the user curve file into memory and close it: the Curve Manager
-        # swaps that file on save, which Windows refuses while a handle is open.
-        with fits.open(user_custom_path, mode="readonly", memmap=False) as _c:
-            self.custom_hdul = fits.HDUList([h.copy() for h in _c])
-
-        self.pickles_templates = []
-        self.filter_list       = []
-        self.sensor_list       = []
-        for hdul in (self.custom_hdul, self.base_hdul):
-            for hdu in hdul:
-                if not isinstance(hdu, fits.BinTableHDU): continue
-                c = hdu.header.get("CTYPE","").upper()
-                e = hdu.header.get("EXTNAME","")
-                if c == "SED":    self.pickles_templates.append(e)
-                elif c == "FILTER": self.filter_list.append(e)
-                elif c == "SENSOR": self.sensor_list.append(e)
-
-        for lst in (self.pickles_templates, self.filter_list, self.sensor_list):
-            lst.sort()
-        self.rgb_filter_choices = ["(None)"] + self.filter_list
-
-        central = QWidget(); self.setCentralWidget(central)
-        vbox = QVBoxLayout(); central.setLayout(vbox)
-
-        row = QHBoxLayout(); vbox.addLayout(row)
-        row.addWidget(QLabel(self.tr("Star Template:")))
-        self.star_combo = QComboBox(); self.star_combo.addItems(self.pickles_templates); row.addWidget(self.star_combo)
-        row.addWidget(QLabel(self.tr("R-Filter:")))
-        self.r_filter_combo = QComboBox(); self.r_filter_combo.addItems(self.rgb_filter_choices); row.addWidget(self.r_filter_combo)
-        row.addWidget(QLabel(self.tr("G-Filter:")))
-        self.g_filter_combo = QComboBox(); self.g_filter_combo.addItems(self.rgb_filter_choices); row.addWidget(self.g_filter_combo)
-        row.addWidget(QLabel(self.tr("B-Filter:")))
-        self.b_filter_combo = QComboBox(); self.b_filter_combo.addItems(self.rgb_filter_choices); row.addWidget(self.b_filter_combo)
-
-        row2 = QHBoxLayout(); vbox.addLayout(row2)
-        row2.addWidget(QLabel(self.tr("LP/Cut Filter1:")))
-        self.lp_filter_combo = QComboBox(); self.lp_filter_combo.addItems(self.rgb_filter_choices); row2.addWidget(self.lp_filter_combo)
-        row2.addWidget(QLabel(self.tr("LP/Cut Filter2:")))
-        self.lp_filter_combo2 = QComboBox(); self.lp_filter_combo2.addItems(self.rgb_filter_choices); row2.addWidget(self.lp_filter_combo2)
-        row2.addSpacing(20); row2.addWidget(QLabel(self.tr("Sensor (QE):")))
-        self.sens_combo = QComboBox(); self.sens_combo.addItems(self.sensor_list); row2.addWidget(self.sens_combo)
-        self.star_combo.setToolTip(self.tr(
-            "The star spectrum to send through the chain, from the Pickles library: hot O and B "
-            "stars to cool M dwarfs."))
-        self.sens_combo.setToolTip(self.tr(
-            "The sensor's QE curve, applied to every channel. With an OSC or DSLR's own color "
-            "curves as R, G and B, pick 100%_QE_CURVE: those curves already include the sensor."))
-        rgb_tip = self.tr(
-            "This channel's curve. Mono + filters: your filter (e.g. ANTLIA_V_PRO_SERIES_R). "
-            "OSC: the camera's color curve (e.g. SONY_COLOR_SENSOR_R-UVIRCUT behind a UV/IR cut); "
-            "DSLRs are listed by model.")
-        for cb in (self.r_filter_combo, self.g_filter_combo, self.b_filter_combo):
-            cb.setToolTip(rgb_tip)
-        for cb in (self.lp_filter_combo, self.lp_filter_combo2):
-            cb.setToolTip(self.tr(
-                "Light-pollution or UV/IR-cut filters in the light path, or (None). Leave out a cut "
-                "filter the R, G and B curves already include (the -UVIRCUT ones)."))
-
-        self.plot_btn = QPushButton(self.tr("Plot")); self.plot_btn.clicked.connect(self.update_plot); row.addWidget(self.plot_btn)
-        self.plot_btn.setToolTip(self.tr(
-            "Redraw the plot with the choices above. Changing a list does not redraw it by itself."))
-
-        self.figure = Figure(figsize=(9, 6)); self.canvas = FigureCanvas(self.figure); vbox.addWidget(self.canvas)
-        self.update_plot()
-
-    def closeEvent(self, event):
-        self.base_hdul.close(); self.custom_hdul.close()
-        super().closeEvent(event)
-
-    def load_any(self, extname, field):
-        for hdul in (self.custom_hdul, self.base_hdul):
-            if extname in hdul:
-                return hdul[extname].data[field].astype(float)
-        raise KeyError(f"Extension '{extname}' not found")
-
-    def update_plot(self):
-        _force_mpl_no_tex()
-        star_ext = self.star_combo.currentText()
-        r_filt   = self.r_filter_combo.currentText()
-        g_filt   = self.g_filter_combo.currentText()
-        b_filt   = self.b_filter_combo.currentText()
-        sens_ext = self.sens_combo.currentText()
-        lp_ext1  = self.lp_filter_combo.currentText()
-        lp_ext2  = self.lp_filter_combo2.currentText()
-
-        wl_star = self.load_any(star_ext, "WAVELENGTH")
-        fl_star = self.load_any(star_ext, "FLUX")
-        wl_sens = self.load_any(sens_ext, "WAVELENGTH")
-        qe_sens = self.load_any(sens_ext, "THROUGHPUT")
-
-        wl_min, wl_max = 1150.0, 10620.0
-        common_wl = np.arange(wl_min, wl_max + 1.0, 1.0)
-
-        sed_interp  = interp1d(wl_star, fl_star, kind="linear", bounds_error=False, fill_value=0.0)
-        sens_interp = interp1d(wl_sens, qe_sens, kind="linear", bounds_error=False, fill_value=0.0)
-        fl_common   = sed_interp(common_wl)
-        sens_common = sens_interp(common_wl)
-
-        rgb_data = {}
-        for color, filt_name in (("red", r_filt), ("green", g_filt), ("blue", b_filt)):
-            if filt_name == "(None)":
-                rgb_data[color] = None; continue
-
-            wl_filt = self.load_any(filt_name, "WAVELENGTH")
-            tr_filt = self.load_any(filt_name, "THROUGHPUT")
-            filt_common = interp1d(wl_filt, tr_filt, bounds_error=False, fill_value=0.0)(common_wl)
-
-            def lp_curve(ext):
-                if ext == "(None)": return np.ones_like(common_wl)
-                wl_lp = self.load_any(ext, "WAVELENGTH"); tr_lp = self.load_any(ext, "THROUGHPUT")
-                return interp1d(wl_lp, tr_lp, bounds_error=False, fill_value=0.0)(common_wl)
-
-            T_LP = lp_curve(lp_ext1) * lp_curve(lp_ext2)
-            T_sys = filt_common * sens_common * T_LP
-            resp  = fl_common * T_sys
-
-            rgb_data[color] = {"filter_name": filt_name, "T_sys": T_sys, "response": resp}
-
-        mag_texts = []
-        if "A0V" in self.pickles_templates:
-            wl_veg = self.load_any("A0V", "WAVELENGTH")
-            fl_veg = self.load_any("A0V", "FLUX")
-            fl_veg_c = interp1d(wl_veg, fl_veg, kind="linear", bounds_error=False, fill_value=0.0)(common_wl)
-            for color in ("red","green","blue"):
-                data = rgb_data[color]
-                if data is not None:
-                    S_star = _trapz(data["response"], x=common_wl)
-                    S_veg  = _trapz(fl_veg_c * data["T_sys"], x=common_wl)
-                    if S_veg>0 and S_star>0:
-                        mag = -2.5 * np.log10(S_star / S_veg)
-                        mag_texts.append(f"{color[0].upper()}→{data['filter_name']}: {mag:.2f}")
-                    else:
-                        mag_texts.append(f"{color[0].upper()}→{data['filter_name']}: N/A")
-        title_text = " | ".join(mag_texts) if mag_texts else self.tr("No channels selected")
-
-        self.figure.clf()
-        ax1 = self.figure.add_subplot(111)
-        ax1.plot(common_wl, fl_common, color="black", linewidth=1, label=f"{star_ext} SED")
-        for color, data in rgb_data.items():
-            if data is not None:
-                ax1.plot(common_wl, data["response"], color="gold", linewidth=1.5, label=self.tr("{0} Response").format(color.upper()))
-        ax1.set_xlim(wl_min, wl_max); ax1.set_xlabel(self.tr("Wavelength (Å)"))
-        ax1.set_ylabel(self.tr("Flux (erg s⁻¹ cm⁻² Å⁻¹)"), color="black"); ax1.tick_params(axis="y", labelcolor="black")
-
-        ax2 = ax1.twinx()
-        ax2.set_ylabel(self.tr("Relative Throughput"), color="red"); ax2.tick_params(axis="y", labelcolor="red"); ax2.set_ylim(0.0, 1.0)
-        if rgb_data["red"] is not None:   ax2.plot(common_wl, rgb_data["red"]["T_sys"],   color="red",   linestyle="--", linewidth=1, label=self.tr("R filter×QE"))
-        if rgb_data["green"] is not None: ax2.plot(common_wl, rgb_data["green"]["T_sys"], color="green", linestyle="--", linewidth=1, label=self.tr("G filter×QE"))
-        if rgb_data["blue"] is not None:  ax2.plot(common_wl, rgb_data["blue"]["T_sys"],  color="blue",  linestyle="--", linewidth=1, label=self.tr("B filter×QE"))
-
-        ax1.grid(True, which="both", linestyle="--", alpha=0.3); self.figure.suptitle(title_text, fontsize=10)
-        lines1, labels1 = ax1.get_legend_handles_labels(); lines2, labels2 = ax2.get_legend_handles_labels()
-        ax1.legend(lines1 + lines2, labels1 + labels2, loc="upper right")
-        self.canvas.draw()
 
 def _sfcc_status(self, msg: str):
     # Prefer label if present, else print
@@ -2242,7 +2142,7 @@ class SFCCDialog(QDialog):
         for cb in (self.lp_filter_combo, self.lp_filter_combo2):
             cb.setToolTip(self.tr(
                 "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC "
-                "camera's curves already include its own window."))
+                "camera's curves already include the cover glass or IR-cut filter built into the camera."))
 
         form.addRow(self.tr("Select White Reference:"), self.star_combo)
         form.addRow(self.tr("Sensor (QE):"), self.sens_combo)
@@ -2263,6 +2163,10 @@ class SFCCDialog(QDialog):
             sens_combo=self.sens_combo, filter_items=lambda: self.filter_list,
             sensor_items=lambda: self.sensor_list, settings_prefix="SFCC")
         self.osc_chooser.add_rows(form, self.sens_combo)
+        from setiastro.saspro.spectral_channels import install as _channel_lists
+        _channel_lists(self.r_filter_combo, self.g_filter_combo, self.b_filter_combo,
+                       lambda: (self.user_custom_path, self.sasp_data_path),
+                       lp_combos=(self.lp_filter_combo, self.lp_filter_combo2))
         from setiastro.saspro import spectral_nb
         self.nb_balance_combo = spectral_nb.add_balance_row(
             self, form, "SFCC", (self.r_filter_combo, self.g_filter_combo, self.b_filter_combo,
@@ -2292,10 +2196,12 @@ class SFCCDialog(QDialog):
         opts = QGroupBox(self.tr("Options"))
         ol = QVBoxLayout(opts)
         self.neutralize_chk = QCheckBox(self.tr("Background Neutralization"))
-        self.neutralize_chk.setChecked(False)
+        self.neutralize_chk.setChecked(True)
         self.neutralize_chk.setToolTip(self.tr(
-            "Also make the sky background neutral gray: on the copy the stars are measured on, "
-            "and again on the calibrated result."))
+            "Before calibrating, remove each channel's pedestal and make the sky background "
+            "neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't "
+            "gray going in stays tinted. Untick it if you have already neutralized the "
+            "background with a sky sample you picked."))
         ol.addWidget(self.neutralize_chk)
         sig_row = QHBoxLayout()
         sig_lbl = QLabel(self.tr("Star detect σ:"))
@@ -4244,9 +4150,17 @@ class SFCCDialog(QDialog):
         else:
             img_float = img.astype(np.float32, copy=False)
 
-        base = self._make_working_base_for_sep(img_float)
+        # Pedestal removal and background neutralization run first, on the
+        # image itself: the stars are measured on it and the gains go onto it,
+        # so the fit sees and corrects whatever BN does to the channels. The
+        # gains hold each channel's median fixed, so the neutral sky stays
+        # neutral. (Until 2026-12-21 BN ran on the measuring copy only, the
+        # gains went onto the un-neutralized image and BN ran again after:
+        # star colours off by up to ~4 % on real masters.)
+        sat_src = img_float      # saturation is judged on the image as it came in
         if self.neutralize_chk.isChecked():
-            base = self._neutralize_background(base, remove_pedestal=False)
+            img_float = self._neutralize_background(img_float, remove_pedestal=True)
+        base = self._make_working_base_for_sep(img_float)
 
         # ── Stars: the ones Step 1 found in this very image ───────────────
         # Re-detecting them (the old Step 2) found the same sources again and
@@ -4332,7 +4246,7 @@ class SFCCDialog(QDialog):
             return
 
         # ── Saturated stars out, before the cap so it still fills ─────────
-        n_sat = drop_saturated_matches(base, raw_matches)
+        n_sat = drop_saturated_matches(sat_src, raw_matches)
         if n_sat:
             _sfcc_status(self, f"Left out {n_sat} saturated or nearly saturated stars "
                                f"(their colours are clipped)")
@@ -4668,29 +4582,58 @@ class SFCCDialog(QDialog):
         affine     = lambda x, m, b: m * x + b
         quad       = lambda x, a, b, c: a * x**2 + b * x + c
 
-        denR  = float(np.sum(diag_meas_RG**2))
-        denB  = float(np.sum(diag_meas_BG**2))
-        mR_s  = float(np.sum(diag_meas_RG * diag_exp_RG)) / denR if denR > 0 else 1.0
-        mB_s  = float(np.sum(diag_meas_BG * diag_exp_BG)) / denB if denB > 0 else 1.0
-        rms_s = (rms_frac(slope_only(diag_meas_RG, mR_s), diag_exp_RG) +
-                 rms_frac(slope_only(diag_meas_BG, mB_s), diag_exp_BG))
+        # Outlier calibrators out, as SSSC does (2026-12-22): each star's colour
+        # error against one gain per channel (the median measured/expected),
+        # R/G and B/G added; stars past median + 3 MAD of those errors are left
+        # out of the fit. Until then SPCC fitted every star, and on NGC1333 one
+        # calibrator 87 % off (B/G 1.085 among stars at 0.49-0.89; the rest
+        # within 8 %) bent the B/G quadratic from +0.18 to -1.88 curvature.
+        _e = 1e-12
+        k_R0 = float(np.median(diag_meas_RG / np.maximum(diag_exp_RG, _e)))
+        k_B0 = float(np.median(diag_meas_BG / np.maximum(diag_exp_BG, _e)))
+        star_err = (np.abs(diag_meas_RG / np.maximum(k_R0 * diag_exp_RG, _e) - 1.0) +
+                    np.abs(diag_meas_BG / np.maximum(k_B0 * diag_exp_BG, _e) - 1.0))
+        med_err = float(np.median(star_err))
+        mad_err = 1.4826 * float(np.median(np.abs(star_err - med_err)))
+        fit_keep = (star_err < med_err + 3.0 * mad_err) if mad_err > 0 \
+            else np.ones(n_stars, dtype=bool)
+        if int(fit_keep.sum()) < min(n_stars, 6):     # never fit on a handful
+            fit_keep = np.ones(n_stars, dtype=bool)
+        n_left_out = int(n_stars - fit_keep.sum())
+        if n_left_out:
+            print(f"[SPCC] Fit on {int(fit_keep.sum())} of {n_stars} stars: {n_left_out} left out "
+                  f"(colour error over {med_err + 3.0 * mad_err:.3f}, median {med_err:.3f})")
+        fit_RG, fexp_RG = diag_meas_RG[fit_keep], diag_exp_RG[fit_keep]
+        fit_BG, fexp_BG = diag_meas_BG[fit_keep], diag_exp_BG[fit_keep]
+
+        denR  = float(np.sum(fit_RG**2))
+        denB  = float(np.sum(fit_BG**2))
+        mR_s  = float(np.sum(fit_RG * fexp_RG)) / denR if denR > 0 else 1.0
+        mB_s  = float(np.sum(fit_BG * fexp_BG)) / denB if denB > 0 else 1.0
+        rms_s = (rms_frac(slope_only(fit_RG, mR_s), fexp_RG) +
+                 rms_frac(slope_only(fit_BG, mB_s), fexp_BG))
 
         mR_a, bR_a = np.linalg.lstsq(
-            np.vstack([diag_meas_RG, np.ones_like(diag_meas_RG)]).T,
-            diag_exp_RG, rcond=None)[0]
+            np.vstack([fit_RG, np.ones_like(fit_RG)]).T,
+            fexp_RG, rcond=None)[0]
         mB_a, bB_a = np.linalg.lstsq(
-            np.vstack([diag_meas_BG, np.ones_like(diag_meas_BG)]).T,
-            diag_exp_BG, rcond=None)[0]
-        rms_a = (rms_frac(affine(diag_meas_RG, mR_a, bR_a), diag_exp_RG) +
-                 rms_frac(affine(diag_meas_BG, mB_a, bB_a), diag_exp_BG))
+            np.vstack([fit_BG, np.ones_like(fit_BG)]).T,
+            fexp_BG, rcond=None)[0]
+        rms_a = (rms_frac(affine(fit_RG, mR_a, bR_a), fexp_RG) +
+                 rms_frac(affine(fit_BG, mB_a, bB_a), fexp_BG))
 
-        quad_ok = diag_meas_RG.size >= 6 and diag_meas_BG.size >= 6
+        quad_ok = fit_RG.size >= 6 and fit_BG.size >= 6
         if quad_ok:
             try:
-                aR_q, bR_q, cR_q = np.polyfit(diag_meas_RG, diag_exp_RG, 2)
-                aB_q, bB_q, cB_q = np.polyfit(diag_meas_BG, diag_exp_BG, 2)
-                rms_q = (rms_frac(quad(diag_meas_RG, aR_q, bR_q, cR_q), diag_exp_RG) +
-                         rms_frac(quad(diag_meas_BG, aB_q, bB_q, cB_q), diag_exp_BG))
+                aR_q, bR_q, cR_q = np.polyfit(fit_RG, fexp_RG, 2)
+                aB_q, bB_q, cB_q = np.polyfit(fit_BG, fexp_BG, 2)
+                # as SSSC: a quadratic that predicts a non-positive ratio for
+                # any star it was fitted on is not a colour model
+                if not (np.all(quad(fit_RG, aR_q, bR_q, cR_q) > 0) and
+                        np.all(quad(fit_BG, aB_q, bB_q, cB_q) > 0)):
+                    raise ValueError("quadratic not positive over the stars")
+                rms_q = (rms_frac(quad(fit_RG, aR_q, bR_q, cR_q), fexp_RG) +
+                         rms_frac(quad(fit_BG, aB_q, bB_q, cB_q), fexp_BG))
             except Exception:
                 aR_q, bR_q, cR_q = 0.0, 1.0, 0.0
                 aB_q, bB_q, cB_q = 0.0, 1.0, 0.0
@@ -4722,10 +4665,20 @@ class SFCCDialog(QDialog):
         res1_RG = (poly(coeff_R, diag_meas_RG) / diag_exp_RG) - 1.0
         res1_BG = (poly(coeff_B, diag_meas_BG) / diag_exp_BG) - 1.0
 
-        ymin = float(np.min(np.concatenate([res0_RG, res0_BG])))
-        ymax = float(np.max(np.concatenate([res0_RG, res0_BG])))
+        # The axes follow the stars the fit used; a left-out star far off the
+        # rest is drawn as a grey x at the edge instead of squashing them.
+        ymin = float(np.min(np.concatenate([res0_RG[fit_keep], res0_BG[fit_keep]])))
+        ymax = float(np.max(np.concatenate([res0_RG[fit_keep], res0_BG[fit_keep]])))
         pad  = 0.05 * (ymax - ymin) if ymax > ymin else 0.02
         y_lim = (ymin - pad, ymax + pad)
+        k_ = fit_keep
+        out_ = ~fit_keep
+
+        def left_out(ax, xr, yr, xb, yb, label=None):
+            if out_.any():
+                ax.scatter(np.r_[xr[out_], xb[out_]],
+                           np.clip(np.r_[yr[out_], yb[out_]], *y_lim),
+                           c="0.45", marker="x", alpha=0.9, label=label)
 
         def shade(ax, yvals, color):
             q1, q3 = np.percentile(yvals, [25, 75])
@@ -4737,9 +4690,10 @@ class SFCCDialog(QDialog):
         rows = 2 if one_click else 1
         ax2 = self.figure.add_subplot(rows, 2, 1)
         ax2.axhline(0, color="0.65", ls="--", lw=1)
-        shade(ax2, res0_RG, "firebrick"); shade(ax2, res0_BG, "royalblue")
-        ax2.scatter(diag_exp_RG, res0_RG, c="firebrick", marker="o", alpha=0.7, label="R/G residual")
-        ax2.scatter(diag_exp_BG, res0_BG, c="royalblue", marker="s", alpha=0.7, label="B/G residual")
+        shade(ax2, res0_RG[k_], "firebrick"); shade(ax2, res0_BG[k_], "royalblue")
+        ax2.scatter(diag_exp_RG[k_], res0_RG[k_], c="firebrick", marker="o", alpha=0.7, label="R/G residual")
+        ax2.scatter(diag_exp_BG[k_], res0_BG[k_], c="royalblue", marker="s", alpha=0.7, label="B/G residual")
+        left_out(ax2, diag_exp_RG, res0_RG, diag_exp_BG, res0_BG, label="left out of the fit")
         ax2.set_ylim(*y_lim)
         ax2.set_xlabel("Expected (band/G)")
         ax2.set_ylabel("Frac residual (meas/exp − 1)")
@@ -4748,9 +4702,10 @@ class SFCCDialog(QDialog):
 
         ax3 = self.figure.add_subplot(rows, 2, 2)
         ax3.axhline(0, color="0.65", ls="--", lw=1)
-        shade(ax3, res1_RG, "firebrick"); shade(ax3, res1_BG, "royalblue")
-        ax3.scatter(diag_exp_RG, res1_RG, c="firebrick", marker="o", alpha=0.7)
-        ax3.scatter(diag_exp_BG, res1_BG, c="royalblue", marker="s", alpha=0.7)
+        shade(ax3, res1_RG[k_], "firebrick"); shade(ax3, res1_BG[k_], "royalblue")
+        ax3.scatter(diag_exp_RG[k_], res1_RG[k_], c="firebrick", marker="o", alpha=0.7)
+        ax3.scatter(diag_exp_BG[k_], res1_BG[k_], c="royalblue", marker="s", alpha=0.7)
+        left_out(ax3, diag_exp_RG, res1_RG, diag_exp_BG, res1_BG)
         ax3.set_ylim(*y_lim)
         ax3.set_xlabel("Expected (band/G)")
         ax3.set_ylabel("Frac residual (corrected/exp − 1)")
@@ -4803,21 +4758,31 @@ class SFCCDialog(QDialog):
         calibrated = img_float.copy()
         G = calibrated[..., 1]
         eps = 1e-8
-        G_safe = np.maximum(G, eps)
 
-        def _scaled(c, coeff, ref):
+        # The star colours the fit saw: no pixel's ratio leaves them.
+        sup_R = _ratio_support(fit_RG)
+        sup_B = _ratio_support(fit_BG)
+        if sup_R and sup_B:
+            print(f"[SPCC] Gains read at the calibrators' colours: "
+                  f"R/G {sup_R[0]:.3f}-{sup_R[2]:.3f} (typical {sup_R[1]:.3f}), "
+                  f"B/G {sup_B[0]:.3f}-{sup_B[2]:.3f} (typical {sup_B[1]:.3f})")
+
+        def _scaled(c, coeff, ref, support):
             # gain(band/G) around the channel median; R and B are independent,
-            # and numpy releases the GIL, so they run side by side.
+            # and numpy releases the GIL, so they run side by side. The
+            # ratio is read through the noise-floor pedestal so sky noise
+            # near 0 doesn't pick the gain, and held to the calibrators'
+            # colours (see _RATIO_PEDESTAL).
             X = calibrated[..., c]
-            ratio = X / G_safe
+            ratio = _pedestal_band_ratio(X, G, support=support)
             a, b, cc = coeff
             m = np.clip(a * ratio**2 + b * ratio + cc, 0.25, 4.0)
             return _pivot_scale_channel(X, m / np.maximum(ratio, eps) / ref, float(np.median(X)))
 
         from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(max_workers=2) as pool:
-            fut_R = pool.submit(_scaled, 0, coeff_R, ref_RG)
-            fut_B = pool.submit(_scaled, 2, coeff_B, ref_BG)
+            fut_R = pool.submit(_scaled, 0, coeff_R, ref_RG, sup_R)
+            fut_B = pool.submit(_scaled, 2, coeff_B, ref_BG, sup_B)
             new_R, new_B = fut_R.result(), fut_B.result()
         calibrated[..., 0] = new_R
         calibrated[..., 2] = new_B
@@ -4842,14 +4807,6 @@ class SFCCDialog(QDialog):
             except Exception as e:
                 print(f"[SPCC] Color matrix failed (continuing): {e}")
 
-        if self.neutralize_chk.isChecked():
-            try:
-                _debug_probe_channels(calibrated, "final_before_BN")
-                calibrated = self._neutralize_background(calibrated, remove_pedestal=True)
-                _debug_probe_channels(calibrated, "final_after_BN")
-            except Exception as e:
-                print(f"[SPCC] Final BN failed: {e}")
-
         out_img = ((np.clip(calibrated, 0.0, 1.0) * 255.0).astype(np.uint8)
                    if img.dtype == np.uint8
                    else np.clip(calibrated, 0.0, 1.0).astype(np.float32))
@@ -4862,6 +4819,7 @@ class SFCCDialog(QDialog):
             "SFCC_coeff_R":            [float(v) for v in coeff_R],
             "SFCC_coeff_B":            [float(v) for v in coeff_B],
             "SFCC_num_stars":          int(n_stars),
+            "SFCC_num_fit_stars":      int(fit_keep.sum()),
             "SFCC_num_gaia_xp":        int(n_used_xp),
             "SFCC_num_pickles":        int(n_used_pkl),
             "SFCC_num_enriched_stars": int(len(enriched)),
@@ -4877,18 +4835,23 @@ class SFCCDialog(QDialog):
                  and self.color_matrix_chk.isChecked()
 
         _sfcc_status(self,
-            f"SFCC complete — {n_stars} stars  ·  "
+            f"SFCC complete — {n_stars} stars"
+            + (f" ({n_left_out} left out of the fit)" if n_left_out else "") + "  ·  "
             f"{n_used_xp} Gaia XP  ·  {n_used_pkl} Pickles  ·  model: {model_choice}"
             + ("  ·  3×3 matrix ✓" if use_cm else ""))
         QApplication.processEvents()
 
-        def pretty(coeff, ref):
-            # the gain a pixel with band/G = 1 gets
-            return float(np.clip(coeff[0] + coeff[1] + coeff[2], 0.25, 4.0)) / ref
+        def pretty(coeff, ref, sup=None):
+            # the gain a pixel with band/G = 1 gets: its ratio is held to the
+            # calibrators' range first (_pedestal_band_ratio)
+            x = float(np.clip(1.0, sup[0], sup[-1])) if sup else 1.0
+            m = float(np.clip(coeff[0] * x * x + coeff[1] * x + coeff[2], 0.25, 4.0))
+            return m / x / ref
 
         self._last_result = {
             "n_stars": int(n_stars), "n_xp": int(n_used_xp), "n_pickles": int(n_used_pkl),
-            "model": model_choice, "r_ratio": pretty(coeff_R, ref_RG), "b_ratio": pretty(coeff_B, ref_BG),
+            "model": model_choice, "r_ratio": pretty(coeff_R, ref_RG, sup_R),
+            "b_ratio": pretty(coeff_B, ref_BG, sup_B), "n_fit": int(fit_keep.sum()),
         }
         self.current_image = out_img
         if one_click:
@@ -4904,7 +4867,7 @@ class SFCCDialog(QDialog):
             "  B ratio @ x=1: {5:.4f}\n"
             "  Background neutralisation: "
             "{6}").format(n_stars, n_used_xp, n_used_pkl, model_choice,
-                          pretty(coeff_R, ref_RG), pretty(coeff_B, ref_BG),
+                          pretty(coeff_R, ref_RG, sup_R), pretty(coeff_B, ref_BG, sup_B),
                           'ON' if self.neutralize_chk.isChecked() else 'OFF'))
 
         self.current_image = out_img
@@ -5376,19 +5339,35 @@ class SFCCDialog(QDialog):
     # ── Viewer, close ──────────────────────────────────────────────────
 
     def open_sasp_viewer(self):
-        if self.sasp_viewer_window is not None:
-            if self.sasp_viewer_window.isVisible():
-                self.sasp_viewer_window.raise_()
-            else:
-                self.sasp_viewer_window.show()
+        """The SASP Viewer, on this window's optical chain. Open already: it
+        takes the current chain and comes to the front."""
+        from setiastro.saspro.sasp_viewer import SaspViewer, chain_of
+        chain = chain_of(self)
+        w = self.sasp_viewer_window
+        if w is not None:
+            try:
+                from PyQt6 import sip
+                alive = not sip.isdeleted(w)
+            except Exception:
+                alive = False
+            if alive:
+                w.set_chain(chain, "spcc")
+                w.show()
+                w.raise_()
+                w.activateWindow()
+                return
+            self.sasp_viewer_window = None
+        try:
+            w = SaspViewer(self.sasp_data_path, self.user_custom_path, chain, tool="spcc")
+        except Exception as e:
+            QMessageBox.critical(self, self.tr("SASP Viewer"),
+                                 self.tr("Could not open SASP viewer:\n{0}").format(e))
             return
-
-        self.sasp_viewer_window = SaspViewer(
-            sasp_data_path=self.sasp_data_path,
-            user_custom_path=self.user_custom_path
-        )
-        self.sasp_viewer_window.show()
-        self.sasp_viewer_window.destroyed.connect(self._on_sasp_closed)
+        w.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        w.destroyed.connect(self._on_sasp_closed)
+        self.sasp_viewer_window = w
+        w.show()
+        w.raise_()
 
     def _cleanup(self):
         # 1) Close/cleanup child window (SaspViewer)
@@ -5453,9 +5432,9 @@ class SFCCDialog(QDialog):
             pass
 
     def _on_sasp_closed(self, _=None):
-        # Called when the SaspViewer window is destroyed
+        # The SASP Viewer was closed (and deleted). Only the reference goes:
+        # SPCC itself stays open with its image and stars.
         self.sasp_viewer_window = None
-        self._cleanup()
 
     def closeEvent(self, event):
         if getattr(self, "_running", False):

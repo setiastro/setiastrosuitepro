@@ -57781,6 +57781,10 @@ Solte diretamente sobre uma imagem para aplicá-las sem abrir a janela.</transla
       <source>Image Compare</source>
       <translation>Comparar Imagens</translation>
     </message>
+    <message>
+      <source>Stacking Suite from the Command Line</source>
+      <translation>Stacking Suite pela linha de comando</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -66288,6 +66292,58 @@ Stars this large are out of focus or trailed, or the image has been drizzled or 
       <translation>Todas as estrelas encontradas são grandes demais para medir: o limite é um raio de meio fluxo (HFR) de 10 px, e a mediana aqui é {0}.
 
 Estrelas tão grandes estão fora de foco ou alongadas, ou a imagem passou por drizzle ou foi ampliada muito além da sua amostragem. Calibre o master sem drizzle ou corrija o foco e o rastreamento no telescópio: nenhuma calibração consegue medir um fluxo confiável em estrelas inchadas.</translation>
+    </message>
+    <message>
+      <source>The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold the sensor.</source>
+      <translation>O sensor da câmera mono (o chip dela, ex.: IMX571), aplicado a todos os canais. Com uma câmera colorida de disparo único, aqui aparece 100%_QE_CURVE: as curvas da câmera já incluem o sensor.</translation>
+    </message>
+    <message>
+      <source>This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.</source>
+      <translation>O filtro deste canal (ex.: ANTLIA_V_PRO_SERIES_R) em uma câmera mono. Com uma câmera colorida de disparo único, DSLR ou telescópio inteligente, escolha-a em Câmera, acima: estas linhas passam então a mostrar as próprias curvas de cor dela.</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.</source>
+      <translation>Filtros de poluição luminosa ou UV/IR-cut que você adicionou ao caminho óptico, ou (None). As curvas de uma câmera OSC já incluem a própria janela dela.</translation>
+    </message>
+    <message>
+      <source>Narrowband…</source>
+      <translation>Banda estreita…</translation>
+    </message>
+    <message>
+      <source>Narrowband filters from their line and bandwidth: one per channel on a mono camera
+(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.</source>
+      <translation>Filtros de banda estreita a partir da linha e da largura de banda: um por canal em uma câmera
+mono (SHO, HOO), ou um filtro de banda dupla, tripla ou quádrupla na linha LP/Corte.</translation>
+    </message>
+    <message>
+      <source>Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart telescope, choose One-shot colour (OSC) camera under Camera instead.</source>
+      <translation>Escolha aqui os seus filtros R, G e B. Para uma câmera colorida de disparo único, DSLR ou telescópio inteligente, escolha, em vez disso, Câmera colorida de disparo único (OSC) em Câmera.</translation>
+    </message>
+    <message>
+      <source>Pick your mono camera's sensor (its chip) here. For a one-shot colour camera, choose One-shot colour (OSC) camera under Camera instead.</source>
+      <translation>Escolha aqui o sensor da sua câmera mono (o chip dela). Para uma câmera colorida de disparo único, escolha, em vez disso, Câmera colorida de disparo único (OSC) em Câmera.</translation>
+    </message>
+    <message>
+      <source>Every matched star is saturated: there is none to measure a colour from.</source>
+      <translation>Todas as estrelas correspondidas estão saturadas: não há nenhuma da qual medir uma cor.</translation>
+    </message>
+    <message>
+      <source>SASP Viewer</source>
+      <translation>Visualizador SASP</translation>
+    </message>
+    <message>
+      <source>Could not open SASP viewer:
+{0}</source>
+      <translation>Não foi possível abrir o visualizador SASP:
+{0}</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.</source>
+      <translation>Filtros de poluição luminosa ou UV/IR-cut que você adicionou ao caminho óptico, ou (None). As curvas de uma câmera OSC já incluem o vidro de proteção ou o filtro IR-cut embutidos na câmera.</translation>
+    </message>
+    <message>
+      <source>Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.</source>
+      <translation>Antes de calibrar, remove o pedestal de cada canal e deixa o fundo do céu cinza neutro. A calibração mantém a cor do céu como está, então um céu que não está cinza na entrada continua tingido. Desmarque se você já neutralizou o fundo com uma amostra de céu escolhida por você.</translation>
     </message>
   </context>
   <context>
@@ -76411,6 +76467,58 @@ Stars this large are out of focus or trailed, or the image has been drizzled or 
 
 Estrelas tão grandes estão fora de foco ou alongadas, ou a imagem passou por drizzle ou foi ampliada muito além da sua amostragem. Calibre o master sem drizzle ou corrija o foco e o rastreamento no telescópio: nenhuma calibração consegue medir um fluxo confiável em estrelas inchadas.</translation>
     </message>
+    <message>
+      <source>The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold the sensor.</source>
+      <translation>O sensor da câmera mono (o chip dela, ex.: IMX571), aplicado a todos os canais. Com uma câmera colorida de disparo único, aqui aparece 100%_QE_CURVE: as curvas da câmera já incluem o sensor.</translation>
+    </message>
+    <message>
+      <source>This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.</source>
+      <translation>O filtro deste canal (ex.: ANTLIA_V_PRO_SERIES_R) em uma câmera mono. Com uma câmera colorida de disparo único, DSLR ou telescópio inteligente, escolha-a em Câmera, acima: estas linhas passam então a mostrar as próprias curvas de cor dela.</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.</source>
+      <translation>Filtros de poluição luminosa ou UV/IR-cut que você adicionou ao caminho óptico, ou (None). As curvas de uma câmera OSC já incluem a própria janela dela.</translation>
+    </message>
+    <message>
+      <source>Narrowband…</source>
+      <translation>Banda estreita…</translation>
+    </message>
+    <message>
+      <source>Narrowband filters from their line and bandwidth: one per channel on a mono camera
+(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.</source>
+      <translation>Filtros de banda estreita a partir da linha e da largura de banda: um por canal em uma câmera
+mono (SHO, HOO), ou um filtro de banda dupla, tripla ou quádrupla na linha LP/Corte.</translation>
+    </message>
+    <message>
+      <source>Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart telescope, choose One-shot colour (OSC) camera under Camera instead.</source>
+      <translation>Escolha aqui os seus filtros R, G e B. Para uma câmera colorida de disparo único, DSLR ou telescópio inteligente, escolha, em vez disso, Câmera colorida de disparo único (OSC) em Câmera.</translation>
+    </message>
+    <message>
+      <source>Pick your mono camera's sensor (its chip) here. For a one-shot colour camera, choose One-shot colour (OSC) camera under Camera instead.</source>
+      <translation>Escolha aqui o sensor da sua câmera mono (o chip dela). Para uma câmera colorida de disparo único, escolha, em vez disso, Câmera colorida de disparo único (OSC) em Câmera.</translation>
+    </message>
+    <message>
+      <source>Every matched star is saturated: there is none to measure a colour from.</source>
+      <translation>Todas as estrelas correspondidas estão saturadas: não há nenhuma da qual medir uma cor.</translation>
+    </message>
+    <message>
+      <source>SASP Viewer</source>
+      <translation>Visualizador SASP</translation>
+    </message>
+    <message>
+      <source>Could not open SASP viewer:
+{0}</source>
+      <translation>Não foi possível abrir o visualizador SASP:
+{0}</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.</source>
+      <translation>Filtros de poluição luminosa ou UV/IR-cut que você adicionou ao caminho óptico, ou (None). As curvas de uma câmera OSC já incluem o vidro de proteção ou o filtro IR-cut embutidos na câmera.</translation>
+    </message>
+    <message>
+      <source>Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.</source>
+      <translation>Antes de calibrar, remove o pedestal de cada canal e deixa o fundo do céu cinza neutro. A calibração mantém a cor do céu como está, então um céu que não está cinza na entrada continua tingido. Desmarque se você já neutralizou o fundo com uma amostra de céu escolhida por você.</translation>
+    </message>
   </context>
   <context>
     <name>SLaPToolkit</name>
@@ -78987,6 +79095,70 @@ Stars this large are out of focus or trailed, or the image has been drizzled or 
 
 Estrelas tão grandes estão fora de foco ou alongadas, ou a imagem passou por drizzle ou foi ampliada muito além da sua amostragem. Calibre o master sem drizzle ou corrija o foco e o rastreamento no telescópio: nenhuma calibração consegue medir um fluxo confiável em estrelas inchadas.</translation>
     </message>
+    <message>
+      <source>This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.</source>
+      <translation>O filtro deste canal (ex.: ANTLIA_V_PRO_SERIES_R) em uma câmera mono. Com uma câmera colorida de disparo único, DSLR ou telescópio inteligente, escolha-a em Câmera, acima: estas linhas passam então a mostrar as próprias curvas de cor dela.</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.</source>
+      <translation>Filtros de poluição luminosa ou UV/IR-cut que você adicionou ao caminho óptico, ou (None). As curvas de uma câmera OSC já incluem a própria janela dela.</translation>
+    </message>
+    <message>
+      <source>Narrowband…</source>
+      <translation>Banda estreita…</translation>
+    </message>
+    <message>
+      <source>Narrowband filters from their line and bandwidth: one per channel on a mono camera
+(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.</source>
+      <translation>Filtros de banda estreita a partir da linha e da largura de banda: um por canal em uma câmera
+mono (SHO, HOO), ou um filtro de banda dupla, tripla ou quádrupla na linha LP/Corte.</translation>
+    </message>
+    <message>
+      <source>Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart telescope, choose One-shot colour (OSC) camera under Camera instead.</source>
+      <translation>Escolha aqui os seus filtros R, G e B. Para uma câmera colorida de disparo único, DSLR ou telescópio inteligente, escolha, em vez disso, Câmera colorida de disparo único (OSC) em Câmera.</translation>
+    </message>
+    <message>
+      <source>Every matched star is saturated: there is none to measure a colour from.</source>
+      <translation>Todas as estrelas correspondidas estão saturadas: não há nenhuma da qual medir uma cor.</translation>
+    </message>
+    <message>
+      <source>The stars do not follow these filter curves well (scalar fit residual {0:.0%}). Check the camera and filters chosen: for a one-shot colour camera pick it under Camera, and add any UV/IR-cut or light-pollution filter you use as LP/Cut.</source>
+      <translation>As estrelas não seguem bem estas curvas de filtro (resíduo do ajuste escalar {0:.0%}). Verifique a câmera e os filtros escolhidos: para uma câmera colorida de disparo único, escolha-a em Câmera, e adicione como LP/Corte qualquer filtro UV/IR-cut ou de poluição luminosa que você use.</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.</source>
+      <translation>Filtros de poluição luminosa ou UV/IR-cut que você adicionou ao caminho óptico, ou (None). As curvas de uma câmera OSC já incluem o vidro de proteção ou o filtro IR-cut embutidos na câmera.</translation>
+    </message>
+    <message>
+      <source>A name for this camera and telescope. With the filters it picks the session runs are saved under, so two rigs with the same filters keep separate histories. Leave blank with one setup. The arrow next to it lists your saved rigs, to fill one in again.</source>
+      <translation>Um nome para esta câmera e telescópio. Junto com os filtros, ele escolhe a sessão em que as execuções são salvas, para que dois equipamentos com os mesmos filtros mantenham históricos separados. Deixe em branco se tiver um só equipamento. A seta ao lado lista os seus equipamentos salvos, para preencher um de novo.</translation>
+    </message>
+    <message>
+      <source>Saved rigs: pick one to fill in its name, camera and filters from its latest run.</source>
+      <translation>Equipamentos salvos: escolha um para preencher o nome, a câmera e os filtros da última execução dele.</translation>
+    </message>
+    <message>
+      <source>No saved rigs yet. Type a name for your rig and calibrate once: the name is saved with its filters.</source>
+      <translation>Ainda não há equipamentos salvos. Digite um nome para o seu equipamento e calibre uma vez: o nome é salvo com os filtros dele.</translation>
+    </message>
+    <message>
+      <source>Camera: {0}</source>
+      <translation>Câmera: {0}</translation>
+    </message>
+    <message>
+      <source>Saved Rigs</source>
+      <translation>Equipamentos salvos</translation>
+    </message>
+    <message>
+      <source>Some of this rig's curves are not in your curve library, so those rows were left as they were:
+{0}</source>
+      <translation>Algumas curvas deste equipamento não estão na sua biblioteca de curvas, então essas linhas ficaram como estavam:
+{0}</translation>
+    </message>
+    <message>
+      <source>Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.</source>
+      <translation>Antes de calibrar, remove o pedestal de cada canal e deixa o fundo do céu cinza neutro. A calibração mantém a cor do céu como está, então um céu que não está cinza na entrada continua tingido. Desmarque se você já neutralizou o fundo com uma amostra de céu escolhida por você.</translation>
+    </message>
   </context>
   <context>
     <name>SSSCLoader</name>
@@ -79111,6 +79283,200 @@ Estrelas tão grandes estão fora de foco ou alongadas, ou a imagem passou por d
     <message>
       <source>Redraw the plot with the choices above. Changing a list does not redraw it by itself.</source>
       <translation>Redesenha o gráfico com as escolhas acima. Alterar uma lista não o redesenha sozinha.</translation>
+    </message>
+    <message>
+      <source>Narrowband…</source>
+      <translation>Banda estreita…</translation>
+    </message>
+    <message>
+      <source>Narrowband filters from their line and bandwidth: one per channel on a mono camera
+(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.</source>
+      <translation>Filtros de banda estreita a partir da linha e da largura de banda: um por canal em uma câmera
+mono (SHO, HOO), ou um filtro de banda dupla, tripla ou quádrupla na linha LP/Corte.</translation>
+    </message>
+    <message>
+      <source>SASP Viewer — a star through your optical chain</source>
+      <translation>Visualizador SASP — uma estrela através da sua cadeia óptica</translation>
+    </message>
+    <message>
+      <source>G2V (Solar)</source>
+      <translation>G2V (solar)</translation>
+    </message>
+    <message>
+      <source>Vega (A0V)</source>
+      <translation>Vega (A0V)</translation>
+    </message>
+    <message>
+      <source>Star</source>
+      <translation>Estrela</translation>
+    </message>
+    <message>
+      <source>The star sent through the chain, from the Pickles library: main-sequence stars
+(V) first, O to M, then subgiants, giants and supergiants; galaxies last.</source>
+      <translation>A estrela enviada pela cadeia, da biblioteca Pickles: primeiro as estrelas da sequência
+principal (V), de O a M, depois subgigantes, gigantes e supergigantes; galáxias por último.</translation>
+    </message>
+    <message>
+      <source>The star that comes out white after calibration, as in SPCC and SSSC. The
+colours below are relative to it.</source>
+      <translation>A estrela que sai branca após a calibração, como no SPCC e no SSSC. As
+cores abaixo são relativas a ela.</translation>
+    </message>
+    <message>
+      <source>Star:</source>
+      <translation>Estrela:</translation>
+    </message>
+    <message>
+      <source>White reference:</source>
+      <translation>Referência de branco:</translation>
+    </message>
+    <message>
+      <source>Optical Chain</source>
+      <translation>Cadeia óptica</translation>
+    </message>
+    <message>
+      <source>The mono camera's sensor QE, applied to every channel. (None) leaves it out, as
+SSSC does (it solves the sensor's response from the stars). With an OSC camera
+this shows 100%_QE_CURVE: the camera's curves hold the sensor.</source>
+      <translation>A QE do sensor da câmera mono, aplicada a todos os canais. (None) a deixa de fora, como
+faz o SSSC (ele obtém a resposta do sensor a partir das estrelas). Com uma câmera OSC
+aqui aparece 100%_QE_CURVE: as curvas da câmera contêm o sensor.</translation>
+    </message>
+    <message>
+      <source>This channel's filter on a mono camera. With an OSC camera, its own
+colour curves show here, greyed out.</source>
+      <translation>O filtro deste canal em uma câmera mono. Com uma câmera OSC, as próprias curvas
+de cor dela aparecem aqui, acinzentadas.</translation>
+    </message>
+    <message>
+      <source>Light-pollution, UV/IR-cut or multi-band filters in the light path,
+or (None).</source>
+      <translation>Filtros de poluição luminosa, UV/IR-cut ou multibanda no caminho óptico,
+ou (None).</translation>
+    </message>
+    <message>
+      <source>R Filter:</source>
+      <translation>Filtro R:</translation>
+    </message>
+    <message>
+      <source>G Filter:</source>
+      <translation>Filtro G:</translation>
+    </message>
+    <message>
+      <source>B Filter:</source>
+      <translation>Filtro B:</translation>
+    </message>
+    <message>
+      <source>LP/Cut 1:</source>
+      <translation>LP/Corte 1:</translation>
+    </message>
+    <message>
+      <source>LP/Cut 2:</source>
+      <translation>LP/Corte 2:</translation>
+    </message>
+    <message>
+      <source>Effective wavelength: where this channel's photons come from, on average, for this star.
+From beyond 700 nm: the share of the channel's photons that are near infrared.
+Signal relative to G: this star's raw counts, before calibration.
+After calibration: this star's colour once the white reference comes out white.</source>
+      <translation>Comprimento de onda efetivo: de onde vêm, em média, os fótons deste canal para esta estrela.
+Acima de 700 nm: a fração dos fótons do canal que estão no infravermelho próximo.
+Sinal relativo a G: as contagens brutas desta estrela, antes da calibração.
+Após a calibração: a cor desta estrela quando a referência de branco sai branca.</translation>
+    </message>
+    <message>
+      <source>Opened with {0}'s optical chain. Changes here are for this plot only; they don't change {0}.</source>
+      <translation>Aberto com a cadeia óptica do {0}. As alterações aqui valem só para este gráfico; não alteram o {0}.</translation>
+    </message>
+    <message>
+      <source>SSSC solves the sensor's response from the stars, so its chain has no sensor: pick yours under Sensor (QE) to see it.</source>
+      <translation>O SSSC obtém a resposta do sensor a partir das estrelas, então a cadeia dele não tem sensor: escolha o seu em Sensor (QE) para vê-lo.</translation>
+    </message>
+    <message>
+      <source>The curve {0} is not in your curve library.</source>
+      <translation>A curva {0} não está na sua biblioteca de curvas.</translation>
+    </message>
+    <message>
+      <source>{0} spectrum (photons, scaled)</source>
+      <translation>Espectro de {0} (fótons, escalado)</translation>
+    </message>
+    <message>
+      <source>{0}: camera curve × LP</source>
+      <translation>{0}: curva da câmera × LP</translation>
+    </message>
+    <message>
+      <source>{0}: filter × QE × LP</source>
+      <translation>{0}: filtro × QE × LP</translation>
+    </message>
+    <message>
+      <source>signal from this star (scaled)</source>
+      <translation>sinal desta estrela (escalado)</translation>
+    </message>
+    <message>
+      <source>Wavelength (nm)</source>
+      <translation>Comprimento de onda (nm)</translation>
+    </message>
+    <message>
+      <source>Throughput / relative signal</source>
+      <translation>Transmissão / sinal relativo</translation>
+    </message>
+    <message>
+      <source>R / G</source>
+      <translation>R / G</translation>
+    </message>
+    <message>
+      <source>B / G</source>
+      <translation>B / G</translation>
+    </message>
+    <message>
+      <source>Main-sequence star colours after calibration (white = {0})</source>
+      <translation>Cores de estrelas da sequência principal após a calibração (branco = {0})</translation>
+    </message>
+    <message>
+      <source>Spectral type</source>
+      <translation>Tipo espectral</translation>
+    </message>
+    <message>
+      <source>Relative to white</source>
+      <translation>Relativo ao branco</translation>
+    </message>
+    <message>
+      <source>Effective wavelength</source>
+      <translation>Comprimento de onda efetivo</translation>
+    </message>
+    <message>
+      <source>From beyond 700 nm</source>
+      <translation>Acima de 700 nm</translation>
+    </message>
+    <message>
+      <source>Signal relative to G</source>
+      <translation>Sinal relativo a G</translation>
+    </message>
+    <message>
+      <source>After calibration (white = {0})</source>
+      <translation>Após a calibração (branco = {0})</translation>
+    </message>
+    <message>
+      <source>Narrowband chain: {0}</source>
+      <translation>Cadeia de banda estreita: {0}</translation>
+    </message>
+    <message>
+      <source>Camera: {0} ({1})</source>
+      <translation>Câmera: {0} ({1})</translation>
+    </message>
+    <message>
+      <source>Effective wavelength: the average wavelength of this channel's photons, for this star.
+Share beyond 700 nm: the share of the channel's photons that are near infrared.
+Signal relative to G: this star's raw counts, before calibration.
+After calibration: this star's colour once the white reference comes out white.</source>
+      <translation>Comprimento de onda efetivo: o comprimento de onda médio dos fótons deste canal, para esta estrela.
+Fração acima de 700 nm: a fração dos fótons do canal que estão no infravermelho próximo.
+Sinal relativo a G: as contagens brutas desta estrela, antes da calibração.
+Após a calibração: a cor desta estrela quando a referência de branco sai branca.</translation>
+    </message>
+    <message>
+      <source>Share beyond 700 nm</source>
+      <translation>Fração acima de 700 nm</translation>
     </message>
   </context>
   <context>
@@ -83589,6 +83955,18 @@ Sobrescrever as suas? (Não mantém as suas e pula essas.)</translation>
     <message>
       <source>Replaces your curves with the pack's.</source>
       <translation>Substitui as suas curvas pelas do pacote.</translation>
+    </message>
+    <message>
+      <source>A label shown in the library's Category column and found by search; it doesn't change the data. An OSC color channel is a color camera's own response (sensor × color filter).
+It also picks the SPCC / SSSC lists a filter shows in: "Luminance / UV-IR cut", "Light-pollution / broadband" and "Dual / multi-band" go to the LP/Cut lists, "Narrowband (single line)" to all of them.</source>
+      <translation>Um rótulo mostrado na coluna Categoria da biblioteca e encontrado pela busca; não altera os dados. Um canal de cor OSC é a resposta própria de uma câmera colorida (sensor × filtro de cor).
+Ele também define em quais listas do SPCC / SSSC um filtro aparece: "Luminance / UV-IR cut", "Light-pollution / broadband" e "Dual / multi-band" vão para as listas LP/Corte, "Narrowband (single line)" para todas elas.</translation>
+    </message>
+    <message>
+      <source>The channel or line this curve passes. With Auto on, it ends the curve's name.
+R, G or B puts a filter in that channel's list in SPCC and SSSC.</source>
+      <translation>O canal ou linha que esta curva deixa passar. Com Auto ativado, ele termina o nome da curva.
+R, G ou B coloca um filtro na lista desse canal no SPCC e no SSSC.</translation>
     </message>
   </context>
   <context>
@@ -103244,6 +103622,58 @@ Só a parte iluminada é contornada, a menos que 'Rotular também o lado não il
       <source>Most stars measured, brightest first with Gaia XP stars preferred. 500 is recommended: dim stars add noise, not accuracy.</source>
       <translation>Máximo de estrelas medidas, das mais brilhantes para as mais fracas, com preferência para estrelas Gaia XP. 500 é o recomendado: estrelas fracas adicionam ruído, não precisão.</translation>
     </message>
+    <message>
+      <source>The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold the sensor.</source>
+      <translation>O sensor da câmera mono (o chip dela, ex.: IMX571), aplicado a todos os canais. Com uma câmera colorida de disparo único, aqui aparece 100%_QE_CURVE: as curvas da câmera já incluem o sensor.</translation>
+    </message>
+    <message>
+      <source>This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.</source>
+      <translation>O filtro deste canal (ex.: ANTLIA_V_PRO_SERIES_R) em uma câmera mono. Com uma câmera colorida de disparo único, DSLR ou telescópio inteligente, escolha-a em Câmera, acima: estas linhas passam então a mostrar as próprias curvas de cor dela.</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.</source>
+      <translation>Filtros de poluição luminosa ou UV/IR-cut que você adicionou ao caminho óptico, ou (None). As curvas de uma câmera OSC já incluem a própria janela dela.</translation>
+    </message>
+    <message>
+      <source>White stars</source>
+      <translation>Estrelas brancas</translation>
+    </message>
+    <message>
+      <source>Equal line flux</source>
+      <translation>Fluxo de linha igual</translation>
+    </message>
+    <message>
+      <source>Used only with one narrowband filter per channel on a mono camera.
+White stars: the white reference star comes out white.
+Equal line flux: equal emission-line energy in each filter's line comes out equal, so the nebula shows its real line ratios; stars come out tinted.</source>
+      <translation>Usado só com um filtro de banda estreita por canal em uma câmera mono.
+Estrelas brancas: a estrela de referência de branco sai branca.
+Fluxo de linha igual: a mesma energia de linha de emissão na linha de cada filtro sai igual, de modo que a nebulosa mostra as proporções reais entre as suas linhas; as estrelas saem tingidas.</translation>
+    </message>
+    <message>
+      <source>Narrowband balance:</source>
+      <translation>Balanço de banda estreita:</translation>
+    </message>
+    <message>
+      <source>Narrowband filter, built from its name</source>
+      <translation>Filtro de banda estreita, montado a partir do nome</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.</source>
+      <translation>Filtros de poluição luminosa ou UV/IR-cut que você adicionou ao caminho óptico, ou (None). As curvas de uma câmera OSC já incluem o vidro de proteção ou o filtro IR-cut embutidos na câmera.</translation>
+    </message>
+    <message>
+      <source>Used only with one narrowband filter per channel on a mono camera.
+White stars: the white reference star comes out white.
+Equal line flux: the same emission-line flux through each filter gives the same signal in each channel, so the nebula shows its real line ratios; stars come out tinted.</source>
+      <translation>Usado só com um filtro de banda estreita por canal em uma câmera mono.
+Estrelas brancas: a estrela de referência de branco sai branca.
+Fluxo de linha igual: o mesmo fluxo de linha de emissão através de cada filtro dá o mesmo sinal em cada canal, de modo que a nebulosa mostra as proporções reais entre as suas linhas; as estrelas saem tingidas.</translation>
+    </message>
+    <message>
+      <source>Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.</source>
+      <translation>Antes de calibrar, remove o pedestal de cada canal e deixa o fundo do céu cinza neutro. A calibração mantém a cor do céu como está, então um céu que não está cinza na entrada continua tingido. Desmarque se você já neutralizou o fundo com uma amostra de céu escolhida por você.</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPreset</name>
@@ -108938,6 +109368,164 @@ Depois clique no botão do planetário no Framing Assistant do NINA ou em um alv
     <message>
       <source>Uses the AI4 satellite models.</source>
       <translation>Usa os modelos de satélites do AI4.</translation>
+    </message>
+  </context>
+  <context>
+    <name>OscCameraChooser</name>
+    <message>
+      <source>Mono camera + filters</source>
+      <translation>Câmera mono + filtros</translation>
+    </message>
+    <message>
+      <source>One-shot colour (OSC) camera</source>
+      <translation>Câmera colorida de disparo único (OSC)</translation>
+    </message>
+    <message>
+      <source>Mono camera + filters: pick your sensor and your R, G and B filters below.
+One-shot colour (OSC) camera: pick the camera, and its own colour curves are used
+for R, G and B (sensor and Bayer filters together). DSLRs and smart telescopes
+are in the OSC camera list.</source>
+      <translation>Câmera mono + filtros: escolha o seu sensor e os seus filtros R, G e B abaixo.
+Câmera colorida de disparo único (OSC): escolha a câmera, e as próprias curvas de cor dela são
+usadas para R, G e B (sensor e filtros Bayer juntos). DSLRs e telescópios
+inteligentes estão na lista de câmeras OSC.</translation>
+    </message>
+    <message>
+      <source>Type to search, e.g. 533 or Seestar</source>
+      <translation>Digite para buscar, ex.: 533 ou Seestar</translation>
+    </message>
+    <message>
+      <source>Your one-shot colour camera, DSLR or smart telescope. Type part of its name to
+search. Cameras with the same sensor share its curves; the tooltip of each
+entry names the sensor and where its curves came from.</source>
+      <translation>Sua câmera colorida de disparo único, DSLR ou telescópio inteligente. Digite parte do
+nome para buscar. Câmeras com o mesmo sensor compartilham as curvas dele; a dica de cada
+item indica o sensor e de onde vieram as curvas.</translation>
+    </message>
+    <message>
+      <source>Camera:</source>
+      <translation>Câmera:</translation>
+    </message>
+    <message>
+      <source>OSC camera:</source>
+      <translation>Câmera OSC:</translation>
+    </message>
+  </context>
+  <context>
+    <name>SpectralNarrowband</name>
+    <message>
+      <source>White stars</source>
+      <translation>Estrelas brancas</translation>
+    </message>
+    <message>
+      <source>Equal line flux</source>
+      <translation>Fluxo de linha igual</translation>
+    </message>
+    <message>
+      <source>Narrowband balance:</source>
+      <translation>Balanço de banda estreita:</translation>
+    </message>
+    <message>
+      <source>Narrowband filter: {0} (built from its name)</source>
+      <translation>Filtro de banda estreita: {0} (montado a partir do nome)</translation>
+    </message>
+    <message>
+      <source>With one narrowband filter per channel:
+White stars — the white reference star comes out white (the starlight through each filter sets the balance).
+Equal line flux — equal emission-line energy in each filter's line comes out equal, so the nebula's colours show its real line ratios; stars come out tinted.</source>
+      <translation>Com um filtro de banda estreita por canal:
+Estrelas brancas — a estrela de referência de branco sai branca (a luz estelar que passa por cada filtro define o balanço).
+Fluxo de linha igual — a mesma energia de linha de emissão na linha de cada filtro sai igual, de modo que as cores da nebulosa mostram as proporções reais entre as suas linhas; as estrelas saem tingidas.</translation>
+    </message>
+    <message>
+      <source>Narrowband Filters</source>
+      <translation>Filtros de banda estreita</translation>
+    </message>
+    <message>
+      <source>Mono camera: one narrowband filter per channel</source>
+      <translation>Câmera mono: um filtro de banda estreita por canal</translation>
+    </message>
+    <message>
+      <source>Multi-band filter (dual, tri or quad band) in the light path, e.g. on an OSC camera</source>
+      <translation>Filtro multibanda (banda dupla, tripla ou quádrupla) no caminho óptico, ex.: em uma câmera OSC</translation>
+    </message>
+    <message>
+      <source>Filter per channel</source>
+      <translation>Filtro por canal</translation>
+    </message>
+    <message>
+      <source>{0} channel:</source>
+      <translation>Canal {0}:</translation>
+    </message>
+    <message>
+      <source>FWHM:</source>
+      <translation>FWHM:</translation>
+    </message>
+    <message>
+      <source>Palette:</source>
+      <translation>Paleta:</translation>
+    </message>
+    <message>
+      <source>SHO</source>
+      <translation>SHO</translation>
+    </message>
+    <message>
+      <source>HOO</source>
+      <translation>HOO</translation>
+    </message>
+    <message>
+      <source>R = {0}, G = {1}, B = {2}</source>
+      <translation>R = {0}, G = {1}, B = {2}</translation>
+    </message>
+    <message>
+      <source>Bands of the filter</source>
+      <translation>Bandas do filtro</translation>
+    </message>
+    <message>
+      <source>Put it in:</source>
+      <translation>Colocar em:</translation>
+    </message>
+    <message>
+      <source>LP/Cut Filter1</source>
+      <translation>Filtro LP/Corte 1</translation>
+    </message>
+    <message>
+      <source>LP/Cut Filter2</source>
+      <translation>Filtro LP/Corte 2</translation>
+    </message>
+    <message>
+      <source>Use the bandwidth (FWHM) your filter's maker publishes. In fast optics (about f/4 and faster) the passband shifts a few nm to the blue and widens: use the maker's fast-optics figures, or add 1–2 nm to the FWHM. The filters are saved to your curve library, where the Filter / Sensor Curve Manager can edit them.</source>
+      <translation>Use a largura de banda (FWHM) publicada pelo fabricante do seu filtro. Em ópticas rápidas (cerca de f/4 e mais rápidas) a banda passante se desloca alguns nm para o azul e se alarga: use os valores do fabricante para ópticas rápidas, ou some 1–2 nm à FWHM. Os filtros são salvos na sua biblioteca de curvas, onde o Gerenciador de Curvas de Filtro / Sensor pode editá-los.</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>OK</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Cancelar</translation>
+    </message>
+    <message>
+      <source>The filter's bandwidth (FWHM), as its maker publishes it.</source>
+      <translation>A largura de banda (FWHM) do filtro, como o fabricante a publica.</translation>
+    </message>
+    <message>
+      <source>Tick at least one band.</source>
+      <translation>Marque pelo menos uma banda.</translation>
+    </message>
+    <message>
+      <source>Could not save the filters to your curve library:
+{0}</source>
+      <translation>Não foi possível salvar os filtros na sua biblioteca de curvas:
+{0}</translation>
+    </message>
+    <message>
+      <source>With one narrowband filter per channel:
+White stars — the white reference star comes out white (the starlight through each filter sets the balance).
+Equal line flux — the same emission-line flux through each filter gives the same signal in each channel, so the nebula's colours show its real line ratios; stars come out tinted.</source>
+      <translation>Com um filtro de banda estreita por canal:
+Estrelas brancas — a estrela de referência de branco sai branca (a luz estelar que passa por cada filtro define o balanço).
+Fluxo de linha igual — o mesmo fluxo de linha de emissão através de cada filtro dá o mesmo sinal em cada canal, de modo que as cores da nebulosa mostram as proporções reais entre as suas linhas; as estrelas saem tingidas.</translation>
     </message>
   </context>
 </TS>

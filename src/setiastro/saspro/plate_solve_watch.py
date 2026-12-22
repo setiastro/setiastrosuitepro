@@ -11,8 +11,10 @@
 #       candidate puts them; the right one lands on the stars and turns green
 #    4. seeded: the catalogue as each search position puts it
 #    5. the star pairs the matcher found, then the fit
-#    6. solved: the RA/Dec grid, a compass, the field size, and every
-#       catalogue star checked green / amber / red as in the match map
+#    6. solved: the RA/Dec grid, a compass, the field size, the sky chart
+#       layers an image view's WCS overlay draws (constellations, deep-sky
+#       objects, star names: Settings > WCS + Chart Overlay > Layers), and
+#       every catalogue star checked green / amber / red as in the match map
 #
 #  ASTAP and Astrometry.net run as outside programs; for them it shows the
 #  image and their status lines only.
@@ -34,7 +36,9 @@ import sys
 import threading
 
 import numpy as np
-from PyQt6.QtCore import QObject, QPointF, QRectF, QThread, QTimer, Qt, pyqtSignal
+from PyQt6.QtCore import (
+    QObject, QPointF, QRectF, QSettings, QThread, QTimer, Qt, pyqtSignal,
+)
 from PyQt6.QtGui import QColor, QFont, QImage, QPainter, QPalette, QPen, QPolygonF
 from PyQt6.QtWidgets import (
     QApplication, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget,
@@ -391,7 +395,7 @@ def sky_overlay(header, w: int, h: int) -> dict:
     except Exception:
         scale = float("nan")
     return dict(lines=lines, north=north, east=east, ra=ra0, dec=dec0,
-                fov=(fov_w, fov_h), scale=scale)
+                fov=(fov_w, fov_h), scale=scale, wcs=wcs)
 
 
 class _CheckWorker(QThread):
@@ -416,6 +420,25 @@ class _CheckWorker(QThread):
             res = f"{type(e).__name__}: {e}"
         finally:
             self._image = None
+        self.done.emit(self._gen, res)
+
+
+class _ChartDataWorker(QThread):
+    """The sky chart's catalogues, off the GUI thread: they load once per
+    session, about a second the first time (skychart_engine.get_data)."""
+    done = pyqtSignal(int, object)
+
+    def __init__(self, gen: int, cfg: dict):
+        super().__init__(None)
+        self._gen = gen
+        self._cfg = cfg
+
+    def run(self):
+        try:
+            from setiastro.saspro import skychart_engine as sce
+            res = (self._cfg, sce.get_data(log=lambda _m: None))
+        except Exception as e:
+            res = f"{type(e).__name__}: {e}"
         self.done.emit(self._gen, res)
 
 
@@ -446,6 +469,15 @@ class _SolveCanvas(QWidget):
         self._anim = QTimer(self)
         self._anim.setInterval(30)
         self._anim.timeout.connect(self._tick)
+        # The sky chart layers: (cfg, data), and the picture-sized image they
+        # were last painted into with the (w, h, dpr) it was painted for.
+        self._chart = None
+        self._chart_img = None
+        self._chart_key = None
+        self._chart_timer = QTimer(self)
+        self._chart_timer.setSingleShot(True)
+        self._chart_timer.setInterval(150)
+        self._chart_timer.timeout.connect(self._render_chart)
 
     # ---- content ----
     def set_image(self, image) -> None:
@@ -461,6 +493,7 @@ class _SolveCanvas(QWidget):
     def clear(self) -> None:
         self._stars = self._quads = self._cat = self._pairs = None
         self._final = self._sky = None
+        self._drop_chart()
         self._shown = 0
         self._anim.stop()
         self.update()
@@ -474,6 +507,7 @@ class _SolveCanvas(QWidget):
         self._stars = xy
         self._quads = self._cat = self._pairs = None
         self._final = self._sky = None
+        self._drop_chart()
         self._shown = 0
         self._anim.start()
         self.update()
@@ -501,12 +535,89 @@ class _SolveCanvas(QWidget):
     def set_sky(self, sky) -> None:
         self._sky = sky
         self._stars = self._quads = self._cat = self._pairs = None
+        self._drop_chart()
         self._anim.stop()
         self.update()
 
     def set_final(self, xy, cls) -> None:
         self._final = (np.asarray(xy, np.float32).reshape(-1, 2),
                        np.asarray(cls).ravel())
+        self.update()
+
+    def set_chart(self, cfg: dict, data) -> None:
+        """The sky chart layers an image view's WCS overlay draws, over the
+        solved frame, placed by the solution's full WCS (distortion
+        included). cfg is skychart_engine.wcs_overlay_config()."""
+        if self._sky is None or self._sky.get("wcs") is None:
+            return
+        self._chart = (cfg, data)
+        self._chart_img = self._chart_key = None
+        self._render_chart()
+
+    def _drop_chart(self) -> None:
+        self._chart = self._chart_img = self._chart_key = None
+        self._chart_timer.stop()
+
+    def _chart_size(self):
+        fr = self._frame()
+        if fr is None:
+            return None
+        s = fr[2]
+        return (int(round(self._w * s)), int(round(self._h * s)),
+                float(self.devicePixelRatioF()))
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        if self._chart is not None:
+            self._chart_timer.start()
+
+    def _render_chart(self) -> None:
+        """Paint the chart layers into an image the size of the picture on
+        screen; paintEvent only copies it. A render takes 0.1-1 s, so a
+        resize shows the old one scaled and re-renders once it settles.
+        Labels keep their size on screen, as in the view: a bigger window
+        shows more of them."""
+        if self._chart is None or self._sky is None or self._sky.get("wcs") is None:
+            return
+        key = self._chart_size()
+        if key is None or key[0] < 2 or key[1] < 2:
+            return
+        dw, dh, dpr = key
+        s = self._frame()[2]                        # the grid's own scale
+        cfg, data = self._chart
+        img = QImage(max(1, int(round(dw * dpr))), max(1, int(round(dh * dpr))),
+                     QImage.Format.Format_ARGB32_Premultiplied)
+        img.setDevicePixelRatio(dpr)
+        img.fill(Qt.GlobalColor.transparent)
+        p = QPainter(img)
+        try:
+            import warnings
+            from setiastro.saspro import skychart_engine as sce
+            p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+            # The chart puts pixel x at x * s; this canvas draws pixel centres.
+            p.translate(0.5 * s, 0.5 * s)
+            dso_mag = float(cfg.get("dso_mag", 0.0))
+            # Lines leaving the frame ask a distorted WCS for points it cannot
+            # invert; astropy warns, and those points are skipped anyway.
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+                warnings.simplefilter("ignore", UserWarning)
+                sce.paint_wcs_overlay(
+                    p, self._sky["wcs"], self._w, self._h, s, data,
+                    layers=cfg["layers"],
+                    dso_mag=(dso_mag if dso_mag > 0 else None),
+                    text_scale=float(cfg.get("text_scale", 1.6)),
+                    graphics_scale=float(cfg.get("graphics_scale", 1.3)),
+                    log=lambda _m: None)
+        except Exception as e:
+            print(f"[PlateSolver] Watch it solve: sky chart not drawn: "
+                  f"{type(e).__name__}: {e}")
+            self._chart = None                      # no retry on every resize
+            return
+        finally:
+            p.end()
+        self._chart_img = img
+        self._chart_key = key
         self.update()
 
     def _tick(self):
@@ -586,6 +697,11 @@ class _SolveCanvas(QWidget):
                     p.setPen(QPen(col, 1.0))
                     for x, y in xy[cls == want]:
                         p.drawEllipse(pt(x, y), 4.5, 4.5)
+            if self._chart_img is not None:
+                # Scaled while a resize settles; re-rendered after it.
+                p.drawImage(target, self._chart_img)
+                if self._chart_key != self._chart_size() and not self._chart_timer.isActive():
+                    self._chart_timer.start()
             if self._sky is not None:
                 self._draw_grid_labels(p, pt, target)
             p.setClipping(False)
@@ -936,6 +1052,7 @@ class PlateSolveWatchWindow(QWidget):
                 _fmt_ra_hms(sky["ra"]), _fmt_dec_dms(sky["dec"]),
                 (f"{scale:.3f}" if scale is not None and np.isfinite(scale) else "?"),
                 _fmt_fov(sky["fov"][0]), _fmt_fov(sky["fov"][1])))
+        self._start_chart(gen)
         if image is None:
             return
         self.lbl_status.setText(self.tr("Checking every catalogue star in the field\u2026"))
@@ -944,6 +1061,41 @@ class PlateSolveWatchWindow(QWidget):
         _RUNNING.add(worker)
         worker.finished.connect(lambda wk=worker: (_RUNNING.discard(wk), wk.deleteLater()))
         worker.start()
+
+    def _start_chart(self, gen: int) -> None:
+        """The sky chart layers over the solved frame: the ones picked for
+        image views (Settings > WCS + Chart Overlay > Layers), none when all
+        are off. Their catalogues load on a worker; the chart appears when
+        they are in."""
+        try:
+            from setiastro.saspro import skychart_engine as sce
+            cfg = sce.wcs_overlay_config(QSettings())
+        except Exception as e:
+            print(f"[PlateSolver] Watch it solve: sky chart not drawn: "
+                  f"{type(e).__name__}: {e}")
+            return
+        if not any(cfg["layers"].values()):
+            return
+        worker = _ChartDataWorker(gen, cfg)
+        worker.done.connect(self._on_chart_data)
+        _RUNNING.add(worker)
+        worker.finished.connect(lambda wk=worker: (_RUNNING.discard(wk), wk.deleteLater()))
+        worker.start()
+
+    def _on_chart_data(self, gen: int, res) -> None:
+        try:
+            from PyQt6 import sip
+            if sip.isdeleted(self):
+                return
+        except Exception:
+            return
+        if gen != self._gen:
+            return                                  # a newer solve took over
+        if isinstance(res, str):
+            print(f"[PlateSolver] Watch it solve: sky chart not drawn: {res}")
+            return
+        cfg, data = res
+        self.canvas.set_chart(cfg, data)
 
     def _on_check_done(self, gen: int, res) -> None:
         try:

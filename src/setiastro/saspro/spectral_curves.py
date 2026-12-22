@@ -3057,14 +3057,18 @@ class SpectralCurveManager(QDialog):
         self.cat_combo = QComboBox()
         self.cat_combo.setToolTip(self.tr(
             "A label shown in the library's Category column and found by search; it doesn't change "
-            "the data. An OSC color channel is a color camera's own response (sensor × color filter)."))
+            "the data. An OSC color channel is a color camera's own response (sensor × color filter).\n"
+            "It also picks the SPCC / SSSC lists a filter shows in: \"Luminance / UV-IR cut\", "
+            "\"Light-pollution / broadband\" and \"Dual / multi-band\" go to the LP/Cut lists, "
+            "\"Narrowband (single line)\" to all of them."))
         self.cat_combo.currentIndexChanged.connect(lambda *_: self._mark_dirty())
         form.addRow(self.tr("Category:"), self.cat_combo)
         self.chan_combo = QComboBox()
         for code, lbl in CHANNEL_CHOICES:
             self.chan_combo.addItem(lbl, code)
         self.chan_combo.setToolTip(self.tr(
-            "The channel or line this curve passes. With Auto on, it ends the curve's name."))
+            "The channel or line this curve passes. With Auto on, it ends the curve's name.\n"
+            "R, G or B puts a filter in that channel's list in SPCC and SSSC."))
         self.chan_combo.currentIndexChanged.connect(lambda *_: self._on_label_changed())
         form.addRow(self.tr("Channel:"), self.chan_combo)
         for w in (self.kind_combo, self.cat_combo, self.chan_combo):

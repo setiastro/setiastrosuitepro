@@ -131,9 +131,13 @@ exact for any sharpness.</p>
       R/G/B and LP/Cut lists; <i>Sensor (QE)</i> curves appear in SPCC's Sensor list.</td></tr>
   <tr><td><b>Category</b></td><td>RGB channel, luminance / UV-IR cut, light-pollution,
       narrowband, dual / multi-band, OSC color channel (sensor &times; CFA),
-      photometric band; or sensor QE / ideal reference.</td></tr>
+      photometric band; or sensor QE / ideal reference. For a filter it also picks
+      the SPCC / SSSC lists it shows in: luminance / UV-IR cut, light-pollution and
+      dual / multi-band go to the LP/Cut lists, narrowband to all of them.</td></tr>
   <tr><td><b>Channel</b></td><td>R, G, B, L, H&alpha;, H&beta;, O&nbsp;III, S&nbsp;II, N&nbsp;II,
-      multi-line&hellip;</td></tr>
+      multi-line&hellip; R, G or B puts a filter in that channel's list. A filter
+      with neither label set (and no R, G or B ending its name) shows in every
+      list.</td></tr>
   <tr><td><b>Maker / Model</b></td><td>Manufacturer and product. With <b>Auto</b> on,
       the curve's name is built from these, e.g. <code>ANTLIA_V-PRO_SERIES_R</code>,
       matching the built-in naming.</td></tr>

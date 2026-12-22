@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { background:#1b1b1b; color:#dcdcdc; font-family:"Segoe UI",sans-serif;
+         font-size:13px; line-height:1.55; margin:18px; }
+  h1 { color:#3dbf9f; font-size:21px; margin:0 0 4px 0; }
+  h2 { color:#3dbf9f; font-size:16px; margin:22px 0 6px 0;
+       border-bottom:1px solid #333; padding-bottom:3px; }
+  h3 { color:#8fd7c6; font-size:14px; margin:14px 0 4px 0; }
+  p, li, td, th { color:#dcdcdc; }
+  b, strong { color:#ffffff; }
+  code { background:#2a2a2a; color:#9fe0cf; padding:1px 4px; border-radius:3px;
+         font-family:Consolas,"DejaVu Sans Mono",monospace; }
+  .eq { background:#141414; border:1px solid #333; border-left:3px solid #3dbf9f;
+        padding:9px 13px; margin:9px 0; color:#e6e6e6;
+        font-family:Consolas,"DejaVu Sans Mono",monospace; font-size:13px;
+        white-space:pre-wrap; }
+  ul { margin:4px 0; } li { margin:3px 0; }
+  table { border-collapse:collapse; margin:8px 0; }
+  th, td { border:1px solid #333; padding:5px 10px; text-align:left; vertical-align:top; }
+  th { background:#262626; color:#3dbf9f; }
+  .sub { color:#9a9a9a; font-size:12px; margin-top:0; }
+  .tip { background:#20302c; border-left:3px solid #3dbf9f; padding:8px 12px;
+         margin:10px 0; color:#cfe8e0; }
+  .warn { background:#302820; border-left:3px solid #d4a037; padding:8px 12px;
+          margin:10px 0; color:#e8d9b8; }
+  .workflow { background:#17202a; border:1px solid #2c4860; border-left:3px solid #4aa0d4;
+              padding:8px 12px; margin:10px 0; color:#cde3f0; }
+</style>
+</head>
+<body>
+
+<h1>Stacking Suite from the Command Line</h1>
+<p class="sub">Run the Stacking Suite's <b>Run Full Pipeline</b> with no window: build the master darks and flats, calibrate, register and integrate, with your own Stacking Suite settings. For scripts, scheduled jobs and imaging software that hands off a night's frames.</p>
+
+<div class="workflow"><b>In one line</b><br>
+<code>setiastrosuitepro stack -i ./M42 -o ./M42/stacking</code> &rarr; the stacks are in <code>./M42/stacking/Master_Light</code>.<br>
+It is the window's own run, not a second engine: the same intake, the same masters picked for each group of lights, the same registration Sets, rejection, weighting and drizzle, the same folder layout.</div>
+
+<h2>Examples</h2>
+<div class="eq"># A night's frames in one folder: lights, darks, flats and masters together
+setiastrosuitepro stack -i ./M42 -o ./M42/stacking
+
+# Lights with their calibration given separately (raw frames or masters)
+setiastrosuitepro stack -i ./lights --darks ./darks --flats ./flats -o ./stacking
+
+# Masters you already have, drizzled 2x, Winsorized rejection
+setiastrosuitepro stack -i ./lights --darks MasterDark_300s.fit --flats ./masters/flats -o ./stacking --drizzle 2 --rejection winsorized
+
+# Your saved profile, or a settings file from Export Settings, for this run only
+setiastrosuitepro stack -i ./lights -o ./stacking --profile "Narrowband"
+setiastrosuitepro stack -i ./lights -o ./stacking --settings my_stacking.json
+
+# What the run would make, without running it
+setiastrosuitepro stack -i ./M42 -o ./M42/stacking --list</div>
+
+<h2>The frames</h2>
+<ul>
+  <li><b>-i</b> takes files and folders. Folders are searched with their subfolders, and the Suite's own output folders (<i>Calibrated</i>, <i>Aligned_Images</i>, <i>Master_Light</i>&hellip;) are skipped, so the stacking folder may sit inside the folder of frames. Each file goes where its <code>IMAGETYP</code> card, else its file or folder name, says, exactly as <b>Add Directory</b> sorts it: lights to the Lights tab, raw darks and flats to theirs, masters to the master lists, finished stacks left out. A file that says nothing is taken as a light.</li>
+  <li><b>--darks</b> and <b>--flats</b> take frames or masters in the same way; a file that says nothing is taken as a dark or a flat. Flat darks go with the darks. A file named in two places goes in once, where it was named first (darks, then flats, then lights).</li>
+  <li><b>--bias FILE</b> subtracts a master bias from every light (CCD cameras; CMOS cameras don't need one).</li>
+  <li><b>--reference FILE</b> registers to that frame. Without it the Suite picks the best frame, as with <i>Auto-accept</i> on.</li>
+  <li>Frames with no <code>FILTER</code> card are grouped as <i>Unknown</i>.</li>
+</ul>
+
+<h2>The stacking folder (-o)</h2>
+<p><b>-o</b> is the stacking folder, created if needed. It gets the usual layout: <code>Calibrated/</code>, <code>Aligned_Images/</code>, <code>Master_Calibration_Files/</code> (masters built from raw darks and flats) and the stacks in <code>Master_Light/</code>, named as the window names them. Calibrated and aligned frames that an earlier run of the same lights left there are reused, as <b>Run Full Pipeline</b> does; <b>--clean</b> calibrates and registers everything again (the Pipeline tab's <i>Force clean slate</i>).</p>
+
+<h2>Settings</h2>
+<p>The run uses a <b>copy</b> of your Stacking Suite settings, made when it starts and deleted when it ends, so nothing it does is written back to SASpro. These change the copy, in this order:</p>
+<table>
+  <tr><th>Option</th><th>What it does</th></tr>
+  <tr><td><code>--recommended</code><br><code>--profile NAME</code></td><td>Start from Frank's recommended settings, or one of your saved profiles, instead of your current settings.</td></tr>
+  <tr><td><code>--settings FILE</code></td><td>A file from the Stacking Suite's <b>Export Settings</b>, applied on top.</td></tr>
+  <tr><td><code>--rejection NAME</code></td><td><code>winsorized</code>, <code>kappa-sigma</code>, <code>esd</code>, <code>trimmed</code>, <code>biweight</code>, <code>modz</code>, <code>average</code>, <code>median</code> or <code>max</code>.</td></tr>
+  <tr><td><code>--drizzle 1|2|3</code><br><code>--no-drizzle</code></td><td>Also drizzle each master at that scale, or not.</td></tr>
+  <tr><td><code>--weighting MODE</code></td><td><code>balanced</code>, <code>psf</code>, <code>snr</code> or <code>stars</code>.</td></tr>
+  <tr><td><code>--autocrop</code><br><code>--no-autocrop</code></td><td>Also save an auto-cropped copy of each master, or not.</td></tr>
+  <tr><td><code>--set KEY=VALUE</code></td><td>Any other setting, by its key as Export Settings writes it (<code>stacking/</code> may be left off), for example <code>--set sigma_high=2.5</code>. May be given more than once.</td></tr>
+</table>
+<p>The master lists saved in the window and a reference frame picked by hand are not carried over: a run uses only the frames and masters it is given.</p>
+
+<h2>Questions the window would ask</h2>
+<p>Where the window stops and asks, the command takes the answer <b>Run Full Pipeline</b> leans to and prints both the question and the answer (lines starting <code>-&gt;</code>), so the log shows every decision made for you:</p>
+<ul>
+  <li><b>Before the run</b> (<a href="stacking_suite.html#prerun">the pre-run check</a>): it runs with your settings, except where a later step would ask again and recommend a change: ESD rejection on a stack too shallow for it switches to Winsorized, and CFA drizzle on too few frames uses the debayered frames. Mismatched darks or flats are reported and used as picked.</li>
+  <li><b>The reference frame</b> is accepted (<i>Auto-accept</i>).</li>
+  <li><b>Sub rejection</b> applies its automatic rule; the interactive review is not shown.</li>
+  <li><b>Not enough free space</b> in the stacking folder stops the run: give another <b>-o</b>.</li>
+</ul>
+<p><b>--strict</b> stops at the first question instead, and prints it; nothing after it runs (exit code 3). Use it when a script should never get an answer it didn't choose.</p>
+
+<h2>Checking before you run: --list</h2>
+<p><b>--list</b> reads the frames, then prints the run summary that Run Full Pipeline shows before it starts (what it builds, calibrates and reuses, and each master it makes with its frame count and total exposure) and the dark and flat each group of lights would use, with the same warnings as the Lights tab. Nothing is written. Masters that the run would build from raw darks and flats don't exist yet, so those groups show <i>Auto: none fits</i>.</p>
+
+<h2>Output, stopping and exit codes</h2>
+<ul>
+  <li>The Suite's log goes to the error stream, so the output stream carries only the <b>--json</b> result (the stacks, the calibration masters made, every question and its answer, errors, run time and the run summary). <b>-q</b> shows only errors; <b>--verbose</b> also shows the Suite's debug lines.</li>
+  <li><b>Ctrl+C</b> stops after the frame in hand, as the Monitor's Stop does; a second Ctrl+C quits at once.</li>
+  <li>Exit codes: <b>0</b> the run finished, <b>1</b> it failed or was stopped, <b>2</b> a usage or file problem (no light frames, a settings file that can't be read&hellip;), <b>3</b> <b>--strict</b> stopped at a question.</li>
+</ul>
+<p><code>setiastrosuitepro stack --help</code> lists every option.</p>
+
+<h2>What it leaves out</h2>
+<p>Comet stacking, multi-frame deconvolution, star trails and the interactive reviews (flat strength, sub review, reference review) stay in the window for now: the command turns them off for its run. <a href="quick_stack.html">Quick Stack</a> has its own command, <code>setiastrosuitepro quickstack</code>, for a fast look at a night's data.</p>
+
+</body>
+</html>

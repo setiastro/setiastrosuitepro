@@ -11395,6 +11395,15 @@ class StackingSuiteDialog(QDialog):
             self.calibrate_lights()
 
     def _register_clicked(self):
+        # Calibration's hand-off (Full Pipeline, Calibrate with auto-register)
+        # clicks this button in code. The check before calibration already
+        # covered integration, and the answers it left in _prerun_decisions
+        # are what the ESD / CFA guards read: a second gate emptied them and
+        # put the same questions back mid-run.
+        if getattr(self, "_register_handoff", False):
+            self._register_handoff = False
+            self.register_images()
+            return
         if self._prerun_gate(("integrate",), prefer_reg_tree=True):
             self.register_images()
 
@@ -27702,7 +27711,9 @@ class StackingSuiteDialog(QDialog):
                 if hasattr(self, "register_images_btn") \
                         and self.register_images_btn is not None:
                     if not getattr(self, "_registration_busy", False):
+                        self._register_handoff = True     # checked before calibration
                         self.register_images_btn.click()
+                        self._register_handoff = False    # used, or the button was off
                     else:
                         self.update_status(
                             "ℹ️ Registration already in progress; auto-run skipped."
@@ -28258,7 +28269,9 @@ class StackingSuiteDialog(QDialog):
                     if hasattr(self, "register_images_btn") \
                             and self.register_images_btn is not None:
                         if not getattr(self, "_registration_busy", False):
+                            self._register_handoff = True     # checked before calibration
                             self.register_images_btn.click()
+                            self._register_handoff = False    # used, or the button was off
                         else:
                             self.update_status(("ℹ️ Registration already in progress; "
                                 "auto-run skipped."))
@@ -29608,7 +29621,9 @@ class StackingSuiteDialog(QDialog):
                 if hasattr(self, "register_images_btn") \
                         and self.register_images_btn is not None:
                     if not getattr(self, "_registration_busy", False):
+                        self._register_handoff = True     # checked before calibration
                         self.register_images_btn.click()
+                        self._register_handoff = False    # used, or the button was off
                     else:
                         self.update_status(
                             "ℹ️ Registration already in progress; auto-run skipped."

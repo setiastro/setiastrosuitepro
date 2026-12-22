@@ -57651,6 +57651,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Image Compare</source>
       <translation>画像比較</translation>
     </message>
+    <message>
+      <source>Stacking Suite from the Command Line</source>
+      <translation>コマンドラインからの Stacking Suite</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -66158,6 +66162,58 @@ Stars this large are out of focus or trailed, or the image has been drizzled or 
       <translation>検出されたすべての星が大きすぎて測定できません: 上限はハーフフラックス半径 (HFR) 10 px で、この画像の中央値は {0} です。
 
 これほど大きな星像は、ピント外れや星の流れ、あるいはドリズルや拡大でサンプリングを大きく超えた画像であることを示しています。ドリズルしていないマスターをキャリブレーションするか、望遠鏡側でピントと追尾を直してください: 肥大した星像では、どのキャリブレーションでも信頼できるフラックスは測定できません。</translation>
+    </message>
+    <message>
+      <source>The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold the sensor.</source>
+      <translation>モノクロカメラのセンサー (そのチップ、例: IMX571)。すべてのチャネルに適用されます。ワンショットカラーカメラでは 100%_QE_CURVE と表示されます: カメラのカーブに既にセンサーが含まれています。</translation>
+    </message>
+    <message>
+      <source>This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.</source>
+      <translation>モノクロカメラでのこのチャネルのフィルター (例: ANTLIA_V_PRO_SERIES_R)。ワンショットカラーカメラ、デジタル一眼レフ、スマート望遠鏡の場合は、上の「カメラ」で選択してください: これらの行にそのカメラ独自のカラーカーブが表示されます。</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.</source>
+      <translation>光路に追加した光害カットフィルターや UV/IR カットフィルター、または (None)。OSC カメラのカーブには、カメラ自体の保護ウィンドウが既に含まれています。</translation>
+    </message>
+    <message>
+      <source>Narrowband…</source>
+      <translation>ナローバンド…</translation>
+    </message>
+    <message>
+      <source>Narrowband filters from their line and bandwidth: one per channel on a mono camera
+(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.</source>
+      <translation>輝線と帯域幅からナローバンドフィルターを作成します: モノクロカメラではチャネルごとに 1 枚
+(SHO、HOO)、または LP/カット の行にデュアル、トライ、クアッドバンドのフィルターを 1 枚。</translation>
+    </message>
+    <message>
+      <source>Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart telescope, choose One-shot colour (OSC) camera under Camera instead.</source>
+      <translation>ここで R、G、B のフィルターを選択してください。ワンショットカラーカメラ、デジタル一眼レフ、スマート望遠鏡の場合は、代わりに「カメラ」で「ワンショットカラー (OSC) カメラ」を選択してください。</translation>
+    </message>
+    <message>
+      <source>Pick your mono camera's sensor (its chip) here. For a one-shot colour camera, choose One-shot colour (OSC) camera under Camera instead.</source>
+      <translation>ここでモノクロカメラのセンサー (そのチップ) を選択してください。ワンショットカラーカメラの場合は、代わりに「カメラ」で「ワンショットカラー (OSC) カメラ」を選択してください。</translation>
+    </message>
+    <message>
+      <source>Every matched star is saturated: there is none to measure a colour from.</source>
+      <translation>一致した星がすべて飽和しています: 色を測定できる星がありません。</translation>
+    </message>
+    <message>
+      <source>SASP Viewer</source>
+      <translation>SASP ビューアー</translation>
+    </message>
+    <message>
+      <source>Could not open SASP viewer:
+{0}</source>
+      <translation>SASP ビューアーを開けませんでした:
+{0}</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.</source>
+      <translation>光路に追加した光害カットフィルターや UV/IR カットフィルター、または (None)。OSC カメラのカーブには、カメラに内蔵された保護ガラスまたは IR カットフィルターが既に含まれています。</translation>
+    </message>
+    <message>
+      <source>Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.</source>
+      <translation>キャリブレーションの前に、各チャンネルのペデスタルを除去し、空の背景をニュートラルグレーにします。キャリブレーションは空の色をそのまま保つため、入力時に灰色でない空は色かぶりが残ります。自分で選んだ空のサンプルで背景をすでに中性化している場合は、チェックを外してください。</translation>
     </message>
   </context>
   <context>
@@ -76239,6 +76295,58 @@ Stars this large are out of focus or trailed, or the image has been drizzled or 
 
 これほど大きな星像は、ピント外れや星の流れ、あるいはドリズルや拡大でサンプリングを大きく超えた画像であることを示しています。ドリズルしていないマスターをキャリブレーションするか、望遠鏡側でピントと追尾を直してください: 肥大した星像では、どのキャリブレーションでも信頼できるフラックスは測定できません。</translation>
     </message>
+    <message>
+      <source>The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold the sensor.</source>
+      <translation>モノクロカメラのセンサー (そのチップ、例: IMX571)。すべてのチャネルに適用されます。ワンショットカラーカメラでは 100%_QE_CURVE と表示されます: カメラのカーブに既にセンサーが含まれています。</translation>
+    </message>
+    <message>
+      <source>This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.</source>
+      <translation>モノクロカメラでのこのチャネルのフィルター (例: ANTLIA_V_PRO_SERIES_R)。ワンショットカラーカメラ、デジタル一眼レフ、スマート望遠鏡の場合は、上の「カメラ」で選択してください: これらの行にそのカメラ独自のカラーカーブが表示されます。</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.</source>
+      <translation>光路に追加した光害カットフィルターや UV/IR カットフィルター、または (None)。OSC カメラのカーブには、カメラ自体の保護ウィンドウが既に含まれています。</translation>
+    </message>
+    <message>
+      <source>Narrowband…</source>
+      <translation>ナローバンド…</translation>
+    </message>
+    <message>
+      <source>Narrowband filters from their line and bandwidth: one per channel on a mono camera
+(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.</source>
+      <translation>輝線と帯域幅からナローバンドフィルターを作成します: モノクロカメラではチャネルごとに 1 枚
+(SHO、HOO)、または LP/カット の行にデュアル、トライ、クアッドバンドのフィルターを 1 枚。</translation>
+    </message>
+    <message>
+      <source>Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart telescope, choose One-shot colour (OSC) camera under Camera instead.</source>
+      <translation>ここで R、G、B のフィルターを選択してください。ワンショットカラーカメラ、デジタル一眼レフ、スマート望遠鏡の場合は、代わりに「カメラ」で「ワンショットカラー (OSC) カメラ」を選択してください。</translation>
+    </message>
+    <message>
+      <source>Pick your mono camera's sensor (its chip) here. For a one-shot colour camera, choose One-shot colour (OSC) camera under Camera instead.</source>
+      <translation>ここでモノクロカメラのセンサー (そのチップ) を選択してください。ワンショットカラーカメラの場合は、代わりに「カメラ」で「ワンショットカラー (OSC) カメラ」を選択してください。</translation>
+    </message>
+    <message>
+      <source>Every matched star is saturated: there is none to measure a colour from.</source>
+      <translation>一致した星がすべて飽和しています: 色を測定できる星がありません。</translation>
+    </message>
+    <message>
+      <source>SASP Viewer</source>
+      <translation>SASP ビューアー</translation>
+    </message>
+    <message>
+      <source>Could not open SASP viewer:
+{0}</source>
+      <translation>SASP ビューアーを開けませんでした:
+{0}</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.</source>
+      <translation>光路に追加した光害カットフィルターや UV/IR カットフィルター、または (None)。OSC カメラのカーブには、カメラに内蔵された保護ガラスまたは IR カットフィルターが既に含まれています。</translation>
+    </message>
+    <message>
+      <source>Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.</source>
+      <translation>キャリブレーションの前に、各チャンネルのペデスタルを除去し、空の背景をニュートラルグレーにします。キャリブレーションは空の色をそのまま保つため、入力時に灰色でない空は色かぶりが残ります。自分で選んだ空のサンプルで背景をすでに中性化している場合は、チェックを外してください。</translation>
+    </message>
   </context>
   <context>
     <name>SLaPToolkit</name>
@@ -78781,6 +78889,70 @@ Stars this large are out of focus or trailed, or the image has been drizzled or 
 
 これほど大きな星像は、ピント外れや星の流れ、あるいはドリズルや拡大でサンプリングを大きく超えた画像であることを示しています。ドリズルしていないマスターをキャリブレーションするか、望遠鏡側でピントと追尾を直してください: 肥大した星像では、どのキャリブレーションでも信頼できるフラックスは測定できません。</translation>
     </message>
+    <message>
+      <source>This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.</source>
+      <translation>モノクロカメラでのこのチャネルのフィルター (例: ANTLIA_V_PRO_SERIES_R)。ワンショットカラーカメラ、デジタル一眼レフ、スマート望遠鏡の場合は、上の「カメラ」で選択してください: これらの行にそのカメラ独自のカラーカーブが表示されます。</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.</source>
+      <translation>光路に追加した光害カットフィルターや UV/IR カットフィルター、または (None)。OSC カメラのカーブには、カメラ自体の保護ウィンドウが既に含まれています。</translation>
+    </message>
+    <message>
+      <source>Narrowband…</source>
+      <translation>ナローバンド…</translation>
+    </message>
+    <message>
+      <source>Narrowband filters from their line and bandwidth: one per channel on a mono camera
+(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.</source>
+      <translation>輝線と帯域幅からナローバンドフィルターを作成します: モノクロカメラではチャネルごとに 1 枚
+(SHO、HOO)、または LP/カット の行にデュアル、トライ、クアッドバンドのフィルターを 1 枚。</translation>
+    </message>
+    <message>
+      <source>Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart telescope, choose One-shot colour (OSC) camera under Camera instead.</source>
+      <translation>ここで R、G、B のフィルターを選択してください。ワンショットカラーカメラ、デジタル一眼レフ、スマート望遠鏡の場合は、代わりに「カメラ」で「ワンショットカラー (OSC) カメラ」を選択してください。</translation>
+    </message>
+    <message>
+      <source>Every matched star is saturated: there is none to measure a colour from.</source>
+      <translation>一致した星がすべて飽和しています: 色を測定できる星がありません。</translation>
+    </message>
+    <message>
+      <source>The stars do not follow these filter curves well (scalar fit residual {0:.0%}). Check the camera and filters chosen: for a one-shot colour camera pick it under Camera, and add any UV/IR-cut or light-pollution filter you use as LP/Cut.</source>
+      <translation>星がこれらのフィルターカーブにうまく従っていません (スカラーフィットの残差 {0:.0%})。選択したカメラとフィルターを確認してください: ワンショットカラーカメラは「カメラ」で選択し、使用している UV/IR カットフィルターや光害カットフィルターは LP/カット として追加してください。</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.</source>
+      <translation>光路に追加した光害カットフィルターや UV/IR カットフィルター、または (None)。OSC カメラのカーブには、カメラに内蔵された保護ガラスまたは IR カットフィルターが既に含まれています。</translation>
+    </message>
+    <message>
+      <source>A name for this camera and telescope. With the filters it picks the session runs are saved under, so two rigs with the same filters keep separate histories. Leave blank with one setup. The arrow next to it lists your saved rigs, to fill one in again.</source>
+      <translation>このカメラと望遠鏡の名前。フィルターと組み合わせて実行を保存するセッションが決まるため、同じフィルターを使う 2 つの機材でも履歴が別々に保たれます。機材が 1 つだけなら空欄のままにしてください。横の矢印から保存済みの機材を一覧し、もう一度入力できます。</translation>
+    </message>
+    <message>
+      <source>Saved rigs: pick one to fill in its name, camera and filters from its latest run.</source>
+      <translation>保存済みの機材: 1 つ選ぶと、最後の実行から名前・カメラ・フィルターが入力されます。</translation>
+    </message>
+    <message>
+      <source>No saved rigs yet. Type a name for your rig and calibrate once: the name is saved with its filters.</source>
+      <translation>保存済みの機材はまだありません。機材の名前を入力して一度キャリブレーションしてください。名前はフィルターと一緒に保存されます。</translation>
+    </message>
+    <message>
+      <source>Camera: {0}</source>
+      <translation>カメラ: {0}</translation>
+    </message>
+    <message>
+      <source>Saved Rigs</source>
+      <translation>保存済みの機材</translation>
+    </message>
+    <message>
+      <source>Some of this rig's curves are not in your curve library, so those rows were left as they were:
+{0}</source>
+      <translation>この機材のカーブの一部がカーブライブラリにないため、それらの行はそのままにしました:
+{0}</translation>
+    </message>
+    <message>
+      <source>Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.</source>
+      <translation>キャリブレーションの前に、各チャンネルのペデスタルを除去し、空の背景をニュートラルグレーにします。キャリブレーションは空の色をそのまま保つため、入力時に灰色でない空は色かぶりが残ります。自分で選んだ空のサンプルで背景をすでに中性化している場合は、チェックを外してください。</translation>
+    </message>
   </context>
   <context>
     <name>SSSCLoader</name>
@@ -78873,6 +79045,156 @@ Stars this large are out of focus or trailed, or the image has been drizzled or 
     <message>
       <source>Redraw the plot with the choices above. Changing a list does not redraw it by itself.</source>
       <translation>上の選択でプロットを再描画します。リストを変更しただけでは再描画されません。</translation>
+    </message>
+    <message>
+      <source>Narrowband…</source>
+      <translation>ナローバンド…</translation>
+    </message>
+    <message>
+      <source>Narrowband filters from their line and bandwidth: one per channel on a mono camera
+(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.</source>
+      <translation>輝線と帯域幅からナローバンドフィルターを作成します: モノクロカメラではチャネルごとに 1 枚
+(SHO、HOO)、または LP/カット の行にデュアル、トライ、クアッドバンドのフィルターを 1 枚。</translation>
+    </message>
+    <message>
+      <source>SASP Viewer — a star through your optical chain</source>
+      <translation>SASP ビューアー — 光学系を通る星</translation>
+    </message>
+    <message>
+      <source>G2V (Solar)</source>
+      <translation>G2V (太陽)</translation>
+    </message>
+    <message>
+      <source>Vega (A0V)</source>
+      <translation>Vega (A0V)</translation>
+    </message>
+    <message>
+      <source>Star</source>
+      <translation>恒星</translation>
+    </message>
+    <message>
+      <source>The star sent through the chain, from the Pickles library: main-sequence stars
+(V) first, O to M, then subgiants, giants and supergiants; galaxies last.</source>
+      <translation>光学系を通す星。Pickles ライブラリから選びます: まず主系列星
+(V) を O から M の順に、次に準巨星、巨星、超巨星、最後に銀河です。</translation>
+    </message>
+    <message>
+      <source>The star that comes out white after calibration, as in SPCC and SSSC. The
+colours below are relative to it.</source>
+      <translation>キャリブレーション後に白になる星 (SPCC や SSSC と同じ)。下の
+色はこの星に対する相対値です。</translation>
+    </message>
+    <message>
+      <source>Star:</source>
+      <translation>星:</translation>
+    </message>
+    <message>
+      <source>White reference:</source>
+      <translation>ホワイト基準:</translation>
+    </message>
+    <message>
+      <source>Optical Chain</source>
+      <translation>光学系</translation>
+    </message>
+    <message>
+      <source>The mono camera's sensor QE, applied to every channel. (None) leaves it out, as
+SSSC does (it solves the sensor's response from the stars). With an OSC camera
+this shows 100%_QE_CURVE: the camera's curves hold the sensor.</source>
+      <translation>すべてのチャネルに適用するモノクロカメラのセンサー QE。(None) にするとセンサーを含めません。
+SSSC と同じです (SSSC は星からセンサーの応答を求めます)。OSC カメラでは
+100%_QE_CURVE と表示されます: カメラのカーブにセンサーが含まれています。</translation>
+    </message>
+    <message>
+      <source>This channel's filter on a mono camera. With an OSC camera, its own
+colour curves show here, greyed out.</source>
+      <translation>モノクロカメラでのこのチャネルのフィルター。OSC カメラでは、カメラ独自の
+カラーカーブがグレー表示で示されます。</translation>
+    </message>
+    <message>
+      <source>Light-pollution, UV/IR-cut or multi-band filters in the light path,
+or (None).</source>
+      <translation>光路にある光害カットフィルター、UV/IR カットフィルター、マルチバンドフィルター、
+または (None)。</translation>
+    </message>
+    <message>
+      <source>R Filter:</source>
+      <translation>R フィルター:</translation>
+    </message>
+    <message>
+      <source>G Filter:</source>
+      <translation>G フィルター:</translation>
+    </message>
+    <message>
+      <source>B Filter:</source>
+      <translation>B フィルター:</translation>
+    </message>
+    <message>
+      <source>LP/Cut 1:</source>
+      <translation>LP/カット 1:</translation>
+    </message>
+    <message>
+      <source>LP/Cut 2:</source>
+      <translation>LP/カット 2:</translation>
+    </message>
+    <message>
+      <source>Effective wavelength: where this channel's photons come from, on average, for this star.
+From beyond 700 nm: the share of the channel's photons that are near infrared.
+Signal relative to G: this star's raw counts, before calibration.
+After calibration: this star's colour once the white reference comes out white.</source>
+      <translation>実効波長: この星について、このチャネルの光子が平均してどの波長から来るか。
+700 nm より長い波長から: このチャネルの光子のうち近赤外線が占める割合。
+G に対する信号: キャリブレーション前の、この星の生のカウント。
+キャリブレーション後: ホワイト基準が白になったときの、この星の色。</translation>
+    </message>
+    <message>
+      <source>Opened with {0}'s optical chain. Changes here are for this plot only; they don't change {0}.</source>
+      <translation>{0} の光学系で開きました。ここでの変更はこのプロットにのみ適用され、{0} は変更されません。</translation>
+    </message>
+    <message>
+      <source>SSSC solves the sensor's response from the stars, so its chain has no sensor: pick yours under Sensor (QE) to see it.</source>
+      <translation>SSSC は星からセンサーの応答を求めるため、その光学系にはセンサーがありません: 表示するには「センサー (QE)」でお使いのセンサーを選択してください。</translation>
+    </message>
+    <message>
+      <source>The curve {0} is not in your curve library.</source>
+      <translation>カーブ {0} はカーブライブラリにありません。</translation>
+    </message>
+    <message>
+      <source>Effective wavelength</source>
+      <translation>実効波長</translation>
+    </message>
+    <message>
+      <source>From beyond 700 nm</source>
+      <translation>700 nm より長い波長から</translation>
+    </message>
+    <message>
+      <source>Signal relative to G</source>
+      <translation>G に対する信号</translation>
+    </message>
+    <message>
+      <source>After calibration (white = {0})</source>
+      <translation>キャリブレーション後 (白 = {0})</translation>
+    </message>
+    <message>
+      <source>Narrowband chain: {0}</source>
+      <translation>ナローバンド光学系: {0}</translation>
+    </message>
+    <message>
+      <source>Camera: {0} ({1})</source>
+      <translation>カメラ: {0} ({1})</translation>
+    </message>
+    <message>
+      <source>Effective wavelength: the average wavelength of this channel's photons, for this star.
+Share beyond 700 nm: the share of the channel's photons that are near infrared.
+Signal relative to G: this star's raw counts, before calibration.
+After calibration: this star's colour once the white reference comes out white.</source>
+      <translation>実効波長: この星について、このチャネルの光子の平均波長。
+700 nm 超の割合: このチャネルの光子のうち近赤外線が占める割合。
+G に対する信号: キャリブレーション前の、この星の生のカウント。
+キャリブレーション後: ホワイト基準が白になったときの、この星の色。</translation>
+    </message>
+    <message>
+      <source>Share beyond 700 nm</source>
+      <translation>700 nm 超の割合</translation>
     </message>
   </context>
   <context>
@@ -83351,6 +83673,18 @@ Overwrite yours? (No keeps yours and skips those.)</source>
     <message>
       <source>Replaces your curves with the pack's.</source>
       <translation>自分のカーブをパックのもので置き換えます。</translation>
+    </message>
+    <message>
+      <source>A label shown in the library's Category column and found by search; it doesn't change the data. An OSC color channel is a color camera's own response (sensor × color filter).
+It also picks the SPCC / SSSC lists a filter shows in: "Luminance / UV-IR cut", "Light-pollution / broadband" and "Dual / multi-band" go to the LP/Cut lists, "Narrowband (single line)" to all of them.</source>
+      <translation>ライブラリの「カテゴリー」列に表示され、検索で見つけられるラベル。データは変わりません。OSC のカラーチャネルは、カラーカメラ自体の応答 (センサー × カラーフィルター) です。
+フィルターが表示される SPCC / SSSC の一覧もこれで決まります: "Luminance / UV-IR cut"、"Light-pollution / broadband"、"Dual / multi-band" は LP/カット の一覧に、"Narrowband (single line)" はすべての一覧に表示されます。</translation>
+    </message>
+    <message>
+      <source>The channel or line this curve passes. With Auto on, it ends the curve's name.
+R, G or B puts a filter in that channel's list in SPCC and SSSC.</source>
+      <translation>このカーブが通すチャネルまたは輝線。「自動」がオンの場合、カーブ名の末尾になります。
+R、G、B のいずれかにすると、SPCC と SSSC でそのチャネルの一覧にフィルターが表示されます。</translation>
     </message>
   </context>
   <context>
@@ -102895,6 +103229,58 @@ Only the sunlit part is outlined unless 'Label the unlit side too' is checked.</
       <source>Most stars measured, brightest first with Gaia XP stars preferred. 500 is recommended: dim stars add noise, not accuracy.</source>
       <translation>測定する星の最大数 (明るい順、Gaia XP の星を優先)。500 を推奨します: 暗い星は精度ではなくノイズを増やします。</translation>
     </message>
+    <message>
+      <source>The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold the sensor.</source>
+      <translation>モノクロカメラのセンサー (そのチップ、例: IMX571)。すべてのチャネルに適用されます。ワンショットカラーカメラでは 100%_QE_CURVE と表示されます: カメラのカーブに既にセンサーが含まれています。</translation>
+    </message>
+    <message>
+      <source>This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.</source>
+      <translation>モノクロカメラでのこのチャネルのフィルター (例: ANTLIA_V_PRO_SERIES_R)。ワンショットカラーカメラ、デジタル一眼レフ、スマート望遠鏡の場合は、上の「カメラ」で選択してください: これらの行にそのカメラ独自のカラーカーブが表示されます。</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.</source>
+      <translation>光路に追加した光害カットフィルターや UV/IR カットフィルター、または (None)。OSC カメラのカーブには、カメラ自体の保護ウィンドウが既に含まれています。</translation>
+    </message>
+    <message>
+      <source>White stars</source>
+      <translation>恒星を白に</translation>
+    </message>
+    <message>
+      <source>Equal line flux</source>
+      <translation>輝線フラックスを均等に</translation>
+    </message>
+    <message>
+      <source>Used only with one narrowband filter per channel on a mono camera.
+White stars: the white reference star comes out white.
+Equal line flux: equal emission-line energy in each filter's line comes out equal, so the nebula shows its real line ratios; stars come out tinted.</source>
+      <translation>モノクロカメラでチャネルごとに 1 枚のナローバンドフィルターを使う場合にのみ使用されます。
+恒星を白に: 白色基準の星が白になります。
+輝線フラックスを均等に: 各フィルターの輝線で等しい輝線エネルギーが等しく表示されるため、星雲は実際の輝線比を示します。恒星には色が付きます。</translation>
+    </message>
+    <message>
+      <source>Narrowband balance:</source>
+      <translation>ナローバンドのバランス:</translation>
+    </message>
+    <message>
+      <source>Narrowband filter, built from its name</source>
+      <translation>名前から作成したナローバンドフィルター</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.</source>
+      <translation>光路に追加した光害カットフィルターや UV/IR カットフィルター、または (None)。OSC カメラのカーブには、カメラに内蔵された保護ガラスまたは IR カットフィルターが既に含まれています。</translation>
+    </message>
+    <message>
+      <source>Used only with one narrowband filter per channel on a mono camera.
+White stars: the white reference star comes out white.
+Equal line flux: the same emission-line flux through each filter gives the same signal in each channel, so the nebula shows its real line ratios; stars come out tinted.</source>
+      <translation>モノクロカメラでチャネルごとに 1 枚のナローバンドフィルターを使う場合にのみ使用されます。
+恒星を白に: 白色基準の星が白になります。
+輝線フラックスを均等に: 各フィルターを通る同じ輝線フラックスが各チャネルで同じ信号になるため、星雲は実際の輝線比を示します。恒星には色が付きます。</translation>
+    </message>
+    <message>
+      <source>Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.</source>
+      <translation>キャリブレーションの前に、各チャンネルのペデスタルを除去し、空の背景をニュートラルグレーにします。キャリブレーションは空の色をそのまま保つため、入力時に灰色でない空は色かぶりが残ります。自分で選んだ空のサンプルで背景をすでに中性化している場合は、チェックを外してください。</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPreset</name>
@@ -108501,6 +108887,164 @@ NINA での初回設定: Options &gt; Equipment &gt; Planetarium で Stellarium 
     <message>
       <source>Uses the AI4 satellite models.</source>
       <translation>AI4 の衛星モデルを使用します。</translation>
+    </message>
+  </context>
+  <context>
+    <name>OscCameraChooser</name>
+    <message>
+      <source>Mono camera + filters</source>
+      <translation>モノクロカメラ + フィルター</translation>
+    </message>
+    <message>
+      <source>One-shot colour (OSC) camera</source>
+      <translation>ワンショットカラー (OSC) カメラ</translation>
+    </message>
+    <message>
+      <source>Mono camera + filters: pick your sensor and your R, G and B filters below.
+One-shot colour (OSC) camera: pick the camera, and its own colour curves are used
+for R, G and B (sensor and Bayer filters together). DSLRs and smart telescopes
+are in the OSC camera list.</source>
+      <translation>モノクロカメラ + フィルター: 下でセンサーと R、G、B のフィルターを選択します。
+ワンショットカラー (OSC) カメラ: カメラを選択すると、そのカメラ独自のカラーカーブが
+R、G、B に使われます (センサーとベイヤーフィルターを合わせたもの)。デジタル一眼レフやスマート望遠鏡も
+OSC カメラの一覧にあります。</translation>
+    </message>
+    <message>
+      <source>Type to search, e.g. 533 or Seestar</source>
+      <translation>入力して検索 (例: 533、Seestar)</translation>
+    </message>
+    <message>
+      <source>Your one-shot colour camera, DSLR or smart telescope. Type part of its name to
+search. Cameras with the same sensor share its curves; the tooltip of each
+entry names the sensor and where its curves came from.</source>
+      <translation>お使いのワンショットカラーカメラ、デジタル一眼レフ、またはスマート望遠鏡。名前の一部を
+入力して検索します。同じセンサーのカメラはそのカーブを共有します。各項目のツールチップには
+センサー名とカーブの出典が表示されます。</translation>
+    </message>
+    <message>
+      <source>Camera:</source>
+      <translation>カメラ:</translation>
+    </message>
+    <message>
+      <source>OSC camera:</source>
+      <translation>OSC カメラ:</translation>
+    </message>
+  </context>
+  <context>
+    <name>SpectralNarrowband</name>
+    <message>
+      <source>White stars</source>
+      <translation>恒星を白に</translation>
+    </message>
+    <message>
+      <source>Equal line flux</source>
+      <translation>輝線フラックスを均等に</translation>
+    </message>
+    <message>
+      <source>Narrowband balance:</source>
+      <translation>ナローバンドのバランス:</translation>
+    </message>
+    <message>
+      <source>Narrowband filter: {0} (built from its name)</source>
+      <translation>ナローバンドフィルター: {0} (名前から作成)</translation>
+    </message>
+    <message>
+      <source>With one narrowband filter per channel:
+White stars — the white reference star comes out white (the starlight through each filter sets the balance).
+Equal line flux — equal emission-line energy in each filter's line comes out equal, so the nebula's colours show its real line ratios; stars come out tinted.</source>
+      <translation>チャネルごとに 1 枚のナローバンドフィルターを使う場合:
+恒星を白に — ホワイト基準の星が白になります (各フィルターを通る星の光でバランスが決まります)。
+輝線フラックスを均等に — 各フィルターの輝線で等しい輝線エネルギーが等しく表示されるため、星雲の色は実際の輝線比を示します。恒星には色が付きます。</translation>
+    </message>
+    <message>
+      <source>Narrowband Filters</source>
+      <translation>ナローバンド フィルター</translation>
+    </message>
+    <message>
+      <source>Mono camera: one narrowband filter per channel</source>
+      <translation>モノクロカメラ: チャネルごとに 1 枚のナローバンドフィルター</translation>
+    </message>
+    <message>
+      <source>Multi-band filter (dual, tri or quad band) in the light path, e.g. on an OSC camera</source>
+      <translation>光路にあるマルチバンドフィルター (デュアル、トライ、クアッドバンド)、例えば OSC カメラ用</translation>
+    </message>
+    <message>
+      <source>Filter per channel</source>
+      <translation>チャネルごとのフィルター</translation>
+    </message>
+    <message>
+      <source>{0} channel:</source>
+      <translation>{0} チャネル:</translation>
+    </message>
+    <message>
+      <source>FWHM:</source>
+      <translation>FWHM:</translation>
+    </message>
+    <message>
+      <source>Palette:</source>
+      <translation>パレット:</translation>
+    </message>
+    <message>
+      <source>SHO</source>
+      <translation>SHO</translation>
+    </message>
+    <message>
+      <source>HOO</source>
+      <translation>HOO</translation>
+    </message>
+    <message>
+      <source>R = {0}, G = {1}, B = {2}</source>
+      <translation>R = {0}, G = {1}, B = {2}</translation>
+    </message>
+    <message>
+      <source>Bands of the filter</source>
+      <translation>フィルターのバンド</translation>
+    </message>
+    <message>
+      <source>Put it in:</source>
+      <translation>配置先:</translation>
+    </message>
+    <message>
+      <source>LP/Cut Filter1</source>
+      <translation>LP/カットフィルター1</translation>
+    </message>
+    <message>
+      <source>LP/Cut Filter2</source>
+      <translation>LP/カットフィルター2</translation>
+    </message>
+    <message>
+      <source>Use the bandwidth (FWHM) your filter's maker publishes. In fast optics (about f/4 and faster) the passband shifts a few nm to the blue and widens: use the maker's fast-optics figures, or add 1–2 nm to the FWHM. The filters are saved to your curve library, where the Filter / Sensor Curve Manager can edit them.</source>
+      <translation>フィルターメーカーが公表している帯域幅 (FWHM) を使用してください。明るい光学系 (おおよそ f/4 以上) では、通過帯域が数 nm 青側にずれて広がります: メーカーの明るい光学系向けの値を使うか、FWHM に 1–2 nm を加えてください。フィルターはカーブライブラリに保存され、「フィルター / センサー曲線マネージャー」で編集できます。</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>OK</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>The filter's bandwidth (FWHM), as its maker publishes it.</source>
+      <translation>フィルターの帯域幅 (FWHM)。メーカーの公表値を入力します。</translation>
+    </message>
+    <message>
+      <source>Tick at least one band.</source>
+      <translation>バンドを少なくとも 1 つチェックしてください。</translation>
+    </message>
+    <message>
+      <source>Could not save the filters to your curve library:
+{0}</source>
+      <translation>フィルターをカーブライブラリに保存できませんでした:
+{0}</translation>
+    </message>
+    <message>
+      <source>With one narrowband filter per channel:
+White stars — the white reference star comes out white (the starlight through each filter sets the balance).
+Equal line flux — the same emission-line flux through each filter gives the same signal in each channel, so the nebula's colours show its real line ratios; stars come out tinted.</source>
+      <translation>チャネルごとに 1 枚のナローバンドフィルターを使う場合:
+恒星を白に — ホワイト基準の星が白になります (各フィルターを通る星の光でバランスが決まります)。
+輝線フラックスを均等に — 各フィルターを通る同じ輝線フラックスが各チャネルで同じ信号になるため、星雲の色は実際の輝線比を示します。恒星には色が付きます。</translation>
     </message>
   </context>
 </TS>

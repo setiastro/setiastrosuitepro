@@ -95,7 +95,18 @@ edit.</p>
   <li><b>R / G / B Filter</b> &mdash; the channel filter curves. Reliable
       interferometric data for these is published by every reputable filter
       vendor, so filter curves <i>are</i> an input to SSSC &mdash; the only
-      input it takes about the optics.</li>
+      input it takes about the optics. Each of the R, G and B lists shows only that channel's
+      filters: names ending in R, G or B go to that channel, and other curves go by
+      where their light is (below 500&nbsp;nm blue, below 590&nbsp;nm green, else red).
+      Single-band narrowband filters appear in all three, so any SHO or HOO mapping
+      works. The LP/Cut lists show luminance, UV/IR-cut, light-pollution and
+      multi-band filters, plus single-band narrowband ones (an OSC camera with an
+      H&alpha; clip-in filter puts it there), but not R, G or B filters. Your own
+      curves are placed by the <b>Category</b> and <b>Channel</b> you gave them in
+      the <a href="curve_manager.html" style="color:#88ffcc;">Curve Manager</a>, or
+      by an R, G or B at the end of the name; one with neither shows in every list.
+      A filter a saved setting or preset puts in another list's slot still loads and
+      stays shown there.</li>
   <li><b>LP/Cut 1 &amp; 2</b> &mdash; any light-pollution or cut filters in
       the light path. These multiply into all three channels.</li>
   <li>Notice there is <b>no sensor QE picker</b> &mdash; that's the whole
@@ -104,17 +115,30 @@ edit.</p>
       <a href="curve_manager.html" style="color:#88ffcc;">Curve Manager</a> &mdash; paste
       a curve, import a CSV, digitize a datasheet chart or generate a bandpass; new
       curves appear in the filter lists immediately. <b>SASP Viewer</b> opens the
-      same curve explorer used by SFCC (see its documentation for details)
-      &mdash; useful for sanity-checking a custom filter curve you just added.</li>
+      curve explorer on SSSC's optical chain (see the SPCC documentation for
+      details). SSSC's chain has no sensor curve, so the viewer starts with
+      <b>Sensor (QE)</b> at <i>(None)</i>; pick your sensor there to see it. It is
+      also the quick way to sanity-check a custom filter curve you just added.</li>
   <li><b>Session History &rarr; Camera / Rig</b> &mdash; free-text label such as
       <code>IMX492 &middot; EdgeHD f/7</code>. Together with the filter
       selections this uniquely identifies the imaging train, and separates the
       saved <code>R(&lambda;)</code> history per sensor/optical train so that
       solutions from different rigs sharing a filter set don't mix. Leave blank
-      if you only have one setup. See <i>Session memory</i> below.</li>
-  <li><b>Background Neutralization</b> &mdash; run the Background Neutralization
-      tool before the solve and again on the final output, so a channel pedestal
-      doesn't contaminate the stellar ratios.</li>
+      if you only have one setup. See <i>Session memory</i> below.
+      <br>The <b>&#9662;</b> button next to it lists every rig you have named,
+      newest first, with its filters and number of runs. Pick one and SSSC fills
+      in its name, its camera (mono + filters, or the OSC camera) and its R, G,
+      B and LP/Cut filters from its latest run, so switching between setups
+      doesn't mean picking everything again. A rig name used with two filter
+      sets is listed twice. Typing a new name still starts a new rig.</li>
+  <li><b>Background Neutralization</b> (default on) &mdash; before calibrating,
+      removes each channel's pedestal and makes the sky neutral gray, from the
+      Background Neutralization tool's automatic sky sample. The stars are then
+      measured on that image and the correction is applied to it, holding each
+      channel's median fixed, so the sky stays gray. Untick it if you have
+      already neutralized the background with a sky sample you picked. Look at
+      the result with a linked stretch: an unlinked stretch balances each
+      channel on its own and hides the calibration.</li>
   <li><b>Advanced</b> (folded away; click to open):
       <ul>
         <li><b>Star &sigma;</b> + <b>Auto</b> &mdash; identical to the SFCC
@@ -161,9 +185,9 @@ filter on a mono camera:</p>
       white, as with broadband filters. Each filter sees only a sliver of the
       star's spectrum, so the balance is set by starlight at three
       wavelengths.</li>
-  <li><b>Equal line flux</b> &mdash; equal emission-line energy in each channel's
-      line comes out equal, so the nebula shows its real line ratios (H&alpha;
-      usually dominates). Stars come out tinted.</li>
+  <li><b>Equal line flux</b> &mdash; the same emission-line flux through each
+      filter gives the same signal in each channel, so the nebula shows its real
+      line ratios (H&alpha; usually dominates). Stars come out tinted.</li>
 </ul>
 <p>Through a narrow H&alpha; or H&beta; filter (15&nbsp;nm or narrower), hot stars
 (B&minus;V below 0.4, or Gaia BP&minus;RP below 0.6) are left out. Their Balmer
@@ -431,7 +455,14 @@ ratio is therefore the expected ratio <i>relative to the white reference's</i>,
 computed through the same curves:</p>
 <div class="matheq">\mathrm{gain}_c(m)=\frac{p_c(m)}{m\;\cdot\;S^{\mathrm{ref}}_c/S^{\mathrm{ref}}_G}</div>
 <p>applied per pixel around the channel median (the background stays where it
-is). Stage&nbsp;1 is the same with <code>p(m) = m/k_c</code>. Anything that scales
+is). Each pixel's own ratio <code>m</code> is read as SPCC reads it (since
+2026-12-22): through a small pedestal (0.05) in the calibrators' typical
+colour, then held between the 5th and 95th percentiles of the calibrators'
+ratios, so sky noise and faint nebula get the same correction as the stars and
+the quadratic is never extrapolated. On ngc1333 that left the stars' colours
+unchanged (within 0.1&nbsp;%) and brought faint nebula, which had come out up
+to 10&nbsp;% bluer than the stars in B/G, in line with them. Stage&nbsp;1 is the
+same with <code>p(m) = m/k_c</code>. Anything that scales
 a whole band &mdash; the unknown QE, exposure, the scale of a curve &mdash;
 scales the star and the reference alike and cancels, which is
 why SSSC needs no QE curve. On ngc1333 the corrected star colours match each

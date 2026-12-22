@@ -258,31 +258,41 @@ def stretch_image_unlinked_rgb(image_rgb: np.ndarray, target_median: float = 0.2
 
 
 def unstretch_image_unlinked_rgb(image_rgb: np.ndarray, orig_meds, orig_min: float, was_mono: bool,
-                                 used_meds=None, target_median: float = 0.25):
+                                 used_meds=None, target_median: float = 0.25, exact: bool = True):
     """
-    A channel stretched by its own median maps its current median back to
-    that median, as before. A channel whose stretch was bounded (used_meds
-    above orig_meds) gets the exact inverse instead: its median is the dark sky
-    around a disc, and mapping a sky level the nets moved slightly back to the
-    original bends the curve for the whole disc (a full-disc Moon came out 50 %
-    brighter, or 80 % darker after aberration correction, measured 2026-11-30).
+    The exact inverse of stretch_image_unlinked_rgb: each channel goes back
+    through the curve it was stretched by (used_meds -> target_median).
+
+    exact=False is the old way, kept for comparison only. A channel stretched by
+    its own median had its CURRENT median mapped back to that median: a curve
+    refitted to the result, which assumes the nets leave the median where it
+    was. Tightening the stars of a dense field lowers it (0.25 -> 0.223 on an
+    S30 Pro Milky Way mosaic), so those channels came back brighter than the
+    nets made them (on that mosaic: sky +0.3 sigma, the light of the brightest
+    stars +5 %), while a channel whose stretch stretch_median had bounded
+    (used_meds above orig_meds) already took the exact inverse: the channels of
+    one image could go back by different rules. Exact for every channel since
+    2026-12-22. The bounded case is unchanged (with the refit a full-disc Moon
+    came out 50 % brighter, or 80 % darker after aberration correction:
+    measured 2026-11-30).
     """
     x = image_rgb.astype(np.float32, copy=True)
     # Read before each channel is rewritten; the channels are independent.
-    meds_now = channel_medians(x[..., :3])
+    meds_now = None if exact else channel_medians(x[..., :3])
     t = float(target_median)
     for c in range(3):
-        m_now = float(meds_now[c])
         m0 = float(orig_meds[c])
         mu = m0 if used_meds is None else float(used_meds[c])
-        if mu > m0:
+        if mu > m0 or (exact and mu != 0):
             x[..., c] = ((t - 1) * mu * x[..., c]) / (
                 t * (mu + x[..., c] - 1) - mu * x[..., c]
             )
-        elif m_now != 0 and m0 != 0:
-            x[..., c] = ((m_now - 1) * m0 * x[..., c]) / (
-                m_now * (m0 + x[..., c] - 1) - m0 * x[..., c]
-            )
+        elif not exact:
+            m_now = float(meds_now[c])
+            if m_now != 0 and m0 != 0:
+                x[..., c] = ((m_now - 1) * m0 * x[..., c]) / (
+                    m_now * (m0 + x[..., c] - 1) - m0 * x[..., c]
+                )
     x += float(orig_min)
     x = np.clip(x, 0, 1)
     if was_mono:

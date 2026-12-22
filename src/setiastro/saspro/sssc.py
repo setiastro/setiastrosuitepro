@@ -164,7 +164,7 @@ from PyQt6.QtWidgets import (
     QDoubleSpinBox, QCheckBox, QLabel, QLineEdit, QMainWindow, QPushButton,
     QDialog, QFileDialog, QInputDialog, QMessageBox, QWidget,
     QProgressDialog, QGroupBox, QFormLayout, QToolButton, QProgressBar,
-    QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView,
+    QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView, QMenu,
 )
 from PyQt6.QtCore import QEventLoop
 
@@ -186,6 +186,8 @@ from setiastro.saspro.sfcc import (
     _force_mpl_no_tex,
     _debug_probe_channels,
     _pivot_scale_channel,
+    _pedestal_band_ratio,
+    _ratio_support,
     pickles_match_for_simbad,
     measure_star_rgb_raw_aperture,
     _sfcc_status,
@@ -353,6 +355,7 @@ class SystemResponse:
         channel_response: dict | None = None,
         meta: dict | None = None,
         response_fit: dict | None = None,
+        ratio_range: dict | None = None,
     ):
         self.wl_ang       = np.asarray(wl_ang,    dtype=np.float64)
         self.response     = np.asarray(response,  dtype=np.float64)
@@ -375,6 +378,14 @@ class SystemResponse:
         # altitude, the observations the multi-night Stage 4 will need.
         self.meta: dict = dict(meta or {})
         self.response_fit: dict | None = dict(response_fit) if response_fit else None
+        # Stage 2+: {"RG": (low, typical, high), "BG": ...}, the 5th percentile,
+        # median and 95th percentile of the star ratios the colour model was
+        # fitted on (since 2026-12-22). The image correction lifts each pixel's
+        # ratio in the typical colour and holds it to [low, high]
+        # (sfcc._RATIO_PEDESTAL); None applies with a gray lift and no hold.
+        self.ratio_range: dict | None = (
+            {k: tuple(float(x) for x in v) for k, v in ratio_range.items()}
+            if ratio_range else None)
 
     def evaluate(self, wl_ang: np.ndarray) -> np.ndarray:
         """Interpolate R(λ) onto an arbitrary wavelength grid."""
@@ -411,6 +422,9 @@ class SystemResponse:
         if self.response_fit:
             d["response_fit"] = {k: (float(v) if k != "n" else int(v))
                                  for k, v in self.response_fit.items()}
+        if self.ratio_range:
+            d["ratio_range"] = {k: [float(x) for x in v]
+                                for k, v in self.ratio_range.items()}
         if self.channel_response is not None:
             d["channel_response"] = {
                 ch: v.tolist() for ch, v in self.channel_response.items()
@@ -453,6 +467,7 @@ class SystemResponse:
                                if "channel_response" in d else None,
             meta         = d.get("meta") or {},
             response_fit = d.get("response_fit"),
+            ratio_range  = d.get("ratio_range"),
         )
 
     @property
@@ -663,6 +678,7 @@ def _solve_system_response(
     ctrl_points      = None   # populated by Stage 3
     ch_response_norm = None   # populated by Stage 3 — per-channel normalized R(λ)
     response_fit     = None   # Stage 3: how well R(λ) fits the measured colours
+    ratio_range      = None   # Stage 2+: the star ratios the colour model saw
 
     # ── Stage 2: color-dependent gain — quadratic model per channel ──────────
     if stage >= 2:
@@ -681,6 +697,9 @@ def _solve_system_response(
 
         mrg = meas_RG[keep2];  erg = exp_RG[keep2]
         mbg = meas_BG[keep2];  ebg = exp_BG[keep2]
+        _sup_R, _sup_B = _ratio_support(mrg), _ratio_support(mbg)
+        if _sup_R and _sup_B:
+            ratio_range = {"RG": _sup_R, "BG": _sup_B}
 
         # Slope-only
         denR = float(np.sum(mrg ** 2))
@@ -1071,6 +1090,7 @@ def _solve_system_response(
         stage_rms       = stage_rms,
         channel_response = ch_response_norm if stage >= 3 else None,
         response_fit    = response_fit if stage >= 3 else None,
+        ratio_range     = ratio_range if stage >= 2 else None,
     )
 
 
@@ -1389,27 +1409,32 @@ def _solve_stage3_response(W: dict, m: dict, *, smooth: float = 0.05,
 
 
 def _apply_quadratic_gains(calibrated: np.ndarray, gains, eps: float,
-                           white_ref=(1.0, 1.0)) -> None:
+                           white_ref=(1.0, 1.0), ratio_range: dict | None = None) -> None:
     """The Stage 2 colour-dependent gains, in place on R and B.
 
     The quadratic maps a measured band/G ratio to the star's expected ratio;
     dividing by the white reference's expected ratio makes that star come out
     neutral (see apply_sssc_correction). R and B are independent and numpy
-    releases the GIL, so they run side by side.
+    releases the GIL, so they run side by side. The per-pixel ratio is read
+    through the noise-floor pedestal, so sky noise near 0 doesn't pick the
+    gain, lifted in the calibrators' typical colour and held inside
+    `ratio_range`, the star ratios the model was fitted on
+    (sfcc._RATIO_PEDESTAL).
     """
-    G_safe = np.maximum(calibrated[..., 1], eps)
+    G = calibrated[..., 1]
+    rr = ratio_range or {}
 
-    def _scaled(c, a, b, cc, ref):
+    def _scaled(c, a, b, cc, ref, support):
         X = calibrated[..., c]
-        ratio = X / G_safe
+        ratio = _pedestal_band_ratio(X, G, support=support)
         m = np.clip(a * ratio**2 + b * ratio + cc, 0.25, 4.0)
         return _pivot_scale_channel(X, m / np.maximum(ratio, eps) / ref, float(np.median(X)))
 
     ref_R, ref_B = float(white_ref[0]), float(white_ref[1])
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=2) as pool:
-        fut_R = pool.submit(_scaled, 0, gains[3], gains[4], gains[5], ref_R)
-        fut_B = pool.submit(_scaled, 2, gains[6], gains[7], gains[8], ref_B)
+        fut_R = pool.submit(_scaled, 0, gains[3], gains[4], gains[5], ref_R, rr.get("RG"))
+        fut_B = pool.submit(_scaled, 2, gains[6], gains[7], gains[8], ref_B, rr.get("BG"))
         new_R, new_B = fut_R.result(), fut_B.result()
     calibrated[..., 0] = new_R
     calibrated[..., 2] = new_B
@@ -1464,7 +1489,8 @@ def apply_sssc_correction(
         B = calibrated[..., 2]
 
         if sr.stage == 2 and len(sr.gains) == 9:
-            _apply_quadratic_gains(calibrated, sr.gains, eps, (ref_R, ref_B))
+            _apply_quadratic_gains(calibrated, sr.gains, eps, (ref_R, ref_B),
+                                   getattr(sr, "ratio_range", None))
         else:
             scale_R = float(np.clip(1.0 / max(k_R * ref_R, eps), 0.25, 4.0))
             scale_B = float(np.clip(1.0 / max(k_B * ref_B, eps), 0.25, 4.0))
@@ -1482,7 +1508,8 @@ def apply_sssc_correction(
         B = calibrated[..., 2]
 
         if len(sr.gains) == 9:
-            _apply_quadratic_gains(calibrated, sr.gains, eps, (ref_R, ref_B))
+            _apply_quadratic_gains(calibrated, sr.gains, eps, (ref_R, ref_B),
+                                   getattr(sr, "ratio_range", None))
         else:
             scale_R = float(np.clip(1.0 / max(k_R * ref_R, eps), 0.25, 4.0))
             scale_B = float(np.clip(1.0 / max(k_B * ref_B, eps), 0.25, 4.0))
@@ -1824,6 +1851,41 @@ def _filter_set_text(names) -> str:
             if all(tails) and all(len(t) <= 12 for t in tails):
                 return pre.rstrip("_- ") + " " + "/".join(tails)
     return " / ".join(names)
+
+
+def saved_rigs(sessions) -> list[dict]:
+    """The named rigs in the session history (SessionResponseCache.sessions(),
+    newest first), one per session: a rig name used with two filter sets is
+    listed twice. Each holds its name, R/G/B and LP/Cut curve names, and the
+    OSC camera when the run recorded one ("" = mono; runs before the camera
+    list have no such key)."""
+    out = []
+    for s in sessions or []:
+        m = s.get("meta") or {}
+        label = str(m.get("camera") or "").strip()
+        filters = [str(f or "") for f in (m.get("filters") or [])]
+        if not label or len(filters) != 3 or not all(filters):
+            continue
+        lp = [str(x or "(None)") for x in (m.get("lp") or [])][:2]
+        lp += ["(None)"] * (2 - len(lp))
+        rig = {"label": label, "filters": filters, "lp": lp, "n": int(s.get("n") or 0),
+               "last": s.get("last"), "session_id": s.get("session_id")}
+        if "osc_camera" in m:
+            rig["osc_camera"] = str(m.get("osc_camera") or "")
+        out.append(rig)
+    return out
+
+
+def rig_preset(rig: dict) -> dict:
+    """A saved rig as preset keys for apply_preset_to_dialog. Without a
+    recorded camera the preset leaves the camera out, and the R, G and B names
+    decide it (an OSC camera's own curves mean that camera)."""
+    p = {"r_filter": rig["filters"][0], "g_filter": rig["filters"][1],
+         "b_filter": rig["filters"][2], "lp_filter": rig["lp"][0],
+         "lp_filter2": rig["lp"][1], "camera_label": rig["label"]}
+    if "osc_camera" in rig:
+        p["osc_camera"] = rig["osc_camera"]
+    return p
 
 
 def _parse_when(s) -> datetime | None:
@@ -2348,7 +2410,7 @@ class SSSCDialog(QDialog):
         for cb in (self.lp_filter_combo, self.lp_filter_combo2):
             cb.setToolTip(self.tr(
                 "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC "
-                "camera's curves already include its own window."))
+                "camera's curves already include the cover glass or IR-cut filter built into the camera."))
 
         form.addRow(self.tr("White Reference:"), self.star_combo)
         form.addRow(self.tr("R Filter:"), self.r_filter_combo)
@@ -2367,6 +2429,10 @@ class SSSCDialog(QDialog):
             (self.r_filter_combo, self.g_filter_combo, self.b_filter_combo),
             filter_items=lambda: self.filter_list, settings_prefix="SSSC")
         self.osc_chooser.add_rows(form, self.r_filter_combo)
+        from setiastro.saspro.spectral_channels import install as _channel_lists
+        _channel_lists(self.r_filter_combo, self.g_filter_combo, self.b_filter_combo,
+                       lambda: (self.user_custom_path, self.sasp_data_path),
+                       lp_combos=(self.lp_filter_combo, self.lp_filter_combo2))
         from setiastro.saspro import spectral_nb
         self.nb_balance_combo = spectral_nb.add_balance_row(
             self, form, "SSSC", (self.r_filter_combo, self.g_filter_combo, self.b_filter_combo,
@@ -2420,7 +2486,7 @@ class SSSCDialog(QDialog):
         cam_tip = self.tr(
             "A name for this camera and telescope. With the filters it picks the session runs are "
             "saved under, so two rigs with the same filters keep separate histories. Leave blank "
-            "with one setup.")
+            "with one setup. The arrow next to it lists your saved rigs, to fill one in again.")
         self.camera_label_edit.setToolTip(cam_tip)
         cam_lbl.setToolTip(cam_tip)
         self.camera_label_edit.setPlaceholderText(
@@ -2429,6 +2495,18 @@ class SSSCDialog(QDialog):
         self.camera_label_edit.textChanged.connect(
             lambda v: QSettings().setValue("SSSC/CameraLabel", v))
         cam_row.addWidget(self.camera_label_edit, 1)
+        # Saved rigs: every named rig in the session history, to fill in.
+        self.rig_btn = QToolButton()
+        self.rig_btn.setArrowType(Qt.ArrowType.DownArrow)
+        self.rig_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.rig_btn.setStyleSheet("QToolButton::menu-indicator { image: none; }")
+        self.rig_btn.setToolTip(self.tr(
+            "Saved rigs: pick one to fill in its name, camera and filters from its latest run."))
+        self._rig_menu = QMenu(self.rig_btn)
+        self._rig_menu.setToolTipsVisible(True)
+        self._rig_menu.aboutToShow.connect(self._fill_rig_menu)
+        self.rig_btn.setMenu(self._rig_menu)
+        cam_row.addWidget(self.rig_btn)
         hl.addLayout(cam_row)
         self.session_info_lbl = QLabel("")
         self.session_info_lbl.setWordWrap(True)
@@ -2454,10 +2532,12 @@ class SSSCDialog(QDialog):
         opts = QGroupBox(self.tr("Options"))
         ol = QVBoxLayout(opts)
         self.neutralize_chk = QCheckBox(self.tr("Background Neutralization"))
-        self.neutralize_chk.setChecked(False)
+        self.neutralize_chk.setChecked(True)
         self.neutralize_chk.setToolTip(self.tr(
-            "Also make the sky background neutral gray: on the copy the stars are measured on, "
-            "and again on the calibrated result."))
+            "Before calibrating, remove each channel's pedestal and make the sky background "
+            "neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't "
+            "gray going in stays tinted. Untick it if you have already neutralized the "
+            "background with a sky sample you picked."))
         ol.addWidget(self.neutralize_chk)
 
         self.adv_toggle = QToolButton()
@@ -2760,20 +2840,39 @@ class SSSCDialog(QDialog):
             cb.blockSignals(False)
 
     def open_sasp_viewer(self):
-        from setiastro.saspro.sfcc import SaspViewer
+        """The SASP Viewer, on this window's optical chain (SSSC has no sensor
+        curve: the viewer starts at (None)). Open already: it takes the
+        current chain and comes to the front."""
+        from setiastro.saspro.sasp_viewer import SaspViewer, chain_of
+        chain = chain_of(self)
+        w = self.sasp_viewer_window
+        if w is not None:
+            try:
+                from PyQt6 import sip
+                alive = not sip.isdeleted(w)
+            except Exception:
+                alive = False
+            if alive:
+                w.set_chain(chain, "sssc")
+                w.show()
+                w.raise_()
+                w.activateWindow()
+                return
+            self.sasp_viewer_window = None
         try:
-            if self.sasp_viewer_window is not None:
-                try:
-                    self.sasp_viewer_window.close()
-                except Exception:
-                    pass
-            self.sasp_viewer_window = SaspViewer(
-                self.sasp_data_path, self.user_custom_path)
-            self.sasp_viewer_window.show()
-            self.sasp_viewer_window.raise_()
+            w = SaspViewer(self.sasp_data_path, self.user_custom_path, chain, tool="sssc")
         except Exception as e:
             QMessageBox.critical(self, self.tr("SASP Viewer"),
                 self.tr("Could not open SASP viewer:\n{0}").format(e))
+            return
+        w.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        w.destroyed.connect(self._on_sasp_closed)
+        self.sasp_viewer_window = w
+        w.show()
+        w.raise_()
+
+    def _on_sasp_closed(self, _=None):
+        self.sasp_viewer_window = None
 
     def open_curve_manager(self):
         """Filter / Sensor Curve Manager (spectral_curves.py), opened with the
@@ -2852,6 +2951,67 @@ class SSSCDialog(QDialog):
             return self.camera_label_edit.text().strip()
         except Exception:
             return ""
+
+    # ── Saved rigs ─────────────────────────────────────────────────────
+    def _fill_rig_menu(self):
+        """Built each time it opens, from the session history as it is now."""
+        menu = self._rig_menu
+        menu.clear()
+        try:
+            rigs = saved_rigs(self._get_session_cache().sessions())
+        except Exception as e:
+            print(f"[SSSC] Saved rigs: could not read the session history: {e}")
+            rigs = []
+        if not rigs:
+            a = menu.addAction(self.tr(
+                "No saved rigs yet. Type a name for your rig and calibrate once: "
+                "the name is saved with its filters."))
+            a.setEnabled(False)
+            return
+        current = self._current_session_id()
+        for rig in rigs:
+            a = menu.addAction(rig["label"].replace("&", "&&") + "\t" + self._rig_summary(rig))
+            a.setToolTip(self._rig_tooltip(rig))
+            if rig["session_id"] == current:
+                a.setCheckable(True)
+                a.setChecked(True)
+            a.triggered.connect(lambda _=False, r=rig: self._use_rig(r))
+
+    def _rig_camera(self, rig) -> str:
+        """The rig's OSC camera, when its run recorded one. Older runs show
+        their curves: several cameras share one sensor's curves."""
+        return str(rig.get("osc_camera") or "")
+
+    def _rig_summary(self, rig) -> str:
+        cam = self._rig_camera(rig)
+        parts = [cam or _filter_set_text(rig["filters"])]
+        parts += [x for x in rig["lp"] if x and x != "(None)"]
+        return "  ·  ".join([" + ".join(parts), _runs_text(self.tr, rig["n"])])
+
+    def _rig_tooltip(self, rig) -> str:
+        cam = self._rig_camera(rig)
+        lines = [self.tr("Camera: {0}").format(cam)] if cam else []
+        lines += [f"{ch}: {name}" for ch, name in zip(("R", "G", "B"), rig["filters"])]
+        lines += [f"LP/Cut {i}: {name}" for i, name in enumerate(rig["lp"], 1)]
+        lines.append(_runs_text(self.tr, rig["n"]))
+        return "\n".join(lines)
+
+    def _use_rig(self, rig):
+        """Fill in the rig's name, camera and filters, as a preset would."""
+        from setiastro.saspro.spectral_calibration_preset import apply_preset_to_dialog
+        p = rig_preset(rig)
+        ch = self.osc_chooser
+        cur = [self.r_filter_combo.currentText(), self.g_filter_combo.currentText(),
+               self.b_filter_combo.currentText()]
+        if "osc_camera" not in p and ch.is_osc() and cur == list(rig["filters"]):
+            p["osc_camera"] = ch.camera()     # an older run on the camera already chosen
+        missing = apply_preset_to_dialog(self, "sssc", p, keep_saved_settings=False)
+        self._schedule_session_info()
+        if missing:
+            QMessageBox.warning(
+                self, self.tr("Saved Rigs"),
+                self.tr("Some of this rig's curves are not in your curve library, so those "
+                        "rows were left as they were:\n{0}").format("\n".join(missing)))
 
     # ── Auto-σ waterfall config / helpers ─────────────────────────────
     # Ladder of σ values tried from highest (strictest) to lowest.
@@ -3687,6 +3847,7 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
                         self.b_filter_combo.currentText()],
             "lp": [self.lp_filter_combo.currentText(), self.lp_filter_combo2.currentText()],
             "camera": self._camera_label(),
+            "osc_camera": self.osc_chooser.camera() if self.osc_chooser.is_osc() else "",
             "white_reference": str(ref_sed or ""),
             "n_xp": int(sum(1 for e in enriched if e.get("used_gaia"))),
         }
@@ -3845,9 +4006,17 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
                      if img.dtype == np.uint8
                      else img.astype(np.float32, copy=False))
 
-        base = self._make_working_base_for_sep(img_float)
+        # Pedestal removal and background neutralization run first, on the
+        # image itself: the stars are measured on it and the gains go onto it,
+        # so the fit sees and corrects whatever BN does to the channels. The
+        # gains hold each channel's median fixed, so the neutral sky stays
+        # neutral. (Until 2026-12-21 BN ran on the measuring copy only, the
+        # gains went onto the un-neutralized image and BN ran again after:
+        # star colours off by up to ~4 % on real masters.)
+        sat_src = img_float      # saturation is judged on the image as it came in
         if self.neutralize_chk.isChecked():
-            base = self._neutralize_background(base, remove_pedestal=False)
+            img_float = self._neutralize_background(img_float, remove_pedestal=True)
+        base = self._make_working_base_for_sep(img_float)
 
         # Stars: the ones Step 1 found in this very image. Re-detecting them
         # found the same sources again at the cost of a second σ waterfall;
@@ -3917,7 +4086,7 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
             return
 
         # Saturated stars out, before the cap so it still fills.
-        n_sat = drop_saturated_matches(base, raw_matches)
+        n_sat = drop_saturated_matches(sat_src, raw_matches)
         if n_sat:
             _sfcc_status(self, f"Left out {n_sat} saturated or nearly saturated stars "
                                f"(their colours are clipped)")
@@ -4290,13 +4459,6 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
             white_ref=white_ref,
             status_cb=lambda m: _sfcc_status(self, m),
         )
-
-        if self.neutralize_chk.isChecked():
-            try:
-                calibrated = self._neutralize_background(
-                    calibrated, remove_pedestal=True)
-            except Exception as e:
-                print(f"[SSSC] Final BN failed: {e}")
 
         out_img = (
             (np.clip(calibrated, 0.0, 1.0) * 255.0).astype(np.uint8)

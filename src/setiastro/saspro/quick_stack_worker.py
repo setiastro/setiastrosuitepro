@@ -1197,6 +1197,34 @@ def is_frame_path(path: str) -> bool:
     return str(path).lower().endswith(FRAME_EXTS) and not is_appledouble(path)
 
 
+# The Stacking Suite's pipeline output folders (StackingSuiteDialog
+# ._PIPELINE_OUTPUT_DIRS): never picked up when a folder is added.
+PIPELINE_OUTPUT_DIRS = frozenset({
+    "aligned_images", "calibrated", "master_calibration_files", "master_lights",
+    "master_light", "normalized_images",
+})
+
+
+def collect_frames(paths) -> list:
+    """Frame files among `paths`; folders are walked, SASpro output folders skipped."""
+    out, seen = [], set()
+    for p in paths:
+        if os.path.isdir(p):
+            for d, subdirs, files in os.walk(p):
+                subdirs[:] = sorted(s for s in subdirs if s.casefold() not in PIPELINE_OUTPUT_DIRS)
+                found = [os.path.join(d, f) for f in sorted(files) if is_frame_path(f)]
+                out.extend(found)
+        elif is_frame_path(p):
+            out.append(p)
+    uniq = []
+    for p in out:
+        k = os.path.normcase(os.path.normpath(p))
+        if k not in seen:
+            seen.add(k)
+            uniq.append(os.path.normpath(p))
+    return uniq
+
+
 def probe_frame(path: str) -> FrameInfo:
     """Filter / exposure / size from the header, without reading pixels."""
     info = FrameInfo(path=path)
@@ -2389,6 +2417,122 @@ def stack_frames(paths, *, ref_path=None, workers: int = 0, log=None, progress=N
         if mset is not None:
             forget_masters()
             mset.close()
+
+
+def stack_name(info: FrameInfo, used: int) -> str:
+    """A stack's name: QuickStack_<target>_<filter>_<frames>x<exposure>s, from
+    its group's first frame. The window's view title and the quickstack
+    command's file name."""
+    parts = ["QuickStack"]
+    if info.obj:
+        parts.append(info.obj)
+    if info.filter and info.filter != "Unknown":
+        parts.append(info.filter)
+    parts.append(f"{used}x{info.exposure:g}s" if info.exposure else f"{used}f")
+    return "_".join("".join(c if (c.isalnum() or c in "-+.") else "-" for c in p).strip("-")
+                    for p in parts)
+
+
+def stack_groups(groups, *, ref_path=None, darks=(), flats=(), chosen=None, workers: int = 0,
+                 session=None, log=None, progress=None, should_stop=None,
+                 on_stacked=None, on_failed=None) -> tuple:
+    """Stack each group, a target's largest first (reference_order): the
+    window's Stack button and the quickstack command.
+
+    One reference per target and frame size: the first group stacked picks it,
+    and the target's other groups line up on it, so every filter comes out on
+    the same pixels. ref_path, a reference chosen by hand, stands in for its
+    own target's only.
+
+    darks / flats: master FrameInfos and raw_sets, picked per group by
+    pick_masters; chosen: {group key: picks made by hand}. on_stacked(result,
+    group) and on_failed(label, message) report each group; a failure is
+    logged with its traceback and the next group runs. should_stop ends the
+    run between frames. Returns (groups stacked, groups)."""
+    say = log or (lambda s: None)
+    step = progress or (lambda done, total, msg: None)
+    stopped = should_stop or (lambda: False)
+    darks, flats = list(darks), list(flats)
+    chosen = chosen or {}
+    ok = 0
+    groups = reference_order(groups)
+    n = len(groups)
+    own_target, own_name = None, ""
+    if ref_path:
+        try:
+            info = probe_frame(ref_path)
+            own_target, own_name = target_key(info), info.obj
+        except Exception:
+            pass
+    shared = {}                         # (target, w, h) -> reference path
+    for gi, g in enumerate(groups, 1):
+        if stopped():
+            break
+        prefix = f"[{gi}/{n}] " if n > 1 else ""
+        say(f"{prefix}{g.label}: {len(g.frames)} frames")
+        w, h = g.frames[0].width, g.frames[0].height
+        tkey = (g.target, w, h)
+        ref = ref_path
+        if ref and own_target and g.target and own_target != g.target:
+            say(f"{prefix}The chosen reference is {own_name}, these frames are "
+                f"{g.frames[0].obj}: they line up on a reference of their own.")
+            ref = None
+        if ref:
+            info = probe_frame(ref)
+            if (w and info.width and (w, h) != (info.width, info.height)):
+                say(f"{prefix}The chosen reference is {info.width} x {info.height}, "
+                    f"these frames are {w} x {h}: they line up on a reference "
+                    f"of their own.")
+                ref = None
+        borrowed = False
+        if not ref and tkey in shared:
+            ref, borrowed = shared[tkey], True
+            say(f"{prefix}Lined up on {os.path.basename(ref)}, the reference of "
+                f"this target's first stack, so the stacks line up.")
+        masters = None
+        if darks or flats:
+            try:
+                masters, notes = pick_masters(g.frames[0], darks, flats, chosen.get(g.key))
+            except Exception as e:          # never a reason not to stack
+                masters, notes = None, [f"⚠ The masters could not be matched to these frames "
+                                        f"({type(e).__name__}: {e}): none was applied."]
+            for line in notes:
+                say(prefix + line)
+        try:
+            if masters:
+                ensure_made(masters, darks + flats, say,
+                            progress=lambda d, t, m, p=prefix: step(d, t, p + m),
+                            stopped=stopped)
+
+            def _stack(ref_path):
+                return stack_frames([f.path for f in g.frames], ref_path=ref_path,
+                                    masters=masters, workers=workers, log=say,
+                                    progress=lambda d, t, m, p=prefix: step(d, t, p + m),
+                                    should_stop=stopped, session=session)
+            try:
+                r = _stack(ref)
+            except NothingAligned:
+                if not borrowed:
+                    raise
+                # Another target with the same (or no) name: it stacks
+                # on its own first frame rather than not at all.
+                say(f"{prefix}⚠ None of these frames matched {os.path.basename(ref)}: "
+                    f"stacked on their own first frame instead, so this stack "
+                    f"does not line up with the others.")
+                r = _stack(None)
+            if r.ref and tkey not in shared:
+                shared[tkey] = r.ref
+            ok += 1
+            if on_stacked is not None:
+                on_stacked(r, g)
+        except InterruptedError:
+            break
+        except Exception as e:
+            import traceback
+            say(traceback.format_exc())
+            if on_failed is not None:
+                on_failed(g.label, str(e) or type(e).__name__)
+    return ok, n
 
 
 def _stack_cpu(paths, ref_path, workers, kind, say, step, stopped, masters, mdesc) -> StackResult:

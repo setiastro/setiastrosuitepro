@@ -141,6 +141,19 @@ COMMANDS
                "process list" describes each tool; "process TOOL --help"
                gives its options and examples.
 
+  quickstack   Quick Stack from the command line: align, calibrate and stack
+               frames in one pass, one stack per target / filter / exposure /
+               size group, on the GPU when there is one. Lights, masters and
+               single dark / flat frames can be given together.
+               Aliases: quick-stack
+
+  stack        The Stacking Suite's Run Full Pipeline: build the masters,
+               calibrate, register (every registration Set) and integrate,
+               with your Stacking Suite settings (a copy; this run's options
+               change the copy only). Questions the window would ask are
+               answered as the pipeline leans and printed (--strict stops).
+               Aliases: stacking-suite
+
   report       Write a diagnostics report (versions, paths, GPU, libraries).
                Attach its output to bug reports.
 
@@ -197,6 +210,12 @@ EXAMPLES
 
   Split a dual-band colour stack into its two lines (m16_Ha.fits, m16_OIII.fits):
     setiastrosuitepro process nbextract -i duoband.fits -o m16.fits
+
+  Quick Stack a night's lights with their darks and flats, one file per group:
+    setiastrosuitepro quickstack -i ./lights --darks ./darks --flats ./flats -o ./stacks
+
+  The Stacking Suite's Full Pipeline on a night's frames, into a stacking folder:
+    setiastrosuitepro stack -i ./M42 -o ./M42/stacking
 
   One tool's options and examples:
     setiastrosuitepro process wavescale_hdr --help
@@ -432,6 +451,24 @@ def _run_solve(argv: list[str]) -> int:
     return int(solve_main(argv))
 
 
+QUICKSTACK_NAMES = ("quickstack", "quick-stack")
+
+
+def _run_quickstack(argv: list[str]) -> int:
+    _numba_bootstrap()
+    from setiastro.saspro.quick_stack_cli import main as quickstack_main
+    return int(quickstack_main(argv))
+
+
+STACK_NAMES = ("stack", "stacking-suite")
+
+
+def _run_stack(argv: list[str]) -> int:
+    _numba_bootstrap()
+    from setiastro.saspro.stacking_suite_cli import main as stack_main
+    return int(stack_main(argv))
+
+
 def build_report_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="setiastrosuitepro report",
@@ -469,6 +506,10 @@ def _help_for(rest: list[str]) -> int:
         return _run_process(["help", *rest[1:2]])
     if target in ("solve", "platesolve"):
         return _run_solve(["--help"])
+    if target in QUICKSTACK_NAMES:
+        return _run_quickstack(["--help"])
+    if target in STACK_NAMES:
+        return _run_stack(["--help"])
     if target == "report":
         return _run_report(["--help"])
     if target in ("cc", "cosmicclarity"):
@@ -537,7 +578,9 @@ def main(argv: list[str] | None = None) -> int:
     # would read "--h" as an ambiguous abbreviation and "/?" as a stray
     # argument. ("help" stays literal there: it could be an option's value.
     # process handles its own.)
-    if head in {"solve", "platesolve", "report", "cc", "cosmicclarity"} | set(_cc_subcommands()):
+    if head in {"solve", "platesolve", "report", "cc", "cosmicclarity", *QUICKSTACK_NAMES,
+                *STACK_NAMES} \
+            | set(_cc_subcommands()):
         argv = [argv[0], *("--help" if a in HELP_TOKENS - {"help"} else a for a in argv[1:])]
         if len(argv) == 2 and argv[1] == "help":     # "solve help": nothing else it could mean
             argv[1] = "--help"
@@ -557,6 +600,12 @@ def main(argv: list[str] | None = None) -> int:
 
     if argv and argv[0].lower() == "process":
         return _run_process(argv[1:])
+
+    if head in QUICKSTACK_NAMES:
+        return _run_quickstack(argv[1:] or ["--help"])
+
+    if head in STACK_NAMES:
+        return _run_stack(argv[1:] or ["--help"])
 
     # "benchmark" is reserved in __main__.CLI_SUBCOMMANDS but has no headless
     # implementation (the benchmark runs from the GUI's Benchmark dialog).

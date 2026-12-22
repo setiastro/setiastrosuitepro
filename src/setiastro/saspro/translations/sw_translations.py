@@ -27977,3 +27977,211 @@ _ADDITIONS_2026_12_21_PRERUN_OFF_FRAMES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_21_PRERUN_OFF_FRAMES.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-21: translation sync - SASP Viewer rewrite, OSC camera chooser, Narrowband Filters dialog, per-channel filter lists, Curve Manager label tooltips.
+_ADDITIONS_2026_12_21_SPECTRAL_VIEWER = {
+    'OscCameraChooser': {
+        'Mono camera + filters': 'Kamera ya mono + vichujio',
+        'One-shot colour (OSC) camera': 'Kamera ya rangi ya one-shot (OSC)',
+        'Mono camera + filters: pick your sensor and your R, G and B filters below.\nOne-shot colour (OSC) camera: pick the camera, and its own colour curves are used\nfor R, G and B (sensor and Bayer filters together). DSLRs and smart telescopes\nare in the OSC camera list.': 'Kamera ya mono + vichujio: chagua sensa yako na vichujio vyako vya R, G na B hapa chini.\nKamera ya rangi ya one-shot (OSC): chagua kamera, na curves zake za rangi hutumika\nkwa R, G na B (sensa na vichujio vya Bayer pamoja). DSLR na darubini janja\nziko kwenye orodha ya kamera za OSC.',
+        'Type to search, e.g. 533 or Seestar': 'Andika ili kutafuta, k.m. 533 au Seestar',
+        'Your one-shot colour camera, DSLR or smart telescope. Type part of its name to\nsearch. Cameras with the same sensor share its curves; the tooltip of each\nentry names the sensor and where its curves came from.': 'Kamera yako ya rangi ya one-shot, DSLR au darubini janja. Andika sehemu ya jina lake ili\nkutafuta. Kamera zenye sensa ileile hushiriki curves zake; kidokezo cha kila\nkipengee hutaja sensa na mahali curves zake zilipotoka.',
+        'Camera:': 'Kamera:',
+        'OSC camera:': 'Kamera ya OSC:',
+    },
+    'NBExtractDialog': {
+        "The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold the sensor.": 'Sensa ya kamera ya mono (chip yake, k.m. IMX571), inayotumika kwa kila chaneli. Ukiwa na kamera ya rangi ya one-shot, hapa huonyesha 100%_QE_CURVE: curves za kamera tayari zinajumuisha sensa.',
+        "This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.": 'Kichujio cha chaneli hii (k.m. ANTLIA_V_PRO_SERIES_R) kwenye kamera ya mono. Ukiwa na kamera ya rangi ya one-shot, DSLR au darubini janja, ichague kwenye Kamera hapo juu: safu hizi kisha huonyesha curves zake zenyewe za rangi.',
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.": 'Vichujio vya uchafuzi wa mwanga au UV/IR-cut ulivyoongeza kwenye njia ya mwanga, au (None). Curves za kamera ya OSC tayari zinajumuisha dirisha lake lenyewe.',
+        'Narrowband…': 'Narrowband…',
+        'Narrowband filters from their line and bandwidth: one per channel on a mono camera\n(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.': 'Vichujio vya narrowband kutoka kwa mstari wao na upana wa bendi: kimoja kwa kila chaneli kwenye kamera ya mono\n(SHO, HOO), au kichujio cha bendi mbili, tatu au nne kwenye safu ya LP/Cut.',
+        'Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart telescope, choose One-shot colour (OSC) camera under Camera instead.': 'Chagua vichujio vyako vya R, G na B hapa. Kwa kamera ya rangi ya one-shot, DSLR au darubini janja, badala yake chagua Kamera ya rangi ya one-shot (OSC) kwenye Kamera.',
+        "Pick your mono camera's sensor (its chip) here. For a one-shot colour camera, choose One-shot colour (OSC) camera under Camera instead.": 'Chagua sensa ya kamera yako ya mono (chip yake) hapa. Kwa kamera ya rangi ya one-shot, badala yake chagua Kamera ya rangi ya one-shot (OSC) kwenye Kamera.',
+        'Every matched star is saturated: there is none to measure a colour from.': 'Kila nyota iliyolinganishwa imejaa (saturated): hakuna nyota ya kupima rangi kutoka kwayo.',
+        'SASP Viewer': 'Kitazamaji cha SASP',
+        'Could not open SASP viewer:\n{0}': 'Haikuweza kufungua kitazamaji cha SASP:\n{0}',
+    },
+    'SFCCDialog': {
+        "The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold the sensor.": 'Sensa ya kamera ya mono (chip yake, k.m. IMX571), inayotumika kwa kila chaneli. Ukiwa na kamera ya rangi ya one-shot, hapa huonyesha 100%_QE_CURVE: curves za kamera tayari zinajumuisha sensa.',
+        "This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.": 'Kichujio cha chaneli hii (k.m. ANTLIA_V_PRO_SERIES_R) kwenye kamera ya mono. Ukiwa na kamera ya rangi ya one-shot, DSLR au darubini janja, ichague kwenye Kamera hapo juu: safu hizi kisha huonyesha curves zake zenyewe za rangi.',
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.": 'Vichujio vya uchafuzi wa mwanga au UV/IR-cut ulivyoongeza kwenye njia ya mwanga, au (None). Curves za kamera ya OSC tayari zinajumuisha dirisha lake lenyewe.',
+        'Narrowband…': 'Narrowband…',
+        'Narrowband filters from their line and bandwidth: one per channel on a mono camera\n(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.': 'Vichujio vya narrowband kutoka kwa mstari wao na upana wa bendi: kimoja kwa kila chaneli kwenye kamera ya mono\n(SHO, HOO), au kichujio cha bendi mbili, tatu au nne kwenye safu ya LP/Cut.',
+        'Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart telescope, choose One-shot colour (OSC) camera under Camera instead.': 'Chagua vichujio vyako vya R, G na B hapa. Kwa kamera ya rangi ya one-shot, DSLR au darubini janja, badala yake chagua Kamera ya rangi ya one-shot (OSC) kwenye Kamera.',
+        "Pick your mono camera's sensor (its chip) here. For a one-shot colour camera, choose One-shot colour (OSC) camera under Camera instead.": 'Chagua sensa ya kamera yako ya mono (chip yake) hapa. Kwa kamera ya rangi ya one-shot, badala yake chagua Kamera ya rangi ya one-shot (OSC) kwenye Kamera.',
+        'Every matched star is saturated: there is none to measure a colour from.': 'Kila nyota iliyolinganishwa imejaa (saturated): hakuna nyota ya kupima rangi kutoka kwayo.',
+        'SASP Viewer': 'Kitazamaji cha SASP',
+        'Could not open SASP viewer:\n{0}': 'Haikuweza kufungua kitazamaji cha SASP:\n{0}',
+    },
+    'SpectralCalibrationPresetDialog': {
+        "The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a one-shot colour camera this shows 100%_QE_CURVE: the camera's curves already hold the sensor.": 'Sensa ya kamera ya mono (chip yake, k.m. IMX571), inayotumika kwa kila chaneli. Ukiwa na kamera ya rangi ya one-shot, hapa huonyesha 100%_QE_CURVE: curves za kamera tayari zinajumuisha sensa.',
+        "This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.": 'Kichujio cha chaneli hii (k.m. ANTLIA_V_PRO_SERIES_R) kwenye kamera ya mono. Ukiwa na kamera ya rangi ya one-shot, DSLR au darubini janja, ichague kwenye Kamera hapo juu: safu hizi kisha huonyesha curves zake zenyewe za rangi.',
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.": 'Vichujio vya uchafuzi wa mwanga au UV/IR-cut ulivyoongeza kwenye njia ya mwanga, au (None). Curves za kamera ya OSC tayari zinajumuisha dirisha lake lenyewe.',
+        'White stars': 'Nyota nyeupe',
+        'Equal line flux': 'Flux sawa kwa kila mstari',
+        "Used only with one narrowband filter per channel on a mono camera.\nWhite stars: the white reference star comes out white.\nEqual line flux: equal emission-line energy in each filter's line comes out equal, so the nebula shows its real line ratios; stars come out tinted.": 'Hutumika tu ukiwa na kichujio kimoja cha narrowband kwa kila chaneli kwenye kamera ya mono.\nNyota nyeupe: nyota ya marejeo ya weupe hutoka nyeupe.\nFlux sawa kwa kila mstari: nishati sawa ya mstari wa utoaji katika mstari wa kila kichujio hutoka sawa, hivyo nebula huonyesha uwiano wake halisi wa mistari; nyota hutoka zikiwa na rangi ya ziada.',
+        'Narrowband balance:': 'Usawa wa narrowband:',
+        'Narrowband filter, built from its name': 'Kichujio cha narrowband, kilichojengwa kutoka kwa jina lake',
+    },
+    'SSSCDialog': {
+        "This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot colour camera, DSLR or smart telescope, choose it under Camera above: these rows then show its own colour curves.": 'Kichujio cha chaneli hii (k.m. ANTLIA_V_PRO_SERIES_R) kwenye kamera ya mono. Ukiwa na kamera ya rangi ya one-shot, DSLR au darubini janja, ichague kwenye Kamera hapo juu: safu hizi kisha huonyesha curves zake zenyewe za rangi.',
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include its own window.": 'Vichujio vya uchafuzi wa mwanga au UV/IR-cut ulivyoongeza kwenye njia ya mwanga, au (None). Curves za kamera ya OSC tayari zinajumuisha dirisha lake lenyewe.',
+        'Narrowband…': 'Narrowband…',
+        'Narrowband filters from their line and bandwidth: one per channel on a mono camera\n(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.': 'Vichujio vya narrowband kutoka kwa mstari wao na upana wa bendi: kimoja kwa kila chaneli kwenye kamera ya mono\n(SHO, HOO), au kichujio cha bendi mbili, tatu au nne kwenye safu ya LP/Cut.',
+        'Pick your R, G and B filters here. For a one-shot colour camera, DSLR or smart telescope, choose One-shot colour (OSC) camera under Camera instead.': 'Chagua vichujio vyako vya R, G na B hapa. Kwa kamera ya rangi ya one-shot, DSLR au darubini janja, badala yake chagua Kamera ya rangi ya one-shot (OSC) kwenye Kamera.',
+        'Every matched star is saturated: there is none to measure a colour from.': 'Kila nyota iliyolinganishwa imejaa (saturated): hakuna nyota ya kupima rangi kutoka kwayo.',
+        'The stars do not follow these filter curves well (scalar fit residual {0:.0%}). Check the camera and filters chosen: for a one-shot colour camera pick it under Camera, and add any UV/IR-cut or light-pollution filter you use as LP/Cut.': 'Nyota hazifuati vizuri curve hizi za vichujio (mabaki ya fit ya scalar {0:.0%}). Kagua kamera na vichujio ulivyochagua: kwa kamera ya rangi ya one-shot ichague kwenye Kamera, na uongeze kichujio chochote cha UV/IR-cut au cha uchafuzi wa mwanga unachotumia kama LP/Cut.',
+    },
+    'SaspViewer': {
+        'Narrowband…': 'Narrowband…',
+        'Narrowband filters from their line and bandwidth: one per channel on a mono camera\n(SHO, HOO), or a dual-, tri- or quad-band filter in the LP/Cut row.': 'Vichujio vya narrowband kutoka kwa mstari wao na upana wa bendi: kimoja kwa kila chaneli kwenye kamera ya mono\n(SHO, HOO), au kichujio cha bendi mbili, tatu au nne kwenye safu ya LP/Cut.',
+        'SASP Viewer — a star through your optical chain': 'Kitazamaji cha SASP — nyota kupitia mnyororo wako wa optiki',
+        'G2V (Solar)': 'G2V (ya Jua)',
+        'Vega (A0V)': 'Vega (A0V)',
+        'Star': 'Nyota',
+        'The star sent through the chain, from the Pickles library: main-sequence stars\n(V) first, O to M, then subgiants, giants and supergiants; galaxies last.': 'Nyota inayopitishwa kwenye mnyororo, kutoka maktaba ya Pickles: nyota za mfuatano mkuu\n(V) kwanza, O hadi M, kisha nyota nusu-majitu, majitu na majitu makuu; galaksi mwishoni.',
+        'The star that comes out white after calibration, as in SPCC and SSSC. The\ncolours below are relative to it.': 'Nyota inayotoka nyeupe baada ya calibration, kama ilivyo kwenye SPCC na SSSC. Rangi\nzilizo hapa chini zinalinganishwa nayo.',
+        'Star:': 'Nyota:',
+        'White reference:': 'Marejeo ya Weupe:',
+        'Optical Chain': 'Mnyororo wa Optiki',
+        "The mono camera's sensor QE, applied to every channel. (None) leaves it out, as\nSSSC does (it solves the sensor's response from the stars). With an OSC camera\nthis shows 100%_QE_CURVE: the camera's curves hold the sensor.": 'QE ya sensa ya kamera ya mono, inayotumika kwa kila chaneli. (None) huiacha nje, kama\nSSSC inavyofanya (hutatua mwitikio wa sensa kutoka kwa nyota). Ukiwa na kamera ya OSC\nhapa huonyesha 100%_QE_CURVE: curves za kamera zinajumuisha sensa.',
+        "This channel's filter on a mono camera. With an OSC camera, its own\ncolour curves show here, greyed out.": 'Kichujio cha chaneli hii kwenye kamera ya mono. Ukiwa na kamera ya OSC, curves zake\nza rangi huonekana hapa, zikiwa zimefifia.',
+        'Light-pollution, UV/IR-cut or multi-band filters in the light path,\nor (None).': 'Vichujio vya uchafuzi wa mwanga, UV/IR-cut au multi-band kwenye njia ya mwanga,\nau (None).',
+        'R Filter:': 'Kichujio cha R:',
+        'G Filter:': 'Kichujio cha G:',
+        'B Filter:': 'Kichujio cha B:',
+        'LP/Cut 1:': 'LP/Cut 1:',
+        'LP/Cut 2:': 'LP/Cut 2:',
+        "Effective wavelength: where this channel's photons come from, on average, for this star.\nFrom beyond 700 nm: the share of the channel's photons that are near infrared.\nSignal relative to G: this star's raw counts, before calibration.\nAfter calibration: this star's colour once the white reference comes out white.": 'Urefu wa wimbi halisi: mahali fotoni za chaneli hii zinapotoka, kwa wastani, kwa nyota hii.\nKutoka zaidi ya 700 nm: sehemu ya fotoni za chaneli ambazo ni infrared ya karibu.\nIshara ikilinganishwa na G: hesabu ghafi za nyota hii, kabla ya calibration.\nBaada ya calibration: rangi ya nyota hii mara nyota ya marejeo ya weupe inapotoka nyeupe.',
+        "Opened with {0}'s optical chain. Changes here are for this plot only; they don't change {0}.": 'Imefunguliwa na mnyororo wa optiki wa {0}. Mabadiliko hapa ni kwa chati hii tu; hayabadilishi {0}.',
+        "SSSC solves the sensor's response from the stars, so its chain has no sensor: pick yours under Sensor (QE) to see it.": 'SSSC hutatua mwitikio wa sensa kutoka kwa nyota, kwa hivyo mnyororo wake hauna sensa: chagua yako kwenye Sensa (QE) ili kuiona.',
+        'The curve {0} is not in your curve library.': 'Curve {0} haipo kwenye maktaba yako ya mikunjo.',
+        '{0} spectrum (photons, scaled)': 'Spektra ya {0} (fotoni, iliyosawazishwa)',
+        '{0}: camera curve × LP': '{0}: curve ya kamera × LP',
+        '{0}: filter × QE × LP': '{0}: kichujio × QE × LP',
+        'signal from this star (scaled)': 'ishara kutoka kwa nyota hii (iliyosawazishwa)',
+        'Wavelength (nm)': 'Urefu wa wimbi (nm)',
+        'Throughput / relative signal': 'Upitishaji / ishara linganishi',
+        'R / G': 'R / G',
+        'B / G': 'B / G',
+        'Main-sequence star colours after calibration (white = {0})': 'Rangi za nyota za mfuatano mkuu baada ya calibration (nyeupe = {0})',
+        'Spectral type': 'Aina ya spectral',
+        'Relative to white': 'Ikilinganishwa na nyeupe',
+        'Effective wavelength': 'Urefu wa wimbi halisi',
+        'From beyond 700 nm': 'Kutoka zaidi ya 700 nm',
+        'Signal relative to G': 'Ishara ikilinganishwa na G',
+        'After calibration (white = {0})': 'Baada ya calibration (nyeupe = {0})',
+        'Narrowband chain: {0}': 'Mnyororo wa narrowband: {0}',
+        'Camera: {0} ({1})': 'Kamera: {0} ({1})',
+    },
+    'SpectralNarrowband': {
+        'White stars': 'Nyota nyeupe',
+        'Equal line flux': 'Flux sawa kwa kila mstari',
+        'Narrowband balance:': 'Usawa wa narrowband:',
+        'Narrowband filter: {0} (built from its name)': 'Kichujio cha narrowband: {0} (kimejengwa kutoka kwa jina lake)',
+        "With one narrowband filter per channel:\nWhite stars — the white reference star comes out white (the starlight through each filter sets the balance).\nEqual line flux — equal emission-line energy in each filter's line comes out equal, so the nebula's colours show its real line ratios; stars come out tinted.": 'Ukiwa na kichujio kimoja cha narrowband kwa kila chaneli:\nNyota nyeupe — nyota ya marejeo ya weupe hutoka nyeupe (mwanga wa nyota kupitia kila kichujio huamua usawa).\nFlux sawa kwa kila mstari — nishati sawa ya mstari wa utoaji katika mstari wa kila kichujio hutoka sawa, hivyo rangi za nebula huonyesha uwiano wake halisi wa mistari; nyota hutoka zikiwa na rangi ya ziada.',
+        'Narrowband Filters': 'Vichujio vya Narrowband',
+        'Mono camera: one narrowband filter per channel': 'Kamera ya mono: kichujio kimoja cha narrowband kwa kila chaneli',
+        'Multi-band filter (dual, tri or quad band) in the light path, e.g. on an OSC camera': 'Kichujio cha multi-band (bendi mbili, tatu au nne) kwenye njia ya mwanga, k.m. kwenye kamera ya OSC',
+        'Filter per channel': 'Kichujio kwa kila chaneli',
+        '{0} channel:': 'Chaneli ya {0}:',
+        'FWHM:': 'FWHM:',
+        'Palette:': 'Paleti:',
+        'SHO': 'SHO',
+        'HOO': 'HOO',
+        'R = {0}, G = {1}, B = {2}': 'R = {0}, G = {1}, B = {2}',
+        'Bands of the filter': 'Bendi za kichujio',
+        'Put it in:': 'Kiweke kwenye:',
+        'LP/Cut Filter1': 'Kichujio1 cha LP/Cut',
+        'LP/Cut Filter2': 'Kichujio2 cha LP/Cut',
+        "Use the bandwidth (FWHM) your filter's maker publishes. In fast optics (about f/4 and faster) the passband shifts a few nm to the blue and widens: use the maker's fast-optics figures, or add 1–2 nm to the FWHM. The filters are saved to your curve library, where the Filter / Sensor Curve Manager can edit them.": 'Tumia upana wa bendi (FWHM) unaochapishwa na mtengenezaji wa kichujio chako. Kwenye optiki zenye kasi (takriban f/4 na zenye kasi zaidi) bandpass husogea nm chache kuelekea bluu na kupanuka: tumia takwimu za mtengenezaji za optiki zenye kasi, au ongeza 1–2 nm kwenye FWHM. Vichujio huhifadhiwa kwenye maktaba yako ya mikunjo, ambapo Kidhibiti cha Mikunjo ya Kichujio / Sensa kinaweza kuvihariri.',
+        'OK': 'Sawa',
+        'Cancel': 'Ghairi',
+        "The filter's bandwidth (FWHM), as its maker publishes it.": 'Upana wa bendi (FWHM) wa kichujio, kama unavyochapishwa na mtengenezaji wake.',
+        'Tick at least one band.': 'Weka alama kwenye angalau bendi moja.',
+        'Could not save the filters to your curve library:\n{0}': 'Haikuweza kuhifadhi vichujio kwenye maktaba yako ya mikunjo:\n{0}',
+    },
+    'SpectralCurveManager': {
+        'A label shown in the library\'s Category column and found by search; it doesn\'t change the data. An OSC color channel is a color camera\'s own response (sensor × color filter).\nIt also picks the SPCC / SSSC lists a filter shows in: "Luminance / UV-IR cut", "Light-pollution / broadband" and "Dual / multi-band" go to the LP/Cut lists, "Narrowband (single line)" to all of them.': 'Lebo inayoonyeshwa kwenye safu wima ya Aina ya maktaba na hupatikana kwa utafutaji; haibadilishi data. Chaneli ya rangi ya OSC ni mwitikio wa kamera ya rangi yenyewe (sensor × kichujio cha rangi).\nPia huchagua orodha za SPCC / SSSC ambazo kichujio huonekana ndani yake: "Luminance / UV-IR cut", "Light-pollution / broadband" na "Dual / multi-band" huenda kwenye orodha za LP/Cut, "Narrowband (single line)" kwenye zote.',
+        "The channel or line this curve passes. With Auto on, it ends the curve's name.\nR, G or B puts a filter in that channel's list in SPCC and SSSC.": 'Chaneli au mstari ambao curve hii hupitisha. “Moja kwa moja” ikiwa imewashwa, humalizia jina la curve.\nR, G au B huweka kichujio kwenye orodha ya chaneli hiyo katika SPCC na SSSC.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_21_SPECTRAL_VIEWER.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-21: reworded spectral strings - OSC cover-glass note, Equal line flux tooltips, SASP Viewer near-IR share heading.
+_ADDITIONS_2026_12_21_SPECTRAL_REWORD = {
+    'NBExtractDialog': {
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.": 'Vichujio vya uchafuzi wa mwanga au UV/IR-cut ulivyoongeza kwenye njia ya mwanga, au (None). Curves za kamera ya OSC tayari zinajumuisha kioo cha kinga au kichujio cha IR-cut kilichojengwa ndani ya kamera.',
+    },
+    'SFCCDialog': {
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.": 'Vichujio vya uchafuzi wa mwanga au UV/IR-cut ulivyoongeza kwenye njia ya mwanga, au (None). Curves za kamera ya OSC tayari zinajumuisha kioo cha kinga au kichujio cha IR-cut kilichojengwa ndani ya kamera.',
+    },
+    'SSSCDialog': {
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.": 'Vichujio vya uchafuzi wa mwanga au UV/IR-cut ulivyoongeza kwenye njia ya mwanga, au (None). Curves za kamera ya OSC tayari zinajumuisha kioo cha kinga au kichujio cha IR-cut kilichojengwa ndani ya kamera.',
+    },
+    'SpectralCalibrationPresetDialog': {
+        "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC camera's curves already include the cover glass or IR-cut filter built into the camera.": 'Vichujio vya uchafuzi wa mwanga au UV/IR-cut ulivyoongeza kwenye njia ya mwanga, au (None). Curves za kamera ya OSC tayari zinajumuisha kioo cha kinga au kichujio cha IR-cut kilichojengwa ndani ya kamera.',
+        'Used only with one narrowband filter per channel on a mono camera.\nWhite stars: the white reference star comes out white.\nEqual line flux: the same emission-line flux through each filter gives the same signal in each channel, so the nebula shows its real line ratios; stars come out tinted.': 'Hutumika tu ukiwa na kichujio kimoja cha narrowband kwa kila chaneli kwenye kamera ya mono.\nNyota nyeupe: nyota ya marejeo ya weupe hutoka nyeupe.\nFlux sawa kwa kila mstari: flux sawa ya mstari wa utoaji kupitia kila kichujio hutoa ishara sawa katika kila chaneli, hivyo nebula huonyesha uwiano wake halisi wa mistari; nyota hutoka zikiwa na rangi ya ziada.',
+    },
+    'SpectralNarrowband': {
+        "With one narrowband filter per channel:\nWhite stars — the white reference star comes out white (the starlight through each filter sets the balance).\nEqual line flux — the same emission-line flux through each filter gives the same signal in each channel, so the nebula's colours show its real line ratios; stars come out tinted.": 'Ukiwa na kichujio kimoja cha narrowband kwa kila chaneli:\nNyota nyeupe — nyota ya marejeo ya weupe hutoka nyeupe (mwanga wa nyota kupitia kila kichujio huamua usawa).\nFlux sawa kwa kila mstari — flux sawa ya mstari wa utoaji kupitia kila kichujio hutoa ishara sawa katika kila chaneli, hivyo rangi za nebula huonyesha uwiano wake halisi wa mistari; nyota hutoka zikiwa na rangi ya ziada.',
+    },
+    'SaspViewer': {
+        "Effective wavelength: the average wavelength of this channel's photons, for this star.\nShare beyond 700 nm: the share of the channel's photons that are near infrared.\nSignal relative to G: this star's raw counts, before calibration.\nAfter calibration: this star's colour once the white reference comes out white.": 'Urefu wa wimbi halisi: urefu wa wimbi wa wastani wa fotoni za chaneli hii, kwa nyota hii.\nSehemu zaidi ya 700 nm: sehemu ya fotoni za chaneli ambazo ni infrared ya karibu.\nIshara ikilinganishwa na G: hesabu ghafi za nyota hii, kabla ya calibration.\nBaada ya calibration: rangi ya nyota hii mara nyota ya marejeo ya weupe inapotoka nyeupe.',
+        'Share beyond 700 nm': 'Sehemu zaidi ya 700 nm',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_21_SPECTRAL_REWORD.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-21: SSSC saved-rig dropdown (Session History -> Camera / Rig).
+_ADDITIONS_2026_12_21_SSSC_SAVED_RIGS = {
+    'SSSCDialog': {
+        'A name for this camera and telescope. With the filters it picks the session runs are saved under, so two rigs with the same filters keep separate histories. Leave blank with one setup. The arrow next to it lists your saved rigs, to fill one in again.': 'Jina la kamera na darubini hii. Pamoja na vichujio huchagua kipindi ambacho uendeshaji huhifadhiwa chini yake, ili vifaa viwili vyenye vichujio sawa viwe na historia tofauti. Acha tupu ukiwa na usanidi mmoja. Mshale ulio kando yake unaorodhesha usanidi wako uliohifadhiwa, ili kujaza mmoja tena.',
+        'Saved rigs: pick one to fill in its name, camera and filters from its latest run.': 'Usanidi uliohifadhiwa: chagua mmoja ili kujaza jina lake, kamera na vichujio kutoka kwa uendeshaji wake wa mwisho.',
+        'No saved rigs yet. Type a name for your rig and calibrate once: the name is saved with its filters.': 'Bado hakuna usanidi uliohifadhiwa. Andika jina la usanidi wako na ufanye calibration mara moja: jina huhifadhiwa pamoja na vichujio vyake.',
+        'Camera: {0}': 'Kamera: {0}',
+        'Saved Rigs': 'Usanidi uliohifadhiwa',
+        "Some of this rig's curves are not in your curve library, so those rows were left as they were:\n{0}": 'Baadhi ya curves za usanidi huu hazipo kwenye maktaba yako ya mikunjo, kwa hivyo safu hizo zimeachwa kama zilivyokuwa:\n{0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_21_SSSC_SAVED_RIGS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-21: SPCC/SSSC Background Neutralization runs first, default on (tooltip).
+_ADDITIONS_2026_12_21_SPECTRAL_BN_FIRST = {
+    'NBExtractDialog': {
+        "Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.": 'Kabla ya calibration, huondoa pedestal ya kila chaneli na kufanya mandharinyuma ya anga kuwa kijivu cha kati. Calibration huhifadhi rangi ya anga kama ilivyo, kwa hivyo anga ambayo si kijivu inapoingia hubaki na rangi. Ondoa alama ikiwa tayari umesawazisha mandharinyuma kwa sampuli ya anga uliyochagua mwenyewe.',
+    },
+    'SFCCDialog': {
+        "Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.": 'Kabla ya calibration, huondoa pedestal ya kila chaneli na kufanya mandharinyuma ya anga kuwa kijivu cha kati. Calibration huhifadhi rangi ya anga kama ilivyo, kwa hivyo anga ambayo si kijivu inapoingia hubaki na rangi. Ondoa alama ikiwa tayari umesawazisha mandharinyuma kwa sampuli ya anga uliyochagua mwenyewe.',
+    },
+    'SSSCDialog': {
+        "Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.": 'Kabla ya calibration, huondoa pedestal ya kila chaneli na kufanya mandharinyuma ya anga kuwa kijivu cha kati. Calibration huhifadhi rangi ya anga kama ilivyo, kwa hivyo anga ambayo si kijivu inapoingia hubaki na rangi. Ondoa alama ikiwa tayari umesawazisha mandharinyuma kwa sampuli ya anga uliyochagua mwenyewe.',
+    },
+    'SpectralCalibrationPresetDialog': {
+        "Before calibrating, remove each channel's pedestal and make the sky background neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't gray going in stays tinted. Untick it if you have already neutralized the background with a sky sample you picked.": 'Kabla ya calibration, huondoa pedestal ya kila chaneli na kufanya mandharinyuma ya anga kuwa kijivu cha kati. Calibration huhifadhi rangi ya anga kama ilivyo, kwa hivyo anga ambayo si kijivu inapoingia hubaki na rangi. Ondoa alama ikiwa tayari umesawazisha mandharinyuma kwa sampuli ya anga uliyochagua mwenyewe.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_21_SPECTRAL_BN_FIRST.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-22: help page title for the Stacking Suite command line (setiastrosuitepro stack).
+_ADDITIONS_2026_12_22_STACK_CLI_HELP = {
+    'HelpSupport': {
+        'Stacking Suite from the Command Line': 'Stacking Suite kutoka mstari wa amri',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

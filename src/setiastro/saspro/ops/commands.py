@@ -2207,8 +2207,8 @@ def _spectral_calibration_presets(sssc: bool) -> list:
                         "white reference star comes out white) or 'line' (equal emission-line "
                         "energy in each filter's line comes out equal)."),
         PresetSpec("neutralize", "bool",
-                   desc="Also neutralise the sky background after calibrating "
-                        "(off when left out)."),
+                   desc="Remove each channel's pedestal and neutralise the sky "
+                        "background before calibrating (on when left out)."),
         PresetSpec("auto_sigma", "bool",
                    desc="Pick the star detection σ automatically."),
         PresetSpec("sep_sigma", "int", min=2, max=100,

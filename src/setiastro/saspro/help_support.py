@@ -94,6 +94,7 @@ _DOC_TITLES: dict[str, str] = {
     "dither_analysis": QT_TRANSLATE_NOOP("HelpSupport", "Dither Analysis"),
     "live_stacking": QT_TRANSLATE_NOOP("HelpSupport", "Live Stacking"),
     "quick_stack": QT_TRANSLATE_NOOP("HelpSupport", "Quick Stack"),
+    "stacking_suite_cli": QT_TRANSLATE_NOOP("HelpSupport", "Stacking Suite from the Command Line"),
     "psf_viewer": QT_TRANSLATE_NOOP("HelpSupport", "PSF Viewer"),
     "planet_projection": QT_TRANSLATE_NOOP("HelpSupport", "3D Projection"),
     "planetary_stacker": QT_TRANSLATE_NOOP("HelpSupport", "Planetary Stacker"),

@@ -69,9 +69,9 @@ _SAVED_KEYS = {
     },
 }
 _DEFAULTS = {
-    "sfcc": {"white_reference": "G2V", "sep_sigma": 5, "auto_sigma": True, "neutralize": False,
+    "sfcc": {"white_reference": "G2V", "sep_sigma": 5, "auto_sigma": True, "neutralize": True,
              "nb_balance": "white"},
-    "sssc": {"white_reference": "G2V", "sep_sigma": 15, "auto_sigma": True, "neutralize": False,
+    "sssc": {"white_reference": "G2V", "sep_sigma": 15, "auto_sigma": True, "neutralize": True,
              "n_ctrl": 8, "max_stars": 500, "camera_label": "", "nb_balance": "white"},
 }
 # SSSC saves the white reference's display text, SFCC its SED key.
@@ -524,7 +524,9 @@ def run_calibration_via_preset(command_id: str, app=None, doc=None,
         pass   # never let bookkeeping sink a calibration that already applied
     n = result.get("n_stars", 0)
     if cid == "sfcc":
-        log(f"calibrated with {n} stars, model {result.get('model', '?')}")
+        n_fit = result.get("n_fit", n)
+        fit = f" ({n_fit} in the fit)" if n_fit != n else ""
+        log(f"calibrated with {n} stars{fit}, model {result.get('model', '?')}")
     else:
         log(f"calibrated with {n} stars, {result.get('stage_label', '')}, "
             f"residual RMS {result.get('rms', float('nan')):.4f}")
@@ -696,7 +698,7 @@ class SpectralCalibrationPresetDialog(QDialog):
             "show its own colour curves.")
         lp_tip = self.tr(
             "Light-pollution or UV/IR-cut filters you added in the light path, or (None). An OSC "
-            "camera's curves already include its own window.")
+            "camera's curves already include the cover glass or IR-cut filter built into the camera.")
         tips = {
             "sensor": self.tr(
                 "The mono camera's sensor (its chip, e.g. IMX571), applied to every channel. With a "
@@ -728,6 +730,13 @@ class SpectralCalibrationPresetDialog(QDialog):
             sens_combo=self.combos.get("sensor"), filter_items=lambda: filters,
             sensor_items=lambda: sensors)
         self.osc.add_rows(form, self.combos.get("sensor") or self.combos["r_filter"])
+
+        def _curve_files():
+            from setiastro.saspro.resources import sasp_data_path
+            return (_user_custom_path(), str(sasp_data_path))
+        from setiastro.saspro.spectral_channels import install as _channel_lists
+        _channel_lists(self.combos["r_filter"], self.combos["g_filter"], self.combos["b_filter"],
+                       _curve_files, lp_combos=(self.combos["lp_filter"], self.combos["lp_filter2"]))
         _apply_camera(self.osc, cur, [], save=False)
         if sssc:
             self.camera = QLineEdit(str(cur.get("camera_label") or ""))
@@ -745,8 +754,12 @@ class SpectralCalibrationPresetDialog(QDialog):
         opts = QGroupBox(self.tr("Options"))
         of = QFormLayout(opts)
         self.neutralize = QCheckBox(self.tr("Background Neutralization"))
-        self.neutralize.setChecked(bool(cur.get("neutralize", False)))
-        self.neutralize.setToolTip(self.tr("Also make the sky background neutral grey after calibrating."))
+        self.neutralize.setChecked(bool(cur.get("neutralize", True)))
+        self.neutralize.setToolTip(self.tr(
+            "Before calibrating, remove each channel's pedestal and make the sky background "
+            "neutral gray. Calibration keeps the sky's colour as it is, so a sky that isn't "
+            "gray going in stays tinted. Untick it if you have already neutralized the "
+            "background with a sky sample you picked."))
         of.addRow(self.neutralize)
         sig_row = QHBoxLayout()
         self.sigma = QSpinBox()
@@ -777,8 +790,8 @@ class SpectralCalibrationPresetDialog(QDialog):
         self.nb_balance.setToolTip(self.tr(
             "Used only with one narrowband filter per channel on a mono camera.\n"
             "White stars: the white reference star comes out white.\n"
-            "Equal line flux: equal emission-line energy in each filter's line comes out equal, "
-            "so the nebula shows its real line ratios; stars come out tinted."))
+            "Equal line flux: the same emission-line flux through each filter gives the same signal "
+            "in each channel, so the nebula shows its real line ratios; stars come out tinted."))
         of.addRow(self.tr("Narrowband balance:"), self.nb_balance)
         nb_lbl = of.labelForField(self.nb_balance)
         if nb_lbl is not None:

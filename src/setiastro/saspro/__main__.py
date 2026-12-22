@@ -25,6 +25,12 @@ CLI_SUBCOMMANDS = {
     # headless image processing (stretches, colour, detail tools)
     "process",
 
+    # Quick Stack, headless
+    "quickstack", "quick-stack",
+
+    # The Stacking Suite's Full Pipeline, headless
+    "stack", "stacking-suite",
+
     # other CLI tools you may add
     "benchmark",
     "report",

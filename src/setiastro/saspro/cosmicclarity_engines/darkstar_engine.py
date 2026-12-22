@@ -354,9 +354,12 @@ def stretch_image_mono(img: np.ndarray, target_median: float = 0.25):
     return x.astype(np.float32, copy=False), np.float32(orig_min), np.float32(orig_med)
 
 
-def unstretch_image_mono(img: np.ndarray, orig_med, orig_min):
+def unstretch_image_mono(img: np.ndarray, orig_med, orig_min, exact: bool = True,
+                         target_median: float = 0.25):
+    # exact: invert the curve stretch_image_mono applied (its target median), not
+    # one refitted to this image's own median. See DarkStarParams.exact_unstretch.
     x = img.astype(np.float32, copy=True)
-    m_now = float(np.median(x))
+    m_now = float(target_median) if exact else float(np.median(x))
     m0 = float(orig_med)
 
     if m_now != 0 and m0 != 0:
@@ -383,11 +386,14 @@ def stretch_image_unlinked_rgb(img_rgb: np.ndarray, target_median: float = 0.25)
     return x.astype(np.float32, copy=False), orig_min.astype(np.float32), orig_meds.astype(np.float32)
 
 
-def unstretch_image_unlinked_rgb(img_rgb: np.ndarray, orig_meds, orig_min):
+def unstretch_image_unlinked_rgb(img_rgb: np.ndarray, orig_meds, orig_min, exact: bool = True,
+                                 target_median: float = 0.25):
     x = img_rgb.astype(np.float32, copy=True)
     # Each channel's median is read before that channel is rewritten and the
     # channels are independent, so taking all three up front changes nothing.
-    meds_now = channel_medians(x)
+    # exact: invert the curve stretch_image_unlinked_rgb applied (its target
+    # median) instead. See DarkStarParams.exact_unstretch.
+    meds_now = (float(target_median),) * 3 if exact else channel_medians(x)
     for c in range(3):
         m_now = float(meds_now[c])
         m0 = float(orig_meds[c])
@@ -1067,6 +1073,14 @@ class DarkStarParams:
     processing_path: str = "hybrid_luma_color"  # "mono_per_channel" | "hybrid_luma_color" | "color_only"
     edge_padding: int = 64              # reflect-pad full image before processing
     compatibility_mode: bool = False    # smaller inference batches for weaker GPUs
+    # Un-stretch with the curve that stretched (the exact inverse). False = the
+    # old way, kept for comparison: a curve refitted to the starless image's own
+    # median, which assumes that taking the stars out leaves the median where it
+    # was. In a dense field it drops (0.25 -> 0.175 on an S30 Pro Milky Way
+    # mosaic), so the whole starless image came back brighter than the sky it
+    # was made from; with AI5's rule starless <= input that showed as one
+    # lighter grey disc per star. On for AI4 and AI5 since 2026-12-22.
+    exact_unstretch: bool = True
 
 def warm_up(image_hw, *, params: DarkStarParams, mono_input: bool = False,
             should_stop=lambda: False) -> int:
@@ -1233,7 +1247,8 @@ def _darkstar_impl(
         )
 
         if stretch_needed:
-            starless = unstretch_image_mono(starless, orig_med, orig_min)
+            starless = unstretch_image_mono(starless, orig_med, orig_min,
+                                            exact=bool(getattr(params, "exact_unstretch", True)))
 
         starless = np.clip(starless, 0.0, 1.0).astype(np.float32, copy=False)
 
@@ -1276,7 +1291,8 @@ def _darkstar_impl(
         )
 
         if stretch_needed:
-            starless = unstretch_image_mono(starless, orig_med, orig_min)
+            starless = unstretch_image_mono(starless, orig_med, orig_min,
+                                            exact=bool(getattr(params, "exact_unstretch", True)))
 
         starless = np.clip(starless, 0.0, 1.0).astype(np.float32, copy=False)
 
@@ -1391,7 +1407,8 @@ def _darkstar_impl(
         starless = _recombine_luminance_linear_scale(starless_color, starless_lum)
 
     if stretch_needed:
-        starless = unstretch_image_unlinked_rgb(starless, orig_meds, orig_min)
+        starless = unstretch_image_unlinked_rgb(starless, orig_meds, orig_min,
+                                                exact=bool(getattr(params, "exact_unstretch", True)))
 
     starless = np.clip(starless, 0.0, 1.0).astype(np.float32, copy=False)
 
