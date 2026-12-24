@@ -9060,7 +9060,8 @@ class FlatStrengthPreviewDialog(QDialog):
     """
 
     def __init__(self, parent, group_label, rep_light_arr, raw_flat,
-                 is_mono, autostretch_fn):
+                 is_mono, autostretch_fn, pedestal: float = 0.0,
+                 pedestal_auto: bool = False):
         super().__init__(parent)
         self.setWindowTitle(self.tr("Flat Strength — {0}").format(group_label))
         self.setWindowFlag(Qt.WindowType.Window, True)
@@ -9071,6 +9072,12 @@ class FlatStrengthPreviewDialog(QDialog):
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
 
         self._light       = rep_light_arr.astype(np.float32, copy=False)
+        # Calibration adds the pedestal after the flat and then floors at
+        # zero, so the light arrives here without either.
+        self._pedestal    = float(pedestal or 0.0)
+        # Auto: measured on whatever is shown, as calibration measures it on
+        # each frame (after the flat).
+        self._pedestal_auto = bool(pedestal_auto)
         self._raw_flat    = raw_flat.astype(np.float32, copy=True)
         self._flat_median = float(np.median(self._raw_flat))
         self._is_mono     = is_mono
@@ -9082,7 +9089,9 @@ class FlatStrengthPreviewDialog(QDialog):
         self._debounce.timeout.connect(self._refresh_preview)
 
         # pre-render the "before" pixmap once (it never changes)
-        self._pm_before = self._to_pixmap(self._light, bayer_blur=not self._is_mono)
+        self._pm_before = self._to_pixmap(
+            np.clip(self._light + np.float32(self._pedestal_for(self._light)), 0.0, None),
+            bayer_blur=not self._is_mono)
 
         self._build_ui()
         QTimer.singleShot(0, self._refresh_preview)
@@ -9189,8 +9198,19 @@ class FlatStrengthPreviewDialog(QDialog):
         med = self._flat_median
         return (s * (self._raw_flat - med) + med).astype(np.float32)
 
+    def _pedestal_for(self, arr: np.ndarray) -> float:
+        """The pedestal calibration would add to `arr` (0-1 scale)."""
+        if not self._pedestal_auto:
+            return self._pedestal
+        try:
+            from setiastro.saspro.calibration_io import auto_pedestal
+            return float(auto_pedestal(arr)[0])
+        except Exception:
+            return 0.0
+
     @staticmethod
-    def _apply_flat_normalized(light: np.ndarray, flat: np.ndarray) -> np.ndarray:
+    def _apply_flat_normalized(light: np.ndarray, flat: np.ndarray,
+                               pedestal=0.0) -> np.ndarray:
         f = flat.astype(np.float32, copy=True)
         f = np.nan_to_num(f, nan=1.0, posinf=1.0, neginf=1.0)
         f[f == 0] = 1.0
@@ -9208,7 +9228,11 @@ class FlatStrengthPreviewDialog(QDialog):
                 denom = denom if (np.isfinite(denom) and denom > 0) else 1.0
                 f[c]  = band / denom
             f[f == 0] = 1.0
-        return np.clip(light / f, 0.0, None).astype(np.float32)
+        out = light / f
+        # `pedestal` may be a number or a function of the flat-divided frame
+        # (the automatic pedestal is measured after the flat).
+        ped = pedestal(out) if callable(pedestal) else pedestal
+        return np.clip(out + np.float32(ped), 0.0, None).astype(np.float32)
 
     def _to_pixmap(self, arr: np.ndarray, max_dim: int = 2048,
                 bayer_blur: bool = False) -> QPixmap:
@@ -9274,7 +9298,8 @@ class FlatStrengthPreviewDialog(QDialog):
 
     def _refresh_preview(self):
         blur = not self._is_mono
-        after    = self._apply_flat_normalized(self._light, self._adjusted_flat())
+        after    = self._apply_flat_normalized(self._light, self._adjusted_flat(),
+                                               self._pedestal_for)
         pm_after = self._to_pixmap(after, bayer_blur=blur)
         self.split_view.set_images(self._pm_before, pm_after)
 
@@ -11058,6 +11083,9 @@ class StackingSuiteDialog(QDialog):
 
         cosmetic_txt = self.tr("On") if cosmetic_on and cosmetic_on.isChecked() else self.tr("Off")
         pedestal_txt = self.tr("On") if pedestal_on and pedestal_on.isChecked() else self.tr("Off")
+        _ped_auto = getattr(self, "pedestal_auto_checkbox", None)
+        if pedestal_on and pedestal_on.isChecked() and _ped_auto and _ped_auto.isChecked():
+            pedestal_txt = self.tr("Auto")
         bias_txt = self.tr("On") if bias_on and bias_on.isChecked() else self.tr("Off")
 
         cal_ready = (light_count > 0 and master_dark_count > 0 and master_flat_count > 0)
@@ -12416,7 +12444,7 @@ class StackingSuiteDialog(QDialog):
         "mfdeconv/save_intermediate", "mfdeconv/iters", "mfdeconv/min_iters",
         "mfdeconv/color_mode", "mfdeconv/rho", "mfdeconv/use_star_masks",
         "mfdeconv/use_noise_maps", "save_rejection_frames", "prerun_check",
-        "plan_before_run", "analyze_subs",
+        "plan_before_run", "analyze_subs", "pedestal_auto",
     )
 
     # The tab options their builders read from QSettings: (attribute, key,
@@ -12436,6 +12464,7 @@ class StackingSuiteDialog(QDialog):
         ("interactive_flat_strength_cb", "stacking/interactive_flat_strength", False),
         ("cosmetic_checkbox", "stacking/cosmetic_enabled", True),
         ("pedestal_checkbox", "stacking/pedestal_enabled", False),
+        ("pedestal_auto_checkbox", "stacking/pedestal_auto", False),
         ("cal_satellite_checkbox", "stacking/calibration_satellite_enabled", False),
         ("trail_cb", "stacking/star_trail_mode", False),
         ("comet_cb", "stacking/comet/enabled", False),
@@ -17706,13 +17735,31 @@ class StackingSuiteDialog(QDialog):
         self.pedestal_label.setToolTip(_ped_tip)
         self.pedestal_spinbox.setToolTip(_ped_tip)
 
-        # 👇 tie enabled state to the checkbox (initial + live updates)
-        def _sync_pedestal_enabled(checked: bool):
-            self.pedestal_label.setEnabled(checked)
-            self.pedestal_spinbox.setEnabled(checked)
+        # Automatic pedestal: measured per light instead of typed in.
+        self.pedestal_auto_checkbox = QCheckBox(self.tr("Auto"))
+        self.pedestal_auto_checkbox.setToolTip(self.tr(
+            "Work out the pedestal for each light instead of using the value: just "
+            "enough to lift the darkest part of its sky clear of zero, and nothing "
+            "when the sky is already clear. Never more than 1000 ADU. The log lists "
+            "what was used."))
+        self.pedestal_auto_checkbox.setChecked(
+            self.settings.value("stacking/pedestal_auto", False, type=bool)
+        )
+        self.pedestal_auto_checkbox.toggled.connect(
+            lambda v: self.settings.setValue("stacking/pedestal_auto", bool(v))
+        )
 
-        _sync_pedestal_enabled(self.pedestal_checkbox.isChecked())
+        # 👇 tie enabled state to the checkboxes (initial + live updates)
+        def _sync_pedestal_enabled(*_):
+            checked = self.pedestal_checkbox.isChecked()
+            manual = checked and not self.pedestal_auto_checkbox.isChecked()
+            self.pedestal_auto_checkbox.setEnabled(checked)
+            self.pedestal_label.setEnabled(manual)
+            self.pedestal_spinbox.setEnabled(manual)
+
+        _sync_pedestal_enabled()
         self.pedestal_checkbox.toggled.connect(_sync_pedestal_enabled)
+        self.pedestal_auto_checkbox.toggled.connect(_sync_pedestal_enabled)
 
         # Tooltips (unchanged)
         self.bias_checkbox.setToolTip(
@@ -17732,6 +17779,7 @@ class StackingSuiteDialog(QDialog):
         correction_layout.addWidget(self.pedestal_checkbox)
         correction_layout.addWidget(self.pedestal_label)
         correction_layout.addWidget(self.pedestal_spinbox)
+        correction_layout.addWidget(self.pedestal_auto_checkbox)
         correction_layout.addSpacing(12)
         correction_layout.addWidget(self.bias_checkbox)
         correction_layout.addStretch(1)
@@ -17941,6 +17989,7 @@ class StackingSuiteDialog(QDialog):
         self._light_sec_timer.setInterval(0)
         self._light_sec_timer.timeout.connect(self._refresh_light_sections)
         for sig in (self.cosmetic_checkbox.toggled, self.pedestal_checkbox.toggled,
+                    self.pedestal_auto_checkbox.toggled,
                     self.pedestal_spinbox.valueChanged, self.bias_checkbox.toggled,
                     self.cal_satellite_checkbox.toggled, self.light_recurse_cb.toggled,
                     self.light_auto_session_cb.toggled, self.light_session_keyword_edit.textChanged):
@@ -17968,7 +18017,9 @@ class StackingSuiteDialog(QDialog):
         if self.cosmetic_checkbox.isChecked():
             cal.append(self.tr("Cosmetic correction"))
         if self.pedestal_checkbox.isChecked():
-            cal.append(self.tr("pedestal {0}").format(self.pedestal_spinbox.value()))
+            cal.append(self.tr("pedestal {0}").format(
+                self.tr("auto") if self.pedestal_auto_checkbox.isChecked()
+                else self.pedestal_spinbox.value()))
         if self.bias_checkbox.isChecked():
             cal.append(self.tr("bias"))
         if self.cal_satellite_checkbox.isChecked():
@@ -27182,6 +27233,46 @@ class StackingSuiteDialog(QDialog):
     # of averaging out. Measure it per frame and say so at the end.
     def _zeroclip_reset(self):
         self._zeroclip_fracs = []
+        self._auto_pedestals = []
+
+    def _note_auto_pedestal(self, info):
+        """Remember what the automatic pedestal gave one frame."""
+        try:
+            if not (isinstance(info, dict) and info.get("auto")):
+                return
+            lst = getattr(self, "_auto_pedestals", None)
+            if lst is None:
+                lst = self._auto_pedestals = []
+            lst.append((float(info.get("adu", 0.0)), float(info.get("wanted_adu", 0.0)),
+                        bool(info.get("capped"))))     # atomic under the GIL
+        except Exception:
+            pass
+
+    def _report_auto_pedestal(self):
+        """One summary of the automatic pedestals, after calibration."""
+        try:
+            vals = list(getattr(self, "_auto_pedestals", None) or [])
+            self._auto_pedestals = []
+            if not vals:
+                return
+            adu = sorted(v[0] for v in vals)
+            n = len(adu)
+            none = sum(1 for a in adu if a <= 0.0)
+            capped = [v for v in vals if v[2]]
+            med = adu[n // 2] if n % 2 else 0.5 * (adu[n // 2 - 1] + adu[n // 2])
+            self.update_status(
+                f"🧮 Auto pedestal across {n} frame(s): median {med:.0f} ADU, "
+                f"range {adu[0]:.0f} to {adu[-1]:.0f} ADU; {none} frame(s) needed none.")
+            if capped:
+                from setiastro.saspro.calibration_io import AUTO_PEDESTAL_CAP_ADU
+                self.update_status(
+                    f"⚠️ Auto pedestal: {len(capped)} frame(s) asked for more than the "
+                    f"{AUTO_PEDESTAL_CAP_ADU:.0f} ADU limit (up to "
+                    f"{max(v[1] for v in capped):.0f} ADU) and were held at it. A sky that "
+                    f"far below zero usually means the master dark does not match the "
+                    f"lights: check exposure, gain, offset and sensor temperature.")
+        except Exception:
+            pass
 
     def _note_zero_clip(self, light_data, fi):
         """Record the fraction of pixels sitting exactly on 0.0 after calibration.
@@ -27238,7 +27329,8 @@ class StackingSuiteDialog(QDialog):
                 "⚠️\n"
                 "⚠️  Check the master dark matches the lights on exposure, gain, offset\n"
                 "⚠️  and sensor temperature — or tick 'Apply Pedestal' on this page and\n"
-                "⚠️  raise the Pedestal value until this falls below 1%.\n"
+                "⚠️  raise the Pedestal value until this falls below 1%, or tick Auto\n"
+                "⚠️  beside it and let each frame's pedestal be measured.\n"
                 "⚠️ ═══════════════════════════════════════════════════════════════"))
         except Exception:
             pass
@@ -27333,6 +27425,8 @@ class StackingSuiteDialog(QDialog):
                 raw_flat_chw = flat_raws[flat_path]
 
                 rep_light = None
+                rep_pedestal = 0.0
+                rep_pedestal_auto = False
                 try:
                     rep_light_raw, _, _, rep_is_mono = load_image(fi["light_file"])
                     if rep_light_raw is not None:
@@ -27369,9 +27463,10 @@ class StackingSuiteDialog(QDialog):
                                 else:
                                     rep_light = rep_light - dark_np[0]
 
-                                if fi["pedestal_value"] != 0.0:
-                                    rep_light = rep_light + fi["pedestal_value"]
-                                rep_light = np.clip(rep_light, 0.0, None)
+                                # Not floored, and no pedestal yet: the dialog
+                                # divides by the flat first, as calibration does.
+                                rep_pedestal = float(fi["pedestal_value"])
+                                rep_pedestal_auto = bool(fi.get("pedestal_auto"))
 
                 except Exception as e:
                     self.update_status(
@@ -27407,6 +27502,8 @@ class StackingSuiteDialog(QDialog):
                     raw_flat=raw_flat_for_dlg,
                     is_mono=is_mono_flat,
                     autostretch_fn=self._autostretch_for_preview,
+                    pedestal=rep_pedestal,
+                    pedestal_auto=rep_pedestal_auto,
                 )
                 result = dlg.exec()
                 if result == QDialog.DialogCode.Accepted:
@@ -27446,6 +27543,7 @@ class StackingSuiteDialog(QDialog):
 
                 # dark
                 dark_data = None
+                _dark_subtracted = False
                 master_dark_path = fi["master_dark_path"]
                 if master_dark_path:
                     dark_data, dark_is_mono = _master_cache.get(master_dark_path)
@@ -27469,17 +27567,16 @@ class StackingSuiteDialog(QDialog):
                                 f"  Dark:  {os.path.basename(master_dark_path)}"))
                             continue
 
+                        # No pedestal here: it is added after the flat, below.
                         tmp = subtract_dark_with_pedestal(
-                            light_data[np.newaxis, :, :], dark_data, fi["pedestal_value"]
+                            light_data[np.newaxis, :, :], dark_data, 0.0
                         )
                         light_data = tmp[0]
+                        _dark_subtracted = True
                         self.update_status(
                             f"Dark Subtracted: {os.path.basename(master_dark_path)}"
                         )
                         QApplication.processEvents()
-
-                if master_dark_path:
-                    light_data = np.clip(light_data, 0.0, None)
 
                 # flat
                 master_flat_path = fi["master_flat_path"]
@@ -27545,6 +27642,20 @@ class StackingSuiteDialog(QDialog):
                             f"Flat Applied: {os.path.basename(master_flat_path)}"
                         )
                         QApplication.processEvents()
+
+                # pedestal, then the floor. After the flat on purpose: a
+                # pedestal added before it is divided by the flat too and
+                # leaves a bowl, brighter where the flat is darker. Same
+                # order as calibration_pipeline_gpu.
+                if master_dark_path:
+                    _ped = float(fi["pedestal_value"])
+                    if _dark_subtracted and fi.get("pedestal_auto"):
+                        from setiastro.saspro.calibration_io import auto_pedestal
+                        _ped, _ped_info = auto_pedestal(light_data, rejection_mask_2d)
+                        self._note_auto_pedestal(_ped_info)
+                    if _dark_subtracted and _ped != 0.0:
+                        light_data = light_data + np.float32(_ped)
+                    light_data = np.clip(light_data, 0.0, None)
 
                 # cosmetic
                 if fi["apply_cosmetic"]:
@@ -27680,6 +27791,7 @@ class StackingSuiteDialog(QDialog):
         gc.collect()
 
         self._report_zero_clip()
+        self._report_auto_pedestal()
         self.update_status("✅ Calibration Complete!")
         QApplication.processEvents()
 
@@ -28391,9 +28503,11 @@ class StackingSuiteDialog(QDialog):
 
                 apply_cosmetic, apply_pedestal = \
                     self._resolve_corrections_for_exposure(exposure_item)
+                pedestal_auto = bool(apply_pedestal
+                                     and self.pedestal_auto_checkbox.isChecked())
                 pedestal_value = (
                     self.pedestal_spinbox.value() / 65535.0
-                ) if apply_pedestal else 0.0
+                ) if (apply_pedestal and not pedestal_auto) else 0.0
 
                 try:
                     exposure_item.setText(
@@ -28473,6 +28587,7 @@ class StackingSuiteDialog(QDialog):
                         "master_flat_path": master_flat_path,
                         "apply_cosmetic":   apply_cosmetic,
                         "pedestal_value":   pedestal_value,
+                        "pedestal_auto":    pedestal_auto,
                         "bayerpat":         bayerpat,
                         "image_size":       image_size,
                         "light_gain":   light_gain,
@@ -28658,6 +28773,8 @@ class StackingSuiteDialog(QDialog):
 
                 # ── prepare rep light: manual bias + dark subtraction, no torch ──
                 rep_light = None
+                rep_pedestal = 0.0
+                rep_pedestal_auto = False
                 try:
                     rep_light_raw, _, _, rep_is_mono = load_image(fi["light_file"])
                     if rep_light_raw is not None:
@@ -28695,9 +28812,10 @@ class StackingSuiteDialog(QDialog):
                             else:
                                 rep_light = rep_light - dark_np[0]
 
-                            if fi["pedestal_value"] != 0.0:
-                                rep_light = rep_light + fi["pedestal_value"]
-                            rep_light = np.clip(rep_light, 0.0, None)
+                            # Not floored, and no pedestal yet: the dialog
+                            # divides by the flat first, as calibration does.
+                            rep_pedestal = float(fi["pedestal_value"])
+                            rep_pedestal_auto = bool(fi.get("pedestal_auto"))
 
                 except Exception as e:
                     self.update_status(
@@ -28739,6 +28857,8 @@ class StackingSuiteDialog(QDialog):
                     raw_flat=raw_flat_for_dlg,     # 2D or HWC, raw un-normalised
                     is_mono=is_mono_flat,
                     autostretch_fn=self._autostretch_for_preview,
+                    pedestal=rep_pedestal,
+                    pedestal_auto=rep_pedestal_auto,
                 )
                 result = dlg.exec()
                 if result == QDialog.DialogCode.Accepted:
@@ -29096,6 +29216,7 @@ class StackingSuiteDialog(QDialog):
                       f"Cosmetic: {fi['apply_cosmetic']}")
                 )
                 try:
+                    _cal_info = {}
                     with _cal_timer("gpu"):
                         light_data = calibration_pipeline_gpu(
                             light_data,
@@ -29108,7 +29229,11 @@ class StackingSuiteDialog(QDialog):
                             star_ratio=star_ratio,
                             apply_cosmetic=fi["apply_cosmetic"],
                             bayer_pattern=fi["bayerpat"],
+                            pedestal_auto=bool(fi.get("pedestal_auto")),
+                            nodata_mask=rej_mask,
+                            info=_cal_info,
                         )
+                    self._note_auto_pedestal(_cal_info.get("pedestal_info"))
                 except Exception as _gpu_e:
                     if not is_cuda_oom(_gpu_e):
                         raise
@@ -29589,6 +29714,7 @@ class StackingSuiteDialog(QDialog):
         # "📷 Calibration pipeline complete." before Phase 2; re-emitting here
         # would spawn a duplicate (empty-group) row in the monitor.
         self._report_zero_clip()
+        self._report_auto_pedestal()
         if not do_satellite:
             self.update_status("✅ Calibration Complete!")
         QApplication.processEvents()
@@ -34036,6 +34162,11 @@ class StackingSuiteDialog(QDialog):
                 + (f", {_norm_nb_threads} numba threads each"
                    if _norm_nb_threads else "")))
 
+            # Every frame's measured gradient, across all chunks, for the
+            # summary after the loop.
+            _abe_run_meas: list = []
+            _abe_run_thr = 0.0
+
             for idx, chunk in enumerate(chunks, 1):
                 if self._cancelled():
                     raise StackCancelled()
@@ -34074,6 +34205,9 @@ class StackingSuiteDialog(QDialog):
                     # GIL and these are only read after the pool drains.
                     _abe_ok: list = []
                     _abe_err: list = []
+                    # (path, measured strength, corrected?) per frame.
+                    _abe_meas: list = []
+                    _abe_run_thr = min_strength
                     self.update_status((f"🌈 Gradient removal (ABE Poly²) fused into "
                         f"normalization: mode={mode}, samples={samples}, "
                         f"downsample={downsample}, patch={patch_size}, "
@@ -34408,7 +34542,8 @@ class StackingSuiteDialog(QDialog):
                         # the default ds=6) over ~150 points -- single-digit ms.
                         if abe_enabled:
                             try:
-                                img = _abe_poly2(img, **_abe_kw)
+                                _abe_info: dict = {}
+                                img = _abe_poly2(img, info=_abe_info, **_abe_kw)
                                 img = np.asarray(img, dtype=np.float32)
                                 # ABE preserves shape, so this is a no-op that
                                 # costs a shape compare -- kept because the
@@ -34418,6 +34553,8 @@ class StackingSuiteDialog(QDialog):
                                     img = _force_shape_hw(img, *self._norm_target_hw)
                                 _ndbg("06b abe", img, fp)
                                 _abe_ok.append(1)
+                                _abe_meas.append((str(fp), _abe_info.get("strength"),
+                                                  bool(_abe_info.get("applied"))))
                             except Exception as _e_abe:
                                 # A failed gradient removal must not cost the
                                 # frame: keep the normalized pixels and write
@@ -34674,9 +34811,34 @@ class StackingSuiteDialog(QDialog):
                 if abe_enabled:
                     _n_ok = len(_abe_ok)
                     _n_err = len(_abe_err)
+                    # "ok" used to count frames the threshold skipped as
+                    # well, so a run that corrected nothing looked the same
+                    # as one that corrected everything.
+                    _n_fix = sum(1 for _m in _abe_meas if _m[2])
                     self.update_status((f"🌈 Gradient removal complete for chunk {idx}: "
-                        f"{_n_ok} ok, {_n_err} error(s)."))
+                        f"{_n_fix} corrected, {_n_ok - _n_fix} left alone "
+                        f"(under {min_strength*100:.2f}%), {_n_err} error(s)."))
+                    _abe_run_meas.extend(_abe_meas)
                     QApplication.processEvents()
+
+            # What gradient removal measured, for the whole run and night by
+            # night: the numbers needed to choose "Skip if strength <".
+            if _abe_run_meas:
+                try:
+                    from setiastro.saspro.gradient_abe import (
+                        strength_report as _abe_report)
+                    _abe_nights = {}
+                    for _m in _abe_run_meas:
+                        try:
+                            _abe_nights[_m[0]] = self._session_from_dateobs_local_night(
+                                _get_header_fast(_m[0]))
+                        except Exception:
+                            _abe_nights[_m[0]] = None
+                    for _ln in _abe_report(_abe_run_meas, _abe_run_thr, _abe_nights):
+                        self.update_status(_ln)
+                except Exception as _e_rep:
+                    self.update_status(
+                        f"⚠️ Gradient removal summary unavailable: {_e_rep}")
 
             # restore OpenCV threads
             try:

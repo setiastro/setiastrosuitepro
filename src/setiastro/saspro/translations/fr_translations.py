@@ -28388,3 +28388,28 @@ _ADDITIONS_2026_12_22_STACK_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-24: Stacking Suite automatic pedestal (Auto) and Remove Pedestal "Fixed value".
+_ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED = {
+    'Pedestal': {
+        'Fixed value': 'Valeur fixe',
+    },
+    '_RemovePedestalPresetDialog': {
+        'Fixed value': 'Valeur fixe',
+        'Value (ADU):': 'Valeur (ADU):',
+        "Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.": 'Quantité à soustraire de chaque canal (Valeur fixe uniquement), en ADU 16 bits: les mêmes unités que le Piédestal de la Stacking Suite.',
+    },
+    'RemovePedestalDialog': {
+        '• Fixed value — subtracts the amount you enter, in 16-bit ADU,\n  such as the pedestal the Stacking Suite added.': '• Valeur fixe — soustrait la quantité que vous saisissez, en ADU 16 bits,\n  par exemple le piédestal ajouté par la Stacking Suite.',
+        'Value (ADU):': 'Valeur (ADU):',
+        "Amount to subtract from every channel, in 16-bit ADU\n(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's\nPedestal uses the same units, so entering the pedestal it added\nremoves exactly that much.": "Quantité à soustraire de chaque canal, en ADU 16 bits\n(la valeur / 65535 sur l'échelle 0-1 de SASpro). Le Piédestal de la\nStacking Suite utilise les mêmes unités: saisir le piédestal qu'elle\na ajouté retire exactement cette quantité.",
+    },
+    'StackingSuiteDialog': {
+        'Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.': "Calcule le piédestal de chaque brute au lieu d'utiliser la valeur: juste assez pour amener la partie la plus sombre de son ciel au-dessus de zéro, et rien si le ciel y est déjà. Jamais plus de 1000 ADU. Le journal indique ce qui a été utilisé.",
+        'auto': 'auto',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

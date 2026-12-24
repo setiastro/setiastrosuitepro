@@ -28050,3 +28050,28 @@ _ADDITIONS_2026_12_22_STACK_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-24: Stacking Suite automatic pedestal (Auto) and Remove Pedestal "Fixed value".
+_ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED = {
+    'Pedestal': {
+        'Fixed value': '固定値',
+    },
+    '_RemovePedestalPresetDialog': {
+        'Fixed value': '固定値',
+        'Value (ADU):': '値 (ADU):',
+        "Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.": '各チャネルから減算する量 (固定値のみ)。16 ビット ADU 単位: Stacking Suite の「ペデスタル」と同じ単位です。',
+    },
+    'RemovePedestalDialog': {
+        '• Fixed value — subtracts the amount you enter, in 16-bit ADU,\n  such as the pedestal the Stacking Suite added.': '• 固定値 — 入力した量を 16 ビット ADU 単位で減算します。\n  Stacking Suite が加えたペデスタルなどに使います。',
+        'Value (ADU):': '値 (ADU):',
+        "Amount to subtract from every channel, in 16-bit ADU\n(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's\nPedestal uses the same units, so entering the pedestal it added\nremoves exactly that much.": '各チャネルから減算する量 (16 ビット ADU 単位。\nSASpro の 0-1 スケールでは値 / 65535)。Stacking Suite の\n「ペデスタル」も同じ単位なので、そこで加えたペデスタルを入力すると、\nちょうどその分だけ除去されます。',
+    },
+    'StackingSuiteDialog': {
+        'Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.': '値を使う代わりに、ライトごとにペデスタルを求めます。そのライトの空の最も暗い部分がゼロを上回るのにちょうど必要な分だけ加え、空がすでにゼロを上回っていれば何も加えません。1000 ADU を超えることはありません。使用した値はログに記録されます。',
+        'auto': '自動',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

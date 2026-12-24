@@ -39,6 +39,14 @@ real data: the solver trades one against the other, flattens frames to grey
 and lifts the sky. Two fields from two independent kinds of evidence is what
 keeps this well posed.
 
+With the sky option OFF no sky map is fitted, but each frame still gets ONE
+number per channel that puts its sky level back on the set's. Normalization
+matched every frame's background before registration; the gain multiplies
+each frame's sky by a different number, so gain alone leaves the frames
+(gain - 1) x sky apart. Rejection reads that as scatter, and drizzle prints
+it as a pixel grid, because which frames cover an output pixel changes from
+pixel to pixel. One number cannot follow a gradient, so it cannot copy one.
+
 The reference is THE WHOLE SET: each star's median flux and each background
 cell's median level across all frames of the group. No single frame's noise
 or cloud is copied into the others.
@@ -1027,9 +1035,6 @@ def _fit_group(st: _Stars, flux, ok, bg, *, additive: bool, log, workers=None,
                 p2p[i, c] = pp
                 clamped += int(cl)
 
-        if not additive:
-            continue
-
         # Additive part, AFTER the gain: the target cancels in the difference.
         Bc = bg[:, c] * gains[:, c]
         if eligible is None:
@@ -1048,6 +1053,20 @@ def _fit_group(st: _Stars, flux, ok, bg, *, additive: bool, log, workers=None,
         D = Bc - ens[None]
         M = np.isfinite(D) & fin[None] & ~bright[None]
 
+        if not additive:
+            # Sky option off: no map, the level only (see the module
+            # docstring): the median of the same difference the maps are
+            # fitted to. A median, so a nebula filling part of the sky
+            # cells does not pull it.
+            for i in range(N):
+                m = M[i]
+                if int(m.sum()) >= 2 * CV_FOLDS:
+                    offsets[i, c] = np.float32(np.median(D[i][m]))
+                    add_names[i][c] = "level only"
+                else:
+                    add_names[i][c] = "none (no clean sky)"
+            continue
+
         tasks = [(b, D[b], M[b], U, V, c) for b in batches]
         for i, off, name, g in _run_batches(_fit_add_batch, tasks, executor, workers):
             add_names[i][c] = name
@@ -1065,7 +1084,10 @@ def _fit_group(st: _Stars, flux, ok, bg, *, additive: bool, log, workers=None,
                   "p2p_pct": [float(x) for x in p2p[i]],
                   "mult_cv_gain": [float(x) for x in mult_gain[i]],
                   "add_cv_gain": [float(x) for x in add_gain[i]],
-                  "has_offset": bool(additive),
+                  # True in both modes now: with the sky option off the
+                  # offset is a constant, not absent.
+                  "has_offset": True,
+                  "sky_map": bool(additive),
                   "hw": (int(st.H), int(st.W))},
         ))
     return models, p2p, clamped, mult_gain, add_gain
@@ -1545,8 +1567,11 @@ def build_models_for_group(
     # The maps depend on how they are fitted and on which frames are which
     # orientation, not only on the measurements -- key the cache on all three.
     labels = None if orientation is None else [str(o) for o in orientation]
+    # "|level": fits made with the sky option off before they carried a sky
+    # level are refitted; fits with the option on are untouched.
     fit_sig = hashlib.sha1(
-        f"{sig}|{FIT_VERSION}|{labels!r}".encode()).hexdigest()
+        (f"{sig}|{FIT_VERSION}|{labels!r}"
+         + ("" if additive else "|level")).encode()).hexdigest()
     elig = _orientation_groups(labels, N)
     if elig is not None:
         sizes = " / ".join(str(len(e)) for e in elig)
@@ -1598,6 +1623,10 @@ def build_models_for_group(
         ag = 100.0 * add_gain[:, 0]
         log(f"🔆 AFN held-out sky prediction vs a global offset: "
             f"median {np.median(ag):.1f}% better")
+    else:
+        n_lvl = sum(1 for m in models if m.info["add"][0] == "level only")
+        log(f"🔆 AFN sky level: matched for {n_lvl} of {N} frames with one "
+            f"value each, no sky map (\"Also match the sky background\" is off).")
     if clamped:
         log(f"⚠️ AFN: {clamped} map(s) were held to the range the stars "
             f"support (or to 2x) where they would have extrapolated further.")

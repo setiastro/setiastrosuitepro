@@ -39667,6 +39667,14 @@ así que al volver a apilar no se repite ese coste.</translation>
       <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
       <translation>(Nota: no se pudo leer la cabecera FITS de {0} archivo(s); esos cuadros se cuentan, pero sus metadatos son 'Unknown'.)</translation>
     </message>
+    <message>
+      <source>Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.</source>
+      <translation>Calcula el pedestal de cada light en lugar de usar el valor: lo justo para elevar la parte más oscura de su cielo por encima de cero, y nada si el cielo ya lo está. Nunca más de 1000 ADU. El registro indica lo que se usó.</translation>
+    </message>
+    <message>
+      <source>auto</source>
+      <translation>auto</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -69812,6 +69820,10 @@ Los paneles lineales y resueltos astrométricamente funcionan mejor.</translatio
       <source>Pedestal Removal</source>
       <translation>Eliminación de pedestal</translation>
     </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>Valor fijo</translation>
+    </message>
   </context>
   <context>
     <name>PerfectPalettePicker</name>
@@ -74206,6 +74218,26 @@ valores atípicos fríos/calientes sin comerse señal real.</translation>
     <message>
       <source>Preview of the result. Mouse wheel zooms, drag pans.</source>
       <translation>Vista previa del resultado. La rueda del ratón hace zoom y arrastrar desplaza.</translation>
+    </message>
+    <message>
+      <source>• Fixed value — subtracts the amount you enter, in 16-bit ADU,
+  such as the pedestal the Stacking Suite added.</source>
+      <translation>• Valor fijo — sustrae la cantidad que usted introduce, en ADU de 16 bits,
+  por ejemplo el pedestal que añadió Stacking Suite.</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>Valor (ADU):</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel, in 16-bit ADU
+(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's
+Pedestal uses the same units, so entering the pedestal it added
+removes exactly that much.</source>
+      <translation>Cantidad que se resta de cada canal, en ADU de 16 bits
+(el valor / 65535 en la escala 0-1 de SASpro). El Pedestal de
+Stacking Suite usa las mismas unidades, así que al introducir el
+pedestal que añadió se quita exactamente esa cantidad.</translation>
     </message>
   </context>
   <context>
@@ -99673,6 +99705,18 @@ Más alto = menos estrellas. Solo se usa cuando el modelo = EDGE.</translation>
     <message>
       <source>On: a separate pedestal for R, G and B (also removes a background color cast). Off: one pedestal across all channels.</source>
       <translation>Activado: un pedestal distinto para R, G y B (también elimina una dominante de color del fondo). Desactivado: un solo pedestal para todos los canales.</translation>
+    </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>Valor fijo</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>Valor (ADU):</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.</source>
+      <translation>Cantidad que se resta de cada canal (solo Valor fijo), en ADU de 16 bits: las mismas unidades que el Pedestal de Stacking Suite.</translation>
     </message>
   </context>
   <context>

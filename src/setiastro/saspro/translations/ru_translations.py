@@ -27896,3 +27896,28 @@ _ADDITIONS_2026_12_22_STACK_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-24: Stacking Suite automatic pedestal (Auto) and Remove Pedestal "Fixed value".
+_ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED = {
+    'Pedestal': {
+        'Fixed value': 'Фиксированное значение',
+    },
+    '_RemovePedestalPresetDialog': {
+        'Fixed value': 'Фиксированное значение',
+        'Value (ADU):': 'Значение (ADU):',
+        "Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.": 'Величина, вычитаемая из каждого канала (только «Фиксированное значение»), в 16-битных ADU: те же единицы, что в поле «Пьедестал» в Stacking Suite.',
+    },
+    'RemovePedestalDialog': {
+        '• Fixed value — subtracts the amount you enter, in 16-bit ADU,\n  such as the pedestal the Stacking Suite added.': '• Фиксированное значение — вычитает введенную вами величину, в 16-битных ADU,\n  например пьедестал, добавленный Stacking Suite.',
+        'Value (ADU):': 'Значение (ADU):',
+        "Amount to subtract from every channel, in 16-bit ADU\n(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's\nPedestal uses the same units, so entering the pedestal it added\nremoves exactly that much.": 'Величина, вычитаемая из каждого канала, в 16-битных ADU\n(значение / 65535 по шкале 0-1 SASpro). «Пьедестал» в Stacking Suite\nзадается в тех же единицах, поэтому, если ввести добавленный там\nпьедестал, будет вычтено ровно столько же.',
+    },
+    'StackingSuiteDialog': {
+        'Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.': 'Рассчитывать пьедестал для каждого лайта вместо заданного значения: ровно столько, чтобы самая темная часть его неба поднялась выше нуля, и ничего, если небо уже выше нуля. Не больше 1000 ADU. Лог перечисляет, что было использовано.',
+        'auto': 'авто',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

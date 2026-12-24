@@ -1262,6 +1262,12 @@ class MultiscaleDecompDialog(QDialog):
         self.busy_spinner = QLabel()
         self.busy_spinner.setFixedSize(20, 20)
         self.busy_spinner.setToolTip(self.tr("Computing…"))
+        # Keep its space when hidden: alone in its row, showing and hiding it
+        # resized the view, the resize moved the scrollbars, and every scroll
+        # move started another ROI preview - a loop that never settled.
+        _sp = self.busy_spinner.sizePolicy()
+        _sp.setRetainSizeWhenHidden(True)
+        self.busy_spinner.setSizePolicy(_sp)
         self.busy_spinner.setVisible(False)
 
         gif_path = get_resources().SPINNER_GIF  # <- canonical, works frozen/dev

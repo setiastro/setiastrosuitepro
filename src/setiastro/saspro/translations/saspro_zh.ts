@@ -38370,6 +38370,14 @@ so a re-stack does not pay it again.</source>
       <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
       <translation>（注：有 {0} 个文件的 FITS 文件头无法读取；这些帧已计入，但其元数据为 'Unknown'。）</translation>
     </message>
+    <message>
+      <source>Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.</source>
+      <translation>为每个亮场计算底数，而不使用设定的数值：刚好足以把其天空最暗的部分抬到零以上；如果天空已经高于零，则不添加。最多不超过 1000 ADU。日志会列出实际使用的数值。</translation>
+    </message>
+    <message>
+      <source>auto</source>
+      <translation>自动</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -68881,6 +68889,10 @@ Linear, plate-solved panels work best.</source>
       <source>Pedestal Removal</source>
       <translation>底数移除</translation>
     </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>固定值</translation>
+    </message>
   </context>
   <context>
     <name>PerfectPalettePicker</name>
@@ -73233,6 +73245,26 @@ cold/hot outliers without eating real signal.</source>
     <message>
       <source>Preview of the result. Mouse wheel zooms, drag pans.</source>
       <translation>结果预览。鼠标滚轮缩放，拖动平移。</translation>
+    </message>
+    <message>
+      <source>• Fixed value — subtracts the amount you enter, in 16-bit ADU,
+  such as the pedestal the Stacking Suite added.</source>
+      <translation>• 固定值 — 减去您输入的数值，以 16 位 ADU 为单位，
+  例如 Stacking Suite 添加的底数。</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>数值 (ADU)：</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel, in 16-bit ADU
+(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's
+Pedestal uses the same units, so entering the pedestal it added
+removes exactly that much.</source>
+      <translation>从每个通道减去的数值，以 16 位 ADU 为单位
+（在 SASpro 的 0-1 范围中为该值 / 65535）。Stacking Suite 的
+底数 使用相同的单位，因此输入它添加的底数，
+就会正好减去这么多。</translation>
     </message>
   </context>
   <context>
@@ -98480,6 +98512,18 @@ Higher = fewer stars. Only used when model = EDGE.</source>
     <message>
       <source>On: a separate pedestal for R, G and B (also removes a background color cast). Off: one pedestal across all channels.</source>
       <translation>开启：R、G 和 B 各自使用单独的底噪（同时去除背景色偏）。关闭：所有通道使用同一个底噪。</translation>
+    </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>固定值</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>数值 (ADU)：</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.</source>
+      <translation>从每个通道减去的数值（仅 固定值），以 16 位 ADU 为单位：与 Stacking Suite 的 底数 单位相同。</translation>
     </message>
   </context>
   <context>

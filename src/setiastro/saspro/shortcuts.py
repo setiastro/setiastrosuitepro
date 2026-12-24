@@ -5663,6 +5663,7 @@ class _RemovePedestalPresetDialog(QDialog):
         self.combo_mode.addItem(self.tr("Image minimum"),        userData="min")
         self.combo_mode.addItem(self.tr("Low percentile"),       userData="percentile")
         self.combo_mode.addItem(self.tr("First non-zero value"), userData="first_nonzero")
+        self.combo_mode.addItem(self.tr("Fixed value"),          userData="fixed")
         i = self.combo_mode.findData(str(init.get("mode", "min")).lower())
         self.combo_mode.setCurrentIndex(i if i >= 0 else 0)
 
@@ -5670,6 +5671,15 @@ class _RemovePedestalPresetDialog(QDialog):
         self.spin_pct.setRange(0.0, 50.0); self.spin_pct.setDecimals(3)
         self.spin_pct.setSingleStep(0.05); self.spin_pct.setSuffix(" %")
         self.spin_pct.setValue(float(init.get("percentile", init.get("pct", 0.1))))
+
+        # Fixed value, 16-bit ADU (the Stacking Suite's Pedestal units)
+        self.spin_fixed = QDoubleSpinBox()
+        self.spin_fixed.setRange(0.0, 65535.0); self.spin_fixed.setDecimals(2)
+        self.spin_fixed.setSingleStep(1.0)
+        self.spin_fixed.setValue(float(init.get("value", 0.0) or 0.0))
+        self.spin_fixed.setToolTip(self.tr(
+            "Amount to subtract from every channel (Fixed value only), in 16-bit ADU: "
+            "the same units as the Stacking Suite's Pedestal."))
 
         self.cb_per_channel = QCheckBox(self.tr("Per-channel (RGB)"))
         self.cb_per_channel.setChecked(bool(init.get("per_channel", True)))
@@ -5686,10 +5696,14 @@ class _RemovePedestalPresetDialog(QDialog):
         form = QFormLayout(self)
         form.addRow(self.tr("Subtract:"), self.combo_mode)
         form.addRow(self.tr("Percentile:"), self.spin_pct)
+        form.addRow(self.tr("Value (ADU):"), self.spin_fixed)
         form.addRow("", self.cb_per_channel)
 
         def _sync(*_):
             self.spin_pct.setEnabled(self.combo_mode.currentData() == "percentile")
+            _fixed = self.combo_mode.currentData() == "fixed"
+            self.spin_fixed.setEnabled(_fixed)
+            self.cb_per_channel.setEnabled(not _fixed)
         self.combo_mode.currentIndexChanged.connect(_sync); _sync()
 
         btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, parent=self)
@@ -5702,6 +5716,7 @@ class _RemovePedestalPresetDialog(QDialog):
             "mode": self.combo_mode.currentData() or "min",
             "percentile": float(self.spin_pct.value()),
             "per_channel": bool(self.cb_per_channel.isChecked()),
+            "value": float(self.spin_fixed.value()),
         }
 
 class _RemoveGreenPresetDialog(QDialog):

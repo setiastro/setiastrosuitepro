@@ -38154,6 +38154,14 @@ so a re-stack does not pay it again.</source>
       <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
       <translation>(注: {0} 個のファイルの FITS ヘッダーを読み取れませんでした。これらのフレームはカウントされますが、メタデータは 'Unknown' になります。)</translation>
     </message>
+    <message>
+      <source>Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.</source>
+      <translation>値を使う代わりに、ライトごとにペデスタルを求めます。そのライトの空の最も暗い部分がゼロを上回るのにちょうど必要な分だけ加え、空がすでにゼロを上回っていれば何も加えません。1000 ADU を超えることはありません。使用した値はログに記録されます。</translation>
+    </message>
+    <message>
+      <source>auto</source>
+      <translation>自動</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -68696,6 +68704,10 @@ Linear, plate-solved panels work best.</source>
       <source>Pedestal Removal</source>
       <translation>ペデスタル除去</translation>
     </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>固定値</translation>
+    </message>
   </context>
   <context>
     <name>PerfectPalettePicker</name>
@@ -73048,6 +73060,26 @@ cold/hot outliers without eating real signal.</source>
     <message>
       <source>Preview of the result. Mouse wheel zooms, drag pans.</source>
       <translation>結果のプレビュー。マウスホイールでズーム、ドラッグでパンします。</translation>
+    </message>
+    <message>
+      <source>• Fixed value — subtracts the amount you enter, in 16-bit ADU,
+  such as the pedestal the Stacking Suite added.</source>
+      <translation>• 固定値 — 入力した量を 16 ビット ADU 単位で減算します。
+  Stacking Suite が加えたペデスタルなどに使います。</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>値 (ADU):</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel, in 16-bit ADU
+(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's
+Pedestal uses the same units, so entering the pedestal it added
+removes exactly that much.</source>
+      <translation>各チャネルから減算する量 (16 ビット ADU 単位。
+SASpro の 0-1 スケールでは値 / 65535)。Stacking Suite の
+「ペデスタル」も同じ単位なので、そこで加えたペデスタルを入力すると、
+ちょうどその分だけ除去されます。</translation>
     </message>
   </context>
   <context>
@@ -98294,6 +98326,18 @@ Higher = fewer stars. Only used when model = EDGE.</source>
     <message>
       <source>On: a separate pedestal for R, G and B (also removes a background color cast). Off: one pedestal across all channels.</source>
       <translation>オン: R、G、B に個別のペデスタルを使用します (背景の色かぶりも除去されます)。オフ: すべてのチャネルに共通のペデスタルを使用します。</translation>
+    </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>固定値</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>値 (ADU):</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.</source>
+      <translation>各チャネルから減算する量 (固定値のみ)。16 ビット ADU 単位: Stacking Suite の「ペデスタル」と同じ単位です。</translation>
     </message>
   </context>
   <context>

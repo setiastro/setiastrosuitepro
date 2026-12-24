@@ -623,6 +623,32 @@ def _redo_big_stars(starless: np.ndarray, src: np.ndarray, lum: np.ndarray, *, i
     return out
 
 
+def _hybrid_big_star_luma(luma: np.ndarray, color: np.ndarray, lum_src: np.ndarray, chunk_size: int) -> np.ndarray:
+    """Hybrid's luminance inside the big-star discs (_big_stars on the luminance the tiles saw): the darker of the
+    luminance net's and the colour net's own, feathered as _redo_big_stars feathers; elsewhere the luminance net's,
+    unchanged. 2026-12-23, a user's M45 master: AI4's luminance net left the Pleiades' flat saturated cores whole
+    (1.0) where the colour net took most of each star; the recombination scaled the colour net's chroma up to that
+    luminance and clipped each channel at 1 on its own (0.92, 1, 1), the un-stretch sent 0.92 back to 0.01 and kept
+    1.0 at 1.0, so the starless image kept the star in G and B only and the star layer was pure red (0.97, 0, 0).
+    Colour only had them right. A frame without such cores is unchanged, bit for bit (no disc)."""
+    stars = _big_stars(lum_src, chunk_size)
+    if not stars:
+        return luma
+    L = np.asarray(luma, np.float32)
+    L2 = L[..., 0] if L.ndim == 3 else L
+    Yc = _compute_luminance_rec709(np.asarray(color, np.float32))
+    H, W = L2.shape
+    m = np.zeros((H, W), np.float32)
+    for cy, cx, r in stars:
+        R = int(r + _BIG_STAR_FEATHER) + 1
+        i0, i1, j0, j1 = max(0, cy - R), min(H, cy + R + 1), max(0, cx - R), min(W, cx + R + 1)
+        yy, xx = np.ogrid[i0:i1, j0:j1]
+        w = np.clip((r + _BIG_STAR_FEATHER - np.hypot(yy - cy, xx - cx)) / _BIG_STAR_FEATHER, 0.0, 1.0)
+        m[i0:i1, j0:j1] = np.maximum(m[i0:i1, j0:j1], (0.5 - 0.5 * np.cos(np.pi * w)).astype(np.float32))
+    out = L2 + (np.minimum(L2, Yc) - L2) * m
+    return out[..., None] if L.ndim == 3 else out
+
+
 def _hold_progress(progress_cb, done: int, total: int, stage: str):
     """The big-star tiles' progress: the count stays where the normal tiles left it (the total never had them),
     and a cancel still stops them."""
@@ -1403,7 +1429,9 @@ def _darkstar_impl(
             stage_name="Dark Star color model",
         )
 
-        # recombine robust mono luminance into color-model chroma
+        # recombine robust mono luminance into color-model chroma; in a big star's disc the luminance net may
+        # leave the star whole where the colour net took it (_hybrid_big_star_luma)
+        starless_lum = _hybrid_big_star_luma(starless_lum, starless_color, lum, chunk_size)
         starless = _recombine_luminance_linear_scale(starless_color, starless_lum)
 
     if stretch_needed:

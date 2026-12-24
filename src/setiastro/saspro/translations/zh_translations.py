@@ -28122,3 +28122,28 @@ _ADDITIONS_2026_12_22_STACK_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-24: Stacking Suite automatic pedestal (Auto) and Remove Pedestal "Fixed value".
+_ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED = {
+    'Pedestal': {
+        'Fixed value': '固定值',
+    },
+    '_RemovePedestalPresetDialog': {
+        'Fixed value': '固定值',
+        'Value (ADU):': '数值 (ADU)：',
+        "Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.": '从每个通道减去的数值（仅 固定值），以 16 位 ADU 为单位：与 Stacking Suite 的 底数 单位相同。',
+    },
+    'RemovePedestalDialog': {
+        '• Fixed value — subtracts the amount you enter, in 16-bit ADU,\n  such as the pedestal the Stacking Suite added.': '• 固定值 — 减去您输入的数值，以 16 位 ADU 为单位，\n  例如 Stacking Suite 添加的底数。',
+        'Value (ADU):': '数值 (ADU)：',
+        "Amount to subtract from every channel, in 16-bit ADU\n(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's\nPedestal uses the same units, so entering the pedestal it added\nremoves exactly that much.": '从每个通道减去的数值，以 16 位 ADU 为单位\n（在 SASpro 的 0-1 范围中为该值 / 65535）。Stacking Suite 的\n底数 使用相同的单位，因此输入它添加的底数，\n就会正好减去这么多。',
+    },
+    'StackingSuiteDialog': {
+        'Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.': '为每个亮场计算底数，而不使用设定的数值：刚好足以把其天空最暗的部分抬到零以上；如果天空已经高于零，则不添加。最多不超过 1000 ADU。日志会列出实际使用的数值。',
+        'auto': '自动',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

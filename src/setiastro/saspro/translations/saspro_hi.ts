@@ -38100,6 +38100,14 @@ so a re-stack does not pay it again.</source>
       <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
       <translation>(नोट: {0} फ़ाइल(ओं) का FITS हेडर नहीं पढ़ा जा सका; वे फ़्रेम गिने गए हैं, पर उनका मेटाडेटा 'Unknown' है।)</translation>
     </message>
+    <message>
+      <source>Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.</source>
+      <translation>दिए गए मान का उपयोग करने के बजाय हर लाइट के लिए पेडस्टल निकालता है: बस उतना ही कि उसके आकाश का सबसे गहरा हिस्सा शून्य से ऊपर उठ जाए, और जब आकाश पहले से ऊपर हो तो कुछ नहीं। कभी 1000 ADU से अधिक नहीं। लॉग बताता है कि क्या उपयोग हुआ।</translation>
+    </message>
+    <message>
+      <source>auto</source>
+      <translation>स्वचालित</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -68611,6 +68619,10 @@ Linear, plate-solved panels work best.</source>
       <source>Pedestal Removal</source>
       <translation>पेडस्टल निष्कासन</translation>
     </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>निश्चित मान</translation>
+    </message>
   </context>
   <context>
     <name>PerfectPalettePicker</name>
@@ -72963,6 +72975,26 @@ cold/hot outliers without eating real signal.</source>
     <message>
       <source>Preview of the result. Mouse wheel zooms, drag pans.</source>
       <translation>परिणाम का पूर्वावलोकन। माउस व्हील ज़ूम करता है, खींचने से पैन होता है।</translation>
+    </message>
+    <message>
+      <source>• Fixed value — subtracts the amount you enter, in 16-bit ADU,
+  such as the pedestal the Stacking Suite added.</source>
+      <translation>• निश्चित मान — आपकी दर्ज की गई मात्रा घटाता है, 16-बिट ADU में,
+  जैसे वह पेडस्टल जो Stacking Suite ने जोड़ा था।</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>मान (ADU):</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel, in 16-bit ADU
+(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's
+Pedestal uses the same units, so entering the pedestal it added
+removes exactly that much.</source>
+      <translation>हर चैनल से घटाई जाने वाली मात्रा, 16-बिट ADU में
+(SASpro के 0-1 स्केल पर मान / 65535)। Stacking Suite का
+पेडस्टल भी इन्हीं इकाइयों में होता है, इसलिए उसका जोड़ा हुआ पेडस्टल
+दर्ज करने पर ठीक उतना ही हटता है।</translation>
     </message>
   </context>
   <context>
@@ -98211,6 +98243,18 @@ Higher = fewer stars. Only used when model = EDGE.</source>
     <message>
       <source>On: a separate pedestal for R, G and B (also removes a background color cast). Off: one pedestal across all channels.</source>
       <translation>चालू: R, G और B के लिए अलग पेडस्टल (पृष्ठभूमि का रंग-आभास भी हटाता है)। बंद: सभी चैनलों पर एक ही पेडस्टल।</translation>
+    </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>निश्चित मान</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>मान (ADU):</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.</source>
+      <translation>हर चैनल से घटाई जाने वाली मात्रा (केवल निश्चित मान), 16-बिट ADU में: वही इकाइयाँ जो Stacking Suite के पेडस्टल की हैं।</translation>
     </message>
   </context>
   <context>

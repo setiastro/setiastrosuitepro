@@ -28371,3 +28371,28 @@ _ADDITIONS_2026_12_22_STACK_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-24: Stacking Suite automatic pedestal (Auto) and Remove Pedestal "Fixed value".
+_ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED = {
+    'Pedestal': {
+        'Fixed value': 'قيمة ثابتة',
+    },
+    '_RemovePedestalPresetDialog': {
+        'Fixed value': 'قيمة ثابتة',
+        'Value (ADU):': 'القيمة (ADU):',
+        "Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.": 'المقدار المطروح من كل قناة («قيمة ثابتة» فقط)، بوحدات ADU 16 بت: الوحدات نفسها المستخدمة في Pedestal ضمن Stacking Suite.',
+    },
+    'RemovePedestalDialog': {
+        '• Fixed value — subtracts the amount you enter, in 16-bit ADU,\n  such as the pedestal the Stacking Suite added.': '• قيمة ثابتة — تطرح المقدار الذي تُدخله، بوحدات ADU 16 بت،\n  مثل قيمة Pedestal التي أضافها Stacking Suite.',
+        'Value (ADU):': 'القيمة (ADU):',
+        "Amount to subtract from every channel, in 16-bit ADU\n(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's\nPedestal uses the same units, so entering the pedestal it added\nremoves exactly that much.": 'المقدار المطروح من كل قناة، بوحدات ADU 16 بت\n(القيمة / 65535 على مقياس SASpro من 0 إلى 1). يستخدم Pedestal في\nStacking Suite الوحدات نفسها، لذا فإن إدخال قيمة Pedestal التي أضافها\nيزيل المقدار نفسه تمامًا.',
+    },
+    'StackingSuiteDialog': {
+        'Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.': 'يحسب قيمة Pedestal لكل إطار Light بدلًا من استخدام القيمة المحددة: ما يكفي فقط لرفع أظلم جزء من سمائه فوق الصفر، ولا شيء إذا كانت السماء فوق الصفر أصلًا. لا يتجاوز 1000 ADU أبدًا. ويسرد السجل ما استُخدم.',
+        'auto': 'تلقائي',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

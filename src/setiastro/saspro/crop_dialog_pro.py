@@ -1245,7 +1245,10 @@ class OverlapPanel(QWidget):
         blend_row.addWidget(_lbl_blend)
         self.cmb_blend = QComboBox()
         self.cmb_blend.addItems(_BLEND_MODES)
-        self.cmb_blend.setCurrentText("Screen")
+        # Min by default: any image's empty (zero) border stays black, so the
+        # area every image covers is plain to see. Screen sums the stretched
+        # layers toward white and leaves such a border only slightly greyer.
+        self.cmb_blend.setCurrentText("Min")
         self.cmb_blend.setToolTip(self.tr(
             "How the ticked images are combined in the preview. Min shows only the "
             "area every image covers; Screen and Max show all of them; Difference "
@@ -1568,6 +1571,12 @@ class OverlapPanel(QWidget):
             self.tr("✓ Composite Active") if self._composite_mode else self.tr("Apply Composite Preview")
         )
         self.composite_changed.emit()
+
+    def start_composite(self):
+        """Switch the composite preview on, as Apply Composite Preview does."""
+        if not self._composite_mode:
+            self.btn_apply.setChecked(True)
+            self._on_apply_toggled(True)
 
     def _on_clear(self):
         self._composite_mode = False
@@ -2284,10 +2293,18 @@ class CropDialogPro(QDialog):
     # =========================================================================
 
     def _toggle_overlap_panel(self, checked: bool):
-        self._overlap_panel.setVisible(checked)
+        panel = self._overlap_panel
+        panel.setVisible(checked)
         if checked:
             # populate with all open docs
-            self._overlap_panel.refresh_docs(self._collect_all_docs())
+            panel.refresh_docs(self._collect_all_docs())
+            # Show the composite at once: an open panel over the single image
+            # reads as if the overlap were shown, and another image's border
+            # is then invisible while this one is being cropped.
+            if len(panel.checked_docs()) >= 2:
+                panel.start_composite()
+        elif panel.is_composite_active():
+            panel._on_clear()                # closing the panel = back to this image
 
     def _collect_all_docs(self) -> list:
         """Gather all open document objects from the MDI."""

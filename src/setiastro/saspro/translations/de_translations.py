@@ -28100,3 +28100,28 @@ _ADDITIONS_2026_12_22_STACK_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-24: Stacking Suite automatic pedestal (Auto) and Remove Pedestal "Fixed value".
+_ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED = {
+    'Pedestal': {
+        'Fixed value': 'Fester Wert',
+    },
+    '_RemovePedestalPresetDialog': {
+        'Fixed value': 'Fester Wert',
+        'Value (ADU):': 'Wert (ADU):',
+        "Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.": 'Betrag, der von jedem Kanal subtrahiert wird (nur Fester Wert), in 16-Bit-ADU: dieselbe Einheit wie das Pedestal der Stacking Suite.',
+    },
+    'RemovePedestalDialog': {
+        '• Fixed value — subtracts the amount you enter, in 16-bit ADU,\n  such as the pedestal the Stacking Suite added.': '• Fester Wert — subtrahiert den eingegebenen Betrag, in 16-Bit-ADU,\n  zum Beispiel das Pedestal, das die Stacking Suite addiert hat.',
+        'Value (ADU):': 'Wert (ADU):',
+        "Amount to subtract from every channel, in 16-bit ADU\n(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's\nPedestal uses the same units, so entering the pedestal it added\nremoves exactly that much.": 'Betrag, der von jedem Kanal subtrahiert wird, in 16-Bit-ADU\n(der Wert / 65535 auf der 0-1-Skala von SASpro). Das Pedestal der\nStacking Suite verwendet dieselbe Einheit: Geben Sie das dort addierte\nPedestal ein, wird genau dieser Betrag entfernt.',
+    },
+    'StackingSuiteDialog': {
+        'Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.': 'Das Pedestal für jedes Light ermitteln, statt den Wert zu verwenden: gerade genug, um den dunkelsten Teil seines Himmels über null zu heben, und nichts, wenn der Himmel bereits darüber liegt. Nie mehr als 1000 ADU. Das Log listet auf, was verwendet wurde.',
+        'auto': 'auto',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

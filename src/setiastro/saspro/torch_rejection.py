@@ -774,15 +774,24 @@ def calibration_pipeline_gpu(
     bayer_pattern: str | None = None,
     protect_sigma: float = 5.0,
     star_ratio: float = CFA_STAR_PROTECT_RATIO,
+    pedestal_auto: bool = False,
+    nodata_mask=None,
+    info: dict | None = None,
 ) -> np.ndarray:
     """
     Full per-frame calibration pipeline on GPU:
-      1. dark subtraction (with pedestal offset)
+      1. dark subtraction
       2. flat division
-      3. cosmetic correction (two-pass)
+      3. pedestal, then the floor at 0.0
+      4. cosmetic correction (two-pass)
 
     light_np: (H,W) mono or (H,W,C) HWC or (C,H,W) CHW float32
     Returns: same layout as input, float32
+
+    pedestal_auto: measure this frame's pedestal (calibration_io.auto_pedestal)
+    instead of using `pedestal`. nodata_mask: (H,W) bool, True where the raw
+    light was 0.0, kept out of that measurement. info, when a dict, receives
+    "pedestal" (what was added, 0-1 scale) and, in auto mode, "pedestal_info".
     """
     torch = _get_torch(prefer_cuda=True)
     dev   = _device() or (
@@ -815,9 +824,6 @@ def calibration_pipeline_gpu(
             if d.shape[0] == 1 and C > 1:
                 d = d.expand(C, H, W)
             t = t - d
-            if pedestal != 0.0:
-                t = t + pedestal
-            t = t.clamp(min=0.0)
 
         # ── 2. flat division ─────────────────────────────────────────
         if flat_t is not None:
@@ -827,7 +833,41 @@ def calibration_pipeline_gpu(
             # flat already normalised (median=1) by caller
             t = t / f.clamp(min=1e-6)
 
-        # ── 3. cosmetic correction ───────────────────────────────────
+        # ── 3. pedestal, then the floor ──────────────────────────────
+        # The pedestal goes on AFTER the flat. Added before it, the constant
+        # is divided by the flat as well and comes out as pedestal / flat:
+        # brighter wherever the flat is darker, a bowl across every light
+        # (80 ADU becomes 114 ADU in a corner the flat puts at 70%).
+        # The flat is positive, so flooring here instead of before the
+        # division gives the same pixels when the pedestal is 0.
+        if dark_t is not None:
+            if pedestal_auto:
+                # Only the small phase samples leave the device, through
+                # DLPack (runtime_torch.torch_to_np), never .numpy().
+                from .calibration_io import (
+                    auto_pedestal_slices, auto_pedestal_from_samples)
+                from .runtime_torch import torch_to_np
+                _nd2 = None
+                if nodata_mask is not None:
+                    _nd2 = np.asarray(nodata_mask, dtype=bool)
+                    if _nd2.shape != (H, W) or not _nd2.any():
+                        _nd2 = None
+                _samples, _nd = [], (None if _nd2 is None else [])
+                for _c in range(C):
+                    for _sl in auto_pedestal_slices(H, W):
+                        _samples.append(torch_to_np(t[_c][_sl].float()))
+                        if _nd is not None:
+                            _nd.append(_nd2[_sl])
+                pedestal, _ped_info = auto_pedestal_from_samples(_samples, _nd)
+                if info is not None:
+                    info["pedestal_info"] = _ped_info
+            if info is not None:
+                info["pedestal"] = float(pedestal)
+            if pedestal != 0.0:
+                t = t + pedestal
+            t = t.clamp(min=0.0)
+
+        # ── 4. cosmetic correction ───────────────────────────────────
         if apply_cosmetic:
             t = _cosmetic_correction_tensor(
                 torch, dev, t,

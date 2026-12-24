@@ -28429,3 +28429,28 @@ _ADDITIONS_2026_12_22_STACK_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-24: Stacking Suite automatic pedestal (Auto) and Remove Pedestal "Fixed value".
+_ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED = {
+    'Pedestal': {
+        'Fixed value': 'Valor fijo',
+    },
+    '_RemovePedestalPresetDialog': {
+        'Fixed value': 'Valor fijo',
+        'Value (ADU):': 'Valor (ADU):',
+        "Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.": 'Cantidad que se resta de cada canal (solo Valor fijo), en ADU de 16 bits: las mismas unidades que el Pedestal de Stacking Suite.',
+    },
+    'RemovePedestalDialog': {
+        '• Fixed value — subtracts the amount you enter, in 16-bit ADU,\n  such as the pedestal the Stacking Suite added.': '• Valor fijo — sustrae la cantidad que usted introduce, en ADU de 16 bits,\n  por ejemplo el pedestal que añadió Stacking Suite.',
+        'Value (ADU):': 'Valor (ADU):',
+        "Amount to subtract from every channel, in 16-bit ADU\n(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's\nPedestal uses the same units, so entering the pedestal it added\nremoves exactly that much.": 'Cantidad que se resta de cada canal, en ADU de 16 bits\n(el valor / 65535 en la escala 0-1 de SASpro). El Pedestal de\nStacking Suite usa las mismas unidades, así que al introducir el\npedestal que añadió se quita exactamente esa cantidad.',
+    },
+    'StackingSuiteDialog': {
+        'Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.': 'Calcula el pedestal de cada light en lugar de usar el valor: lo justo para elevar la parte más oscura de su cielo por encima de cero, y nada si el cielo ya lo está. Nunca más de 1000 ADU. El registro indica lo que se usó.',
+        'auto': 'auto',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -28957,3 +28957,28 @@ _ADDITIONS_2026_12_22_STACK_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
     TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-24: Stacking Suite automatic pedestal (Auto) and Remove Pedestal "Fixed value".
+_ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED = {
+    'Pedestal': {
+        'Fixed value': 'Valore fisso',
+    },
+    '_RemovePedestalPresetDialog': {
+        'Fixed value': 'Valore fisso',
+        'Value (ADU):': 'Valore (ADU):',
+        "Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.": 'Quantità da sottrarre da ogni canale (solo Valore fisso), in ADU a 16 bit: le stesse unità del Piedistallo della Stacking Suite.',
+    },
+    'RemovePedestalDialog': {
+        '• Fixed value — subtracts the amount you enter, in 16-bit ADU,\n  such as the pedestal the Stacking Suite added.': '• Valore fisso — sottrae la quantità che inserisci, in ADU a 16 bit,\n  ad esempio il piedistallo aggiunto dalla Stacking Suite.',
+        'Value (ADU):': 'Valore (ADU):',
+        "Amount to subtract from every channel, in 16-bit ADU\n(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's\nPedestal uses the same units, so entering the pedestal it added\nremoves exactly that much.": 'Quantità da sottrarre da ogni canale, in ADU a 16 bit\n(il valore / 65535 sulla scala 0-1 di SASpro). Il Piedistallo della\nStacking Suite usa le stesse unità, quindi inserendo il piedistallo\nche ha aggiunto si rimuove esattamente quella quantità.',
+    },
+    'StackingSuiteDialog': {
+        'Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.': 'Calcola il piedistallo di ogni light invece di usare il valore: quanto basta per portare la parte più scura del suo cielo sopra lo zero, e niente se il cielo lo è già. Mai più di 1000 ADU. Il log elenca ciò che è stato usato.',
+        'auto': 'auto',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

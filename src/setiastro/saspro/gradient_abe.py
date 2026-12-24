@@ -470,6 +470,7 @@ def remove_poly2_gradient_abe(
     exclusion_mask: np.ndarray | None = None,
     log_fn=None,
     seed: int | None = None,
+    info: dict | None = None,
 ) -> np.ndarray:
     if image is None:
         return image
@@ -541,6 +542,11 @@ def remove_poly2_gradient_abe(
     else:
         bg_med, p5, p95 = 1e-6, 0.0, 0.0
     rel_amp = float((p95 - p5) / max(bg_med, 1e-6))
+    if info is not None:
+        # What the caller needs to report: the number the threshold is
+        # compared with, and which side of it this frame fell.
+        info["strength"] = rel_amp
+        info["applied"] = not (rel_amp < float(min_strength))
     if log_fn:
         log_fn(f"ABE poly2: samples={num_samples}, ds={downsample}, patch={patch_size} | "
                f"bg_med={bg_med:.6f}, rel_amp={rel_amp*100:.2f}%")
@@ -594,6 +600,60 @@ def remove_poly2_gradient_abe(
         return np.moveaxis(out_work, -1, 0).astype(np.float32, copy=False)
     # Fallback: shape-preserving best effort
     return out_work
+
+
+def strength_report(meas, min_strength, nights=None, max_nights: int = 40):
+    """Log lines for what per-frame gradient removal measured and did.
+
+    meas: [(path, strength, applied)] as filled into `info` by
+    remove_poly2_gradient_abe. strength is the fitted gradient's 5-95 %
+    span over the frame's background level -- the number "Skip if
+    strength <" is compared with. nights: {path: 'YYYY-MM-DD'}, optional.
+
+    A run used to report "N ok" for corrected and skipped frames alike
+    and never printed a strength, so the only way to find a threshold was
+    to rerun and compare stacks. With the per-night spread in the log one
+    run is enough.
+    """
+    vals = []
+    for p, s, a in (meas or ()):
+        try:
+            s = float(s)
+        except (TypeError, ValueError):
+            continue
+        if np.isfinite(s):
+            vals.append((p, s * 100.0, bool(a)))
+    if not vals:
+        return []
+    pct = np.array([v[1] for v in vals], dtype=np.float64)
+    n = len(vals)
+    n_fix = sum(1 for v in vals if v[2])
+    thr = float(min_strength) * 100.0
+    lines = [
+        f"\U0001F308 Gradient removal (ABE Poly\u00b2): corrected {n_fix} of {n} frames; "
+        f"{n - n_fix} left unchanged (measured under the {thr:.2f}% threshold).",
+        f"\U0001F308 Measured gradient, as a share of each frame's background level: "
+        f"min {pct.min():.2f}%, median {float(np.median(pct)):.2f}%, max {pct.max():.2f}%.",
+    ]
+    if nights:
+        by = {}
+        for p, s, a in vals:
+            by.setdefault(nights.get(p) or "no date", []).append((s, a))
+        if len(by) >= 2:
+            lines.append("\U0001F308 By night:")
+            keys = sorted(by, key=lambda k: (k == "no date", k))
+            for k in keys[:max_nights]:
+                g = np.array([x[0] for x in by[k]], dtype=np.float64)
+                fx = sum(1 for x in by[k] if x[1])
+                lines.append(
+                    f"      {k}: {len(g)} frame{'s' if len(g) != 1 else ''}, "
+                    f"gradient {g.min():.2f}% to {g.max():.2f}% "
+                    f"(median {float(np.median(g)):.2f}%), {fx} corrected")
+            if len(keys) > max_nights:
+                lines.append(f"      ... and {len(keys) - max_nights} more nights")
+    lines.append("\U0001F308 \"Skip if strength <\" takes the same number as a "
+                 "fraction: 0.020 = 2%.")
+    return lines
 
 
 def _ensure_like(x: np.ndarray, like: np.ndarray) -> np.ndarray:

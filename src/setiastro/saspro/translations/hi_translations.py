@@ -28018,3 +28018,28 @@ _ADDITIONS_2026_12_22_STACK_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-24: Stacking Suite automatic pedestal (Auto) and Remove Pedestal "Fixed value".
+_ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED = {
+    'Pedestal': {
+        'Fixed value': 'निश्चित मान',
+    },
+    '_RemovePedestalPresetDialog': {
+        'Fixed value': 'निश्चित मान',
+        'Value (ADU):': 'मान (ADU):',
+        "Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.": 'हर चैनल से घटाई जाने वाली मात्रा (केवल निश्चित मान), 16-बिट ADU में: वही इकाइयाँ जो Stacking Suite के पेडस्टल की हैं।',
+    },
+    'RemovePedestalDialog': {
+        '• Fixed value — subtracts the amount you enter, in 16-bit ADU,\n  such as the pedestal the Stacking Suite added.': '• निश्चित मान — आपकी दर्ज की गई मात्रा घटाता है, 16-बिट ADU में,\n  जैसे वह पेडस्टल जो Stacking Suite ने जोड़ा था।',
+        'Value (ADU):': 'मान (ADU):',
+        "Amount to subtract from every channel, in 16-bit ADU\n(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's\nPedestal uses the same units, so entering the pedestal it added\nremoves exactly that much.": 'हर चैनल से घटाई जाने वाली मात्रा, 16-बिट ADU में\n(SASpro के 0-1 स्केल पर मान / 65535)। Stacking Suite का\nपेडस्टल भी इन्हीं इकाइयों में होता है, इसलिए उसका जोड़ा हुआ पेडस्टल\nदर्ज करने पर ठीक उतना ही हटता है।',
+    },
+    'StackingSuiteDialog': {
+        'Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.': 'दिए गए मान का उपयोग करने के बजाय हर लाइट के लिए पेडस्टल निकालता है: बस उतना ही कि उसके आकाश का सबसे गहरा हिस्सा शून्य से ऊपर उठ जाए, और जब आकाश पहले से ऊपर हो तो कुछ नहीं। कभी 1000 ADU से अधिक नहीं। लॉग बताता है कि क्या उपयोग हुआ।',
+        'auto': 'स्वचालित',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

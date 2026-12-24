@@ -4080,33 +4080,131 @@ def _points_spread_ok(tgt_xy: np.ndarray, Wref: int, Href: int,
         return False
     return True
 
-def _fit_poly_xy(src_xy, tgt_xy, order=3):
+def _poly_powers(order: int):
+    """(i, j) exponents of every x^i * y^j term with i + j <= order."""
+    return [(i, j) for i in range(order + 1) for j in range(order + 1 - i)]
+
+
+def _poly_norm(W: int, H: int):
+    """Centre and half-size that bring reference pixels into about [-1, 1].
+
+    In raw pixel units the cubic and quartic terms of a full-frame sensor
+    reach 1e11 to 1e15, far more than a least-squares solve can keep apart
+    from the constant and linear terms.
+    """
+    return 0.5 * float(W), 0.5 * float(H), 0.5 * float(max(W, H, 1))
+
+
+def _fit_poly_ref_to_src(ref_xy, src_xy, W, H, order=3, base_inv=None):
+    """Polynomial that takes a REFERENCE pixel to its pixel in the RAW frame.
+
+    That is the direction cv2.remap needs: for every output pixel, where to
+    read. `src_xy` must be raw-frame positions, so the polynomial is the whole
+    registration (its linear terms are the base transform) and the frame is
+    resampled once, from its own pixels.
+
+    Robust: a star whose residual stands out from the rest (median + 3 MAD)
+    is dropped and the fit repeated.
+
+    `base_inv` is the 3x3 that takes a reference pixel to the raw frame under
+    the base (affine) registration. With it the polynomial is also checked at
+    the frame's corners and edge centres, where no star may sit: if it leaves
+    the base transform there by far more than it does at any star, it is
+    extrapolating, and it is refused.
+
+    Returns ((cx, cy), note) or (None, reason).
+    """
     import numpy as np
-    x, y = src_xy[:,0], src_xy[:,1]
-    xp, yp = tgt_xy[:,0], tgt_xy[:,1]
 
-    # build design matrix for 2D poly
-    terms = []
-    for i in range(order+1):
-        for j in range(order+1-i):
-            terms.append((x**i)*(y**j))
-    A = np.vstack(terms).T  # (N, M)
+    ref = np.asarray(ref_xy, np.float64).reshape(-1, 2)
+    src = np.asarray(src_xy, np.float64).reshape(-1, 2)
+    good = np.isfinite(ref).all(axis=1) & np.isfinite(src).all(axis=1)
+    ref, src = ref[good], src[good]
+    pw = _poly_powers(order)
+    need = max(20, 2 * len(pw))
+    n = len(ref)
+    if n < need:
+        return None, f"{n} star pairs, {need} needed"
 
-    cx, *_ = np.linalg.lstsq(A, xp, rcond=None)
-    cy, *_ = np.linalg.lstsq(A, yp, rcond=None)
-    return cx, cy
+    x0, y0, half = _poly_norm(W, H)
 
-def _poly_eval_grid(cx, cy, W, H, order=3):
+    def _design(xy):
+        nx = (xy[:, 0] - x0) / half
+        ny = (xy[:, 1] - y0) / half
+        return np.stack([(nx ** i) * (ny ** j) for i, j in pw], axis=1)
+
+    M = _design(ref)
+    keep = np.ones(n, bool)
+    cx = cy = r = None
+    for it in range(6):
+        cx = np.linalg.lstsq(M[keep], src[keep, 0], rcond=None)[0]
+        cy = np.linalg.lstsq(M[keep], src[keep, 1], rcond=None)[0]
+        r = np.hypot(M @ cx - src[:, 0], M @ cy - src[:, 1])
+        if it == 5:
+            break
+        med = float(np.median(r[keep]))
+        mad = 1.4826 * float(np.median(np.abs(r[keep] - med)))
+        new = r <= med + 3.0 * max(mad, 0.05)
+        if int(new.sum()) < need:
+            return None, f"only {int(new.sum())} of {n} star pairs agree, {need} needed"
+        if np.array_equal(new, keep):
+            break
+        keep = new
+    if not (np.all(np.isfinite(cx)) and np.all(np.isfinite(cy))):
+        return None, "the fit did not solve"
+
+    n_kept = int(keep.sum())
+    rms = float(np.sqrt(np.mean(r[keep] ** 2)))
+
+    if base_inv is not None:
+        B = np.asarray(base_inv, np.float64).reshape(3, 3)
+
+        def _off_base(xy, Mxy):
+            px = Mxy @ cx - (xy[:, 0] * B[0, 0] + xy[:, 1] * B[0, 1] + B[0, 2])
+            py = Mxy @ cy - (xy[:, 0] * B[1, 0] + xy[:, 1] * B[1, 1] + B[1, 2])
+            return np.hypot(px, py)
+
+        at_stars = float(_off_base(ref[keep], M[keep]).max())
+        xs = (0.0, 0.5 * (W - 1), float(W - 1))
+        ys = (0.0, 0.5 * (H - 1), float(H - 1))
+        rim = np.array([(x, y) for y in ys for x in xs
+                        if not (x == xs[1] and y == ys[1])], np.float64)
+        at_rim = float(_off_base(rim, _design(rim)).max())
+        if at_rim > 3.0 * at_stars + 1.0:
+            return None, (f"it moves the frame edge {at_rim:.1f} px off the base "
+                          f"transform but no star more than {at_stars:.1f} px")
+
+    return (cx, cy), f"{n_kept} of {n} star pairs, rms {rms:.3f} px"
+
+
+def _poly_eval_map(cx, cy, W, H, order=3, rows=256):
+    """float32 (map_x, map_y) of a _fit_poly_ref_to_src polynomial on a W x H grid.
+
+    Each term x^i * y^j is a column times a row, so a strip of the map is one
+    small matrix product. The evaluator this replaces stacked every term at
+    full frame size first: 10 terms x 240 MB for a cubic on a 60 MP frame, in
+    every worker process.
+    """
     import numpy as np
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    terms = []
-    for i in range(order+1):
-        for j in range(order+1-i):
-            terms.append((xx**i)*(yy**j))
-    A = np.stack(terms, axis=0)  # (M, H, W)
 
-    map_x = np.tensordot(cx, A, axes=(0,0)).astype(np.float32)
-    map_y = np.tensordot(cy, A, axes=(0,0)).astype(np.float32)
+    x0, y0, half = _poly_norm(W, H)
+    nx = (np.arange(W, dtype=np.float64) - x0) / half
+    ny = (np.arange(H, dtype=np.float64) - y0) / half
+    U = np.stack([nx ** i for i in range(order + 1)], axis=0)     # (order+1, W)
+    V = np.stack([ny ** j for j in range(order + 1)], axis=1)     # (H, order+1)
+    Cx = np.zeros((order + 1, order + 1), np.float64)             # [j, i]
+    Cy = np.zeros_like(Cx)
+    for k, (i, j) in enumerate(_poly_powers(order)):
+        Cx[j, i] = cx[k]
+        Cy[j, i] = cy[k]
+    VCx, VCy = V @ Cx, V @ Cy                                     # (H, order+1)
+    map_x = np.empty((H, W), np.float32)
+    map_y = np.empty((H, W), np.float32)
+    rows = max(1, int(rows))
+    for r0 in range(0, H, rows):
+        r1 = min(H, r0 + rows)
+        map_x[r0:r1] = VCx[r0:r1] @ U
+        map_y[r0:r1] = VCy[r0:r1] @ U
     return map_x, map_y
 
 def _subsample_points_spatially(src_xy: np.ndarray,
@@ -5479,7 +5577,11 @@ def _finalize_write_job(args):
             except Exception:
                 max_cp = None
 
-            AA_SCALE = 0.80
+            # A polynomial is only as good as its star coverage. Fitted on the
+            # central 80% and run out to the corners, it would be extrapolating
+            # exactly where it is asked to help, so those models match against
+            # the whole reference. The other models keep the centre crop.
+            AA_SCALE = 1.0 if model in ("poly3", "poly4") else 0.80
 
             # Meridian-flip guard. By the time finalize runs, A_prev
             # usually already carries any 180° composition that pass 0
@@ -5543,7 +5645,40 @@ def _finalize_write_job(args):
 
             hth = float(h_reproj)
 
-            if model == "homography":
+            # ---- polynomial: ONE map, reference pixel -> raw pixel ----
+            # The pairs above were measured on the frame already warped by
+            # A_prev, so src_xy sits on the reference canvas. Each one is
+            # taken back to where it lies in the raw frame, and the
+            # polynomial is fitted from the reference to there. Its linear
+            # terms then ARE the base transform: nothing is left out, and
+            # the raw frame is resampled once. (This branch used to fit
+            # pre-warped -> reference, the opposite of what cv2.remap reads,
+            # and apply it to the raw frame without A_prev at all, so a
+            # poly3/poly4 frame was not registered.)
+            poly_fit = None
+            if model in ("poly3", "poly4"):
+                order = 3 if model == "poly3" else 4
+                # DS -> full-res with the same pixel-centre mapping as the lifts
+                Si = np.linalg.inv(S_ref)
+                pre_full = np.asarray(src_xy, np.float64).reshape(-1, 2) * np.diag(Si)[:2] + Si[:2, 2]
+                tgt_full = np.asarray(tgt_xy, np.float64).reshape(-1, 2) * np.diag(Si)[:2] + Si[:2, 2]
+                A_inv3 = np.linalg.inv(A_prev3)
+                raw_full = pre_full @ A_inv3[:2, :2].T + A_inv3[:2, 2]
+                poly_fit, poly_note = _fit_poly_ref_to_src(
+                    tgt_full, raw_full, Wref, Href, order=order, base_inv=A_inv3)
+                if poly_fit is None:
+                    # Too little support for a polynomial. A homography is the
+                    # next model down, and it takes the same pairs.
+                    dbg(f"⚠️ {model} not used for {base}: {poly_note}. Using homography.")
+                    model = "homography"
+                else:
+                    dbg(f"[poly] order={order} fit on {poly_note}")
+
+            if poly_fit is not None:
+                map_x, map_y = _poly_eval_map(poly_fit[0], poly_fit[1], Wref, Href, order=order)
+                kind, X = model, (map_x, map_y)
+
+            elif model == "homography":
                 H_delta_ds, inl = cv2.findHomography(src_xy, tgt_xy, cv2.RANSAC, ransacReprojThreshold=hth)
                 ninl = int(inl.sum()) if inl is not None else 0
                 dbg(f"[RANSAC] homography delta(DS) inliers={ninl}/{len(src_xy)} thr={hth}")
@@ -5569,17 +5704,6 @@ def _finalize_write_job(args):
                     A_final3 = _A3(A_delta_full) @ A_prev3
                     A_final = A_final3[:2, :]
                     kind, X = "similarity", _project_to_similarity(A_final)
-
-            elif model in ("poly3", "poly4"):
-                order = 3 if model == "poly3" else 4
-                # DS -> full-res with the same pixel-centre mapping as the lifts
-                Si = np.linalg.inv(S_ref)
-                src_full = (np.asarray(src_xy, np.float64).reshape(-1, 2) * np.diag(Si)[:2] + Si[:2, 2]).astype(np.float32)
-                tgt_full = (np.asarray(tgt_xy, np.float64).reshape(-1, 2) * np.diag(Si)[:2] + Si[:2, 2]).astype(np.float32)
-
-                cx, cy = _fit_poly_xy(src_full, tgt_full, order=order)
-                map_x, map_y = _poly_eval_grid(cx, cy, Wref, Href, order=order)
-                kind, X = model, (map_x, map_y)
 
             else:
                 kind, X = "affine", A_prev.copy()

@@ -28185,3 +28185,28 @@ _ADDITIONS_2026_12_22_STACK_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-24: Stacking Suite automatic pedestal (Auto) and Remove Pedestal "Fixed value".
+_ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED = {
+    'Pedestal': {
+        'Fixed value': 'Thamani isiyobadilika',
+    },
+    '_RemovePedestalPresetDialog': {
+        'Fixed value': 'Thamani isiyobadilika',
+        'Value (ADU):': 'Thamani (ADU):',
+        "Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.": 'Kiasi cha kutoa kutoka kwa kila chaneli (Thamani isiyobadilika pekee), kwa ADU ya biti 16: vipimo vilevile vya Pedestal ya Stacking Suite.',
+    },
+    'RemovePedestalDialog': {
+        '• Fixed value — subtracts the amount you enter, in 16-bit ADU,\n  such as the pedestal the Stacking Suite added.': '• Thamani isiyobadilika — hutoa kiasi unachoingiza, kwa ADU ya biti 16,\n  kama vile pedestal ambayo Stacking Suite iliongeza.',
+        'Value (ADU):': 'Thamani (ADU):',
+        "Amount to subtract from every channel, in 16-bit ADU\n(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's\nPedestal uses the same units, so entering the pedestal it added\nremoves exactly that much.": 'Kiasi cha kutoa kutoka kwa kila chaneli, kwa ADU ya biti 16\n(thamani / 65535 kwenye kipimo cha 0-1 cha SASpro). Pedestal ya\nStacking Suite hutumia vipimo vilevile, kwa hivyo kuingiza pedestal\niliyoongezwa huondoa kiasi hichohicho hasa.',
+    },
+    'StackingSuiteDialog': {
+        'Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.': 'Hukokotoa pedestal kwa kila light badala ya kutumia thamani: kiasi cha kutosha tu kuinua sehemu nyeusi zaidi ya anga yake juu ya sifuri, na hakuna chochote ikiwa anga tayari iko juu. Kamwe si zaidi ya 1000 ADU. Log huorodhesha kilichotumika.',
+        'auto': 'moja kwa moja',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

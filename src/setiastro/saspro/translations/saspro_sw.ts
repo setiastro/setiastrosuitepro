@@ -38404,6 +38404,14 @@ kwa hivyo kustack upya hakulipi gharama hiyo tena.</translation>
       <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
       <translation>(Kumbuka: kichwa cha FITS hakikuweza kusomwa kwa faili {0}; fremu hizo zimehesabiwa lakini zina metadata ya 'Unknown'.)</translation>
     </message>
+    <message>
+      <source>Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.</source>
+      <translation>Hukokotoa pedestal kwa kila light badala ya kutumia thamani: kiasi cha kutosha tu kuinua sehemu nyeusi zaidi ya anga yake juu ya sifuri, na hakuna chochote ikiwa anga tayari iko juu. Kamwe si zaidi ya 1000 ADU. Log huorodhesha kilichotumika.</translation>
+    </message>
+    <message>
+      <source>auto</source>
+      <translation>moja kwa moja</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -68989,6 +68997,10 @@ Paneli za linear zilizofanyiwa plate-solve hufanya kazi vizuri zaidi.</translati
       <source>Pedestal Removal</source>
       <translation>Uondoaji wa Pedestal</translation>
     </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>Thamani isiyobadilika</translation>
+    </message>
   </context>
   <context>
     <name>PerfectPalettePicker</name>
@@ -73383,6 +73395,26 @@ cold/hot bila kula ishara halisi.</translation>
     <message>
       <source>Preview of the result. Mouse wheel zooms, drag pans.</source>
       <translation>Muhtasari wa matokeo. Gurudumu la kipanya hukuza, kuvuta husogeza.</translation>
+    </message>
+    <message>
+      <source>• Fixed value — subtracts the amount you enter, in 16-bit ADU,
+  such as the pedestal the Stacking Suite added.</source>
+      <translation>• Thamani isiyobadilika — hutoa kiasi unachoingiza, kwa ADU ya biti 16,
+  kama vile pedestal ambayo Stacking Suite iliongeza.</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>Thamani (ADU):</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel, in 16-bit ADU
+(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's
+Pedestal uses the same units, so entering the pedestal it added
+removes exactly that much.</source>
+      <translation>Kiasi cha kutoa kutoka kwa kila chaneli, kwa ADU ya biti 16
+(thamani / 65535 kwenye kipimo cha 0-1 cha SASpro). Pedestal ya
+Stacking Suite hutumia vipimo vilevile, kwa hivyo kuingiza pedestal
+iliyoongezwa huondoa kiasi hichohicho hasa.</translation>
     </message>
   </context>
   <context>
@@ -98850,6 +98882,18 @@ Juu zaidi = nyota chache. Hutumika tu wakati modeli = EDGE.</translation>
     <message>
       <source>On: a separate pedestal for R, G and B (also removes a background color cast). Off: one pedestal across all channels.</source>
       <translation>Imewashwa: pedestal tofauti kwa R, G na B (pia huondoa rangi ya ziada ya background). Imezimwa: pedestal moja kwa chaneli zote.</translation>
+    </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>Thamani isiyobadilika</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>Thamani (ADU):</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.</source>
+      <translation>Kiasi cha kutoa kutoka kwa kila chaneli (Thamani isiyobadilika pekee), kwa ADU ya biti 16: vipimo vilevile vya Pedestal ya Stacking Suite.</translation>
     </message>
   </context>
   <context>

@@ -28115,3 +28115,28 @@ _ADDITIONS_2026_12_22_STACK_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
     TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-24: Stacking Suite automatic pedestal (Auto) and Remove Pedestal "Fixed value".
+_ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED = {
+    'Pedestal': {
+        'Fixed value': 'Valor fixo',
+    },
+    '_RemovePedestalPresetDialog': {
+        'Fixed value': 'Valor fixo',
+        'Value (ADU):': 'Valor (ADU):',
+        "Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.": 'Quantidade a subtrair de cada canal (apenas Valor fixo), em ADU de 16 bits: as mesmas unidades do Pedestal do Stacking Suite.',
+    },
+    'RemovePedestalDialog': {
+        '• Fixed value — subtracts the amount you enter, in 16-bit ADU,\n  such as the pedestal the Stacking Suite added.': '• Valor fixo — subtrai a quantidade que você informa, em ADU de 16 bits,\n  como o pedestal que o Stacking Suite adicionou.',
+        'Value (ADU):': 'Valor (ADU):',
+        "Amount to subtract from every channel, in 16-bit ADU\n(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's\nPedestal uses the same units, so entering the pedestal it added\nremoves exactly that much.": 'Quantidade a subtrair de cada canal, em ADU de 16 bits\n(o valor / 65535 na escala 0-1 do SASpro). O Pedestal do\nStacking Suite usa as mesmas unidades, então informar o pedestal\nque ele adicionou remove exatamente essa quantidade.',
+    },
+    'StackingSuiteDialog': {
+        'Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.': 'Calcula o pedestal de cada light em vez de usar o valor: apenas o suficiente para elevar a parte mais escura do céu dele acima de zero, e nada quando o céu já está acima. Nunca mais de 1000 ADU. O log lista o que foi usado.',
+        'auto': 'auto',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
