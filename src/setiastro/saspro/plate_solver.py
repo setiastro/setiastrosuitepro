@@ -5369,6 +5369,14 @@ def _gaia_fit_and_validate(
         # 7"/px image where 3.0" is 0.4px). Derive the solved plate scale and
         # express the RMS limit in pixels, with an arcsec floor so fine-scale
         # rigs keep their old strictness (no regression at/above ~1.5"/px).
+        # The floor is capped at RMS_GATE_FLOOR_MAX_PX: below 0.75"/px a flat
+        # 3" is wider than 4 px, and chance pairs (matched within ~15 px) fit
+        # at 6-10 px RMS, so a false match got through (a simulated Roman frame
+        # at 0.11"/px "solved" half a field off, mirrored, at 9 px RMS). Real
+        # solves of 19 frames at 0.4-0.6"/px fit at 0.4-0.85 px, and all 19
+        # gave identical solutions with the cap (2026-12-25). A degraded sub
+        # that fails at full resolution is still rescued by the binned retry,
+        # whose coarser scale the cap does not reach.
         try:
             from astropy.wcs.utils import proj_plane_pixel_scales
             _pxsc = proj_plane_pixel_scales(wcs_solution)
@@ -5377,11 +5385,14 @@ def _gaia_fit_and_validate(
             scale_arcsec = None
 
         RMS_GATE_PX           = 2.0    # pixel-relative tolerance
-        RMS_GATE_FLOOR_ARCSEC = 3.0    # don't loosen below this on fine scales
+        RMS_GATE_FLOOR_ARCSEC = 3.0    # don't loosen below this on fine scales...
+        RMS_GATE_FLOOR_MAX_PX = 4.0    # ...unless 3" is more than this many px
         QUALITY_MIN_PAIRS     = 20
 
         if scale_arcsec and scale_arcsec > 0:
-            QUALITY_RMS_LIMIT = max(RMS_GATE_FLOOR_ARCSEC, RMS_GATE_PX * scale_arcsec)
+            QUALITY_RMS_LIMIT = max(RMS_GATE_PX * scale_arcsec,
+                                    min(RMS_GATE_FLOOR_ARCSEC,
+                                        RMS_GATE_FLOOR_MAX_PX * scale_arcsec))
             rms_px_str = f", {rms / scale_arcsec:.2f}px @ {scale_arcsec:.2f}\"/px"
         else:
             QUALITY_RMS_LIMIT = RMS_GATE_FLOOR_ARCSEC
