@@ -252,12 +252,15 @@ def round_stars(img, m3min=STAR_M3, dry=False, top=None, max_stars=None, cancell
         x0, x1, y0, y1 = int(cx) - R0, int(cx) + R0 + 1, int(cy) - R0, int(cy) + R0 + 1
         if x0 < 0 or y0 < 0 or x1 > W or y1 > H:
             continue                                    # at the edge
+        own = lab[y0:y1, x0:x1] == i
+        if not own.any():
+            continue                                    # a ring or an arc: its middle is empty sky, not a star
         L = lum[y0:y1, x0:x1] - S[y0:y1, x0:x1]
         if float(lum[y0:y1, x0:x1].max()) >= CLIP * lmax:
             continue                                    # clipped: its flat top is left alone
         yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
         Lp = cv2.GaussianBlur(L, (0, 0), 1.0)           # the centre = the brightest point, not the blob's middle
-        Lp = np.where(lab[y0:y1, x0:x1] == i, Lp, -np.inf)
+        Lp = np.where(own, Lp, -np.inf)
         qy, qx = divmod(int(np.argmax(Lp)), Lp.shape[1])
         cy, cx = float(qy + y0), float(qx + x0)
         w = np.clip(L, 0, None) * (np.hypot(yy - cy, xx - cx) <= PEAK_R)
