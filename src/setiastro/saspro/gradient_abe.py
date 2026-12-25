@@ -456,6 +456,29 @@ def _fit_poly2_on_small(img_small: np.ndarray, pts_small: np.ndarray, patch_size
     bg_small = (coef[0] + coef[1]*xx + coef[2]*yy + coef[3]*xx*xx + coef[4]*xx*yy + coef[5]*yy*yy).astype(np.float32)
     return bg_small
 
+def _pixel_noise(work: np.ndarray) -> float:
+    """Robust pixel noise of a frame, from neighbouring-pixel differences.
+
+    Differences of adjacent pixels, so a gradient, vignetting or nebulosity
+    does not count as noise. Pairs are taken every 8th pixel each way
+    (~1/64 of the frame), which is ~10 ms on a 61 MP frame.
+    """
+    try:
+        a = work[::8, 0::8]
+        b = work[::8, 1::8]
+        w = min(a.shape[1], b.shape[1])
+        d = (b[:, :w].astype(np.float32, copy=False)
+             - a[:, :w].astype(np.float32, copy=False))
+        if d.ndim == 3:
+            d = d.mean(axis=-1)
+        d = d[np.isfinite(d)]
+        if d.size < 64:
+            return 0.0
+        return float(1.4826 * np.median(np.abs(d - np.median(d))) / np.sqrt(2.0))
+    except Exception:
+        return 0.0
+
+
 # ----- public API -----
 
 def remove_poly2_gradient_abe(
@@ -471,7 +494,12 @@ def remove_poly2_gradient_abe(
     log_fn=None,
     seed: int | None = None,
     info: dict | None = None,
+    pedestal: float = 0.0,
 ) -> np.ndarray:
+    """pedestal: the part of this frame's background level that is not sky
+    (what calibration added), on the frame's own scale. It is left out of
+    the level the gradient strength is a share of; the pixels are corrected
+    the same way whatever it is."""
     if image is None:
         return image
 
@@ -541,15 +569,35 @@ def remove_poly2_gradient_abe(
         p5, p95 = float(np.percentile(_bs, 5)), float(np.percentile(_bs, 95))
     else:
         bg_med, p5, p95 = 1e-6, 0.0, 0.0
-    rel_amp = float((p95 - p5) / max(bg_med, 1e-6))
+    # The strength is the gradient as a share of the SKY. A pedestal is part
+    # of the background level but not of the sky: with it in the denominator
+    # the same gradient reads 2 % under one pedestal setting and 0.5 % under
+    # another, and "Skip if strength <" picks different frames. The sky is
+    # also never taken smaller than the frame's own pixel noise: below that
+    # it is not a level a gradient can be a share of (dark narrowband frames,
+    # where the sky sits near zero and the share would run to thousands of
+    # percent).
+    try:
+        ped = float(pedestal or 0.0)
+        if not np.isfinite(ped) or ped < 0.0:
+            ped = 0.0
+    except Exception:
+        ped = 0.0
+    sky = bg_med - ped
+    noise = _pixel_noise(work)
+    sky_ref = max(sky, noise, 1e-6)
+    rel_amp = float((p95 - p5) / sky_ref)
     if info is not None:
         # What the caller needs to report: the number the threshold is
         # compared with, and which side of it this frame fell.
         info["strength"] = rel_amp
         info["applied"] = not (rel_amp < float(min_strength))
+        info["sky"] = float(sky_ref)            # what the strength is a share of
+        info["pedestal"] = float(ped)
+        info["noise_floor"] = bool(noise > sky) # too dark: pixel noise used
     if log_fn:
         log_fn(f"ABE poly2: samples={num_samples}, ds={downsample}, patch={patch_size} | "
-               f"bg_med={bg_med:.6f}, rel_amp={rel_amp*100:.2f}%")
+               f"bg_med={bg_med:.6f}, sky={sky_ref:.6f}, rel_amp={rel_amp*100:.2f}%")
     if rel_amp < float(min_strength):
         # Return original image in original layout
         return img
@@ -602,13 +650,16 @@ def remove_poly2_gradient_abe(
     return out_work
 
 
-def strength_report(meas, min_strength, nights=None, max_nights: int = 40):
+def strength_report(meas, min_strength, nights=None, max_nights: int = 40,
+                    sky=None):
     """Log lines for what per-frame gradient removal measured and did.
 
     meas: [(path, strength, applied)] as filled into `info` by
     remove_poly2_gradient_abe. strength is the fitted gradient's 5-95 %
-    span over the frame's background level -- the number "Skip if
-    strength <" is compared with. nights: {path: 'YYYY-MM-DD'}, optional.
+    span over the frame's sky level -- the number "Skip if strength <" is
+    compared with. nights: {path: 'YYYY-MM-DD'}, optional. sky: optional
+    [(sky level, pedestal left out, noise floor used)] per frame, on the
+    0-1 scale, for the line that says what the percentages refer to.
 
     A run used to report "N ok" for corrected and skipped frames alike
     and never printed a strength, so the only way to find a threshold was
@@ -632,9 +683,32 @@ def strength_report(meas, min_strength, nights=None, max_nights: int = 40):
     lines = [
         f"\U0001F308 Gradient removal (ABE Poly\u00b2): corrected {n_fix} of {n} frames; "
         f"{n - n_fix} left unchanged (measured under the {thr:.2f}% threshold).",
-        f"\U0001F308 Measured gradient, as a share of each frame's background level: "
+        f"\U0001F308 Measured gradient, as a share of the sky level: "
         f"min {pct.min():.2f}%, median {float(np.median(pct)):.2f}%, max {pct.max():.2f}%.",
     ]
+    try:
+        sk = [(float(a), float(b), bool(c)) for a, b, c in (sky or ())]
+    except Exception:
+        sk = []
+    if sk:
+        lv = float(np.median([x[0] for x in sk])) * 65535.0
+        pd = float(np.median([x[1] for x in sk])) * 65535.0
+        nf = sum(1 for x in sk if x[2])
+        ped_note = (f" (the pedestal, {pd:.0f} ADU, is not counted as sky)"
+                    if pd > 0.0 else "")
+        if nf >= len(sk):
+            # Every frame's sky is under its own pixel noise: the level
+            # printed is that noise, so do not call it the sky.
+            ln = (f"\U0001F308 The sky is darker than the pixel noise in every "
+                  f"frame, so the percentages refer to the pixel noise, "
+                  f"{lv:.0f} ADU{ped_note}")
+        else:
+            ln = (f"\U0001F308 Sky level the percentages refer to: "
+                  f"{lv:.0f} ADU{ped_note}")
+            if nf:
+                ln += (f"; {nf} frame{'s' if nf != 1 else ''} too dark for "
+                       f"that, measured against the pixel noise instead")
+        lines.append(ln + ".")
     if nights:
         by = {}
         for p, s, a in vals:

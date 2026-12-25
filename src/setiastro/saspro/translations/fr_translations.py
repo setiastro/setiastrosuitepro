@@ -28413,3 +28413,14 @@ _ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED = {
 for _ctx, _msgs in _ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-25: Stacking Suite "Skip if strength <" tooltip (share of the sky level, pedestal left out).
+_ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL = {
+    'StackingSuiteDialog': {
+        'A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.': "Une image reste inchangée quand son gradient ajusté couvre moins que cette fraction de son niveau de ciel (0.010 = 1%). Un piédestal ajouté à la calibration n'est pas compté comme du ciel.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

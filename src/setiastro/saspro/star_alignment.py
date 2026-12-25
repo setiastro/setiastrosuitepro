@@ -4095,7 +4095,8 @@ def _poly_norm(W: int, H: int):
     return 0.5 * float(W), 0.5 * float(H), 0.5 * float(max(W, H, 1))
 
 
-def _fit_poly_ref_to_src(ref_xy, src_xy, W, H, order=3, base_inv=None):
+def _fit_poly_ref_to_src(ref_xy, src_xy, W, H, order=3, base_inv=None,
+                         stats=None):
     """Polynomial that takes a REFERENCE pixel to its pixel in the RAW frame.
 
     That is the direction cv2.remap needs: for every output pixel, where to
@@ -4112,7 +4113,8 @@ def _fit_poly_ref_to_src(ref_xy, src_xy, W, H, order=3, base_inv=None):
     the base transform there by far more than it does at any star, it is
     extrapolating, and it is refused.
 
-    Returns ((cx, cy), note) or (None, reason).
+    Returns ((cx, cy), note) or (None, reason). `stats`, a dict, is given
+    the numbers behind the note: n, kept, rms.
     """
     import numpy as np
 
@@ -4155,6 +4157,8 @@ def _fit_poly_ref_to_src(ref_xy, src_xy, W, H, order=3, base_inv=None):
 
     n_kept = int(keep.sum())
     rms = float(np.sqrt(np.mean(r[keep] ** 2)))
+    if stats is not None:
+        stats.update(n=int(n), kept=n_kept, rms=rms)
 
     if base_inv is not None:
         B = np.asarray(base_inv, np.float64).reshape(3, 3)
@@ -4206,6 +4210,342 @@ def _poly_eval_map(cx, cy, W, H, order=3, rows=256):
         map_x[r0:r1] = VCx[r0:r1] @ U
         map_y[r0:r1] = VCy[r0:r1] @ U
     return map_x, map_y
+
+
+# ── SASPRO_POLY_FULLRES_STARS_V1 ─────────────────────────────────────────────
+# The star pairs a polynomial was fitted on came off the solve grid: both
+# frames shrunk by `ds` (3 by default). There only the largest stars still
+# cover `minarea` pixels, and a centroid is known to a third of the precision.
+# So a poly3 with its 10 terms per axis was resting on two or three dozen
+# stars, and with fewer than 20 it fell back to a homography.
+#
+# That first fit is still good enough to say where every star of the
+# reference lies in the raw frame, to within a pixel or two. Each reference
+# star is therefore measured there, on the full-size pixels of both frames
+# and with the same windowed centroid, and the polynomial is fitted again on
+# all of them. With no first fit, the pairs' affine (or the base transform)
+# does for a start and the search is wider.
+_POLY_REF_STARS: dict = {}
+_POLY_REF_LOCK = _threading.Lock()
+
+
+def _poly_design(xy, W, H, order):
+    """Design matrix of _fit_poly_ref_to_src for reference pixels `xy`."""
+    import numpy as np
+
+    x0, y0, half = _poly_norm(W, H)
+    xy = np.asarray(xy, np.float64).reshape(-1, 2)
+    nx = (xy[:, 0] - x0) / half
+    ny = (xy[:, 1] - y0) / half
+    return np.stack([(nx ** i) * (ny ** j) for i, j in _poly_powers(order)], axis=1)
+
+
+def _win_centroids(img, xy0, sig, search=0.0, iters=14, moments=None):
+    """Gaussian-windowed centroids of the stars near `xy0` (pixel-index
+    coordinates, x first), on a 2-D image.
+
+    The window is a Gaussian the size of the star, moved until the star's
+    weighted first moment inside it is zero. That is the centre an isophotal
+    barycentre only approaches, and it is bent far less by a neighbour or by
+    the noise in the wings. `search` > 0 first moves each start to the
+    brightest spot (3x3 mean) within that many pixels, for starts that may be
+    a few pixels off.
+
+    Returns (xy, snr). xy is NaN where there is nothing to measure: off the
+    frame, no-data (0.0 or non-finite) in the star's core, or a centre that
+    ran away from its start. `moments`, a dict, is given "s2": each star's
+    windowed second moment (px^2), for sizing the window.
+    """
+    import numpy as np
+
+    xy0 = np.asarray(xy0, np.float64).reshape(-1, 2)
+    n = len(xy0)
+    out = np.full((n, 2), np.nan, np.float64)
+    snr = np.zeros(n, np.float64)
+    if moments is not None:
+        moments["s2"] = np.full(n, np.nan, np.float64)
+    if n == 0 or img is None or getattr(img, "ndim", 0) != 2:
+        return out, snr
+    H, W = img.shape
+    sig = float(min(max(float(sig), 0.8), 6.0))
+    search = float(max(0.0, search))
+    r = int(math.ceil(3.0 * sig + search)) + 2
+    S = 2 * r + 1
+    fin0 = np.isfinite(xy0).all(axis=1)
+    safe = np.where(fin0[:, None], xy0, 0.0)
+    ix = np.rint(safe[:, 0]).astype(np.int64)
+    iy = np.rint(safe[:, 1]).astype(np.int64)
+    idx = np.flatnonzero(fin0 & (ix - r >= 0) & (ix + r < W)
+                         & (iy - r >= 0) & (iy + r < H))
+    if idx.size == 0:
+        return out, snr
+    off = np.arange(-r, r + 1)
+    win = np.asarray(img[iy[idx, None, None] + off[None, :, None],
+                         ix[idx, None, None] + off[None, None, :]], np.float64)
+    nodata = ~np.isfinite(win) | (win == 0.0)
+    win = np.where(np.isfinite(win), win, 0.0)
+
+    # local sky and noise from the window's two-pixel rim
+    rim = np.ones((S, S), bool)
+    rim[2:-2, 2:-2] = False
+    edge = win[:, rim]
+    sky = np.median(edge, axis=1)
+    noise = 1.4826 * np.median(np.abs(edge - sky[:, None]), axis=1)
+    win -= sky[:, None, None]
+
+    ox = off[None, None, :].astype(np.float64)
+    oy = off[None, :, None].astype(np.float64)
+    px = xy0[idx, 0] - ix[idx]                  # the start, inside the window
+    py = xy0[idx, 1] - iy[idx]
+    cx, cy = px.copy(), py.copy()
+    if search > 0.0:
+        sm = np.zeros_like(win)
+        for a in (-1, 0, 1):
+            for c in (-1, 0, 1):
+                sm[:, 1:-1, 1:-1] += win[:, 1 + a:S - 1 + a, 1 + c:S - 1 + c]
+        d2 = (ox - px[:, None, None]) ** 2 + (oy - py[:, None, None]) ** 2
+        sm[d2 > search * search] = -np.inf
+        flat = sm.reshape(len(idx), -1).argmax(axis=1)
+        cy = off[flat // S].astype(np.float64)
+        cx = off[flat % S].astype(np.float64)
+
+    inv = 1.0 / (2.0 * sig * sig)
+    s = np.zeros(len(idx), np.float64)
+    w = None
+    for _ in range(int(iters)):
+        w = np.exp(-((ox - cx[:, None, None]) ** 2
+                     + (oy - cy[:, None, None]) ** 2) * inv)
+        wi = w * win
+        s = wi.sum(axis=(1, 2))
+        den = np.where(s > 0.0, s, 1.0)
+        # twice the weighted offset: a window the size of the star halves it
+        dx = np.where(s > 0.0, 2.0 * (wi * (ox - cx[:, None, None])).sum(axis=(1, 2)) / den, 0.0)
+        dy = np.where(s > 0.0, 2.0 * (wi * (oy - cy[:, None, None])).sum(axis=(1, 2)) / den, 0.0)
+        np.clip(dx, -1.0, 1.0, out=dx)
+        np.clip(dy, -1.0, 1.0, out=dy)
+        cx += dx
+        cy += dy
+        if float(max(np.abs(dx).max(), np.abs(dy).max())) < 2e-4:
+            break
+
+    w = np.exp(-((ox - cx[:, None, None]) ** 2 + (oy - cy[:, None, None]) ** 2) * inv)
+    wi = w * win
+    s = wi.sum(axis=(1, 2))
+    wn = noise * np.sqrt((w * w).sum(axis=(1, 2)))
+    q = np.where(s > 0.0, s / np.where(wn > 0.0, wn, 1e-30), 0.0)
+    if moments is not None:
+        m2 = (wi * ((ox - cx[:, None, None]) ** 2
+                    + (oy - cy[:, None, None]) ** 2)).sum(axis=(1, 2))
+        moments["s2"][idx] = np.where(s > 0.0, 0.5 * m2 / np.where(s > 0.0, s, 1.0), np.nan)
+
+    lim = search + 1.0
+    good = (s > 0.0) & (np.abs(cx - px) <= lim) & (np.abs(cy - py) <= lim)
+    # no-data under the star itself: its 3x3 core
+    jx = np.clip(np.rint(cx).astype(np.int64) + r, 1, S - 2)
+    jy = np.clip(np.rint(cy).astype(np.int64) + r, 1, S - 2)
+    k = np.arange(len(idx))
+    core_bad = np.zeros(len(idx), bool)
+    for a in (-1, 0, 1):
+        for c in (-1, 0, 1):
+            core_bad |= nodata[k, jy + a, jx + c]
+    good &= ~core_bad
+    out[idx[good], 0] = ix[idx[good]] + cx[good]
+    out[idx[good], 1] = iy[idx[good]] + cy[good]
+    snr[idx[good]] = q[good]
+    return out, snr
+
+
+def _poly_ref_stars(ref_npy_path, ref2d, det_sigma=6.0):
+    """(xy, sigma): the reference's stars on its full-size pixels and their
+    Gaussian sigma. Memoized per process, like _finalize_ref_ds: one
+    reference per run, and every frame of it asks for the same list.
+
+    Candidates are the peaks of a copy shrunk 3x that stand `det_sigma` above
+    its noise; each is then measured on the full-size pixels. (SEP on the
+    full-size frame would do, at 33 s for 61 MP; this is about a second.)
+    Kept: the brightest of each cell of an 8 x 8 grid, so the corners carry
+    as many as the centre, that are the size of a star -- not a hot pixel,
+    a galaxy or a blend -- and have no listed neighbour close enough to
+    share their window. Saturated stars drop out with the blends.
+    """
+    import cv2
+    import numpy as np
+
+    fk = _ref_file_key(ref_npy_path)
+    key = None if fk is None else (fk, float(det_sigma))
+    if key is not None:
+        hit = _POLY_REF_STARS.get(key)
+        if hit is not None:
+            return hit
+
+    with _POLY_REF_LOCK:
+        if key is not None:
+            hit = _POLY_REF_STARS.get(key)
+            if hit is not None:
+                return hit
+        ref = np.asarray(ref2d)
+        H, W = ref.shape[:2]
+        f = 3 if min(H, W) >= 600 else 1
+        small = (cv2.resize(ref, (W // f, H // f), interpolation=cv2.INTER_AREA)
+                 if f > 1 else np.array(ref, np.float32))
+        small = np.nan_to_num(small.astype(np.float32, copy=False), nan=0.0,
+                              posinf=0.0, neginf=0.0)
+        hs, ws = small.shape
+        tile = 64
+        if hs >= 2 * tile and ws >= 2 * tile:
+            th, tw = hs // tile, ws // tile
+            med = np.median(small[:th * tile, :tw * tile]
+                            .reshape(th, tile, tw, tile).swapaxes(1, 2)
+                            .reshape(th, tw, tile * tile), axis=2)
+            bg = cv2.resize(med.astype(np.float32), (ws, hs), interpolation=cv2.INTER_LINEAR)
+        else:
+            bg = np.float32(np.median(small))
+        hp = small - bg
+        sub_ = hp[::3, ::3]
+        noise = 1.4826 * float(np.median(np.abs(sub_ - np.median(sub_))))
+        thr = max(4.0, float(det_sigma)) * max(noise, 1e-12)
+        peak = (hp >= cv2.dilate(hp, np.ones((5, 5), np.uint8))) & (hp > thr)
+        ys, xs = np.nonzero(peak)
+        sig = 2.0
+        xy = np.empty((0, 2), np.float64)
+        if len(xs):
+            order = np.argsort(hp[ys, xs])[::-1]
+            pts = _grid_balance_uniform(xs[order].astype(np.float32),
+                                        ys[order].astype(np.float32),
+                                        hs, ws, (8, 8), 40, 2400)
+            # shrunk pixel -> full-size pixel, centres on centres
+            pts = (np.asarray(pts, np.float64).reshape(-1, 2) + 0.5) * f - 0.5
+            reach = float(f) + 1.0
+            # the stars' own size: the windowed second moment of a Gaussian
+            # star of sigma s under a window of sigma w is s^2 w^2 / (s^2 + w^2)
+            s2 = None
+            for _ in range(4):
+                mo = {}
+                c, q = _win_centroids(ref, pts, sig, search=reach, moments=mo)
+                ok = np.isfinite(c).all(axis=1) & (q >= 20.0) & np.isfinite(mo["s2"])
+                if int(ok.sum()) < 8:
+                    break
+                m2 = np.clip(mo["s2"], 1e-3, 0.98 * sig * sig)
+                s2 = m2 * sig * sig / (sig * sig - m2)
+                new = float(min(max(np.sqrt(np.median(s2[ok])), 0.8), 5.0))
+                done = abs(new - sig) < 0.03 * sig
+                sig = new
+                if done:
+                    break
+            mo = {}
+            c, q = _win_centroids(ref, pts, sig, search=reach, moments=mo)
+            ok = np.isfinite(c).all(axis=1) & (q >= 15.0) & np.isfinite(mo["s2"])
+            if ok.any():
+                # the size of a star, within a factor: 0.5 sigma^2 is what a
+                # star of the window's own size measures
+                rel = np.sqrt(np.clip(mo["s2"], 0.0, None) / (0.5 * sig * sig))
+                ok &= (rel > 0.7) & (rel < 1.35)
+            xy = c[ok]
+            if len(xy) > 1:
+                # one star per window: the peak search can bring two starts
+                # to one star, and two stars can share a window
+                d = np.hypot(xy[:, None, 0] - xy[None, :, 0],
+                             xy[:, None, 1] - xy[None, :, 1])
+                np.fill_diagonal(d, np.inf)
+                dup = d < 0.5
+                first = ~np.triu(dup, 1).any(axis=0)      # one of each duplicate
+                d[dup] = np.inf
+                xy = xy[first & (d.min(axis=1) > max(6.0, 5.0 * sig))]
+            if len(xy) > 1200:
+                xy = xy[:1200]
+        hit = (np.ascontiguousarray(xy), float(sig))
+        if key is not None:
+            _POLY_REF_STARS.clear()         # one reference per run; keep only it
+            _POLY_REF_STARS[key] = hit
+        return hit
+
+
+def _poly_refit_fullres(ref_npy_path, ref2d, src_gray, first_fit, ref_pairs,
+                        raw_pairs, base_inv, W, H, order, det_sigma=6.0):
+    """Refit a registration polynomial (reference pixel -> raw pixel) on the
+    reference's stars as measured on the full-size frames.
+
+    first_fit: the (cx, cy) fitted on the solve-grid pairs, or None when that
+    fit had too few of them. ref_pairs / raw_pairs: those pairs, full-size
+    pixels. base_inv: the 3x3 of the base (affine) registration, reference
+    pixel -> raw pixel. Returns ((cx, cy), note) or (None, reason).
+
+    A measurement always lies within the search radius of where the model
+    said the star would be, so a model that runs wild outside its support
+    would "confirm" itself on whatever it lands near. Two things stop that:
+    no star is looked for further from the base transform than real stars are
+    seen to sit (`cap`), and every fit, not only the last, has to pass
+    _fit_poly_ref_to_src's check at the frame's rim.
+    """
+    import numpy as np
+
+    ref_xy, sig = _poly_ref_stars(ref_npy_path, ref2d, det_sigma)
+    need = max(20, 2 * len(_poly_powers(order)))
+    if len(ref_xy) < need:
+        return None, f"{len(ref_xy)} usable stars on the full-size reference, {need} needed"
+
+    B = np.asarray(base_inv, np.float64).reshape(3, 3)
+    base_xy = ref_xy @ B[:2, :2].T + B[:2, 2]
+    D = _poly_design(ref_xy, W, H, order)
+
+    # How far off the base transform a real star may sit: three times what
+    # the solve-grid pairs show, and never less than 10 px.
+    cap = 10.0
+    try:
+        rp = np.asarray(ref_pairs, np.float64).reshape(-1, 2)
+        sp = np.asarray(raw_pairs, np.float64).reshape(-1, 2)
+        if len(rp) >= 8 and len(rp) == len(sp):
+            dev = np.hypot(*(sp - (rp @ B[:2, :2].T + B[:2, 2])).T)
+            cap = max(cap, 3.0 * float(np.percentile(dev, 95)) + 4.0)
+    except Exception:
+        pass
+
+    def _grow(pred, search):
+        fit, note, st, n_prev = None, "", {}, 0
+        for _ in range(6):
+            near = np.hypot(pred[:, 0] - base_xy[:, 0], pred[:, 1] - base_xy[:, 1]) <= cap
+            xy, q = _win_centroids(src_gray, np.where(near[:, None], pred, np.nan),
+                                   sig, search=search)
+            ok = np.isfinite(xy).all(axis=1) & (q >= 8.0)
+            n_ok = int(ok.sum())
+            if n_ok < need:
+                return None, (f"only {n_ok} of {len(ref_xy)} reference stars could be "
+                              f"measured in the frame, {need} needed")
+            st = {}
+            fit, note = _fit_poly_ref_to_src(ref_xy[ok], xy[ok], W, H, order=order,
+                                             base_inv=B, stats=st)
+            if fit is None:
+                return None, note
+            if search <= 1.0:
+                break
+            pred = np.stack([D @ fit[0], D @ fit[1]], axis=1)
+            # wide, then 2 px for as long as that still reaches more stars,
+            # then one tight pass
+            if search > 2.0:
+                search = 2.0
+            elif n_ok <= 1.02 * n_prev:
+                search = 1.0
+            n_prev = n_ok
+        # Hundreds of stars across the frame agreeing to a fraction of a pixel
+        # cannot be a wrong registration; a fit most of them reject can.
+        if st.get("kept", 0) < 0.5 * st.get("n", 1) or st.get("rms", 9.0) > 0.75:
+            return None, (f"the full-frame stars do not agree ({st.get('kept', 0)} of "
+                          f"{st.get('n', 0)}, rms {st.get('rms', 0.0):.2f} px)")
+        return fit, note.replace("star pairs", "stars measured on the full frame")
+
+    why = ""
+    if first_fit is not None:
+        fit, note = _grow(np.stack([D @ first_fit[0], D @ first_fit[1]], axis=1), 2.0)
+        if fit is not None:
+            return fit, note
+        why = note
+    # From the base transform itself: it cannot run away, only be a few
+    # pixels off where the distortion is, so the search is wider.
+    fit, note = _grow(base_xy.copy(), 6.0)
+    if fit is None and why:
+        note = f"{note}; from the first fit: {why}"
+    return fit, note
+
 
 def _subsample_points_spatially(src_xy: np.ndarray,
                                 tgt_xy: np.ndarray,
@@ -5666,13 +6006,30 @@ def _finalize_write_job(args):
                 raw_full = pre_full @ A_inv3[:2, :2].T + A_inv3[:2, 2]
                 poly_fit, poly_note = _fit_poly_ref_to_src(
                     tgt_full, raw_full, Wref, Href, order=order, base_inv=A_inv3)
-                if poly_fit is None:
+                # Those pairs are the few stars that survive on the solve
+                # grid. Now that there is a first answer, measure every
+                # star of the reference on the full-size frames and fit
+                # again on all of them (SASPRO_POLY_FULLRES_STARS_V1).
+                try:
+                    full_fit, full_note = _poly_refit_fullres(
+                        ref_npy_path, ref2d, src_gray_full, poly_fit,
+                        tgt_full, raw_full, A_inv3, Wref, Href, order,
+                        float(det_sigma))
+                except Exception as _e_full:
+                    full_fit, full_note = None, f"{type(_e_full).__name__}: {_e_full}"
+                if full_fit is not None:
+                    dbg(f"[poly] order={order} fit on {full_note} "
+                        f"(solve grid: {poly_note})")
+                    poly_fit, poly_note = full_fit, full_note
+                elif poly_fit is None:
                     # Too little support for a polynomial. A homography is the
-                    # next model down, and it takes the same pairs.
-                    dbg(f"⚠️ {model} not used for {base}: {poly_note}. Using homography.")
+                    # next model down, and it takes the solve-grid pairs.
+                    dbg(f"⚠️ {model} not used for {base}: {poly_note}; "
+                        f"full frame: {full_note}. Using homography.")
                     model = "homography"
                 else:
-                    dbg(f"[poly] order={order} fit on {poly_note}")
+                    dbg(f"[poly] order={order} fit on {poly_note} "
+                        f"(full frame not used: {full_note})")
 
             if poly_fit is not None:
                 map_x, map_y = _poly_eval_map(poly_fit[0], poly_fit[1], Wref, Href, order=order)
@@ -5801,7 +6158,23 @@ def _finalize_write_job(args):
                     lambda c: _wr(np.ascontiguousarray(img[..., c]), _LINEAR),
                 )
 
+            # Drizzle places the ORIGINAL pixels, so it needs this same
+            # polynomial: drizzle_poly inverts it into a base 3x3 plus a
+            # leftover grid. A_prev rides along as the base registration,
+            # for auto crop and the dither analysis; no pixel is placed
+            # with it. Without the polynomial drizzle deposits the
+            # registered frame instead, never the affine.
             drizzle_tuple = (align_model, None)
+            try:
+                from setiastro.saspro import drizzle_poly as _dzp
+                _px0, _py0, _phalf = _poly_norm(Wref, Href)
+                drizzle_tuple = (align_model, _dzp.xform(
+                    A_prev, _dzp.pack(order, _px0, _py0, _phalf,
+                                      img.shape[1], img.shape[0],
+                                      poly_fit[0], poly_fit[1])))
+            except Exception as _e_dzp:
+                dbg(f"⚠️ {align_model} not stored for drizzle ({_e_dzp}); "
+                    f"drizzle will deposit the registered frame")
             warp_label = align_model
 
         # Keep satellite-trail NaN as no-data through to integration; scrub
@@ -5835,10 +6208,11 @@ def _finalize_write_job(args):
         # WITHOUT the .sasd: the source original, the reference grid, and the
         # transform kind + matrix. This lets "Skip Registration and Integrate"
         # drizzle from already-aligned frames (any session, even after the .sasd
-        # was overwritten by a later run). affine/homography carry their matrix;
-        # poly*/tps are dense coordinate maps with no small matrix, so we record
-        # only kind + ref grid and let the deposit treat them as already-warped
-        # (identity canvas), which is exactly how the drizzle loop handles them.
+        # was overwritten by a later run). affine/homography carry their matrix.
+        # poly3/poly4 carry the polynomial itself (SASDZP* cards) and the base
+        # affine, and drizzle rebuilds the raw -> reference map from them. A
+        # kind with nothing stored is deposited from this registered frame
+        # (identity canvas).
         try:
             _dz_kind, _dz_mat = (drizzle_tuple if isinstance(drizzle_tuple, tuple)
                                  and len(drizzle_tuple) == 2 else (None, None))
@@ -5854,8 +6228,20 @@ def _finalize_write_job(args):
                     hdr.add_comment(f"SASDZORGPATH={os.path.normpath(orig_path)}")
                 except Exception:
                     pass
+                if isinstance(_dz_mat, dict):
+                    # polynomial: its coefficients, then the base affine in the
+                    # same cards an affine frame uses
+                    from setiastro.saspro import drizzle_poly as _dzp
+                    for _ck, _cv, _cc in _dzp.header_cards(_dz_mat.get("poly")):
+                        hdr[_ck] = (_cv, _cc)
+                    _Ab = _dzp.affine_of(_dz_mat)
+                    if _Ab is not None:
+                        hdr["SASDZNR"] = (2, "Drizzle matrix row count")
+                        hdr["SASDZNC"] = (3, "Drizzle matrix col count")
+                        for _i, _v in enumerate(_Ab.reshape(-1)):
+                            hdr[f"SASDZ{_i:02d}"] = (float(_v), f"Drizzle base affine elem {_i}")
                 # Matrix rows, only for the small-matrix kinds.
-                if _dz_mat is not None and str(_dz_kind) in ("affine", "similarity", "homography"):
+                elif _dz_mat is not None and str(_dz_kind) in ("affine", "similarity", "homography"):
                     _M = np.asarray(_dz_mat, np.float64)
                     if str(_dz_kind) == "homography":
                         _M = _M.reshape(3, 3)
@@ -7587,13 +7973,28 @@ class StarRegistrationThread(QThread):
                                     self.drizzle_xforms[k] = ("affine", np.asarray(M, np.float64).reshape(2, 3))
                                 elif kind == "homography" and M is not None:
                                     self.drizzle_xforms[k] = ("homography", np.asarray(M, np.float64).reshape(3, 3))
-                                elif M is None:
-                                    # poly or other model — fall back to accumulated affine for drizzle
-                                    A_fallback = self.alignment_matrices.get(k)
-                                    if A_fallback is not None:
-                                        self.drizzle_xforms[k] = ("affine", np.asarray(A_fallback, np.float64).reshape(2, 3))
+                                elif isinstance(M, dict):
+                                    # poly3 / poly4 with the polynomial itself:
+                                    # drizzle places the original pixels with it
+                                    self.drizzle_xforms[k] = (str(kind), M)
                                 else:
-                                    self.drizzle_xforms[k] = (str(kind), None)
+                                    # No matrix and no polynomial. This used to
+                                    # store the accumulated affine as KIND
+                                    # affine, and drizzle then placed the raw
+                                    # pixels of a poly3 / poly4 frame with it:
+                                    # the polynomial was dropped without a word
+                                    # and corner stars came out doubled. The
+                                    # kind is kept, so drizzle deposits the
+                                    # registered frame; the affine rides along
+                                    # only for auto crop and the dither analysis.
+                                    A_fallback = self.alignment_matrices.get(k)
+                                    if str(kind) in ("affine", "similarity", "homography"):
+                                        if A_fallback is not None:
+                                            self.drizzle_xforms[k] = ("affine", np.asarray(A_fallback, np.float64).reshape(2, 3))
+                                    elif A_fallback is not None:
+                                        self.drizzle_xforms[k] = (str(kind), {"affine": np.asarray(A_fallback, np.float64).reshape(2, 3)})
+                                    else:
+                                        self.drizzle_xforms[k] = (str(kind), None)
                             except Exception as _dz_err:
                                 self.progress_update.emit(f"⚠️ Could not store drizzle transform for {os.path.basename(orig_path)}: {_dz_err}")
                     self._increment_progress()
@@ -7725,18 +8126,29 @@ class StarRegistrationThread(QThread):
                     except Exception:
                         f.write("UNSUPPORTED\n\n")
                 else:
-                    # M is None (poly models) or unknown kind — write what we can from alignment_matrices
-                    M_raw = self.alignment_matrices.get(k)
+                    # A polynomial (or an unknown kind) has no matrix. The base
+                    # affine is written for the tools that only need a frame's
+                    # offset; the polynomial follows in POLY lines, and that is
+                    # what drizzle places the original pixels with.
+                    from setiastro.saspro import drizzle_poly as _dzp
+                    M_raw = _dzp.affine_of(M)
+                    if M_raw is None:
+                        M_raw = self.alignment_matrices.get(k)
+                    _wrote = False
                     if M_raw is not None:
                         try:
                             A = np.asarray(M_raw, np.float64).reshape(2, 3)
-                            f.write(f"# fallback affine from refinement\n")
+                            f.write(f"# base affine from refinement\n")
                             f.write(f"{_fmt(A[0,0])}, {_fmt(A[0,1])}, {_fmt(A[0,2])}\n")
-                            f.write(f"{_fmt(A[1,0])}, {_fmt(A[1,1])}, {_fmt(A[1,2])}\n\n")
+                            f.write(f"{_fmt(A[1,0])}, {_fmt(A[1,1])}, {_fmt(A[1,2])}\n")
+                            _wrote = True
                         except Exception:
-                            f.write("UNSUPPORTED\n\n")
-                    else:
-                        f.write("UNSUPPORTED\n\n")
+                            _wrote = False
+                    if not _wrote:
+                        f.write("UNSUPPORTED\n")
+                    for _ln in _dzp.sasd_lines(M):
+                        f.write(_ln + "\n")
+                    f.write("\n")
 
 def _center_crop_params(Href, Wref, Hsrc, Wsrc, scale=1.10):
     # crop box centered in reference, sized ~ source*scale, but clamped to ref

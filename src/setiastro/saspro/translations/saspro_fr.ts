@@ -39367,6 +39367,10 @@ si bien qu'un nouvel empilement ne coûte pas ce temps une seconde fois.</transl
       <source>auto</source>
       <translation>auto</translation>
     </message>
+    <message>
+      <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
+      <translation>Une image reste inchangée quand son gradient ajusté couvre moins que cette fraction de son niveau de ciel (0.010 = 1%). Un piédestal ajouté à la calibration n'est pas compté comme du ciel.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

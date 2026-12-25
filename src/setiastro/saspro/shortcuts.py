@@ -137,6 +137,7 @@ OPENABLE_ENDINGS = (
     ".xisf",
     ".psb", ".psd",
     ".syq",
+    ".asdf",
     ".pdf",
     ".cr2", ".cr3", ".nef", ".arw", ".dng", ".raf", ".orf", ".rw2", ".pef",
 )

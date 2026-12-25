@@ -38188,6 +38188,10 @@ sodass ein erneutes Stacken diese Zeit nicht noch einmal kostet.</translation>
       <source>auto</source>
       <translation>auto</translation>
     </message>
+    <message>
+      <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
+      <translation>Ein Frame bleibt unverändert, wenn sein angepasster Gradient weniger als diesen Anteil seines Himmelsniveaus umfasst (0.010 = 1%). Ein bei der Kalibrierung addiertes Pedestal zählt nicht zum Himmel.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

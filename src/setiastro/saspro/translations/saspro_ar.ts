@@ -39334,6 +39334,10 @@ so a re-stack does not pay it again.</source>
       <source>auto</source>
       <translation>تلقائي</translation>
     </message>
+    <message>
+      <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
+      <translation>يُترك الإطار دون تغيير عندما يمتد تدرجه المُلاءَم على أقل من هذا الجزء من مستوى سمائه (0.010 = 1%). قيمة Pedestal المضافة عند المعايرة لا تُحتسب من السماء.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

@@ -3332,6 +3332,18 @@ def load_image(filename, max_retries=3, wait_seconds=3, return_metadata: bool = 
                 if syq_header is not None:
                     original_header = syq_header
                 image = _finalize_loaded_image(image)
+            elif filename.lower().endswith('.asdf'):
+                print(f"Loading ASDF file: {filename}")
+                from setiastro.saspro.imageops.asdf_io import read_asdf
+                # ASDF (Roman Space Telescope) — read-only. read_asdf returns
+                # the science array as float32 with its physical values kept,
+                # as float FITS does (DQ DO_NOT_USE pixels come back NaN, which
+                # _finalize_loaded_image makes 0.0 = no-data), and a fits.Header
+                # built from the file's metadata with the GWCS fitted as FITS
+                # SIP. The shared tail attaches that WCS as it does for FITS.
+                image, asdf_header, bit_depth, is_mono = read_asdf(filename)
+                original_header = asdf_header
+                image = _finalize_loaded_image(image)
             else:
                 raise ValueError("Unsupported file format!")
 

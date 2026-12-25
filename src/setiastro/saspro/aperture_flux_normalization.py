@@ -39,13 +39,30 @@ real data: the solver trades one against the other, flattens frames to grey
 and lifts the sky. Two fields from two independent kinds of evidence is what
 keeps this well posed.
 
+THE GAIN TURNS ABOUT THE SKY LEVEL, NOT ABOUT ZERO. The stars say how much of
+the SIGNAL reached the sensor. The sky glow under it, and the pedestal under
+that, were never dimmed by that amount, so the gain must not scale them:
+
+    out = (in - s_i) * R_i + s_i - offset_i         s_i = frame i's sky level
+
+About zero instead, a gain map 1 % lower in the centre presses a 1 % bowl
+into the whole sky + pedestal level of that frame, and a smooth offset map
+chosen by cross-validation does not always take it back out. A user saw it
+on 320 OIII frames (his figure: the stack's centre 4 ppm under its edge with
+AFN, flat without). On 40 synthetic frames with the sky option off the bump
+was 20 ppm about zero and under 1 ppm about the sky level, the same as with
+no AFN at all. It is the same rule as white balance: scale about the
+background, so the background does not move. Expanded, the line above is
+in * R_i - (offset_i + s_i * (R_i - 1)), so the stored maps and the way they
+are applied are unchanged; the second term is folded into the offset map.
+
 With the sky option OFF no sky map is fitted, but each frame still gets ONE
 number per channel that puts its sky level back on the set's. Normalization
-matched every frame's background before registration; the gain multiplies
-each frame's sky by a different number, so gain alone leaves the frames
-(gain - 1) x sky apart. Rejection reads that as scatter, and drizzle prints
-it as a pixel grid, because which frames cover an output pixel changes from
-pixel to pixel. One number cannot follow a gradient, so it cannot copy one.
+matched every frame's background before registration, and whatever the gain
+leaves of a frame's level beside the set's, rejection reads as scatter and
+drizzle prints as a pixel grid, because which frames cover an output pixel
+changes from pixel to pixel. One number cannot follow a gradient, so it
+cannot copy one.
 
 The reference is THE WHOLE SET: each star's median flux and each background
 cell's median level across all frames of the group. No single frame's noise
@@ -101,7 +118,8 @@ AFN_VERSION = "afn-v2"   # v2: deterministic background object mask
 # Versions the FITTED maps separately from the measurements, so a change in
 # how maps are fitted refits from cached measurements instead of re-reading
 # every frame. v2: reference balanced across meridian-flip orientations.
-FIT_VERSION = "fit-v2"
+# v3: the gain turns about each frame's sky level.
+FIT_VERSION = "fit-v3"
 # An orientation group helps define the reference only if it is a real
 # share of the set; a lone flipped frame is corrected, it does not vote.
 MIN_GROUP_FRAC = 0.10
@@ -999,6 +1017,7 @@ def _fit_group(st: _Stars, flux, ok, bg, *, additive: bool, log, workers=None,
     add_names = [[None] * C for _ in range(N)]
     mult_gain = np.zeros((N, C))
     add_gain = np.zeros((N, C))
+    skies = np.zeros((N, C))
     p2p = np.zeros((N, C))
     clamped = 0
     if workers is None:
@@ -1036,7 +1055,13 @@ def _fit_group(st: _Stars, flux, ok, bg, *, additive: bool, log, workers=None,
                 clamped += int(cl)
 
         # Additive part, AFTER the gain: the target cancels in the difference.
-        Bc = bg[:, c] * gains[:, c]
+        # The gain acts about each frame's own sky level (module docstring),
+        # so what the offset has to explain is the sky as that leaves it.
+        sky = _fast_nanmedian(bg[:, c].astype(np.float64).reshape(N, -1), axis=1)
+        sky = np.where(np.isfinite(sky), sky, 0.0)[:, None, None]
+        skies[:, c] = sky[:, 0, 0]
+        pivot = (sky * (gains[:, c].astype(np.float64) - 1.0)).astype(np.float32)
+        Bc = bg[:, c] * gains[:, c] - pivot
         if eligible is None:
             ens = _fast_nanmedian(Bc, axis=0)
         else:
@@ -1065,6 +1090,7 @@ def _fit_group(st: _Stars, flux, ok, bg, *, additive: bool, log, workers=None,
                     add_names[i][c] = "level only"
                 else:
                     add_names[i][c] = "none (no clean sky)"
+            offsets[:, c] += pivot
             continue
 
         tasks = [(b, D[b], M[b], U, V, c) for b in batches]
@@ -1073,6 +1099,7 @@ def _fit_group(st: _Stars, flux, ok, bg, *, additive: bool, log, workers=None,
             if off is not None:
                 offsets[i, c] = off
                 add_gain[i, c] = g
+        offsets[:, c] += pivot
 
     models = []
     for i in range(N):
@@ -1088,6 +1115,8 @@ def _fit_group(st: _Stars, flux, ok, bg, *, additive: bool, log, workers=None,
                   # offset is a constant, not absent.
                   "has_offset": True,
                   "sky_map": bool(additive),
+                  # the level the gain turns about, per channel
+                  "sky_pivot": [float(x) for x in skies[i]],
                   "hw": (int(st.H), int(st.W))},
         ))
     return models, p2p, clamped, mult_gain, add_gain

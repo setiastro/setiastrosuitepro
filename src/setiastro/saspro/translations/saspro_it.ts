@@ -40214,6 +40214,10 @@ così un nuovo stacking non deve ripeterlo.</translation>
       <source>auto</source>
       <translation>auto</translation>
     </message>
+    <message>
+      <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
+      <translation>Un frame resta invariato quando il suo gradiente adattato copre meno di questa frazione del suo livello del cielo (0.010 = 1%). Un piedistallo aggiunto in calibrazione non viene contato come cielo.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

@@ -38218,6 +38218,10 @@ então um novo empilhamento não repete esse custo.</translation>
       <source>auto</source>
       <translation>auto</translation>
     </message>
+    <message>
+      <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
+      <translation>Um frame fica inalterado quando o gradiente ajustado abrange menos que esta fração do seu nível de céu (0.010 = 1%). Um pedestal adicionado na calibração não é contado como céu.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

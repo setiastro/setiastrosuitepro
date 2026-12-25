@@ -4980,6 +4980,19 @@ def _median_fast_sample(img: np.ndarray, stride: int = 8) -> float:
 _BG_STRIDE = 3
 
 
+def _hdr_pedestal01(hdr) -> float:
+    """The pedestal calibration added to a light, on the 0-1 scale.
+
+    Calibration writes it as SASPED, in 16-bit ADU, on every light it adds
+    one to (a typed value or the automatic one). No card, no pedestal.
+    """
+    try:
+        v = float(hdr.get("SASPED", 0.0) or 0.0)
+    except Exception:
+        return 0.0
+    return v / 65535.0 if (np.isfinite(v) and v > 0.0) else 0.0
+
+
 def _bg_sample(img: np.ndarray) -> np.ndarray:
     """Parity-complete strided subsample used for background medians."""
     s = _BG_STRIDE
@@ -13482,7 +13495,8 @@ class StackingSuiteDialog(QDialog):
         fl_ng.addRow(self.tr("Skip if strength <"), self.grad_min_strength)
         _tip(fl_ng, self.grad_min_strength, self.tr(
             "A frame is left unchanged when its fitted gradient spans less than this "
-            "fraction of its background level (0.010 = 1%)."))
+            "fraction of its sky level (0.010 = 1%). A pedestal added at calibration "
+            "is not counted as sky."))
 
         # division-only gain clip
         self.grad_gain_lo = QDoubleSpinBox()
@@ -27647,6 +27661,7 @@ class StackingSuiteDialog(QDialog):
                 # pedestal added before it is divided by the flat too and
                 # leaves a bowl, brighter where the flat is darker. Same
                 # order as calibration_pipeline_gpu.
+                _ped_added = 0.0
                 if master_dark_path:
                     _ped = float(fi["pedestal_value"])
                     if _dark_subtracted and fi.get("pedestal_auto"):
@@ -27655,6 +27670,7 @@ class StackingSuiteDialog(QDialog):
                         self._note_auto_pedestal(_ped_info)
                     if _dark_subtracted and _ped != 0.0:
                         light_data = light_data + np.float32(_ped)
+                        _ped_added = float(_ped)
                     light_data = np.clip(light_data, 0.0, None)
 
                 # cosmetic
@@ -27731,6 +27747,11 @@ class StackingSuiteDialog(QDialog):
                         hdr["HISTORY"] = "Calibrated: bias/dark sub, flat division"
                     hdr["CALMIN"] = (min_val, "Min pixel before save (float)")
                     hdr["CALMAX"] = (max_val, "Max pixel before save (float)")
+                    # What was added, so a later step can tell sky from
+                    # pedestal (the gradient strength is a share of the sky).
+                    if _ped_added > 0.0:
+                        hdr["SASPED"] = (round(_ped_added * 65535.0, 3),
+                                         "Pedestal added at calibration (16-bit ADU)")
                     if has_mask:
                         hdr["SATMASK"] = (1, "Binary satellite reject mask written as sidecar")
 
@@ -29234,6 +29255,13 @@ class StackingSuiteDialog(QDialog):
                             info=_cal_info,
                         )
                     self._note_auto_pedestal(_cal_info.get("pedestal_info"))
+                    try:
+                        _ped_added = float(_cal_info.get("pedestal", 0.0) or 0.0)
+                        if _ped_added > 0.0:
+                            hdr["SASPED"] = (round(_ped_added * 65535.0, 3),
+                                             "Pedestal added at calibration (16-bit ADU)")
+                    except Exception:
+                        pass
                 except Exception as _gpu_e:
                     if not is_cuda_oom(_gpu_e):
                         raise
@@ -31985,6 +32013,63 @@ class StackingSuiteDialog(QDialog):
                 b.setdefault(group_key, []).append(p)
         return [(s, dict(g)) for s, g in buckets.items() if g]
 
+    def _ref_as_set_member(self, ref, set_groups):
+        """`ref` as one of this set's own frames, or None.
+
+        A reference given as a light (the CLI's --reference, or a light
+        picked in the file dialog) stands for its calibrated copy once the
+        set holds calibrated frames: that copy is the frame the others are
+        registered to, and the light itself is not one of them."""
+        if not ref:
+            return None
+        members = {}
+        for paths in (set_groups or {}).values():
+            for fp in paths:
+                members.setdefault(self._set_key(fp), fp)
+        hit = members.get(self._set_key(ref))
+        if not hit:
+            try:
+                caldir = os.path.join(self.stacking_directory or "", "Calibrated")
+                hit = members.get(self._set_key(_cal_out_name(ref, caldir)))
+            except Exception:
+                hit = None
+        return os.path.normpath(hit) if hit else None
+
+    def _selected_ref_for_set(self, set_groups):
+        """The reference picked with "Select Reference Frame" (or the CLI's
+        --reference) as it applies to a set with no reference of its own,
+        or None.
+
+        Frames that carry OBJECT are sorted into a set named after it, and
+        a named set used to look only at its own picker, so the reference
+        picked for the run was dropped for every such set without a word.
+        It now goes to the set that holds the frame. A frame from outside
+        the run (an older master, say) anchors a run of ONE set; with
+        several targets queued it cannot be the reference of all of them,
+        and each still picks its own."""
+        ref = getattr(self, "_reg_queue_user_ref", None)
+        if not ref:
+            return None
+        hit = self._ref_as_set_member(ref, set_groups)
+        if hit:
+            return hit
+        queue = getattr(self, "_reg_queue", None) or []
+        if any(self._ref_as_set_member(ref, g) for _s, g in queue):
+            return None                     # it is another set's frame
+        if len(queue) == 1:
+            return os.path.normpath(ref)
+        return None
+
+    def _restore_selected_ref(self):
+        """Put the run's selected reference back once its queue is done.
+        Each set overwrites reference_frame / _user_ref_locked with its
+        own, so without this the pick was gone after one run."""
+        ref = getattr(self, "_reg_queue_user_ref", None)
+        self._reg_queue_user_ref = None
+        if ref:
+            self.reference_frame = ref
+            self._user_ref_locked = True
+
     def _buffer_set_summary(self, master_paths, sasd_path, sasd_exists):
         """Stash one set's integration results for a single end-of-run summary
         (used during multi-set / mosaic runs instead of prompting per set).
@@ -32349,6 +32434,7 @@ class StackingSuiteDialog(QDialog):
             if n > 1:
                 self.update_status(f"🎉 All {n} registration sets complete.")
             self._show_multiset_summary()
+            self._restore_selected_ref()
             return False
         nxt = self._reg_queue[self._reg_queue_pos][0]
         self.update_status(f"➡️ Next set {self._reg_queue_pos + 1}/{len(self._reg_queue)}: '{nxt}'")
@@ -32369,6 +32455,7 @@ class StackingSuiteDialog(QDialog):
             self._reg_precheck_choice = None
             self._reg_queue_master_paths = []
             self._release_reg_set_runtime_memory(self.update_status)
+            self._restore_selected_ref()
             if reason:
                 self.update_status(f"⏹ Multi-set run halted: {reason}")
 
@@ -32600,6 +32687,14 @@ class StackingSuiteDialog(QDialog):
             if getattr(self, "_reg_queue", None) is None:
                 self._reg_queue = self._partition_light_files_by_set(self.light_files)
                 self._reg_queue_pos = 0
+                # The reference picked for the whole run. Every set below
+                # overwrites reference_frame / _user_ref_locked with its
+                # own, so it is kept here for the sets (see
+                # _selected_ref_for_set) and put back when the queue ends.
+                self._reg_queue_user_ref = (
+                    os.path.normpath(self.reference_frame)
+                    if (getattr(self, "_user_ref_locked", False)
+                        and getattr(self, "reference_frame", None)) else None)
                 # Fresh run → forget any pre-check choice from a previous run so
                 # the first set that finds registered twins prompts again. The
                 # Quick-tab Full Pipeline opts out of that reset by setting
@@ -32655,11 +32750,21 @@ class StackingSuiteDialog(QDialog):
             self.light_files = {g: list(p) for g, p in _set_groups.items()}
             _cfg = self.reg_sets.get(_set_name, {"reference": None, "locked": False})
             if _cfg.get("locked") and _cfg.get("reference"):
-                self.reference_frame = os.path.normpath(_cfg["reference"])
+                # A reference given as a light stands for its calibrated
+                # copy when that copy is one of this set's frames.
+                self.reference_frame = (
+                    self._ref_as_set_member(_cfg["reference"], _set_groups)
+                    or os.path.normpath(_cfg["reference"]))
                 self._user_ref_locked = True
                 self.update_status(f"📌 Set '{_set_name}': locked reference {os.path.basename(self.reference_frame)}")
             else:
-                self._user_ref_locked = False   # auto-pick the best frame *within this set*
+                _sel_ref = self._selected_ref_for_set(_set_groups)
+                if _sel_ref:
+                    self.reference_frame = _sel_ref
+                    self._user_ref_locked = True
+                    self.update_status(f"📌 Set '{_set_name}': selected reference {os.path.basename(_sel_ref)}")
+                else:
+                    self._user_ref_locked = False   # auto-pick the best frame *within this set*
             if len(self._reg_queue) > 1:
                 _nfr = sum(len(v) for v in self.light_files.values())
                 self.update_status((f"🎬 Set {self._reg_queue_pos + 1}/{len(self._reg_queue)}: "
@@ -33699,6 +33804,7 @@ class StackingSuiteDialog(QDialog):
 
             # best-scored frame per filter, then that frame's target
             self._norm_target_by_filter = {}   # filter -> (t_med, t_min, t_rgb)
+            self._norm_ped_by_filter = {}      # filter -> pedestal in that level (0-1)
             self._align_det_sigma_by_filter = {}   # filter -> detection sigma
             _best_by_filter = {}               # filter -> (score, fp)
             for _fp in measured_frames:
@@ -33726,6 +33832,10 @@ class StackingSuiteDialog(QDialog):
                             _bimg = np.squeeze(_bimg, axis=-1)
                     _tm, _tmin, _trgb = _compute_norm_target(_bimg)
                     self._norm_target_by_filter[_filt] = (_tm, _tmin, _trgb)
+                    # Every frame of this filter is matched to this frame's
+                    # level, so this frame's pedestal is the pedestal in all
+                    # of them from here on.
+                    self._norm_ped_by_filter[_filt] = _hdr_pedestal01(_bhdr)
 
                     # Per-filter star detection sigma.
                     #
@@ -33843,6 +33953,7 @@ class StackingSuiteDialog(QDialog):
             # stacks mis-oriented.
             ref_pa = self._extract_pa_deg(ref_hdr)
             ref_pierside = self._extract_pierside(ref_hdr)
+            ref_pedestal = _hdr_pedestal01(ref_hdr) if ref_hdr is not None else 0.0
             _pa_txt = (f"{ref_pa:.2f}°" if ref_pa is not None else "(unknown)")
             _ps_txt = (f"{ref_pierside}" if ref_pierside is not None else "(unknown)")
             self.update_status(f"🧭 Reference PA: {_pa_txt}   |   Pier side: {_ps_txt}")
@@ -34165,6 +34276,7 @@ class StackingSuiteDialog(QDialog):
             # Every frame's measured gradient, across all chunks, for the
             # summary after the loop.
             _abe_run_meas: list = []
+            _abe_run_sky: list = []
             _abe_run_thr = 0.0
 
             for idx, chunk in enumerate(chunks, 1):
@@ -34207,6 +34319,8 @@ class StackingSuiteDialog(QDialog):
                     _abe_err: list = []
                     # (path, measured strength, corrected?) per frame.
                     _abe_meas: list = []
+                    # (sky level, pedestal left out, noise floor used?) per frame.
+                    _abe_sky: list = []
                     _abe_run_thr = min_strength
                     self.update_status((f"🌈 Gradient removal (ABE Poly²) fused into "
                         f"normalization: mode={mode}, samples={samples}, "
@@ -34494,8 +34608,11 @@ class StackingSuiteDialog(QDialog):
                             _pf_tgt = None
                         if _pf_tgt is not None:
                             _tgt_med, _tgt_min, _tgt_rgb = _pf_tgt
+                            _tgt_ped = self._norm_ped_by_filter.get(
+                                self._norm_filter_by_frame.get(os.path.normpath(fp)), 0.0)
                         else:
                             _tgt_med, _tgt_min, _tgt_rgb = ref_target_median, ref_min, ref_target_medians_rgb
+                            _tgt_ped = ref_pedestal
                         # Brightness normalization is a per-channel SCALAR:
                         # additive for dense frames (a multiplicative scale
                         # cannot equalize an additive sky pedestal across
@@ -34543,7 +34660,8 @@ class StackingSuiteDialog(QDialog):
                         if abe_enabled:
                             try:
                                 _abe_info: dict = {}
-                                img = _abe_poly2(img, info=_abe_info, **_abe_kw)
+                                img = _abe_poly2(img, info=_abe_info,
+                                                 pedestal=_tgt_ped, **_abe_kw)
                                 img = np.asarray(img, dtype=np.float32)
                                 # ABE preserves shape, so this is a no-op that
                                 # costs a shape compare -- kept because the
@@ -34555,6 +34673,10 @@ class StackingSuiteDialog(QDialog):
                                 _abe_ok.append(1)
                                 _abe_meas.append((str(fp), _abe_info.get("strength"),
                                                   bool(_abe_info.get("applied"))))
+                                if _abe_info.get("sky") is not None:
+                                    _abe_sky.append((_abe_info["sky"],
+                                                     _abe_info.get("pedestal", 0.0),
+                                                     bool(_abe_info.get("noise_floor"))))
                             except Exception as _e_abe:
                                 # A failed gradient removal must not cost the
                                 # frame: keep the normalized pixels and write
@@ -34583,6 +34705,13 @@ class StackingSuiteDialog(QDialog):
                             orig_header["DEBAYERED"] = (True, "Color debayered normalized")
                         else:
                             orig_header["DEBAYERED"] = (False, "Mono normalized")
+                        # The background match moved this frame's level, so the
+                        # pedestal calibration recorded no longer describes
+                        # these pixels (and must not reach the master).
+                        try:
+                            orig_header.remove("SASPED", ignore_missing=True)
+                        except Exception:
+                            pass
 
                         # Sync the header to the rotated pixels before writing
                         # (CRPIX / CD / PC / ANGLE / POSANGLE / FLIPPED / sentinel).
@@ -34819,6 +34948,7 @@ class StackingSuiteDialog(QDialog):
                         f"{_n_fix} corrected, {_n_ok - _n_fix} left alone "
                         f"(under {min_strength*100:.2f}%), {_n_err} error(s)."))
                     _abe_run_meas.extend(_abe_meas)
+                    _abe_run_sky.extend(_abe_sky)
                     QApplication.processEvents()
 
             # What gradient removal measured, for the whole run and night by
@@ -34834,7 +34964,8 @@ class StackingSuiteDialog(QDialog):
                                 _get_header_fast(_m[0]))
                         except Exception:
                             _abe_nights[_m[0]] = None
-                    for _ln in _abe_report(_abe_run_meas, _abe_run_thr, _abe_nights):
+                    for _ln in _abe_report(_abe_run_meas, _abe_run_thr, _abe_nights,
+                                           sky=_abe_run_sky):
                         self.update_status(_ln)
                 except Exception as _e_rep:
                     self.update_status(
@@ -42365,6 +42496,22 @@ class StackingSuiteDialog(QDialog):
             # silently-wrong transform.
             if matrix is None:
                 return None
+        elif isinstance(kind, str) and kind.startswith("poly"):
+            # The polynomial itself (SASDZP* cards) and the base affine. A
+            # stamp from an earlier version has neither, and the frame is
+            # then deposited as registered.
+            from setiastro.saspro import drizzle_poly as _dzp
+            _vec = _dzp.from_header(hdr)
+            if _vec is not None:
+                _A = None
+                try:
+                    if int(hdr.get("SASDZNR", 0) or 0) == 2 and int(hdr.get("SASDZNC", 0) or 0) == 3:
+                        _vals = [hdr.get(f"SASDZ{i:02d}", None) for i in range(6)]
+                        if all(v is not None for v in _vals):
+                            _A = np.asarray([float(v) for v in _vals], np.float64).reshape(2, 3)
+                except Exception:
+                    _A = None
+                matrix = _dzp.xform(_A, _vec)
 
         return {"kind": kind, "matrix": matrix, "ref_shape": ref_shape, "orig_path": orig_path}
 
@@ -44026,7 +44173,9 @@ class StackingSuiteDialog(QDialog):
 
         drizzle_xforms: {orig_path: (kind, matrix_or_None)}
             kind ∈ {"affine","homography","poly3","poly4","tps","thin_plate_spline"} (case-insensitive)
-            For poly*/tps, matrix must be None (we'll write a sentinel).
+            For poly3/poly4 the second item is drizzle_poly.xform's dict (the
+            polynomial and the base affine), or None when no polynomial was
+            stored; the block then carries POLY lines, or the sentinel.
 
         fallback_affine: {orig_path: 2x3}
             Used only if we truly lack model info for a file, or the numeric
@@ -44127,9 +44276,30 @@ class StackingSuiteDialog(QDialog):
                     f.write(f"{A[1,0]:.9f}, {A[1,1]:.9f}, {A[1,2]:.9f}\n\n")
                     continue
 
-                # Non-matrix kinds we want to preserve (identity deposit on _n_r):
+                # Kinds no matrix can place. The base affine is written for
+                # the tools that only need a frame's offset (dither analysis,
+                # auto crop); the polynomial itself follows in POLY lines and
+                # is what drizzle places the original pixels with. A block
+                # without POLY lines is deposited from the registered _n_r.
                 if kind in ("poly3", "poly4", "tps", "thin_plate_spline"):
-                    _write_poly_or_unknown(f, k, kind)
+                    from setiastro.saspro import drizzle_poly as _dzp
+                    _A = _dzp.affine_of(M)
+                    if _A is None and k in fa:
+                        try:
+                            _A = np.asarray(fa[k], np.float64).reshape(2, 3)
+                        except Exception:
+                            _A = None
+                    f.write(f"FILE: {k}\n")
+                    f.write(f"KIND: {kind}\n")
+                    f.write("MATRIX:\n")
+                    if _A is not None:
+                        f.write(f"{_A[0,0]:.9f}, {_A[0,1]:.9f}, {_A[0,2]:.9f}\n")
+                        f.write(f"{_A[1,0]:.9f}, {_A[1,1]:.9f}, {_A[1,2]:.9f}\n")
+                    else:
+                        f.write("UNSUPPORTED\n")
+                    for _ln in _dzp.sasd_lines(M):
+                        f.write(_ln + "\n")
+                    f.write("\n")
                     continue
 
                 # Unknown but present -> keep KIND so loader can choose strategy; mark matrix unsupported
@@ -44192,6 +44362,7 @@ class StackingSuiteDialog(QDialog):
         import numpy as np
         import cv2
         from astropy.io import fits
+        from setiastro.saspro import drizzle_poly as _dzp
 
         log = status_cb or (lambda *_: None)
 
@@ -44395,13 +44566,17 @@ class StackingSuiteDialog(QDialog):
                 mref = cv2.dilate(mref.astype(np.uint8), _dilate_kernel, iterations=1).astype(bool)
             return mref
 
-        def _apply_rejections_to_img(img_data: np.ndarray, rej_mask_ref: np.ndarray, pixels_are_registered: bool, A23: np.ndarray, H33: np.ndarray = None):
+        def _apply_rejections_to_img(img_data: np.ndarray, rej_mask_ref: np.ndarray, pixels_are_registered: bool, A23: np.ndarray, H33: np.ndarray = None, fwd=None):
             """
             Apply ref-space rejection mask to img_data:
             - if pixels_are_registered: img_data is already in ref space -> direct apply
             - else: img_data is raw/original and A23 maps raw->ref -> warp mask ref->raw once, then apply
             - a projective H33 (raw->ref) is warped with its full 3x3: the affine
               part alone misplaces the mask by ~1 px at the far frame corners
+            - fwd (a polynomial frame's drizzle_poly.ForwardMap): the mask is
+              read where each raw pixel really lands, base plus leftover. A
+              rejection is one pixel wide, and the base alone would put most
+              of them on a neighbour.
             """
             if rej_mask_ref is None:
                 return img_data
@@ -44421,6 +44596,14 @@ class StackingSuiteDialog(QDialog):
                     img_data[:hh, :ww][m] = 0.0
                 else:
                     img_data[:hh, :ww, :][m, :] = 0.0
+                return img_data
+
+            if fwd is not None:
+                raw_mask = _dzp.mask_to_raw(rej_mask_ref, fwd, (Hraw, Wraw))
+                if img_data.ndim == 2:
+                    img_data[raw_mask] = 0.0
+                else:
+                    img_data[raw_mask, :] = 0.0
                 return img_data
 
             if H33 is not None:
@@ -44488,6 +44671,35 @@ class StackingSuiteDialog(QDialog):
             return orig_path
         _pre_registered = bool(getattr(self, "_drizzle_pre_registered", False))
 
+        # ---- poly3 / poly4: original pixels, placed by the polynomial ----
+        # A frame registered with a polynomial is deposited from its ORIGINAL
+        # pixels when the polynomial was stored with it: drizzle_poly inverts
+        # it into a base 3x3 plus a leftover grid the kernels read. It is the
+        # registered frame instead (already resampled once, every frame on
+        # the same pixel grid) only when there is nothing to invert: a set
+        # registered by an earlier version, or an original that is gone.
+        _poly_verdict = {}      # orig -> (usable, why not)
+
+        def _poly_ok(orig, X):
+            v = _poly_verdict.get(orig)
+            if v is None:
+                m = _dzp.model_of(X)
+                if m is None:
+                    v = (False, "no polynomial was stored for it; register the set again "
+                                "to drizzle it from the original pixels")
+                else:
+                    from setiastro.saspro import normalized_recipe as _nrp
+                    if (_pre_registered and not os.path.exists(orig)
+                            and not _nrp.has_recipe(orig)):
+                        v = (False, "its original file is gone")
+                    else:
+                        # coarse and unchecked: only "does it invert over the frame"
+                        _fm, _why = _dzp.forward_map(m, None, (ref_H, ref_W),
+                                                     cell=256.0, tol=1e9)
+                        v = (_fm is not None, _why)
+                _poly_verdict[orig] = v
+            return v[0]
+
         def _pixel_path_for_entry(ent):
             orig = os.path.normpath(ent.get("orig", ""))
             aligned = os.path.normpath(ent.get("aligned", ""))
@@ -44501,6 +44713,8 @@ class StackingSuiteDialog(QDialog):
                     return aligned or orig or None
                 return None
             if isinstance(kind, str) and (kind.startswith("poly") or kind in ("tps", "thin_plate_spline")):
+                if kind.startswith("poly") and _poly_ok(orig, X):
+                    return _cfa_pixel_source(orig)
                 return aligned or None
             if kind in ("affine", "similarity", "homography") and X is not None:
                 return _cfa_pixel_source(orig)
@@ -44541,6 +44755,17 @@ class StackingSuiteDialog(QDialog):
         rej_px = 0
 
         _prefetch_paths = [_pixel_path_for_entry(e) for e in entries]
+
+        if gpu_drizzle is not None and any(v[0] for v in _poly_verdict.values()):
+            # the backend has to place a 3x3 + leftover frame as the CPU does
+            if not gpu_drizzle.supports_residual():
+                log("Drizzle: this GPU backend does not place polynomial frames "
+                    "like the CPU kernel; this group drizzles on the CPU.")
+                gpu_drizzle.close()
+                gpu_drizzle = None
+        poly_direct = 0
+        poly_registered = 0
+        poly_why = ""
 
         # SASPRO_VIRTUAL_NORM_V1: a pixel source that exists only as a recipe
         # (a mono frame normalized virtually, in this run or an earlier one)
@@ -44613,6 +44838,14 @@ class StackingSuiteDialog(QDialog):
                 # choose pixel source + mapping
                 pixels_are_registered = False
                 img_data = None
+                fwd = None      # a polynomial frame's raw -> reference map
+                if isinstance(kind, str) and kind.startswith("poly") and _poly_ok(orig_file, X):
+                    fwd, _fnote = _dzp.forward_map(_dzp.model_of(X), None, (ref_H, ref_W))
+                    if fwd is None:
+                        _poly_verdict[orig_file] = (False, _fnote)
+                    elif not poly_direct:
+                        log(f"   ↳ {kind}: original pixels, placed by the registration "
+                            f"polynomial ({_fnote})")
 
                 if kind is None and _pre_registered:
                     # Pre-registered / "Skip Registration and Integrate": the aligned
@@ -44625,6 +44858,13 @@ class StackingSuiteDialog(QDialog):
                     H_canvas = np.eye(3, dtype=np.float32)
                     pixels_are_registered = True
 
+                elif fwd is not None:
+                    # ORIGINAL pixels (or the sparse CFA sibling): the deposit
+                    # gets the base 3x3 here and the leftover grid below.
+                    pixel_path = _cfa_pixel_source(orig_file)
+                    H_canvas = np.asarray(fwd.base, np.float32).reshape(3, 3)
+                    pixels_are_registered = False
+
                 elif isinstance(kind, str) and (kind.startswith("poly") or kind in ("tps", "thin_plate_spline")):
                     # Already warped to reference during registration
                     pixel_path = aligned_file
@@ -44633,6 +44873,9 @@ class StackingSuiteDialog(QDialog):
                         continue
                     H_canvas = np.eye(3, dtype=np.float32)
                     pixels_are_registered = True
+                    if kind.startswith("poly"):
+                        poly_registered += 1
+                        poly_why = poly_why or _poly_verdict.get(orig_file, (False, ""))[1]
 
                 elif kind in ("affine", "similarity") and X is not None:
                     # Use ORIGINAL pixels + affine subpixel mapping. 'similarity' is
@@ -44661,6 +44904,26 @@ class StackingSuiteDialog(QDialog):
                     if img_data is None:
                         log(f"⚠️ Failed to read {os.path.basename(pixel_path)} – skipping")
                         continue
+                if fwd is not None:
+                    _pm = _dzp.model_of(X)
+                    if tuple(img_data.shape[:2]) != (_pm.raw_h, _pm.raw_w):
+                        # not the frame the polynomial was fitted to: it has
+                        # nothing to say about these pixels
+                        _why = (f"its pixels are {img_data.shape[1]}x{img_data.shape[0]}, the "
+                                f"polynomial was fitted to {_pm.raw_w}x{_pm.raw_h}")
+                        _poly_verdict[orig_file] = (False, _why)
+                        fwd = None
+                        img_data = _prefetch.get(aligned_file) if aligned_file else None
+                        if img_data is None:
+                            log(f"⚠️ {kind}: {_why}, and no registered frame to fall back on "
+                                f"– skipping {os.path.basename(orig_file)}")
+                            continue
+                        H_canvas = np.eye(3, dtype=np.float32)
+                        pixels_are_registered = True
+                        poly_registered += 1
+                        poly_why = poly_why or _why
+                    else:
+                        poly_direct += 1
                 # If this is a split dual-band entry, extract channel from the pixel source
                 if chan in ("R", "G", "B"):
                     if img_data.ndim == 3 and img_data.shape[2] >= 3:
@@ -44709,13 +44972,25 @@ class StackingSuiteDialog(QDialog):
                         pixels_are_registered=pixels_are_registered,
                         A23=A23_for_mask,
                         H33=H_canvas,
+                        fwd=fwd,
                     )
 
                 # ---- deposit ----
                 A23 = H_canvas[:2, :]
 
                 if gpu_drizzle is not None:
-                    gpu_drizzle.add(img_data, H_canvas, weight)
+                    if fwd is not None:
+                        gpu_drizzle.add(img_data, H_canvas, weight,
+                                        residual=(fwd.grid, fwd.cell))
+                    else:
+                        gpu_drizzle.add(img_data, H_canvas, weight)
+                elif fwd is not None:
+                    # projective kernel, plus the polynomial's leftover grid
+                    drizzle_buffer, coverage_buffer = deposit_func(
+                        img_data, H_canvas, drizzle_buffer, coverage_buffer,
+                        scale_factor, drop_shrink, weight, _kcode, float(gauss_sigma),
+                        res=fwd.grid, res_cell=fwd.cell
+                    )
                 elif deposit_func is drizzle_deposit_numba_naive:
                     drizzle_buffer, coverage_buffer = deposit_func(
                         img_data, A23, drizzle_buffer, coverage_buffer,
@@ -44735,6 +45010,13 @@ class StackingSuiteDialog(QDialog):
                         scale_factor, drop_shrink, weight, _kcode, float(gauss_sigma)
                     )
 
+            if poly_direct or poly_registered:
+                _pmsg = (f"🧭 Polynomial registration for '{group_key}': {poly_direct} "
+                         f"frame(s) drizzled from their original pixels")
+                if poly_registered:
+                    _pmsg += (f"; {poly_registered} from the registered frame instead"
+                              + (f" ({poly_why})" if poly_why else ""))
+                log(_pmsg + ".")
             if afn_by_path:
                 _extra = ""
                 if afn_missing:
@@ -44932,9 +45214,14 @@ class StackingSuiteDialog(QDialog):
         Supports:
         • HEADER: REF_SHAPE, REF_PATH, MODEL
         • Per-file: FILE, KIND, MATRIX with either 2 rows (affine) or 3 rows (homography)
+        • poly3 / poly4: POLY, POLYX, POLYY lines (the polynomial) after an
+          optional base affine; the value is then drizzle_poly.xform's dict.
+          A block without them (written by an earlier version) gives
+          (kind, None), or (kind, {"affine": ...}) when it has affine rows.
         """
         if not os.path.exists(path):
             return 0, 0, {}
+        from setiastro.saspro import drizzle_poly as _dzp
 
         ref_H = ref_W = 0
         xforms = {}
@@ -44943,9 +45230,10 @@ class StackingSuiteDialog(QDialog):
         reading_matrix = False
         mat_rows = []
         matrix_unsupported = False   # <— NEW
+        poly_parts = {}              # "POLY" / "POLYX" / "POLYY" -> numbers
 
         def _commit_block():
-            nonlocal cur_file, cur_kind, mat_rows, matrix_unsupported
+            nonlocal cur_file, cur_kind, mat_rows, matrix_unsupported, poly_parts
             if cur_file and cur_kind:
                 k = os.path.normpath(cur_file)
                 ck = (cur_kind or "").lower()
@@ -44959,8 +45247,22 @@ class StackingSuiteDialog(QDialog):
                     xforms[k] = ("affine", M)
 
                 elif ck.startswith("poly"):
-                    # poly3 / poly4 are callable in-memory; SASD stores no numeric matrix
-                    xforms[k] = (ck, None)
+                    _A = None
+                    if (mat_rows and len(mat_rows) == 2
+                            and len(mat_rows[0]) == 3 and len(mat_rows[1]) == 3):
+                        _A = np.array(mat_rows, dtype=np.float64).reshape(2, 3)
+                    _vec = None
+                    if all(poly_parts.get(t) for t in ("POLY", "POLYX", "POLYY")):
+                        _vec = _dzp.from_sasd(poly_parts["POLY"], poly_parts["POLYX"],
+                                              poly_parts["POLYY"])
+                    if _vec is not None:
+                        xforms[k] = (ck, _dzp.xform(_A, _vec))
+                    elif _A is not None:
+                        # no polynomial stored: registered frame for drizzle,
+                        # the affine for footprints only
+                        xforms[k] = (ck, {"affine": _A})
+                    else:
+                        xforms[k] = (ck, None)
 
                 elif matrix_unsupported:
                     # Future kinds that explicitly say UNSUPPORTED: keep kind, no matrix
@@ -44970,6 +45272,7 @@ class StackingSuiteDialog(QDialog):
             cur_kind = None
             mat_rows = []
             matrix_unsupported = False  # <— reset
+            poly_parts = {}
 
         with open(path, "r", encoding="utf-8") as f:
             for raw in f:
@@ -44980,7 +45283,19 @@ class StackingSuiteDialog(QDialog):
                     _commit_block()
                     continue
 
+                _tag = line.split(":", 1)[0] if ":" in line else ""
+                if _tag in ("POLY", "POLYX", "POLYY"):
+                    reading_matrix = False
+                    try:
+                        poly_parts[_tag] = [float(x.strip())
+                                            for x in line.split(":", 1)[1].split(",")]
+                    except Exception:
+                        poly_parts[_tag] = None
+                    continue
+
                 if reading_matrix:
+                    if line.startswith("#"):
+                        continue        # a comment between MATRIX: and its rows
                     # Handle explicit sentinel
                     if line.upper().startswith("UNSUPPORTED"):
                         matrix_unsupported = True          # <— flag it

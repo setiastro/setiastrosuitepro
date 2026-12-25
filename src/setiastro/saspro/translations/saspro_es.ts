@@ -39675,6 +39675,10 @@ así que al volver a apilar no se repite ese coste.</translation>
       <source>auto</source>
       <translation>auto</translation>
     </message>
+    <message>
+      <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
+      <translation>Un cuadro se deja sin cambios cuando su gradiente ajustado abarca menos de esta fracción de su nivel de cielo (0.010 = 1%). Un pedestal añadido en la calibración no se cuenta como cielo.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

@@ -38378,6 +38378,10 @@ so a re-stack does not pay it again.</source>
       <source>auto</source>
       <translation>自动</translation>
     </message>
+    <message>
+      <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
+      <translation>当一帧拟合出的梯度幅度小于其天空水平的此比例时（0.010 = 1%），该帧保持不变。校准时添加的底数不计入天空。</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

@@ -6,7 +6,28 @@ import math
 import numpy as np
 
 
-def _exact_drop_window(tm, h, w, half, scale):
+def _leftover(torch, res, gh, gw, inv_cell, x, y):
+    """Leftover (dx, dy) of a polynomial registration at raw (x, y).
+
+    The bilinear read numba_utils._res_shift does on the CPU, on tensors of
+    any shape: `res` is the grid flattened to (gh * gw, 2), node (j, i) on
+    raw pixel (i / inv_cell, j / inv_cell). Computed in the dtype of x.
+    """
+    fx = x * inv_cell
+    fy = y * inv_cell
+    i0 = fx.floor().clamp_(0, gw - 2)
+    j0 = fy.floor().clamp_(0, gh - 2)
+    tx = (fx - i0)[..., None]
+    ty = (fy - j0)[..., None]
+    idx = (j0 * gw + i0).long()
+    r = res.to(fx.dtype)
+    top = torch.lerp(r[idx], r[idx + 1], tx)
+    bot = torch.lerp(r[idx + gw], r[idx + gw + 1], tx)
+    out = torch.lerp(top, bot, ty)
+    return out[..., 0], out[..., 1]
+
+
+def _exact_drop_window(tm, h, w, half, scale, grow=0.0):
     """Rows and columns of output cells one exact drop can touch.
 
     The window is anchored per pixel at floor(min corner) -- the CPU kernel's
@@ -30,8 +51,10 @@ def _exact_drop_window(tm, h, w, half, scale):
     nw = np.where(nw == 0, 1e-12, nw)
     qx = nx / nw * scale
     qy = ny / nw * scale
-    width_x = float((qx.max(1) - qx.min(1)).max())
-    width_y = float((qy.max(1) - qy.min(1)).max())
+    # grow: how much wider a polynomial's leftover can make a drop (its
+    # corners each take their own leftover), in output pixels
+    width_x = float((qx.max(1) - qx.min(1)).max()) + float(grow)
+    width_y = float((qy.max(1) - qy.min(1)).max()) + float(grow)
     mag = max(float(np.abs(nx).max()), float(np.abs(ny).max()), float(max(h, w)))
     slack = 32.0 * 2.0**-24 * scale * mag / max(float(np.abs(nw).min()), 1e-12)
     rows = int(math.ceil(width_y * (1 + 1e-6) + slack)) + 1
@@ -162,6 +185,7 @@ class DrizzleAccumulator:
     """
 
     _verified = set()
+    _residual_ok = {}
 
     @classmethod
     def create(cls, shape, dtype, scale, pixfrac, kernel, sigma, log):
@@ -211,6 +235,48 @@ class DrizzleAccumulator:
         finally:
             probe.close()
 
+    def supports_residual(self) -> bool:
+        """True when this backend deposits a polynomial frame (3x3 plus a
+        leftover grid) the way the CPU kernel does. Probed once per device,
+        accumulator dtype and kernel; a backend that fails it drizzles on the
+        CPU instead of placing pixels it cannot be trusted with."""
+        torch = self.torch
+        dtype = np.float64 if self.numerator.dtype == torch.float64 else np.float32
+        key = (str(self.dev), np.dtype(dtype).str, int(self.kernel))
+        ok = self._residual_ok.get(key)
+        if ok is None:
+            try:
+                self._verify_residual(torch, self.dev, dtype, self.kernel)
+                ok = True
+            except Exception:
+                ok = False
+            type(self)._residual_ok[key] = ok
+        return ok
+
+    @classmethod
+    def _verify_residual(cls, torch, dev, dtype, kernel):
+        from .legacy.numba_utils import drizzle_deposit_color_kernel_proj
+
+        image = np.arange(1, 181, dtype=np.float32).reshape(6, 10, 3) / 180
+        image[::2, :, 1] = 0
+        transform = np.array([[1, .02, -.2], [-.02, 1, .3], [0, 0, 1]], np.float32)
+        # a leftover with a shift, a tilt and a bend, 4 px between nodes
+        jj, ii = np.meshgrid(np.arange(3.0), np.arange(4.0), indexing="ij")
+        grid = np.stack([.31 + .04 * ii - .03 * jj + .02 * ii * jj,
+                         -.27 + .05 * jj + .01 * ii * ii], -1).astype(np.float32)
+        probe = cls(torch, dev, (14, 22, 3), dtype, 2., .9, kernel, .45)
+        try:
+            probe.add(image, transform, .7, residual=(grid, 4.0))
+            num = np.zeros((14, 22, 3), dtype)
+            cov = np.zeros_like(num)
+            num, cov = drizzle_deposit_color_kernel_proj(
+                image, transform, num, cov, 2., .9, .7, kernel, .45,
+                res=grid, res_cell=4.0)
+            np.testing.assert_allclose(probe.numerator.cpu().numpy(), num, atol=2e-5, rtol=2e-5)
+            np.testing.assert_allclose(probe.coverage.cpu().numpy(), cov, atol=2e-5, rtol=2e-5)
+        finally:
+            probe.close()
+
     def __init__(self, torch, dev, shape, dtype, scale, pixfrac, kernel, sigma):
         self.torch = torch
         self.dev = dev
@@ -236,7 +302,11 @@ class DrizzleAccumulator:
         self.coverage = torch.zeros_like(self.numerator)
         self.cell_budget = _scratch_cells(torch, dev)
 
-    def add(self, image, transform, weight):
+    def add(self, image, transform, weight, residual=None):
+        """residual: (grid, cell) of a polynomial frame's leftover, as
+        drizzle_poly.ForwardMap holds it -- grid (gh, gw, 2) float32 in
+        reference pixels, cell the node spacing in raw pixels. Each pixel
+        then lands at the 3x3's position plus the leftover read at it."""
         torch = self.torch
         image = np.asarray(image, dtype=np.float32)
         h, w = image.shape[:2]
@@ -251,11 +321,23 @@ class DrizzleAccumulator:
         m = torch.as_tensor(tm, device=self.dev)
         out_h, out_w = self.shape[:2]
         rmax = self.rmax
+        res_t = None
+        grow = 0.0
+        if residual is not None:
+            g = np.ascontiguousarray(residual[0], dtype=np.float32)
+            res_gh, res_gw = int(g.shape[0]), int(g.shape[1])
+            res_inv = 1.0 / float(residual[1])
+            res_t = torch.as_tensor(g.reshape(-1, 2), device=self.dev)
+            # largest change of the leftover between neighbouring nodes, per
+            # raw pixel: bounds how much it can widen one drop (twice over)
+            slope = max(float(np.abs(np.diff(g, axis=0)).max()) if res_gh > 1 else 0.0,
+                        float(np.abs(np.diff(g, axis=1)).max()) if res_gw > 1 else 0.0) * res_inv
+            grow = 4.0 * slope * max(0.5 * self.pixfrac, 1e-4) * self.scale
         if self.kernel == 3:
             # the exact drop turns and stretches with the frame, so its
             # window comes from this frame's transform
             half = max(0.5 * self.pixfrac, 1e-4)  # as the CPU: never a point
-            rows, cols = _exact_drop_window(tm, h, w, half, self.scale)
+            rows, cols = _exact_drop_window(tm, h, w, half, self.scale, grow)
             if rows * cols > 4096:
                 raise ValueError("Drizzle footprint exceeds GPU scratch budget")
             cdt = torch.float64 if coord_dtype == torch.float64 else torch.float32
@@ -304,9 +386,23 @@ class DrizzleAccumulator:
                 ww = torch.where(ww == 0, 1e-12, ww).to(coord_dtype)
                 xx = px.to(coord_dtype) / ww * self.scale
                 yy = py.to(coord_dtype) / ww * self.scale
+                if res_t is not None:
+                    rx, ry = _leftover(torch, res_t, res_gh, res_gw, res_inv,
+                                       x.to(coord_dtype), y.to(coord_dtype))
+                    xx = xx + rx * self.scale
+                    yy = yy + ry * self.scale
                 if self.kernel == 3:
                     # exact drop: the quad image of the shrunk input pixel
                     qx, qy = _exact_drop_corners(torch, x, y, k3)
+                    if res_t is not None:
+                        # each corner takes the leftover at that corner, as
+                        # _drop_quad_proj_res does on the CPU
+                        rqx, rqy = _leftover(
+                            torch, res_t, res_gh, res_gw, res_inv,
+                            x.to(coord_dtype)[:, None] + k3["cdx"].to(coord_dtype),
+                            y.to(coord_dtype)[:, None] + k3["cdy"].to(coord_dtype))
+                        qx = qx + rqx * self.scale
+                        qy = qy + rqy * self.scale
                     weights, tx, ty, intersects = _exact_drop_weights(torch, qx, qy, k3)
                 elif rmax == 0:
                     tx, ty = xx.long()[:, None], yy.long()[:, None]

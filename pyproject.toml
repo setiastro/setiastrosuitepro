@@ -96,6 +96,19 @@ imageio = "*"
 # prefers in its .psd branch.
 psd-tools = "*"
 
+# ASDF read support (Roman Space Telescope), imageops/asdf_io.py; Roman's
+# lz4-compressed blocks use lz4, above. Only asdf itself, imported when an
+# .asdf file is opened:
+#   * NOT asdf-astropy or gwcs. With asdf-astropy installed, astropy imports
+#     it (and asdf) on every `import astropy.table` -- i.e. astropy.wcs, at
+#     SASpro startup -- so any asdf import failure would stop SASpro starting.
+#     asdf_io uses gwcs for a WCS when a user has it; otherwise the image
+#     opens with RA/DEC/PIXSCALE hints and the plate solver adds the WCS.
+#   * <5.4: asdf 5.4+ imports typing_extensions >= 4.16, and the torch runtime
+#     venv (first on sys.path) carries its own older typing_extensions that
+#     shadows ours (4.15 seen 2026-12-25), so newer asdf fails inside SASpro.
+asdf = ">=3,<5.4"
+
 # PDF support
 pypdfium2 = "*"
 

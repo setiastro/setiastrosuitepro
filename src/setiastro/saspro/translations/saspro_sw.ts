@@ -38412,6 +38412,10 @@ kwa hivyo kustack upya hakulipi gharama hiyo tena.</translation>
       <source>auto</source>
       <translation>moja kwa moja</translation>
     </message>
+    <message>
+      <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
+      <translation>Fremu huachwa bila kubadilishwa wakati gradient yake iliyolinganishwa inapanuka chini ya sehemu hii ya kiwango chake cha anga (0.010 = 1%). Pedestal iliyoongezwa wakati wa calibration haihesabiwi kama anga.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
