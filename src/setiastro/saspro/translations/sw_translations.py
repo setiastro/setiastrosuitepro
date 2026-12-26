@@ -28247,3 +28247,17 @@ _ADDITIONS_2026_12_26_I18N_SYNC = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_I18N_SYNC.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC ask before calibrating an image that looks stretched.
+_ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK = {
+    'SpectralCalibration': {
+        'This Image Looks Stretched': 'Picha Hii Inaonekana Imefanyiwa Stretch',
+        'This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.': 'Picha hii inaonekana si ya linear (imefanyiwa stretch). {0} hupima mwangaza wa nyota, na hilo hufanya kazi kwenye data ya linear pekee. Iendeshe kwenye picha ya linear, kabla ya stretch yoyote.',
+        'Calibrate Anyway': 'Fanya Calibration Hata Hivyo',
+        'Use this only if the image is linear. On stretched data the colours come out wrong.': 'Tumia hii tu ikiwa picha ni ya linear. Kwenye data iliyofanyiwa stretch rangi hutoka vibaya.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

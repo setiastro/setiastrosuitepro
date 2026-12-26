@@ -104716,6 +104716,22 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.</source>
       <translation>यदि यह छवि स्ट्रेच की जा चुकी है, तो {0} को किसी भी स्ट्रेच से पहले की लीनियर छवि पर चलाएँ। यदि यह लीनियर है, तो जो तारे संतृप्त नहीं हैं वे इंस्टॉल किए गए स्पेक्ट्रा से धुंधले हैं: Gaia लाइब्रेरी के अधिक धुंधले समूह उन्हें कवर करते हैं।</translation>
     </message>
+    <message>
+      <source>This Image Looks Stretched</source>
+      <translation>यह छवि स्ट्रेच की हुई लगती है</translation>
+    </message>
+    <message>
+      <source>This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.</source>
+      <translation>यह छवि नॉन-लीनियर (स्ट्रेच की हुई) लगती है। {0} तारों की चमक मापता है, और यह केवल लीनियर डेटा पर काम करता है। इसे किसी भी स्ट्रेच से पहले, लीनियर छवि पर चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Calibrate Anyway</source>
+      <translation>फिर भी कैलिब्रेट करें</translation>
+    </message>
+    <message>
+      <source>Use this only if the image is linear. On stretched data the colours come out wrong.</source>
+      <translation>इसका उपयोग तभी करें जब छवि लीनियर हो। स्ट्रेच किए हुए डेटा पर रंग गलत आते हैं।</translation>
+    </message>
   </context>
   <context>
     <name>_PreviewPane</name>

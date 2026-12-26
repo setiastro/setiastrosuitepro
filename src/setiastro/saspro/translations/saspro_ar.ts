@@ -105834,6 +105834,22 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.</source>
       <translation>إذا كانت هذه الصورة قد مُدِّدت، فشغّل {0} على الصورة الخطية قبل أي تمديد. وإذا كانت خطية، فالنجوم غير المشبعة أخفت من الأطياف المثبتة: مجموعات النجوم الأخفت في مكتبة Gaia تغطيها.</translation>
     </message>
+    <message>
+      <source>This Image Looks Stretched</source>
+      <translation>تبدو هذه الصورة ممددة</translation>
+    </message>
+    <message>
+      <source>This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.</source>
+      <translation>تبدو هذه الصورة غير خطية (ممددة). يقيس {0} سطوع النجوم، وهذا لا يعمل إلا على البيانات الخطية. شغّله على الصورة الخطية، قبل أي تمديد.</translation>
+    </message>
+    <message>
+      <source>Calibrate Anyway</source>
+      <translation>المعايرة على أي حال</translation>
+    </message>
+    <message>
+      <source>Use this only if the image is linear. On stretched data the colours come out wrong.</source>
+      <translation>استخدم هذا فقط إذا كانت الصورة خطية. على البيانات الممددة تخرج الألوان خاطئة.</translation>
+    </message>
   </context>
   <context>
     <name>_PreviewPane</name>

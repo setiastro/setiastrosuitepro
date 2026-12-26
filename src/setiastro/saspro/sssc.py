@@ -203,6 +203,7 @@ from setiastro.saspro.sfcc import (
     drop_saturated_matches,
     _count_spectrum_stars,
     _spectrum_stars_saturated,
+    _confirm_linear,
     _read_sasp_tables,
     _SimbadPrefetch,
     _primary_button_sheet,
@@ -2782,6 +2783,8 @@ class SSSCDialog(QDialog):
             QMessageBox.critical(self, self.tr("Error"), self.tr(
                 "SSSC calibrates color images, and the active image is mono. Click the window of a "
                 "color (RGB) image so it is the active image, then Calibrate again."))
+            return
+        if not _confirm_linear(self, "SSSC", img):
             return
         self._run_doc = doc                  # the whole run works on this image
         try:

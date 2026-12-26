@@ -28184,3 +28184,17 @@ _ADDITIONS_2026_12_26_I18N_SYNC = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_I18N_SYNC.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC ask before calibrating an image that looks stretched.
+_ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK = {
+    'SpectralCalibration': {
+        'This Image Looks Stretched': '这幅图像看起来已拉伸',
+        'This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.': '这幅图像看起来是非线性的（已拉伸）。{0} 测量恒星的亮度，这只对线性数据有效。请在任何拉伸之前，在线性图像上运行它。',
+        'Calibrate Anyway': '仍然校准',
+        'Use this only if the image is linear. On stretched data the colours come out wrong.': '仅当图像为线性时使用。在已拉伸的数据上，颜色会出错。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -104799,6 +104799,22 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.</source>
       <translation>この画像がストレッチ済みの場合は、ストレッチ前のリニア画像で {0} を実行してください。リニア画像の場合は、飽和していない星がインストール済みのスペクトルより暗い星です: Gaia ライブラリのより暗いグループがそれらをカバーします。</translation>
     </message>
+    <message>
+      <source>This Image Looks Stretched</source>
+      <translation>この画像はストレッチ済みに見えます</translation>
+    </message>
+    <message>
+      <source>This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.</source>
+      <translation>この画像は非リニア (ストレッチ済み) のようです。{0} は星の明るさを測定しますが、これはリニアデータでしか機能しません。ストレッチの前に、リニア画像で実行してください。</translation>
+    </message>
+    <message>
+      <source>Calibrate Anyway</source>
+      <translation>それでもキャリブレーション</translation>
+    </message>
+    <message>
+      <source>Use this only if the image is linear. On stretched data the colours come out wrong.</source>
+      <translation>画像がリニアの場合にのみ使用してください。ストレッチ済みのデータでは色が正しくなりません。</translation>
+    </message>
   </context>
   <context>
     <name>_PreviewPane</name>

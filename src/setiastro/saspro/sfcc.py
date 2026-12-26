@@ -1738,6 +1738,43 @@ def _gaia_library_action(dlg, role: str = "recommended"):
                   run=act.trigger)
 
 
+# ── Linear or stretched? (SASPRO_SPCC_LINEAR_CHECK_V1) ──────────────────────
+def looks_stretched(img) -> bool:
+    """True when `img` is clearly stretched (first_steps_tour.stretch_state);
+    the run asks first. Its "unsure" band, fairly bright highlights over a dark
+    background, held only linear files when measured (a bright object, a raw
+    mosaic), so a run is not held up for it."""
+    from setiastro.saspro.first_steps_tour import stretch_state
+    return stretch_state(img) == "stretched"
+
+
+def _stretched_text(tool: str) -> str:
+    return _tr_cal(
+        "This image appears to be non-linear (stretched). {0} measures the brightness of the "
+        "stars, which only works on linear data. Run it on the linear image, before any "
+        "stretch.").format(tool)
+
+
+def _confirm_linear(dlg, tool: str, img) -> bool:
+    """Before a run: ask when the image looks stretched. True = calibrate.
+    The test is a judgement on the background, so the user may overrule it."""
+    try:
+        if img is None or not looks_stretched(img):
+            return True
+    except Exception:
+        return True
+    _sfcc_status(dlg, "This image looks stretched (non-linear): asking before calibrating.")
+    from setiastro.saspro.widgets.action_prompt import Action, ask_action
+    key = ask_action(
+        dlg, _tr_cal("This Image Looks Stretched"), _stretched_text(tool),
+        [Action("go", _tr_cal("Calibrate Anyway"), "advanced",
+                _tr_cal("Use this only if the image is linear. On stretched data the "
+                        "colours come out wrong."))])
+    if key != "go":
+        _sfcc_status(dlg, "Not calibrating: the image looks stretched.")
+    return key == "go"
+
+
 def _count_spectrum_stars(matches: list, star_list: list) -> int:
     """How many matched stars have something to predict their colour from: a
     Gaia XP spectrum in the library, or a spectral type for a template."""
@@ -1770,14 +1807,13 @@ def _spectrum_stars_saturated(dlg, msgbox, tool: str, n_spec: int, n_left: int,
     linear one whose bright stars are all clipped: linear masters lose 1-2 %
     of their stars to the rule and the same master after an ordinary stretch
     9-70 %, but a deep linear frame with every star of the installed groups
-    clipped is in that range as well. The background can: first_steps_tour's
-    looks_linear (a median near black). So a linear-looking image with a few
-    stars left calibrates on those, as before, and says so in the log."""
+    clipped is in that range as well. The background noise can: see
+    looks_stretched. So a linear-looking image with a few stars left
+    calibrates on those, as before, and says so in the log."""
     if n_spec <= 0 or n_left * 10 > n_spec:
         return False
     try:
-        from setiastro.saspro.first_steps_tour import looks_linear
-        linear = bool(looks_linear(img))
+        linear = not looks_stretched(img)
     except Exception:
         linear = True
     if n_left and linear:
@@ -1797,9 +1833,7 @@ def _spectrum_stars_saturated(dlg, msgbox, tool: str, n_spec: int, n_left: int,
             "All {0} stars that have a spectrum are saturated in this image, so none is left to "
             "measure a colour from. ({1} of the {2} stars found are saturated.)").format(*counts)
     if not linear:
-        text += "\n\n" + _tr_cal(
-            "This image looks stretched: its background sits well above black. {0} needs the "
-            "linear image, so run it before any stretch.").format(tool)
+        text += "\n\n" + _stretched_text(tool)
         msgbox.warning(dlg, title, text)
         return True
     text += "\n\n" + _tr_cal(
@@ -2471,6 +2505,8 @@ class SFCCDialog(QDialog):
         if getattr(self, "_running", False) or not self._check_chain():
             return
         doc = self.doc_manager.get_active_document()
+        if not _confirm_linear(self, "SPCC", getattr(doc, "image", None)):
+            return
         self._run_doc = doc                  # the whole run works on this image
         try:
             solved = self._ensure_plate_solution()

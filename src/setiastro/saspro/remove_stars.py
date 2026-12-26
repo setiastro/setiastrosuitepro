@@ -2175,24 +2175,23 @@ def _detect_starnet_version(exe: str) -> str:
     from setiastro.saspro.starnet_cli import starnet_version
     return starnet_version(exe)
 
-def _starnet_guess_linear(doc) -> bool:
-    """Default answer for StarNet's "is the image linear?" question. Documents
-    carry no linear/stretched flag, so this is the rule Display-Stretch uses to
-    follow linear data (first_steps_tour.looks_linear: a median near black),
-    on the image scaled to 0..1 the way StarNet receives it."""
+def _starnet_stretch_state(doc) -> str:
+    """"linear", "stretched" or "unsure" for the image StarNet is about to get
+    (first_steps_tour.stretch_state, on the image scaled to 0..1 the way
+    StarNet receives it). Documents carry no linear/stretched flag."""
     try:
-        from setiastro.saspro.first_steps_tour import looks_linear
+        from setiastro.saspro.first_steps_tour import stretch_state
         a = np.asarray(doc.image)
         if a.size == 0:
-            return False
-        step = max(1, int(max(a.shape[:2]) // 512))   # looks_linear's own sampling
+            return "unsure"
+        step = max(1, int(max(a.shape[:2]) // 512))   # stretch_state's own sampling
         s = a[::step, ::step].astype(np.float32)
         mx = float(np.nanmax(a))
         if np.isfinite(mx) and mx > 1.0:
             s = s / mx
-        return bool(looks_linear(s))
+        return stretch_state(s)
     except Exception:
-        return False
+        return "unsure"
 
 def _run_starnet(main, doc, icon_path=None):
     import os
@@ -2228,19 +2227,34 @@ def _run_starnet(main, doc, icon_path=None):
         )
         return
 
-    # --- Ask linearity (SASv2 behavior); the default button is the image's
-    # likely answer, so Enter is right for most runs.
-    reply = QMessageBox.question(
-        main, _tr("Image Linearity"), _tr(
-            "Is the current image linear (not stretched yet)?\n\n"
-            "Yes: SASpro stretches it for StarNet and reverses the stretch afterwards, so the "
-            "result stays linear.\n"
-            "No: the image goes to StarNet as it is."),
-        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-        (QMessageBox.StandardButton.Yes if _starnet_guess_linear(doc)
-         else QMessageBox.StandardButton.No)
-    )
-    is_linear = (reply == QMessageBox.StandardButton.Yes)
+    # --- Linear or stretched? The answer only decides whether SASpro
+    # stretches the image for StarNet and reverses that afterwards, so the
+    # image answers it; the question is left for an image that does not say
+    # (fairly bright highlights over a dark background: linear data with a
+    # bright object in it, or a very light stretch; the temporary stretch is
+    # the better run for both, hence Yes as the default there).
+    state = _starnet_stretch_state(doc)
+    if state == "unsure":
+        reply = QMessageBox.question(
+            main, _tr("Image Linearity"), _tr(
+                "Is the current image linear (not stretched yet)?\n\n"
+                "Yes: SASpro stretches it for StarNet and reverses the stretch afterwards, so the "
+                "result stays linear.\n"
+                "No: the image goes to StarNet as it is."),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.Yes
+        )
+        is_linear = (reply == QMessageBox.StandardButton.Yes)
+    else:
+        is_linear = (state == "linear")
+        try:
+            if hasattr(main, "_log"):
+                main._log(
+                    "[StarNet] The image looks linear: stretching it for StarNet and "
+                    "reversing the stretch afterwards." if is_linear else
+                    "[StarNet] The image looks stretched: it goes to StarNet as it is.")
+        except Exception:
+            pass
     did_stretch = is_linear
 
     # stash params for replay-last

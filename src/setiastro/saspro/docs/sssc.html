@@ -70,6 +70,14 @@ response, applies the correction, and shows a summary and every chart beside
 the settings. On a 12&nbsp;Mpx frame that takes about 6&ndash;11&nbsp;seconds;
 the first run of a session is the slower one. Continuing a long-term
 calibration on the same equipment is just &ldquo;open, Calibrate&rdquo;.</p>
+<p><b>Run it on the linear image, before any stretch.</b> SSSC measures the
+brightness of the stars, and a stretch changes each star's brightness by a
+different amount, so the colours worked out on a stretched image are wrong.
+Calibrate checks this first: if the image looks stretched it asks before it
+does anything, and <b>Calibrate Anyway</b> is there for an image that is
+linear after all. The check looks at how far the brightest parts of the picture
+sit above the background, which is what a stretch changes; a bright sky or a
+camera pedestal does not set it off.</p>
 <p>SSSC needs a plate solution to map pixels to sky coordinates. If the active
 document already has a WCS it's used directly; otherwise Calibrate offers to run
 the plate solver first. <b>Undo</b> reverts the calibration like any other

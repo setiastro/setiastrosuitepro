@@ -105262,6 +105262,22 @@ Pulsationsveränderlichen, Minimum bei Bedeckungsveränderlichen).</translation>
       <source>If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.</source>
       <translation>Wenn dieses Bild gestreckt wurde, führen Sie {0} stattdessen auf dem linearen Bild aus, vor jeder Streckung. Wenn es linear ist, sind die nicht gesättigten Sterne schwächer als die installierten Spektren: Die Gruppen für schwächere Sterne in der Gaia-Bibliothek decken sie ab.</translation>
     </message>
+    <message>
+      <source>This Image Looks Stretched</source>
+      <translation>Dieses Bild wirkt gestreckt</translation>
+    </message>
+    <message>
+      <source>This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.</source>
+      <translation>Dieses Bild scheint nicht linear (gestreckt) zu sein. {0} misst die Helligkeit der Sterne, und das funktioniert nur mit linearen Daten. Führen Sie es auf dem linearen Bild aus, vor jeder Streckung.</translation>
+    </message>
+    <message>
+      <source>Calibrate Anyway</source>
+      <translation>Trotzdem kalibrieren</translation>
+    </message>
+    <message>
+      <source>Use this only if the image is linear. On stretched data the colours come out wrong.</source>
+      <translation>Nur verwenden, wenn das Bild linear ist. Bei gestreckten Daten werden die Farben falsch.</translation>
+    </message>
   </context>
   <context>
     <name>_PreviewPane</name>

@@ -105958,6 +105958,22 @@ repliée, ou l'époque de la fiche VSX de l'étoile (maximum de lumière pour un
       <source>If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.</source>
       <translation>Si cette image a été étirée, lancez plutôt {0} sur l'image linéaire, avant tout étirement. Si elle est linéaire, les étoiles non saturées sont plus faibles que les spectres installés: les groupes d'étoiles plus faibles de la bibliothèque Gaia les couvrent.</translation>
     </message>
+    <message>
+      <source>This Image Looks Stretched</source>
+      <translation>Cette image semble étirée</translation>
+    </message>
+    <message>
+      <source>This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.</source>
+      <translation>Cette image semble non linéaire (étirée). {0} mesure la luminosité des étoiles, ce qui ne fonctionne que sur des données linéaires. Lancez-le sur l'image linéaire, avant tout étirement.</translation>
+    </message>
+    <message>
+      <source>Calibrate Anyway</source>
+      <translation>Calibrer quand même</translation>
+    </message>
+    <message>
+      <source>Use this only if the image is linear. On stretched data the colours come out wrong.</source>
+      <translation>À utiliser uniquement si l'image est linéaire. Sur des données étirées, les couleurs sont fausses.</translation>
+    </message>
   </context>
   <context>
     <name>_PreviewPane</name>

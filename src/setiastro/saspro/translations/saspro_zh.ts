@@ -104985,6 +104985,22 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.</source>
       <translation>如果这幅图像已拉伸，请改为在拉伸之前的线性图像上运行 {0}。如果它是线性的，那么未饱和的恒星比已安装的光谱更暗：Gaia 库中更暗的分组涵盖了它们。</translation>
     </message>
+    <message>
+      <source>This Image Looks Stretched</source>
+      <translation>这幅图像看起来已拉伸</translation>
+    </message>
+    <message>
+      <source>This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.</source>
+      <translation>这幅图像看起来是非线性的（已拉伸）。{0} 测量恒星的亮度，这只对线性数据有效。请在任何拉伸之前，在线性图像上运行它。</translation>
+    </message>
+    <message>
+      <source>Calibrate Anyway</source>
+      <translation>仍然校准</translation>
+    </message>
+    <message>
+      <source>Use this only if the image is linear. On stretched data the colours come out wrong.</source>
+      <translation>仅当图像为线性时使用。在已拉伸的数据上，颜色会出错。</translation>
+    </message>
   </context>
   <context>
     <name>_PreviewPane</name>

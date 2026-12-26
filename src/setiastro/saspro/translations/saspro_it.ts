@@ -109061,6 +109061,22 @@ stella pulsante, minimo per una binaria a eclisse).</translation>
       <source>If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.</source>
       <translation>Se questa immagine ha già subito uno stretch, esegui invece {0} sull'immagine lineare, prima di qualsiasi stretch. Se è lineare, le stelle non saturate sono più deboli degli spettri installati: i gruppi di stelle più deboli della libreria Gaia le coprono.</translation>
     </message>
+    <message>
+      <source>This Image Looks Stretched</source>
+      <translation>Questa immagine sembra aver subito uno stretch</translation>
+    </message>
+    <message>
+      <source>This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.</source>
+      <translation>Questa immagine sembra non lineare (ha subito uno stretch). {0} misura la luminosità delle stelle, e questo funziona solo su dati lineari. Eseguilo sull'immagine lineare, prima di qualsiasi stretch.</translation>
+    </message>
+    <message>
+      <source>Calibrate Anyway</source>
+      <translation>Calibra comunque</translation>
+    </message>
+    <message>
+      <source>Use this only if the image is linear. On stretched data the colours come out wrong.</source>
+      <translation>Usalo solo se l'immagine è lineare. Su dati che hanno subito uno stretch i colori risultano sbagliati.</translation>
+    </message>
   </context>
   <context>
     <name>_PreviewPane</name>

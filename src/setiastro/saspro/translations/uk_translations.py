@@ -28472,3 +28472,17 @@ _ADDITIONS_2026_12_26_I18N_SYNC = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_I18N_SYNC.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC ask before calibrating an image that looks stretched.
+_ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK = {
+    'SpectralCalibration': {
+        'This Image Looks Stretched': 'Це зображення виглядає розтягнутим',
+        'This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.': 'Це зображення, схоже, нелінійне (розтягнуте). {0} вимірює яскравість зірок, а це працює лише на лінійних даних. Запускайте його на лінійному зображенні, до будь-якого розтягування.',
+        'Calibrate Anyway': 'Усе одно калібрувати',
+        'Use this only if the image is linear. On stretched data the colours come out wrong.': 'Використовуйте, лише якщо зображення лінійне. На розтягнутих даних кольори вийдуть хибними.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

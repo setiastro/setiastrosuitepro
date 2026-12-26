@@ -28080,3 +28080,17 @@ _ADDITIONS_2026_12_26_I18N_SYNC = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_I18N_SYNC.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC ask before calibrating an image that looks stretched.
+_ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK = {
+    'SpectralCalibration': {
+        'This Image Looks Stretched': 'यह छवि स्ट्रेच की हुई लगती है',
+        'This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.': 'यह छवि नॉन-लीनियर (स्ट्रेच की हुई) लगती है। {0} तारों की चमक मापता है, और यह केवल लीनियर डेटा पर काम करता है। इसे किसी भी स्ट्रेच से पहले, लीनियर छवि पर चलाएँ।',
+        'Calibrate Anyway': 'फिर भी कैलिब्रेट करें',
+        'Use this only if the image is linear. On stretched data the colours come out wrong.': 'इसका उपयोग तभी करें जब छवि लीनियर हो। स्ट्रेच किए हुए डेटा पर रंग गलत आते हैं।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
