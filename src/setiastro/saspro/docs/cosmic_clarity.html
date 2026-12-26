@@ -112,6 +112,7 @@ At 0.0 the input is unchanged; at 1.0 you get the full model output. 0.5 is a se
 <ul>
 <li><b>Luminance Denoise</b> (0-1) — strength on the luminance channel. The dominant noise component in most astro data.</li>
 <li><b>Color Denoise</b> (0-1) — strength on chrominance. Chroma noise is more objectionable visually per unit; a slightly higher value here than for luminance often looks right.</li>
+<li><b>Link</b> — the box beside the two sliders. Tick it and the two amounts move together as one: change either slider and the other follows. Untick it to set them separately.</li>
 <li><b>Denoise Mode</b>: <b>full</b> treats the input as RGB and processes luminance and chroma together; <b>luminance</b> extracts the luma, denoises only that, and recombines. "Luminance" preserves color detail better in regions with real chroma structure (emission nebulosity, galaxy color gradients); "full" denoises more aggressively overall.</li>
 </ul>
 

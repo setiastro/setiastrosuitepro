@@ -9328,6 +9328,17 @@ class StackCancelled(BaseException):
     """Cooperative cancel — raised at a checkpoint, unwinds to a phase boundary.
     Subclasses BaseException on purpose so `except Exception` blocks don't eat it."""
 
+
+def _delete_suite_if_idle(dlg):
+    """Delete a Stacking Suite whose deferred delete was held off mid-run
+    (StackingSuiteDialog.event), unless it is in use again."""
+    try:
+        if not sip.isdeleted(dlg) and not dlg.isVisible() \
+                and not dlg._run_executing():
+            sip.delete(dlg)
+    except RuntimeError:
+        pass
+
 class _TabScroll(QScrollArea):
     """One Stacking Suite page in a scroll area. It asks for the page's own
     minimum size, taller where wrapped text needs it at that width (the
@@ -15070,7 +15081,160 @@ class StackingSuiteDialog(QDialog):
             self.resize(r.size() - (frame.size() - self.size()))
             self.move(r.topLeft())
 
+    # Run phases that work on the GUI thread and keep the window live with
+    # processEvents(), so the window can be closed partway through one.
+    _RUN_PHASES = (
+        "_run_full_pipeline", "create_master_dark", "create_master_flat",
+        "calibrate_lights", "_calibrate_lights_cpu", "register_images",
+        "_make_star_trail", "on_registration_complete",
+        "run_rejection_prepass_for_groups",
+        "_finalize_normal_or_drizzle_from_prepass_impl",
+        "_on_post_pipeline_finished", "stack_images_mixed_drizzle",
+        "save_registered_images", "integrate_registered_images",
+    )
+
+    def _run_executing(self) -> bool:
+        """True while a stacking run is still working: one of _RUN_PHASES on
+        the GUI thread's stack below this call, or a Suite worker thread
+        running. Read off the stack, not a busy flag, so a run that died
+        without clearing its flag can't hold the window open. GUI thread only.
+
+        Deleting the dialog under a live run crashed 2.3.5: the Suite was
+        closed while registration prepared frames, and the run carried on
+        into a deleted window.
+        """
+        codes = StackingSuiteDialog.__dict__.get("_run_phase_codes")
+        if codes is None:
+            codes = frozenset(
+                fn.__code__ for fn in
+                (StackingSuiteDialog.__dict__.get(n) for n in self._RUN_PHASES)
+                if hasattr(fn, "__code__"))
+            StackingSuiteDialog._run_phase_codes = codes
+        f = sys._getframe(1)
+        while f is not None:
+            if f.f_code in codes:
+                try:
+                    if f.f_locals.get("self") is self:
+                        return True
+                except Exception:
+                    return True
+            f = f.f_back
+        # Instance dict, not getattr: on a deleted dialog PyQt answers a
+        # missing attribute with RuntimeError.
+        d = self.__dict__
+        for name in ("alignment_thread", "post_thread", "_mf_thread"):
+            th = d.get(name)
+            try:
+                if th is not None and th.isRunning():
+                    return True
+            except RuntimeError:
+                pass
+        return False
+
+    def _ask_stop_run_and_close(self) -> bool:
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Question)
+        box.setWindowTitle(self.tr("Stacking Run in Progress"))
+        box.setText(self.tr("A stacking run is still working."))
+        box.setInformativeText(self.tr(
+            "Stop the run and close the Stacking Suite? The window closes "
+            "as soon as the run has stopped."))
+        stop_btn = box.addButton(self.tr("Stop and Close"),
+                                 QMessageBox.ButtonRole.DestructiveRole)
+        keep_btn = box.addButton(self.tr("Keep Running"),
+                                 QMessageBox.ButtonRole.RejectRole)
+        box.setDefaultButton(keep_btn)
+        box.setEscapeButton(keep_btn)
+        box.exec()
+        stop = box.clickedButton() is stop_btn
+        box.deleteLater()
+        return stop
+
+    def _start_idle_watch(self):
+        """Poll until the run has unwound, then do the pending close or
+        restart. Two idle ticks in a row, so the moment between a worker
+        thread finishing and its queued completion slot doesn't count."""
+        self._idle_ticks = 0
+        t = self.__dict__.get("_idle_watch")
+        if t is None:
+            t = QTimer(self)
+            t.setInterval(250)
+            t.timeout.connect(self._on_idle_watch)
+            self._idle_watch = t
+        if not t.isActive():
+            t.start()
+
+    def _on_idle_watch(self):
+        if self._run_executing():
+            self._idle_ticks = 0
+            return
+        self._idle_ticks = self.__dict__.get("_idle_ticks", 0) + 1
+        if self._idle_ticks < 2:
+            return
+        self._idle_watch.stop()
+        if self.__dict__.get("_delete_when_idle"):
+            self._delete_when_idle = False
+            self._close_when_idle = False
+            self._restart_when_idle = False
+            # Shown again in the meantime (the toolbar raises this same
+            # Suite): it is in use, so keep it. A timer that isn't this
+            # dialog's, so it isn't deleted from inside its own slot.
+            if not self.isVisible():
+                QTimer.singleShot(0, lambda d=self: _delete_suite_if_idle(d))
+            return
+        if self.__dict__.get("_close_when_idle"):
+            # Closing wins over a pending restart: the settings are saved,
+            # so the next Stacking Suite opens with them.
+            self._close_when_idle = False
+            self._restart_when_idle = False
+            self.close()
+        elif self.__dict__.get("_restart_when_idle"):
+            self._restart_when_idle = False
+            self._restart_self()
+
+    def event(self, e):
+        # Last line of defence, whatever deleted the window: never delete the
+        # dialog while its run is still working. The idle watch deletes it
+        # once the run has unwound; it can't simply call deleteLater() again,
+        # because Qt ignores that after a DeferredDelete has been swallowed.
+        if e.type() == QEvent.Type.DeferredDelete and self._run_executing():
+            self._delete_when_idle = True
+            self._start_idle_watch()
+            return True
+        return super().event(e)
+
+    def reject(self):
+        # Esc lands here, and since Qt 6.3 QDialog then closes without a
+        # closeEvent. Mid-run, go through close() so the user is asked.
+        if self._run_executing():
+            self.close()
+            return
+        super().reject()
+
     def closeEvent(self, e):
+        if self._run_executing():
+            if self.__dict__.get("_close_when_idle"):
+                e.ignore()      # already stopping; closes when it has
+                return
+            if not self._ask_stop_run_and_close():
+                e.ignore()
+                return
+            if self._run_executing():
+                self._close_when_idle = True
+                self.request_cancel()
+                try:
+                    th = self.__dict__.get("alignment_thread")
+                    if th is not None and th.isRunning():
+                        th.requestInterruption()
+                except RuntimeError:
+                    pass
+                self.update_status(
+                    "🛑 Stopping the run. The Stacking Suite closes when it has stopped.")
+                self._start_idle_watch()
+                e.ignore()
+                return
+            # It finished while the question was up: close now.
+
         # Graceful shutdown for any running workers
         try:
             if hasattr(self, "alignment_thread") and self.alignment_thread and self.alignment_thread.isRunning():
@@ -15339,6 +15503,16 @@ class StackingSuiteDialog(QDialog):
         self._consume_pending_light_add()
 
     def _restart_self(self):
+        # Restarting closes this window, which mid-run would delete it under
+        # the run. Apply the restart once the run has finished instead.
+        if self._run_executing():
+            if not self.__dict__.get("_restart_when_idle"):
+                self._restart_when_idle = True
+                self.update_status(
+                    "⏳ Settings saved. The Stacking Suite restarts to apply "
+                    "them when the current run finishes.")
+            self._start_idle_watch()
+            return
         self._save_tab_file_lists()   # ← save before destroying
 
         geom = self.saveGeometry()
@@ -23856,17 +24030,57 @@ class StackingSuiteDialog(QDialog):
         cache[path] = d
         return d
 
+    @staticmethod
+    def _flat_key_filter(key, image_size):
+        """The filter name in master key `key` ('L (8288x5644) [2026-10-20]
+        [G121]' -> 'L') when it is a key for `image_size`, else None."""
+        k = str(key or "")
+        tag = f" ({image_size})"
+        i = k.find(tag)
+        while i >= 0:
+            rest = k[i + len(tag):]
+            if not rest or rest.startswith(" "):
+                return k[:i]
+            i = k.find(tag, i + 1)
+        return None
+
+    def _flat_filter_rank(self, flat_filter, filter_name, ftoken=None):
+        """How a master flat's filter name fits a light group's: 0 written the
+        same way; 1 the same filter written another way (L, Lum and Luminance;
+        G and Green; Ha and H-alpha; SII and S2: filter_spelling_key) or two
+        names the user said are one filter; None for another filter. A
+        bandwidth or a maker's name still tells filters apart ("Ha 3nm" is
+        not "Ha 7nm"), as when light groups are merged."""
+        if flat_filter is None:
+            return None
+        if flat_filter in (filter_name, ftoken):
+            return 0
+        said = getattr(self, "_filter_same_as", None) or {}
+
+        def _key(name):
+            k = filter_spelling_key(name)
+            return filter_spelling_key(said[k]) if k in said else k
+
+        k = _key(flat_filter)
+        return 1 if k and k == _key(filter_name) else None
+
     def _closest_flat_for(self, *, filter_name: str, image_size: str, light_path: str,
                         light_gain: float | None = None, light_offset: float | None = None,
                         light_session: str | None = None):
         ftoken = self._sanitize_name(filter_name)
 
-        candidates = []
+        # Masters named like the group first (they win a tie), then the same
+        # filter written another way: L / Lum / Luminance (_flat_filter_rank).
+        candidates, spelled = [], []
         for key, path in self.master_files.items():
             if self._is_master_dark_path(path):
                 continue
             if is_master_flat_key(key, filter_name=ftoken, image_size=image_size):
                 candidates.append((key, path))
+            elif self._flat_filter_rank(self._flat_key_filter(key, image_size),
+                                        filter_name, ftoken) is not None:
+                spelled.append((key, path))
+        candidates += spelled
         if not candidates:
             return None
 
@@ -26777,23 +26991,30 @@ class StackingSuiteDialog(QDialog):
         exact key. When no master shares the night, fall back to the same
         nearest-night search the tree preview uses, so imported PixInsight
         masters are considered instead of silently dropping to a
-        session-agnostic key.
+        session-agnostic key. The master's filter may be the group's written
+        another way: a "Lum" group takes an "L" master (_flat_filter_rank).
         """
-        prefixes = [f"{filter_name} ({image_size}) [{session_name}]"]
         try:
             ftoken = self._sanitize_name(filter_name)
         except Exception:
             ftoken = filter_name
-        if ftoken != filter_name:
-            prefixes.append(f"{ftoken} ({image_size}) [{session_name}]")
+        tag = f" ({image_size}) [{session_name}]"
 
-        exact = []
+        # Masters named like the group first, then the same filter written
+        # another way.
+        exact, spelled = [], []
         for mk, mp in self.master_files.items():
             mk = str(mk)
             if self._is_master_dark_path(mp):
                 continue
-            if any(mk.startswith(p) for p in prefixes) and mp not in exact:
-                exact.append(mp)
+            flt = self._flat_key_filter(mk, image_size)
+            if flt is None or not mk[len(flt):].startswith(tag):
+                continue
+            rank = self._flat_filter_rank(flt, filter_name, ftoken)
+            bucket = exact if rank == 0 else spelled if rank == 1 else None
+            if bucket is not None and mp not in bucket:
+                bucket.append(mp)
+        exact += [mp for mp in spelled if mp not in exact]
 
         for path in exact:
             fg, fo = self._master_flat_gain_offset(path)
@@ -36551,17 +36772,21 @@ class StackingSuiteDialog(QDialog):
         reference-frame lock so a partial run that never completed doesn't
         silently persist a pinned twin as their reference for future runs.
         """
-        if hasattr(self, "_partial_saved_ref"):
+        # Instance dict, not hasattr/getattr: on a deleted dialog PyQt answers
+        # a missing attribute with RuntimeError, which hasattr lets through.
+        # This runs in except/finally blocks, where that hid the real error.
+        d = self.__dict__
+        if "_partial_saved_ref" in d:
             try:
-                self.reference_frame = self._partial_saved_ref
+                self.reference_frame = d["_partial_saved_ref"]
             except Exception:
                 pass
-        if hasattr(self, "_partial_saved_ref_locked"):
+        if "_partial_saved_ref_locked" in d:
             try:
-                self._user_ref_locked = bool(self._partial_saved_ref_locked)
+                self._user_ref_locked = bool(d["_partial_saved_ref_locked"])
             except Exception:
                 pass
-        _snap = getattr(self, "_partial_sasd_snapshot", None)
+        _snap = d.get("_partial_sasd_snapshot")
         if _snap:
             try:
                 if os.path.exists(_snap):
@@ -36576,11 +36801,7 @@ class StackingSuiteDialog(QDialog):
             "_partial_saved_ref",
             "_partial_saved_ref_locked",
         ):
-            try:
-                if hasattr(self, _attr):
-                    delattr(self, _attr)
-            except Exception:
-                pass
+            d.pop(_attr, None)
 
     def _try_partial_register_rescue(self) -> bool:
         """Salvage a "Register N New -> Integrate All" run whose new frames
