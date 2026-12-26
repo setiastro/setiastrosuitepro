@@ -21904,6 +21904,18 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
       <source>Copy Image</source>
       <translation>छवि कॉपी करें</translation>
     </message>
+    <message>
+      <source>Display-Stretch Off</source>
+      <translation>डिस्प्ले-स्ट्रेच बंद</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is off for this view, so you see the pixels as they are.
+
+Click to turn Display-Stretch back on for this view.</source>
+      <translation>इस व्यू के लिए डिस्प्ले-स्ट्रेच बंद है, इसलिए आप पिक्सेल को वैसे ही देखते हैं जैसे वे हैं।
+
+इस व्यू के लिए डिस्प्ले-स्ट्रेच फिर से चालू करने के लिए क्लिक करें।</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>

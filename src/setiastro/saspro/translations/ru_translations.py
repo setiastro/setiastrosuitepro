@@ -27972,3 +27972,15 @@ _ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: image view - the Display-Stretch chip is a switch (stays up as Off after a click).
+_ADDITIONS_2026_12_26_STRETCH_CHIP = {
+    'ImageSubWindow': {
+        'Display-Stretch Off': 'Растяжение экрана выкл.',
+        'Display-Stretch is off for this view, so you see the pixels as they are.\n\nClick to turn Display-Stretch back on for this view.': 'Растяжение экрана для этого вида выключено, поэтому вы видите пиксели такими, какие они есть.\n\nЩелкните, чтобы снова включить растяжение экрана для этого вида.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STRETCH_CHIP.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

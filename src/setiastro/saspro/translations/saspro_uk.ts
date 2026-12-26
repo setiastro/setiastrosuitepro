@@ -23342,6 +23342,18 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
       <source>Copy Image</source>
       <translation>Копіювати зображення</translation>
     </message>
+    <message>
+      <source>Display-Stretch Off</source>
+      <translation>Стретч відображення вимк.</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is off for this view, so you see the pixels as they are.
+
+Click to turn Display-Stretch back on for this view.</source>
+      <translation>Стретч відображення для цього вікна вимкнено, тож ви бачите пікселі такими, якими вони є.
+
+Клацніть, щоб знову ввімкнути стретч відображення для цього вікна.</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>

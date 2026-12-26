@@ -21736,6 +21736,18 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
       <source>Copy Image</source>
       <translation>画像をコピー</translation>
     </message>
+    <message>
+      <source>Display-Stretch Off</source>
+      <translation>Display-Stretch オフ</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is off for this view, so you see the pixels as they are.
+
+Click to turn Display-Stretch back on for this view.</source>
+      <translation>このビューの Display-Stretch はオフです。ピクセルをそのまま表示しています。
+
+クリックすると、このビューの Display-Stretch を再びオンにします。</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>

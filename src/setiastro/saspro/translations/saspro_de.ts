@@ -21724,6 +21724,18 @@ Verfügbar auf einem Vorschau-Reiter (mit ⟂ erstellt), sobald ein Werkzeug dar
       <source>Copy Image</source>
       <translation>Bild kopieren</translation>
     </message>
+    <message>
+      <source>Display-Stretch Off</source>
+      <translation>Display-Stretch aus</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is off for this view, so you see the pixels as they are.
+
+Click to turn Display-Stretch back on for this view.</source>
+      <translation>Display-Stretch ist für diese Ansicht ausgeschaltet, Sie sehen die Pixel also so, wie sie sind.
+
+Klicken, um Display-Stretch für diese Ansicht wieder einzuschalten.</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>

@@ -19481,6 +19481,18 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
       <source>Copy Image</source>
       <translation>Копировать изображение</translation>
     </message>
+    <message>
+      <source>Display-Stretch Off</source>
+      <translation>Растяжение экрана выкл.</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is off for this view, so you see the pixels as they are.
+
+Click to turn Display-Stretch back on for this view.</source>
+      <translation>Растяжение экрана для этого вида выключено, поэтому вы видите пиксели такими, какие они есть.
+
+Щелкните, чтобы снова включить растяжение экрана для этого вида.</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>

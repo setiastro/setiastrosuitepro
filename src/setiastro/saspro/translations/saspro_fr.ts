@@ -23524,6 +23524,18 @@ Disponible sur un onglet d'aperçu (créé avec ⟂) une fois qu'un outil y a é
       <source>Copy Image</source>
       <translation>Copier l'image</translation>
     </message>
+    <message>
+      <source>Display-Stretch Off</source>
+      <translation>Affichage-Étirement désactivé</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is off for this view, so you see the pixels as they are.
+
+Click to turn Display-Stretch back on for this view.</source>
+      <translation>L'Affichage-Étirement est désactivé pour cette vue, vous voyez donc les pixels tels qu'ils sont.
+
+Cliquez pour réactiver l'Affichage-Étirement pour cette vue.</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>

@@ -21916,6 +21916,18 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
       <source>Copy Image</source>
       <translation>复制图像</translation>
     </message>
+    <message>
+      <source>Display-Stretch Off</source>
+      <translation>显示拉伸已关闭</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is off for this view, so you see the pixels as they are.
+
+Click to turn Display-Stretch back on for this view.</source>
+      <translation>此视图的显示拉伸已关闭，您看到的是像素的原样。
+
+点击可为此视图重新开启显示拉伸。</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>

@@ -21840,6 +21840,18 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
       <source>Copy Image</source>
       <translation>نسخ الصورة</translation>
     </message>
+    <message>
+      <source>Display-Stretch Off</source>
+      <translation>تمدد العرض متوقف</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is off for this view, so you see the pixels as they are.
+
+Click to turn Display-Stretch back on for this view.</source>
+      <translation>تمدد العرض متوقف لهذا العرض، فترى البكسلات كما هي.
+
+انقر لإعادة تشغيل تمدد العرض لهذا العرض.</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>

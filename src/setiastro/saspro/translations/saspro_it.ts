@@ -22580,6 +22580,18 @@ Disponibile in una scheda di anteprima (creata con ⟂) dopo che vi è stato ese
       <source>Copy Image</source>
       <translation>Copia immagine</translation>
     </message>
+    <message>
+      <source>Display-Stretch Off</source>
+      <translation>Display-Stretch disattivo</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is off for this view, so you see the pixels as they are.
+
+Click to turn Display-Stretch back on for this view.</source>
+      <translation>Display-Stretch è disattivato per questa vista, quindi vedi i pixel così come sono.
+
+Fai clic per riattivare Display-Stretch per questa vista.</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>

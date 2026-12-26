@@ -21750,6 +21750,18 @@ Disponível em uma aba de visualização (criada com ⟂) depois que uma ferrame
       <source>Copy Image</source>
       <translation>Copiar imagem</translation>
     </message>
+    <message>
+      <source>Display-Stretch Off</source>
+      <translation>Display-Stretch desligado</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is off for this view, so you see the pixels as they are.
+
+Click to turn Display-Stretch back on for this view.</source>
+      <translation>O Display-Stretch está desligado nesta visualização, então você vê os pixels como eles são.
+
+Clique para religar o Display-Stretch nesta visualização.</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>

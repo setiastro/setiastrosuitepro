@@ -944,6 +944,10 @@ class ImageSubWindow(QWidget):
         # Shown whenever Display-Stretch is on for this view, so nobody mistakes
         # the view for stretched pixels. _update_linear_chip words it: "Linear"
         # while following linear data on its own, "On" when turned on by hand.
+        # It is a toggle: turned off from the chip, it stays up as "Off" so the
+        # next click turns Display-Stretch back on.
+        self._linear_chip_keep = False
+        self._linear_chip_restore_follow = False
         self._linear_chip = QToolButton(self)
         self._linear_chip.setText(self.tr("Linear · Display-Stretch Applied"))
         self._linear_chip.setToolTip(self.tr(
@@ -952,12 +956,8 @@ class ImageSubWindow(QWidget):
             "and Display-Stretch turns itself off once the image is stretched.\n\n"
             "Click to turn Display-Stretch off for this view."))
         self._linear_chip.setAutoRaise(True)
-        self._linear_chip.setStyleSheet(
-            "QToolButton { color: palette(window-text); font-size: 11px;"
-            " border: 1px solid rgba(120,140,220,0.65); border-radius: 8px;"
-            " padding: 0px 6px; }"
-            "QToolButton:hover { background: rgba(120,140,220,0.25); }")
-        self._linear_chip.clicked.connect(lambda: self.set_autostretch(False))
+        self._linear_chip.setStyleSheet(self._LINEAR_CHIP_QSS_ON)
+        self._linear_chip.clicked.connect(self._on_linear_chip_clicked)
         self._linear_chip.setVisible(False)
         row.addWidget(self._linear_chip, 0, Qt.AlignmentFlag.AlignLeft)
 
@@ -2855,6 +2855,7 @@ class ImageSubWindow(QWidget):
         if want == bool(self.autostretch_enabled):
             return False
         self.autostretch_enabled = want
+        self._linear_chip_keep = False
         self._invalidate_autostretch_cache()
         self._qimg_src = None
         try:
@@ -2864,15 +2865,54 @@ class ImageSubWindow(QWidget):
         self._update_linear_chip()
         return True
 
+    _LINEAR_CHIP_QSS_ON = (
+        "QToolButton { color: palette(window-text); font-size: 11px;"
+        " border: 1px solid rgba(120,140,220,0.65); border-radius: 8px;"
+        " padding: 0px 6px; }"
+        "QToolButton:hover { background: rgba(120,140,220,0.25); }")
+    _LINEAR_CHIP_QSS_OFF = (
+        "QToolButton { color: palette(window-text); font-size: 11px;"
+        " border: 1px solid rgba(150,150,150,0.6); border-radius: 8px;"
+        " padding: 0px 6px; }"
+        "QToolButton:hover { background: rgba(150,150,150,0.25); }")
+
+    def _on_linear_chip_clicked(self):
+        """The chip is a toggle. Turned off from here, Display-Stretch leaves
+        the chip up as "Display-Stretch Off", so the next click turns it back
+        on, following linear data again if it was before."""
+        if getattr(self, "autostretch_enabled", False):
+            was_follow = bool(getattr(self, "_autostretch_follow", False))
+            self.set_autostretch(False)         # clears the keep flag
+            self._linear_chip_restore_follow = was_follow
+            self._linear_chip_keep = True
+            self._update_linear_chip()
+        else:
+            follow = bool(getattr(self, "_linear_chip_restore_follow", False))
+            self.set_autostretch(True)
+            if follow:
+                self._autostretch_follow = True
+                self._update_linear_chip()
+
     def _update_linear_chip(self):
         """Show the chip whenever Display-Stretch is on for this view. The gold
         toolbar button only speaks for the active view; the chip marks every
-        stretched view, worded for why it is on."""
+        stretched view, worded for why it is on. After the chip itself turned
+        Display-Stretch off it stays up, reading "Off", until something else
+        changes the stretch."""
         chip = getattr(self, "_linear_chip", None)
         if chip is None:
             return
         on = bool(getattr(self, "autostretch_enabled", False))
-        if on and getattr(self, "_autostretch_follow", False):
+        keep = (not on) and bool(getattr(self, "_linear_chip_keep", False))
+        sheet = self._LINEAR_CHIP_QSS_OFF if keep else self._LINEAR_CHIP_QSS_ON
+        if chip.styleSheet() != sheet:
+            chip.setStyleSheet(sheet)
+        if keep:
+            chip.setText(self.tr("Display-Stretch Off"))
+            chip.setToolTip(self.tr(
+                "Display-Stretch is off for this view, so you see the pixels as they are.\n\n"
+                "Click to turn Display-Stretch back on for this view."))
+        elif on and getattr(self, "_autostretch_follow", False):
             chip.setText(self.tr("Linear · Display-Stretch Applied"))
             chip.setToolTip(self.tr(
                 "This image is linear (unstretched), so Display-Stretch is brightening its view.\n"
@@ -2885,7 +2925,7 @@ class ImageSubWindow(QWidget):
                 "Display-Stretch is brightening this view.\n"
                 "The pixels are not changed. A stretch such as Statistical Stretch changes them.\n\n"
                 "Click to turn Display-Stretch off for this view."))
-        chip.setVisible(on)
+        chip.setVisible(on or keep)
 
     # Dual-band classes (nb_filter_names) -> the lines they pass.
     _FILTER_LINES = {"DUAL_HA_OIII": "Hα + OIII", "DUAL_SII_OIII": "SII + OIII",
@@ -2965,6 +3005,7 @@ class ImageSubWindow(QWidget):
     def set_autostretch(self, on: bool):
         on = bool(on)
         self._autostretch_follow = False
+        self._linear_chip_keep = False          # the chip's own click sets it again
         self._release_borrowed_stretch()
 
         if not on:

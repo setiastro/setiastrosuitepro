@@ -21884,6 +21884,18 @@ Kinapatikana kwenye kichupo cha muhtasari (kilichoundwa kwa ⟂) mara zana inapo
       <source>Copy Image</source>
       <translation>Nakili Picha</translation>
     </message>
+    <message>
+      <source>Display-Stretch Off</source>
+      <translation>Display-Stretch Imezimwa</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is off for this view, so you see the pixels as they are.
+
+Click to turn Display-Stretch back on for this view.</source>
+      <translation>Display-Stretch imezimwa kwa mwonekano huu, kwa hiyo unaona pikseli kama zilivyo.
+
+Bofya ili kuwasha tena Display-Stretch kwa mwonekano huu.</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>

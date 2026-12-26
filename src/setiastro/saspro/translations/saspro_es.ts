@@ -23342,6 +23342,18 @@ Disponible en una pestaña de previsualización (creada con ⟂) una vez que se 
       <source>Copy Image</source>
       <translation>Copiar imagen</translation>
     </message>
+    <message>
+      <source>Display-Stretch Off</source>
+      <translation>Display-Stretch desactivado</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is off for this view, so you see the pixels as they are.
+
+Click to turn Display-Stretch back on for this view.</source>
+      <translation>Display-Stretch está desactivado en esta vista, así que ve los píxeles tal como son.
+
+Haga clic para volver a activar Display-Stretch en esta vista.</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>
