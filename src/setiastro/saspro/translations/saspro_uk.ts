@@ -15729,6 +15729,14 @@ Drop directly on an image to apply them headlessly.</source>
       <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
       <translation>Ширина розмиття, яке треба прибрати, у пікселях (повна ширина на половині висоти точки, розмитої так само, як це зображення).</translation>
     </message>
+    <message>
+      <source>Link</source>
+      <translation>Зв'язати</translation>
+    </message>
+    <message>
+      <source>Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.</source>
+      <translation>Переміщує «Шумозаглушення яскравості» та «Шумозаглушення кольору» разом, як одне значення: змініть будь-який повзунок, і другий піде за ним. Зніміть прапорець, щоб задавати їх окремо.</translation>
+    </message>
   </context>
   <context>
     <name>CrashDialog</name>
@@ -39674,6 +39682,26 @@ so a re-stack does not pay it again.</source>
     <message>
       <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
       <translation>Кадр лишається без змін, коли розмах його підігнаного градієнта менший за цю частку рівня неба (0.010 = 1%). П'єдестал, доданий під час калібрування, небом не вважається.</translation>
+    </message>
+    <message>
+      <source>Stacking Run in Progress</source>
+      <translation>Триває складання</translation>
+    </message>
+    <message>
+      <source>A stacking run is still working.</source>
+      <translation>Складання ще виконується.</translation>
+    </message>
+    <message>
+      <source>Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.</source>
+      <translation>Зупинити складання й закрити Stacking Suite? Вікно закриється, щойно складання зупиниться.</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>Зупинити й закрити</translation>
+    </message>
+    <message>
+      <source>Keep Running</source>
+      <translation>Продовжити роботу</translation>
     </message>
   </context>
   <context>
@@ -106161,6 +106189,26 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Opens the Gaia Local Library, where more Gaia XP spectra can be installed. Calibrate again once they are in.</source>
       <translation>Відкриває локальну бібліотеку Gaia, де можна встановити більше спектрів Gaia XP. Після встановлення калібруйте знову.</translation>
+    </message>
+    <message>
+      <source>Calibration Stars Are Saturated</source>
+      <translation>Калібрувальні зірки насичені</translation>
+    </message>
+    <message>
+      <source>Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)</source>
+      <translation>Лише {3} із {0} зірок зі спектром не насичені на цьому зображенні. (Насичено {1} із {2} знайдених зірок.)</translation>
+    </message>
+    <message>
+      <source>All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)</source>
+      <translation>Усі {0} зірок зі спектром насичені на цьому зображенні, тож не залишилося жодної, за якою можна виміряти колір. (Насичено {1} із {2} знайдених зірок.)</translation>
+    </message>
+    <message>
+      <source>This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.</source>
+      <translation>Це зображення виглядає розтягнутим: його фон помітно вище чорного. Для {0} потрібне лінійне зображення, тож запускайте його до будь-якого розтягування.</translation>
+    </message>
+    <message>
+      <source>If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.</source>
+      <translation>Якщо це зображення було розтягнуто, запустіть {0} на лінійному зображенні, до будь-якого розтягування. Якщо воно лінійне, ненасичені зірки слабші за встановлені спектри: їх охоплюють групи слабших зірок у бібліотеці Gaia.</translation>
     </message>
   </context>
   <context>

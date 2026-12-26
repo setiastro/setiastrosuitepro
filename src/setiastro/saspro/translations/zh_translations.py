@@ -28158,3 +28158,29 @@ _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC saturated-calibrators messages, Cosmic Clarity denoise Link box, Stacking Suite stop-and-close prompt.
+_ADDITIONS_2026_12_26_I18N_SYNC = {
+    'CosmicClarityDialogPro': {
+        'Link': '联动',
+        'Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.': '让亮度降噪和色彩降噪一起移动，作为同一个量：改动任一滑块，另一个随之变化。取消勾选即可分别设置。',
+    },
+    'SpectralCalibration': {
+        'Calibration Stars Are Saturated': '校准恒星已饱和',
+        'Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)': '在这幅图像中，{0} 颗有光谱的恒星里只有 {3} 颗没有饱和。（找到的 {2} 颗恒星中有 {1} 颗已饱和。）',
+        'All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)': '这幅图像中全部 {0} 颗有光谱的恒星都已饱和，因此没有可用于测量颜色的恒星。（找到的 {2} 颗恒星中有 {1} 颗已饱和。）',
+        'This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.': '这幅图像看起来已拉伸：其背景明显高于黑色。{0} 需要线性图像，请在任何拉伸之前运行它。',
+        "If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.": '如果这幅图像已拉伸，请改为在拉伸之前的线性图像上运行 {0}。如果它是线性的，那么未饱和的恒星比已安装的光谱更暗：Gaia 库中更暗的分组涵盖了它们。',
+    },
+    'StackingSuiteDialog': {
+        'Stacking Run in Progress': '叠加正在进行',
+        'A stacking run is still working.': '一次叠加仍在运行。',
+        'Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.': '停止本次叠加并关闭 Stacking Suite？叠加停止后窗口立即关闭。',
+        'Stop and Close': '停止并关闭',
+        'Keep Running': '继续运行',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_I18N_SYNC.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

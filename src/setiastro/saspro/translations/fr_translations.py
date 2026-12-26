@@ -28424,3 +28424,29 @@ _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC saturated-calibrators messages, Cosmic Clarity denoise Link box, Stacking Suite stop-and-close prompt.
+_ADDITIONS_2026_12_26_I18N_SYNC = {
+    'CosmicClarityDialogPro': {
+        'Link': 'Lier',
+        'Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.': "Déplace Débruitage luminance et Débruitage couleur ensemble, comme une seule valeur: modifiez l'un des curseurs et l'autre suit. Décochez pour les régler séparément.",
+    },
+    'SpectralCalibration': {
+        'Calibration Stars Are Saturated': 'Étoiles de calibration saturées',
+        'Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)': 'Seules {3} des {0} étoiles ayant un spectre ne sont pas saturées dans cette image. ({1} des {2} étoiles trouvées sont saturées.)',
+        'All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)': "Les {0} étoiles ayant un spectre sont toutes saturées dans cette image: il n'en reste aucune sur laquelle mesurer une couleur. ({1} des {2} étoiles trouvées sont saturées.)",
+        'This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.': "Cette image semble étirée: son fond est nettement au-dessus du noir. {0} a besoin de l'image linéaire, lancez-le donc avant tout étirement.",
+        "If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.": "Si cette image a été étirée, lancez plutôt {0} sur l'image linéaire, avant tout étirement. Si elle est linéaire, les étoiles non saturées sont plus faibles que les spectres installés: les groupes d'étoiles plus faibles de la bibliothèque Gaia les couvrent.",
+    },
+    'StackingSuiteDialog': {
+        'Stacking Run in Progress': 'Empilement en cours',
+        'A stacking run is still working.': 'Un empilement est encore en cours.',
+        'Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.': "Arrêter l'empilement et fermer la Stacking Suite? La fenêtre se ferme dès que l'empilement est arrêté.",
+        'Stop and Close': 'Arrêter et fermer',
+        'Keep Running': 'Laisser tourner',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_I18N_SYNC.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

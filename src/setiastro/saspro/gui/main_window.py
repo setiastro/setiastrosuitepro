@@ -11365,7 +11365,9 @@ class AstroSuiteProMainWindow(
         return docs
 
     def _active_view(self):
-        sw = self.mdi.activeSubWindow()
+        # currentSubWindow: Qt reports no active subwindow while SASpro is not
+        # the foreground program (SASPRO_ACTIVE_DOC_BACKGROUND_V1).
+        sw = self.mdi.activeSubWindow() or self.mdi.currentSubWindow()
         return sw.widget() if sw else None
 
     def _active_doc(self):

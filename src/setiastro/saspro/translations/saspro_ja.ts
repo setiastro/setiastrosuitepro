@@ -14961,6 +14961,14 @@ Drop directly on an image to apply them headlessly.</source>
       <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
       <translation>取り除くぼけの幅 (ピクセル単位)。この画像と同じようにぼけた点の半値全幅です。</translation>
     </message>
+    <message>
+      <source>Link</source>
+      <translation>連動</translation>
+    </message>
+    <message>
+      <source>Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.</source>
+      <translation>輝度ノイズ除去とカラーノイズ除去を 1 つの量として一緒に動かします。どちらかのスライダーを変えると、もう一方も追従します。別々に設定するにはチェックを外してください。</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -38165,6 +38173,26 @@ so a re-stack does not pay it again.</source>
     <message>
       <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
       <translation>フィットしたグラデーションの幅が空のレベルに対してこの割合未満のフレームは、変更されません (0.010 = 1%)。キャリブレーションで加えたペデスタルは空には数えません。</translation>
+    </message>
+    <message>
+      <source>Stacking Run in Progress</source>
+      <translation>スタッキングを実行中</translation>
+    </message>
+    <message>
+      <source>A stacking run is still working.</source>
+      <translation>スタッキングがまだ実行中です。</translation>
+    </message>
+    <message>
+      <source>Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.</source>
+      <translation>実行を停止して Stacking Suite を閉じますか？実行が停止するとすぐにウィンドウが閉じます。</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>停止して閉じる</translation>
+    </message>
+    <message>
+      <source>Keep Running</source>
+      <translation>実行を続ける</translation>
     </message>
   </context>
   <context>
@@ -104750,6 +104778,26 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Opens the Gaia Local Library, where more Gaia XP spectra can be installed. Calibrate again once they are in.</source>
       <translation>Gaia ローカルライブラリを開きます。ここで Gaia XP スペクトルを追加インストールできます。インストール後に、もう一度キャリブレーションしてください。</translation>
+    </message>
+    <message>
+      <source>Calibration Stars Are Saturated</source>
+      <translation>キャリブレーション用の星が飽和しています</translation>
+    </message>
+    <message>
+      <source>Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)</source>
+      <translation>この画像では、スペクトルのある {0} 個の星のうち飽和していないのは {3} 個だけです。(見つかった {2} 個の星のうち {1} 個が飽和しています。)</translation>
+    </message>
+    <message>
+      <source>All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)</source>
+      <translation>この画像では、スペクトルのある {0} 個の星がすべて飽和しており、色を測定できる星が残っていません。(見つかった {2} 個の星のうち {1} 個が飽和しています。)</translation>
+    </message>
+    <message>
+      <source>This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.</source>
+      <translation>この画像はストレッチ済みに見えます: 背景が黒よりかなり高くなっています。{0} にはリニア画像が必要なので、ストレッチの前に実行してください。</translation>
+    </message>
+    <message>
+      <source>If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.</source>
+      <translation>この画像がストレッチ済みの場合は、ストレッチ前のリニア画像で {0} を実行してください。リニア画像の場合は、飽和していない星がインストール済みのスペクトルより暗い星です: Gaia ライブラリのより暗いグループがそれらをカバーします。</translation>
     </message>
   </context>
   <context>

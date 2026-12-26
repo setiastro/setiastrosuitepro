@@ -28054,3 +28054,29 @@ _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC saturated-calibrators messages, Cosmic Clarity denoise Link box, Stacking Suite stop-and-close prompt.
+_ADDITIONS_2026_12_26_I18N_SYNC = {
+    'CosmicClarityDialogPro': {
+        'Link': 'लिंक करें',
+        'Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.': 'ल्यूमिनेंस डीनोइज़ और रंग डीनोइज़ को एक ही मात्रा के रूप में साथ-साथ चलाता है: किसी भी स्लाइडर को बदलें और दूसरा उसके साथ चलेगा। इन्हें अलग-अलग सेट करने के लिए सही का निशान हटाएँ।',
+    },
+    'SpectralCalibration': {
+        'Calibration Stars Are Saturated': 'कैलिब्रेशन तारे संतृप्त हैं',
+        'Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)': 'इस छवि में स्पेक्ट्रम वाले {0} तारों में से केवल {3} संतृप्त नहीं हैं। (मिले {2} तारों में से {1} संतृप्त हैं।)',
+        'All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)': 'इस छवि में स्पेक्ट्रम वाले सभी {0} तारे संतृप्त हैं, इसलिए रंग मापने के लिए कोई भी तारा नहीं बचा। (मिले {2} तारों में से {1} संतृप्त हैं।)',
+        'This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.': 'यह छवि स्ट्रेच की हुई लगती है: इसकी पृष्ठभूमि काले से काफ़ी ऊपर है। {0} को लीनियर छवि चाहिए, इसलिए इसे किसी भी स्ट्रेच से पहले चलाएँ।',
+        "If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.": 'यदि यह छवि स्ट्रेच की जा चुकी है, तो {0} को किसी भी स्ट्रेच से पहले की लीनियर छवि पर चलाएँ। यदि यह लीनियर है, तो जो तारे संतृप्त नहीं हैं वे इंस्टॉल किए गए स्पेक्ट्रा से धुंधले हैं: Gaia लाइब्रेरी के अधिक धुंधले समूह उन्हें कवर करते हैं।',
+    },
+    'StackingSuiteDialog': {
+        'Stacking Run in Progress': 'स्टैकिंग चल रही है',
+        'A stacking run is still working.': 'एक स्टैकिंग रन अभी भी चल रहा है।',
+        'Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.': 'रन रोककर Stacking Suite बंद करें? रन रुकते ही विंडो बंद हो जाएगी।',
+        'Stop and Close': 'रोकें और बंद करें',
+        'Keep Running': 'चलने दें',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_I18N_SYNC.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

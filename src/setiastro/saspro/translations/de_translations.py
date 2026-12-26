@@ -28136,3 +28136,29 @@ _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC saturated-calibrators messages, Cosmic Clarity denoise Link box, Stacking Suite stop-and-close prompt.
+_ADDITIONS_2026_12_26_I18N_SYNC = {
+    'CosmicClarityDialogPro': {
+        'Link': 'Koppeln',
+        'Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.': 'Bewegt Luminanz-Entrauschung und Farbentrauschung gemeinsam, als einen Betrag: Ändern Sie einen der Regler, folgt der andere. Deaktivieren, um sie getrennt einzustellen.',
+    },
+    'SpectralCalibration': {
+        'Calibration Stars Are Saturated': 'Kalibriersterne sind gesättigt',
+        'Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)': 'Nur {3} der {0} Sterne mit einem Spektrum sind in diesem Bild nicht gesättigt. ({1} der {2} gefundenen Sterne sind gesättigt.)',
+        'All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)': 'Alle {0} Sterne mit einem Spektrum sind in diesem Bild gesättigt, es bleibt also keiner, an dem sich eine Farbe messen lässt. ({1} der {2} gefundenen Sterne sind gesättigt.)',
+        'This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.': 'Dieses Bild wirkt gestreckt: Sein Hintergrund liegt deutlich über Schwarz. {0} braucht das lineare Bild, führen Sie es also vor jeder Streckung aus.',
+        "If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.": 'Wenn dieses Bild gestreckt wurde, führen Sie {0} stattdessen auf dem linearen Bild aus, vor jeder Streckung. Wenn es linear ist, sind die nicht gesättigten Sterne schwächer als die installierten Spektren: Die Gruppen für schwächere Sterne in der Gaia-Bibliothek decken sie ab.',
+    },
+    'StackingSuiteDialog': {
+        'Stacking Run in Progress': 'Stacking-Durchlauf läuft noch',
+        'A stacking run is still working.': 'Ein Stacking-Durchlauf arbeitet noch.',
+        'Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.': 'Durchlauf anhalten und die Stacking Suite schließen? Das Fenster schließt sich, sobald der Durchlauf angehalten ist.',
+        'Stop and Close': 'Anhalten und schließen',
+        'Keep Running': 'Weiterlaufen lassen',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_I18N_SYNC.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

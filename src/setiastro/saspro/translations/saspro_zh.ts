@@ -15141,6 +15141,14 @@ Drop directly on an image to apply them headlessly.</source>
       <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
       <translation>要去除的模糊宽度，单位为像素（与本图像同样模糊的一个点的半高全宽）。</translation>
     </message>
+    <message>
+      <source>Link</source>
+      <translation>联动</translation>
+    </message>
+    <message>
+      <source>Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.</source>
+      <translation>让亮度降噪和色彩降噪一起移动，作为同一个量：改动任一滑块，另一个随之变化。取消勾选即可分别设置。</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -38381,6 +38389,26 @@ so a re-stack does not pay it again.</source>
     <message>
       <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
       <translation>当一帧拟合出的梯度幅度小于其天空水平的此比例时（0.010 = 1%），该帧保持不变。校准时添加的底数不计入天空。</translation>
+    </message>
+    <message>
+      <source>Stacking Run in Progress</source>
+      <translation>叠加正在进行</translation>
+    </message>
+    <message>
+      <source>A stacking run is still working.</source>
+      <translation>一次叠加仍在运行。</translation>
+    </message>
+    <message>
+      <source>Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.</source>
+      <translation>停止本次叠加并关闭 Stacking Suite？叠加停止后窗口立即关闭。</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>停止并关闭</translation>
+    </message>
+    <message>
+      <source>Keep Running</source>
+      <translation>继续运行</translation>
     </message>
   </context>
   <context>
@@ -104936,6 +104964,26 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Opens the Gaia Local Library, where more Gaia XP spectra can be installed. Calibrate again once they are in.</source>
       <translation>打开 Gaia 本地库，可在其中安装更多 Gaia XP 光谱。安装完成后再次校准。</translation>
+    </message>
+    <message>
+      <source>Calibration Stars Are Saturated</source>
+      <translation>校准恒星已饱和</translation>
+    </message>
+    <message>
+      <source>Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)</source>
+      <translation>在这幅图像中，{0} 颗有光谱的恒星里只有 {3} 颗没有饱和。（找到的 {2} 颗恒星中有 {1} 颗已饱和。）</translation>
+    </message>
+    <message>
+      <source>All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)</source>
+      <translation>这幅图像中全部 {0} 颗有光谱的恒星都已饱和，因此没有可用于测量颜色的恒星。（找到的 {2} 颗恒星中有 {1} 颗已饱和。）</translation>
+    </message>
+    <message>
+      <source>This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.</source>
+      <translation>这幅图像看起来已拉伸：其背景明显高于黑色。{0} 需要线性图像，请在任何拉伸之前运行它。</translation>
+    </message>
+    <message>
+      <source>If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.</source>
+      <translation>如果这幅图像已拉伸，请改为在拉伸之前的线性图像上运行 {0}。如果它是线性的，那么未饱和的恒星比已安装的光谱更暗：Gaia 库中更暗的分组涵盖了它们。</translation>
     </message>
   </context>
   <context>

@@ -15065,6 +15065,14 @@ Drop directly on an image to apply them headlessly.</source>
       <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
       <translation>عرض الضبابية المراد إزالتها بالبكسل (العرض الكامل عند نصف الارتفاع لنقطة ضبابية بقدر ضبابية هذه الصورة).</translation>
     </message>
+    <message>
+      <source>Link</source>
+      <translation>ربط</translation>
+    </message>
+    <message>
+      <source>Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.</source>
+      <translation>يحرّك إزالة ضوضاء النصوع وإزالة ضوضاء اللون معاً كمقدار واحد: غيّر أيّاً من المنزلقين فيتبعه الآخر. ألغِ التحديد لضبطهما كلٌّ على حدة.</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -39337,6 +39345,26 @@ so a re-stack does not pay it again.</source>
     <message>
       <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
       <translation>يُترك الإطار دون تغيير عندما يمتد تدرجه المُلاءَم على أقل من هذا الجزء من مستوى سمائه (0.010 = 1%). قيمة Pedestal المضافة عند المعايرة لا تُحتسب من السماء.</translation>
+    </message>
+    <message>
+      <source>Stacking Run in Progress</source>
+      <translation>التكديس قيد التنفيذ</translation>
+    </message>
+    <message>
+      <source>A stacking run is still working.</source>
+      <translation>ما زالت عملية تكديس تعمل.</translation>
+    </message>
+    <message>
+      <source>Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.</source>
+      <translation>إيقاف العملية وإغلاق Stacking Suite؟ تُغلق النافذة فور توقف العملية.</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>إيقاف وإغلاق</translation>
+    </message>
+    <message>
+      <source>Keep Running</source>
+      <translation>متابعة التشغيل</translation>
     </message>
   </context>
   <context>
@@ -105785,6 +105813,26 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Opens the Gaia Local Library, where more Gaia XP spectra can be installed. Calibrate again once they are in.</source>
       <translation>يفتح مكتبة Gaia المحلية، حيث يمكن تثبيت مزيد من أطياف Gaia XP. أعد المعايرة بعد تثبيتها.</translation>
+    </message>
+    <message>
+      <source>Calibration Stars Are Saturated</source>
+      <translation>نجوم المعايرة مشبعة</translation>
+    </message>
+    <message>
+      <source>Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)</source>
+      <translation>{3} فقط من أصل {0} نجماً لها طيف غير مشبعة في هذه الصورة. ({1} من أصل {2} نجماً تم العثور عليها مشبعة.)</translation>
+    </message>
+    <message>
+      <source>All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)</source>
+      <translation>كل النجوم الـ {0} التي لها طيف مشبعة في هذه الصورة، فلم يبقَ نجم يمكن قياس اللون منه. ({1} من أصل {2} نجماً تم العثور عليها مشبعة.)</translation>
+    </message>
+    <message>
+      <source>This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.</source>
+      <translation>تبدو هذه الصورة ممددة: خلفيتها أعلى بوضوح من الأسود. يحتاج {0} إلى الصورة الخطية، لذا شغّله قبل أي تمديد.</translation>
+    </message>
+    <message>
+      <source>If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.</source>
+      <translation>إذا كانت هذه الصورة قد مُدِّدت، فشغّل {0} على الصورة الخطية قبل أي تمديد. وإذا كانت خطية، فالنجوم غير المشبعة أخفت من الأطياف المثبتة: مجموعات النجوم الأخفت في مكتبة Gaia تغطيها.</translation>
     </message>
   </context>
   <context>

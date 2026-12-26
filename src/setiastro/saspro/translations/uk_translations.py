@@ -28446,3 +28446,29 @@ _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC saturated-calibrators messages, Cosmic Clarity denoise Link box, Stacking Suite stop-and-close prompt.
+_ADDITIONS_2026_12_26_I18N_SYNC = {
+    'CosmicClarityDialogPro': {
+        'Link': "Зв'язати",
+        'Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.': 'Переміщує «Шумозаглушення яскравості» та «Шумозаглушення кольору» разом, як одне значення: змініть будь-який повзунок, і другий піде за ним. Зніміть прапорець, щоб задавати їх окремо.',
+    },
+    'SpectralCalibration': {
+        'Calibration Stars Are Saturated': 'Калібрувальні зірки насичені',
+        'Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)': 'Лише {3} із {0} зірок зі спектром не насичені на цьому зображенні. (Насичено {1} із {2} знайдених зірок.)',
+        'All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)': 'Усі {0} зірок зі спектром насичені на цьому зображенні, тож не залишилося жодної, за якою можна виміряти колір. (Насичено {1} із {2} знайдених зірок.)',
+        'This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.': 'Це зображення виглядає розтягнутим: його фон помітно вище чорного. Для {0} потрібне лінійне зображення, тож запускайте його до будь-якого розтягування.',
+        "If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.": 'Якщо це зображення було розтягнуто, запустіть {0} на лінійному зображенні, до будь-якого розтягування. Якщо воно лінійне, ненасичені зірки слабші за встановлені спектри: їх охоплюють групи слабших зірок у бібліотеці Gaia.',
+    },
+    'StackingSuiteDialog': {
+        'Stacking Run in Progress': 'Триває складання',
+        'A stacking run is still working.': 'Складання ще виконується.',
+        'Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.': 'Зупинити складання й закрити Stacking Suite? Вікно закриється, щойно складання зупиниться.',
+        'Stop and Close': 'Зупинити й закрити',
+        'Keep Running': 'Продовжити роботу',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_I18N_SYNC.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

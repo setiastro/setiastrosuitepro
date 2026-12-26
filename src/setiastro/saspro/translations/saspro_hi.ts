@@ -15129,6 +15129,14 @@ Drop directly on an image to apply them headlessly.</source>
       <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
       <translation>हटाए जाने वाले ब्लर की चौड़ाई, पिक्सेल में (इस इमेज जितने धुंधले किसी बिंदु की आधी ऊँचाई पर पूरी चौड़ाई, FWHM)।</translation>
     </message>
+    <message>
+      <source>Link</source>
+      <translation>लिंक करें</translation>
+    </message>
+    <message>
+      <source>Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.</source>
+      <translation>ल्यूमिनेंस डीनोइज़ और रंग डीनोइज़ को एक ही मात्रा के रूप में साथ-साथ चलाता है: किसी भी स्लाइडर को बदलें और दूसरा उसके साथ चलेगा। इन्हें अलग-अलग सेट करने के लिए सही का निशान हटाएँ।</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -38111,6 +38119,26 @@ so a re-stack does not pay it again.</source>
     <message>
       <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
       <translation>किसी फ़्रेम को अपरिवर्तित छोड़ा जाता है जब उसका फिट किया गया ग्रेडिएंट उसके आकाश स्तर के इस अंश से कम में फैला हो (0.010 = 1%)। कैलिब्रेशन में जोड़ा गया पेडस्टल आकाश में नहीं गिना जाता।</translation>
+    </message>
+    <message>
+      <source>Stacking Run in Progress</source>
+      <translation>स्टैकिंग चल रही है</translation>
+    </message>
+    <message>
+      <source>A stacking run is still working.</source>
+      <translation>एक स्टैकिंग रन अभी भी चल रहा है।</translation>
+    </message>
+    <message>
+      <source>Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.</source>
+      <translation>रन रोककर Stacking Suite बंद करें? रन रुकते ही विंडो बंद हो जाएगी।</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>रोकें और बंद करें</translation>
+    </message>
+    <message>
+      <source>Keep Running</source>
+      <translation>चलने दें</translation>
     </message>
   </context>
   <context>
@@ -104667,6 +104695,26 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Opens the Gaia Local Library, where more Gaia XP spectra can be installed. Calibrate again once they are in.</source>
       <translation>Gaia स्थानीय लाइब्रेरी खोलता है, जहाँ और Gaia XP स्पेक्ट्रा इंस्टॉल किए जा सकते हैं। उनके आने के बाद फिर से कैलिब्रेट करें।</translation>
+    </message>
+    <message>
+      <source>Calibration Stars Are Saturated</source>
+      <translation>कैलिब्रेशन तारे संतृप्त हैं</translation>
+    </message>
+    <message>
+      <source>Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)</source>
+      <translation>इस छवि में स्पेक्ट्रम वाले {0} तारों में से केवल {3} संतृप्त नहीं हैं। (मिले {2} तारों में से {1} संतृप्त हैं।)</translation>
+    </message>
+    <message>
+      <source>All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)</source>
+      <translation>इस छवि में स्पेक्ट्रम वाले सभी {0} तारे संतृप्त हैं, इसलिए रंग मापने के लिए कोई भी तारा नहीं बचा। (मिले {2} तारों में से {1} संतृप्त हैं।)</translation>
+    </message>
+    <message>
+      <source>This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.</source>
+      <translation>यह छवि स्ट्रेच की हुई लगती है: इसकी पृष्ठभूमि काले से काफ़ी ऊपर है। {0} को लीनियर छवि चाहिए, इसलिए इसे किसी भी स्ट्रेच से पहले चलाएँ।</translation>
+    </message>
+    <message>
+      <source>If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.</source>
+      <translation>यदि यह छवि स्ट्रेच की जा चुकी है, तो {0} को किसी भी स्ट्रेच से पहले की लीनियर छवि पर चलाएँ। यदि यह लीनियर है, तो जो तारे संतृप्त नहीं हैं वे इंस्टॉल किए गए स्पेक्ट्रा से धुंधले हैं: Gaia लाइब्रेरी के अधिक धुंधले समूह उन्हें कवर करते हैं।</translation>
     </message>
   </context>
   <context>

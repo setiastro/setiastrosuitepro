@@ -28221,3 +28221,29 @@ _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC saturated-calibrators messages, Cosmic Clarity denoise Link box, Stacking Suite stop-and-close prompt.
+_ADDITIONS_2026_12_26_I18N_SYNC = {
+    'CosmicClarityDialogPro': {
+        'Link': 'Unganisha',
+        'Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.': 'Husogeza Denoise ya Luminance na Denoise ya Rangi pamoja, kama kiasi kimoja: badilisha kitelezi chochote na kingine kitafuata. Ondoa tiki ili kuviweka kila kimoja peke yake.',
+    },
+    'SpectralCalibration': {
+        'Calibration Stars Are Saturated': 'Nyota za Calibration Zimejaa (Saturated)',
+        'Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)': 'Ni nyota {3} tu kati ya {0} zenye spectrum ambazo hazijajaa (saturated) katika picha hii. (Nyota {1} kati ya {2} zilizopatikana zimejaa.)',
+        'All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)': 'Nyota zote {0} zenye spectrum zimejaa (saturated) katika picha hii, kwa hiyo hakuna iliyobaki ya kupima rangi kutoka kwayo. (Nyota {1} kati ya {2} zilizopatikana zimejaa.)',
+        'This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.': 'Picha hii inaonekana imefanyiwa stretch: mandharinyuma yake iko juu sana ya nyeusi. {0} inahitaji picha ya linear, kwa hiyo iendeshe kabla ya stretch yoyote.',
+        "If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.": 'Ikiwa picha hii imefanyiwa stretch, endesha {0} kwenye picha ya linear badala yake, kabla ya stretch yoyote. Ikiwa ni linear, nyota ambazo hazijajaa ni hafifu kuliko spektra zilizosakinishwa: vikundi vya nyota hafifu zaidi katika Maktaba ya Gaia vinazifunika.',
+    },
+    'StackingSuiteDialog': {
+        'Stacking Run in Progress': 'Stacking Inaendelea',
+        'A stacking run is still working.': 'Stacking bado inaendelea.',
+        'Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.': 'Simamisha stacking na ufunge Stacking Suite? Dirisha litafungwa mara tu stacking itakaposimama.',
+        'Stop and Close': 'Simamisha na Funga',
+        'Keep Running': 'Endelea Kuendesha',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_I18N_SYNC.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

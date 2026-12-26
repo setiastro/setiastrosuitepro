@@ -4999,6 +4999,11 @@ def _hdr_pedestal01(hdr) -> float:
     return v / 65535.0 if (np.isfinite(v) and v > 0.0) else 0.0
 
 
+# Luma weights of the gradient fit (cv2 RGB2GRAY), for the background level
+# of a colour frame as that fit sees it.
+_BG_LUMA_W = (0.299, 0.587, 0.114)
+
+
 def _bg_sample(img: np.ndarray) -> np.ndarray:
     """Parity-complete strided subsample used for background medians."""
     s = _BG_STRIDE
@@ -5013,7 +5018,8 @@ def _robust_bg(a: np.ndarray) -> float:
 
 
 def _bg_match_inplace(img: np.ndarray, *, tgt_med: float, tgt_min: float,
-                      tgt_rgb=None, applied=None) -> tuple[np.ndarray, str]:
+                      tgt_rgb=None, applied=None,
+                      level=None) -> tuple[np.ndarray, str]:
     """
     Match this frame's sky background to its (per-filter) reference target,
     in place. Returns (img, debug_text).
@@ -5028,6 +5034,11 @@ def _bg_match_inplace(img: np.ndarray, *, tgt_med: float, tgt_min: float,
     `applied`, when a dict, receives the exact correction used -- for the
     mono/additive form `applied["mono_add"]` is the float32 offset -- so a
     virtual normalized frame can replay it (SASPRO_VIRTUAL_NORM_V1).
+
+    `level`, when a dict, receives `level["shift"]`: how far the match moved
+    the frame's background level (as luma for colour). What is measured on
+    the frame afterwards can then still be referred to its own sky
+    (SASPRO_ABE_OWN_SKY_V1).
     """
     if (not img.flags.writeable) or (not img.flags.c_contiguous):
         img = np.ascontiguousarray(img, dtype=np.float32)
@@ -5042,6 +5053,8 @@ def _bg_match_inplace(img: np.ndarray, *, tgt_med: float, tgt_min: float,
         img += _off
         if applied is not None:
             applied["mono_add"] = _off
+        if level is not None:
+            level["shift"] = float(_off)
         return img, f"frame_bg={bg:.6g} target_bg={target:.6g}"
 
     # Sparsity is decided on the subsample (1/9 of the pixels) rather than
@@ -5061,6 +5074,12 @@ def _bg_match_inplace(img: np.ndarray, *, tgt_med: float, tgt_min: float,
         # NaN through, so the old per-channel boolean-mask read-modify-write
         # is unnecessary -- this is bitwise identical and ~25x cheaper.
         img *= scales
+        if level is not None:
+            # a scale, given as the shift it makes at the background level
+            level["shift"] = float(sum(
+                _BG_LUMA_W[c] * (float(tgt_rgb[c]) - float(tgt_rgb[c]) / float(scales[c]))
+                for c in range(3)
+                if np.isfinite(scales[c]) and scales[c] > 0.0 and scales[c] != 1.0))
         return img, ("per-channel [sparse/CFA]  " + "  ".join(
             f"{'RGB'[c]}: scale={scales[c]:.6g}" for c in range(3)))
 
@@ -5068,6 +5087,8 @@ def _bg_match_inplace(img: np.ndarray, *, tgt_med: float, tgt_min: float,
     for c in range(3):
         offs[c] = np.float32(float(tgt_rgb[c]) - _robust_bg(sub[..., c]))
     img += offs
+    if level is not None:
+        level["shift"] = float(sum(_BG_LUMA_W[c] * float(offs[c]) for c in range(3)))
     return img, ("per-channel  " + "  ".join(
         f"{'RGB'[c]}: bg_shift={offs[c]:.6g}" for c in range(3)))
 
@@ -34031,7 +34052,6 @@ class StackingSuiteDialog(QDialog):
 
             # best-scored frame per filter, then that frame's target
             self._norm_target_by_filter = {}   # filter -> (t_med, t_min, t_rgb)
-            self._norm_ped_by_filter = {}      # filter -> pedestal in that level (0-1)
             self._align_det_sigma_by_filter = {}   # filter -> detection sigma
             _best_by_filter = {}               # filter -> (score, fp)
             for _fp in measured_frames:
@@ -34059,10 +34079,6 @@ class StackingSuiteDialog(QDialog):
                             _bimg = np.squeeze(_bimg, axis=-1)
                     _tm, _tmin, _trgb = _compute_norm_target(_bimg)
                     self._norm_target_by_filter[_filt] = (_tm, _tmin, _trgb)
-                    # Every frame of this filter is matched to this frame's
-                    # level, so this frame's pedestal is the pedestal in all
-                    # of them from here on.
-                    self._norm_ped_by_filter[_filt] = _hdr_pedestal01(_bhdr)
 
                     # Per-filter star detection sigma.
                     #
@@ -34180,7 +34196,6 @@ class StackingSuiteDialog(QDialog):
             # stacks mis-oriented.
             ref_pa = self._extract_pa_deg(ref_hdr)
             ref_pierside = self._extract_pierside(ref_hdr)
-            ref_pedestal = _hdr_pedestal01(ref_hdr) if ref_hdr is not None else 0.0
             _pa_txt = (f"{ref_pa:.2f}°" if ref_pa is not None else "(unknown)")
             _ps_txt = (f"{ref_pierside}" if ref_pierside is not None else "(unknown)")
             self.update_status(f"🧭 Reference PA: {_pa_txt}   |   Pier side: {_ps_txt}")
@@ -34835,11 +34850,8 @@ class StackingSuiteDialog(QDialog):
                             _pf_tgt = None
                         if _pf_tgt is not None:
                             _tgt_med, _tgt_min, _tgt_rgb = _pf_tgt
-                            _tgt_ped = self._norm_ped_by_filter.get(
-                                self._norm_filter_by_frame.get(os.path.normpath(fp)), 0.0)
                         else:
                             _tgt_med, _tgt_min, _tgt_rgb = ref_target_median, ref_min, ref_target_medians_rgb
-                            _tgt_ped = ref_pedestal
                         # Brightness normalization is a per-channel SCALAR:
                         # additive for dense frames (a multiplicative scale
                         # cannot equalize an additive sky pedestal across
@@ -34855,9 +34867,11 @@ class StackingSuiteDialog(QDialog):
                         # masked medians and three strided last-axis writes --
                         # ~1.8 s per 26 Mpx OSC frame vs ~0.13 s now.
                         _v_bg = {}
+                        _bg_level = {}
                         img, _bg_dbg = _bg_match_inplace(
                             img, tgt_med=_tgt_med, tgt_min=_tgt_min,
-                            tgt_rgb=_tgt_rgb, applied=_v_bg)
+                            tgt_rgb=_tgt_rgb, applied=_v_bg,
+                            level=_bg_level)
                         if getattr(self, "_norm_dbg_on", False):
                             self.update_status(
                                 f"🔬[04 bg-match] {os.path.basename(fp)} {_bg_dbg}")
@@ -34887,8 +34901,17 @@ class StackingSuiteDialog(QDialog):
                         if abe_enabled:
                             try:
                                 _abe_info: dict = {}
-                                img = _abe_poly2(img, info=_abe_info,
-                                                 pedestal=_tgt_ped, **_abe_kw)
+                                # The strength is a share of this frame's
+                                # OWN sky: the level it had before the
+                                # background match, less its own pedestal.
+                                # (It used to be the level of the frame it
+                                # was matched to, so the reading depended
+                                # on which frame was the reference.)
+                                img = _abe_poly2(
+                                    img, info=_abe_info,
+                                    pedestal=_hdr_pedestal01(hdr),
+                                    level_shift=_bg_level.get("shift", 0.0),
+                                    **_abe_kw)
                                 img = np.asarray(img, dtype=np.float32)
                                 # ABE preserves shape, so this is a no-op that
                                 # costs a shape compare -- kept because the
@@ -34903,7 +34926,8 @@ class StackingSuiteDialog(QDialog):
                                 if _abe_info.get("sky") is not None:
                                     _abe_sky.append((_abe_info["sky"],
                                                      _abe_info.get("pedestal", 0.0),
-                                                     bool(_abe_info.get("noise_floor"))))
+                                                     bool(_abe_info.get("noise_floor")),
+                                                     str(fp)))
                             except Exception as _e_abe:
                                 # A failed gradient removal must not cost the
                                 # frame: keep the normalized pixels and write

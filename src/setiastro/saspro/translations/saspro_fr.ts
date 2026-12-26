@@ -15729,6 +15729,14 @@ Déposer directement sur une image pour les appliquer sans ouvrir l'outil.</tran
       <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
       <translation>Largeur du flou à supprimer, en pixels (la largeur à mi-hauteur d'un point flouté comme l'est cette image).</translation>
     </message>
+    <message>
+      <source>Link</source>
+      <translation>Lier</translation>
+    </message>
+    <message>
+      <source>Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.</source>
+      <translation>Déplace Débruitage luminance et Débruitage couleur ensemble, comme une seule valeur: modifiez l'un des curseurs et l'autre suit. Décochez pour les régler séparément.</translation>
+    </message>
   </context>
   <context>
     <name>CrashDialog</name>
@@ -39370,6 +39378,26 @@ si bien qu'un nouvel empilement ne coûte pas ce temps une seconde fois.</transl
     <message>
       <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
       <translation>Une image reste inchangée quand son gradient ajusté couvre moins que cette fraction de son niveau de ciel (0.010 = 1%). Un piédestal ajouté à la calibration n'est pas compté comme du ciel.</translation>
+    </message>
+    <message>
+      <source>Stacking Run in Progress</source>
+      <translation>Empilement en cours</translation>
+    </message>
+    <message>
+      <source>A stacking run is still working.</source>
+      <translation>Un empilement est encore en cours.</translation>
+    </message>
+    <message>
+      <source>Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.</source>
+      <translation>Arrêter l'empilement et fermer la Stacking Suite? La fenêtre se ferme dès que l'empilement est arrêté.</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>Arrêter et fermer</translation>
+    </message>
+    <message>
+      <source>Keep Running</source>
+      <translation>Laisser tourner</translation>
     </message>
   </context>
   <context>
@@ -105909,6 +105937,26 @@ repliée, ou l'époque de la fiche VSX de l'étoile (maximum de lumière pour un
     <message>
       <source>Opens the Gaia Local Library, where more Gaia XP spectra can be installed. Calibrate again once they are in.</source>
       <translation>Ouvre la Bibliothèque Gaia locale, où d'autres spectres Gaia XP peuvent être installés. Calibrez à nouveau une fois qu'ils sont en place.</translation>
+    </message>
+    <message>
+      <source>Calibration Stars Are Saturated</source>
+      <translation>Étoiles de calibration saturées</translation>
+    </message>
+    <message>
+      <source>Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)</source>
+      <translation>Seules {3} des {0} étoiles ayant un spectre ne sont pas saturées dans cette image. ({1} des {2} étoiles trouvées sont saturées.)</translation>
+    </message>
+    <message>
+      <source>All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)</source>
+      <translation>Les {0} étoiles ayant un spectre sont toutes saturées dans cette image: il n'en reste aucune sur laquelle mesurer une couleur. ({1} des {2} étoiles trouvées sont saturées.)</translation>
+    </message>
+    <message>
+      <source>This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.</source>
+      <translation>Cette image semble étirée: son fond est nettement au-dessus du noir. {0} a besoin de l'image linéaire, lancez-le donc avant tout étirement.</translation>
+    </message>
+    <message>
+      <source>If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.</source>
+      <translation>Si cette image a été étirée, lancez plutôt {0} sur l'image linéaire, avant tout étirement. Si elle est linéaire, les étoiles non saturées sont plus faibles que les spectres installés: les groupes d'étoiles plus faibles de la bibliothèque Gaia les couvrent.</translation>
     </message>
   </context>
   <context>

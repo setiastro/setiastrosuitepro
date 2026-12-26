@@ -28086,3 +28086,29 @@ _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC saturated-calibrators messages, Cosmic Clarity denoise Link box, Stacking Suite stop-and-close prompt.
+_ADDITIONS_2026_12_26_I18N_SYNC = {
+    'CosmicClarityDialogPro': {
+        'Link': '連動',
+        'Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.': '輝度ノイズ除去とカラーノイズ除去を 1 つの量として一緒に動かします。どちらかのスライダーを変えると、もう一方も追従します。別々に設定するにはチェックを外してください。',
+    },
+    'SpectralCalibration': {
+        'Calibration Stars Are Saturated': 'キャリブレーション用の星が飽和しています',
+        'Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)': 'この画像では、スペクトルのある {0} 個の星のうち飽和していないのは {3} 個だけです。(見つかった {2} 個の星のうち {1} 個が飽和しています。)',
+        'All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)': 'この画像では、スペクトルのある {0} 個の星がすべて飽和しており、色を測定できる星が残っていません。(見つかった {2} 個の星のうち {1} 個が飽和しています。)',
+        'This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.': 'この画像はストレッチ済みに見えます: 背景が黒よりかなり高くなっています。{0} にはリニア画像が必要なので、ストレッチの前に実行してください。',
+        "If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.": 'この画像がストレッチ済みの場合は、ストレッチ前のリニア画像で {0} を実行してください。リニア画像の場合は、飽和していない星がインストール済みのスペクトルより暗い星です: Gaia ライブラリのより暗いグループがそれらをカバーします。',
+    },
+    'StackingSuiteDialog': {
+        'Stacking Run in Progress': 'スタッキングを実行中',
+        'A stacking run is still working.': 'スタッキングがまだ実行中です。',
+        'Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.': '実行を停止して Stacking Suite を閉じますか？実行が停止するとすぐにウィンドウが閉じます。',
+        'Stop and Close': '停止して閉じる',
+        'Keep Running': '実行を続ける',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_I18N_SYNC.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

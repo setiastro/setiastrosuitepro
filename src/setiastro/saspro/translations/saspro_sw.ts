@@ -15105,6 +15105,14 @@ Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
       <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
       <translation>Upana wa ukungu wa kuondoa, kwa pikseli (upana kamili katika nusu ya kilele wa nukta iliyofifishwa kama picha hii).</translation>
     </message>
+    <message>
+      <source>Link</source>
+      <translation>Unganisha</translation>
+    </message>
+    <message>
+      <source>Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.</source>
+      <translation>Husogeza Denoise ya Luminance na Denoise ya Rangi pamoja, kama kiasi kimoja: badilisha kitelezi chochote na kingine kitafuata. Ondoa tiki ili kuviweka kila kimoja peke yake.</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -38415,6 +38423,26 @@ kwa hivyo kustack upya hakulipi gharama hiyo tena.</translation>
     <message>
       <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
       <translation>Fremu huachwa bila kubadilishwa wakati gradient yake iliyolinganishwa inapanuka chini ya sehemu hii ya kiwango chake cha anga (0.010 = 1%). Pedestal iliyoongezwa wakati wa calibration haihesabiwi kama anga.</translation>
+    </message>
+    <message>
+      <source>Stacking Run in Progress</source>
+      <translation>Stacking Inaendelea</translation>
+    </message>
+    <message>
+      <source>A stacking run is still working.</source>
+      <translation>Stacking bado inaendelea.</translation>
+    </message>
+    <message>
+      <source>Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.</source>
+      <translation>Simamisha stacking na ufunge Stacking Suite? Dirisha litafungwa mara tu stacking itakaposimama.</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>Simamisha na Funga</translation>
+    </message>
+    <message>
+      <source>Keep Running</source>
+      <translation>Endelea Kuendesha</translation>
     </message>
   </context>
   <context>
@@ -105394,6 +105422,26 @@ nyota inayopiga, wa chini kabisa kwa eclipsing binary).</translation>
     <message>
       <source>Opens the Gaia Local Library, where more Gaia XP spectra can be installed. Calibrate again once they are in.</source>
       <translation>Hufungua Maktaba ya Ndani ya Gaia, ambapo spektra zaidi za Gaia XP zinaweza kusakinishwa. Fanya calibration tena zikishaingia.</translation>
+    </message>
+    <message>
+      <source>Calibration Stars Are Saturated</source>
+      <translation>Nyota za Calibration Zimejaa (Saturated)</translation>
+    </message>
+    <message>
+      <source>Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)</source>
+      <translation>Ni nyota {3} tu kati ya {0} zenye spectrum ambazo hazijajaa (saturated) katika picha hii. (Nyota {1} kati ya {2} zilizopatikana zimejaa.)</translation>
+    </message>
+    <message>
+      <source>All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)</source>
+      <translation>Nyota zote {0} zenye spectrum zimejaa (saturated) katika picha hii, kwa hiyo hakuna iliyobaki ya kupima rangi kutoka kwayo. (Nyota {1} kati ya {2} zilizopatikana zimejaa.)</translation>
+    </message>
+    <message>
+      <source>This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.</source>
+      <translation>Picha hii inaonekana imefanyiwa stretch: mandharinyuma yake iko juu sana ya nyeusi. {0} inahitaji picha ya linear, kwa hiyo iendeshe kabla ya stretch yoyote.</translation>
+    </message>
+    <message>
+      <source>If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.</source>
+      <translation>Ikiwa picha hii imefanyiwa stretch, endesha {0} kwenye picha ya linear badala yake, kabla ya stretch yoyote. Ikiwa ni linear, nyota ambazo hazijajaa ni hafifu kuliko spektra zilizosakinishwa: vikundi vya nyota hafifu zaidi katika Maktaba ya Gaia vinazifunika.</translation>
     </message>
   </context>
   <context>

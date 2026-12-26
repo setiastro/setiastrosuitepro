@@ -1715,7 +1715,9 @@ def _ask_solve_retry(dlg, msgbox, title: str, text: str, tool: str) -> bool:
         return False
     from setiastro.saspro.plate_solution_check import offer_plate_solve
     dm = getattr(dlg, "doc_manager", None)
-    doc = dm.get_active_document() if dm is not None else None
+    doc = getattr(dlg, "_run_doc", None)          # the image this run is pinned to
+    if doc is None:
+        doc = dm.get_active_document() if dm is not None else None
     return offer_plate_solve(dlg, doc, tool=tool, text=text)
 
 
@@ -1734,6 +1736,83 @@ def _gaia_library_action(dlg, role: str = "recommended"):
                   _tr_cal("Opens the Gaia Local Library, where more Gaia XP spectra can be "
                           "installed. Calibrate again once they are in."),
                   run=act.trigger)
+
+
+def _count_spectrum_stars(matches: list, star_list: list) -> int:
+    """How many matched stars have something to predict their colour from: a
+    Gaia XP spectrum in the library, or a spectral type for a template."""
+    n = 0
+    for m in matches:
+        si = int(m.get("sim_index", -1))
+        star = star_list[si] if 0 <= si < len(star_list) else {}
+        if (star.get("gaia_source_id") is not None or m.get("template")
+                or star.get("pickles_match") or star.get("sp_clean")):
+            n += 1
+    return n
+
+
+def _spectrum_stars_saturated(dlg, msgbox, tool: str, n_spec: int, n_left: int,
+                              n_sat: int, n_all: int, img) -> bool:
+    """The saturated-star rule took the calibration stars: `n_left` of the
+    `n_spec` stars that have a spectrum are left. True = a message has been
+    shown and the run stops here.
+
+    Stops when none is left, and when nine in ten are gone from an image that
+    does not look linear. The first case used to run on to "no star has a
+    spectrum" with an offer to install more spectra (a user's NGC 1365 RGB,
+    2026-12-26: 406 Gaia XP stars matched, 1,146 of 3,196 stars saturated, and
+    the message sent him to the Gaia library he already had). The second
+    calibrated a stretched image on the handful of stars left: NGC 6819
+    stretched to a median of 0.25 lost all 719 XP stars and "calibrated" on 5
+    template stars, k_B = 1.47.
+
+    The share of saturated stars cannot tell a stretched image from a deep
+    linear one whose bright stars are all clipped: linear masters lose 1-2 %
+    of their stars to the rule and the same master after an ordinary stretch
+    9-70 %, but a deep linear frame with every star of the installed groups
+    clipped is in that range as well. The background can: first_steps_tour's
+    looks_linear (a median near black). So a linear-looking image with a few
+    stars left calibrates on those, as before, and says so in the log."""
+    if n_spec <= 0 or n_left * 10 > n_spec:
+        return False
+    try:
+        from setiastro.saspro.first_steps_tour import looks_linear
+        linear = bool(looks_linear(img))
+    except Exception:
+        linear = True
+    if n_left and linear:
+        _sfcc_status(dlg, f"{n_spec - n_left:,} of the {n_spec:,} stars with a spectrum are "
+                          f"saturated: calibrating on the {n_left:,} left.")
+        return False
+    _sfcc_status(dlg, f"{n_spec - n_left:,} of the {n_spec:,} stars with a spectrum are saturated "
+                      f"({n_sat:,} of {n_all:,} stars found): not calibrating.")
+    title = _tr_cal("Calibration Stars Are Saturated")
+    counts = (f"{n_spec:,}", f"{n_sat:,}", f"{n_all:,}", f"{n_left:,}")
+    if n_left:
+        text = _tr_cal(
+            "Only {3} of the {0} stars that have a spectrum are not saturated in this image. "
+            "({1} of the {2} stars found are saturated.)").format(*counts)
+    else:
+        text = _tr_cal(
+            "All {0} stars that have a spectrum are saturated in this image, so none is left to "
+            "measure a colour from. ({1} of the {2} stars found are saturated.)").format(*counts)
+    if not linear:
+        text += "\n\n" + _tr_cal(
+            "This image looks stretched: its background sits well above black. {0} needs the "
+            "linear image, so run it before any stretch.").format(tool)
+        msgbox.warning(dlg, title, text)
+        return True
+    text += "\n\n" + _tr_cal(
+        "If this image has been stretched, run {0} on the linear image instead, before any "
+        "stretch. If it is linear, the stars that are not saturated are fainter than the "
+        "spectra installed: the Gaia Library's fainter groups cover them.").format(tool)
+    act = None if getattr(dlg, "_headless", False) else _gaia_library_action(dlg, role="secondary")
+    if act is None:
+        msgbox.warning(dlg, title, text)
+    else:
+        from setiastro.saspro.widgets.action_prompt import ask_action
+        ask_action(dlg, title, text, [act])
+    return True
 
 
 def _sfcc_busy(self, on: bool, msg: str | None = None):
@@ -1971,8 +2050,17 @@ class SFCCDialog(QDialog):
             self.grad_method_combo.currentTextChanged.connect(lambda m: setattr(self, "grad_method", m))
 
     # ── View plumbing ───────────────────────────────────────────────────
+    def _target_document(self):
+        """The image this run works on: the one that was active when Calibrate
+        was pressed, for the whole run (calibrate() pins it); the active image
+        otherwise. Each step used to ask for the active image again, so a
+        click on another view while the stars were being looked up moved the
+        rest of the run onto that view."""
+        doc = getattr(self, "_run_doc", None)
+        return doc if doc is not None else self.doc_manager.get_active_document()
+
     def _get_active_image_and_header(self):
-        doc = self.doc_manager.get_active_document()
+        doc = self._target_document()
         if doc is None:
             return None, None, None
 
@@ -2330,7 +2418,7 @@ class SFCCDialog(QDialog):
 
     def _ensure_plate_solution(self) -> bool:
         """The active view has a celestial WCS, or the user had it solved now."""
-        doc = self.doc_manager.get_active_document()
+        doc = self._target_document()
         if doc is None or getattr(doc, "image", None) is None:
             from setiastro.saspro.widgets.action_prompt import offer_open_image
             offer_open_image(self, self.tr("No Image"))
@@ -2382,7 +2470,15 @@ class SFCCDialog(QDialog):
         colour and show every chart. Was Step 1 + Step 2."""
         if getattr(self, "_running", False) or not self._check_chain():
             return
-        if not self._ensure_plate_solution():
+        doc = self.doc_manager.get_active_document()
+        self._run_doc = doc                  # the whole run works on this image
+        try:
+            solved = self._ensure_plate_solution()
+        except Exception:
+            self._run_doc = None
+            raise
+        if not solved:
+            self._run_doc = None
             return
         t0 = time.perf_counter()
         self._one_click = True
@@ -2395,11 +2491,12 @@ class SFCCDialog(QDialog):
             if self.star_list:
                 ok = bool(self.run_spcc())
         finally:
+            self._run_doc = None
             self._one_click = False
             self._set_running(False)
         if ok:
             self._show_results(time.perf_counter() - t0)
-            self._run_state.mark_done(self.doc_manager.get_active_document())
+            self._run_state.mark_done(doc)
 
     def _show_results(self, seconds: float):
         r = self._last_result or {}
@@ -4125,7 +4222,7 @@ class SFCCDialog(QDialog):
             QMessageBox.warning(self, self.tr("Error"), self.tr("Select a sensor QE curve."))
             return
 
-        doc = self.doc_manager.get_active_document()
+        doc = self._target_document()
         if doc is None or doc.image is None:
             from setiastro.saspro.widgets.action_prompt import offer_open_image
             offer_open_image(self, self.tr("No Image"))
@@ -4246,6 +4343,8 @@ class SFCCDialog(QDialog):
             return
 
         # ── Saturated stars out, before the cap so it still fills ─────────
+        n_all = len(raw_matches)
+        n_spec = _count_spectrum_stars(raw_matches, self.star_list)
         n_sat = drop_saturated_matches(sat_src, raw_matches)
         if n_sat:
             _sfcc_status(self, f"Left out {n_sat} saturated or nearly saturated stars "
@@ -4253,6 +4352,10 @@ class SFCCDialog(QDialog):
         if not raw_matches:
             QMessageBox.warning(self, self.tr("No Matches"),
                 self.tr("Every matched star is saturated: there is none to measure a colour from."))
+            return
+        if _spectrum_stars_saturated(self, QMessageBox, "SPCC", n_spec,
+                                     _count_spectrum_stars(raw_matches, self.star_list),
+                                     n_sat, n_all, sat_src):
             return
 
         # ── Cap to brightest 500 by SEP flux ──────────────────────────────

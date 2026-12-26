@@ -28407,3 +28407,29 @@ _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC saturated-calibrators messages, Cosmic Clarity denoise Link box, Stacking Suite stop-and-close prompt.
+_ADDITIONS_2026_12_26_I18N_SYNC = {
+    'CosmicClarityDialogPro': {
+        'Link': 'ربط',
+        'Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.': 'يحرّك إزالة ضوضاء النصوع وإزالة ضوضاء اللون معاً كمقدار واحد: غيّر أيّاً من المنزلقين فيتبعه الآخر. ألغِ التحديد لضبطهما كلٌّ على حدة.',
+    },
+    'SpectralCalibration': {
+        'Calibration Stars Are Saturated': 'نجوم المعايرة مشبعة',
+        'Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)': '{3} فقط من أصل {0} نجماً لها طيف غير مشبعة في هذه الصورة. ({1} من أصل {2} نجماً تم العثور عليها مشبعة.)',
+        'All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)': 'كل النجوم الـ {0} التي لها طيف مشبعة في هذه الصورة، فلم يبقَ نجم يمكن قياس اللون منه. ({1} من أصل {2} نجماً تم العثور عليها مشبعة.)',
+        'This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.': 'تبدو هذه الصورة ممددة: خلفيتها أعلى بوضوح من الأسود. يحتاج {0} إلى الصورة الخطية، لذا شغّله قبل أي تمديد.',
+        "If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.": 'إذا كانت هذه الصورة قد مُدِّدت، فشغّل {0} على الصورة الخطية قبل أي تمديد. وإذا كانت خطية، فالنجوم غير المشبعة أخفت من الأطياف المثبتة: مجموعات النجوم الأخفت في مكتبة Gaia تغطيها.',
+    },
+    'StackingSuiteDialog': {
+        'Stacking Run in Progress': 'التكديس قيد التنفيذ',
+        'A stacking run is still working.': 'ما زالت عملية تكديس تعمل.',
+        'Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.': 'إيقاف العملية وإغلاق Stacking Suite؟ تُغلق النافذة فور توقف العملية.',
+        'Stop and Close': 'إيقاف وإغلاق',
+        'Keep Running': 'متابعة التشغيل',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_I18N_SYNC.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

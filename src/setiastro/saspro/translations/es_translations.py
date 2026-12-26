@@ -28465,3 +28465,29 @@ _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC saturated-calibrators messages, Cosmic Clarity denoise Link box, Stacking Suite stop-and-close prompt.
+_ADDITIONS_2026_12_26_I18N_SYNC = {
+    'CosmicClarityDialogPro': {
+        'Link': 'Vincular',
+        'Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.': 'Mueve Reducción de ruido de luminancia y Reducción de ruido de color juntos, como una sola cantidad: cambie cualquiera de los controles deslizantes y el otro lo sigue. Desmarque para ajustarlos por separado.',
+    },
+    'SpectralCalibration': {
+        'Calibration Stars Are Saturated': 'Las estrellas de calibración están saturadas',
+        'Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)': 'Solo {3} de las {0} estrellas que tienen espectro no están saturadas en esta imagen. ({1} de las {2} estrellas encontradas están saturadas.)',
+        'All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)': 'Las {0} estrellas que tienen espectro están todas saturadas en esta imagen, así que no queda ninguna de la que medir un color. ({1} de las {2} estrellas encontradas están saturadas.)',
+        'This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.': 'Esta imagen parece estirada: su fondo está muy por encima del negro. {0} necesita la imagen lineal, así que ejecútelo antes de cualquier estirado.',
+        "If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.": 'Si esta imagen se ha estirado, ejecute {0} en la imagen lineal, antes de cualquier estirado. Si es lineal, las estrellas que no están saturadas son más débiles que los espectros instalados: los grupos de estrellas más débiles de la Biblioteca Gaia las cubren.',
+    },
+    'StackingSuiteDialog': {
+        'Stacking Run in Progress': 'Apilado en curso',
+        'A stacking run is still working.': 'Un apilado sigue en marcha.',
+        'Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.': '¿Detener el apilado y cerrar Stacking Suite? La ventana se cierra en cuanto el apilado se haya detenido.',
+        'Stop and Close': 'Detener y cerrar',
+        'Keep Running': 'Seguir ejecutando',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_I18N_SYNC.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

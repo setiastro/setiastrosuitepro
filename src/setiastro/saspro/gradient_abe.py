@@ -495,11 +495,17 @@ def remove_poly2_gradient_abe(
     seed: int | None = None,
     info: dict | None = None,
     pedestal: float = 0.0,
+    level_shift: float = 0.0,
 ) -> np.ndarray:
     """pedestal: the part of this frame's background level that is not sky
     (what calibration added), on the frame's own scale. It is left out of
     the level the gradient strength is a share of; the pixels are corrected
-    the same way whatever it is."""
+    the same way whatever it is.
+
+    level_shift: what a background match added to this frame's level before
+    it got here (negative when the match lowered it). It is taken back out,
+    so the strength is a share of the frame's OWN sky and not of the level
+    it was matched to (SASPRO_ABE_OWN_SKY_V1)."""
     if image is None:
         return image
 
@@ -583,7 +589,19 @@ def remove_poly2_gradient_abe(
             ped = 0.0
     except Exception:
         ped = 0.0
-    sky = bg_med - ped
+    # A background-matched frame sits at the level of the frame it was
+    # matched to, not at its own. Against that level one and the same
+    # gradient reads 30 % under a dark reference and 6 % under a bright
+    # one, and with a reference darker than the pixel noise every frame of
+    # the run falls to the noise floor below. The match is a shift, so
+    # taking it back out gives the level the frame had on its own.
+    try:
+        shift = float(level_shift or 0.0)
+        if not np.isfinite(shift):
+            shift = 0.0
+    except Exception:
+        shift = 0.0
+    sky = bg_med - shift - ped
     noise = _pixel_noise(work)
     sky_ref = max(sky, noise, 1e-6)
     rel_amp = float((p95 - p5) / sky_ref)
@@ -658,8 +676,10 @@ def strength_report(meas, min_strength, nights=None, max_nights: int = 40,
     remove_poly2_gradient_abe. strength is the fitted gradient's 5-95 %
     span over the frame's sky level -- the number "Skip if strength <" is
     compared with. nights: {path: 'YYYY-MM-DD'}, optional. sky: optional
-    [(sky level, pedestal left out, noise floor used)] per frame, on the
-    0-1 scale, for the line that says what the percentages refer to.
+    [(sky level, pedestal left out, noise floor used[, path])] per frame,
+    on the 0-1 scale, for the line that says what the percentages refer
+    to. Each frame has its own sky level, so with the paths given the
+    level is also printed night by night.
 
     A run used to report "N ok" for corrected and skipped frames alike
     and never printed a strength, so the only way to find a threshold was
@@ -687,40 +707,65 @@ def strength_report(meas, min_strength, nights=None, max_nights: int = 40,
         f"min {pct.min():.2f}%, median {float(np.median(pct)):.2f}%, max {pct.max():.2f}%.",
     ]
     try:
-        sk = [(float(a), float(b), bool(c)) for a, b, c in (sky or ())]
+        sk = [(float(x[0]), float(x[1]), bool(x[2]),
+               (x[3] if len(x) > 3 else None)) for x in (sky or ())]
     except Exception:
         sk = []
+    sky_of = {}          # path -> (level in ADU, noise floor used)
     if sk:
-        lv = float(np.median([x[0] for x in sk])) * 65535.0
-        pd = float(np.median([x[1] for x in sk])) * 65535.0
-        nf = sum(1 for x in sk if x[2])
-        ped_note = (f" (the pedestal, {pd:.0f} ADU, is not counted as sky)"
-                    if pd > 0.0 else "")
-        if nf >= len(sk):
+        # frames measured against their own sky, and those too dark for it
+        real = np.array([x[0] for x in sk if not x[2]], dtype=np.float64) * 65535.0
+        nf = len(sk) - int(real.size)
+        peds = np.array([x[1] for x in sk], dtype=np.float64) * 65535.0
+        if peds.max() <= 0.0:
+            ped_note = ""
+        elif peds.max() - peds.min() < 0.5:
+            ped_note = (f" (the pedestal, {float(np.median(peds)):.0f} ADU, "
+                        f"is not counted as sky)")
+        else:
+            ped_note = (f" (the pedestal, {peds.min():.0f} to {peds.max():.0f} "
+                        f"ADU, is not counted as sky)")
+        if not real.size:
             # Every frame's sky is under its own pixel noise: the level
             # printed is that noise, so do not call it the sky.
+            lv = float(np.median([x[0] for x in sk])) * 65535.0
             ln = (f"\U0001F308 The sky is darker than the pixel noise in every "
-                  f"frame, so the percentages refer to the pixel noise, "
-                  f"{lv:.0f} ADU{ped_note}")
+                  f"frame, so each percentage refers to the frame's pixel "
+                  f"noise, {lv:.0f} ADU at the median{ped_note}")
         else:
-            ln = (f"\U0001F308 Sky level the percentages refer to: "
-                  f"{lv:.0f} ADU{ped_note}")
+            ln = (f"\U0001F308 Each percentage refers to the frame's own sky "
+                  f"level, taken before the background match: "
+                  f"{real.min():.0f} to {real.max():.0f} ADU, median "
+                  f"{float(np.median(real)):.0f} ADU{ped_note}")
             if nf:
                 ln += (f"; {nf} frame{'s' if nf != 1 else ''} too dark for "
                        f"that, measured against the pixel noise instead")
         lines.append(ln + ".")
+        for x in sk:
+            if x[3] is not None:
+                sky_of[x[3]] = (x[0] * 65535.0, x[2])
     if nights:
         by = {}
         for p, s, a in vals:
-            by.setdefault(nights.get(p) or "no date", []).append((s, a))
+            by.setdefault(nights.get(p) or "no date", []).append((s, a, p))
         if len(by) >= 2:
             lines.append("\U0001F308 By night:")
             keys = sorted(by, key=lambda k: (k == "no date", k))
             for k in keys[:max_nights]:
                 g = np.array([x[0] for x in by[k]], dtype=np.float64)
                 fx = sum(1 for x in by[k] if x[1])
+                # the night's own sky level, which the percentages refer to
+                sk_n = [sky_of[x[2]] for x in by[k] if x[2] in sky_of]
+                sk_real = [v for v, fl in sk_n if not fl]
+                if sk_real:
+                    sky_txt = f"sky {float(np.median(sk_real)):.0f} ADU, "
+                elif sk_n:
+                    sky_txt = "sky under the pixel noise, "
+                else:
+                    sky_txt = ""
                 lines.append(
                     f"      {k}: {len(g)} frame{'s' if len(g) != 1 else ''}, "
+                    f"{sky_txt}"
                     f"gradient {g.min():.2f}% to {g.max():.2f}% "
                     f"(median {float(np.median(g)):.2f}%), {fx} corrected")
             if len(keys) > max_nights:

@@ -201,6 +201,8 @@ from setiastro.saspro.sfcc import (
     sep_detect_auto_sigma,
     measure_stars_rgb_photometry,
     drop_saturated_matches,
+    _count_spectrum_stars,
+    _spectrum_stars_saturated,
     _read_sasp_tables,
     _SimbadPrefetch,
     _primary_button_sheet,
@@ -2738,7 +2740,7 @@ class SSSCDialog(QDialog):
 
     def _ensure_plate_solution(self) -> bool:
         """The active view has a celestial WCS, or the user had it solved now."""
-        doc = self.doc_manager.get_active_document()
+        doc = self._target_document()
         if doc is None or getattr(doc, "image", None) is None:
             from setiastro.saspro.widgets.action_prompt import offer_open_image
             offer_open_image(self, self.tr("No Image"))
@@ -2781,7 +2783,14 @@ class SSSCDialog(QDialog):
                 "SSSC calibrates color images, and the active image is mono. Click the window of a "
                 "color (RGB) image so it is the active image, then Calibrate again."))
             return
-        if not self._ensure_plate_solution():
+        self._run_doc = doc                  # the whole run works on this image
+        try:
+            solved = self._ensure_plate_solution()
+        except Exception:
+            self._run_doc = None
+            raise
+        if not solved:
+            self._run_doc = None
             return
         t0 = time.perf_counter()
         self._one_click = True
@@ -2794,11 +2803,12 @@ class SSSCDialog(QDialog):
             if self.star_list:
                 ok = bool(self.run_sssc())
         finally:
+            self._run_doc = None
             self._one_click = False
             self._set_running(False)
         if ok:
             self._show_results(time.perf_counter() - t0)
-            self._run_state.mark_done(self.doc_manager.get_active_document())
+            self._run_state.mark_done(doc)
 
     def _show_results(self, seconds: float):
         r = self._last_result or {}
@@ -3068,8 +3078,17 @@ class SSSCDialog(QDialog):
 
     # ── View plumbing ─────────────────────────────────────────────────────────
 
+    def _target_document(self):
+        """The image this run works on: the one that was active when Calibrate
+        was pressed, for the whole run (calibrate() pins it); the active image
+        otherwise. Each step used to ask for the active image again, so a
+        click on another view while the stars were being looked up moved the
+        rest of the run onto that view."""
+        doc = getattr(self, "_run_doc", None)
+        return doc if doc is not None else self.doc_manager.get_active_document()
+
     def _get_active_image_and_header(self):
-        doc = self.doc_manager.get_active_document()
+        doc = self._target_document()
         if doc is None:
             return None, None, None
         img  = doc.image
@@ -3206,7 +3225,7 @@ class SSSCDialog(QDialog):
         """Step 0: plate-solve the active document in place so Step 1 has a WCS."""
         from setiastro.saspro.plate_solver import plate_solve_doc_inplace
 
-        doc = self.doc_manager.get_active_document()
+        doc = self._target_document()
         if doc is None or getattr(doc, "image", None) is None:
             from setiastro.saspro.widgets.action_prompt import offer_open_image
             offer_open_image(self, self.tr("No Image"))
@@ -3984,7 +4003,7 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
             QMessageBox.warning(self, self.tr("Error"), self.tr("Select a white reference SED."))
             return
 
-        doc = self.doc_manager.get_active_document()
+        doc = self._target_document()
         if doc is None or doc.image is None:
             from setiastro.saspro.widgets.action_prompt import offer_open_image
             offer_open_image(self, self.tr("No Image"))
@@ -4086,6 +4105,8 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
             return
 
         # Saturated stars out, before the cap so it still fills.
+        n_all = len(raw_matches)
+        n_spec = _count_spectrum_stars(raw_matches, self.star_list)
         n_sat = drop_saturated_matches(sat_src, raw_matches)
         if n_sat:
             _sfcc_status(self, f"Left out {n_sat} saturated or nearly saturated stars "
@@ -4093,6 +4114,10 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
         if not raw_matches:
             QMessageBox.warning(self, self.tr("No Matches"),
                 self.tr("Every matched star is saturated: there is none to measure a colour from."))
+            return
+        if _spectrum_stars_saturated(self, QMessageBox, "SSSC", n_spec,
+                                     _count_spectrum_stars(raw_matches, self.star_list),
+                                     n_sat, n_all, sat_src):
             return
 
         MAX_PHOT_STARS = int(self.max_stars_spin.value()) if hasattr(self, "max_stars_spin") else 500
