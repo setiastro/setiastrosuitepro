@@ -268,6 +268,7 @@ from setiastro.saspro.torch_rejection import (
     # duplicated critical-value table or a different convergence rule is not a
     # cosmetic difference — it costs the user the GPU.
     esd_critical_values as _esd_critical_values,
+    ESD_MAX_BRIDGE as _ESD_MAX_BRIDGE,
     _CONVERGENCE_MIN_ITERS,
     _WINSOR_CONV_TOL,
 )
@@ -4633,8 +4634,10 @@ def esd_clip_weighted_np(ts, weights, threshold=3.0, esd_bonferroni=False):
     Generalized ESD (Rosner), externally studentized, vectorized per pixel.
     Sequentially removes the most extreme remaining value and tests it
     against the leave-one-out mean/std of the remaining sample (defeats
-    masking); no early stop — the outlier count is the largest step whose
-    test passed.
+    masking). The outlier count is the last step whose test passed that is
+    reached without more than ESD_MAX_BRIDGE failed steps in a row: the test
+    steps over a few failures (trails hiding each other), not over a whole
+    sub-population of frames (see torch_rejection.ESD_MAX_BRIDGE).
 
     Critical values come from torch_rejection.esd_critical_values so this and
     the GPU reducer cannot drift apart; see that function for what `threshold`
@@ -4652,7 +4655,10 @@ def esd_clip_weighted_np(ts, weights, threshold=3.0, esd_bonferroni=False):
     active = valid.copy()
     # int16 mirrors the GPU branch; step indices <= F/2 cannot overflow a short.
     removed_step = np.full(ts.shape, -1, dtype=np.int16)
-    passed = np.zeros((max_out,) + ts.shape[1:], dtype=bool)
+    # per pixel: the last counted passing step (else -1) and the steps failed
+    # in a row since it, statement for statement as in the GPU branch
+    jstar = np.full(ts.shape[1:], -1, dtype=np.int16)
+    run = np.zeros(ts.shape[1:], dtype=np.int16)
 
     with np.errstate(all="ignore"):
         for j in range(max_out):
@@ -4682,15 +4688,15 @@ def esd_clip_weighted_np(ts, weights, threshold=3.0, esd_bonferroni=False):
 
             # indexed by the PRE-removal active count, which is exactly `n`
             lam = crit_by_n[np.clip(n.astype(np.int64), 0, F)]
-            passed[j] = can & (R > lam)
+            pass_j = can & (run <= _ESD_MAX_BRIDGE) & (R > lam)
+            jstar = np.where(pass_j, np.int16(j), jstar)
+            run = np.where(pass_j, np.int16(0), run + np.int16(1))
 
             hit = np.zeros_like(active)
             np.put_along_axis(hit, idx[None], can[None], axis=0)
             active &= ~hit
             removed_step = np.where(hit, np.int16(j), removed_step)
 
-        steps = np.arange(max_out, dtype=np.int16).reshape((max_out,) + (1,) * (ts.ndim - 1))
-        jstar = np.where(passed, steps, np.int16(-1)).max(axis=0)
         keep = valid & ((removed_step < 0) | (removed_step > jstar[None]))
 
         x = np.where(valid, ts, np.nan)

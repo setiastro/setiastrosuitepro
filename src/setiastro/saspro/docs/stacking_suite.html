@@ -775,7 +775,7 @@ GPU wins: 4 workers, 48.47 frames/s &mdash; 1.60x the best CPU (32 workers, 30.6
 <p>Median center, std of the kept sample, monotone shrink (rejected pixels stay rejected across iterations), weighted mean of survivors.</p>
 
 <h4>Extreme Studentized Deviate (ESD)</h4>
-<p>Generalized ESD (Rosner), externally studentized, vectorized per pixel. Sequentially removes the most extreme remaining value and tests it against the leave-one-out mean/std of the remaining sample (defeats masking); no early stop &mdash; the outlier count is the largest step whose test passed. The critical value adjusts for sample size:</p>
+<p>Generalized ESD (Rosner), externally studentized, vectorized per pixel. Sequentially removes the most extreme remaining value and tests it against the leave-one-out mean/std of the remaining sample (defeats masking). The outlier count is the last step whose test passed, and the test may step over at most two failed steps in a row to reach it. That is enough for a few trails on one pixel that hide each other, and not enough to remove a whole group of frames that agree with each other (one side of a meridian flip, a session at another camera angle): such a group is blended in at its weight. The critical value adjusts for sample size:</p>
 <div class="matheq">R = \frac{|x_i - \overline{x}|}{s},\quad R > \lambda_{n,\alpha}</div>
 <div class="matheq">\lambda_{n,\alpha} = t_{n-2,\,1-\alpha}</div>
 <p>so your <code>threshold</code> keeps its literal &ldquo;sigmas&rdquo; meaning on large stacks and inflates automatically on small ones (controls the false-rejection cascade a fixed cutoff would cause).</p>
