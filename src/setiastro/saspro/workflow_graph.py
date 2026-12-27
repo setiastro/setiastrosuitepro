@@ -450,15 +450,14 @@ def tool_payloads(md) -> List[dict]:
     """[{command_id, preset, name}] for a catalog drag, a shortcut, or an expanded bundle."""
     if md is None:
         return []
-    if md.hasFormat(WORKFLOW_MIME):
-        try:
-            cid = bytes(md.data(WORKFLOW_MIME)).decode("utf-8").strip()
-        except Exception:
-            cid = ""
-        return [{"command_id": cid, "preset": {}, "name": ""}] if cid else []
-
     mc = _shortcut_mime()
     if not (mc and md.hasFormat(mc)):
+        if md.hasFormat(WORKFLOW_MIME):
+            try:
+                cid = bytes(md.data(WORKFLOW_MIME)).decode("utf-8").strip()
+            except Exception:
+                cid = ""
+            return [{"command_id": cid, "preset": {}, "name": ""}] if cid else []
         return []
     try:
         from setiastro.saspro.shortcuts import _unpack_cmd_payload

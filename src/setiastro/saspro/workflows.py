@@ -819,6 +819,112 @@ def _get_script_manager(main):
 # Drag source tree
 # -----------------------------------------------------------------------------
 
+def _capture_live_preset(command_id: str) -> dict:
+    """The settings a tool window currently shows, as a drop preset.
+
+    Mirrors dragging the tool's own grip into a Function Bundle, so a tool
+    added from the catalog carries its submode and hyperparameters too."""
+    raw = str(command_id or "").strip()
+    if not raw:
+        return {}
+    try:
+        from setiastro.saspro.command_ids import normalize_command_id
+        cid = normalize_command_id(raw)
+    except Exception:
+        cid = raw
+    try:
+        from PyQt6.QtWidgets import QApplication
+    except Exception:
+        return {}
+    for w in QApplication.topLevelWidgets():
+        try:
+            if not w.isVisible():
+                continue
+        except Exception:
+            continue
+        handle = getattr(w, "preset_drag_handle", None)
+        if handle is None:
+            continue
+        try:
+            handle_cid = str(getattr(handle, "_command_id", ""))
+            try:
+                from setiastro.saspro.command_ids import normalize_command_id
+                handle_cid = normalize_command_id(handle_cid)
+            except Exception:
+                pass
+            if handle_cid != cid:
+                continue
+            preset = handle._build_preset()
+        except Exception:
+            continue
+        if isinstance(preset, dict) and preset:
+            return dict(preset)
+    try:
+        from PyQt6.QtCore import QSettings
+        raw_preset = QSettings().value(f"presets/{raw}", "", type=str) or ""
+        preset = json.loads(raw_preset) if raw_preset else {}
+        return dict(preset) if isinstance(preset, dict) else {}
+    except Exception:
+        return {}
+
+
+def _edit_preset_for_tool(parent, command_id: str, current: dict) -> tuple:
+    """(preset, changed) for a step. Uses the tool's own editor, else a JSON
+    editor, so every tool can carry its settings into the workflow."""
+    cid = str(command_id or "")
+    current = dict(current) if isinstance(current, dict) else {}
+    try:
+        from setiastro.saspro.shortcuts import (
+            _has_preset_editor_for_command, _open_preset_editor_for_command)
+    except Exception:
+        _has_preset_editor_for_command = None
+        _open_preset_editor_for_command = None
+
+    if (callable(_has_preset_editor_for_command)
+            and _has_preset_editor_for_command(cid)
+            and callable(_open_preset_editor_for_command)):
+        result = _open_preset_editor_for_command(parent, cid, current)
+        return (dict(result) if isinstance(result, dict) else None), result is not None
+
+    seed = json.dumps(current, ensure_ascii=False, indent=2)
+    while True:
+        dlg = QDialog(parent)
+        dlg.setWindowTitle(_tr("Edit Preset"))
+        lay = QVBoxLayout(dlg)
+        lay.addWidget(QLabel(_tr(
+            "Edit this step's preset as JSON. The keys are the same ones the tool's "
+            "own shortcut uses.")))
+        edit = QTextEdit(dlg)
+        edit.setAcceptRichText(False)
+        edit.setPlainText(seed)
+        lay.addWidget(edit, 1)
+        btns = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel,
+            parent=dlg)
+        btns.accepted.connect(dlg.accept)
+        btns.rejected.connect(dlg.reject)
+        lay.addWidget(btns)
+        accepted = dlg.exec() == QDialog.DialogCode.Accepted
+        text = edit.toPlainText().strip()
+        dlg.deleteLater()
+        if not accepted:
+            return None, False
+        if not text:
+            return {}, True
+        try:
+            value = json.loads(text)
+        except Exception as e:
+            if ask_action(parent, _tr("Invalid JSON"),
+                          _tr("Could not parse JSON:\n{0}").format(e), [
+                    Action("edit", _tr("Fix the JSON"), "recommended",
+                           _tr("Reopens the editor with your text, to correct it.")),
+                ]) != "edit":
+                return None, False
+            seed = text
+            continue
+        return (dict(value) if isinstance(value, dict) else {}), True
+
+
 class WorkflowToolTree(QTreeWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -827,15 +933,23 @@ class WorkflowToolTree(QTreeWidget):
         self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.setUniformRowHeights(True)
 
-    def mimeData(self, items: List[QTreeWidgetItem]) -> QMimeData:
+    def _payload_mime(self, cid: str) -> QMimeData:
         md = QMimeData()
-        if not items:
-            return md
-        item = items[0]
-        cid = item.data(0, Qt.ItemDataRole.UserRole)
-        if cid:
-            md.setData(WORKFLOW_MIME, str(cid).encode("utf-8"))
+        md.setData(WORKFLOW_MIME, str(cid).encode("utf-8"))
+        try:
+            from setiastro.saspro.dnd_mime import MIME_CMD
+            preset = _capture_live_preset(str(cid))
+            md.setData(MIME_CMD, json.dumps(
+                {"command_id": str(cid), "preset": preset}).encode("utf-8"))
+        except Exception:
+            pass
         return md
+
+    def mimeData(self, items: List[QTreeWidgetItem]) -> QMimeData:
+        if not items:
+            return QMimeData()
+        cid = items[0].data(0, Qt.ItemDataRole.UserRole)
+        return self._payload_mime(str(cid)) if cid else QMimeData()
 
     def startDrag(self, supportedActions):
         item = self.currentItem()
@@ -846,8 +960,7 @@ class WorkflowToolTree(QTreeWidget):
             return
 
         drag = QDrag(self)
-        md = QMimeData()
-        md.setData(WORKFLOW_MIME, str(cid).encode("utf-8"))
+        md = self._payload_mime(str(cid))
         drag.setMimeData(md)
 
         icon = item.icon(0)
@@ -954,9 +1067,11 @@ class WorkflowLaneList(QListWidget):
 
     def dropEvent(self, event):
         md = event.mimeData()
+        mc = self._shortcut_mime()
 
-        # external tool catalog drop (bare command_id from the tool tree)
-        if md.hasFormat(WORKFLOW_MIME):
+        # external tool catalog drop. When the catalog also captured the live
+        # tool's settings, the MIME_CMD branch below carries them, so it wins.
+        if md.hasFormat(WORKFLOW_MIME) and not (mc and md.hasFormat(mc)):
             try:
                 cid = bytes(md.data(WORKFLOW_MIME)).decode("utf-8")
             except Exception:
@@ -971,7 +1086,6 @@ class WorkflowLaneList(QListWidget):
                 return
 
         # preset grip / desktop-shortcut drop ({command_id, preset})
-        mc = self._shortcut_mime()
         if mc and md.hasFormat(mc):
             cid, preset = "", {}
             try:
@@ -1145,6 +1259,15 @@ def _derive_step_label(command_id: str, preset: dict, catalog) -> str:
         return f"Cosmic Clarity{' 5' if ai5 else ''} — {m}" if m else (base or "Cosmic Clarity")
     if command_id == "syqontools":
         fam = str(p.get("family", "")).lower()
+        model = str(p.get("studio_model", "") or p.get("parallax_model", "")).lower()
+        if fam == "studio" or model:
+            m = {
+                "prism-essential": "Prism Denoise", "prism-advanced": "Prism Denoise",
+                "prism-ultra": "Prism Denoise", "prism-max": "Prism Denoise",
+                "prism-legacy-v1": "Prism Denoise", "prism-legacy-v2": "Prism Denoise",
+                "parallax": "Parallax", "axiom": "Starless", "deep-gradient": "Deep Gradient",
+            }.get(model)
+            return f"SyQon — {m}" if m else (base or "SyQon Studio")
         f = {"denoise": "Prism Denoise", "sharpening": "Parallax",
              "starless": "Starless"}.get(fam)
         return f"SyQon — {f}" if f else (base or "SyQon Tools")
@@ -3080,10 +3203,12 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         cid = item.data(0, Qt.ItemDataRole.UserRole)
         if not cid:
             return
+        preset = _capture_live_preset(str(cid))
         if self.view_mode() == "graph":
-            self.graph_add_tool(str(cid))
+            self.graph_add_tool(str(cid), preset=preset)
         else:
-            self.add_step_by_command_id(str(cid), **self._new_tool_placement())
+            self.add_step_by_command_id(
+                str(cid), preset=preset, **self._new_tool_placement())
 
     def _add_selected_tool(self):
         item = self.tool_tree.currentItem()
@@ -3157,15 +3282,10 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
             return
         current = item.data(Qt.ItemDataRole.UserRole + 8)
         current = dict(current) if isinstance(current, dict) else {}
-        try:
-            from setiastro.saspro.shortcuts import _open_preset_editor_for_command
-        except Exception:
-            QMessageBox.information(self, self.tr("Edit Preset"), self.tr("No preset editor is available."))
+        result, changed = _edit_preset_for_tool(self, cid, current)
+        if not changed:
             return
-        result = _open_preset_editor_for_command(self, cid, current)
-        if result is None:
-            return  # cancelled or no editor for this tool
-        item.setData(Qt.ItemDataRole.UserRole + 8, dict(result))
+        item.setData(Qt.ItemDataRole.UserRole + 8, dict(result or {}))
         self.sync_steps_from_ui()
         self.refresh_workflow_view()
         self._update_selected_step_info()
@@ -3634,15 +3754,11 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         if not (0 <= index < len(step.alternatives)):
             return
         alt = step.alternatives[index]
-        try:
-            from setiastro.saspro.shortcuts import _open_preset_editor_for_command
-        except Exception:
-            QMessageBox.information(self, self.tr("Edit Preset"), self.tr("No preset editor is available."))
+        result, changed = _edit_preset_for_tool(
+            self, alt.command_id, dict(alt.preset or {}))
+        if not changed:
             return
-        result = _open_preset_editor_for_command(self, alt.command_id, dict(alt.preset or {}))
-        if result is None:
-            return
-        alt.preset = dict(result)
+        alt.preset = dict(result or {})
         self._rewrite_step_item(item, step)
 
     def _mark_selected_complete(self):
@@ -3764,18 +3880,21 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
     def _graph_complete_selected(self):
         self._mark_selected_complete()
 
-    def graph_add_tool(self, command_id: str):
+    def graph_add_tool(self, command_id: str, preset: Optional[dict] = None):
         """Palette double-click: into the selected choice, else just below the selected step."""
+        if preset is None:
+            preset = _capture_live_preset(command_id)
+        preset = dict(preset or {})
         place = self._new_tool_placement()
         item, step = self._step_from_current_item()
         lst = self._current_list()
         if place or step is None or lst is None:
-            self.add_step_by_command_id(command_id, **place)
+            self.add_step_by_command_id(command_id, preset=preset, **place)
             return
         top_rows = [r for r in range(lst.count())
                     if not str(lst.item(r).data(Qt.ItemDataRole.UserRole + 11) or "")]
         here = lst.row(item)
-        self.graph_insert([{"command_id": command_id}], lst.lane_name,
+        self.graph_insert([{"command_id": command_id, "preset": preset}], lst.lane_name,
                           sum(1 for r in top_rows if r <= here))
 
     def _unique_lane_name(self, base: str) -> str:
