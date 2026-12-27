@@ -2309,6 +2309,10 @@ def _push_new_doc(main, file_path: str, source_doc=None):
                 new_doc.changed.emit()
             except Exception as e:
                 print(f"[RC-Astro] _push_new_doc rename failed: {e}")
+            # The caller applies the starless result first, so the copied
+            # history already ends with this tool's removal step.
+            from setiastro.saspro.doc_manager import inherit_history
+            inherit_history(new_doc, source_doc)
         if new_doc is not None and source_doc is not None:
             # the parent's Display-Stretch, not one measured on the stars pixels
             from setiastro.saspro.remove_stars import _share_display_stretch

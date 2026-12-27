@@ -2362,6 +2362,8 @@ class CosmicClarityDialogPro(QDialog):
                 "original_header": getattr(self.doc, "original_header", None),
             }
             new_doc = dm.open_array(np.asarray(arr, dtype=np.float32), metadata=meta, title=f"{base}_{suffix}")
+            from setiastro.saspro.doc_manager import inherit_history
+            inherit_history(new_doc, self.doc)
             if hasattr(mw, "_spawn_subwindow_for"):     # as _spawn_new_doc_from_numpy does
                 mw._spawn_subwindow_for(new_doc)
         except Exception as e:
@@ -2903,7 +2905,7 @@ class CosmicClarityDialogPro(QDialog):
 
         create_new = (self.cmb_target.currentIndex() == 1)
         if create_new:
-            ok = self._spawn_new_doc_from_numpy(out_arr, step_title)
+            ok = self._spawn_new_doc_from_numpy(out_arr, step_title, preset=preset)
             if not ok:
                 self._apply_to_active(out_arr, step_title, preset=preset)
         else:
@@ -2986,7 +2988,8 @@ class CosmicClarityDialogPro(QDialog):
             print(f"[CC] Super Resolution metadata update failed: {e}")
             return {}
 
-    def _spawn_new_doc_from_numpy(self, arr: np.ndarray, step_title: str) -> bool:
+    def _spawn_new_doc_from_numpy(self, arr: np.ndarray, step_title: str,
+                                  preset: dict | None = None) -> bool:
         """Create a brand-new document + view from a numpy array. Returns True on success."""
         mw = self.parent()
         dm = getattr(mw, "docman", None)
@@ -3007,6 +3010,12 @@ class CosmicClarityDialogPro(QDialog):
 
         try:
             new_doc = dm.open_array(arr.astype(np.float32, copy=False), metadata=meta, title=title)
+            # Carry the source's history, with this run's step on top so the
+            # new view's History shows every predecessor plus this result.
+            from setiastro.saspro.doc_manager import inherit_history
+            inherit_history(new_doc, self.doc, step_name=step_title,
+                            step_meta={"command_id": "cosmic_clarity",
+                                       "preset": dict(preset or {})})
             if hasattr(mw, "_spawn_subwindow_for"):   # same hook used in ABE
                 mw._spawn_subwindow_for(new_doc)
             return True

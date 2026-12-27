@@ -647,11 +647,80 @@ def _derive_layer_display_name(ident_hdr, primary_hdr, base: str, tag: str, *,
     return f"{derived}_{tag_clean}"
 
 
+def _zeros_are_no_data(a: np.ndarray) -> bool:
+    """True when the exact 0.0 pixels of a float image are fill, not values of
+    the data: SASpro's 0.0 = no-data (load_image turns NaN into it), such as
+    the empty sky beyond a mosaic's coverage. Decided on a strided sample:
+    zeros far more common than any one data value, in data that is not
+    integer-valued. A dark-subtracted ADU frame stored as float has real
+    zeros all through it, about as common as its 1s and -1s, and keeps the
+    plain shift."""
+    if a.ndim < 2 or a.size == 0:
+        return False
+    k = max(1, int(np.sqrt(a.shape[0] * a.shape[1] / 1_000_000.0)))
+    s = a[::k, ::k]
+    zero = (s == 0.0)
+    n0 = int(np.count_nonzero(zero))
+    if n0 < max(16, s.size // 1000):
+        return False
+    d = s[~zero & np.isfinite(s)]
+    if d.size == 0:
+        return True
+    if np.array_equal(d, np.round(d)):
+        return False
+    counts = np.unique(d, return_counts=True)[1]
+    return n0 > 8 * int(counts.max())
+
+
+def _fill_asdf_nodata(img, meta, header):
+    """Roman mosaics (ASDF) hold no data in the middle of saturated stars and at
+    dead pixels, and each one shows as a black dot. Fill the no-data patches
+    that are closed in by data (imageops.nodata_fill: the PixelClip routine);
+    the empty area around the mosaic stays 0.0 = no-data. Settings > "Fill
+    empty star cores in ASDF (Roman) images" (files/asdf_fill_nodata, default
+    on).
+
+    Called by open_path only. load_image stays as it is on purpose: stacking
+    reads through it and must see no-data as no-data, so that another visit's
+    real pixel fills a dead pixel."""
+    try:
+        from PyQt6.QtCore import QSettings
+        if not QSettings().value("files/asdf_fill_nodata", True, type=bool):
+            return img
+    except Exception:
+        pass
+    try:
+        from setiastro.saspro.imageops.nodata_fill import fill_closed_nodata
+        out, n_px, n_patches, n_left = fill_closed_nodata(img)
+    except Exception as e:
+        print(f"[ASDF] no-data fill skipped: {e}")
+        return img
+    if n_px == 0:
+        return img
+    note = f"SASpro: filled {n_px} no-data px in {n_patches} closed patches (PixelClip)"
+    seen = set()
+    for hdr in ((meta or {}).get("original_header"), (meta or {}).get("fits_header"), header):
+        if hdr is None or id(hdr) in seen or not hasattr(hdr, "add_history"):
+            continue
+        seen.add(id(hdr))
+        try:
+            hdr.add_history(note)
+        except Exception:
+            pass
+    print(f"[ASDF] {n_px} no-data pixels in {n_patches} patches closed in by data filled "
+          f"from their neighbours"
+          + (f"; {n_left} larger closed patch{'es' if n_left != 1 else ''} left empty" if n_left else "")
+          + " (Settings: Fill empty star cores in ASDF (Roman) images)")
+    return out
+
+
 def _normalize_image_01(arr: np.ndarray) -> np.ndarray:
     """
     Normalize an image to [0,1] in-place-ish:
 
-      1. If min < 0  → shift so min becomes 0.
+      1. If min < 0  → shift so min becomes 0. Pixels at 0.0 that are no-data
+         fill (_zeros_are_no_data) stay at 0.0, or the shift would lift the
+         empty area of a mosaic to just below its sky.
       2. Then if max > 1 → divide by max.
 
     NaNs/Infs are ignored when computing min/max.
@@ -678,6 +747,8 @@ def _normalize_image_01(arr: np.ndarray) -> np.ndarray:
             b = a
             if mn < 0.0:
                 b = a - mn
+                if _zeros_are_no_data(a):
+                    b[a == 0.0] = 0.0
                 mx = b.max()
             if np.isfinite(mx):
                 if mx > 1.0 and mx > 0.0:
@@ -692,7 +763,10 @@ def _normalize_image_01(arr: np.ndarray) -> np.ndarray:
     # Step 1: shift up if we have negatives
     min_val = a[finite].min()
     if min_val < 0.0:
+        nodata = (a == 0.0) if _zeros_are_no_data(a) else None
         a = a - min_val
+        if nodata is not None:
+            a[nodata] = 0.0
         finite = np.isfinite(a)
 
     # Step 2: scale down if we exceed 1
@@ -765,8 +839,9 @@ _IDENTITY_KEYS_EXACT: frozenset[str] = frozenset({
 # Star removal leaves a durable mark. Every whole-image star removal applies
 # with one of these step names: StarNet, Dark Star and SyQon (remove_stars
 # and its presets), SyQon Studio's star model ("Stars Removed"), and RC-Astro
-# StarXTerminator (its product label). Continuum Subtract reads the mark to
-# put a starless image in a starless slot.
+# StarXTerminator (its product label). A "(tool)" annotation names the tool
+# in the History line and is ignored here. Continuum Subtract reads the mark
+# to put a starless image in a starless slot.
 _STARLESS_STEPS = frozenset({"stars removed", "starxterminator"})
 
 
@@ -777,7 +852,10 @@ def _note_stars_removed(doc, metadata, step_name):
     Header, else fits_header). Per edit, not sticky: undoing the removal
     takes the mark with it. Anything unexpected leaves the edit untouched."""
     try:
-        if str(step_name or "").strip().lower() not in _STARLESS_STEPS:
+        step = str(step_name or "").strip().lower()
+        if "(" in step:
+            step = step[:step.index("(")].strip()
+        if step not in _STARLESS_STEPS:
             return metadata
         if getattr(doc, "_roi_info", None):
             return metadata                 # a preview region: the image keeps its stars
@@ -1140,6 +1218,70 @@ def _make_replay_marker(metadata: dict | None, step_name: str) -> dict | None:
         "preset": preset,
         "cid_explicit": bool(explicit_cid),
     }
+
+def inherit_history(new_doc, source_doc, step_name: str | None = None,
+                    step_meta: dict | None = None) -> None:
+    """Give a document made from `source_doc` its predecessors' history.
+
+    Every undo entry of `source_doc` lands on `new_doc`, each entry's pixels
+    re-saved under their own swap id so the two documents undo, redo and close
+    independently; the History tool then shows every step the source had. With
+    `step_name`, one more entry is appended for the step that produced
+    `new_doc` itself: its snapshot is the source's current image and
+    `step_meta` (the edit metadata the step applies with) carries the replay
+    marker, so the row replays like any apply_edit entry. Never raises."""
+    try:
+        # A view's _DocProxy resolves to the document behind it.
+        tgt = getattr(source_doc, "_target", None)
+        if callable(tgt):
+            try:
+                resolved = tgt()
+                if resolved is not None:
+                    source_doc = resolved
+            except Exception:
+                pass
+        src_undo = list(getattr(source_doc, "_undo", None) or [])
+        if not src_undo and not step_name:
+            return
+        sm = get_swap_manager()
+        entries: list[tuple[str, dict, str]] = []
+        for sid, meta, name in src_undo:
+            try:
+                img = sm.load_state(sid) if sid else None
+            except Exception:
+                img = None
+            if img is None:
+                continue
+            try:
+                new_sid = sm.save_state(np.asarray(img, dtype=np.float32))
+            except Exception:
+                new_sid = None
+            if not new_sid:
+                continue
+            entries.append((new_sid, dict(meta or {}), str(name or "Unnamed")))
+        if step_name:
+            src_img = getattr(source_doc, "image", None)
+            if src_img is not None:
+                sid = sm.save_state(np.asarray(src_img, dtype=np.float32))
+                if sid:
+                    entry_meta = _strip_replay_keys(dict(step_meta or {}))
+                    entry_meta["step_name"] = str(step_name)
+                    rp = _make_replay_marker(step_meta, step_name)
+                    if rp is not None:
+                        entry_meta["_replay"] = rp
+                    entries.append((sid, entry_meta, str(step_name)))
+        if not entries:
+            return
+        dst_undo = getattr(new_doc, "_undo", None)
+        if not isinstance(dst_undo, list):
+            return
+        dst_undo.extend(entries)
+        try:
+            new_doc._pin_last_undos(keep=5)
+        except Exception:
+            pass
+    except Exception:
+        pass
 
 def _depth_rank(label) -> int | None:
     """Order bit-depth labels: 8-bit < 16-bit < 32-bit unsigned < 32-bit float."""
@@ -3940,6 +4082,11 @@ class DocManager(QObject):
                     if derived:
                         meta["display_name"] = derived
 
+            # Before the header snapshot (the fill adds a HISTORY line) and
+            # before the 0..1 scaling (0.0 is still exactly no-data here).
+            if lower_path.endswith(".asdf"):
+                img = _fill_asdf_nodata(img, meta, header)
+
             _snapshot_header_for_metadata(meta)
 
             img = _normalize_image_01(img)
@@ -4881,6 +5028,9 @@ class DocManager(QObject):
         # Mark this duplicate as sharing image data with source
         dup._cow_source = source_doc
         self._register_doc(dup)
+        # The clone carries the source's full undo history so the History
+        # tool shows every predecessor step.
+        inherit_history(dup, source_doc)
         if _DEBUG_DND_DUP:
             try:
                 dn = dup.display_name() if hasattr(dup, "display_name") else None
