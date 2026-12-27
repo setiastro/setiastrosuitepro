@@ -1462,6 +1462,11 @@ class AstroSuiteProMainWindow(
 
         new_doc = dm.open_array(crop, metadata=meta, title=meta.get("display_name"))
 
+        # The promoted doc carries its predecessor's undo history; for an ROI
+        # preview the lineage lives on the parent document (_undo stays empty).
+        from setiastro.saspro.doc_manager import inherit_history
+        inherit_history(new_doc, getattr(preview_doc, "_parent_doc", None) or preview_doc)
+
 
         # IMPORTANT: do NOT call any "rebuild cropped WCS" helpers here.
         # We already have a correct, final ROI header.

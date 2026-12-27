@@ -231,16 +231,18 @@ def _finish_starnet(main, doc, rc, dlg, in_path, out_path, did_stretch):
     stars_only = np.clip(stars_only, 0.0, 1.0)
     m3 = _active_mask3_from_doc(doc, stars_only.shape[1], stars_only.shape[0])
     if m3 is not None: stars_only *= m3
-    _push_as_new_doc(main, doc, stars_only, title_suffix="_stars", source="Stars-Only (StarNet)")
 
     final_starless = _mask_blend_with_doc_mask(doc, starless_rgb, original_rgb)
     try:
-        meta = {"step_name": "Stars Removed", "bit_depth": "32-bit floating point", "is_mono": False,
+        meta = {"step_name": "Stars Removed (StarNet)", "bit_depth": "32-bit floating point", "is_mono": False,
                 "command_id": "remove_stars", "preset": {"tool": "starnet", "linear": bool(did_stretch)}}
-        doc.apply_edit(final_starless.astype(np.float32, copy=False), metadata=meta, step_name="Stars Removed")
+        doc.apply_edit(final_starless.astype(np.float32, copy=False), metadata=meta, step_name="Stars Removed (StarNet)")
         if hasattr(main, "_log"): main._log("Stars Removed (StarNet, headless)")
     except Exception as e:
         QMessageBox.critical(main, "StarNet", _tr("Failed to apply starless result:\n{0}").format(e))
+
+    # Push after the apply so the new doc's copied history includes the removal step.
+    _push_as_new_doc(main, doc, stars_only, title_suffix="_stars", source="Stars-Only (StarNet)")
 
     _safe_rm(in_path); _safe_rm(out_path); _safe_rmdir(os.path.dirname(in_path)); dlg.close()
 
@@ -339,6 +341,26 @@ def _run_darkstar_headless(main, doc, p):
         elif orig.ndim == 3 and orig.shape[2] == 1: original_rgb = np.repeat(orig, 3, axis=2)
         else: original_rgb = orig[..., :3]
 
+        final_starless = _mask_blend_with_doc_mask(doc, starless_rgb, original_rgb)
+        final_to_apply = final_starless.mean(axis=2).astype(np.float32, copy=False) if orig_was_mono else final_starless
+        final_to_apply = np.clip(final_to_apply, 0.0, 1.0).astype(np.float32, copy=False)
+
+        try:
+            meta = {"step_name": "Stars Removed (Dark Star)", "bit_depth": "32-bit floating point", "is_mono": bool(orig_was_mono),
+                    "command_id": "remove_stars",
+                    "preset": {"tool": "darkstar", "mode": mode, "stride": stride,
+                               "disable_gpu": disable_gpu, "show_extracted_stars": show}}
+            if ai5:
+                meta["preset"]["ai5"] = True
+                meta["preset"]["processing_path"] = proc_path
+            doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed (Dark Star)")
+            if hasattr(main, "_log"):
+                main._log("Stars Removed (DarkStar, Cosmic Clarity 5, headless)" if ai5
+                          else "Stars Removed (DarkStar, headless/integrated)")
+        except Exception as e:
+            QMessageBox.critical(main, "CosmicClarity DarkStar", _tr("Failed to apply starless result:\n{0}").format(e))
+
+        # Push after the apply so the new doc's copied history includes the removal step.
         if show and stars_only is not None:
             so = np.asarray(stars_only, dtype=np.float32)
             if so.ndim == 2 or (so.ndim == 3 and so.shape[2] == 1):
@@ -350,25 +372,6 @@ def _run_darkstar_headless(main, doc, p):
             _push_as_new_doc(main, doc,
                              so_rgb.mean(axis=2).astype(np.float32) if orig_was_mono else so_rgb,
                              title_suffix="_stars", source="Stars-Only (DarkStar)")
-
-        final_starless = _mask_blend_with_doc_mask(doc, starless_rgb, original_rgb)
-        final_to_apply = final_starless.mean(axis=2).astype(np.float32, copy=False) if orig_was_mono else final_starless
-        final_to_apply = np.clip(final_to_apply, 0.0, 1.0).astype(np.float32, copy=False)
-
-        try:
-            meta = {"step_name": "Stars Removed", "bit_depth": "32-bit floating point", "is_mono": bool(orig_was_mono),
-                    "command_id": "remove_stars",
-                    "preset": {"tool": "darkstar", "mode": mode, "stride": stride,
-                               "disable_gpu": disable_gpu, "show_extracted_stars": show}}
-            if ai5:
-                meta["preset"]["ai5"] = True
-                meta["preset"]["processing_path"] = proc_path
-            doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed")
-            if hasattr(main, "_log"):
-                main._log("Stars Removed (DarkStar, Cosmic Clarity 5, headless)" if ai5
-                          else "Stars Removed (DarkStar, headless/integrated)")
-        except Exception as e:
-            QMessageBox.critical(main, "CosmicClarity DarkStar", _tr("Failed to apply starless result:\n{0}").format(e))
 
         dlg.close()
 
@@ -412,6 +415,16 @@ def _finish_darkstar(main, doc, rc, dlg, in_path, output_dir):
     original_rgb = original_rgb.astype(np.float32, copy=False)
 
     stars_path = os.path.join(output_dir, "imagetoremovestars_stars_only.tif")
+
+    final_starless = _mask_blend_with_doc_mask(doc, starless_rgb, original_rgb)
+    try:
+        meta = {"step_name": "Stars Removed (Dark Star)", "bit_depth": "32-bit floating point", "is_mono": False}
+        doc.apply_edit(final_starless.astype(np.float32, copy=False), metadata=meta, step_name="Stars Removed (Dark Star)")
+        if hasattr(main, "_log"): main._log("Stars Removed (DarkStar, headless)")
+    except Exception as e:
+        QMessageBox.critical(main, "CosmicClarity DarkStar", _tr("Failed to apply result:\n{0}").format(e))
+
+    # Push after the apply so the new doc's copied history includes the removal step.
     if os.path.exists(stars_path):
         stars_only, _, _, _ = load_image(stars_path)
         if stars_only is not None:
@@ -421,14 +434,6 @@ def _finish_darkstar(main, doc, rc, dlg, in_path, output_dir):
             m3 = _active_mask3_from_doc(doc, stars_only.shape[1], stars_only.shape[0])
             if m3 is not None: stars_only *= m3
             _push_as_new_doc(main, doc, stars_only, title_suffix="_stars", source="Stars-Only (DarkStar)")
-
-    final_starless = _mask_blend_with_doc_mask(doc, starless_rgb, original_rgb)
-    try:
-        meta = {"step_name": "Stars Removed", "bit_depth": "32-bit floating point", "is_mono": False}
-        doc.apply_edit(final_starless.astype(np.float32, copy=False), metadata=meta, step_name="Stars Removed")
-        if hasattr(main, "_log"): main._log("Stars Removed (DarkStar, headless)")
-    except Exception as e:
-        QMessageBox.critical(main, "CosmicClarity DarkStar", _tr("Failed to apply starless result:\n{0}").format(e))
 
     try:
         _safe_rm(in_path)
@@ -889,19 +894,12 @@ def _run_syqon_headless(main, doc, p):
 
         starless_rgb = starless_lin.astype(np.float32, copy=False)
 
-        if make_stars:
-            stars_only = _extract_stars_only(original_rgb, starless_rgb, mode=stars_extract)
-            m3 = _active_mask3_from_doc(doc, stars_only.shape[1], stars_only.shape[0])
-            if m3 is not None: stars_only *= m3
-            stars_to_push = stars_only.mean(axis=2).astype(np.float32, copy=False) if orig_was_mono else stars_only
-            _push_as_new_doc(main, doc, stars_to_push, title_suffix="_stars", source="Stars-Only (SyQon)")
-
         final_starless = _mask_blend_with_doc_mask(doc, starless_rgb, original_rgb)
         final_to_apply = final_starless.mean(axis=2).astype(np.float32, copy=False) if orig_was_mono else final_starless
         final_to_apply = np.clip(final_to_apply, 0.0, 1.0).astype(np.float32, copy=False)
 
         meta = {
-            "step_name": "Stars Removed",
+            "step_name": "Stars Removed (SyQon)",
             "bit_depth": "32-bit floating point",
             "is_mono":   bool(orig_was_mono),
             "replay_last": {
@@ -926,11 +924,19 @@ def _run_syqon_headless(main, doc, p):
         meta["preset"] = dict(meta["replay_last"]["params"])
 
         try:
-            doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed")
+            doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed (SyQon)")
             if hasattr(main, "_log"):
                 main._log("Stars Removed (SyQon, headless)")
         except Exception as e:
             QMessageBox.critical(main, "SyQon", _tr("Failed to apply result:\n{0}").format(e))
+
+        # Push after the apply so the new doc's copied history includes the removal step.
+        if make_stars:
+            stars_only = _extract_stars_only(original_rgb, starless_rgb, mode=stars_extract)
+            m3 = _active_mask3_from_doc(doc, stars_only.shape[1], stars_only.shape[0])
+            if m3 is not None: stars_only *= m3
+            stars_to_push = stars_only.mean(axis=2).astype(np.float32, copy=False) if orig_was_mono else stars_only
+            _push_as_new_doc(main, doc, stars_to_push, title_suffix="_stars", source="Stars-Only (SyQon)")
 
         dlg.close()
 
@@ -1036,25 +1042,13 @@ def _run_syqon_standalone_cli_headless(main, doc, p):
 
         starless_rgb_out = starless_lin.astype(np.float32, copy=False)
 
-        if make_stars:
-            stars_only = _extract_stars_only(original_rgb, starless_rgb_out,
-                                             mode=stars_extract)
-            m3 = _active_mask3_from_doc(doc, stars_only.shape[1], stars_only.shape[0])
-            if m3 is not None:
-                stars_only *= m3
-            stars_to_push = (stars_only.mean(axis=2).astype(np.float32, copy=False)
-                             if orig_was_mono else stars_only)
-            _push_as_new_doc(main, doc, stars_to_push,
-                             title_suffix="_stars",
-                             source="Stars-Only (SyQon CLI)")
-
         final_starless = _mask_blend_with_doc_mask(doc, starless_rgb_out, original_rgb)
         final_to_apply = (final_starless.mean(axis=2).astype(np.float32, copy=False)
                           if orig_was_mono else final_starless)
         final_to_apply = np.clip(final_to_apply, 0.0, 1.0).astype(np.float32, copy=False)
 
         meta = {
-            "step_name": "Stars Removed",
+            "step_name": "Stars Removed (SyQon)",
             "bit_depth": "32-bit floating point",
             "is_mono":   bool(orig_was_mono),
             "replay_last": {
@@ -1078,12 +1072,25 @@ def _run_syqon_standalone_cli_headless(main, doc, p):
         meta["preset"] = dict(meta["replay_last"]["params"])
 
         try:
-            doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed")
+            doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed (SyQon)")
             if hasattr(main, "_log"):
                 main._log("Stars Removed (SyQon Standalone CLI, headless)")
         except Exception as e:
             QMessageBox.critical(main, "SyQon",
                                  _tr("Failed to apply starless result:\n{0}").format(e))
+
+        # Push after the apply so the new doc's copied history includes the removal step.
+        if make_stars:
+            stars_only = _extract_stars_only(original_rgb, starless_rgb_out,
+                                             mode=stars_extract)
+            m3 = _active_mask3_from_doc(doc, stars_only.shape[1], stars_only.shape[0])
+            if m3 is not None:
+                stars_only *= m3
+            stars_to_push = (stars_only.mean(axis=2).astype(np.float32, copy=False)
+                             if orig_was_mono else stars_only)
+            _push_as_new_doc(main, doc, stars_to_push,
+                             title_suffix="_stars",
+                             source="Stars-Only (SyQon CLI)")
 
         dlg.close()
 

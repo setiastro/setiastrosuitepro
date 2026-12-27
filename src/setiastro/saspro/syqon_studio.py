@@ -2040,10 +2040,10 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
             final_to_apply = np.clip(final_to_apply, 0.0, 1.0).astype(np.float32, copy=False)
 
         step_name = {
-            "prism": "Denoised",
-            "parallax": "Sharpened",
-            "axiom": "Stars Removed",
-            "deep-gradient": "Gradient Removed",
+            "prism": "Denoise (SyQon Studio)",
+            "parallax": "Sharpen (SyQon Studio)",
+            "axiom": "Stars Removed (SyQon Studio)",
+            "deep-gradient": "Gradient Removed (SyQon Studio)",
             "gui": "SyQon Studio Edit",
         }.get(fam, "SyQon Studio")
 

@@ -765,8 +765,9 @@ _IDENTITY_KEYS_EXACT: frozenset[str] = frozenset({
 # Star removal leaves a durable mark. Every whole-image star removal applies
 # with one of these step names: StarNet, Dark Star and SyQon (remove_stars
 # and its presets), SyQon Studio's star model ("Stars Removed"), and RC-Astro
-# StarXTerminator (its product label). Continuum Subtract reads the mark to
-# put a starless image in a starless slot.
+# StarXTerminator (its product label). A "(tool)" annotation names the tool
+# in the History line and is ignored here. Continuum Subtract reads the mark
+# to put a starless image in a starless slot.
 _STARLESS_STEPS = frozenset({"stars removed", "starxterminator"})
 
 
@@ -777,7 +778,10 @@ def _note_stars_removed(doc, metadata, step_name):
     Header, else fits_header). Per edit, not sticky: undoing the removal
     takes the mark with it. Anything unexpected leaves the edit untouched."""
     try:
-        if str(step_name or "").strip().lower() not in _STARLESS_STEPS:
+        step = str(step_name or "").strip().lower()
+        if "(" in step:
+            step = step[:step.index("(")].strip()
+        if step not in _STARLESS_STEPS:
             return metadata
         if getattr(doc, "_roi_info", None):
             return metadata                 # a preview region: the image keeps its stars
@@ -1140,6 +1144,70 @@ def _make_replay_marker(metadata: dict | None, step_name: str) -> dict | None:
         "preset": preset,
         "cid_explicit": bool(explicit_cid),
     }
+
+def inherit_history(new_doc, source_doc, step_name: str | None = None,
+                    step_meta: dict | None = None) -> None:
+    """Give a document made from `source_doc` its predecessors' history.
+
+    Every undo entry of `source_doc` lands on `new_doc`, each entry's pixels
+    re-saved under their own swap id so the two documents undo, redo and close
+    independently; the History tool then shows every step the source had. With
+    `step_name`, one more entry is appended for the step that produced
+    `new_doc` itself: its snapshot is the source's current image and
+    `step_meta` (the edit metadata the step applies with) carries the replay
+    marker, so the row replays like any apply_edit entry. Never raises."""
+    try:
+        # A view's _DocProxy resolves to the document behind it.
+        tgt = getattr(source_doc, "_target", None)
+        if callable(tgt):
+            try:
+                resolved = tgt()
+                if resolved is not None:
+                    source_doc = resolved
+            except Exception:
+                pass
+        src_undo = list(getattr(source_doc, "_undo", None) or [])
+        if not src_undo and not step_name:
+            return
+        sm = get_swap_manager()
+        entries: list[tuple[str, dict, str]] = []
+        for sid, meta, name in src_undo:
+            try:
+                img = sm.load_state(sid) if sid else None
+            except Exception:
+                img = None
+            if img is None:
+                continue
+            try:
+                new_sid = sm.save_state(np.asarray(img, dtype=np.float32))
+            except Exception:
+                new_sid = None
+            if not new_sid:
+                continue
+            entries.append((new_sid, dict(meta or {}), str(name or "Unnamed")))
+        if step_name:
+            src_img = getattr(source_doc, "image", None)
+            if src_img is not None:
+                sid = sm.save_state(np.asarray(src_img, dtype=np.float32))
+                if sid:
+                    entry_meta = _strip_replay_keys(dict(step_meta or {}))
+                    entry_meta["step_name"] = str(step_name)
+                    rp = _make_replay_marker(step_meta, step_name)
+                    if rp is not None:
+                        entry_meta["_replay"] = rp
+                    entries.append((sid, entry_meta, str(step_name)))
+        if not entries:
+            return
+        dst_undo = getattr(new_doc, "_undo", None)
+        if not isinstance(dst_undo, list):
+            return
+        dst_undo.extend(entries)
+        try:
+            new_doc._pin_last_undos(keep=5)
+        except Exception:
+            pass
+    except Exception:
+        pass
 
 def _depth_rank(label) -> int | None:
     """Order bit-depth labels: 8-bit < 16-bit < 32-bit unsigned < 32-bit float."""
@@ -4881,6 +4949,9 @@ class DocManager(QObject):
         # Mark this duplicate as sharing image data with source
         dup._cow_source = source_doc
         self._register_doc(dup)
+        # The clone carries the source's full undo history so the History
+        # tool shows every predecessor step.
+        inherit_history(dup, source_doc)
         if _DEBUG_DND_DUP:
             try:
                 dn = dup.display_name() if hasattr(dup, "display_name") else None
