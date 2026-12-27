@@ -50,7 +50,7 @@
 <p class="sub">A guided, visual process planner. Build (or load) a named sequence of SASpro commands arranged into one or more parallel <b>lanes</b> &mdash; main, starless, stars, merge, whatever structure the processing calls for &mdash; laid out as a <b>graph</b> that shows where they branch and join, and step through them manually, one tool at a time. Each step opens its tool when you ask, with its captured preset pre-loaded if one was dragged in; marking a step complete adds a &check; prefix and advances to the next. Comes with four canned workflows for common beginner paths (OSC, mono RGB, mono narrowband, Cosmic Clarity cleanup) and a compact mini-runner for executing a workflow without the full editing UI.</p>
 
 <div class="workflow"><b>Workflow</b><br>
-<b>Open Workflow Assistant</b>. It opens on the <b>graph</b>; <b>List View</b> shows the same workflow as plain lists. Either <b>pick a canned workflow</b> from the <b>Canned Workflows</b> menu or <b>build your own</b>: drag tools from the list on the left onto any lane, add lanes for parallel branches, drop in notes and split/merge markers to document the flow. <b>Open Step</b> (or double-click a step) launches that tool &mdash; with any captured preset pre-loaded. <b>Mark Complete</b> flags the step done and bolds the next one. <b>Save</b> stores the workflow as a named JSON file; the active workflow is autosaved on close and restored when you reopen the dialog. <b>Run Workflow</b> opens the compact mini-runner, which shows the workflow without the editing controls.
+<b>Open Workflow Assistant</b>. It opens on the <b>graph</b>; <b>List View</b> shows the same workflow as plain lists. Either <b>pick a canned workflow</b> from the <b>Canned Workflows</b> menu or <b>build your own</b>: drag tools from the list on the left onto any lane, add lanes for parallel branches, drop in notes and split/merge markers to document the flow. <b>Open Step</b> (or double-click a step) launches that tool &mdash; with any captured preset pre-loaded. <b>Mark Complete</b> flags the step done and bolds the next one. <b>Save</b> stores the workflow as a named JSON file; the active workflow is autosaved on close and restored when you reopen the dialog. <b>Walk</b> opens the compact mini-runner for a step-by-step pass, and <b>Run</b> applies every step that can run automatically.
 </div>
 
 <div class="hero">
@@ -183,7 +183,8 @@
 <p>Everything is HTML-formatted inline, so the panel reads like a short field notebook entry rather than a static form.</p>
 
 <h2 id="s8">8. Running steps and progress</h2>
-<p>Four buttons drive execution:</p>
+<p>Two buttons at the top right start a run. <b>Walk</b> opens the compact mini runner for a manual pass. <b>Run</b> applies every step that has a headless path, in workflow order, on the active image. It ticks each step ✓ as it finishes and stops at the first step that needs a tool window; that tool opens, and the next Run press treats the step as finished and carries on. A choice runs its first listed tool. Notes, splits and merges are ticked without doing anything.</p>
+<p>Four buttons in the side panel drive one step at a time:</p>
 <ul>
 <li><b>Previous Step</b> / <b>Next Step</b> &mdash; walk a flat sequence of steps across all lanes in order (lane 1 top-to-bottom, then lane 2, &hellip;). The current step is bolded; selecting it also makes its lane the &ldquo;current lane.&rdquo;</li>
 <li><b>Open Step</b> &mdash; launches the current step's tool. For action steps:
@@ -196,11 +197,11 @@
 <li><b>Mark Complete</b> &mdash; flags the current step with a ✓ prefix on its label and sets its completion flag. In the mini runner, Mark Complete also <b>advances to the next step automatically</b>, which keeps the walkthrough moving. In the full dialog, it just marks and stays put.</li>
 <li><b>Reset Progress</b> &mdash; clears every step's completed flag across every lane. The workflow structure is untouched; only the progress state resets.</li>
 </ul>
-<div class="tip">The runner <b>does not wait</b> for the tool you opened to finish. It launches the tool and returns immediately. This is deliberate &mdash; Workflow Assistant is a guided walkthrough, not an auto-runner. You open the tool, you do the work, you Mark Complete when you're happy with the result. If you want sequential auto-execution with per-step completion waits, use <b>Function Bundles</b> instead.</div>
+<div class="tip">Walk <b>does not wait</b> for the tool you opened to finish. It launches the tool and returns immediately; you open the tool, do the work, then Mark Complete when you are happy. Run is the automatic path: it applies each headless step itself, waits for it to finish and follows a result that opens in a new view. At a step without a headless path it stops and opens that tool, so nothing is skipped silently.</div>
 <p>Completion state lives on each step as a <code>Qt.UserRole + 7</code> flag &mdash; it's a session state, not saved into the workflow JSON. Reopening a saved workflow starts everything uncompleted; completion resets on <b>New</b>, on <b>Load</b>, on picking a canned workflow, on <b>Clear Workflow</b>, and on <b>Reset Progress</b>.</p>
 
-<h2 id="s9">9. The mini runner</h2>
-<p>The <b>Run Workflow</b> button at the top right opens a <b>Mini Workflow Dialog</b> &mdash; a compact execution-only view of the current workflow. It shows the same graph with the same steps, but strips the editing controls (no tool list, no lane management, no edit buttons). You get the title, the graph (or the lists, with its own <b>Graph View / List View</b> switch), the step details panel, and five buttons: Previous, Open Step, Mark Complete, Next, Reset Progress.</p>
+<h2 id="s9">9. The mini runner (Walk)</h2>
+<p>The <b>Walk</b> button at the top right opens a <b>Mini Workflow Dialog</b> &mdash; a compact execution-only view of the current workflow. It shows the same graph with the same steps, but strips the editing controls (no tool list, no lane management, no edit buttons). You get the title, the graph (or the lists, with its own <b>Graph View / List View</b> switch), the step details panel, and five buttons: Previous, Open Step, Mark Complete, Next, Reset Progress.</p>
 <p>The mini runner's <b>Mark Complete</b> automatically moves to the next step. This makes it feel more like a wizard than an editor &mdash; open the tool, do the work, hit Mark Complete, the next step is already highlighted and ready.</p>
 <p>The mini runner can also be launched directly without opening the full editor via <code>show_mini_workflow_dialog(main)</code>:</p>
 <ul>

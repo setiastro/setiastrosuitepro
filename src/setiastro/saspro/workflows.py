@@ -406,6 +406,50 @@ def _find_action_by_command_id(main, command_id: str) -> Optional[QAction]:
 
     return None
 
+
+_HEADLESS_DISPATCH_IDS = frozenset({
+    "crop", "pixel_math", "rcastro", "signature_insert", "star_align",
+    "fx", "create_mask", "unwarp", "rgb_extract", "cosmetic_correction",
+    "geom_rotate_any", "geom_resize_canvas",
+})
+
+
+def _workflow_step_headless(command_id: str) -> bool:
+    """Whether the main window can apply this command without opening a tool."""
+    raw = str(command_id or "").strip()
+    if not raw:
+        return False
+    try:
+        from setiastro.saspro.command_ids import normalize_command_id
+        cid = normalize_command_id(raw)
+    except Exception:
+        cid = raw
+
+    if cid in _HEADLESS_DISPATCH_IDS:
+        return True
+
+    try:
+        from setiastro.saspro.ops.commands import get_spec
+        spec = get_spec(cid)
+        if spec is not None and (
+            (spec.import_path and spec.callable_name) or spec.headless_method
+        ):
+            return True
+    except Exception:
+        pass
+
+    try:
+        import importlib
+        importlib.import_module("setiastro.saspro.tool_cores")
+        from setiastro.saspro.ops.tool_registry import TOOLS
+        if cid in TOOLS:
+            return True
+    except Exception:
+        pass
+
+    return False
+
+
 def _discover_script_categories(main) -> Dict[str, List[WorkflowActionInfo]]:
     """
     Build workflow catalog entries from ScriptManager registry.
@@ -1947,6 +1991,7 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         self._drag_depth = 0
         self._layout_after_drag = False
         self._layout_select_id: Optional[str] = None
+        self._go_pending_id = ""
         self._graph_init()
 
         self._build_ui()
@@ -1996,12 +2041,20 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         self.btn_save.clicked.connect(self._save_workflow)
         self.btn_save_as.clicked.connect(self._save_workflow_as)
 
-        self.btn_run_mini = QPushButton(self.tr("Run Workflow"), self)
-        self.btn_run_mini.setStatusTip(self.tr("Open the compact runner for this workflow"))
+        self.btn_run_mini = QPushButton(self.tr("Walk"), self)
+        self.btn_run_mini.setStatusTip(self.tr("Open the compact step-by-step runner for this workflow"))
         self.btn_run_mini.setToolTip(self.tr(
-            "Follow this workflow in a smaller window without the editing controls. "
-            "There, Mark Complete ticks a step off and selects the next one."))
+            "Step through this workflow in a smaller window without the editing controls. "
+            "Open a step, do its work, then Mark Complete to select the next one."))
         self.btn_run_mini.clicked.connect(self._open_mini_runner)
+
+        self.btn_go = QPushButton(self.tr("Run"), self)
+        self.btn_go.setStatusTip(self.tr("Run every step this workflow can run automatically"))
+        self.btn_go.setToolTip(self.tr(
+            "Run this workflow on the active image. Each step that can run without a tool "
+            "window is applied in order and ticked ✓. At a step that needs you, its tool "
+            "opens and the run stops; press Run again once you have finished it."))
+        self.btn_go.clicked.connect(self._run_workflow_all)
 
         top.addWidget(self.edt_name, 1)
         for w in (self.btn_canned, self.btn_new, self.btn_load, self.btn_save, self.btn_save_as):
@@ -2010,6 +2063,8 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         top.addWidget(self._make_view_switch())
         top.addSpacing(12)
         top.addWidget(self.btn_run_mini)
+        top.addSpacing(6)
+        top.addWidget(self.btn_go)
         root.addLayout(top)
 
         self.main_split = QSplitter(Qt.Orientation.Horizontal, self)
@@ -2207,6 +2262,130 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         self.sync_steps_from_ui()
         from setiastro.saspro.workflows import show_mini_workflow_dialog
         show_mini_workflow_dialog(self.main)
+
+    def _run_workflow_all(self):
+        self.sync_steps_from_ui()
+        flat = self._ordered_items()
+        if not flat:
+            QMessageBox.information(self, self.tr("Run"), self.tr(
+                "This workflow has no steps to run."))
+            return
+
+        from PyQt6.QtWidgets import QApplication
+        from setiastro.saspro.function_bundle import run_bundle_step
+
+        sw = self.main.mdi.activeSubWindow() if hasattr(self.main, "mdi") else None
+        if sw is None:
+            QMessageBox.information(self, self.tr("Run"), self.tr(
+                "Open an image first. Run applies the workflow to the active image."))
+            return
+
+        pending = getattr(self, "_go_pending_id", "")
+        self._go_pending_id = ""
+        if pending:
+            for lane_name, lst, row, item in flat:
+                if str(item.data(Qt.ItemDataRole.UserRole) or "") == pending:
+                    if not bool(item.data(Qt.ItemDataRole.UserRole + 7)):
+                        mark_group_complete(lst, item)
+                    break
+            self._refresh_step_visuals()
+
+        entries = []
+        skip = set()
+        for idx, (lane_name, lst, row, item) in enumerate(flat):
+            if idx in skip:
+                continue
+            step = unpack_workflow_step_item(item, lane=lane_name)
+            if step.kind == "choice":
+                child = None
+                j = idx + 1
+                while j < len(flat):
+                    c_lane, _c_lst, _c_row, c_item = flat[j]
+                    c_step = unpack_workflow_step_item(c_item, lane=c_lane)
+                    if str(c_step.parent_id or "") != step.id:
+                        break
+                    skip.add(j)
+                    if child is None and c_step.kind == "action" and str(c_step.command_id or "").strip():
+                        child = c_step
+                    j += 1
+                entries.append((lane_name, lst, row, item, step, child))
+            elif step.parent_id:
+                continue
+            else:
+                entries.append((lane_name, lst, row, item, step, None))
+
+        ran = 0
+        stopped = None
+        error = None
+        self.btn_go.setEnabled(False)
+        try:
+            QApplication.setOverrideCursor(Qt.CursorShape.BusyCursor)
+            QApplication.processEvents()
+            for number, (lane_name, lst, row, item, step, child) in enumerate(entries, start=1):
+                if bool(item.data(Qt.ItemDataRole.UserRole + 7)):
+                    continue
+                target_step = child if step.kind == "choice" else step
+                title = format_workflow_step_label(target_step or step, self.catalog)
+                if target_step is None:
+                    stopped = (item, number, title, self.tr(
+                        "This choice has no tools under it, so there is nothing to run."))
+                    break
+                if target_step.kind != "action":
+                    mark_group_complete(lst, item)
+                    ran += 1
+                    self._refresh_step_visuals()
+                    QApplication.processEvents()
+                    continue
+
+                cid = str(target_step.command_id or "").strip()
+                if not cid:
+                    stopped = (item, number, title, self.tr(
+                        "This step has no tool attached, so there is nothing to run."))
+                    break
+                if not _workflow_step_headless(cid):
+                    self.current_lane_name = lane_name
+                    lst.setCurrentRow(row)
+                    self._refresh_step_visuals()
+                    self._update_selected_step_info()
+                    self._go_pending_id = step.id
+                    self._run_selected_step()
+                    stopped = (item, number, title, self.tr(
+                        "This step has no automatic run, so its tool is open. Finish it, "
+                        "then press Run again to carry on."))
+                    break
+
+                payload = {"command_id": cid, "preset": dict(target_step.preset or {})}
+                try:
+                    sw = run_bundle_step(self.main, payload, sw)
+                except Exception as e:
+                    error = (number, title, e)
+                    break
+                mark_group_complete(lst, item)
+                ran += 1
+                self._refresh_step_visuals()
+                QApplication.processEvents()
+        finally:
+            try:
+                QApplication.restoreOverrideCursor()
+            except Exception:
+                pass
+            self.btn_go.setEnabled(True)
+            self._autosave_session()
+
+        if error is not None:
+            number, title, err = error
+            QMessageBox.warning(self, self.tr("Run"), self.tr(
+                "Run stopped at step {0}, {1}:\n\n{2}").format(number, title, err))
+        elif stopped is not None:
+            _item, number, title, reason = stopped
+            QMessageBox.information(self, self.tr("Run"), self.tr(
+                "Run stopped at step {0}, {1}.\n\n{2}").format(number, title, reason))
+        elif ran:
+            QMessageBox.information(self, self.tr("Run"), self.tr(
+                "Run finished. {0} step(s) applied or ticked.").format(ran))
+        else:
+            QMessageBox.information(self, self.tr("Run"), self.tr(
+                "Every step is already complete. Use Reset Progress to run the workflow again."))
 
     def _populate_action_catalog(self):
         self.tool_tree.clear()
@@ -2454,6 +2633,7 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         return format_workflow_lane_label(step, self.catalog)
 
     def load_workflow_definition(self, wf: WorkflowDefinition):
+        self._go_pending_id = ""
         self.current_workflow = WorkflowDefinition(
             name=wf.name,
             description=wf.description,
@@ -3328,6 +3508,7 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         self._autosave_session()     # with the progress
 
     def _reset_progress(self):
+        self._go_pending_id = ""
         for lst in self.lane_lists.values():
             for i in range(lst.count()):
                 lst.item(i).setData(Qt.ItemDataRole.UserRole + 7, False)
