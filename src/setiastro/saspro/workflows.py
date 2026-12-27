@@ -1347,6 +1347,32 @@ def ensure_workflow_links(wf: "WorkflowDefinition") -> List[WorkflowLink]:
     return wf.links
 
 
+def autorun_links(wf: "WorkflowDefinition") -> List[WorkflowLink]:
+    """wf's links as Run All follows them.
+
+    Dropping a link on a lane's first step makes a join onto that step, which
+    looks on the graph just like a branch into the lane. When that join is the
+    lane's only way in (nothing branches into the lane, nothing else joins the
+    step, only notes above it), it counts as a branch: the lane gets its own
+    copy of the image."""
+    links = list(wf.links or [])
+    first: Dict[str, str] = {}
+    for s in wf.steps:
+        if not s.parent_id and s.kind != "note" and s.lane not in first:
+            first[s.lane] = s.id
+    lane_of_first = {sid: lane for lane, sid in first.items()}
+    out: List[WorkflowLink] = []
+    for link in links:
+        lane = lane_of_first.get(link.dst) if link.dst else None
+        if (lane is not None
+                and not any(l.dst_lane == lane and not l.dst for l in links)
+                and sum(1 for l in links if l.dst == link.dst) == 1):
+            out.append(WorkflowLink(src=link.src, dst_lane=lane, label=link.label))
+        else:
+            out.append(link)
+    return out
+
+
 def workflow_run_order(wf: "WorkflowDefinition") -> List[str]:
     """Top-level step ids in the order Run All takes them.
 
@@ -2007,7 +2033,7 @@ class _WorkflowGraphHost:
     def _autorun_init(self):
         self._autorun: Optional[dict] = None   # while a run is going
         self._autorun_views: dict = {}          # lane -> view, kept for the next Run All
-        self._autorun_views_key = None          # (workflow name, lanes) they belong to
+        self._autorun_views_key = None          # name of the workflow they belong to
         self._autorun_paused: Optional[dict] = None
         self._autorun_locked: list = []
 
@@ -2082,10 +2108,13 @@ class _WorkflowGraphHost:
                 "Click the image to run the workflow on, so it is the active image, then click Run All."))
             return
 
-        key = (wf.name, tuple(wf.lanes))
+        # Lane images carry over between runs of this workflow, also after a
+        # lane was added or removed (a renamed lane starts without one).
+        key = wf.name
         views, paused = {}, {}
         if key == self._autorun_views_key:
-            views = {lane: sw for lane, sw in self._autorun_views.items() if self._autorun_alive(sw)}
+            views = {lane: sw for lane, sw in self._autorun_views.items()
+                     if lane in wf.lanes and self._autorun_alive(sw)}
             paused = self._autorun_paused or {}
         found = self._autorun_find(order[0])
         first_lane = found[0] if found else (wf.lanes[0] if wf.lanes else "main")
@@ -2100,7 +2129,7 @@ class _WorkflowGraphHost:
         self._autorun_views_key = key
         self._autorun_paused = None
         self._autorun = {"order": order, "total": len(order), "views": views,
-                         "links": list(wf.links or []), "stop": False, "ran": 0}
+                         "links": autorun_links(wf), "stop": False, "ran": 0}
         self._autorun_lock(True)
         self.btn_run_all.setText(_tr("■  Stop"))
         QTimer.singleShot(0, self._autorun_tick)
@@ -2193,13 +2222,15 @@ class _WorkflowGraphHost:
 
     def _autorun_action(self, run, sid, lane, lst, item, step, name, sw, carry_on, no_image) -> bool:
         """One tool step. False when the run paused."""
-        if sw is None:
-            self._autorun_pause(run, sid, lane, no_image)
-            return False
+        # A join first: when a lane's first step joins several lanes, "no
+        # earlier step branches into it" would be the wrong reason.
         if any(l.dst == sid for l in run["links"]):
             self._autorun_pause(run, sid, lane, _tr(
                 "'{0}' takes an image from another lane, so Run All leaves it to you. Open it and "
                 "run it.").format(name) + " " + carry_on)
+            return False
+        if sw is None:
+            self._autorun_pause(run, sid, lane, no_image)
             return False
         choices = workflow_step_choices(step, self.catalog)
         if len(choices) > 1:

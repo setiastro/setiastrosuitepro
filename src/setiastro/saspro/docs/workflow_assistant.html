@@ -204,7 +204,7 @@
 <p><b>&#9654; Run All</b> (under the step buttons, and in the mini runner's button row) runs every unfinished step on the <b>active image</b>, one after another, without opening the tools. It is how a workflow becomes a one-click comparison: split into three lanes, sharpen, denoise and remove stars a different way in each, and come back to the source plus one result per lane (and any stars-only images the star removal opens).</p>
 <ul>
 <li><b>Click the image first.</b> The first lane works on the active image itself.</li>
-<li><b>Branches get copies.</b> Where a step branches into another lane (a split marker, or any step with a link into a lane), that lane gets its own copy of the image as the step left it, named after the lane: <code>M31_starless</code> for lane <i>starless</i>. The source is only changed by steps in its own lane.</li>
+<li><b>Branches get copies.</b> Where a step branches into another lane (a split marker, or any step with a link into a lane), that lane gets its own copy of the image as the step left it, named after the lane: <code>M31_starless</code> for lane <i>starless</i>. The source is only changed by steps in its own lane. A link dropped on a lane's first step counts the same, when it is the only link into that lane.</li>
 <li><b>Order:</b> each step runs after the one above it and after anything linked into it. The leftmost lane goes first, and a lane is finished before the next one starts.</li>
 <li><b>Results that open in a new view</b> (Crop or Cosmic Clarity set to make a new view) are followed: the lane's next steps work on the new image, exactly as in a Function Bundle.</li>
 <li>Each step ticks off on the graph as it finishes, and a status line says which step is running. Click <b>&#9632; Stop</b> to end the run after the current step; closing the window does the same.</li>
@@ -214,7 +214,7 @@
 <ul>
 <li>a step with <b>no saved settings</b> whose tool has settings. Drag the tool's settings grip onto the graph instead of its name, or right-click the step and choose <b>Edit Preset&hellip;</b>, and the step can run on its own. Tools with nothing to set (Flip, Rotate 90&deg;, Invert) run without a preset.</li>
 <li>a <b>choice</b>, or a step with alternatives: you pick the tool.</li>
-<li>a <b>merge marker</b>, or a step another lane <b>joins</b> onto: combining images is yours to do. Leave the combined image active, and Run All carries on with it.</li>
+<li>a <b>merge marker</b>, or a step another lane <b>joins</b> onto (further down a lane, or the first step when two links lead into it): combining images is yours to do. Leave the combined image active, and Run All carries on with it.</li>
 <li>a lane <b>no step branches into</b>, such as a lane per filter that starts from its own image: click that image, then Run All.</li>
 <li>a step that <b>opened its tool window</b> instead of running on its own, one that <b>changed nothing</b> (cancelled, or failed: see the System Log), or one SASpro can't find.</li>
 </ul>
