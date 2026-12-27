@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import sys
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -11,10 +12,12 @@ from PyQt6.QtCore import Qt, QMimeData, QSize, QTimer, QCoreApplication, QT_TRAN
 from PyQt6.QtGui import QAction, QBrush, QColor, QCursor, QDrag, QIcon, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
     QAbstractItemView,
+    QApplication,
     QButtonGroup,
     QComboBox,
     QDialog,
     QDialogButtonBox,
+    QDockWidget,
     QFileDialog,
     QFormLayout,
     QFrame,
@@ -1064,6 +1067,25 @@ def _derive_step_label(command_id: str, preset: dict, catalog) -> str:
         return f"Cosmic Clarity{' 5' if ai5 else ''} — {m}" if m else (base or "Cosmic Clarity")
     if command_id == "syqontools":
         fam = str(p.get("family", "")).lower()
+        if fam == "studio":
+            # A SyQon Studio grip names its model; label by the model's family
+            # (column 3 of syqon_studio.STUDIO_MODELS). That module costs about
+            # a second to import, so read it only once loaded; until then the
+            # model id's leading word is its family.
+            mid = str(p.get("studio_model", "")).strip().lower()
+            studio = sys.modules.get("setiastro.saspro.syqon_studio")
+            row = getattr(studio, "_MODEL_INDEX", {}).get(mid) if studio else None
+            if row:
+                fam = row[3]
+            elif mid.startswith("studio"):
+                fam = "gui"
+            elif mid.startswith("deep-gradient"):
+                fam = "deep-gradient"
+            else:
+                fam = mid.split("-")[0]
+            f = {"prism": "Prism Denoise", "parallax": "Parallax", "axiom": "Starless",
+                 "deep-gradient": "Deep Gradient", "gui": "Studio Editor"}.get(fam)
+            return f"SyQon — {f}" if f else (base or "SyQon Tools")
         f = {"denoise": "Prism Denoise", "sharpening": "Parallax",
              "starless": "Starless"}.get(fam)
         return f"SyQon — {f}" if f else (base or "SyQon Tools")
@@ -1323,6 +1345,84 @@ def ensure_workflow_links(wf: "WorkflowDefinition") -> List[WorkflowLink]:
     """Give wf a links list that matches its current steps and lanes."""
     wf.links = normalize_workflow_links(workflow_links(wf), wf.steps, wf.lanes)
     return wf.links
+
+
+def autorun_links(wf: "WorkflowDefinition") -> List[WorkflowLink]:
+    """wf's links as Run All follows them.
+
+    Dropping a link on a lane's first step makes a join onto that step, which
+    looks on the graph just like a branch into the lane. When that join is the
+    lane's only way in (nothing branches into the lane, nothing else joins the
+    step, only notes above it), it counts as a branch: the lane gets its own
+    copy of the image."""
+    links = list(wf.links or [])
+    first: Dict[str, str] = {}
+    for s in wf.steps:
+        if not s.parent_id and s.kind != "note" and s.lane not in first:
+            first[s.lane] = s.id
+    lane_of_first = {sid: lane for lane, sid in first.items()}
+    out: List[WorkflowLink] = []
+    for link in links:
+        lane = lane_of_first.get(link.dst) if link.dst else None
+        if (lane is not None
+                and not any(l.dst_lane == lane and not l.dst for l in links)
+                and sum(1 for l in links if l.dst == link.dst) == 1):
+            out.append(WorkflowLink(src=link.src, dst_lane=lane, label=link.label))
+        else:
+            out.append(link)
+    return out
+
+
+def workflow_run_order(wf: "WorkflowDefinition") -> List[str]:
+    """Top-level step ids in the order Run All takes them.
+
+    Each step comes after the one above it in its lane and after every step
+    linked into it (a branch into its lane, or a join onto it). Of the steps
+    that are ready, the leftmost lane goes first, so a lane is finished before
+    the next one starts unless it waits for a join from a lane to its right.
+    """
+    import heapq
+
+    lanes = list(wf.lanes or ["main"])
+    lane_idx = {lane: i for i, lane in enumerate(lanes)}
+    top = [s for s in wf.steps if not s.parent_id]
+    pos: Dict[str, tuple] = {}
+    preds: Dict[str, set] = {s.id: set() for s in top}
+    head: Dict[str, str] = {}
+    last: Dict[str, str] = {}
+    count: Dict[str, int] = {}
+    for s in top:
+        n = count.get(s.lane, 0)
+        count[s.lane] = n + 1
+        pos[s.id] = (lane_idx.get(s.lane, len(lanes)), n)
+        if s.lane in last:
+            preds[s.id].add(last[s.lane])
+        else:
+            head[s.lane] = s.id
+        last[s.lane] = s.id
+    for link in workflow_links(wf):
+        target = link.dst or head.get(link.dst_lane, "")
+        if target in preds and link.src in preds and target != link.src:
+            preds[target].add(link.src)
+
+    succ: Dict[str, List[str]] = {}
+    for sid, ps in preds.items():
+        for p in ps:
+            succ.setdefault(p, []).append(sid)
+    waiting = {sid: len(ps) for sid, ps in preds.items()}
+    ready = [(pos[sid], sid) for sid, n in waiting.items() if n == 0]
+    heapq.heapify(ready)
+    out: List[str] = []
+    while ready:
+        _p, sid = heapq.heappop(ready)
+        out.append(sid)
+        for nxt in succ.get(sid, ()):
+            waiting[nxt] -= 1
+            if waiting[nxt] == 0:
+                heapq.heappush(ready, (pos[nxt], nxt))
+    # normalize_workflow_links drops loops; anything left over goes last, in lane order.
+    seen = set(out)
+    return out + sorted((s.id for s in top if s.id not in seen), key=lambda i: pos[i])
 
 
 def workflow_link_lines(wf: "WorkflowDefinition", step_id: str, catalog) -> List[str]:
@@ -1921,6 +2021,423 @@ class _WorkflowGraphHost:
     def graph_set_row(self, step_id: str, row: Optional[int]):
         pass
 
+    # ---- Run All ------------------------------------------------------
+    # Runs every unfinished step on the active image without opening the
+    # tools. Each step goes through the Function Bundle step runner, which
+    # has applied the step by the time it returns. A branch into a lane gives
+    # that lane its own copy of the image. Where a step can't run on its own,
+    # Run All stops there, selects it and says why; clicking Run All again
+    # carries on from the next unfinished step. Strings use the fixed
+    # "Workflows" context (_tr): self.tr() here would key them per dialog.
+
+    def _autorun_init(self):
+        self._autorun: Optional[dict] = None   # while a run is going
+        self._autorun_views: dict = {}          # lane -> view, kept for the next Run All
+        self._autorun_views_key = None          # name of the workflow they belong to
+        self._autorun_paused: Optional[dict] = None
+        self._autorun_locked: list = []
+
+    def _make_run_all_controls(self):
+        self.btn_run_all = QPushButton(_tr("▶  Run All"), self)
+        self.btn_run_all.setToolTip(_tr(
+            "Run every unfinished step on the active image, one after another, without opening "
+            "the tools. Where a lane branches off, that lane gets its own copy of the image. Run "
+            "All stops at a step it can't run on its own and says why: deal with that step, click "
+            "Mark Complete, then click Run All again to carry on."))
+        self.btn_run_all.clicked.connect(self._run_all_clicked)
+        self.lbl_run_status = QLabel("", self)
+        self.lbl_run_status.setWordWrap(True)
+        self.lbl_run_status.setVisible(False)
+        return self.btn_run_all, self.lbl_run_status
+
+    def _autorun_sync(self):
+        """Bring the workflow up to date with the lane lists (Workflow Assistant)."""
+
+    def _autorun_progress_changed(self):
+        raise NotImplementedError
+
+    def _autorun_forget_views(self):
+        self._autorun_views = {}
+        self._autorun_paused = None
+
+    def _autorun_status(self, text: str):
+        self.lbl_run_status.setText(text)
+        self.lbl_run_status.setVisible(bool(text))
+
+    def _autorun_mdi(self):
+        return getattr(self.main, "mdi", None)
+
+    def _autorun_alive(self, sw) -> bool:
+        mdi = self._autorun_mdi()
+        if sw is None or mdi is None:
+            return False
+        try:
+            return sw in mdi.subWindowList() and sw.widget() is not None
+        except RuntimeError:
+            return False
+
+    def _autorun_find(self, step_id: str):
+        for lane, lst, _row, item in self._graph_items():
+            if str(item.data(Qt.ItemDataRole.UserRole) or "") == step_id:
+                return lane, lst, item
+        return None
+
+    def _run_all_clicked(self):
+        if self._autorun is not None:
+            self._autorun["stop"] = True
+            self.btn_run_all.setEnabled(False)
+            self._autorun_status(_tr("Stopping after this step…"))
+            return
+        mdi = self._autorun_mdi()
+        self._autorun_sync()
+        wf = self._graph_wf()
+        ensure_workflow_links(wf)
+        done = self.graph_completed_ids()
+        order = [sid for sid in workflow_run_order(wf) if sid not in done]
+        if not order:
+            QMessageBox.information(self, _tr("Run All"), _tr(
+                "Every step is already ticked off. Click Reset Progress to run the workflow again."))
+            return
+        active = mdi.activeSubWindow() if mdi is not None else None
+        try:
+            img = getattr(getattr(active.widget(), "document", None), "image", None) if active else None
+        except RuntimeError:
+            img = None
+        if img is None:
+            QMessageBox.information(self, _tr("Run All"), _tr(
+                "Click the image to run the workflow on, so it is the active image, then click Run All."))
+            return
+
+        # Lane images carry over between runs of this workflow, also after a
+        # lane was added or removed (a renamed lane starts without one).
+        key = wf.name
+        views, paused = {}, {}
+        if key == self._autorun_views_key:
+            views = {lane: sw for lane, sw in self._autorun_views.items()
+                     if lane in wf.lanes and self._autorun_alive(sw)}
+            paused = self._autorun_paused or {}
+        found = self._autorun_find(order[0])
+        first_lane = found[0] if found else (wf.lanes[0] if wf.lanes else "main")
+        # The first step's lane works on the active image, unless it already
+        # has one from the run that paused: that one wins, so clicking another
+        # image meanwhile changes nothing, but an image opened since the pause
+        # (a merge's result, say) takes over.
+        new_since_pause = paused.get("lane") == first_lane and not any(
+            active is sw for sw in paused.get("open", ()))
+        if first_lane not in views or new_since_pause:
+            views[first_lane] = active
+        self._autorun_views_key = key
+        self._autorun_paused = None
+        self._autorun = {"order": order, "total": len(order), "views": views,
+                         "links": autorun_links(wf), "stop": False, "ran": 0}
+        self._autorun_lock(True)
+        self.btn_run_all.setText(_tr("■  Stop"))
+        QTimer.singleShot(0, self._autorun_tick)
+
+    def _autorun_lock(self, on: bool):
+        """Keep the editing and step buttons still while a run goes. The
+        graph stays live, so the run can be watched on it."""
+        if not on:
+            for w, was in self._autorun_locked:
+                try:
+                    w.setEnabled(was)
+                except RuntimeError:
+                    pass
+            self._autorun_locked = []
+            return
+        keep = {id(self.btn_run_all)}
+        for name in ("btn_view_graph", "btn_view_list"):
+            if getattr(self, name, None) is not None:
+                keep.add(id(getattr(self, name)))
+        saved = []
+        for cls in (QPushButton, QLineEdit, QTextEdit, QTreeWidget):
+            for w in self.findChildren(cls):
+                if id(w) in keep or (self._graph is not None and self._graph.isAncestorOf(w)):
+                    continue
+                saved.append((w, w.isEnabled()))
+                w.setEnabled(False)
+        self._autorun_locked = saved
+
+    def _autorun_request_stop(self):
+        if self._autorun is not None:
+            self._autorun["stop"] = True
+
+    def _autorun_tick(self):
+        run = self._autorun
+        if run is None:
+            return
+        try:
+            self._autorun_next(run)
+        except Exception as e:
+            import traceback
+            traceback.print_exc()
+            self._autorun_finish(_tr("Run All stopped: {0}").format(e))
+
+    def _autorun_next(self, run: dict):
+        if run["stop"]:
+            self._autorun_finish(_tr("Run All stopped. Steps run: {0}.").format(run["ran"]))
+            return
+        if not run["order"]:
+            self._autorun_finish(_tr("Run All finished. Steps run: {0}.").format(run["ran"]))
+            return
+        sid = run["order"].pop(0)
+        found = self._autorun_find(sid)
+        if found is None or found[2].data(Qt.ItemDataRole.UserRole + 7):
+            QTimer.singleShot(0, self._autorun_tick)     # removed or ticked off meanwhile
+            return
+        lane, lst, item = found
+        step = unpack_workflow_step_item(item, lane)
+        name = format_workflow_step_label(step, self.catalog)
+        self.graph_select(sid)
+        sw = run["views"].get(lane)
+        if not self._autorun_alive(sw):
+            sw = None
+        carry_on = _tr("When it is done, click Mark Complete, then Run All to carry on.")
+        no_image = _tr(
+            "Run All doesn't know which image the lane '{0}' works on: no earlier step branches "
+            "into it. Click that image so it is the active image, then click Run All.").format(lane)
+
+        if step.kind == "note":
+            self._autorun_done(run, sid, lane, lst, item, sw)
+        elif step.kind == "split":
+            branches = any(l.src == sid and l.dst_lane and not l.dst for l in run["links"])
+            if sw is None and branches:
+                self._autorun_pause(run, sid, lane, no_image)
+                return
+            self._autorun_done(run, sid, lane, lst, item, sw)
+        elif step.kind == "merge":
+            self._autorun_pause(run, sid, lane, _tr(
+                "'{0}' brings lanes together, which Run All can't do for you. Combine the images "
+                "and leave the result as the active image.").format(name) + " " + carry_on)
+            return
+        elif step.kind == "choice":
+            self._autorun_pause(run, sid, lane, _tr(
+                "'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick "
+                "one.").format(name) + " " + carry_on)
+            return
+        else:
+            if not self._autorun_action(run, sid, lane, lst, item, step, name, sw, carry_on, no_image):
+                return
+        QTimer.singleShot(0, self._autorun_tick)
+
+    def _autorun_action(self, run, sid, lane, lst, item, step, name, sw, carry_on, no_image) -> bool:
+        """One tool step. False when the run paused."""
+        # A join first: when a lane's first step joins several lanes, "no
+        # earlier step branches into it" would be the wrong reason.
+        if any(l.dst == sid for l in run["links"]):
+            self._autorun_pause(run, sid, lane, _tr(
+                "'{0}' takes an image from another lane, so Run All leaves it to you. Open it and "
+                "run it.").format(name) + " " + carry_on)
+            return False
+        if sw is None:
+            self._autorun_pause(run, sid, lane, no_image)
+            return False
+        choices = workflow_step_choices(step, self.catalog)
+        if len(choices) > 1:
+            self._autorun_pause(run, sid, lane, _tr(
+                "'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick "
+                "one.").format(name) + " " + carry_on)
+            return False
+        cid = str(step.command_id or "").strip()
+        if not cid:
+            self._autorun_pause(run, sid, lane, _tr(
+                "'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then "
+                "Run All to carry on.").format(name))
+            return False
+        preset = dict(step.preset or {})
+        try:
+            from setiastro.saspro.shortcuts import _has_preset_editor_for_command
+            needs_settings = _has_preset_editor_for_command(cid)
+        except Exception:
+            needs_settings = False
+        if not preset and needs_settings:
+            self._autorun_pause(run, sid, lane, _tr(
+                "'{0}' has no saved settings, so Run All can't run it on its own. In Workflow "
+                "Assistant, right-click the step and choose Edit Preset… to save settings with it, "
+                "then click Run All again. Or open the step and run it yourself.").format(name)
+                + " " + carry_on)
+            return False
+        if not cid.startswith("script:") and _find_action_by_command_id(self.main, cid) is None:
+            self._autorun_pause(run, sid, lane, _tr(
+                "SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, "
+                "then click Run All.").format(name))
+            return False
+
+        step_no = run["total"] - len(run["order"])        # this one was popped already
+        self._autorun_status(_tr("Running step {0} of {1}: {2}").format(step_no, run["total"], name))
+        try:
+            print(f"[Workflow] Run All: step {step_no}/{run['total']} '{name}' ({cid}) "
+                  f"on '{sw.windowTitle()}'", flush=True)
+        except Exception:
+            pass
+        new_sw, outcome = self._autorun_run_step(cid, preset, sw)
+        if self._autorun is not run:
+            return False
+        if outcome == "window":
+            self._autorun_pause(run, sid, lane, _tr(
+                "'{0}' opened its tool window instead of running on its own. Finish it there."
+            ).format(name) + " " + carry_on)
+            return False
+        if outcome == "nothing":
+            self._autorun_pause(run, sid, lane, _tr(
+                "'{0}' did not change the image: it may have been cancelled, or it failed (see the "
+                "System Log). Run it again with Open Step, or click Mark Complete to skip it, then "
+                "Run All to carry on.").format(name))
+            return False
+        if isinstance(outcome, tuple):
+            self._autorun_pause(run, sid, lane, _tr(
+                "'{0}' failed:\n\n{1}\n\nRun it again with Open Step, or click Mark Complete to skip "
+                "it, then Run All to carry on.").format(name, outcome[1]))
+            return False
+        run["views"][lane] = new_sw
+        self._autorun_done(run, sid, lane, lst, item, new_sw)
+        return True
+
+    def _autorun_windows(self) -> set:
+        """Ids of the visible top-level windows a step could have opened. The
+        process console's popup is left out: it stays up a while after each
+        step."""
+        skip = {id(self), id(self.main)}
+        fol = getattr(self.main, "_process_console", None)
+        for name in ("_popup", "_dock"):
+            w = getattr(fol, name, None)
+            if w is not None:
+                skip.add(id(w))
+        out = set()
+        for w in QApplication.topLevelWidgets():
+            try:
+                if (id(w) in skip or not w.isVisible() or isinstance(w, (QMenu, QDockWidget))
+                        or w.windowType() in (Qt.WindowType.Popup, Qt.WindowType.ToolTip,
+                                              Qt.WindowType.SplashScreen)):
+                    continue
+            except RuntimeError:
+                continue
+            out.add(id(w))
+        return out
+
+    def _autorun_run_step(self, cid: str, preset: dict, sw):
+        """Run one step on sw as a Function Bundle does. Returns (view the
+        lane carries on with, outcome): "ok", "window" (it opened a tool
+        window instead), "nothing" (no change, no new image) or
+        ("error", message)."""
+        from setiastro.saspro.function_bundle import (
+            FunctionBundleDialog, _activate_target_sw, _doc_edit_count,
+            arm_step_watch, detach_step_watch, view_after_step)
+        mw = self.main
+        _activate_target_sw(mw, sw)
+        before = self._autorun_windows()
+        handle = arm_step_watch(mw, sw)
+        try:
+            mw._handle_command_drop({"command_id": cid, "preset": dict(preset)}, target_sw=sw)
+            new_sw = view_after_step(mw, sw, handle)
+            start = int(handle.get("start", -1))
+            changed = bool(handle.get("fired") or handle.get("added")) or (
+                start >= 0 and _doc_edit_count(handle.get("doc")) > start)
+        except Exception as e:
+            return sw, ("error", str(e) or type(e).__name__)
+        finally:
+            detach_step_watch(handle)
+        QApplication.processEvents()
+        if self._autorun_windows() - before:
+            return sw, "window"
+        if not changed and cid not in FunctionBundleDialog._NOOP_CIDS:
+            return sw, "nothing"
+        return (new_sw if self._autorun_alive(new_sw) else sw), "ok"
+
+    def _autorun_done(self, run, sid, lane, lst, item, sw):
+        """Tick the step off, then give each lane it branches into a copy of
+        the image as the step left it."""
+        mark_group_complete(lst, item)
+        run["ran"] += 1
+        self._autorun_progress_changed()
+        if sw is None:
+            return
+        for link in run["links"]:
+            if link.src == sid and link.dst_lane and not link.dst:
+                copy = self._autorun_copy(sw, link.dst_lane)
+                if copy is not None:
+                    run["views"][link.dst_lane] = copy
+
+    def _autorun_copy(self, sw, lane: str):
+        """A copy of sw's image in a new view named after the lane (Duplicate)."""
+        mw = self.main
+        dm = getattr(mw, "docman", None) or getattr(mw, "doc_manager", None)
+        try:
+            view = sw.widget()
+            doc = getattr(view, "base_document", None) or getattr(view, "document", None)
+            if type(doc).__name__ == "_DocProxy":
+                doc = doc._target()
+        except Exception:
+            doc = None
+        if dm is None or doc is None or getattr(doc, "image", None) is None:
+            return None
+        try:
+            base = mw._doc_window_title(doc)
+        except Exception:
+            base = ""
+        base = (base or getattr(doc, "display_name", lambda: "")() or "Image").strip()
+        taken = set()
+        try:
+            docs = list(dm.documents()) if hasattr(dm, "documents") else list(getattr(dm, "_docs", []))
+            for d in docs:
+                taken.add(str((getattr(d, "metadata", {}) or {}).get("display_name") or "").strip())
+        except Exception:
+            pass
+        title = f"{base}_{lane}"
+        n = 2
+        while title in taken:
+            title = f"{base}_{lane}_{n}"      # not "{lane}{n}": lane "L1" would read as "L12"
+            n += 1
+        try:
+            new_doc = dm.duplicate_document(doc, new_name=title)
+        except Exception as e:
+            print(f"[Workflow] Run All: could not copy '{base}' for lane '{lane}': {e}", flush=True)
+            return None
+        new_sw = None
+        for _ in range(20):
+            new_sw = mw._find_subwindow_for_doc(new_doc)
+            if new_sw is not None:
+                break
+            QApplication.processEvents()
+        if new_sw is None:
+            try:
+                new_sw = mw._spawn_subwindow_for(new_doc)
+            except Exception:
+                new_sw = None
+        if new_sw is not None:
+            print(f"[Workflow] Run All: lane '{lane}' works on the copy '{title}'", flush=True)
+        return new_sw
+
+    def _autorun_pause(self, run, sid, lane, text: str):
+        found = self._autorun_find(sid)
+        name = format_workflow_step_label(unpack_workflow_step_item(found[2], lane), self.catalog) if found else ""
+        sw = run["views"].get(lane)
+        self._autorun_finish(_tr("Run All paused at '{0}'. Steps run: {1}.").format(name, run["ran"]))
+        mdi = self._autorun_mdi()
+        self._autorun_paused = {"lane": lane,
+                                "open": list(mdi.subWindowList()) if mdi is not None else []}
+        try:
+            print(f"[Workflow] Run All paused at '{name}'", flush=True)
+        except Exception:
+            pass
+        if self._autorun_alive(sw):
+            from setiastro.saspro.function_bundle import _activate_target_sw
+            _activate_target_sw(self.main, sw)
+        self.graph_select(sid)
+        if self.isVisible():
+            self.raise_()
+            QMessageBox.information(self, _tr("Run All Paused"), text)
+
+    def _autorun_finish(self, status: str):
+        run = self._autorun
+        if run is not None:
+            self._autorun_views = dict(run["views"])
+        self._autorun = None
+        self._autorun_lock(False)
+        self.btn_run_all.setText(_tr("▶  Run All"))
+        self.btn_run_all.setEnabled(True)
+        self._autorun_status(status)
+
 
 # -----------------------------------------------------------------------------
 # Main dialog
@@ -1948,6 +2465,7 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         self._layout_after_drag = False
         self._layout_select_id: Optional[str] = None
         self._graph_init()
+        self._autorun_init()
 
         self._build_ui()
         self._populate_action_catalog()
@@ -2171,6 +2689,10 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
                     grid.addWidget(btn, r, c)
             side_lay.addLayout(grid)
             side_lay.addSpacing(4)
+        btn_all, lbl_all = self._make_run_all_controls()
+        side_lay.addWidget(btn_all)
+        side_lay.addWidget(lbl_all)
+        side_lay.addSpacing(4)
         side_lay.addWidget(self.btn_reset_progress)
 
         self.main_split.addWidget(side)
@@ -2454,6 +2976,7 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         return format_workflow_lane_label(step, self.catalog)
 
     def load_workflow_definition(self, wf: WorkflowDefinition):
+        self._autorun_forget_views()
         self.current_workflow = WorkflowDefinition(
             name=wf.name,
             description=wf.description,
@@ -3327,7 +3850,16 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         self._update_selected_step_info()
         self._autosave_session()     # with the progress
 
+    def _autorun_sync(self):
+        self.sync_steps_from_ui()
+
+    def _autorun_progress_changed(self):
+        self._refresh_step_visuals()
+        self._update_selected_step_info()
+        self._autosave_session()     # with the progress
+
     def _reset_progress(self):
+        self._autorun_forget_views()     # a fresh run makes fresh copies
         for lst in self.lane_lists.values():
             for i in range(lst.count()):
                 lst.item(i).setData(Qt.ItemDataRole.UserRole + 7, False)
@@ -3726,11 +4258,13 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
 
     def reject(self):
         # Esc lands here without a closeEvent (Qt 6.3+), so save here as well.
+        self._autorun_request_stop()
         self._save_geometry()
         self._autosave_session()
         super().reject()
 
     def closeEvent(self, event):
+        self._autorun_request_stop()
         self._save_geometry()
         self._autosave_session()
         try:
@@ -3931,6 +4465,7 @@ class MiniWorkflowDialog(_WorkflowGraphHost, QDialog):
         self.lane_lists: Dict[str, MiniWorkflowLaneList] = {}
         self.current_lane_name: Optional[str] = None
         self._graph_init()
+        self._autorun_init()
 
         self.setWindowTitle(self.tr("Running: {0}").format(workflow.name))
         self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
@@ -3956,6 +4491,10 @@ class MiniWorkflowDialog(_WorkflowGraphHost, QDialog):
         self.lbl_title = QLabel(self.workflow.name, self)
         self.lbl_title.setStyleSheet("font-size: 13px; font-weight: 700; padding: 2px 0;")
         title_row.addWidget(self.lbl_title, 1)
+        btn_all, lbl_all = self._make_run_all_controls()
+        lbl_all.setWordWrap(False)
+        title_row.addWidget(lbl_all)
+        title_row.addSpacing(12)
         title_row.addWidget(self._make_view_switch())
         root.addLayout(title_row)
 
@@ -4023,6 +4562,8 @@ class MiniWorkflowDialog(_WorkflowGraphHost, QDialog):
         nav.addWidget(self.btn_done)
         nav.addSpacing(8)
         nav.addWidget(self.btn_next)
+        nav.addSpacing(8)
+        nav.addWidget(btn_all)
         nav.addStretch(1)
         nav.addWidget(self.btn_reset)
         nav.addSpacing(8)
@@ -4401,9 +4942,14 @@ class MiniWorkflowDialog(_WorkflowGraphHost, QDialog):
             lst.setCurrentItem(target)
 
     def _reset_progress(self):
+        self._autorun_forget_views()     # a fresh run makes fresh copies
         for lst in self.lane_lists.values():
             for i in range(lst.count()):
                 lst.item(i).setData(Qt.ItemDataRole.UserRole + 7, False)
+        self._refresh_visuals()
+        self._update_info()
+
+    def _autorun_progress_changed(self):
         self._refresh_visuals()
         self._update_info()
 
@@ -4417,7 +4963,12 @@ class MiniWorkflowDialog(_WorkflowGraphHost, QDialog):
     # Geometry persistence
     # ------------------------------------------------------------------
 
+    def reject(self):
+        self._autorun_request_stop()
+        super().reject()
+
     def closeEvent(self, event):
+        self._autorun_request_stop()
         self._save_geometry()
         try:
             if getattr(self.main, "_mini_workflow_dialog", None) is self:

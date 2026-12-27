@@ -32,7 +32,7 @@ from PyQt6.QtWidgets import (
     QDialog, QHBoxLayout, QVBoxLayout, QFrame, QLabel, QSlider, QLineEdit,
     QFormLayout, QTabWidget, QComboBox, QCheckBox, QPushButton,
     QGraphicsView, QGraphicsScene, QGraphicsPixmapItem, QFileDialog, QWidget,
-    QSpinBox, QDoubleSpinBox
+    QSpinBox, QDoubleSpinBox, QStackedWidget
 )
 import cv2
 # Optional FITS export
@@ -51,6 +51,11 @@ from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.hold_preview import compare_hint
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
+# Custom kernel of the Convolution tab (SASPRO_CUSTOM_KERNEL_V1)
+from setiastro.saspro.convo_kernel import (
+    apply_custom_kernel, describe_custom_kernel, preset_kernel, preset_kernel_settings,
+)
+from setiastro.saspro.widgets.kernel_grid import CustomKernelPanel, kernel_colors, shrinkable_combo
 
 from PyQt6.QtCore import QThread, pyqtSignal as _pyqtSignal
 from PyQt6.QtCore import QCoreApplication
@@ -441,6 +446,7 @@ class ConvoDeconvoDialog(QDialog):
         self.conv_psf_label = QLabel(); self.conv_psf_label.setFixedSize(64, 64)
         self.conv_psf_label.setStyleSheet("border: 1px solid #888;")
         self.conv_psf_label.setToolTip(self.tr("The PSF (star shape) the next Preview uses on this tab."))
+        self._chip_tip_psf = self.conv_psf_label.toolTip()
         left_layout.addWidget(self.conv_psf_label, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         # Strength
@@ -834,7 +840,25 @@ class ConvoDeconvoDialog(QDialog):
     def _build_convolution_tab(self):
         conv_tab = QWidget()
         layout = QVBoxLayout(conv_tab)
-        form = QFormLayout(); form.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
+
+        # What the image is convolved with: the PSF the sliders build, or a grid
+        # of weights typed by hand (widgets/kernel_grid.py, convo_kernel.py).
+        self.conv_kernel_combo = QComboBox()
+        self.conv_kernel_combo.addItems([self.tr("PSF sliders"), self.tr("Custom kernel (grid)")])
+        shrinkable_combo(self.conv_kernel_combo)
+        mode_form = QFormLayout(); mode_form.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
+        mode_form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        mode_form.addRow(self.tr("Convolve with:"), self.conv_kernel_combo)
+        _row_tip(mode_form, self.conv_kernel_combo, self.tr(
+            "PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect "
+            "and rotation. Custom kernel: fill in your own grid of weights, or start from a "
+            "ready-made one (blur, sharpen, edges, emboss, Sobel)."))
+        layout.addLayout(mode_form)
+
+        self.conv_mode_stack = QStackedWidget()
+        slider_page = QWidget()
+        form = QFormLayout(slider_page); form.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
+        form.setContentsMargins(0, 0, 0, 0)
 
         self.conv_radius_slider = FloatSliderWithEdit(minimum=0.1, maximum=200.0, step=0.1, initial=5.0, suffix=" px")
         form.addRow(self.tr("Radius:"), self.conv_radius_slider)
@@ -854,8 +878,22 @@ class ConvoDeconvoDialog(QDialog):
         _row_tip(form, self.conv_aspect_slider, self._tip_aspect())
         _row_tip(form, self.conv_rotation_slider, self._tip_rotation())
 
-        layout.addLayout(form); layout.addStretch()
+        self.conv_mode_stack.addWidget(slider_page)
+        self.kernel_panel = CustomKernelPanel()
+        self.conv_mode_stack.addWidget(self.kernel_panel)
+        layout.addWidget(self.conv_mode_stack); layout.addStretch()
+        self.conv_kernel_combo.currentIndexChanged.connect(self._on_conv_mode_changed)
+        self.kernel_panel.changed.connect(self._update_psf_preview)
         self.tabs.addTab(conv_tab, self.tr("Convolution"))
+
+    def _custom_kernel_mode(self) -> bool:
+        """True when the Convolution tab runs the custom grid, not the PSF sliders."""
+        return self.conv_kernel_combo.currentIndex() == 1
+
+    def _on_conv_mode_changed(self, index: int):
+        self.conv_mode_stack.setCurrentIndex(1 if index == 1 else 0)
+        if hasattr(self, "conv_psf_label"):
+            self._update_psf_preview()
 
     def _build_deconvolution_tab(self):
         deconv_tab = QWidget()
@@ -1389,12 +1427,28 @@ class ConvoDeconvoDialog(QDialog):
         p = QPainter(final); p.drawPixmap((64 - scaled.width()) // 2, (64 - scaled.height()) // 2, scaled); p.end()
         return final
 
-    def _update_psf_preview(self):
+    def _make_kernel_pixmap(self, kernel: np.ndarray) -> QPixmap:
+        """The custom grid on the 64 px chip: one square per weight, blue above 0, red below."""
+        px = kernel_colors(kernel)
+        n = px.shape[0]
+        qimg = QImage(px.data, n, n, 4 * n, QImage.Format.Format_RGB32).copy()
+        scaled = QPixmap.fromImage(qimg).scaled(64, 64, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.FastTransformation)
+        final = QPixmap(64, 64); final.fill(Qt.GlobalColor.transparent)
+        p = QPainter(final); p.drawPixmap((64 - scaled.width()) // 2, (64 - scaled.height()) // 2, scaled); p.end()
+        return final
+
+    def _update_psf_preview(self, *_):
         current_tab = self.tabs.tabText(self.tabs.currentIndex())
         algo = getattr(self, "deconv_algo_combo", None)
         algo_text = algo.currentText() if algo is not None else ""
+        custom_grid = current_tab in (self.tr("Convolution"), "Convolution") and self._custom_kernel_mode()
+        self.conv_psf_label.setToolTip(
+            self.tr("The kernel the next Preview uses: one square per weight, blue above 0, red below 0.")
+            if custom_grid else getattr(self, "_chip_tip_psf", ""))
 
-        if current_tab in (self.tr("Convolution"), "Convolution"):
+        if custom_grid:
+            self.conv_psf_label.setPixmap(self._make_kernel_pixmap(self.kernel_panel.kernel()))
+        elif current_tab in (self.tr("Convolution"), "Convolution"):
             r, k, a, rot = (self.conv_radius_slider.value(), self.conv_shape_slider.value(),
                             self.conv_aspect_slider.value(), self.conv_rotation_slider.value())
             self.conv_psf_label.setPixmap(self._make_psf_pixmap(r, k, a, rot))
@@ -1526,7 +1580,23 @@ class ConvoDeconvoDialog(QDialog):
         spec.label = self.tr("Computing preview…")
         spec.blend = lambda raw: raw * s + (1 - s) * img
 
-        if current_tab_name in (self.tr("Convolution"), "Convolution"):
+        if current_tab_name in (self.tr("Convolution"), "Convolution") and self._custom_kernel_mode():
+            if self.kernel_panel.is_blank():
+                self._show_message(self.tr("Every weight in the kernel is 0: there is nothing to apply."))
+                return None
+            grid = self.kernel_panel.value()
+            kernel = np.asarray(grid["kernel"], dtype=np.float32)
+            ks = preset_kernel_settings(grid)
+            spec.raw_key = ("kernel", kernel.shape, kernel.tobytes(),
+                            ks["divisor"], ks["offset"], ks["absolute"], ks["passes"])
+
+            def compute_raw(report, canceled):
+                out = apply_custom_kernel(img, kernel, cancel=canceled, **ks)
+                if out is None:
+                    raise _Canceled()
+                return out
+
+        elif current_tab_name in (self.tr("Convolution"), "Convolution"):
             radius  = self.conv_radius_slider.value()
             kurtosis= self.conv_shape_slider.value()
             aspect  = self.conv_aspect_slider.value()
@@ -1862,7 +1932,7 @@ class ConvoDeconvoDialog(QDialog):
         because changing the operator rewrites the blend.
         """
         groups = (
-            (self.conv_radius_slider, self.conv_shape_slider,
+            (self.conv_kernel_combo, self.conv_radius_slider, self.conv_shape_slider,
              self.conv_aspect_slider, self.conv_rotation_slider),
             (self.deconv_algo_combo, self.rl_reg_combo, self.wiener_reg_combo,
              self.ls_operator_combo, self.ls_blend_combo,
@@ -1897,6 +1967,8 @@ class ConvoDeconvoDialog(QDialog):
         for w, v in self._reset_defaults[idx]:
             _set_control_value(w, v)
         self.strength_slider.setValue(self._strength_default)
+        if idx == 0:
+            self.kernel_panel.reset()       # the grid is not one control: it resets itself
         if idx == 1:
             self._clear_custom_psf_flag()   # default PSF is the slider-built one
         self._update_psf_preview()
@@ -1912,14 +1984,7 @@ class ConvoDeconvoDialog(QDialog):
 
         # ── Convolution tab ─────────────────────────────────────────────
         if current_tab_name in (self.tr("Convolution"), "Convolution"):
-            return {
-                "op": "convolution",
-                "radius":   float(self.conv_radius_slider.value()),
-                "kurtosis": float(self.conv_shape_slider.value()),
-                "aspect":   float(self.conv_aspect_slider.value()),
-                "rotation": float(self.conv_rotation_slider.value()),
-                "strength": strength,
-            }
+            return self._convolution_preset(strength)
 
         # ── Deconvolution tab ───────────────────────────────────────────
         if current_tab_name in (self.tr("Deconvolution"), "Deconvolution"):
@@ -1969,6 +2034,25 @@ class ConvoDeconvoDialog(QDialog):
 
         return None
 
+    def _convolution_preset(self, strength: float) -> dict:
+        """The Convolution tab as a preset. With the custom grid it carries the
+        kernel keys (kernel, kernel_divisor, kernel_offset, kernel_abs,
+        kernel_passes): a "kernel" in a preset is what selects the grid on
+        replay. Otherwise the four PSF sliders, as before."""
+        if self._custom_kernel_mode():
+            p = {"op": "convolution"}
+            p.update(self.kernel_panel.value())
+            p["strength"] = strength
+            return p
+        return {
+            "op": "convolution",
+            "radius":   float(self.conv_radius_slider.value()),
+            "kurtosis": float(self.conv_shape_slider.value()),
+            "aspect":   float(self.conv_aspect_slider.value()),
+            "rotation": float(self.conv_rotation_slider.value()),
+            "strength": strength,
+        }
+
     def _deconv_lum_only(self, algo: str) -> bool:
         """A preset has one luminance_only key: the running algorithm's L* box.
         (It used to be RL's box even for Wiener.)"""
@@ -1994,14 +2078,7 @@ class ConvoDeconvoDialog(QDialog):
         strength = float(self.strength_slider.value())
 
         if tab == self.tr("Convolution") or tab == "Convolution":
-            return {
-                "op": "convolution",
-                "radius":   float(self.conv_radius_slider.value()),
-                "kurtosis": float(self.conv_shape_slider.value()),
-                "aspect":   float(self.conv_aspect_slider.value()),
-                "rotation": float(self.conv_rotation_slider.value()),
-                "strength": strength,
-            }
+            return self._convolution_preset(strength)
 
         if tab == self.tr("Deconvolution") or tab == "Deconvolution":
             algo = self.deconv_algo_combo.currentText()
@@ -2092,10 +2169,14 @@ class ConvoDeconvoDialog(QDialog):
                     pass
 
         if op == "convolution":
-            _sv(self.conv_radius_slider,   "radius")
-            _sv(self.conv_shape_slider,    "kurtosis")
-            _sv(self.conv_aspect_slider,   "aspect")
-            _sv(self.conv_rotation_slider, "rotation")
+            if self.kernel_panel.setValue(p):           # the preset carries a custom kernel
+                self.conv_kernel_combo.setCurrentIndex(1)
+            else:
+                self.conv_kernel_combo.setCurrentIndex(0)
+                _sv(self.conv_radius_slider,   "radius")
+                _sv(self.conv_shape_slider,    "kurtosis")
+                _sv(self.conv_aspect_slider,   "aspect")
+                _sv(self.conv_rotation_slider, "rotation")
             _sv(self.strength_slider,      "strength")
             self._select_tab(self.tr("Convolution"), "Convolution")
 
@@ -3697,9 +3778,17 @@ def _describe_convo(p: dict, shape, *, ls_yx=None, masked: bool = False) -> list
     s = float(p.get("strength", 1.0))
     lines = []
     if op == "convolution":
-        lines.append("I′ = clip(I ⊛ P, 0, 1)   (FFT, reflect-padded edges, " + _pc_planes(shape, False) + ")")
-        lines += _pc_model_psf(p.get("radius", 5.0), p.get("kurtosis", 2.0),
-                               p.get("aspect", 1.0), p.get("rotation", 0.0))
+        try:
+            grid = preset_kernel(p)
+        except ValueError:
+            grid = None
+        if grid is not None:
+            lines += describe_custom_kernel(grid, **preset_kernel_settings(p))
+            lines.append(_pc_planes(shape, False))
+        else:
+            lines.append("I′ = clip(I ⊛ P, 0, 1)   (FFT, reflect-padded edges, " + _pc_planes(shape, False) + ")")
+            lines += _pc_model_psf(p.get("radius", 5.0), p.get("kurtosis", 2.0),
+                                   p.get("aspect", 1.0), p.get("rotation", 0.0))
     elif op == "deconvolution":
         algo = p.get("algo", "Richardson-Lucy")
         lum = bool(p.get("luminance_only", True))

@@ -14286,6 +14286,30 @@ The slider PSF is used instead.</source>
       <source>Save as FITS…</source>
       <translation>حفظ كـ FITS…</translation>
     </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>الالتفاف باستخدام:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>منزلقات PSF</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>نواة مخصصة (شبكة)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>منزلقات PSF: تمويه بنواة ناعمة على شكل نجمة، يحددها نصف القطر والشكل ونسبة الأبعاد والدوران. نواة مخصصة: املأ شبكة الأوزان الخاصة بك، أو ابدأ من نواة جاهزة (تمويه، توضيح، حواف، نقش بارز، Sobel).</translation>
+    </message>
+    <message>
+      <source>The kernel the next Preview uses: one square per weight, blue above 0, red below 0.</source>
+      <translation>النواة التي تستخدمها المعاينة التالية: مربع لكل وزن، أزرق فوق 0، أحمر تحت 0.</translation>
+    </message>
+    <message>
+      <source>Every weight in the kernel is 0: there is nothing to apply.</source>
+      <translation>كل أوزان النواة تساوي 0: لا يوجد ما يُطبَّق.</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityDialogPro</name>
@@ -15064,6 +15088,14 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
       <translation>عرض الضبابية المراد إزالتها بالبكسل (العرض الكامل عند نصف الارتفاع لنقطة ضبابية بقدر ضبابية هذه الصورة).</translation>
+    </message>
+    <message>
+      <source>Link</source>
+      <translation>ربط</translation>
+    </message>
+    <message>
+      <source>Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.</source>
+      <translation>يحرّك إزالة ضوضاء النصوع وإزالة ضوضاء اللون معاً كمقدار واحد: غيّر أيّاً من المنزلقين فيتبعه الآخر. ألغِ التحديد لضبطهما كلٌّ على حدة.</translation>
     </message>
   </context>
   <context>
@@ -21831,6 +21863,18 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
     <message>
       <source>Copy Image</source>
       <translation>نسخ الصورة</translation>
+    </message>
+    <message>
+      <source>Display-Stretch Off</source>
+      <translation>تمدد العرض متوقف</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is off for this view, so you see the pixels as they are.
+
+Click to turn Display-Stretch back on for this view.</source>
+      <translation>تمدد العرض متوقف لهذا العرض، فترى البكسلات كما هي.
+
+انقر لإعادة تشغيل تمدد العرض لهذا العرض.</translation>
     </message>
   </context>
   <context>
@@ -39326,6 +39370,70 @@ so a re-stack does not pay it again.</source>
       <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
       <translation>(ملاحظة: تعذرت قراءة ترويسة FITS في {0} من الملفات؛ هذه الإطارات محتسبة لكن بياناتها الوصفية 'Unknown'.)</translation>
     </message>
+    <message>
+      <source>Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.</source>
+      <translation>يحسب قيمة Pedestal لكل إطار Light بدلًا من استخدام القيمة المحددة: ما يكفي فقط لرفع أظلم جزء من سمائه فوق الصفر، ولا شيء إذا كانت السماء فوق الصفر أصلًا. لا يتجاوز 1000 ADU أبدًا. ويسرد السجل ما استُخدم.</translation>
+    </message>
+    <message>
+      <source>auto</source>
+      <translation>تلقائي</translation>
+    </message>
+    <message>
+      <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
+      <translation>يُترك الإطار دون تغيير عندما يمتد تدرجه المُلاءَم على أقل من هذا الجزء من مستوى سمائه (0.010 = 1%). قيمة Pedestal المضافة عند المعايرة لا تُحتسب من السماء.</translation>
+    </message>
+    <message>
+      <source>Stacking Run in Progress</source>
+      <translation>التكديس قيد التنفيذ</translation>
+    </message>
+    <message>
+      <source>A stacking run is still working.</source>
+      <translation>ما زالت عملية تكديس تعمل.</translation>
+    </message>
+    <message>
+      <source>Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.</source>
+      <translation>إيقاف العملية وإغلاق Stacking Suite؟ تُغلق النافذة فور توقف العملية.</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>إيقاف وإغلاق</translation>
+    </message>
+    <message>
+      <source>Keep Running</source>
+      <translation>متابعة التشغيل</translation>
+    </message>
+    <message>
+      <source>Align colour channels:</source>
+      <translation>محاذاة قنوات الألوان:</translation>
+    </message>
+    <message>
+      <source>On the master</source>
+      <translation>على master</translation>
+    </message>
+    <message>
+      <source>Every frame + the master</source>
+      <translation>كل إطار + master</translation>
+    </message>
+    <message>
+      <source>Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.
+
+On the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.
+
+Every frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.</source>
+      <translation>لتكديسات الألوان (one-shot-color) فقط. يقع الأحمر والأزرق بعيدًا قليلًا عن الأخضر: الزيغ اللوني الجانبي من العدسة أو المصحح، وهو نفسه في كل إطار، والتشتت الجوي الذي يتغير مع انخفاض الهدف.
+
+على master: ملاءمة EDGE من RGB Align على ملف master النهائي. سريع؛ يزيل جزء العدسة ومتوسط تشتت الليلة.
+
+كل إطار + master: يقيس أيضًا الأحمر والأزرق مقابل الأخضر في كل إطار ويحركهما داخل تحويل محاذاة ذلك الإطار، فلا يُعاد أخذ العينات مرتين ولا يلطّخ التشتت الذي تغير خلال الليل اللون. تستغرق المحاذاة وقتًا أطول، ويضع drizzle كل قناة على حدة.</translation>
+    </message>
+    <message>
+      <source>colour channels aligned on the master</source>
+      <translation>قنوات الألوان محاذاة على master</translation>
+    </message>
+    <message>
+      <source>colour channels aligned per frame</source>
+      <translation>قنوات الألوان محاذاة لكل إطار</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -50401,6 +50509,22 @@ sym4/sym8 = شبه متماثلة، جيدة للسدم.</translation>
     <message>
       <source>soft = smoother.  hard = sharper edges, may ring.</source>
       <translation>soft = أنعم.  hard = حواف أحدّ، وقد تظهر حلقات.</translation>
+    </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>الالتفاف باستخدام:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>منزلقات PSF</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>نواة مخصصة (شبكة)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>منزلقات PSF: تمويه بنواة ناعمة على شكل نجمة. نواة مخصصة: شبكة الأوزان الخاصة بك، أو نواة جاهزة (تمويه، توضيح، حواف، نقش بارز، Sobel).</translation>
     </message>
   </context>
   <context>
@@ -69755,6 +69879,10 @@ Linear, plate-solved panels work best.</source>
       <source>Pedestal Removal</source>
       <translation>إزالة Pedestal</translation>
     </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>قيمة ثابتة</translation>
+    </message>
   </context>
   <context>
     <name>PerfectPalettePicker</name>
@@ -74103,6 +74231,26 @@ cold/hot outliers without eating real signal.</source>
     <message>
       <source>Preview of the result. Mouse wheel zooms, drag pans.</source>
       <translation>معاينة النتيجة. عجلة الماوس للتكبير، والسحب للتحريك.</translation>
+    </message>
+    <message>
+      <source>• Fixed value — subtracts the amount you enter, in 16-bit ADU,
+  such as the pedestal the Stacking Suite added.</source>
+      <translation>• قيمة ثابتة — تطرح المقدار الذي تُدخله، بوحدات ADU 16 بت،
+  مثل قيمة Pedestal التي أضافها Stacking Suite.</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>القيمة (ADU):</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel, in 16-bit ADU
+(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's
+Pedestal uses the same units, so entering the pedestal it added
+removes exactly that much.</source>
+      <translation>المقدار المطروح من كل قناة، بوحدات ADU 16 بت
+(القيمة / 65535 على مقياس SASpro من 0 إلى 1). يستخدم Pedestal في
+Stacking Suite الوحدات نفسها، لذا فإن إدخال قيمة Pedestal التي أضافها
+يزيل المقدار نفسه تمامًا.</translation>
     </message>
   </context>
   <context>
@@ -95678,6 +95826,110 @@ Choose how to get started:</source>
       <source>SASpro could not find the tool this step uses ({0}). It may be a script that is no longer in your scripts folder, or a tool this version of SASpro does not have. Replace the step with another tool.</source>
       <translation>تعذّر على SASpro إيجاد الأداة التي تستخدمها هذه الخطوة ({0}). قد تكون نصاً برمجياً لم يعد في مجلد النصوص البرمجية لديك، أو أداة لا يتضمنها هذا الإصدار من SASpro. استبدل الخطوة بأداة أخرى.</translation>
     </message>
+    <message>
+      <source>'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.</source>
+      <translation>الخطوة '{0}' تجمع المسارات معًا، و«تشغيل الكل» لا يستطيع فعل ذلك نيابةً عنك. ادمج الصور واترك النتيجة لتكون الصورة النشطة.</translation>
+    </message>
+    <message>
+      <source>'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>الخطوة '{0}' لم تغيّر الصورة: ربما أُلغيت، أو فشلت (راجع «سجل النظام»). شغّلها مجددًا عبر «فتح الخطوة»، أو انقر «تعليم كمكتمل» لتخطيها، ثم «تشغيل الكل» للمتابعة.</translation>
+    </message>
+    <message>
+      <source>'{0}' failed:
+
+{1}
+
+Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>فشلت الخطوة '{0}':
+
+{1}
+
+شغّلها مجددًا عبر «فتح الخطوة»، أو انقر «تعليم كمكتمل» لتخطيها، ثم «تشغيل الكل» للمتابعة.</translation>
+    </message>
+    <message>
+      <source>'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.</source>
+      <translation>الخطوة '{0}' ليس لها إعدادات محفوظة، لذا لا يستطيع «تشغيل الكل» تشغيلها وحده. في نافذة «مساعد سير العمل»، انقر على الخطوة بزر الماوس الأيمن واختر «تعديل الإعداد المسبق…» لحفظ الإعدادات معها، ثم انقر «تشغيل الكل» مجددًا. أو افتح الخطوة وشغّلها بنفسك.</translation>
+    </message>
+    <message>
+      <source>'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.</source>
+      <translation>الخطوة '{0}' لا ترتبط بها أي أداة، فلا يوجد ما يُشغَّل. انقر «تعليم كمكتمل»، ثم «تشغيل الكل» للمتابعة.</translation>
+    </message>
+    <message>
+      <source>'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.</source>
+      <translation>الخطوة '{0}' اختيار بين أدوات، لذا يتركها «تشغيل الكل» لك. افتحها واختر واحدة.</translation>
+    </message>
+    <message>
+      <source>'{0}' opened its tool window instead of running on its own. Finish it there.</source>
+      <translation>فتحت الخطوة '{0}' نافذة أداتها بدلًا من أن تعمل وحدها. أكملها هناك.</translation>
+    </message>
+    <message>
+      <source>'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.</source>
+      <translation>تأخذ الخطوة '{0}' صورة من مسار آخر، لذا يتركها «تشغيل الكل» لك. افتحها وشغّلها.</translation>
+    </message>
+    <message>
+      <source>Click the image to run the workflow on, so it is the active image, then click Run All.</source>
+      <translation>انقر الصورة التي تريد تشغيل سير العمل عليها لتصبح الصورة النشطة، ثم انقر «تشغيل الكل».</translation>
+    </message>
+    <message>
+      <source>Every step is already ticked off. Click Reset Progress to run the workflow again.</source>
+      <translation>جميع الخطوات معلَّمة كمنجزة بالفعل. انقر «إعادة تعيين التقدم» لتشغيل سير العمل مجددًا.</translation>
+    </message>
+    <message>
+      <source>Run All</source>
+      <translation>تشغيل الكل</translation>
+    </message>
+    <message>
+      <source>Run All Paused</source>
+      <translation>توقف «تشغيل الكل» مؤقتًا</translation>
+    </message>
+    <message>
+      <source>Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.</source>
+      <translation>لا يعرف «تشغيل الكل» على أي صورة يعمل المسار '{0}': لا تتفرع إليه أي خطوة سابقة. انقر تلك الصورة لتصبح الصورة النشطة، ثم انقر «تشغيل الكل».</translation>
+    </message>
+    <message>
+      <source>Run All finished. Steps run: {0}.</source>
+      <translation>اكتمل «تشغيل الكل». الخطوات المنفَّذة: {0}.</translation>
+    </message>
+    <message>
+      <source>Run All paused at '{0}'. Steps run: {1}.</source>
+      <translation>توقف «تشغيل الكل» مؤقتًا عند الخطوة '{0}'. الخطوات المنفَّذة: {1}.</translation>
+    </message>
+    <message>
+      <source>Run All stopped. Steps run: {0}.</source>
+      <translation>توقف «تشغيل الكل». الخطوات المنفَّذة: {0}.</translation>
+    </message>
+    <message>
+      <source>Run All stopped: {0}</source>
+      <translation>توقف «تشغيل الكل»: {0}</translation>
+    </message>
+    <message>
+      <source>Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.</source>
+      <translation>تشغيل كل الخطوات غير المكتملة على الصورة النشطة، واحدة تلو الأخرى، دون فتح الأدوات. حيث يتفرع مسار، يحصل ذلك المسار على نسخته الخاصة من الصورة. يتوقف «تشغيل الكل» عند أي خطوة لا يستطيع تشغيلها وحده ويوضح السبب: تعامل مع تلك الخطوة، وانقر «تعليم كمكتمل»، ثم انقر «تشغيل الكل» مجددًا للمتابعة.</translation>
+    </message>
+    <message>
+      <source>Running step {0} of {1}: {2}</source>
+      <translation>جارٍ تشغيل الخطوة {0} من {1}: {2}</translation>
+    </message>
+    <message>
+      <source>SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.</source>
+      <translation>تعذّر على SASpro إيجاد الأداة التي تستخدمها الخطوة '{0}'. افتح الخطوة لاستبدالها أو تخطيها، ثم انقر «تشغيل الكل».</translation>
+    </message>
+    <message>
+      <source>Stopping after this step…</source>
+      <translation>سيتم الإيقاف بعد هذه الخطوة…</translation>
+    </message>
+    <message>
+      <source>When it is done, click Mark Complete, then Run All to carry on.</source>
+      <translation>عند الانتهاء، انقر «تعليم كمكتمل»، ثم «تشغيل الكل» للمتابعة.</translation>
+    </message>
+    <message>
+      <source>■  Stop</source>
+      <translation>■  إيقاف</translation>
+    </message>
+    <message>
+      <source>▶  Run All</source>
+      <translation>▶  تشغيل الكل</translation>
+    </message>
   </context>
   <context>
     <name>ZeroPointPlotsDialog</name>
@@ -99329,6 +99581,18 @@ Higher = fewer stars. Only used when model = EDGE.</source>
     <message>
       <source>On: a separate pedestal for R, G and B (also removes a background color cast). Off: one pedestal across all channels.</source>
       <translation>مفعّل: قاعدة منفصلة لكل من R وG وB (يزيل أيضاً صبغة لون الخلفية). معطّل: قاعدة واحدة لكل القنوات.</translation>
+    </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>قيمة ثابتة</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>القيمة (ADU):</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.</source>
+      <translation>المقدار المطروح من كل قناة («قيمة ثابتة» فقط)، بوحدات ADU 16 بت: الوحدات نفسها المستخدمة في Pedestal ضمن Stacking Suite.</translation>
     </message>
   </context>
   <context>
@@ -105738,6 +106002,42 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Opens the Gaia Local Library, where more Gaia XP spectra can be installed. Calibrate again once they are in.</source>
       <translation>يفتح مكتبة Gaia المحلية، حيث يمكن تثبيت مزيد من أطياف Gaia XP. أعد المعايرة بعد تثبيتها.</translation>
     </message>
+    <message>
+      <source>Calibration Stars Are Saturated</source>
+      <translation>نجوم المعايرة مشبعة</translation>
+    </message>
+    <message>
+      <source>Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)</source>
+      <translation>{3} فقط من أصل {0} نجماً لها طيف غير مشبعة في هذه الصورة. ({1} من أصل {2} نجماً تم العثور عليها مشبعة.)</translation>
+    </message>
+    <message>
+      <source>All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)</source>
+      <translation>كل النجوم الـ {0} التي لها طيف مشبعة في هذه الصورة، فلم يبقَ نجم يمكن قياس اللون منه. ({1} من أصل {2} نجماً تم العثور عليها مشبعة.)</translation>
+    </message>
+    <message>
+      <source>This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.</source>
+      <translation>تبدو هذه الصورة ممددة: خلفيتها أعلى بوضوح من الأسود. يحتاج {0} إلى الصورة الخطية، لذا شغّله قبل أي تمديد.</translation>
+    </message>
+    <message>
+      <source>If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.</source>
+      <translation>إذا كانت هذه الصورة قد مُدِّدت، فشغّل {0} على الصورة الخطية قبل أي تمديد. وإذا كانت خطية، فالنجوم غير المشبعة أخفت من الأطياف المثبتة: مجموعات النجوم الأخفت في مكتبة Gaia تغطيها.</translation>
+    </message>
+    <message>
+      <source>This Image Looks Stretched</source>
+      <translation>تبدو هذه الصورة ممددة</translation>
+    </message>
+    <message>
+      <source>This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.</source>
+      <translation>تبدو هذه الصورة غير خطية (ممددة). يقيس {0} سطوع النجوم، وهذا لا يعمل إلا على البيانات الخطية. شغّله على الصورة الخطية، قبل أي تمديد.</translation>
+    </message>
+    <message>
+      <source>Calibrate Anyway</source>
+      <translation>المعايرة على أي حال</translation>
+    </message>
+    <message>
+      <source>Use this only if the image is linear. On stretched data the colours come out wrong.</source>
+      <translation>استخدم هذا فقط إذا كانت الصورة خطية. على البيانات الممددة تخرج الألوان خاطئة.</translation>
+    </message>
   </context>
   <context>
     <name>_PreviewPane</name>
@@ -110080,6 +110380,153 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <translation>مع مرشح نطاق ضيق واحد لكل قناة:
 نجوم بيضاء — يظهر نجم المرجع الأبيض أبيض (ضوء النجوم عبر كل مرشح يحدد التوازن).
 تساوي تدفق الخطوط — التدفق نفسه لخط الانبعاث عبر كل مرشح يعطي الإشارة نفسها في كل قناة، فتُظهر ألوان السديم نسب خطوطه الحقيقية؛ وتظهر النجوم مائلة إلى لون ما.</translation>
+    </message>
+  </context>
+  <context>
+    <name>CustomKernelPanel</name>
+    <message>
+      <source>Kernel:</source>
+      <translation>النواة:</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>مخصصة</translation>
+    </message>
+    <message>
+      <source>Size:</source>
+      <translation>الحجم:</translation>
+    </message>
+    <message>
+      <source>Rotate 90°</source>
+      <translation>تدوير 90°</translation>
+    </message>
+    <message>
+      <source>Divide by:</source>
+      <translation>القسمة على:</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>تلقائي</translation>
+    </message>
+    <message>
+      <source>Offset:</source>
+      <translation>الإزاحة:</translation>
+    </message>
+    <message>
+      <source>Passes:</source>
+      <translation>التمريرات:</translation>
+    </message>
+    <message>
+      <source>Absolute value</source>
+      <translation>القيمة المطلقة</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 3×3</source>
+      <translation>تمويه غاوسي 3×3</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 5×5</source>
+      <translation>تمويه غاوسي 5×5</translation>
+    </message>
+    <message>
+      <source>Box blur 3×3</source>
+      <translation>تمويه صندوقي 3×3</translation>
+    </message>
+    <message>
+      <source>Motion blur, horizontal (9 px)</source>
+      <translation>تمويه حركي، أفقي (9 px)</translation>
+    </message>
+    <message>
+      <source>Motion blur, diagonal (5 px)</source>
+      <translation>تمويه حركي، قطري (5 px)</translation>
+    </message>
+    <message>
+      <source>Sharpen</source>
+      <translation>توضيح</translation>
+    </message>
+    <message>
+      <source>Sharpen, strong</source>
+      <translation>توضيح، قوي</translation>
+    </message>
+    <message>
+      <source>Unsharp mask 5×5</source>
+      <translation>قناع عدم الحدة 5×5</translation>
+    </message>
+    <message>
+      <source>Edges, all directions</source>
+      <translation>الحواف، كل الاتجاهات</translation>
+    </message>
+    <message>
+      <source>Edges, Laplacian</source>
+      <translation>الحواف، لابلاس</translation>
+    </message>
+    <message>
+      <source>Sobel, vertical edges</source>
+      <translation>Sobel، حواف عمودية</translation>
+    </message>
+    <message>
+      <source>Sobel, horizontal edges</source>
+      <translation>Sobel، حواف أفقية</translation>
+    </message>
+    <message>
+      <source>Emboss</source>
+      <translation>نقش بارز</translation>
+    </message>
+    <message>
+      <source>Small detail (Laplacian of Gaussian 5×5)</source>
+      <translation>تفاصيل صغيرة (لابلاس الغاوسي 5×5)</translation>
+    </message>
+    <message>
+      <source>Identity (no change)</source>
+      <translation>المحايدة (بلا تغيير)</translation>
+    </message>
+    <message>
+      <source>Every weight is 0: there is nothing to apply.</source>
+      <translation>كل الأوزان تساوي 0: لا يوجد ما يُطبَّق.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}: flat areas come out black, only changes in brightness remain.</source>
+      <translation>مجموع الأوزان {0}: المناطق المستوية تصبح سوداء، ولا يبقى سوى تغيرات السطوع.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image keeps its brightness.</source>
+      <translation>مجموع الأوزان {0}، مقسومًا على {1}: تحتفظ الصورة بسطوعها.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.</source>
+      <translation>مجموع الأوزان {0}، مقسومًا على {1}: يصبح سطوع الصورة {2}× ما كان عليه.</translation>
+    </message>
+    <message>
+      <source>Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.</source>
+      <translation>نوى جاهزة للبدء منها. اختر واحدة ثم غيّر أي وزن: تتحول القائمة إلى «مخصصة» بمجرد أن تصبح الشبكة من صنعك.</translation>
+    </message>
+    <message>
+      <source>Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.</source>
+      <translation>حجم الشبكة. تبقى الأوزان الموجودة في الوسط عندما تكبر الشبكة أو تصغر. الأحجام فردية ليكون للشبكة بكسل مركزي؛ الشبكة الزوجية تزيح الصورة بنصف بكسل.</translation>
+    </message>
+    <message>
+      <source>Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.</source>
+      <translation>تدوير الشبكة ربع دورة باتجاه عقارب الساعة. بهذا تعطي نواة واحدة من Sobel أو النقش البارز أو التمويه الحركي كل الاتجاهات.</translation>
+    </message>
+    <message>
+      <source>The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.</source>
+      <translation>الأوزان. توضع الشبكة فوق الصورة كما تراها، متمركزة على كل بكسل بالتناوب (الخلية بالخط العريض): يُضرب كل بكسل تحت الشبكة في وزنه، ويصبح المجموع هو البكسل الجديد. انقر على خلية واكتب؛ مفتاح Tab ينتقل إلى التالية. الكسور مثل 1/16 مقبولة. أزرق = فوق 0، أحمر = تحت 0.</translation>
+    </message>
+    <message>
+      <source>The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.</source>
+      <translation>يُقسم المجموع على هذا الرقم. «تلقائي» يستخدم مجموع الأوزان، فتحتفظ الصورة بسطوعها (تمويه 1-2-1 يُقسم على 16). عندما يكون مجموع الأوزان 0، كما في نوى الحواف، يقسم «تلقائي» على 1.</translation>
+    </message>
+    <message>
+      <source>Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.</source>
+      <translation>يُضاف إلى كل بكسل في النتيجة. القيمة 0.5 تحوّل نواة حواف أو نقش بارز إلى نقش رمادي يُظهر جانبي الحافة. الافتراضي 0.</translation>
+    </message>
+    <message>
+      <source>How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.</source>
+      <translation>عدد مرات تطبيق النواة. عدة تمريرات لتمويه صغير تعمل كتمويه واحد أكبر: 8 تمريرات للغاوسي 3×3 تعطي تمويهًا بعرض نحو 5 بكسلات. أبقِ القيمة 1 لنوى التوضيح والحواف، فهي تتضخم بسرعة عند التكرار.</translation>
+    </message>
+    <message>
+      <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
+      <translation>الإبقاء على جانبي الحافة: النتائج السالبة تصبح موجبة بدل أن تصير سوداء. استخدمه مع نوى الحواف (Sobel، لابلاس)، مثلًا لإنشاء قناع حواف.</translation>
     </message>
   </context>
 </TS>

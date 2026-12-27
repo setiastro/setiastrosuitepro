@@ -180,6 +180,10 @@ def build_parser() -> argparse.ArgumentParser:
                    help="Frame weighting: " + ", ".join(_WEIGHTING) + ".")
     s.add_argument("--autocrop", action=argparse.BooleanOptionalAction, default=None,
                    help="Also save an auto-cropped copy of each master (or not).")
+    s.add_argument("--rgb-align", choices=("off", "master", "frames"), metavar="WHERE",
+                   help="Colour stacks: align red and blue onto green. off; master (RGB Align's "
+                        "EDGE fit on each colour master); or frames (also each frame's own "
+                        "shift, folded into its registration warp).")
     s.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
                    help="Any other Stacking Suite setting, by its key as Export Settings "
                         "writes it (stacking/ may be left off), e.g. --set sigma_high=2.5. "
@@ -380,6 +384,8 @@ def _apply_settings(store, args, out_dir: str, file_values: dict, out: _Out) -> 
         put("stacking/weight_mode", _WEIGHTING[args.weighting])
     if args.autocrop is not None:
         put("stacking/autocrop_enabled", bool(args.autocrop))
+    if getattr(args, "rgb_align", None):
+        put("stacking/rgb_align_mode", str(args.rgb_align))
     for item in args.set:
         key, sep, val = item.partition("=")
         key = key.strip()

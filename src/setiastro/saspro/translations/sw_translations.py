@@ -28185,3 +28185,201 @@ _ADDITIONS_2026_12_22_STACK_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-24: Stacking Suite automatic pedestal (Auto) and Remove Pedestal "Fixed value".
+_ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED = {
+    'Pedestal': {
+        'Fixed value': 'Thamani isiyobadilika',
+    },
+    '_RemovePedestalPresetDialog': {
+        'Fixed value': 'Thamani isiyobadilika',
+        'Value (ADU):': 'Thamani (ADU):',
+        "Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.": 'Kiasi cha kutoa kutoka kwa kila chaneli (Thamani isiyobadilika pekee), kwa ADU ya biti 16: vipimo vilevile vya Pedestal ya Stacking Suite.',
+    },
+    'RemovePedestalDialog': {
+        '• Fixed value — subtracts the amount you enter, in 16-bit ADU,\n  such as the pedestal the Stacking Suite added.': '• Thamani isiyobadilika — hutoa kiasi unachoingiza, kwa ADU ya biti 16,\n  kama vile pedestal ambayo Stacking Suite iliongeza.',
+        'Value (ADU):': 'Thamani (ADU):',
+        "Amount to subtract from every channel, in 16-bit ADU\n(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's\nPedestal uses the same units, so entering the pedestal it added\nremoves exactly that much.": 'Kiasi cha kutoa kutoka kwa kila chaneli, kwa ADU ya biti 16\n(thamani / 65535 kwenye kipimo cha 0-1 cha SASpro). Pedestal ya\nStacking Suite hutumia vipimo vilevile, kwa hivyo kuingiza pedestal\niliyoongezwa huondoa kiasi hichohicho hasa.',
+    },
+    'StackingSuiteDialog': {
+        'Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.': 'Hukokotoa pedestal kwa kila light badala ya kutumia thamani: kiasi cha kutosha tu kuinua sehemu nyeusi zaidi ya anga yake juu ya sifuri, na hakuna chochote ikiwa anga tayari iko juu. Kamwe si zaidi ya 1000 ADU. Log huorodhesha kilichotumika.',
+        'auto': 'moja kwa moja',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-25: Stacking Suite "Skip if strength <" tooltip (share of the sky level, pedestal left out).
+_ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL = {
+    'StackingSuiteDialog': {
+        'A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.': 'Fremu huachwa bila kubadilishwa wakati gradient yake iliyolinganishwa inapanuka chini ya sehemu hii ya kiwango chake cha anga (0.010 = 1%). Pedestal iliyoongezwa wakati wa calibration haihesabiwi kama anga.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC saturated-calibrators messages, Cosmic Clarity denoise Link box, Stacking Suite stop-and-close prompt.
+_ADDITIONS_2026_12_26_I18N_SYNC = {
+    'CosmicClarityDialogPro': {
+        'Link': 'Unganisha',
+        'Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.': 'Husogeza Denoise ya Luminance na Denoise ya Rangi pamoja, kama kiasi kimoja: badilisha kitelezi chochote na kingine kitafuata. Ondoa tiki ili kuviweka kila kimoja peke yake.',
+    },
+    'SpectralCalibration': {
+        'Calibration Stars Are Saturated': 'Nyota za Calibration Zimejaa (Saturated)',
+        'Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)': 'Ni nyota {3} tu kati ya {0} zenye spectrum ambazo hazijajaa (saturated) katika picha hii. (Nyota {1} kati ya {2} zilizopatikana zimejaa.)',
+        'All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)': 'Nyota zote {0} zenye spectrum zimejaa (saturated) katika picha hii, kwa hiyo hakuna iliyobaki ya kupima rangi kutoka kwayo. (Nyota {1} kati ya {2} zilizopatikana zimejaa.)',
+        'This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.': 'Picha hii inaonekana imefanyiwa stretch: mandharinyuma yake iko juu sana ya nyeusi. {0} inahitaji picha ya linear, kwa hiyo iendeshe kabla ya stretch yoyote.',
+        "If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.": 'Ikiwa picha hii imefanyiwa stretch, endesha {0} kwenye picha ya linear badala yake, kabla ya stretch yoyote. Ikiwa ni linear, nyota ambazo hazijajaa ni hafifu kuliko spektra zilizosakinishwa: vikundi vya nyota hafifu zaidi katika Maktaba ya Gaia vinazifunika.',
+    },
+    'StackingSuiteDialog': {
+        'Stacking Run in Progress': 'Stacking Inaendelea',
+        'A stacking run is still working.': 'Stacking bado inaendelea.',
+        'Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.': 'Simamisha stacking na ufunge Stacking Suite? Dirisha litafungwa mara tu stacking itakaposimama.',
+        'Stop and Close': 'Simamisha na Funga',
+        'Keep Running': 'Endelea Kuendesha',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_I18N_SYNC.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC ask before calibrating an image that looks stretched.
+_ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK = {
+    'SpectralCalibration': {
+        'This Image Looks Stretched': 'Picha Hii Inaonekana Imefanyiwa Stretch',
+        'This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.': 'Picha hii inaonekana si ya linear (imefanyiwa stretch). {0} hupima mwangaza wa nyota, na hilo hufanya kazi kwenye data ya linear pekee. Iendeshe kwenye picha ya linear, kabla ya stretch yoyote.',
+        'Calibrate Anyway': 'Fanya Calibration Hata Hivyo',
+        'Use this only if the image is linear. On stretched data the colours come out wrong.': 'Tumia hii tu ikiwa picha ni ya linear. Kwenye data iliyofanyiwa stretch rangi hutoka vibaya.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: image view - the Display-Stretch chip is a switch (stays up as Off after a click).
+_ADDITIONS_2026_12_26_STRETCH_CHIP = {
+    'ImageSubWindow': {
+        'Display-Stretch Off': 'Display-Stretch Imezimwa',
+        'Display-Stretch is off for this view, so you see the pixels as they are.\n\nClick to turn Display-Stretch back on for this view.': 'Display-Stretch imezimwa kwa mwonekano huu, kwa hiyo unaona pikseli kama zilivyo.\n\nBofya ili kuwasha tena Display-Stretch kwa mwonekano huu.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STRETCH_CHIP.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: Stacking Suite - Align colour channels (Off / On the master / Every frame + the master).
+_ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
+    'StackingSuiteDialog': {
+        'Align colour channels:': 'Panga chaneli za rangi:',
+        'On the master': 'Kwenye master',
+        'Every frame + the master': 'Kila fremu + master',
+        "Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.\n\nOn the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.\n\nEvery frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.": 'Kwa mirundiko ya rangi (one-shot-color) pekee. Nyekundu na bluu huangukia kidogo nje ya kijani: rangi ya pembeni kutoka kwa lenzi au kirekebishaji, sawa katika kila fremu, na mtawanyiko wa angahewa, unaobadilika kadiri lengo linavyoshuka.\n\nKwenye master: ulinganishaji wa EDGE wa RGB Align kwenye master iliyokamilika. Haraka; huondoa sehemu ya lenzi na wastani wa mtawanyiko wa usiku.\n\nKila fremu + master: pia hupima nyekundu na bluu dhidi ya kijani kwenye kila fremu na kuzisogeza ndani ya ugeuzaji wa registration wa fremu hiyo, hivyo hakuna kinachosampuliwa upya mara mbili na mtawanyiko uliobadilika usiku kucha haupakai rangi. Registration huchukua muda mrefu zaidi, na drizzle huweka kila chaneli kando.',
+        'colour channels aligned on the master': 'chaneli za rangi zimepangwa kwenye master',
+        'colour channels aligned per frame': 'chaneli za rangi zimepangwa kwa kila fremu',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: Workflow Assistant, Run All.
+_ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
+    'Workflows': {
+        "'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.": "'{0}' hukutanisha njia, jambo ambalo Endesha Zote haiwezi kukufanyia. Unganisha picha, kisha uache matokeo yawe picha inayotumika.",
+        "'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "'{0}' haikubadilisha picha: huenda ilighairiwa, au ilishindwa (tazama Kumbukumbu ya Mfumo). Iendeshe tena kwa Fungua Hatua, au bofya Weka Alama Imekamilika ili kuiruka, kisha Endesha Zote ili kuendelea.",
+        "'{0}' failed:\n\n{1}\n\nRun it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "'{0}' imeshindwa:\n\n{1}\n\nIendeshe tena kwa Fungua Hatua, au bofya Weka Alama Imekamilika ili kuiruka, kisha Endesha Zote ili kuendelea.",
+        "'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.": "'{0}' haina mipangilio iliyohifadhiwa, kwa hivyo Endesha Zote haiwezi kuiendesha yenyewe. Katika Msaidizi wa Mtiririko wa Kazi, bofya-kulia hatua hiyo na uchague Hariri Usanidi wa Awali… ili kuhifadhi mipangilio pamoja nayo, kisha bofya Endesha Zote tena. Au fungua hatua hiyo na uiendeshe mwenyewe.",
+        "'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.": "'{0}' haina zana iliyoambatishwa, kwa hivyo hakuna cha kuendesha. Bofya Weka Alama Imekamilika, kisha Endesha Zote ili kuendelea.",
+        "'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.": "'{0}' ni uchaguzi kati ya zana, kwa hivyo Endesha Zote inakuachia wewe. Ifungue na uchague zana moja.",
+        "'{0}' opened its tool window instead of running on its own. Finish it there.": "'{0}' ilifungua dirisha la zana yake badala ya kujiendesha yenyewe. Ikamilishe huko.",
+        "'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.": "'{0}' huchukua picha kutoka njia nyingine, kwa hivyo Endesha Zote inakuachia wewe. Ifungue na uiendeshe.",
+        'Click the image to run the workflow on, so it is the active image, then click Run All.': 'Bofya picha ambayo mtiririko wa kazi utaendeshwa juu yake, ili iwe picha inayotumika, kisha bofya Endesha Zote.',
+        'Every step is already ticked off. Click Reset Progress to run the workflow again.': 'Hatua zote tayari zimewekewa alama. Bofya Weka Upya Maendeleo ili kuendesha mtiririko wa kazi tena.',
+        'Run All': 'Endesha Zote',
+        'Run All Paused': 'Endesha Zote Imesitishwa',
+        "Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.": "Endesha Zote haijui njia '{0}' inafanya kazi na picha gani: hakuna hatua ya awali inayotawanyika kwenda kwenye njia hiyo. Bofya picha hiyo ili iwe picha inayotumika, kisha bofya Endesha Zote.",
+        'Run All finished. Steps run: {0}.': 'Endesha Zote imemaliza. Hatua zilizoendeshwa: {0}.',
+        "Run All paused at '{0}'. Steps run: {1}.": "Endesha Zote imesitishwa kwenye '{0}'. Hatua zilizoendeshwa: {1}.",
+        'Run All stopped. Steps run: {0}.': 'Endesha Zote imesimama. Hatua zilizoendeshwa: {0}.',
+        'Run All stopped: {0}': 'Endesha Zote imesimama: {0}',
+        "Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.": 'Endesha kila hatua ambayo haijakamilika kwenye picha inayotumika, moja baada ya nyingine, bila kufungua zana. Pale njia inapotawanyika, njia hiyo hupata nakala yake yenyewe ya picha. Endesha Zote husimama kwenye hatua ambayo haiwezi kuiendesha yenyewe na hueleza sababu: shughulikia hatua hiyo, bofya Weka Alama Imekamilika, kisha bofya Endesha Zote tena ili kuendelea.',
+        'Running step {0} of {1}: {2}': 'Inaendesha hatua {0} kati ya {1}: {2}',
+        "SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.": "SASpro haikuweza kupata zana ambayo '{0}' hutumia. Fungua hatua ili kubadilisha zana au kuruka hatua, kisha bofya Endesha Zote.",
+        'Stopping after this step…': 'Itasimama baada ya hatua hii…',
+        'When it is done, click Mark Complete, then Run All to carry on.': 'Ikikamilika, bofya Weka Alama Imekamilika, kisha Endesha Zote ili kuendelea.',
+        '■  Stop': '■  Simamisha',
+        '▶  Run All': '▶  Endesha Zote',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: custom kernel grid in the Convolution tab of Convolution / Deconvolution.
+_ADDITIONS_2026_12_26_CUSTOM_KERNEL = {
+    'ConvoDeconvoDialog': {
+        'Convolve with:': 'Fanya convolution kwa:',
+        'PSF sliders': 'Vitelezi vya PSF',
+        'Custom kernel (grid)': 'Kernel maalum (gridi)',
+        'PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'Vitelezi vya PSF: ukungu kwa kernel laini yenye umbo la nyota, inayowekwa na nusu kipenyo, umbo, uwiano na mzunguko. Kernel maalum: jaza gridi yako mwenyewe ya uzito, au anza na iliyo tayari (ukungu, kunoa, kingo, emboss, Sobel).',
+        'The kernel the next Preview uses: one square per weight, blue above 0, red below 0.': 'Kernel ambayo Muhtasari unaofuata hutumia: mraba mmoja kwa kila uzito, bluu juu ya 0, nyekundu chini ya 0.',
+        'Every weight in the kernel is 0: there is nothing to apply.': 'Kila uzito katika kernel ni 0: hakuna cha kutumia.',
+    },
+    'ConvoPresetDialog': {
+        'Convolve with:': 'Fanya convolution kwa:',
+        'PSF sliders': 'Vitelezi vya PSF',
+        'Custom kernel (grid)': 'Kernel maalum (gridi)',
+        'PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'Vitelezi vya PSF: ukungu kwa kernel laini yenye umbo la nyota. Kernel maalum: gridi yako mwenyewe ya uzito, au iliyo tayari (ukungu, kunoa, kingo, emboss, Sobel).',
+    },
+    'CustomKernelPanel': {
+        'Kernel:': 'Kernel:',
+        'Custom': 'Maalum',
+        'Size:': 'Ukubwa:',
+        'Rotate 90°': 'Zungusha 90°',
+        'Divide by:': 'Gawanya kwa:',
+        'Automatic': 'Moja kwa moja',
+        'Offset:': 'Ofset:',
+        'Passes:': 'Mizunguko:',
+        'Absolute value': 'Thamani kamili',
+        'Gaussian blur 3×3': 'Ukungu wa Gaussian 3×3',
+        'Gaussian blur 5×5': 'Ukungu wa Gaussian 5×5',
+        'Box blur 3×3': 'Ukungu wa kisanduku 3×3',
+        'Motion blur, horizontal (9 px)': 'Ukungu wa mwendo, mlalo (9 px)',
+        'Motion blur, diagonal (5 px)': 'Ukungu wa mwendo, mshazari (5 px)',
+        'Sharpen': 'Kunoa',
+        'Sharpen, strong': 'Kunoa, kwa nguvu',
+        'Unsharp mask 5×5': 'Unsharp mask 5×5',
+        'Edges, all directions': 'Kingo, pande zote',
+        'Edges, Laplacian': 'Kingo, Laplacian',
+        'Sobel, vertical edges': 'Sobel, kingo za wima',
+        'Sobel, horizontal edges': 'Sobel, kingo za mlalo',
+        'Emboss': 'Emboss',
+        'Small detail (Laplacian of Gaussian 5×5)': 'Undani mdogo (Laplacian of Gaussian 5×5)',
+        'Identity (no change)': 'Identity (hakuna mabadiliko)',
+        'Every weight is 0: there is nothing to apply.': 'Kila uzito ni 0: hakuna cha kutumia.',
+        'Weights sum to {0}: flat areas come out black, only changes in brightness remain.': 'Jumla ya uzito ni {0}: maeneo tambarare huwa meusi, mabadiliko ya mwangaza pekee hubaki.',
+        'Weights sum to {0}, divided by {1}: the image keeps its brightness.': 'Jumla ya uzito ni {0}, ikigawanywa kwa {1}: picha huhifadhi mwangaza wake.',
+        'Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.': 'Jumla ya uzito ni {0}, ikigawanywa kwa {1}: mwangaza wa picha huwa mara {2}×.',
+        'Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.': 'Kernel zilizo tayari za kuanzia. Chagua moja, kisha badilisha uzito wowote: orodha hubadilika kuwa Maalum mara tu gridi inapokuwa yako mwenyewe.',
+        'Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.': 'Ukubwa wa gridi. Uzito ulio nao hubaki katikati gridi inapokua au kupungua. Ukubwa ni witiri ili gridi iwe na pixel ya katikati; gridi ya shufwa ingesogeza picha kwa nusu pixel.',
+        'Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.': 'Zungusha gridi robo mzunguko kwa mwelekeo wa saa. Kwa njia hii kernel moja ya Sobel, emboss au ukungu wa mwendo hutoa kila mwelekeo.',
+        'The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.': 'Uzito. Gridi huwekwa juu ya picha jinsi unavyoiona, ikiwekwa katikati ya kila pixel kwa zamu (seli yenye herufi nzito): kila pixel chini ya gridi huzidishwa kwa uzito wake, na jumla huwa pixel mpya. Bofya seli na uandike; Tab huhamia kwenye inayofuata. Sehemu kama 1/16 hufanya kazi. Bluu = juu ya 0, nyekundu = chini ya 0.',
+        'The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.': 'Jumla hugawanywa kwa namba hii. Moja kwa moja hutumia jumla ya uzito, hivyo picha huhifadhi mwangaza wake (ukungu wa 1-2-1 hugawanywa kwa 16). Jumla ya uzito inapokuwa 0, kama katika kernel za kingo, Moja kwa moja hugawanya kwa 1.',
+        'Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.': 'Huongezwa kwa kila pixel ya matokeo. 0.5 hugeuza kernel ya kingo au emboss kuwa mchongo wa kijivu unaoonyesha pande zote mbili za ukingo. Chaguo-msingi 0.',
+        'How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.': 'Kernel hutumika mara ngapi. Mizunguko kadhaa ya ukungu mdogo hufanya kazi kama ukungu mmoja mkubwa: mizunguko 8 ya Gaussian 3×3 hutoa ukungu wenye upana wa takriban pixel 5. Acha 1 kwa kernel za kunoa na za kingo, ambazo hukua haraka zinaporudiwa.',
+        'Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.': 'Hifadhi pande zote mbili za ukingo: matokeo hasi huwa chanya badala ya meusi. Itumie pamoja na kernel za kingo (Sobel, Laplacian), kwa mfano kutengeneza mask ya kingo.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_CUSTOM_KERNEL.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

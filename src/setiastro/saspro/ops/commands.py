@@ -15,7 +15,7 @@ class PresetSpec:
     Describes one preset key for a command.
     """
     key: str
-    type: str                    # "float" | "int" | "bool" | "str" | "enum" | "dict"
+    type: str                    # "float" | "int" | "bool" | "str" | "enum" | "dict" | "list"
     default: Any = None
     min: float | None = None
     max: float | None = None
@@ -1704,7 +1704,9 @@ register(CommandSpec(
     ],
     presets=[
         PresetSpec("op", "enum", default="convolution",
-                   enum=["convolution", "deconvolution", "tv"],
+                   # "denoise" is what the Classical Denoise tab saves ("tv" = its old name);
+                   # it was missing here, so the command runner refused those presets.
+                   enum=["convolution", "deconvolution", "denoise", "tv"],
                    desc="Operation type."),
 
         # shared strength (used by all ops)
@@ -1720,6 +1722,24 @@ register(CommandSpec(
                    desc="Convolution PSF aspect ratio."),
         PresetSpec("rotation", "float", default=0.0, min=0.0, max=360.0,
                    desc="Convolution PSF rotation (deg)."),
+
+        # --- convolution with a custom kernel (SASPRO_CUSTOM_KERNEL_V1) ---
+        # No defaults here on purpose: a "kernel" in the preset is what selects
+        # the custom grid, so these keys must not be filled in for other presets.
+        PresetSpec("kernel", "list",
+                   desc="Custom kernel: rows of weights, square, 3×3 / 5×5 / 7×7 / 9×9, e.g. "
+                        "[[0,-1,0],[-1,5,-1],[0,-1,0]]. When present it replaces the PSF "
+                        "(radius, kurtosis, aspect, rotation). The grid is laid over the pixels "
+                        "as written (correlation)."),
+        PresetSpec("kernel_divisor", "float",
+                   desc="Custom kernel: the weighted sum is divided by this. 0 or absent = "
+                        "automatic (the sum of the weights, or 1 when they sum to 0)."),
+        PresetSpec("kernel_offset", "float", min=-1.0, max=1.0,
+                   desc="Custom kernel: added to the result (default 0)."),
+        PresetSpec("kernel_abs", "bool",
+                   desc="Custom kernel: take the absolute value of the result (default False)."),
+        PresetSpec("kernel_passes", "int", min=1, max=50,
+                   desc="Custom kernel: how many times the kernel is applied (default 1)."),
 
         # --- deconvolution general ---
         PresetSpec("algo", "enum", default="Richardson-Lucy",

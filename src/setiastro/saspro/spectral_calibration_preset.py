@@ -486,6 +486,14 @@ def run_calibration_via_preset(command_id: str, app=None, doc=None,
                 "The preset names curves that are not in your curve library: "
                 + "; ".join(missing))
         _check_chain(dlg, cid)
+        # Nobody to ask here: say it and go on (sfcc.looks_stretched).
+        try:
+            from setiastro.saspro.sfcc import looks_stretched
+            if looks_stretched(img):
+                log("WARNING: this image looks stretched (non-linear). The calibration "
+                    "needs linear data, so the colours may come out wrong.")
+        except Exception:
+            pass
         settings = dialog_settings(dlg, cid)
         _ensure_solved(dlg, app, doc, log)
 

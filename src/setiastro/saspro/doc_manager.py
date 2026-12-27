@@ -3254,6 +3254,7 @@ class DocManager(QObject):
         self._roi_doc_cache = {} 
         self._docs: list[ImageDocument] = []
         self._active_doc: ImageDocument | None = None
+        self._last_active_view = None     # weakref: the view last seen active (SASPRO_ACTIVE_DOC_BACKGROUND_V1)
         self._mdi: "QMdiArea | None" = None  # type: ignore
         def _on_region_updated(doc, roi):
             vw = self._active_view_widget()
@@ -4305,11 +4306,17 @@ class DocManager(QObject):
         raise IOError(f"Could not load: {path}")
     # --- Subwindow / ROI awareness -------------------------------------
     def _active_subwindow(self):
-        """Return the active QMdiSubWindow (if any)."""
+        """Return the active QMdiSubWindow (if any).
+
+        Qt deactivates the active subwindow whenever the application itself
+        loses focus (the user clicks into another program), so
+        activeSubWindow() is None for as long as SASpro sits in the
+        background. currentSubWindow() is the one that becomes active again
+        when SASpro does, and the same subwindow the rest of the time."""
         if self._mdi is None:
             return None
         try:
-            return self._mdi.activeSubWindow()
+            return self._mdi.activeSubWindow() or self._mdi.currentSubWindow()
         except Exception:
             return None
 
@@ -5089,6 +5096,7 @@ class DocManager(QObject):
             if sw is not None:
                 w = sw.widget()
                 doc = getattr(w, "document", None) or getattr(sw, "document", None)
+                self._note_active_view(w)
         except Exception:
             doc = None
         self.set_active_document(doc)
@@ -5101,6 +5109,48 @@ class DocManager(QObject):
                 self.activeBaseChanged.emit(new_base)
             except Exception:
                 pass
+
+    def _note_active_view(self, w):
+        """Remember the view the user last had active. Weakly: this must not
+        keep a closed view, or its image, alive."""
+        try:
+            import weakref
+            self._last_active_view = weakref.ref(w) if w is not None else None
+        except TypeError:
+            self._last_active_view = None
+
+    def _doc_is_open(self, doc) -> bool:
+        """True while `doc` (an ImageDocument, a view's proxy, or a Preview /
+        ROI wrapper) still stands for one of the open documents."""
+        try:
+            base = doc
+            tname = type(base).__name__
+            if "_DocProxy" in tname:
+                base = base._target()
+            elif "LiveViewDocument" in tname:
+                base = base._current()
+            parent = getattr(base, "_parent_doc", None)
+            if isinstance(parent, ImageDocument):
+                base = parent
+            return any(base is d for d in self._docs)
+        except Exception:
+            return False
+
+    def _last_active_view_doc(self):
+        """The document of the view last seen active, while that view and its
+        document are still open; else None."""
+        ref = getattr(self, "_last_active_view", None)
+        w = ref() if ref is not None else None
+        if w is None:
+            return None
+        try:
+            from PyQt6 import sip
+            if sip.isdeleted(w):
+                return None
+            doc = getattr(w, "document", None)
+        except Exception:
+            return None
+        return doc if (doc is not None and self._doc_is_open(doc)) else None
 
     def get_focused_base_document(self):
         """
@@ -5121,19 +5171,30 @@ class DocManager(QObject):
         """
         base_doc = None
         
-        # ALWAYS check the MDI active subwindow first - this is the source of truth
+        # ALWAYS check the MDI active subwindow first - this is the source of truth.
+        # (_active_subwindow also answers while SASpro is not the foreground
+        # program, when Qt reports no active subwindow at all.)
         try:
-            if self._mdi is not None:
-                sw = self._mdi.activeSubWindow()
-                if sw is not None:
-                    w = sw.widget()
-                    base_doc = getattr(w, "document", None) or getattr(sw, "document", None)
-                    if base_doc is not None:
-                        self._active_doc = base_doc
+            sw = self._active_subwindow()
+            if sw is not None:
+                w = sw.widget()
+                base_doc = getattr(w, "document", None) or getattr(sw, "document", None)
+                if base_doc is not None:
+                    self._active_doc = base_doc
+                    self._note_active_view(w)
         except Exception:
             pass
-        
-        # Fallback to cached value only if MDI lookup failed
+
+        # No subwindow to ask: the view the user last had active, while it is
+        # still open, and only then the last document opened. Until 2026-12-26
+        # this went straight to the last document opened: the cached active
+        # document is a view's proxy, which never compares equal to an entry
+        # of _docs. A tool that asked while SASpro sat in the background (a
+        # long run ending after the user clicked into another program) was
+        # handed the wrong image: SSSC started on a colour image and ended
+        # with "the active image is mono". (SASPRO_ACTIVE_DOC_BACKGROUND_V1)
+        if base_doc is None:
+            base_doc = self._last_active_view_doc()
         if base_doc is None:
             if self._active_doc is not None and self._active_doc in self._docs:
                 base_doc = self._active_doc

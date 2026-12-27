@@ -1161,11 +1161,18 @@ class CosmicClarityDialogPro(QDialog):
         self.lbl_dn_col.setToolTip(self._tip_dn_col)
         self.sld_dn_col.setToolTip(self._tip_dn_col)
 
+        # One amount for both: the box sits beside the two sliders and makes them move together.
+        self.chk_dn_link = QCheckBox(self.tr("Link"))
+        self.chk_dn_link.setToolTip(self.tr(
+            "Moves Luminance Denoise and Color Denoise together, as one amount: change either "
+            "slider and the other follows. Untick to set them separately."))
+        dn.addWidget(self.chk_dn_link, 0, 2, 2, 1, Qt.AlignmentFlag.AlignVCenter)
+
         self.lbl_dn_mode = QLabel(self.tr("Denoise Mode:"))
         self.cmb_dn_mode = QComboBox()
         self.cmb_dn_mode.addItems(["full", "luminance"])
         dn.addWidget(self.lbl_dn_mode, 2, 0)
-        dn.addWidget(self.cmb_dn_mode, 2, 1)
+        dn.addWidget(self.cmb_dn_mode, 2, 1, 1, 2)
         self._tip_dn_mode = self.tr("full reduces both brightness and color noise. luminance reduces "
                                     "brightness noise only and leaves color as it is "
                                     "(Color Denoise is not used).")
@@ -1176,7 +1183,7 @@ class CosmicClarityDialogPro(QDialog):
         self.chk_dn_sep.setToolTip(self.tr(
             "Runs the mono denoise model on R, G and B one at a time, at the Luminance Denoise "
             "strength. Slower; Color Denoise and Denoise Mode are not used."))
-        dn.addWidget(self.chk_dn_sep, 3, 0, 1, 2)
+        dn.addWidget(self.chk_dn_sep, 3, 0, 1, 3)
 
         self.lbl_dn_model = QLabel(self.tr("Denoise Model:"))
         self.cmb_dn_model = QComboBox()
@@ -1190,14 +1197,14 @@ class CosmicClarityDialogPro(QDialog):
         self.lbl_dn_model.setToolTip(tip)
         self.cmb_dn_model.setToolTip(tip)
         dn.addWidget(self.lbl_dn_model, 4, 0)
-        dn.addWidget(self.cmb_dn_model, 4, 1)
+        dn.addWidget(self.cmb_dn_model, 4, 1, 1, 2)
 
         self.chk_dn_compat = QCheckBox(self.tr("GPU Compatibility Mode (slower, safer)"))
         self.chk_dn_compat.setToolTip(self.tr(
             "Uses safer inference settings for Cosmic Clarity processing.\n"
             "Recommended if sharpen or denoise fails, hangs, or produces GPU errors on older or fragile hardware."
         ))
-        dn.addWidget(self.chk_dn_compat, 5, 0, 1, 2)
+        dn.addWidget(self.chk_dn_compat, 5, 0, 1, 3)
 
         # ---- Cosmic Clarity 5 Denoise (_apply_ai5_visibility shows these): one option at a time
         self.lbl_ai5_dn = QLabel(self.tr("Denoise Option:"))
@@ -1223,10 +1230,10 @@ class CosmicClarityDialogPro(QDialog):
         self.lbl_ai5_dn.setToolTip(tip)
         self.cmb_ai5_dn.setToolTip(tip)
         dn.addWidget(self.lbl_ai5_dn, 6, 0)
-        dn.addWidget(self.cmb_ai5_dn, 6, 1)
+        dn.addWidget(self.cmb_ai5_dn, 6, 1, 1, 2)
         self.lbl_ai5_dn_note = QLabel(self._ai5_dn_notes["normal"])
         self.lbl_ai5_dn_note.setWordWrap(True)
-        dn.addWidget(self.lbl_ai5_dn_note, 7, 0, 1, 2)
+        dn.addWidget(self.lbl_ai5_dn_note, 7, 0, 1, 3)
 
         # Frequency option: four shares, where fine ends and coarse begins, and the SNR limit
         self.w_ai5_freq = QWidget()
@@ -1282,7 +1289,7 @@ class CosmicClarityDialogPro(QDialog):
         fq.addWidget(self.lbl_ai5_snr, 5, 0)
         fq.addWidget(self.sp_ai5_snr, 5, 1)
         fq.setColumnStretch(1, 1)
-        dn.addWidget(self.w_ai5_freq, 8, 0, 1, 2)
+        dn.addWidget(self.w_ai5_freq, 8, 0, 1, 3)
         # The two amount sliders' tooltips, per generation (_apply_ai5_visibility swaps them).
         self._tip_dn_lum_ai4 = self.sld_dn_lum.toolTip()
         self._tip_dn_ai5 = (
@@ -1766,6 +1773,9 @@ class CosmicClarityDialogPro(QDialog):
         self.sld_target_median.valueChanged.connect(self._on_target_median)
         self.chk_temp_stretch.toggled.connect(self._temp_stretch_changed)
         self.chk_dn_sep.toggled.connect(self._dn_sep_changed)
+        self.sld_dn_lum.valueChanged.connect(lambda v: self._dn_link_follow(self.sld_dn_col, v))
+        self.sld_dn_col.valueChanged.connect(lambda v: self._dn_link_follow(self.sld_dn_lum, v))
+        self.chk_dn_link.toggled.connect(self._dn_link_toggled)
  
         # Mode visibility
         self.cmb_mode.currentIndexChanged.connect(self._mode_changed)
@@ -1784,6 +1794,7 @@ class CosmicClarityDialogPro(QDialog):
         self.chk_auto_psf.toggled.connect(self._save_cc_ui_settings)
         self.chk_sh_sep.toggled.connect(self._save_cc_ui_settings)
         self.chk_dn_sep.toggled.connect(self._save_cc_ui_settings)
+        self.chk_dn_link.toggled.connect(self._save_cc_ui_settings)
         self.chk_dn_compat.toggled.connect(self._save_cc_ui_settings)
         self.chk_aberration_first.toggled.connect(self._save_cc_ui_settings)
         self.cmb_correct_ver.currentTextChanged.connect(self._save_cc_ui_settings)
@@ -1943,6 +1954,16 @@ class CosmicClarityDialogPro(QDialog):
         self.sld_target_median.setEnabled(bool(checked))
         self._save_cc_ui_settings()
 
+    def _dn_link_follow(self, other: QSlider, v: int):
+        """Link box ticked: the other Denoise amount takes the value just set."""
+        if self.chk_dn_link.isChecked() and other.value() != int(v):
+            other.setValue(int(v))
+
+    def _dn_link_toggled(self, checked: bool):
+        # Ticking it brings Color to the Luminance amount; from then on the two move together.
+        if checked:
+            self.sld_dn_col.setValue(self.sld_dn_lum.value())
+
  
     def _load_cc_ui_settings(self):
         """Load all persisted settings, blocking all widget signals to prevent save-during-load."""
@@ -1954,7 +1975,7 @@ class CosmicClarityDialogPro(QDialog):
             self.sld_target_median, self.chk_aberration_first,
             self.sld_st_amt, self.sld_nst_amt, self.sld_psf,
             self.chk_auto_psf, self.chk_sh_sep, self.cmb_sh_mode,
-            self.sld_dn_lum, self.sld_dn_col, self.cmb_dn_mode, self.chk_dn_sep,
+            self.sld_dn_lum, self.sld_dn_col, self.chk_dn_link, self.cmb_dn_mode, self.chk_dn_sep,
             self.cmb_mode, self.cmb_gpu, self.cmb_target, self.cmb_scale,
             self.rb_correct_only, self.rb_correct_sharpen, self.rb_sharpen_only,self.cmb_correct_ver,
             self.chk_correct_conservative,
@@ -2026,6 +2047,7 @@ class CosmicClarityDialogPro(QDialog):
                 self.cmb_dn_mode.setCurrentText(dn_mode)
  
             self.chk_dn_sep.setChecked(s.value("cc/denoise_sep", False, type=bool))
+            self.chk_dn_link.setChecked(s.value("cc/denoise_link", False, type=bool))
  
             # General combos
             try:
@@ -2082,6 +2104,7 @@ class CosmicClarityDialogPro(QDialog):
         s.setValue("cc/denoise_color", self.sld_dn_col.value())
         s.setValue("cc/denoise_mode", self.cmb_dn_mode.currentText())
         s.setValue("cc/denoise_sep", self.chk_dn_sep.isChecked())
+        s.setValue("cc/denoise_link", self.chk_dn_link.isChecked())
         s.setValue("cc/mode", self.cmb_mode.currentIndex())
         s.setValue("cc/gpu", self.cmb_gpu.currentIndex())
         s.setValue("cc/target", self.cmb_target.currentIndex())
@@ -2286,7 +2309,8 @@ class CosmicClarityDialogPro(QDialog):
             for w in (self.lbl_dn_mode, self.cmb_dn_mode, self.chk_dn_sep,
                       self.cmb_dn_model, self.lbl_dn_model):
                 w.setVisible(False)
-            for w in (self.lbl_dn_lum, self.sld_dn_lum, self.lbl_dn_col, self.sld_dn_col):
+            for w in (self.lbl_dn_lum, self.sld_dn_lum, self.lbl_dn_col, self.sld_dn_col,
+                      self.chk_dn_link):
                 w.setVisible(opt in ("normal", "walking"))      # Banding has no amounts; Frequency has four
             self.lbl_ai5_dn_note.setText(self._ai5_dn_notes.get(opt, ""))
         # (The color amount's tooltip is set in _update_denoise_dependent_ui.)
@@ -2362,6 +2386,7 @@ class CosmicClarityDialogPro(QDialog):
         # Option A: DISABLE (recommended: user sees it exists but is inactive)
         self.lbl_dn_col.setEnabled(not sep)
         self.sld_dn_col.setEnabled(not sep)
+        self.chk_dn_link.setEnabled(not sep)
 
         self.lbl_dn_mode.setEnabled(not sep)
         self.cmb_dn_mode.setEnabled(not sep)
@@ -2496,7 +2521,7 @@ class CosmicClarityDialogPro(QDialog):
             w.setVisible(sharpen_active)
  
         for w in (self.lbl_dn_lum, self.sld_dn_lum,
-                  self.lbl_dn_col, self.sld_dn_col,
+                  self.lbl_dn_col, self.sld_dn_col, self.chk_dn_link,
                   self.lbl_dn_mode, self.cmb_dn_mode,
                   self.chk_dn_sep, self.cmb_dn_model, self.lbl_dn_model):
             w.setVisible(show_dn)
@@ -3075,8 +3100,12 @@ class CosmicClarityDialogPro(QDialog):
             except Exception:
                 self._set_overlap_pct(DEFAULT_OVERLAP_PCT)
         # Denoise
-        self.sld_dn_lum.setValue(int(max(0, min(100, round(float(p.get("denoise_luma",0.5))*100)))))
-        self.sld_dn_col.setValue(int(max(0, min(100, round(float(p.get("denoise_color",0.5))*100)))))
+        _dn_l = int(max(0, min(100, round(float(p.get("denoise_luma",0.5))*100))))
+        _dn_c = int(max(0, min(100, round(float(p.get("denoise_color",0.5))*100))))
+        if _dn_l != _dn_c:
+            self.chk_dn_link.setChecked(False)      # the preset's two amounts differ: keep both
+        self.sld_dn_lum.setValue(_dn_l)
+        self.sld_dn_col.setValue(_dn_c)
         # Denoise model variant
         if p.get("denoise_walking", False):
             self.cmb_dn_model.setCurrentText("Walking Noise")

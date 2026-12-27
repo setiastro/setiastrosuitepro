@@ -44,6 +44,10 @@ MAX_STARS = 30                            # per megapixel ...
 MAX_STARS_FRAME = 600                     # ... and in all
 SIDE_DEG = (-20.0, -12.0, 12.0, 20.0)     # the comparison lines beside an arm
 NEAR_MIN = 2.0                            # an arm counts when its first 40 px stand this many sigma per pixel over them
+NEAR_R0 = 8                               # (12-23) the finder's last try reads the ring from here (or 2 x the core)
+NEAR_NOTE = "(read nearer the star: short spikes)"
+FILL_MIN_END = 30                         # (12-23) px past r0: an arm this long can be joined (_given_join)
+SHORT_R0 = 12                             # (12-23) short-spike frames: where the extra join pass reads an arm from
 PEAK_MADS = 6.0                           # ... and this many times the angle-to-angle spread of that measure
 NEAR_ROUGH = 2.5                          # ... and this many times the spread among the four side lines
 REF_STARS, REF_SCAN = 5, 120              # the cross's proportions: the middle of this many stars whose every arm
@@ -218,9 +222,10 @@ def line_excess(L, cy, cx, ang, r0, r1, sig, half=12):
     return float(np.median(crest - flank) / sig)
 
 
-def arm_profile(L, cy, cx, core, sig):
-    """-> (angles deg at 0.5 steps, line excess in sigma per pixel, ring start px)."""
-    ra = int(max(18, 2.5 * core)); rb = ra + 60
+def arm_profile(L, cy, cx, core, sig, near=False):
+    """-> (angles deg at 0.5 steps, line excess in sigma per pixel, ring start px). near (12-23, the far-spike
+    rule's last try): the ring from NEAR_R0 px or 2 x the core, for short spikes that fade before 18 + 60 px."""
+    ra = int(max(NEAR_R0, 2.0 * core)) if near else int(max(18, 2.5 * core)); rb = ra + 60
     lim = int(min(cx, cy, L.shape[1] - 1 - cx, L.shape[0] - 1 - cy)) - 14
     rb = min(rb, lim)
     ang = np.arange(720) * 0.5
@@ -273,7 +278,7 @@ def _cross_fold(ang, z):
     return best
 
 
-def find_arms(L, stars, med, sig, notes=None, rescue=False):
+def find_arms(L, stars, med, sig, notes=None, rescue=False, near=False):
     """The frame's spike angles, from one of its brightest stars. A spider throws a CROSS: every vane a pair of
     opposite arms, and at least two vanes. So an arm counts only as one of a pair of peaks 180 deg apart (each
     >= 3 sigma per pixel over its flanks and over the star's round skirt, within a factor PAIR_RATIO of each other),
@@ -285,7 +290,7 @@ def find_arms(L, stars, med, sig, notes=None, rescue=False):
     seen = []
     for (y, x, snr, core) in stars[:6]:
         cy, cx = centre(L, y, x, core, med)
-        ang, z, ra = arm_profile(L, cy, cx, core, sig)
+        ang, z, ra = arm_profile(L, cy, cx, core, sig, near)
         # a round skirt is brighter on any radial line than 8 - 12 px to its side: that part is the same at every
         # angle, an arm is not
         z = z - float(np.median(z))
@@ -336,6 +341,19 @@ def find_arms(L, stars, med, sig, notes=None, rescue=False):
                 if notes is not None:
                     notes.append(f"spike angles {', '.join('%.1f' % a for a in arms)} deg from the star at y {cy:.0f}, "
                                  f"x {cx:.0f} ({snr:.0f} sigma), its arms taken together")
+                return arms
+        if not near:
+            # (12-23) Short spikes: on a user's comet field the spikes fade by ~50 px, and read 18 - 78 px out one
+            # arm of each vane fell under the bar (11.1 / 5.1 / 2.8 / 2.2); the brightest star, 36 px from the edge,
+            # could not be read at all but took one of the six places. Last try: the stars whose ring can be read,
+            # the ring nearer the star (there the cross read 13.9 / 12.4 / 11.1 / 10.5). Only when all of the above
+            # found nothing, so a frame whose spikes are found today is not changed.
+            H_, W_ = L.shape
+            ok_ = [s_ for s_ in stars if min(s_[0], s_[1], H_ - 1 - s_[0], W_ - 1 - s_[1]) - 14 - max(NEAR_R0, 2.0 * s_[3]) >= 25]
+            arms = find_arms(L, ok_, med, sig, notes, rescue=True, near=True)
+            if arms:
+                if notes is not None:
+                    notes.append(NEAR_NOTE)
                 return arms
     return []
 
@@ -508,6 +526,56 @@ def _lum_frame(a):
     if a.ndim == 2:
         return a
     return _rows(lambda sl: a[sl].mean(axis=2), a.shape[:2])
+
+
+def _given_join(L, Lo_net, y, x, a, core, r0, end, q, bl, bad, sig_q, half):
+    """(12-23) The inner fill for an arm the fill in guard does not take: of middling brightness where it leaves the
+    star (neither kept from the net nor handed back), shorter than 40 px past r0, kept with too few columns to read
+    the net's share on, or (short-spike frames) on a star the rule's own pass did not handle. A user's comet field
+    (short spikes): Correct took 30 - 40 % of every arm 8 - 25 px out and nothing gave it back. The arm is read on
+    the given picture itself, from the star's edge out, where it stands over 3 sigma with no star on it (a short
+    spike is steep, 13 x brighter at 9 px than at 35: past what the fill's power law can carry inward), and the
+    net's arm is raised to it where it holds under 85 % of it and the arm is not handed back (q). L, Lo_net: the
+    given and the net's luminance; r0, end, q, bl, bad: the arm's strip from r0 (as guard reads it). -> a fill
+    for guard's lay (after the hand-back; at every distance never more light than the net took away there, no
+    pixel over the given picture: an untouched picture gets nothing), or None."""
+    r_in = int(max(4, round(0.5 * core)))
+    n_in = r0 - r_in
+    if n_in < 1:
+        return None
+    n2 = n_in + end
+    Gi = _strip(L, y, x, a, r_in, r_in + n2 - 1, half)
+    Ni = _strip(Lo_net, y, x, a, r_in, r_in + n2 - 1, half)
+    bad_i = np.concatenate([np.zeros(n_in, bool), bad[:end]])   # (inside r0 the star's own rise is no star on it)
+    rg_i, Ag_i = _arm_light(Gi, r_in, half, bad_i)
+    _, An_i = _arm_light(Ni, r_in, half, bad_i)
+    hc = np.zeros(n2, bool)
+    hc[n_in + 3:n_in + min(end, 55)] = True
+    hc &= (~bad_i) & (Ag_i > 3.0 * sig_q)
+    if int(hc.sum()) < 8:
+        return None
+    pg = np.clip(np.median(rg_i[half - FILL_HALF:half + FILL_HALF + 1][:, hc] / np.maximum(Ag_i[hc], 1e-12)[None], axis=1),
+                 0.0, None).astype(np.float32)
+    if pg.sum() <= 0:
+        return None
+    pg /= pg.sum()
+    T = np.clip(Ag_i, 0.0, None).astype(np.float32)
+    miss = np.clip(1.0 - An_i / np.maximum(T, 1e-12), 0.0, 1.0)
+    miss = cv2.blur(miss[None].astype(np.float32), (9, 1), borderType=cv2.BORDER_REPLICATE)[0]
+    u = np.clip((miss - 0.15) / 0.25, 0.0, 1.0)
+    u = (u * u * (3 - 2 * u)).astype(np.float32)
+    u[n_in:] *= 1.0 - q[:end]                        # where the arm is given back, nothing is missing
+    u[(T <= 3.0 * sig_q) | bad_i] = 0.0
+    k0 = max(0, n2 - 15)
+    u[k0:] *= np.linspace(1.0, 0.0, n2 - k0, dtype=np.float32)
+    u = cv2.blur(u[None], (5, 1), borderType=cv2.BORDER_REPLICATE)[0]
+    if float(u.max()) <= 0.0:
+        return None
+    Ms = np.zeros((2 * half + 1, n2), np.float32)
+    Ms[half - FILL_HALF:half + FILL_HALF + 1] = pg[:, None] * T[None, :]
+    Us = np.broadcast_to(u[None, :], Ms.shape).copy()
+    Us[:, n_in:] *= 1.0 - cv2.GaussianBlur(bl[:, :end].astype(np.float32), (0, 0), 2.0)
+    return (y, x, a, r_in, n2, Ms, Us, r_in + n2 + 1, True, True)
 
 
 def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_in=FADE_IN, straighten=True,
@@ -757,6 +825,7 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
             packs.append(pk)
             done[k] = (y, x, a, end, q.copy(), amp)
         fl = []                                          # the inner fills of this star's arms
+        fl_gi = []                                       # (12-23) ... the ones read on the given picture (_given_join)
         if fill and done:
             # The arm between the star's edge and where the net's own arm is whole. Sharpen shrinks the star's halo and
             # the part of the spike that sat inside the halo goes with it. For an arm the rule keeps from the net
@@ -775,8 +844,9 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
             for k, (y, x, a, end, q, amp) in done.items():
                 kept = float(np.median(amp[10:30])) >= snr_hi
                 back = float(np.mean(q[f0_:f0_ + 12])) >= 0.5
-                if end < 40 or not (kept or back):
+                if end < FILL_MIN_END:
                     continue
+                before = end >= 40 and (kept or back)        # the arms the fill took before 12-23
                 G = _strip(L, y, x, a, r0, r0 + end - 1, half)
                 N = _strip(Lo_net, y, x, a, r0, r0 + end - 1, half)
                 med_g = _run_median(G, 31)
@@ -789,9 +859,17 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
                 sel0[15:min(end, 55)] = True
                 sel0 &= (~bad) & (Ag > 3.0 * sig_q)
                 sel = sel0 & (q[:end] < 0.5)
+                if not before:                               # (12-23) see _given_join
+                    j_ = _given_join(L, Lo_net, y, x, a, core, r0, end, q, bl, bad, sig_q, half)
+                    if j_ is not None:
+                        fl_gi.append(j_)
+                    continue
                 if not kept or sel.sum() < 8:                # not an arm kept from the net: one handed back?
                     cols = np.nonzero(sel0 & (q[:end] >= 0.5))[0]
                     if not back or cols.size < 8:
+                        j_ = _given_join(L, Lo_net, y, x, a, core, r0, end, q, bl, bad, sig_q, half)   # (12-23)
+                        if j_ is not None:
+                            fl_gi.append(j_)
                         continue
                     pg = np.clip(np.median(rg[half - FILL_HALF:half + FILL_HALF + 1][:, cols] / np.maximum(Ag[cols], 1e-12)[None], axis=1),
                                  0.0, None).astype(np.float32)
@@ -859,7 +937,7 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
                 Ms[half - FILL_HALF:half + FILL_HALF + 1] = prof[:, None] * Tall[None, :]
                 Us = np.broadcast_to(uall[None, :], Ms.shape).copy()
                 Us[:, n_in:] *= 1.0 - cv2.GaussianBlur(bl.astype(np.float32), (0, 0), 2.0)
-                fl.append((y, x, a, r_in, n2, Ms, Us, r0, False))
+                fl.append((y, x, a, r_in, n2, Ms, Us, r0, False, False))
             for k, (T_a, r_a, p_, prof, bl) in tgb.items():      # the handed-back arms (laid after the hand-back)
                 y, x, a, end, q, amp = done[k]
                 o = tgb.get(opposite[k])
@@ -879,7 +957,8 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
                 Ms[half - FILL_HALF:half + FILL_HALF + 1] = prof[:, None] * Tall[None, :]
                 Us = np.broadcast_to(uall[None, :], Ms.shape).copy()
                 Us[:, n_in:] *= 1.0 - cv2.GaussianBlur(bl[:, :n2 - n_in].astype(np.float32), (0, 0), 2.0)
-                fl.append((y, x, a, r_in, n2, Ms, Us, r_in + n2 + 1, True))   # (r0f past its end: the cap holds all along)
+                fl.append((y, x, a, r_in, n2, Ms, Us, r_in + n2 + 1, True, False))   # (r0f past its end: the cap holds all along)
+            fl.extend(fl_gi)
         return packs, fl
 
     # The stars are measured and worked on all cores, a batch at a time; what they found is painted in the stars'
@@ -987,8 +1066,50 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
         if pool is not None:
             pool.shutdown(wait=True)
             cv2.setNumThreads(cv_n)
+    n_sj = 0
+    if fill and NEAR_NOTE in notes:
+        # (12-23) Short spikes (the arms were found on the ring nearer the star): on the comet field the rule's own
+        # pass took the four brightest stars only (the others' arms lie mostly inside its 18 px start), and the next
+        # 31 kept the 30 - 40 % of their arms Correct took. Every arm not joined above is joined (_given_join) when
+        # both arms of its vane show a line, 3 sigma per pixel over their flanks 12 - 24 px out. (Laid after the
+        # hand-back and any fill above, it adds only what is still missing.)
+        joined = [(f[0], f[1], f[2]) for f in fills if f[9]]   # arms already joined in the pass
+        for (y0_, x0_, snr_, core_) in stars:
+            yc, xc = centre(L, y0_, x0_, core_, med)
+            if np.hypot(yc - y0_, xc - x0_) > max(6.0, core_):
+                continue                                 # (the centroid left for a brighter neighbour)
+            r0e = int(max(SHORT_R0, 2.5 * core_))
+            got_ = {}
+            for k, a in enumerate(arms):
+                c, s = np.cos(np.radians(a)), np.sin(np.radians(a))
+                lim = []
+                if c > 1e-6: lim.append((W - 2 - xc) / c)
+                if c < -1e-6: lim.append((1 - xc) / c)
+                if s > 1e-6: lim.append((H - 2 - yc) / s)
+                if s < -1e-6: lim.append((1 - yc) / s)
+                end_e = int(min(40, (min(lim) if lim else R_MAX) - r0e))
+                if end_e < FILL_MIN_END:
+                    continue
+                G = _strip(L, yc, xc, a, r0e, r0e + end_e - 1, half)
+                fl_ = np.concatenate([G[:5], G[-5:]], axis=0).mean(axis=0)
+                done_ = any(abs(yc - jy) + abs(xc - jx) < 2.0 * core_ + 6.0 and abs(((ja - a + 180.0) % 360.0) - 180.0) < 6.0
+                            for jy, jx, ja in joined)
+                got_[k] = (float(np.median((G[half - 1:half + 2].mean(axis=0) - fl_)[:12])) / sig, G, end_e, done_)
+            for k, (e_, G, end_e, done_) in got_.items():
+                o_ = got_.get(opposite[k])
+                if done_ or e_ < 3.0 or o_ is None or o_[0] < 3.0:
+                    continue
+                med_g = _run_median(G, 31)
+                bl = ((G - med_g) > np.maximum(6.0 * sig_q, 0.2 * np.abs(med_g - np.median(np.concatenate([G[:5], G[-5:]], axis=0), axis=0)[None]))).astype(np.uint8)
+                bl = cv2.dilate(bl, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))
+                bad = bl[half - FILL_HALF:half + FILL_HALF + 1].any(axis=0)
+                j_ = _given_join(L, Lo_net, yc, xc, arms[k], core_, r0e, end_e, np.zeros(end_e, np.float32), bl, bad, sig_q, half)
+                if j_ is not None:
+                    fills.append(j_)
+                    n_sj += 1
     notes.append(f"{n_arm} arm(s) kept on {len(stars)} bright star(s); {100.0 * float((M > 0.5).mean()):.2f} % of the frame given back"
-                 + (f", {100.0 * float((M2 > 0.5).mean()):.2f} % straightened" if straighten else ""))
+                 + (f", {100.0 * float((M2 > 0.5).mean()):.2f} % straightened" if straighten else "")
+                 + (f", {n_sj} short arm(s) joined to their star" if n_sj else ""))
     # Only where an arm is does anything change: the net's picture is copied and those pixels rewritten. (Blending
     # the whole frame cost 15 s and gigabytes on a 62 MP colour frame; the numbers are the same.)
     out = out.copy()
@@ -1003,7 +1124,7 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
             return
         top = float(out.max())
         Lo = _lum_frame(out)
-        for (y, x, a, r_in, n2, Ms, Us, r0f, _late) in fl_now:
+        for (y, x, a, r_in, n2, Ms, Us, r0f, _late, cap_px) in fl_now:
                 c, s = np.cos(np.radians(a)), np.sin(np.radians(a))
                 x0, x1 = sorted((x + r_in * c, x + (r_in + n2) * c)); y0, y1 = sorted((y + r_in * s, y + (r_in + n2) * s))
                 xa, xb = int(max(0, x0 - half)), int(min(W, x1 + half + 1)); ya, yb = int(max(0, y0 - half)), int(min(H, y1 + half + 1))
@@ -1038,6 +1159,8 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
                 share = np.clip(r_sum / np.maximum(a_sum, 1e-12), 0.0, 1.0).astype(np.float32)
                 share = cv2.blur(share[None], (5, 1), borderType=cv2.BORDER_REPLICATE)[0]
                 add = np.where(r < r0f, add * share[ri], add).astype(np.float32)
+                if cap_px:                                       # (12-23) _given_join: no pixel over the given picture
+                    add = np.minimum(add, room)
                 if out.ndim == 2:
                     out[ya:yb, xa:xb] = np.minimum(out[ya:yb, xa:xb] + add, np.maximum(top, out[ya:yb, xa:xb]))
                 else:                                            # colour: the added light takes the ARM's own colour

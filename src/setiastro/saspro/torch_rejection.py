@@ -774,15 +774,24 @@ def calibration_pipeline_gpu(
     bayer_pattern: str | None = None,
     protect_sigma: float = 5.0,
     star_ratio: float = CFA_STAR_PROTECT_RATIO,
+    pedestal_auto: bool = False,
+    nodata_mask=None,
+    info: dict | None = None,
 ) -> np.ndarray:
     """
     Full per-frame calibration pipeline on GPU:
-      1. dark subtraction (with pedestal offset)
+      1. dark subtraction
       2. flat division
-      3. cosmetic correction (two-pass)
+      3. pedestal, then the floor at 0.0
+      4. cosmetic correction (two-pass)
 
     light_np: (H,W) mono or (H,W,C) HWC or (C,H,W) CHW float32
     Returns: same layout as input, float32
+
+    pedestal_auto: measure this frame's pedestal (calibration_io.auto_pedestal)
+    instead of using `pedestal`. nodata_mask: (H,W) bool, True where the raw
+    light was 0.0, kept out of that measurement. info, when a dict, receives
+    "pedestal" (what was added, 0-1 scale) and, in auto mode, "pedestal_info".
     """
     torch = _get_torch(prefer_cuda=True)
     dev   = _device() or (
@@ -815,9 +824,6 @@ def calibration_pipeline_gpu(
             if d.shape[0] == 1 and C > 1:
                 d = d.expand(C, H, W)
             t = t - d
-            if pedestal != 0.0:
-                t = t + pedestal
-            t = t.clamp(min=0.0)
 
         # ── 2. flat division ─────────────────────────────────────────
         if flat_t is not None:
@@ -827,7 +833,41 @@ def calibration_pipeline_gpu(
             # flat already normalised (median=1) by caller
             t = t / f.clamp(min=1e-6)
 
-        # ── 3. cosmetic correction ───────────────────────────────────
+        # ── 3. pedestal, then the floor ──────────────────────────────
+        # The pedestal goes on AFTER the flat. Added before it, the constant
+        # is divided by the flat as well and comes out as pedestal / flat:
+        # brighter wherever the flat is darker, a bowl across every light
+        # (80 ADU becomes 114 ADU in a corner the flat puts at 70%).
+        # The flat is positive, so flooring here instead of before the
+        # division gives the same pixels when the pedestal is 0.
+        if dark_t is not None:
+            if pedestal_auto:
+                # Only the small phase samples leave the device, through
+                # DLPack (runtime_torch.torch_to_np), never .numpy().
+                from .calibration_io import (
+                    auto_pedestal_slices, auto_pedestal_from_samples)
+                from .runtime_torch import torch_to_np
+                _nd2 = None
+                if nodata_mask is not None:
+                    _nd2 = np.asarray(nodata_mask, dtype=bool)
+                    if _nd2.shape != (H, W) or not _nd2.any():
+                        _nd2 = None
+                _samples, _nd = [], (None if _nd2 is None else [])
+                for _c in range(C):
+                    for _sl in auto_pedestal_slices(H, W):
+                        _samples.append(torch_to_np(t[_c][_sl].float()))
+                        if _nd is not None:
+                            _nd.append(_nd2[_sl])
+                pedestal, _ped_info = auto_pedestal_from_samples(_samples, _nd)
+                if info is not None:
+                    info["pedestal_info"] = _ped_info
+            if info is not None:
+                info["pedestal"] = float(pedestal)
+            if pedestal != 0.0:
+                t = t + pedestal
+            t = t.clamp(min=0.0)
+
+        # ── 4. cosmetic correction ───────────────────────────────────
         if apply_cosmetic:
             t = _cosmetic_correction_tensor(
                 torch, dev, t,
@@ -1505,6 +1545,33 @@ _ESD_GRAPH_LOCK = threading.RLock()
 # beats the original and holds nothing) when it is not there.
 _ESD_GRAPH_HEADROOM = 6.0      # multiples of the stack that must be free
 
+# SASPRO_ESD_BRIDGE_V1
+# How many failed steps IN A ROW the test may step over on its way to a later
+# passing step. Rosner's rule is "the outlier count is the largest step that
+# passed", i.e. step over any number of failures. Stepping over a few is what
+# defeats masking: two or three trails on one pixel inflate the spread and
+# hide each other at step 1. Stepping over dozens is something else: with
+# max_out = F/2 the test can walk through a whole SUB-POPULATION of frames,
+# failing all the way (the group masks itself), pass once only a couple of
+# its members are left, and then reject every frame it removed on the way.
+#
+# Seen on a real master (IC 2169 Red, 122 frames, Newtonian): the star wings
+# differ between the two sides of the meridian flip, the post-flip side was
+# 30% of the frames but 48% of the weight, and wherever the two sides
+# separated cleanly the whole side went. Result: hard-edged patches beside
+# every bright star, -51% / +57% against the plain weighted mean, while
+# PixInsight's ESD stacked the same frames smooth. With the limit at 2 the
+# same stack is within -14% / +0.6% and no wing pixel loses more than 10% of
+# its frames. A lower max_out alone does not do this (30%: still -50%; 20%:
+# -34%): it only rejects the group's most extreme members.
+#
+# What 2 keeps: one to three hits on the same pixel are caught as before from
+# 12 frames up, two from 8 (Monte Carlo, +10 sigma hits). What it gives up, by
+# design: same-sign values on one pixel that are a sizeable share of the stack
+# (10 of 80 frames: about half still caught; 20 of 160: almost none). Those
+# are a second population, not outliers, and are blended in at their weight.
+ESD_MAX_BRIDGE = 2
+
 
 def _esd_graph_affordable(torch, dev, stack_bytes: int) -> bool:
     """True when capturing a graph for this band will not crowd the card."""
@@ -1522,7 +1589,7 @@ def _esd_graph_affordable(torch, dev, stack_bytes: int) -> bool:
 
 
 def _esd_peel_step(torch, vals, lo, hi, n, S, Q, cum_lo, cum_hi,
-                   keep_lo, keep_hi, crit, F):
+                   keep_lo, keep_hi, run, crit, F):
     """One Rosner step on the sorted sample. Every tensor here is (H,W,C).
 
     Must stay free of host syncs (no .item(), no bool(), no printing): the
@@ -1552,14 +1619,18 @@ def _esd_peel_step(torch, vals, lo, hi, n, S, Q, cum_lo, cum_hi,
     ss_loo = (ss_all - dmax * dmax * (nf / n_loo)).clamp_min(0.0)
     std_loo = (ss_loo / (n_loo - 1.0).clamp_min(1.0)).sqrt().clamp_min(1e-12)
     R = dmax * (nf / n_loo).sqrt() / std_loo
-    pass_j = can & (R > crit[n.clamp(0, F)])
+    # A pass only counts while no more than ESD_MAX_BRIDGE steps in a row have
+    # failed since the last counted pass (or since the start). `run` is that
+    # count; once it is over the limit it stays over.
+    pass_j = can & (run <= ESD_MAX_BRIDGE) & (R > crit[n.clamp(0, F)])
+    run = torch.where(pass_j, torch.zeros_like(run), run + 1)
 
     took_lo = take_lo & can
     took_hi = (~take_lo) & can
     cum_lo = cum_lo + took_lo.long()
     cum_hi = cum_hi + took_hi.long()
-    # jstar is the LARGEST passing step, so simply overwriting on every pass
-    # leaves the last one standing -- no (max_out,H,W,C) `passed` array.
+    # jstar is the LAST counted passing step, so simply overwriting on every
+    # counted pass leaves it standing -- no (max_out,H,W,C) `passed` array.
     keep_lo = torch.where(pass_j, cum_lo, keep_lo)
     keep_hi = torch.where(pass_j, cum_hi, keep_hi)
 
@@ -1568,7 +1639,7 @@ def _esd_peel_step(torch, vals, lo, hi, n, S, Q, cum_lo, cum_hi,
     n = torch.where(can, n - 1, n)
     lo = torch.where(took_lo, lo + 1, lo)
     hi = torch.where(took_hi, hi - 1, hi)
-    return lo, hi, n, S, Q, cum_lo, cum_hi, keep_lo, keep_hi
+    return lo, hi, n, S, Q, cum_lo, cum_hi, keep_lo, keep_hi, run
 
 
 def _esd_run_peel(torch, dev, vals_c, state, crit, F, max_out, use_graph):
@@ -1583,7 +1654,8 @@ def _esd_run_peel(torch, dev, vals_c, state, crit, F, max_out, use_graph):
             out = _esd_peel_step(torch, vals_c, *out, crit, F)
         return out[7], out[8]
 
-    key = (tuple(state[0].shape), int(F), int(max_out))
+    # ESD_MAX_BRIDGE is baked into the captured steps, so it is part of the key.
+    key = (tuple(state[0].shape), int(F), int(max_out), int(ESD_MAX_BRIDGE))
     try:
         with _ESD_GRAPH_LOCK:
             entry = _ESD_GRAPH_CACHE.get(key)
@@ -2205,7 +2277,10 @@ def _torch_reduce_tile_impl(
             #     test it against the mean/std of the remaining sample
             #     WITH THAT VALUE EXCLUDED (external studentization),
             #     record pass/fail, remove it, continue (no early stop).
-            #   The number of outliers is the LARGEST j whose test passed;
+            #   The number of outliers is the last j whose test passed that
+            #   is reached without more than ESD_MAX_BRIDGE failed steps in a
+            #   row (Rosner takes the largest passing j whatever lies before
+            #   it; see ESD_MAX_BRIDGE for why that is limited here);
             #   the outliers are exactly the first j values removed.
             #
             # External studentization matters: the internally studentized
@@ -2256,7 +2331,8 @@ def _torch_reduce_tile_impl(
 
                 state = (torch.zeros_like(n0), (n0 - 1).clamp_min(0), n0.clone(),
                          S0, Q0, torch.zeros_like(n0), torch.zeros_like(n0),
-                         torch.zeros_like(n0), torch.zeros_like(n0))
+                         torch.zeros_like(n0), torch.zeros_like(n0),
+                         torch.zeros_like(n0))
                 use_graph = (dev.type == "cuda" and F >= _ESD_GRAPH_MIN_FRAMES
                              and not _is_directml_privateuse(dev)
                              and _esd_graph_affordable(
@@ -2285,7 +2361,10 @@ def _torch_reduce_tile_impl(
             # 65k-frame stack. This array is F*H*W*C, so halving it is real VRAM
             # on a deep stack -- the one free win in this branch.
             removed_step = torch.full((F, H, W, C), -1, dtype=torch.int16, device=dev)
-            passed = torch.zeros((max_out, H, W, C), dtype=torch.bool, device=dev)
+            # per pixel: the last counted passing step (else -1) and the steps
+            # failed in a row since it (ESD_MAX_BRIDGE)
+            jstar = torch.full((H, W, C), -1, dtype=torch.int16, device=dev)
+            run = torch.zeros((H, W, C), dtype=torch.int16, device=dev)
             neg = torch.full_like(ts, float("-inf"))
 
             for j in range(max_out):
@@ -2321,21 +2400,15 @@ def _torch_reduce_tile_impl(
                 # crit_by_n is indexed by the PRE-removal active count, which is
                 # exactly `n` here (active is updated below, after this read).
                 lam = crit_t[n.to(torch.long).clamp(0, F)]
-                passed[j] = can & (R > lam)
+                pass_j = can & (run <= ESD_MAX_BRIDGE) & (R > lam)
+                jstar = torch.where(pass_j, torch.full_like(jstar, j), jstar)
+                run = torch.where(pass_j, torch.zeros_like(run), run + 1)
 
                 # remove the single most extreme remaining value (where possible)
                 hit = torch.zeros_like(active)
                 hit.scatter_(0, idx.unsqueeze(0), can.unsqueeze(0))
                 active = active & ~hit
                 removed_step = torch.where(hit, torch.full_like(removed_step, j), removed_step)
-
-            # per pixel: largest step index whose test passed (else -1)
-            steps = torch.arange(max_out, device=dev, dtype=torch.int16).view(max_out, 1, 1, 1)
-            jstar = torch.where(
-                passed,
-                steps.expand(max_out, H, W, C),
-                torch.full((max_out, H, W, C), -1, dtype=torch.int16, device=dev),
-            ).max(dim=0).values
 
             # reject exactly the removals up to and including step jstar
             keep = valid & ((removed_step < 0) | (removed_step > jstar.unsqueeze(0)))

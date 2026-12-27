@@ -268,6 +268,7 @@ from setiastro.saspro.torch_rejection import (
     # duplicated critical-value table or a different convergence rule is not a
     # cosmetic difference — it costs the user the GPU.
     esd_critical_values as _esd_critical_values,
+    ESD_MAX_BRIDGE as _ESD_MAX_BRIDGE,
     _CONVERGENCE_MIN_ITERS,
     _WINSOR_CONV_TOL,
 )
@@ -3481,7 +3482,7 @@ _KAPPA_RECOMMENDED = 3.0
 # Bump _RECOMMENDED_STACKING_VERSION whenever this table changes, or installs
 # that already have the profile keep the old one.
 _RECOMMENDED_STACKING_PROFILE = "Frank's Settings (Recommended)"
-_RECOMMENDED_STACKING_VERSION = 4
+_RECOMMENDED_STACKING_VERSION = 5
 _RECOMMENDED_STACKING_VERSION_KEY = "stacking/profiles/_builtin_version"
 _RECOMMENDED_STACKING = {
     # General / performance
@@ -3544,6 +3545,7 @@ _RECOMMENDED_STACKING = {
     "reg_set_filename_keyword": "Panel",
     "adv_nb_split_enabled": False,
     "platesolve_master_enabled": False,
+    "rgb_align_mode": "master",
     "debayer_method": "rcd",
     "cfa_drizzle": False,
 
@@ -4633,8 +4635,10 @@ def esd_clip_weighted_np(ts, weights, threshold=3.0, esd_bonferroni=False):
     Generalized ESD (Rosner), externally studentized, vectorized per pixel.
     Sequentially removes the most extreme remaining value and tests it
     against the leave-one-out mean/std of the remaining sample (defeats
-    masking); no early stop — the outlier count is the largest step whose
-    test passed.
+    masking). The outlier count is the last step whose test passed that is
+    reached without more than ESD_MAX_BRIDGE failed steps in a row: the test
+    steps over a few failures (trails hiding each other), not over a whole
+    sub-population of frames (see torch_rejection.ESD_MAX_BRIDGE).
 
     Critical values come from torch_rejection.esd_critical_values so this and
     the GPU reducer cannot drift apart; see that function for what `threshold`
@@ -4652,7 +4656,10 @@ def esd_clip_weighted_np(ts, weights, threshold=3.0, esd_bonferroni=False):
     active = valid.copy()
     # int16 mirrors the GPU branch; step indices <= F/2 cannot overflow a short.
     removed_step = np.full(ts.shape, -1, dtype=np.int16)
-    passed = np.zeros((max_out,) + ts.shape[1:], dtype=bool)
+    # per pixel: the last counted passing step (else -1) and the steps failed
+    # in a row since it, statement for statement as in the GPU branch
+    jstar = np.full(ts.shape[1:], -1, dtype=np.int16)
+    run = np.zeros(ts.shape[1:], dtype=np.int16)
 
     with np.errstate(all="ignore"):
         for j in range(max_out):
@@ -4682,15 +4689,15 @@ def esd_clip_weighted_np(ts, weights, threshold=3.0, esd_bonferroni=False):
 
             # indexed by the PRE-removal active count, which is exactly `n`
             lam = crit_by_n[np.clip(n.astype(np.int64), 0, F)]
-            passed[j] = can & (R > lam)
+            pass_j = can & (run <= _ESD_MAX_BRIDGE) & (R > lam)
+            jstar = np.where(pass_j, np.int16(j), jstar)
+            run = np.where(pass_j, np.int16(0), run + np.int16(1))
 
             hit = np.zeros_like(active)
             np.put_along_axis(hit, idx[None], can[None], axis=0)
             active &= ~hit
             removed_step = np.where(hit, np.int16(j), removed_step)
 
-        steps = np.arange(max_out, dtype=np.int16).reshape((max_out,) + (1,) * (ts.ndim - 1))
-        jstar = np.where(passed, steps, np.int16(-1)).max(axis=0)
         keep = valid & ((removed_step < 0) | (removed_step > jstar[None]))
 
         x = np.where(valid, ts, np.nan)
@@ -4980,6 +4987,24 @@ def _median_fast_sample(img: np.ndarray, stride: int = 8) -> float:
 _BG_STRIDE = 3
 
 
+def _hdr_pedestal01(hdr) -> float:
+    """The pedestal calibration added to a light, on the 0-1 scale.
+
+    Calibration writes it as SASPED, in 16-bit ADU, on every light it adds
+    one to (a typed value or the automatic one). No card, no pedestal.
+    """
+    try:
+        v = float(hdr.get("SASPED", 0.0) or 0.0)
+    except Exception:
+        return 0.0
+    return v / 65535.0 if (np.isfinite(v) and v > 0.0) else 0.0
+
+
+# Luma weights of the gradient fit (cv2 RGB2GRAY), for the background level
+# of a colour frame as that fit sees it.
+_BG_LUMA_W = (0.299, 0.587, 0.114)
+
+
 def _bg_sample(img: np.ndarray) -> np.ndarray:
     """Parity-complete strided subsample used for background medians."""
     s = _BG_STRIDE
@@ -4994,7 +5019,8 @@ def _robust_bg(a: np.ndarray) -> float:
 
 
 def _bg_match_inplace(img: np.ndarray, *, tgt_med: float, tgt_min: float,
-                      tgt_rgb=None, applied=None) -> tuple[np.ndarray, str]:
+                      tgt_rgb=None, applied=None,
+                      level=None) -> tuple[np.ndarray, str]:
     """
     Match this frame's sky background to its (per-filter) reference target,
     in place. Returns (img, debug_text).
@@ -5009,6 +5035,11 @@ def _bg_match_inplace(img: np.ndarray, *, tgt_med: float, tgt_min: float,
     `applied`, when a dict, receives the exact correction used -- for the
     mono/additive form `applied["mono_add"]` is the float32 offset -- so a
     virtual normalized frame can replay it (SASPRO_VIRTUAL_NORM_V1).
+
+    `level`, when a dict, receives `level["shift"]`: how far the match moved
+    the frame's background level (as luma for colour). What is measured on
+    the frame afterwards can then still be referred to its own sky
+    (SASPRO_ABE_OWN_SKY_V1).
     """
     if (not img.flags.writeable) or (not img.flags.c_contiguous):
         img = np.ascontiguousarray(img, dtype=np.float32)
@@ -5023,6 +5054,8 @@ def _bg_match_inplace(img: np.ndarray, *, tgt_med: float, tgt_min: float,
         img += _off
         if applied is not None:
             applied["mono_add"] = _off
+        if level is not None:
+            level["shift"] = float(_off)
         return img, f"frame_bg={bg:.6g} target_bg={target:.6g}"
 
     # Sparsity is decided on the subsample (1/9 of the pixels) rather than
@@ -5042,6 +5075,12 @@ def _bg_match_inplace(img: np.ndarray, *, tgt_med: float, tgt_min: float,
         # NaN through, so the old per-channel boolean-mask read-modify-write
         # is unnecessary -- this is bitwise identical and ~25x cheaper.
         img *= scales
+        if level is not None:
+            # a scale, given as the shift it makes at the background level
+            level["shift"] = float(sum(
+                _BG_LUMA_W[c] * (float(tgt_rgb[c]) - float(tgt_rgb[c]) / float(scales[c]))
+                for c in range(3)
+                if np.isfinite(scales[c]) and scales[c] > 0.0 and scales[c] != 1.0))
         return img, ("per-channel [sparse/CFA]  " + "  ".join(
             f"{'RGB'[c]}: scale={scales[c]:.6g}" for c in range(3)))
 
@@ -5049,6 +5088,8 @@ def _bg_match_inplace(img: np.ndarray, *, tgt_med: float, tgt_min: float,
     for c in range(3):
         offs[c] = np.float32(float(tgt_rgb[c]) - _robust_bg(sub[..., c]))
     img += offs
+    if level is not None:
+        level["shift"] = float(sum(_BG_LUMA_W[c] * float(offs[c]) for c in range(3)))
     return img, ("per-channel  " + "  ".join(
         f"{'RGB'[c]}: bg_shift={offs[c]:.6g}" for c in range(3)))
 
@@ -9060,7 +9101,8 @@ class FlatStrengthPreviewDialog(QDialog):
     """
 
     def __init__(self, parent, group_label, rep_light_arr, raw_flat,
-                 is_mono, autostretch_fn):
+                 is_mono, autostretch_fn, pedestal: float = 0.0,
+                 pedestal_auto: bool = False):
         super().__init__(parent)
         self.setWindowTitle(self.tr("Flat Strength — {0}").format(group_label))
         self.setWindowFlag(Qt.WindowType.Window, True)
@@ -9071,6 +9113,12 @@ class FlatStrengthPreviewDialog(QDialog):
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
 
         self._light       = rep_light_arr.astype(np.float32, copy=False)
+        # Calibration adds the pedestal after the flat and then floors at
+        # zero, so the light arrives here without either.
+        self._pedestal    = float(pedestal or 0.0)
+        # Auto: measured on whatever is shown, as calibration measures it on
+        # each frame (after the flat).
+        self._pedestal_auto = bool(pedestal_auto)
         self._raw_flat    = raw_flat.astype(np.float32, copy=True)
         self._flat_median = float(np.median(self._raw_flat))
         self._is_mono     = is_mono
@@ -9082,7 +9130,9 @@ class FlatStrengthPreviewDialog(QDialog):
         self._debounce.timeout.connect(self._refresh_preview)
 
         # pre-render the "before" pixmap once (it never changes)
-        self._pm_before = self._to_pixmap(self._light, bayer_blur=not self._is_mono)
+        self._pm_before = self._to_pixmap(
+            np.clip(self._light + np.float32(self._pedestal_for(self._light)), 0.0, None),
+            bayer_blur=not self._is_mono)
 
         self._build_ui()
         QTimer.singleShot(0, self._refresh_preview)
@@ -9189,8 +9239,19 @@ class FlatStrengthPreviewDialog(QDialog):
         med = self._flat_median
         return (s * (self._raw_flat - med) + med).astype(np.float32)
 
+    def _pedestal_for(self, arr: np.ndarray) -> float:
+        """The pedestal calibration would add to `arr` (0-1 scale)."""
+        if not self._pedestal_auto:
+            return self._pedestal
+        try:
+            from setiastro.saspro.calibration_io import auto_pedestal
+            return float(auto_pedestal(arr)[0])
+        except Exception:
+            return 0.0
+
     @staticmethod
-    def _apply_flat_normalized(light: np.ndarray, flat: np.ndarray) -> np.ndarray:
+    def _apply_flat_normalized(light: np.ndarray, flat: np.ndarray,
+                               pedestal=0.0) -> np.ndarray:
         f = flat.astype(np.float32, copy=True)
         f = np.nan_to_num(f, nan=1.0, posinf=1.0, neginf=1.0)
         f[f == 0] = 1.0
@@ -9208,7 +9269,11 @@ class FlatStrengthPreviewDialog(QDialog):
                 denom = denom if (np.isfinite(denom) and denom > 0) else 1.0
                 f[c]  = band / denom
             f[f == 0] = 1.0
-        return np.clip(light / f, 0.0, None).astype(np.float32)
+        out = light / f
+        # `pedestal` may be a number or a function of the flat-divided frame
+        # (the automatic pedestal is measured after the flat).
+        ped = pedestal(out) if callable(pedestal) else pedestal
+        return np.clip(out + np.float32(ped), 0.0, None).astype(np.float32)
 
     def _to_pixmap(self, arr: np.ndarray, max_dim: int = 2048,
                 bayer_blur: bool = False) -> QPixmap:
@@ -9274,7 +9339,8 @@ class FlatStrengthPreviewDialog(QDialog):
 
     def _refresh_preview(self):
         blur = not self._is_mono
-        after    = self._apply_flat_normalized(self._light, self._adjusted_flat())
+        after    = self._apply_flat_normalized(self._light, self._adjusted_flat(),
+                                               self._pedestal_for)
         pm_after = self._to_pixmap(after, bayer_blur=blur)
         self.split_view.set_images(self._pm_before, pm_after)
 
@@ -9289,6 +9355,17 @@ class FlatStrengthPreviewDialog(QDialog):
 class StackCancelled(BaseException):
     """Cooperative cancel — raised at a checkpoint, unwinds to a phase boundary.
     Subclasses BaseException on purpose so `except Exception` blocks don't eat it."""
+
+
+def _delete_suite_if_idle(dlg):
+    """Delete a Stacking Suite whose deferred delete was held off mid-run
+    (StackingSuiteDialog.event), unless it is in use again."""
+    try:
+        if not sip.isdeleted(dlg) and not dlg.isVisible() \
+                and not dlg._run_executing():
+            sip.delete(dlg)
+    except RuntimeError:
+        pass
 
 class _TabScroll(QScrollArea):
     """One Stacking Suite page in a scroll area. It asks for the page's own
@@ -11058,6 +11135,9 @@ class StackingSuiteDialog(QDialog):
 
         cosmetic_txt = self.tr("On") if cosmetic_on and cosmetic_on.isChecked() else self.tr("Off")
         pedestal_txt = self.tr("On") if pedestal_on and pedestal_on.isChecked() else self.tr("Off")
+        _ped_auto = getattr(self, "pedestal_auto_checkbox", None)
+        if pedestal_on and pedestal_on.isChecked() and _ped_auto and _ped_auto.isChecked():
+            pedestal_txt = self.tr("Auto")
         bias_txt = self.tr("On") if bias_on and bias_on.isChecked() else self.tr("Off")
 
         cal_ready = (light_count > 0 and master_dark_count > 0 and master_flat_count > 0)
@@ -12416,7 +12496,7 @@ class StackingSuiteDialog(QDialog):
         "mfdeconv/save_intermediate", "mfdeconv/iters", "mfdeconv/min_iters",
         "mfdeconv/color_mode", "mfdeconv/rho", "mfdeconv/use_star_masks",
         "mfdeconv/use_noise_maps", "save_rejection_frames", "prerun_check",
-        "plan_before_run", "analyze_subs",
+        "plan_before_run", "analyze_subs", "pedestal_auto",
     )
 
     # The tab options their builders read from QSettings: (attribute, key,
@@ -12436,6 +12516,7 @@ class StackingSuiteDialog(QDialog):
         ("interactive_flat_strength_cb", "stacking/interactive_flat_strength", False),
         ("cosmetic_checkbox", "stacking/cosmetic_enabled", True),
         ("pedestal_checkbox", "stacking/pedestal_enabled", False),
+        ("pedestal_auto_checkbox", "stacking/pedestal_auto", False),
         ("cal_satellite_checkbox", "stacking/calibration_satellite_enabled", False),
         ("trail_cb", "stacking/star_trail_mode", False),
         ("comet_cb", "stacking/comet/enabled", False),
@@ -12603,6 +12684,12 @@ class StackingSuiteDialog(QDialog):
                 w.setValue(s.value(key, dflt, type=type(dflt)))
         i = self.debayer_method_combo.findData(str(s.value("stacking/debayer_method", "rcd")).lower())
         self.debayer_method_combo.setCurrentIndex(max(0, i))
+        try:
+            from setiastro.saspro import stacking_rgb_align as _sra
+            self.rgb_align_combo.setCurrentIndex(max(0, self.rgb_align_combo.findData(
+                _sra.mode_from_settings(s))))
+        except Exception:
+            pass
         self.mf_color_combo.setCurrentText(s.value("stacking/mfdeconv/color_mode", "PerChannel", type=str))
         self.mf_rho_combo.setCurrentText(s.value("stacking/mfdeconv/rho", "Huber", type=str))
         self.reg_set_keyword_edit.setText(
@@ -13453,7 +13540,8 @@ class StackingSuiteDialog(QDialog):
         fl_ng.addRow(self.tr("Skip if strength <"), self.grad_min_strength)
         _tip(fl_ng, self.grad_min_strength, self.tr(
             "A frame is left unchanged when its fitted gradient spans less than this "
-            "fraction of its background level (0.010 = 1%)."))
+            "fraction of its sky level (0.010 = 1%). A pedestal added at calibration "
+            "is not counted as sky."))
 
         # division-only gain clip
         self.grad_gain_lo = QDoubleSpinBox()
@@ -15027,7 +15115,160 @@ class StackingSuiteDialog(QDialog):
             self.resize(r.size() - (frame.size() - self.size()))
             self.move(r.topLeft())
 
+    # Run phases that work on the GUI thread and keep the window live with
+    # processEvents(), so the window can be closed partway through one.
+    _RUN_PHASES = (
+        "_run_full_pipeline", "create_master_dark", "create_master_flat",
+        "calibrate_lights", "_calibrate_lights_cpu", "register_images",
+        "_make_star_trail", "on_registration_complete",
+        "run_rejection_prepass_for_groups",
+        "_finalize_normal_or_drizzle_from_prepass_impl",
+        "_on_post_pipeline_finished", "stack_images_mixed_drizzle",
+        "save_registered_images", "integrate_registered_images",
+    )
+
+    def _run_executing(self) -> bool:
+        """True while a stacking run is still working: one of _RUN_PHASES on
+        the GUI thread's stack below this call, or a Suite worker thread
+        running. Read off the stack, not a busy flag, so a run that died
+        without clearing its flag can't hold the window open. GUI thread only.
+
+        Deleting the dialog under a live run crashed 2.3.5: the Suite was
+        closed while registration prepared frames, and the run carried on
+        into a deleted window.
+        """
+        codes = StackingSuiteDialog.__dict__.get("_run_phase_codes")
+        if codes is None:
+            codes = frozenset(
+                fn.__code__ for fn in
+                (StackingSuiteDialog.__dict__.get(n) for n in self._RUN_PHASES)
+                if hasattr(fn, "__code__"))
+            StackingSuiteDialog._run_phase_codes = codes
+        f = sys._getframe(1)
+        while f is not None:
+            if f.f_code in codes:
+                try:
+                    if f.f_locals.get("self") is self:
+                        return True
+                except Exception:
+                    return True
+            f = f.f_back
+        # Instance dict, not getattr: on a deleted dialog PyQt answers a
+        # missing attribute with RuntimeError.
+        d = self.__dict__
+        for name in ("alignment_thread", "post_thread", "_mf_thread"):
+            th = d.get(name)
+            try:
+                if th is not None and th.isRunning():
+                    return True
+            except RuntimeError:
+                pass
+        return False
+
+    def _ask_stop_run_and_close(self) -> bool:
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Question)
+        box.setWindowTitle(self.tr("Stacking Run in Progress"))
+        box.setText(self.tr("A stacking run is still working."))
+        box.setInformativeText(self.tr(
+            "Stop the run and close the Stacking Suite? The window closes "
+            "as soon as the run has stopped."))
+        stop_btn = box.addButton(self.tr("Stop and Close"),
+                                 QMessageBox.ButtonRole.DestructiveRole)
+        keep_btn = box.addButton(self.tr("Keep Running"),
+                                 QMessageBox.ButtonRole.RejectRole)
+        box.setDefaultButton(keep_btn)
+        box.setEscapeButton(keep_btn)
+        box.exec()
+        stop = box.clickedButton() is stop_btn
+        box.deleteLater()
+        return stop
+
+    def _start_idle_watch(self):
+        """Poll until the run has unwound, then do the pending close or
+        restart. Two idle ticks in a row, so the moment between a worker
+        thread finishing and its queued completion slot doesn't count."""
+        self._idle_ticks = 0
+        t = self.__dict__.get("_idle_watch")
+        if t is None:
+            t = QTimer(self)
+            t.setInterval(250)
+            t.timeout.connect(self._on_idle_watch)
+            self._idle_watch = t
+        if not t.isActive():
+            t.start()
+
+    def _on_idle_watch(self):
+        if self._run_executing():
+            self._idle_ticks = 0
+            return
+        self._idle_ticks = self.__dict__.get("_idle_ticks", 0) + 1
+        if self._idle_ticks < 2:
+            return
+        self._idle_watch.stop()
+        if self.__dict__.get("_delete_when_idle"):
+            self._delete_when_idle = False
+            self._close_when_idle = False
+            self._restart_when_idle = False
+            # Shown again in the meantime (the toolbar raises this same
+            # Suite): it is in use, so keep it. A timer that isn't this
+            # dialog's, so it isn't deleted from inside its own slot.
+            if not self.isVisible():
+                QTimer.singleShot(0, lambda d=self: _delete_suite_if_idle(d))
+            return
+        if self.__dict__.get("_close_when_idle"):
+            # Closing wins over a pending restart: the settings are saved,
+            # so the next Stacking Suite opens with them.
+            self._close_when_idle = False
+            self._restart_when_idle = False
+            self.close()
+        elif self.__dict__.get("_restart_when_idle"):
+            self._restart_when_idle = False
+            self._restart_self()
+
+    def event(self, e):
+        # Last line of defence, whatever deleted the window: never delete the
+        # dialog while its run is still working. The idle watch deletes it
+        # once the run has unwound; it can't simply call deleteLater() again,
+        # because Qt ignores that after a DeferredDelete has been swallowed.
+        if e.type() == QEvent.Type.DeferredDelete and self._run_executing():
+            self._delete_when_idle = True
+            self._start_idle_watch()
+            return True
+        return super().event(e)
+
+    def reject(self):
+        # Esc lands here, and since Qt 6.3 QDialog then closes without a
+        # closeEvent. Mid-run, go through close() so the user is asked.
+        if self._run_executing():
+            self.close()
+            return
+        super().reject()
+
     def closeEvent(self, e):
+        if self._run_executing():
+            if self.__dict__.get("_close_when_idle"):
+                e.ignore()      # already stopping; closes when it has
+                return
+            if not self._ask_stop_run_and_close():
+                e.ignore()
+                return
+            if self._run_executing():
+                self._close_when_idle = True
+                self.request_cancel()
+                try:
+                    th = self.__dict__.get("alignment_thread")
+                    if th is not None and th.isRunning():
+                        th.requestInterruption()
+                except RuntimeError:
+                    pass
+                self.update_status(
+                    "🛑 Stopping the run. The Stacking Suite closes when it has stopped.")
+                self._start_idle_watch()
+                e.ignore()
+                return
+            # It finished while the question was up: close now.
+
         # Graceful shutdown for any running workers
         try:
             if hasattr(self, "alignment_thread") and self.alignment_thread and self.alignment_thread.isRunning():
@@ -15296,6 +15537,16 @@ class StackingSuiteDialog(QDialog):
         self._consume_pending_light_add()
 
     def _restart_self(self):
+        # Restarting closes this window, which mid-run would delete it under
+        # the run. Apply the restart once the run has finished instead.
+        if self._run_executing():
+            if not self.__dict__.get("_restart_when_idle"):
+                self._restart_when_idle = True
+                self.update_status(
+                    "⏳ Settings saved. The Stacking Suite restarts to apply "
+                    "them when the current run finishes.")
+            self._start_idle_watch()
+            return
         self._save_tab_file_lists()   # ← save before destroying
 
         geom = self.saveGeometry()
@@ -17706,13 +17957,31 @@ class StackingSuiteDialog(QDialog):
         self.pedestal_label.setToolTip(_ped_tip)
         self.pedestal_spinbox.setToolTip(_ped_tip)
 
-        # 👇 tie enabled state to the checkbox (initial + live updates)
-        def _sync_pedestal_enabled(checked: bool):
-            self.pedestal_label.setEnabled(checked)
-            self.pedestal_spinbox.setEnabled(checked)
+        # Automatic pedestal: measured per light instead of typed in.
+        self.pedestal_auto_checkbox = QCheckBox(self.tr("Auto"))
+        self.pedestal_auto_checkbox.setToolTip(self.tr(
+            "Work out the pedestal for each light instead of using the value: just "
+            "enough to lift the darkest part of its sky clear of zero, and nothing "
+            "when the sky is already clear. Never more than 1000 ADU. The log lists "
+            "what was used."))
+        self.pedestal_auto_checkbox.setChecked(
+            self.settings.value("stacking/pedestal_auto", False, type=bool)
+        )
+        self.pedestal_auto_checkbox.toggled.connect(
+            lambda v: self.settings.setValue("stacking/pedestal_auto", bool(v))
+        )
 
-        _sync_pedestal_enabled(self.pedestal_checkbox.isChecked())
+        # 👇 tie enabled state to the checkboxes (initial + live updates)
+        def _sync_pedestal_enabled(*_):
+            checked = self.pedestal_checkbox.isChecked()
+            manual = checked and not self.pedestal_auto_checkbox.isChecked()
+            self.pedestal_auto_checkbox.setEnabled(checked)
+            self.pedestal_label.setEnabled(manual)
+            self.pedestal_spinbox.setEnabled(manual)
+
+        _sync_pedestal_enabled()
         self.pedestal_checkbox.toggled.connect(_sync_pedestal_enabled)
+        self.pedestal_auto_checkbox.toggled.connect(_sync_pedestal_enabled)
 
         # Tooltips (unchanged)
         self.bias_checkbox.setToolTip(
@@ -17732,6 +18001,7 @@ class StackingSuiteDialog(QDialog):
         correction_layout.addWidget(self.pedestal_checkbox)
         correction_layout.addWidget(self.pedestal_label)
         correction_layout.addWidget(self.pedestal_spinbox)
+        correction_layout.addWidget(self.pedestal_auto_checkbox)
         correction_layout.addSpacing(12)
         correction_layout.addWidget(self.bias_checkbox)
         correction_layout.addStretch(1)
@@ -17941,6 +18211,7 @@ class StackingSuiteDialog(QDialog):
         self._light_sec_timer.setInterval(0)
         self._light_sec_timer.timeout.connect(self._refresh_light_sections)
         for sig in (self.cosmetic_checkbox.toggled, self.pedestal_checkbox.toggled,
+                    self.pedestal_auto_checkbox.toggled,
                     self.pedestal_spinbox.valueChanged, self.bias_checkbox.toggled,
                     self.cal_satellite_checkbox.toggled, self.light_recurse_cb.toggled,
                     self.light_auto_session_cb.toggled, self.light_session_keyword_edit.textChanged):
@@ -17968,7 +18239,9 @@ class StackingSuiteDialog(QDialog):
         if self.cosmetic_checkbox.isChecked():
             cal.append(self.tr("Cosmetic correction"))
         if self.pedestal_checkbox.isChecked():
-            cal.append(self.tr("pedestal {0}").format(self.pedestal_spinbox.value()))
+            cal.append(self.tr("pedestal {0}").format(
+                self.tr("auto") if self.pedestal_auto_checkbox.isChecked()
+                else self.pedestal_spinbox.value()))
         if self.bias_checkbox.isChecked():
             cal.append(self.tr("bias"))
         if self.cal_satellite_checkbox.isChecked():
@@ -20487,6 +20760,38 @@ class StackingSuiteDialog(QDialog):
 
         output_opts_row.addStretch(1)
 
+        # Colour channels (one-shot colour): red and blue onto green
+        # (stacking_rgb_align; settings key stacking/rgb_align_mode)
+        from setiastro.saspro import stacking_rgb_align as _sra
+        rgb_row = QHBoxLayout()
+        rgb_lbl = QLabel(self.tr("Align colour channels:"))
+        self.rgb_align_combo = QComboBox()
+        for _tok, _lab in (("off", self.tr("Off")),
+                           ("master", self.tr("On the master")),
+                           ("frames", self.tr("Every frame + the master"))):
+            self.rgb_align_combo.addItem(_lab, _tok)
+        _rgb_tip = self.tr(
+            "Colour (one-shot-colour) stacks only. Red and blue land a little off green: "
+            "lateral colour from the lens or corrector, the same in every frame, and "
+            "atmospheric dispersion, which changes as the target sinks.\n\n"
+            "On the master: RGB Align's EDGE fit on the finished master. Fast; it removes the "
+            "lens part and the night's average dispersion.\n\n"
+            "Every frame + the master: also measures red and blue against green on every "
+            "frame and moves them inside that frame's registration warp, so nothing is "
+            "resampled twice and dispersion that changed through the night does not smear "
+            "the colour. Registration takes longer, and drizzle places each channel "
+            "separately.")
+        rgb_lbl.setToolTip(_rgb_tip)
+        self.rgb_align_combo.setToolTip(_rgb_tip)
+        self.rgb_align_combo.setCurrentIndex(max(0, self.rgb_align_combo.findData(
+            _sra.mode_from_settings(self.settings))))
+        self.rgb_align_combo.currentIndexChanged.connect(
+            lambda _i: self.settings.setValue(
+                _sra.SETTINGS_KEY, self.rgb_align_combo.currentData() or _sra.DEFAULT_MODE))
+        rgb_row.addWidget(rgb_lbl)
+        rgb_row.addWidget(self.rgb_align_combo)
+        rgb_row.addStretch(1)
+
         # ─────────────────────────────────────────
         # 8) Backend / Install GPU Acceleration — MOVED BELOW comet+trail row
         # ─────────────────────────────────────────
@@ -20627,7 +20932,7 @@ class StackingSuiteDialog(QDialog):
 
         self.reg_tree.setMinimumHeight(120)
         self._int_split, self._int_sections = self._build_section_split(layout, top, [
-            ("output", self.tr("Output"), [out_row1, output_opts_row]),
+            ("output", self.tr("Output"), [out_row1, output_opts_row, rgb_row]),
             ("drizzle", self.tr("Drizzle"), [drizzle_layout]),
             ("frames", self.tr("Grouping & Debayer"), [tol_layout, debayer_row]),
             ("sets", self.tr("Registration Sets"), [set_box]),
@@ -20745,7 +21050,7 @@ class StackingSuiteDialog(QDialog):
             self.debayer_method_combo.currentIndexChanged,
             self.autocrop_cb.toggled, self.autocrop_pct.valueChanged,
             self.platesolve_master_cb.toggled, self.save_rejection_layers_cb.toggled,
-            self.save_rejection_frames_cb.toggled,
+            self.save_rejection_frames_cb.toggled, self.rgb_align_combo.currentIndexChanged,
             self.drizzle_checkbox.toggled, self.drizzle_scale_combo.currentIndexChanged,
             self.drizzle_drop_shrink_spin.valueChanged, self.drizzle_gauss_sigma_spin.valueChanged,
             self.cfa_drizzle_cb.toggled,
@@ -20892,6 +21197,11 @@ class StackingSuiteDialog(QDialog):
             out.append(self.tr("rejection layers"))
         if self.save_rejection_frames_cb.isChecked():
             out.append(self.tr("per-frame masks"))
+        _rgb_mode = self.rgb_align_combo.currentData()
+        if _rgb_mode == "master":
+            out.append(self.tr("colour channels aligned on the master"))
+        elif _rgb_mode == "frames":
+            out.append(self.tr("colour channels aligned per frame"))
         secs["output"].set_summary(sep.join(out))
 
         if self.drizzle_checkbox.isChecked():
@@ -23791,17 +24101,57 @@ class StackingSuiteDialog(QDialog):
         cache[path] = d
         return d
 
+    @staticmethod
+    def _flat_key_filter(key, image_size):
+        """The filter name in master key `key` ('L (8288x5644) [2026-10-20]
+        [G121]' -> 'L') when it is a key for `image_size`, else None."""
+        k = str(key or "")
+        tag = f" ({image_size})"
+        i = k.find(tag)
+        while i >= 0:
+            rest = k[i + len(tag):]
+            if not rest or rest.startswith(" "):
+                return k[:i]
+            i = k.find(tag, i + 1)
+        return None
+
+    def _flat_filter_rank(self, flat_filter, filter_name, ftoken=None):
+        """How a master flat's filter name fits a light group's: 0 written the
+        same way; 1 the same filter written another way (L, Lum and Luminance;
+        G and Green; Ha and H-alpha; SII and S2: filter_spelling_key) or two
+        names the user said are one filter; None for another filter. A
+        bandwidth or a maker's name still tells filters apart ("Ha 3nm" is
+        not "Ha 7nm"), as when light groups are merged."""
+        if flat_filter is None:
+            return None
+        if flat_filter in (filter_name, ftoken):
+            return 0
+        said = getattr(self, "_filter_same_as", None) or {}
+
+        def _key(name):
+            k = filter_spelling_key(name)
+            return filter_spelling_key(said[k]) if k in said else k
+
+        k = _key(flat_filter)
+        return 1 if k and k == _key(filter_name) else None
+
     def _closest_flat_for(self, *, filter_name: str, image_size: str, light_path: str,
                         light_gain: float | None = None, light_offset: float | None = None,
                         light_session: str | None = None):
         ftoken = self._sanitize_name(filter_name)
 
-        candidates = []
+        # Masters named like the group first (they win a tie), then the same
+        # filter written another way: L / Lum / Luminance (_flat_filter_rank).
+        candidates, spelled = [], []
         for key, path in self.master_files.items():
             if self._is_master_dark_path(path):
                 continue
             if is_master_flat_key(key, filter_name=ftoken, image_size=image_size):
                 candidates.append((key, path))
+            elif self._flat_filter_rank(self._flat_key_filter(key, image_size),
+                                        filter_name, ftoken) is not None:
+                spelled.append((key, path))
+        candidates += spelled
         if not candidates:
             return None
 
@@ -26712,23 +27062,30 @@ class StackingSuiteDialog(QDialog):
         exact key. When no master shares the night, fall back to the same
         nearest-night search the tree preview uses, so imported PixInsight
         masters are considered instead of silently dropping to a
-        session-agnostic key.
+        session-agnostic key. The master's filter may be the group's written
+        another way: a "Lum" group takes an "L" master (_flat_filter_rank).
         """
-        prefixes = [f"{filter_name} ({image_size}) [{session_name}]"]
         try:
             ftoken = self._sanitize_name(filter_name)
         except Exception:
             ftoken = filter_name
-        if ftoken != filter_name:
-            prefixes.append(f"{ftoken} ({image_size}) [{session_name}]")
+        tag = f" ({image_size}) [{session_name}]"
 
-        exact = []
+        # Masters named like the group first, then the same filter written
+        # another way.
+        exact, spelled = [], []
         for mk, mp in self.master_files.items():
             mk = str(mk)
             if self._is_master_dark_path(mp):
                 continue
-            if any(mk.startswith(p) for p in prefixes) and mp not in exact:
-                exact.append(mp)
+            flt = self._flat_key_filter(mk, image_size)
+            if flt is None or not mk[len(flt):].startswith(tag):
+                continue
+            rank = self._flat_filter_rank(flt, filter_name, ftoken)
+            bucket = exact if rank == 0 else spelled if rank == 1 else None
+            if bucket is not None and mp not in bucket:
+                bucket.append(mp)
+        exact += [mp for mp in spelled if mp not in exact]
 
         for path in exact:
             fg, fo = self._master_flat_gain_offset(path)
@@ -27182,6 +27539,46 @@ class StackingSuiteDialog(QDialog):
     # of averaging out. Measure it per frame and say so at the end.
     def _zeroclip_reset(self):
         self._zeroclip_fracs = []
+        self._auto_pedestals = []
+
+    def _note_auto_pedestal(self, info):
+        """Remember what the automatic pedestal gave one frame."""
+        try:
+            if not (isinstance(info, dict) and info.get("auto")):
+                return
+            lst = getattr(self, "_auto_pedestals", None)
+            if lst is None:
+                lst = self._auto_pedestals = []
+            lst.append((float(info.get("adu", 0.0)), float(info.get("wanted_adu", 0.0)),
+                        bool(info.get("capped"))))     # atomic under the GIL
+        except Exception:
+            pass
+
+    def _report_auto_pedestal(self):
+        """One summary of the automatic pedestals, after calibration."""
+        try:
+            vals = list(getattr(self, "_auto_pedestals", None) or [])
+            self._auto_pedestals = []
+            if not vals:
+                return
+            adu = sorted(v[0] for v in vals)
+            n = len(adu)
+            none = sum(1 for a in adu if a <= 0.0)
+            capped = [v for v in vals if v[2]]
+            med = adu[n // 2] if n % 2 else 0.5 * (adu[n // 2 - 1] + adu[n // 2])
+            self.update_status(
+                f"🧮 Auto pedestal across {n} frame(s): median {med:.0f} ADU, "
+                f"range {adu[0]:.0f} to {adu[-1]:.0f} ADU; {none} frame(s) needed none.")
+            if capped:
+                from setiastro.saspro.calibration_io import AUTO_PEDESTAL_CAP_ADU
+                self.update_status(
+                    f"⚠️ Auto pedestal: {len(capped)} frame(s) asked for more than the "
+                    f"{AUTO_PEDESTAL_CAP_ADU:.0f} ADU limit (up to "
+                    f"{max(v[1] for v in capped):.0f} ADU) and were held at it. A sky that "
+                    f"far below zero usually means the master dark does not match the "
+                    f"lights: check exposure, gain, offset and sensor temperature.")
+        except Exception:
+            pass
 
     def _note_zero_clip(self, light_data, fi):
         """Record the fraction of pixels sitting exactly on 0.0 after calibration.
@@ -27238,7 +27635,8 @@ class StackingSuiteDialog(QDialog):
                 "⚠️\n"
                 "⚠️  Check the master dark matches the lights on exposure, gain, offset\n"
                 "⚠️  and sensor temperature — or tick 'Apply Pedestal' on this page and\n"
-                "⚠️  raise the Pedestal value until this falls below 1%.\n"
+                "⚠️  raise the Pedestal value until this falls below 1%, or tick Auto\n"
+                "⚠️  beside it and let each frame's pedestal be measured.\n"
                 "⚠️ ═══════════════════════════════════════════════════════════════"))
         except Exception:
             pass
@@ -27333,6 +27731,8 @@ class StackingSuiteDialog(QDialog):
                 raw_flat_chw = flat_raws[flat_path]
 
                 rep_light = None
+                rep_pedestal = 0.0
+                rep_pedestal_auto = False
                 try:
                     rep_light_raw, _, _, rep_is_mono = load_image(fi["light_file"])
                     if rep_light_raw is not None:
@@ -27369,9 +27769,10 @@ class StackingSuiteDialog(QDialog):
                                 else:
                                     rep_light = rep_light - dark_np[0]
 
-                                if fi["pedestal_value"] != 0.0:
-                                    rep_light = rep_light + fi["pedestal_value"]
-                                rep_light = np.clip(rep_light, 0.0, None)
+                                # Not floored, and no pedestal yet: the dialog
+                                # divides by the flat first, as calibration does.
+                                rep_pedestal = float(fi["pedestal_value"])
+                                rep_pedestal_auto = bool(fi.get("pedestal_auto"))
 
                 except Exception as e:
                     self.update_status(
@@ -27407,6 +27808,8 @@ class StackingSuiteDialog(QDialog):
                     raw_flat=raw_flat_for_dlg,
                     is_mono=is_mono_flat,
                     autostretch_fn=self._autostretch_for_preview,
+                    pedestal=rep_pedestal,
+                    pedestal_auto=rep_pedestal_auto,
                 )
                 result = dlg.exec()
                 if result == QDialog.DialogCode.Accepted:
@@ -27446,6 +27849,7 @@ class StackingSuiteDialog(QDialog):
 
                 # dark
                 dark_data = None
+                _dark_subtracted = False
                 master_dark_path = fi["master_dark_path"]
                 if master_dark_path:
                     dark_data, dark_is_mono = _master_cache.get(master_dark_path)
@@ -27469,17 +27873,16 @@ class StackingSuiteDialog(QDialog):
                                 f"  Dark:  {os.path.basename(master_dark_path)}"))
                             continue
 
+                        # No pedestal here: it is added after the flat, below.
                         tmp = subtract_dark_with_pedestal(
-                            light_data[np.newaxis, :, :], dark_data, fi["pedestal_value"]
+                            light_data[np.newaxis, :, :], dark_data, 0.0
                         )
                         light_data = tmp[0]
+                        _dark_subtracted = True
                         self.update_status(
                             f"Dark Subtracted: {os.path.basename(master_dark_path)}"
                         )
                         QApplication.processEvents()
-
-                if master_dark_path:
-                    light_data = np.clip(light_data, 0.0, None)
 
                 # flat
                 master_flat_path = fi["master_flat_path"]
@@ -27545,6 +27948,22 @@ class StackingSuiteDialog(QDialog):
                             f"Flat Applied: {os.path.basename(master_flat_path)}"
                         )
                         QApplication.processEvents()
+
+                # pedestal, then the floor. After the flat on purpose: a
+                # pedestal added before it is divided by the flat too and
+                # leaves a bowl, brighter where the flat is darker. Same
+                # order as calibration_pipeline_gpu.
+                _ped_added = 0.0
+                if master_dark_path:
+                    _ped = float(fi["pedestal_value"])
+                    if _dark_subtracted and fi.get("pedestal_auto"):
+                        from setiastro.saspro.calibration_io import auto_pedestal
+                        _ped, _ped_info = auto_pedestal(light_data, rejection_mask_2d)
+                        self._note_auto_pedestal(_ped_info)
+                    if _dark_subtracted and _ped != 0.0:
+                        light_data = light_data + np.float32(_ped)
+                        _ped_added = float(_ped)
+                    light_data = np.clip(light_data, 0.0, None)
 
                 # cosmetic
                 if fi["apply_cosmetic"]:
@@ -27620,6 +28039,11 @@ class StackingSuiteDialog(QDialog):
                         hdr["HISTORY"] = "Calibrated: bias/dark sub, flat division"
                     hdr["CALMIN"] = (min_val, "Min pixel before save (float)")
                     hdr["CALMAX"] = (max_val, "Max pixel before save (float)")
+                    # What was added, so a later step can tell sky from
+                    # pedestal (the gradient strength is a share of the sky).
+                    if _ped_added > 0.0:
+                        hdr["SASPED"] = (round(_ped_added * 65535.0, 3),
+                                         "Pedestal added at calibration (16-bit ADU)")
                     if has_mask:
                         hdr["SATMASK"] = (1, "Binary satellite reject mask written as sidecar")
 
@@ -27680,6 +28104,7 @@ class StackingSuiteDialog(QDialog):
         gc.collect()
 
         self._report_zero_clip()
+        self._report_auto_pedestal()
         self.update_status("✅ Calibration Complete!")
         QApplication.processEvents()
 
@@ -28391,9 +28816,11 @@ class StackingSuiteDialog(QDialog):
 
                 apply_cosmetic, apply_pedestal = \
                     self._resolve_corrections_for_exposure(exposure_item)
+                pedestal_auto = bool(apply_pedestal
+                                     and self.pedestal_auto_checkbox.isChecked())
                 pedestal_value = (
                     self.pedestal_spinbox.value() / 65535.0
-                ) if apply_pedestal else 0.0
+                ) if (apply_pedestal and not pedestal_auto) else 0.0
 
                 try:
                     exposure_item.setText(
@@ -28473,6 +28900,7 @@ class StackingSuiteDialog(QDialog):
                         "master_flat_path": master_flat_path,
                         "apply_cosmetic":   apply_cosmetic,
                         "pedestal_value":   pedestal_value,
+                        "pedestal_auto":    pedestal_auto,
                         "bayerpat":         bayerpat,
                         "image_size":       image_size,
                         "light_gain":   light_gain,
@@ -28658,6 +29086,8 @@ class StackingSuiteDialog(QDialog):
 
                 # ── prepare rep light: manual bias + dark subtraction, no torch ──
                 rep_light = None
+                rep_pedestal = 0.0
+                rep_pedestal_auto = False
                 try:
                     rep_light_raw, _, _, rep_is_mono = load_image(fi["light_file"])
                     if rep_light_raw is not None:
@@ -28695,9 +29125,10 @@ class StackingSuiteDialog(QDialog):
                             else:
                                 rep_light = rep_light - dark_np[0]
 
-                            if fi["pedestal_value"] != 0.0:
-                                rep_light = rep_light + fi["pedestal_value"]
-                            rep_light = np.clip(rep_light, 0.0, None)
+                            # Not floored, and no pedestal yet: the dialog
+                            # divides by the flat first, as calibration does.
+                            rep_pedestal = float(fi["pedestal_value"])
+                            rep_pedestal_auto = bool(fi.get("pedestal_auto"))
 
                 except Exception as e:
                     self.update_status(
@@ -28739,6 +29170,8 @@ class StackingSuiteDialog(QDialog):
                     raw_flat=raw_flat_for_dlg,     # 2D or HWC, raw un-normalised
                     is_mono=is_mono_flat,
                     autostretch_fn=self._autostretch_for_preview,
+                    pedestal=rep_pedestal,
+                    pedestal_auto=rep_pedestal_auto,
                 )
                 result = dlg.exec()
                 if result == QDialog.DialogCode.Accepted:
@@ -29096,6 +29529,7 @@ class StackingSuiteDialog(QDialog):
                       f"Cosmetic: {fi['apply_cosmetic']}")
                 )
                 try:
+                    _cal_info = {}
                     with _cal_timer("gpu"):
                         light_data = calibration_pipeline_gpu(
                             light_data,
@@ -29108,7 +29542,18 @@ class StackingSuiteDialog(QDialog):
                             star_ratio=star_ratio,
                             apply_cosmetic=fi["apply_cosmetic"],
                             bayer_pattern=fi["bayerpat"],
+                            pedestal_auto=bool(fi.get("pedestal_auto")),
+                            nodata_mask=rej_mask,
+                            info=_cal_info,
                         )
+                    self._note_auto_pedestal(_cal_info.get("pedestal_info"))
+                    try:
+                        _ped_added = float(_cal_info.get("pedestal", 0.0) or 0.0)
+                        if _ped_added > 0.0:
+                            hdr["SASPED"] = (round(_ped_added * 65535.0, 3),
+                                             "Pedestal added at calibration (16-bit ADU)")
+                    except Exception:
+                        pass
                 except Exception as _gpu_e:
                     if not is_cuda_oom(_gpu_e):
                         raise
@@ -29589,6 +30034,7 @@ class StackingSuiteDialog(QDialog):
         # "📷 Calibration pipeline complete." before Phase 2; re-emitting here
         # would spawn a duplicate (empty-group) row in the monitor.
         self._report_zero_clip()
+        self._report_auto_pedestal()
         if not do_satellite:
             self.update_status("✅ Calibration Complete!")
         QApplication.processEvents()
@@ -31859,6 +32305,63 @@ class StackingSuiteDialog(QDialog):
                 b.setdefault(group_key, []).append(p)
         return [(s, dict(g)) for s, g in buckets.items() if g]
 
+    def _ref_as_set_member(self, ref, set_groups):
+        """`ref` as one of this set's own frames, or None.
+
+        A reference given as a light (the CLI's --reference, or a light
+        picked in the file dialog) stands for its calibrated copy once the
+        set holds calibrated frames: that copy is the frame the others are
+        registered to, and the light itself is not one of them."""
+        if not ref:
+            return None
+        members = {}
+        for paths in (set_groups or {}).values():
+            for fp in paths:
+                members.setdefault(self._set_key(fp), fp)
+        hit = members.get(self._set_key(ref))
+        if not hit:
+            try:
+                caldir = os.path.join(self.stacking_directory or "", "Calibrated")
+                hit = members.get(self._set_key(_cal_out_name(ref, caldir)))
+            except Exception:
+                hit = None
+        return os.path.normpath(hit) if hit else None
+
+    def _selected_ref_for_set(self, set_groups):
+        """The reference picked with "Select Reference Frame" (or the CLI's
+        --reference) as it applies to a set with no reference of its own,
+        or None.
+
+        Frames that carry OBJECT are sorted into a set named after it, and
+        a named set used to look only at its own picker, so the reference
+        picked for the run was dropped for every such set without a word.
+        It now goes to the set that holds the frame. A frame from outside
+        the run (an older master, say) anchors a run of ONE set; with
+        several targets queued it cannot be the reference of all of them,
+        and each still picks its own."""
+        ref = getattr(self, "_reg_queue_user_ref", None)
+        if not ref:
+            return None
+        hit = self._ref_as_set_member(ref, set_groups)
+        if hit:
+            return hit
+        queue = getattr(self, "_reg_queue", None) or []
+        if any(self._ref_as_set_member(ref, g) for _s, g in queue):
+            return None                     # it is another set's frame
+        if len(queue) == 1:
+            return os.path.normpath(ref)
+        return None
+
+    def _restore_selected_ref(self):
+        """Put the run's selected reference back once its queue is done.
+        Each set overwrites reference_frame / _user_ref_locked with its
+        own, so without this the pick was gone after one run."""
+        ref = getattr(self, "_reg_queue_user_ref", None)
+        self._reg_queue_user_ref = None
+        if ref:
+            self.reference_frame = ref
+            self._user_ref_locked = True
+
     def _buffer_set_summary(self, master_paths, sasd_path, sasd_exists):
         """Stash one set's integration results for a single end-of-run summary
         (used during multi-set / mosaic runs instead of prompting per set).
@@ -32223,6 +32726,7 @@ class StackingSuiteDialog(QDialog):
             if n > 1:
                 self.update_status(f"🎉 All {n} registration sets complete.")
             self._show_multiset_summary()
+            self._restore_selected_ref()
             return False
         nxt = self._reg_queue[self._reg_queue_pos][0]
         self.update_status(f"➡️ Next set {self._reg_queue_pos + 1}/{len(self._reg_queue)}: '{nxt}'")
@@ -32243,6 +32747,7 @@ class StackingSuiteDialog(QDialog):
             self._reg_precheck_choice = None
             self._reg_queue_master_paths = []
             self._release_reg_set_runtime_memory(self.update_status)
+            self._restore_selected_ref()
             if reason:
                 self.update_status(f"⏹ Multi-set run halted: {reason}")
 
@@ -32474,6 +32979,14 @@ class StackingSuiteDialog(QDialog):
             if getattr(self, "_reg_queue", None) is None:
                 self._reg_queue = self._partition_light_files_by_set(self.light_files)
                 self._reg_queue_pos = 0
+                # The reference picked for the whole run. Every set below
+                # overwrites reference_frame / _user_ref_locked with its
+                # own, so it is kept here for the sets (see
+                # _selected_ref_for_set) and put back when the queue ends.
+                self._reg_queue_user_ref = (
+                    os.path.normpath(self.reference_frame)
+                    if (getattr(self, "_user_ref_locked", False)
+                        and getattr(self, "reference_frame", None)) else None)
                 # Fresh run → forget any pre-check choice from a previous run so
                 # the first set that finds registered twins prompts again. The
                 # Quick-tab Full Pipeline opts out of that reset by setting
@@ -32529,11 +33042,21 @@ class StackingSuiteDialog(QDialog):
             self.light_files = {g: list(p) for g, p in _set_groups.items()}
             _cfg = self.reg_sets.get(_set_name, {"reference": None, "locked": False})
             if _cfg.get("locked") and _cfg.get("reference"):
-                self.reference_frame = os.path.normpath(_cfg["reference"])
+                # A reference given as a light stands for its calibrated
+                # copy when that copy is one of this set's frames.
+                self.reference_frame = (
+                    self._ref_as_set_member(_cfg["reference"], _set_groups)
+                    or os.path.normpath(_cfg["reference"]))
                 self._user_ref_locked = True
                 self.update_status(f"📌 Set '{_set_name}': locked reference {os.path.basename(self.reference_frame)}")
             else:
-                self._user_ref_locked = False   # auto-pick the best frame *within this set*
+                _sel_ref = self._selected_ref_for_set(_set_groups)
+                if _sel_ref:
+                    self.reference_frame = _sel_ref
+                    self._user_ref_locked = True
+                    self.update_status(f"📌 Set '{_set_name}': selected reference {os.path.basename(_sel_ref)}")
+                else:
+                    self._user_ref_locked = False   # auto-pick the best frame *within this set*
             if len(self._reg_queue) > 1:
                 _nfr = sum(len(v) for v in self.light_files.values())
                 self.update_status((f"🎬 Set {self._reg_queue_pos + 1}/{len(self._reg_queue)}: "
@@ -34036,6 +34559,12 @@ class StackingSuiteDialog(QDialog):
                 + (f", {_norm_nb_threads} numba threads each"
                    if _norm_nb_threads else "")))
 
+            # Every frame's measured gradient, across all chunks, for the
+            # summary after the loop.
+            _abe_run_meas: list = []
+            _abe_run_sky: list = []
+            _abe_run_thr = 0.0
+
             for idx, chunk in enumerate(chunks, 1):
                 if self._cancelled():
                     raise StackCancelled()
@@ -34074,6 +34603,11 @@ class StackingSuiteDialog(QDialog):
                     # GIL and these are only read after the pool drains.
                     _abe_ok: list = []
                     _abe_err: list = []
+                    # (path, measured strength, corrected?) per frame.
+                    _abe_meas: list = []
+                    # (sky level, pedestal left out, noise floor used?) per frame.
+                    _abe_sky: list = []
+                    _abe_run_thr = min_strength
                     self.update_status((f"🌈 Gradient removal (ABE Poly²) fused into "
                         f"normalization: mode={mode}, samples={samples}, "
                         f"downsample={downsample}, patch={patch_size}, "
@@ -34377,9 +34911,11 @@ class StackingSuiteDialog(QDialog):
                         # masked medians and three strided last-axis writes --
                         # ~1.8 s per 26 Mpx OSC frame vs ~0.13 s now.
                         _v_bg = {}
+                        _bg_level = {}
                         img, _bg_dbg = _bg_match_inplace(
                             img, tgt_med=_tgt_med, tgt_min=_tgt_min,
-                            tgt_rgb=_tgt_rgb, applied=_v_bg)
+                            tgt_rgb=_tgt_rgb, applied=_v_bg,
+                            level=_bg_level)
                         if getattr(self, "_norm_dbg_on", False):
                             self.update_status(
                                 f"🔬[04 bg-match] {os.path.basename(fp)} {_bg_dbg}")
@@ -34408,7 +34944,18 @@ class StackingSuiteDialog(QDialog):
                         # the default ds=6) over ~150 points -- single-digit ms.
                         if abe_enabled:
                             try:
-                                img = _abe_poly2(img, **_abe_kw)
+                                _abe_info: dict = {}
+                                # The strength is a share of this frame's
+                                # OWN sky: the level it had before the
+                                # background match, less its own pedestal.
+                                # (It used to be the level of the frame it
+                                # was matched to, so the reading depended
+                                # on which frame was the reference.)
+                                img = _abe_poly2(
+                                    img, info=_abe_info,
+                                    pedestal=_hdr_pedestal01(hdr),
+                                    level_shift=_bg_level.get("shift", 0.0),
+                                    **_abe_kw)
                                 img = np.asarray(img, dtype=np.float32)
                                 # ABE preserves shape, so this is a no-op that
                                 # costs a shape compare -- kept because the
@@ -34418,6 +34965,13 @@ class StackingSuiteDialog(QDialog):
                                     img = _force_shape_hw(img, *self._norm_target_hw)
                                 _ndbg("06b abe", img, fp)
                                 _abe_ok.append(1)
+                                _abe_meas.append((str(fp), _abe_info.get("strength"),
+                                                  bool(_abe_info.get("applied"))))
+                                if _abe_info.get("sky") is not None:
+                                    _abe_sky.append((_abe_info["sky"],
+                                                     _abe_info.get("pedestal", 0.0),
+                                                     bool(_abe_info.get("noise_floor")),
+                                                     str(fp)))
                             except Exception as _e_abe:
                                 # A failed gradient removal must not cost the
                                 # frame: keep the normalized pixels and write
@@ -34446,6 +35000,13 @@ class StackingSuiteDialog(QDialog):
                             orig_header["DEBAYERED"] = (True, "Color debayered normalized")
                         else:
                             orig_header["DEBAYERED"] = (False, "Mono normalized")
+                        # The background match moved this frame's level, so the
+                        # pedestal calibration recorded no longer describes
+                        # these pixels (and must not reach the master).
+                        try:
+                            orig_header.remove("SASPED", ignore_missing=True)
+                        except Exception:
+                            pass
 
                         # Sync the header to the rotated pixels before writing
                         # (CRPIX / CD / PC / ANGLE / POSANGLE / FLIPPED / sentinel).
@@ -34674,9 +35235,36 @@ class StackingSuiteDialog(QDialog):
                 if abe_enabled:
                     _n_ok = len(_abe_ok)
                     _n_err = len(_abe_err)
+                    # "ok" used to count frames the threshold skipped as
+                    # well, so a run that corrected nothing looked the same
+                    # as one that corrected everything.
+                    _n_fix = sum(1 for _m in _abe_meas if _m[2])
                     self.update_status((f"🌈 Gradient removal complete for chunk {idx}: "
-                        f"{_n_ok} ok, {_n_err} error(s)."))
+                        f"{_n_fix} corrected, {_n_ok - _n_fix} left alone "
+                        f"(under {min_strength*100:.2f}%), {_n_err} error(s)."))
+                    _abe_run_meas.extend(_abe_meas)
+                    _abe_run_sky.extend(_abe_sky)
                     QApplication.processEvents()
+
+            # What gradient removal measured, for the whole run and night by
+            # night: the numbers needed to choose "Skip if strength <".
+            if _abe_run_meas:
+                try:
+                    from setiastro.saspro.gradient_abe import (
+                        strength_report as _abe_report)
+                    _abe_nights = {}
+                    for _m in _abe_run_meas:
+                        try:
+                            _abe_nights[_m[0]] = self._session_from_dateobs_local_night(
+                                _get_header_fast(_m[0]))
+                        except Exception:
+                            _abe_nights[_m[0]] = None
+                    for _ln in _abe_report(_abe_run_meas, _abe_run_thr, _abe_nights,
+                                           sky=_abe_run_sky):
+                        self.update_status(_ln)
+                except Exception as _e_rep:
+                    self.update_status(
+                        f"⚠️ Gradient removal summary unavailable: {_e_rep}")
 
             # restore OpenCV threads
             try:
@@ -34882,6 +35470,27 @@ class StackingSuiteDialog(QDialog):
             # single global det_sigma for any frame it does not find here.
             try:
                 self.alignment_thread.det_sigma_by_file = _sig_by_file
+            except Exception:
+                pass
+            # Align colour channels: every frame -> each colour frame's red
+            # and blue shift is measured and folded into its warp (1); with
+            # CFA drizzle also on its raw CFA samples, which drizzle deposits
+            # (2).
+            try:
+                from setiastro.saspro import stacking_rgb_align as _sra
+                _rgbm = 0
+                if _sra.mode_from_settings(self.settings) == "frames":
+                    _cfa_on = (bool(self._cfa_for_this_run)
+                               if getattr(self, "_cfa_for_this_run", None) is not None
+                               else bool(getattr(self, "cfa_drizzle_cb", None)
+                                         and self.cfa_drizzle_cb.isChecked()))
+                    _rgbm = 2 if _cfa_on else 1
+                self.alignment_thread.rgb_shift_frames = _rgbm
+                if _rgbm:
+                    self.update_status("🌈 Colour channels: measuring red and blue against "
+                                       "green on every colour frame (folded into its warp)."
+                                       + (" CFA drizzle: also on each frame's raw CFA samples."
+                                          if _rgbm == 2 else ""))
             except Exception:
                 pass
 
@@ -36258,17 +36867,21 @@ class StackingSuiteDialog(QDialog):
         reference-frame lock so a partial run that never completed doesn't
         silently persist a pinned twin as their reference for future runs.
         """
-        if hasattr(self, "_partial_saved_ref"):
+        # Instance dict, not hasattr/getattr: on a deleted dialog PyQt answers
+        # a missing attribute with RuntimeError, which hasattr lets through.
+        # This runs in except/finally blocks, where that hid the real error.
+        d = self.__dict__
+        if "_partial_saved_ref" in d:
             try:
-                self.reference_frame = self._partial_saved_ref
+                self.reference_frame = d["_partial_saved_ref"]
             except Exception:
                 pass
-        if hasattr(self, "_partial_saved_ref_locked"):
+        if "_partial_saved_ref_locked" in d:
             try:
-                self._user_ref_locked = bool(self._partial_saved_ref_locked)
+                self._user_ref_locked = bool(d["_partial_saved_ref_locked"])
             except Exception:
                 pass
-        _snap = getattr(self, "_partial_sasd_snapshot", None)
+        _snap = d.get("_partial_sasd_snapshot")
         if _snap:
             try:
                 if os.path.exists(_snap):
@@ -36283,11 +36896,7 @@ class StackingSuiteDialog(QDialog):
             "_partial_saved_ref",
             "_partial_saved_ref_locked",
         ):
-            try:
-                if hasattr(self, _attr):
-                    delattr(self, _attr)
-            except Exception:
-                pass
+            d.pop(_attr, None)
 
     def _try_partial_register_rescue(self) -> bool:
         """Salvage a "Register N New -> Integrate All" run whose new frames
@@ -37328,6 +37937,9 @@ class StackingSuiteDialog(QDialog):
             hdr_orig = self._apply_upscale_fix_to_header(
                 hdr_orig, file_list, label=f"'{group_key}' master", status_cb=log
             )
+            # colour masters: red and blue onto green (Align colour channels)
+            integrated_image = self._rgb_align_master(
+                integrated_image, hdr_orig, label=f"'{group_key}' master", status_cb=log)
 
             is_mono_orig = (integrated_image.ndim == 2)
             if is_mono_orig:
@@ -39110,6 +39722,40 @@ class StackingSuiteDialog(QDialog):
             except Exception:
                 pass
 
+    def _rgb_align_master(self, img_array, header, *, label="master", status_cb=None):
+        """Align colour channels (stacking_rgb_align): RGB Align's EDGE fit on a
+        colour master, red and blue onto green. Returns the image to save: the
+        aligned one, or the master as stacked when the setting is Off, the master
+        is mono, or the fit can't be done or is not believable (logged)."""
+        log = status_cb or self.update_status
+        try:
+            from setiastro.saspro import stacking_rgb_align as _sra
+            mode = _sra.mode_from_settings(self.settings)
+            if mode == "off" or not _sra.is_colour(img_array):
+                return img_array
+        except Exception:
+            return img_array
+        log(f"🌈 Colour channels on {label}: fitting red and blue onto green (RGB Align EDGE)…")
+        t0 = perf_counter()
+        try:
+            out, lines = _sra.run_off_gui_thread(lambda: _sra.align_master(img_array))
+        except Exception as e:
+            log(f"⚠️ Colour channels on {label} not aligned ({e}); saved as stacked.")
+            return img_array
+        for ln in lines:
+            log(f"   {ln}")
+        log(f"🌈 Colour channels on {label}: aligned in {perf_counter() - t0:.1f} s.")
+        if header is not None:
+            try:
+                header["RGBALIGN"] = ("EDGE", "Red and blue aligned onto green (SASpro)")
+                if mode == "frames":
+                    header["RGBALFRM"] = (True, "Per-frame colour shift folded into registration")
+                for ln in lines:
+                    header.add_history(("RGB Align EDGE " + ln)[:70])
+            except Exception:
+                pass
+        return out.astype(np.asarray(img_array).dtype, copy=False)
+
     def _maybe_plate_solve_master(self, img_array, header, *, label="master", status_cb=None):
         log = status_cb or self.update_status
         if not self.settings.value("stacking/platesolve_master_enabled", False, type=bool):
@@ -39543,6 +40189,9 @@ class StackingSuiteDialog(QDialog):
             hdr_orig = self._apply_upscale_fix_to_header(
                 hdr_orig, file_list, label=f"'{group_key}' master", status_cb=log
             )
+            # colour masters: red and blue onto green (Align colour channels)
+            integrated_image = self._rgb_align_master(
+                integrated_image, hdr_orig, label=f"'{group_key}' master", status_cb=log)
             hdr_orig = self._ensure_wcs_matrix(
                 hdr_orig, label=f"'{group_key}' master", status_cb=log
             )
@@ -42203,6 +42852,22 @@ class StackingSuiteDialog(QDialog):
             # silently-wrong transform.
             if matrix is None:
                 return None
+        elif isinstance(kind, str) and kind.startswith("poly"):
+            # The polynomial itself (SASDZP* cards) and the base affine. A
+            # stamp from an earlier version has neither, and the frame is
+            # then deposited as registered.
+            from setiastro.saspro import drizzle_poly as _dzp
+            _vec = _dzp.from_header(hdr)
+            if _vec is not None:
+                _A = None
+                try:
+                    if int(hdr.get("SASDZNR", 0) or 0) == 2 and int(hdr.get("SASDZNC", 0) or 0) == 3:
+                        _vals = [hdr.get(f"SASDZ{i:02d}", None) for i in range(6)]
+                        if all(v is not None for v in _vals):
+                            _A = np.asarray([float(v) for v in _vals], np.float64).reshape(2, 3)
+                except Exception:
+                    _A = None
+                matrix = _dzp.xform(_A, _vec)
 
         return {"kind": kind, "matrix": matrix, "ref_shape": ref_shape, "orig_path": orig_path}
 
@@ -43864,7 +44529,9 @@ class StackingSuiteDialog(QDialog):
 
         drizzle_xforms: {orig_path: (kind, matrix_or_None)}
             kind ∈ {"affine","homography","poly3","poly4","tps","thin_plate_spline"} (case-insensitive)
-            For poly*/tps, matrix must be None (we'll write a sentinel).
+            For poly3/poly4 the second item is drizzle_poly.xform's dict (the
+            polynomial and the base affine), or None when no polynomial was
+            stored; the block then carries POLY lines, or the sentinel.
 
         fallback_affine: {orig_path: 2x3}
             Used only if we truly lack model info for a file, or the numeric
@@ -43965,9 +44632,30 @@ class StackingSuiteDialog(QDialog):
                     f.write(f"{A[1,0]:.9f}, {A[1,1]:.9f}, {A[1,2]:.9f}\n\n")
                     continue
 
-                # Non-matrix kinds we want to preserve (identity deposit on _n_r):
+                # Kinds no matrix can place. The base affine is written for
+                # the tools that only need a frame's offset (dither analysis,
+                # auto crop); the polynomial itself follows in POLY lines and
+                # is what drizzle places the original pixels with. A block
+                # without POLY lines is deposited from the registered _n_r.
                 if kind in ("poly3", "poly4", "tps", "thin_plate_spline"):
-                    _write_poly_or_unknown(f, k, kind)
+                    from setiastro.saspro import drizzle_poly as _dzp
+                    _A = _dzp.affine_of(M)
+                    if _A is None and k in fa:
+                        try:
+                            _A = np.asarray(fa[k], np.float64).reshape(2, 3)
+                        except Exception:
+                            _A = None
+                    f.write(f"FILE: {k}\n")
+                    f.write(f"KIND: {kind}\n")
+                    f.write("MATRIX:\n")
+                    if _A is not None:
+                        f.write(f"{_A[0,0]:.9f}, {_A[0,1]:.9f}, {_A[0,2]:.9f}\n")
+                        f.write(f"{_A[1,0]:.9f}, {_A[1,1]:.9f}, {_A[1,2]:.9f}\n")
+                    else:
+                        f.write("UNSUPPORTED\n")
+                    for _ln in _dzp.sasd_lines(M):
+                        f.write(_ln + "\n")
+                    f.write("\n")
                     continue
 
                 # Unknown but present -> keep KIND so loader can choose strategy; mark matrix unsupported
@@ -44030,6 +44718,7 @@ class StackingSuiteDialog(QDialog):
         import numpy as np
         import cv2
         from astropy.io import fits
+        from setiastro.saspro import drizzle_poly as _dzp
 
         log = status_cb or (lambda *_: None)
 
@@ -44233,13 +44922,17 @@ class StackingSuiteDialog(QDialog):
                 mref = cv2.dilate(mref.astype(np.uint8), _dilate_kernel, iterations=1).astype(bool)
             return mref
 
-        def _apply_rejections_to_img(img_data: np.ndarray, rej_mask_ref: np.ndarray, pixels_are_registered: bool, A23: np.ndarray, H33: np.ndarray = None):
+        def _apply_rejections_to_img(img_data: np.ndarray, rej_mask_ref: np.ndarray, pixels_are_registered: bool, A23: np.ndarray, H33: np.ndarray = None, fwd=None):
             """
             Apply ref-space rejection mask to img_data:
             - if pixels_are_registered: img_data is already in ref space -> direct apply
             - else: img_data is raw/original and A23 maps raw->ref -> warp mask ref->raw once, then apply
             - a projective H33 (raw->ref) is warped with its full 3x3: the affine
               part alone misplaces the mask by ~1 px at the far frame corners
+            - fwd (a polynomial frame's drizzle_poly.ForwardMap): the mask is
+              read where each raw pixel really lands, base plus leftover. A
+              rejection is one pixel wide, and the base alone would put most
+              of them on a neighbour.
             """
             if rej_mask_ref is None:
                 return img_data
@@ -44259,6 +44952,14 @@ class StackingSuiteDialog(QDialog):
                     img_data[:hh, :ww][m] = 0.0
                 else:
                     img_data[:hh, :ww, :][m, :] = 0.0
+                return img_data
+
+            if fwd is not None:
+                raw_mask = _dzp.mask_to_raw(rej_mask_ref, fwd, (Hraw, Wraw))
+                if img_data.ndim == 2:
+                    img_data[raw_mask] = 0.0
+                else:
+                    img_data[raw_mask, :] = 0.0
                 return img_data
 
             if H33 is not None:
@@ -44326,6 +45027,35 @@ class StackingSuiteDialog(QDialog):
             return orig_path
         _pre_registered = bool(getattr(self, "_drizzle_pre_registered", False))
 
+        # ---- poly3 / poly4: original pixels, placed by the polynomial ----
+        # A frame registered with a polynomial is deposited from its ORIGINAL
+        # pixels when the polynomial was stored with it: drizzle_poly inverts
+        # it into a base 3x3 plus a leftover grid the kernels read. It is the
+        # registered frame instead (already resampled once, every frame on
+        # the same pixel grid) only when there is nothing to invert: a set
+        # registered by an earlier version, or an original that is gone.
+        _poly_verdict = {}      # orig -> (usable, why not)
+
+        def _poly_ok(orig, X):
+            v = _poly_verdict.get(orig)
+            if v is None:
+                m = _dzp.model_of(X)
+                if m is None:
+                    v = (False, "no polynomial was stored for it; register the set again "
+                                "to drizzle it from the original pixels")
+                else:
+                    from setiastro.saspro import normalized_recipe as _nrp
+                    if (_pre_registered and not os.path.exists(orig)
+                            and not _nrp.has_recipe(orig)):
+                        v = (False, "its original file is gone")
+                    else:
+                        # coarse and unchecked: only "does it invert over the frame"
+                        _fm, _why = _dzp.forward_map(m, None, (ref_H, ref_W),
+                                                     cell=256.0, tol=1e9)
+                        v = (_fm is not None, _why)
+                _poly_verdict[orig] = v
+            return v[0]
+
         def _pixel_path_for_entry(ent):
             orig = os.path.normpath(ent.get("orig", ""))
             aligned = os.path.normpath(ent.get("aligned", ""))
@@ -44339,6 +45069,8 @@ class StackingSuiteDialog(QDialog):
                     return aligned or orig or None
                 return None
             if isinstance(kind, str) and (kind.startswith("poly") or kind in ("tps", "thin_plate_spline")):
+                if kind.startswith("poly") and _poly_ok(orig, X):
+                    return _cfa_pixel_source(orig)
                 return aligned or None
             if kind in ("affine", "similarity", "homography") and X is not None:
                 return _cfa_pixel_source(orig)
@@ -44380,6 +45112,17 @@ class StackingSuiteDialog(QDialog):
 
         _prefetch_paths = [_pixel_path_for_entry(e) for e in entries]
 
+        if gpu_drizzle is not None and any(v[0] for v in _poly_verdict.values()):
+            # the backend has to place a 3x3 + leftover frame as the CPU does
+            if not gpu_drizzle.supports_residual():
+                log("Drizzle: this GPU backend does not place polynomial frames "
+                    "like the CPU kernel; this group drizzles on the CPU.")
+                gpu_drizzle.close()
+                gpu_drizzle = None
+        poly_direct = 0
+        poly_registered = 0
+        poly_why = ""
+
         # SASPRO_VIRTUAL_NORM_V1: a pixel source that exists only as a recipe
         # (a mono frame normalized virtually, in this run or an earlier one)
         # is rebuilt in memory from its Calibrated/ file: the stored 180-degree
@@ -44405,6 +45148,57 @@ class StackingSuiteDialog(QDialog):
             if _nr.is_virtual(p):
                 return _nr.load_pixels(p)
             return load_image(p)[0]
+
+        # Align colour channels, every frame (stacking_rgb_align): registration
+        # moved red and blue by the frame's own measured shift and stamped it
+        # on the aligned frame (SASRGB* cards). Drizzle places the ORIGINAL
+        # pixels, so each channel is deposited with that shift on its matrix.
+        from setiastro.saspro import stacking_rgb_align as _sra
+        _rgb_cache = {}
+        rgb_shifted = 0
+
+        def _rgb_shift_for(aligned_path, cfa=False):
+            # cfa: the deposit is the raw CFA sibling, so the shift measured on
+            # its samples (SASCFA* cards), else the frame's own
+            k = (aligned_path, bool(cfa))
+            if k not in _rgb_cache:
+                try:
+                    _rgb_cache[k] = _sra.read_cards(fits.getheader(aligned_path), cfa=bool(cfa))
+                except Exception:
+                    _rgb_cache[k] = None
+            return _rgb_cache[k]
+
+        def _deposit(arr, Hc, weight, fwd):
+            nonlocal drizzle_buffer, coverage_buffer
+            A23 = Hc[:2, :]
+            if gpu_drizzle is not None:
+                if fwd is not None:
+                    gpu_drizzle.add(arr, Hc, weight, residual=(fwd.grid, fwd.cell))
+                else:
+                    gpu_drizzle.add(arr, Hc, weight)
+            elif fwd is not None:
+                # projective kernel, plus the polynomial's leftover grid
+                drizzle_buffer, coverage_buffer = deposit_func(
+                    arr, Hc, drizzle_buffer, coverage_buffer,
+                    scale_factor, drop_shrink, weight, _kcode, float(gauss_sigma),
+                    res=fwd.grid, res_cell=fwd.cell
+                )
+            elif deposit_func is drizzle_deposit_numba_naive:
+                drizzle_buffer, coverage_buffer = deposit_func(
+                    arr, A23, drizzle_buffer, coverage_buffer,
+                    scale_factor, weight
+                )
+            elif deposit_func is drizzle_deposit_color_naive:
+                drizzle_buffer, coverage_buffer = deposit_func(
+                    arr, A23, drizzle_buffer, coverage_buffer,
+                    scale_factor, drop_shrink, weight
+                )
+            else:
+                # kernel mono OR kernel color — projective kernels take a 3x3
+                drizzle_buffer, coverage_buffer = deposit_func(
+                    arr, Hc, drizzle_buffer, coverage_buffer,
+                    scale_factor, drop_shrink, weight, _kcode, float(gauss_sigma)
+                )
 
         _prefetch = _FramePrefetcher(
             _prefetch_paths,
@@ -44451,6 +45245,14 @@ class StackingSuiteDialog(QDialog):
                 # choose pixel source + mapping
                 pixels_are_registered = False
                 img_data = None
+                fwd = None      # a polynomial frame's raw -> reference map
+                if isinstance(kind, str) and kind.startswith("poly") and _poly_ok(orig_file, X):
+                    fwd, _fnote = _dzp.forward_map(_dzp.model_of(X), None, (ref_H, ref_W))
+                    if fwd is None:
+                        _poly_verdict[orig_file] = (False, _fnote)
+                    elif not poly_direct:
+                        log(f"   ↳ {kind}: original pixels, placed by the registration "
+                            f"polynomial ({_fnote})")
 
                 if kind is None and _pre_registered:
                     # Pre-registered / "Skip Registration and Integrate": the aligned
@@ -44463,6 +45265,13 @@ class StackingSuiteDialog(QDialog):
                     H_canvas = np.eye(3, dtype=np.float32)
                     pixels_are_registered = True
 
+                elif fwd is not None:
+                    # ORIGINAL pixels (or the sparse CFA sibling): the deposit
+                    # gets the base 3x3 here and the leftover grid below.
+                    pixel_path = _cfa_pixel_source(orig_file)
+                    H_canvas = np.asarray(fwd.base, np.float32).reshape(3, 3)
+                    pixels_are_registered = False
+
                 elif isinstance(kind, str) and (kind.startswith("poly") or kind in ("tps", "thin_plate_spline")):
                     # Already warped to reference during registration
                     pixel_path = aligned_file
@@ -44471,6 +45280,9 @@ class StackingSuiteDialog(QDialog):
                         continue
                     H_canvas = np.eye(3, dtype=np.float32)
                     pixels_are_registered = True
+                    if kind.startswith("poly"):
+                        poly_registered += 1
+                        poly_why = poly_why or _poly_verdict.get(orig_file, (False, ""))[1]
 
                 elif kind in ("affine", "similarity") and X is not None:
                     # Use ORIGINAL pixels + affine subpixel mapping. 'similarity' is
@@ -44499,12 +45311,49 @@ class StackingSuiteDialog(QDialog):
                     if img_data is None:
                         log(f"⚠️ Failed to read {os.path.basename(pixel_path)} – skipping")
                         continue
+                if fwd is not None:
+                    _pm = _dzp.model_of(X)
+                    if tuple(img_data.shape[:2]) != (_pm.raw_h, _pm.raw_w):
+                        # not the frame the polynomial was fitted to: it has
+                        # nothing to say about these pixels
+                        _why = (f"its pixels are {img_data.shape[1]}x{img_data.shape[0]}, the "
+                                f"polynomial was fitted to {_pm.raw_w}x{_pm.raw_h}")
+                        _poly_verdict[orig_file] = (False, _why)
+                        fwd = None
+                        img_data = _prefetch.get(aligned_file) if aligned_file else None
+                        if img_data is None:
+                            log(f"⚠️ {kind}: {_why}, and no registered frame to fall back on "
+                                f"– skipping {os.path.basename(orig_file)}")
+                            continue
+                        H_canvas = np.eye(3, dtype=np.float32)
+                        pixels_are_registered = True
+                        poly_registered += 1
+                        poly_why = poly_why or _why
+                    else:
+                        poly_direct += 1
                 # If this is a split dual-band entry, extract channel from the pixel source
                 if chan in ("R", "G", "B"):
                     if img_data.ndim == 3 and img_data.shape[2] >= 3:
                         ch_idx = {"R": 0, "G": 1, "B": 2}[chan]
                         img_data = img_data[..., ch_idx]  # mono plane
                     # if already mono, leave it alone
+
+                # per-frame colour shift: one channel of a split frame takes its
+                # own shift on the whole matrix; a colour frame is deposited
+                # channel by channel below
+                _rgb_s = None if pixels_are_registered else _rgb_shift_for(
+                    aligned_file,
+                    cfa=(os.path.normpath(pixel_path) != os.path.normpath(orig_file)
+                         and os.path.splitext(pixel_path)[0].endswith("_cfa")))
+                if _rgb_s is not None:
+                    rgb_shifted += 1
+                    if chan in ("R", "G", "B"):
+                        H_canvas = (np.asarray(H_canvas, np.float64)
+                                    @ _sra.shift_3x3(_rgb_s[{"R": 0, "G": 1, "B": 2}[chan]])
+                                    ).astype(np.float32)
+                        _rgb_s = None
+                    elif not (img_data.ndim == 3 and img_data.shape[2] == 3):
+                        _rgb_s = None
 
                 # Debug bbox once
                 if i == 0:
@@ -44541,38 +45390,54 @@ class StackingSuiteDialog(QDialog):
                     A23_for_mask = H_canvas[:2, :]  # raw->ref affine (or identity)
                     if not img_data.flags.writeable:
                         img_data = np.array(img_data, copy=True)
-                    img_data = _apply_rejections_to_img(
-                        img_data=img_data,
-                        rej_mask_ref=rej_mask_ref,
-                        pixels_are_registered=pixels_are_registered,
-                        A23=A23_for_mask,
-                        H33=H_canvas,
-                    )
+                    if _rgb_s is not None:
+                        # each channel's raw pixels land through its own matrix
+                        for _c in range(3):
+                            _Hc = (np.asarray(H_canvas, np.float64)
+                                   @ _sra.shift_3x3(_rgb_s[_c])).astype(np.float32)
+                            _apply_rejections_to_img(
+                                img_data=img_data[..., _c],
+                                rej_mask_ref=rej_mask_ref,
+                                pixels_are_registered=pixels_are_registered,
+                                A23=_Hc[:2, :],
+                                H33=_Hc,
+                                fwd=fwd,
+                            )
+                    else:
+                        img_data = _apply_rejections_to_img(
+                            img_data=img_data,
+                            rej_mask_ref=rej_mask_ref,
+                            pixels_are_registered=pixels_are_registered,
+                            A23=A23_for_mask,
+                            H33=H_canvas,
+                            fwd=fwd,
+                        )
 
                 # ---- deposit ----
-                A23 = H_canvas[:2, :]
-
-                if gpu_drizzle is not None:
-                    gpu_drizzle.add(img_data, H_canvas, weight)
-                elif deposit_func is drizzle_deposit_numba_naive:
-                    drizzle_buffer, coverage_buffer = deposit_func(
-                        img_data, A23, drizzle_buffer, coverage_buffer,
-                        scale_factor, weight
-                    )
-
-                elif deposit_func is drizzle_deposit_color_naive:
-                    drizzle_buffer, coverage_buffer = deposit_func(
-                        img_data, A23, drizzle_buffer, coverage_buffer,
-                        scale_factor, drop_shrink, weight
-                    )
-
+                if _rgb_s is None:
+                    _deposit(img_data, H_canvas, weight, fwd)
                 else:
-                    # kernel mono OR kernel color — projective kernels take a 3x3
-                    drizzle_buffer, coverage_buffer = deposit_func(
-                        img_data, H_canvas, drizzle_buffer, coverage_buffer,
-                        scale_factor, drop_shrink, weight, _kcode, float(gauss_sigma)
-                    )
+                    # One channel at a time, the others 0.0: both kernels skip
+                    # a 0.0 sample per channel (no-data), so each pass adds one
+                    # channel and its coverage, placed with its own shift.
+                    for _c in range(3):
+                        _one = np.zeros(img_data.shape, dtype=np.float32)
+                        _one[..., _c] = img_data[..., _c]
+                        _Hc = (np.asarray(H_canvas, np.float64)
+                               @ _sra.shift_3x3(_rgb_s[_c])).astype(np.float32)
+                        _deposit(_one, _Hc, weight, fwd)
+                        del _one
 
+            if rgb_shifted:
+                log(f"🌈 Drizzle for '{group_key}': {rgb_shifted} of {len(entries)} frame(s) "
+                    f"placed with their own red and blue shift.")
+            if poly_direct or poly_registered:
+                _pmsg = (f"🧭 Polynomial registration for '{group_key}': {poly_direct} "
+                         f"frame(s) drizzled from their original pixels")
+                if poly_registered:
+                    _pmsg += (f"; {poly_registered} from the registered frame instead"
+                              + (f" ({poly_why})" if poly_why else ""))
+                log(_pmsg + ".")
             if afn_by_path:
                 _extra = ""
                 if afn_missing:
@@ -44666,6 +45531,9 @@ class StackingSuiteDialog(QDialog):
 
         is_mono_driz = (final_drizzle.ndim == 2)
         final_drizzle = self._normalize_stack_01(final_drizzle)
+        # colour masters: red and blue onto green (Align colour channels)
+        final_drizzle = self._rgb_align_master(
+            final_drizzle, hdr_orig, label=f"'{group_key}' drizzle master", status_cb=log)
 
         # ── NEW: upscale fix (normalization + drizzle factor) → ensure WCS CD
         # matrix → plate solve. Drizzle multiplies the image geometry by
@@ -44770,9 +45638,14 @@ class StackingSuiteDialog(QDialog):
         Supports:
         • HEADER: REF_SHAPE, REF_PATH, MODEL
         • Per-file: FILE, KIND, MATRIX with either 2 rows (affine) or 3 rows (homography)
+        • poly3 / poly4: POLY, POLYX, POLYY lines (the polynomial) after an
+          optional base affine; the value is then drizzle_poly.xform's dict.
+          A block without them (written by an earlier version) gives
+          (kind, None), or (kind, {"affine": ...}) when it has affine rows.
         """
         if not os.path.exists(path):
             return 0, 0, {}
+        from setiastro.saspro import drizzle_poly as _dzp
 
         ref_H = ref_W = 0
         xforms = {}
@@ -44781,9 +45654,10 @@ class StackingSuiteDialog(QDialog):
         reading_matrix = False
         mat_rows = []
         matrix_unsupported = False   # <— NEW
+        poly_parts = {}              # "POLY" / "POLYX" / "POLYY" -> numbers
 
         def _commit_block():
-            nonlocal cur_file, cur_kind, mat_rows, matrix_unsupported
+            nonlocal cur_file, cur_kind, mat_rows, matrix_unsupported, poly_parts
             if cur_file and cur_kind:
                 k = os.path.normpath(cur_file)
                 ck = (cur_kind or "").lower()
@@ -44797,8 +45671,22 @@ class StackingSuiteDialog(QDialog):
                     xforms[k] = ("affine", M)
 
                 elif ck.startswith("poly"):
-                    # poly3 / poly4 are callable in-memory; SASD stores no numeric matrix
-                    xforms[k] = (ck, None)
+                    _A = None
+                    if (mat_rows and len(mat_rows) == 2
+                            and len(mat_rows[0]) == 3 and len(mat_rows[1]) == 3):
+                        _A = np.array(mat_rows, dtype=np.float64).reshape(2, 3)
+                    _vec = None
+                    if all(poly_parts.get(t) for t in ("POLY", "POLYX", "POLYY")):
+                        _vec = _dzp.from_sasd(poly_parts["POLY"], poly_parts["POLYX"],
+                                              poly_parts["POLYY"])
+                    if _vec is not None:
+                        xforms[k] = (ck, _dzp.xform(_A, _vec))
+                    elif _A is not None:
+                        # no polynomial stored: registered frame for drizzle,
+                        # the affine for footprints only
+                        xforms[k] = (ck, {"affine": _A})
+                    else:
+                        xforms[k] = (ck, None)
 
                 elif matrix_unsupported:
                     # Future kinds that explicitly say UNSUPPORTED: keep kind, no matrix
@@ -44808,6 +45696,7 @@ class StackingSuiteDialog(QDialog):
             cur_kind = None
             mat_rows = []
             matrix_unsupported = False  # <— reset
+            poly_parts = {}
 
         with open(path, "r", encoding="utf-8") as f:
             for raw in f:
@@ -44818,7 +45707,19 @@ class StackingSuiteDialog(QDialog):
                     _commit_block()
                     continue
 
+                _tag = line.split(":", 1)[0] if ":" in line else ""
+                if _tag in ("POLY", "POLYX", "POLYY"):
+                    reading_matrix = False
+                    try:
+                        poly_parts[_tag] = [float(x.strip())
+                                            for x in line.split(":", 1)[1].split(",")]
+                    except Exception:
+                        poly_parts[_tag] = None
+                    continue
+
                 if reading_matrix:
+                    if line.startswith("#"):
+                        continue        # a comment between MATRIX: and its rows
                     # Handle explicit sentinel
                     if line.upper().startswith("UNSUPPORTED"):
                         matrix_unsupported = True          # <— flag it

@@ -4922,17 +4922,79 @@ def _project_3x3(M, x, y):
     return wx * inv, wy * inv
 
 
+# No leftover: the array the kernels are handed when a frame has no
+# polynomial. Never read (res_inv_cell is 0.0), it only keeps one signature.
+_NO_RES = np.zeros((2, 2, 2), dtype=np.float32)
+
+
+@njit(fastmath=True)
+def _res_shift(res, inv_cell, x, y):
+    """Leftover (dx, dy), in reference pixels, of a polynomial registration
+    at raw pixel (x, y).
+
+    A poly3 / poly4 frame lands at base 3x3 + leftover (drizzle_poly.py).
+    `res` is that leftover on a coarse grid, node (j, i) on raw pixel
+    (i / inv_cell, j / inv_cell); this is the bilinear read. In float64: the
+    leftover is a fraction of a pixel and must not be rounded to the float32
+    grain of a coordinate near 9000.
+    """
+    gh = res.shape[0]
+    gw = res.shape[1]
+    fx = x * inv_cell
+    fy = y * inv_cell
+    i0 = int(fx)
+    j0 = int(fy)
+    if i0 > gw - 2:
+        i0 = gw - 2
+    if j0 > gh - 2:
+        j0 = gh - 2
+    if i0 < 0:
+        i0 = 0
+    if j0 < 0:
+        j0 = 0
+    tx = fx - i0
+    ty = fy - j0
+    ux = 1.0 - tx
+    uy = 1.0 - ty
+    dx = ((res[j0, i0, 0] * ux + res[j0, i0 + 1, 0] * tx) * uy
+          + (res[j0 + 1, i0, 0] * ux + res[j0 + 1, i0 + 1, 0] * tx) * ty)
+    dy = ((res[j0, i0, 1] * ux + res[j0, i0 + 1, 1] * tx) * uy
+          + (res[j0 + 1, i0, 1] * ux + res[j0 + 1, i0 + 1, 1] * tx) * ty)
+    return dx, dy
+
+
+@njit
+def _res_guard(res, scale):
+    """How far, in output pixels, the leftover can move a pixel off the place
+    its 3x3 puts it: the largest value on the grid, plus two for safety."""
+    m = 0.0
+    for j in range(res.shape[0]):
+        for i in range(res.shape[1]):
+            for k in range(2):
+                v = abs(res[j, i, k])
+                if v > m:
+                    m = v
+    return m * scale + 2.0
+
+
 @njit(parallel=True, fastmath=True, cache=True)
 def _drizzle_deposit_kernel_mono_proj_nb(
     img_data, transform, drizzle_buffer, coverage_buffer,
     drizzle_factor, drop_shrink, frame_weight,
-    kernel_code, gaussian_sigma_or_radius, n_bands
+    kernel_code, gaussian_sigma_or_radius, n_bands,
+    res, res_inv_cell
 ):
     """Mono projective drizzle deposit, parallelized by output-row bands.
     Each band is written by exactly one thread → race-free, no extra memory.
-    Bit-identical to the serial version."""
+    Bit-identical to the serial version.
+
+    res / res_inv_cell: the leftover of a polynomial registration (see
+    _res_shift). With res_inv_cell == 0.0 nothing is read and every pixel is
+    placed by the 3x3 alone, as before."""
     H, W = img_data.shape
     outH, outW = drizzle_buffer.shape
+    has_res = res_inv_cell > 0.0
+    res_guard = _res_guard(res, drizzle_factor) if has_res else 0.0
 
     M = np.empty((3, 3), dtype=np.float32)
     for a in range(3):
@@ -4961,6 +5023,10 @@ def _drizzle_deposit_kernel_mono_proj_nb(
     if rmax < 0:
         rmax = 0
     tile_side = 2 * rmax + 2
+    # How far, in output rows, a footprint can reach from its centre. A
+    # footprint is at most tile_side rows tall (the scratch tile holds
+    # it) and contains its centre, so it cannot reach further than this.
+    band_guard = 2.0 * rmax + 2.0
 
     if n_bands < 1:
         n_bands = 1
@@ -4988,6 +5054,21 @@ def _drizzle_deposit_kernel_mono_proj_nb(
                 Px, Py = _project_3x3(M, np.float32(x), np.float32(y))
                 Xo = Px * drizzle_factor
                 Yo = Py * drizzle_factor
+                if has_res:
+                    # Every band walks every input pixel, so the lookup is
+                    # only paid for the pixels that can reach this band.
+                    if Yo + rmax + res_guard < yb0 or Yo - rmax - res_guard >= yb1:
+                        continue
+                    sx, sy = _res_shift(res, res_inv_cell, x, y)
+                    Xo += sx * drizzle_factor
+                    Yo += sy * drizzle_factor
+                elif Yo + band_guard < yb0 or Yo - band_guard >= yb1:
+                    # Same early exit for the plain path. It only skips
+                    # pixels the band test further down would skip too,
+                    # so the output does not change by a bit; what it
+                    # saves is the footprint of every pixel in every
+                    # band but its own (2.6x on a 61 MP frame).
+                    continue
 
                 if rmax <= 0:
                     ox = int(Xo); oy = int(Yo)
@@ -4997,8 +5078,12 @@ def _drizzle_deposit_kernel_mono_proj_nb(
                     continue
 
                 if kernel_code == 3:
-                    if _drop_quad_proj(M, x, y, qhalf, drizzle_factor,
-                                       qxs, qys) <= 0.0:
+                    if has_res:
+                        if _drop_quad_proj_res(M, x, y, qhalf, drizzle_factor,
+                                               qxs, qys, res, res_inv_cell) <= 0.0:
+                            continue
+                    elif _drop_quad_proj(M, x, y, qhalf, drizzle_factor,
+                                         qxs, qys) <= 0.0:
                         continue
                     min_x = int(math.floor(qxs.min())); max_x = int(math.floor(qxs.max()))
                     min_y = int(math.floor(qys.min())); max_y = int(math.floor(qys.max()))
@@ -5065,24 +5150,38 @@ def _drizzle_deposit_kernel_mono_proj_nb(
 def drizzle_deposit_kernel_mono_proj(
     img_data, transform, drizzle_buffer, coverage_buffer,
     drizzle_factor, drop_shrink, frame_weight,
-    kernel_code, gaussian_sigma_or_radius
+    kernel_code, gaussian_sigma_or_radius,
+    res=None, res_cell=0.0
 ):
+    """res / res_cell: a polynomial frame's leftover grid and its node
+    spacing in raw pixels (drizzle_poly.ForwardMap.grid / .cell)."""
+    if res is None or not (res_cell > 0.0):
+        res, inv_cell = _NO_RES, 0.0
+    else:
+        res = np.ascontiguousarray(res, dtype=np.float32)
+        inv_cell = 1.0 / float(res_cell)
     return _drizzle_deposit_kernel_mono_proj_nb(
         img_data, transform, drizzle_buffer, coverage_buffer,
         drizzle_factor, drop_shrink, frame_weight,
-        kernel_code, gaussian_sigma_or_radius, get_num_threads())
+        kernel_code, gaussian_sigma_or_radius, get_num_threads(),
+        res, inv_cell)
 
 
 @njit(parallel=True, fastmath=True, cache=True)
 def _drizzle_deposit_color_kernel_proj_nb(
     img_data, transform, drizzle_buffer, coverage_buffer,
     drizzle_factor, drop_shrink, frame_weight,
-    kernel_code, gaussian_sigma_or_radius, n_bands
+    kernel_code, gaussian_sigma_or_radius, n_bands,
+    res, res_inv_cell
 ):
     """Color projective drizzle deposit, parallelized by output-row bands.
-    Per-channel coverage preserved for sparse CFA-drizzle planes."""
+    Per-channel coverage preserved for sparse CFA-drizzle planes.
+
+    res / res_inv_cell: as in the mono kernel."""
     H, W, C = img_data.shape
     outH, outW, _ = drizzle_buffer.shape
+    has_res = res_inv_cell > 0.0
+    res_guard = _res_guard(res, drizzle_factor) if has_res else 0.0
 
     M = np.empty((3, 3), dtype=np.float32)
     for a in range(3):
@@ -5111,6 +5210,10 @@ def _drizzle_deposit_color_kernel_proj_nb(
     if rmax < 0:
         rmax = 0
     tile_side = 2 * rmax + 2
+    # How far, in output rows, a footprint can reach from its centre. A
+    # footprint is at most tile_side rows tall (the scratch tile holds
+    # it) and contains its centre, so it cannot reach further than this.
+    band_guard = 2.0 * rmax + 2.0
 
     if n_bands < 1:
         n_bands = 1
@@ -5140,6 +5243,21 @@ def _drizzle_deposit_color_kernel_proj_nb(
                 Px, Py = _project_3x3(M, np.float32(x), np.float32(y))
                 Xo = Px * drizzle_factor
                 Yo = Py * drizzle_factor
+                if has_res:
+                    # Every band walks every input pixel, so the lookup is
+                    # only paid for the pixels that can reach this band.
+                    if Yo + rmax + res_guard < yb0 or Yo - rmax - res_guard >= yb1:
+                        continue
+                    sx, sy = _res_shift(res, res_inv_cell, x, y)
+                    Xo += sx * drizzle_factor
+                    Yo += sy * drizzle_factor
+                elif Yo + band_guard < yb0 or Yo - band_guard >= yb1:
+                    # Same early exit for the plain path. It only skips
+                    # pixels the band test further down would skip too,
+                    # so the output does not change by a bit; what it
+                    # saves is the footprint of every pixel in every
+                    # band but its own (2.6x on a 61 MP frame).
+                    continue
 
                 if rmax <= 0:
                     ox = int(Xo); oy = int(Yo)
@@ -5152,8 +5270,12 @@ def _drizzle_deposit_color_kernel_proj_nb(
                     continue
 
                 if kernel_code == 3:
-                    if _drop_quad_proj(M, x, y, qhalf, drizzle_factor,
-                                       qxs, qys) <= 0.0:
+                    if has_res:
+                        if _drop_quad_proj_res(M, x, y, qhalf, drizzle_factor,
+                                               qxs, qys, res, res_inv_cell) <= 0.0:
+                            continue
+                    elif _drop_quad_proj(M, x, y, qhalf, drizzle_factor,
+                                         qxs, qys) <= 0.0:
                         continue
                     min_x = int(math.floor(qxs.min())); max_x = int(math.floor(qxs.max()))
                     min_y = int(math.floor(qys.min())); max_y = int(math.floor(qys.max()))
@@ -5223,12 +5345,20 @@ def _drizzle_deposit_color_kernel_proj_nb(
 def drizzle_deposit_color_kernel_proj(
     img_data, transform, drizzle_buffer, coverage_buffer,
     drizzle_factor, drop_shrink, frame_weight,
-    kernel_code, gaussian_sigma_or_radius
+    kernel_code, gaussian_sigma_or_radius,
+    res=None, res_cell=0.0
 ):
+    """res / res_cell: as in drizzle_deposit_kernel_mono_proj."""
+    if res is None or not (res_cell > 0.0):
+        res, inv_cell = _NO_RES, 0.0
+    else:
+        res = np.ascontiguousarray(res, dtype=np.float32)
+        inv_cell = 1.0 / float(res_cell)
     return _drizzle_deposit_color_kernel_proj_nb(
         img_data, transform, drizzle_buffer, coverage_buffer,
         drizzle_factor, drop_shrink, frame_weight,
-        kernel_code, gaussian_sigma_or_radius, get_num_threads())
+        kernel_code, gaussian_sigma_or_radius, get_num_threads(),
+        res, inv_cell)
 
 @njit(parallel=True)
 def finalize_drizzle_2d(drizzle_buffer, coverage_buffer, final_out):
@@ -5448,6 +5578,48 @@ def _drop_quad_proj(M, x, y, half, scale, qx, qy):
         s += qx[i] * qy[j] - qx[j] * qy[i]
     if s < 0.0:
         # counter-clockwise, so every half-plane test has one consistent sign
+        sx = qx[1]
+        sy = qy[1]
+        qx[1] = qx[3]
+        qy[1] = qy[3]
+        qx[3] = sx
+        qy[3] = sy
+        s = -s
+    return 0.5 * s
+
+
+@njit(fastmath=True)
+def _drop_quad_proj_res(M, x, y, half, scale, qx, qy, res, inv_cell):
+    """_drop_quad_proj for a frame registered with a polynomial.
+
+    Each corner is the 3x3's image of the input corner plus the leftover AT
+    that corner, so the drop takes the polynomial's local stretch and turn as
+    well as its shift. Same corner arithmetic as _drop_quad_proj otherwise,
+    so with an all-zero leftover the two return the same quad.
+    """
+    for k in range(4):
+        if k == 0:
+            dx = -half
+            dy = -half
+        elif k == 1:
+            dx = half
+            dy = -half
+        elif k == 2:
+            dx = half
+            dy = half
+        else:
+            dx = -half
+            dy = half
+        Px, Py = _project_3x3(M, np.float32(x + dx), np.float32(y + dy))
+        rx, ry = _res_shift(res, inv_cell, x + dx, y + dy)
+        qx[k] = Px * scale + rx * scale
+        qy[k] = Py * scale + ry * scale
+
+    s = 0.0
+    for i in range(4):
+        j = (i + 1) & 3
+        s += qx[i] * qy[j] - qx[j] * qy[i]
+    if s < 0.0:
         sx = qx[1]
         sy = qy[1]
         qx[1] = qx[3]

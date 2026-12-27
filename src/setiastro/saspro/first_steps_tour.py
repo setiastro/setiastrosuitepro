@@ -36,7 +36,34 @@ from setiastro.saspro.widgets.theme_colors import CARD_RADIUS, theme_colors
 
 DONE_KEY = "ui/first_steps_tour_done_v1"
 TUTORIAL_URL = "https://youtu.be/zBUOZl2OgaY"     # the welcome screen's beginner video
-# An image whose median is below this is treated as linear (unstretched) data.
+# Linear or stretched? (SASPRO_STRETCH_STATE_V1) Read from the HIGHLIGHTS, not
+# from the background level. A stretch exists to lift the stars' wings and the
+# nebulosity out of the background, so in a stretched image the brightest 1 %
+# of the picture sits far above the median, and in linear data it does not.
+# Measured 2026-12-26 on files people had sent (image scaled 0-1, 99th
+# percentile minus median):
+#   linear     72 masters and subs, colour and mono: masters <= 0.019,
+#              subs <= 0.043
+#   stretched  49 FITS, TIFF, JPEG and PNG with a lifted background,
+#              astro images and ordinary pictures: >= 0.051 (astro >= 0.108)
+#   stretched copies of three linear masters, down to a background of 0.02,
+#   smoothed or not: >= 0.073
+# The background level alone (the test until then) called four Dwarf 3 stacks
+# (the camera writes a pedestal: 0.09) and a light-polluted master (0.33)
+# stretched, and every stretched image with a dark background linear. The
+# background noise was tried and dropped: a denoise takes it away.
+# Bright highlights over a DARK background are either a stretched image with a
+# dark sky or linear data with a raw colour-filter mosaic or a bright object
+# in it. The 11 such files split by how bright: the 7 stretched ones read
+# 0.199-0.920, the 4 linear ones 0.054-0.080. So from STRETCHED_SPREAD_SURE up
+# the image is stretched whatever its background (Frank, 2026-12-26: a dark
+# finished image must not open with the display stretch on), and only the
+# band between the two is "unsure", where each caller takes its safe side.
+# The risk taken: a linear close-up of a very bright object, more than 1 % of
+# the frame 0.15 above the sky, reads as stretched. None was at hand to measure.
+STRETCHED_SPREAD = 0.05
+STRETCHED_SPREAD_SURE = 0.15
+# Inside the band the level breaks the tie: a background at or above this is lifted.
 LINEAR_MEDIAN = 0.08
 
 
@@ -314,20 +341,44 @@ def _alive(w) -> bool:
         return w is not None
 
 
-def looks_linear(image) -> bool:
-    """True for unstretched data: the median of a coarse sample sits near black."""
+def highlight_spread_and_median(image) -> tuple:
+    """(spread, median) of a coarse sample of `image`, in its 0-1 scale: how
+    far the brightest 1 % sits above the background. 0.0 pixels (no data) and
+    non-finite values are left out."""
+    a = np.asarray(image)
+    if a.ndim < 2 or a.size == 0:
+        return 0.0, 0.0
+    step = max(1, int(max(a.shape[:2]) // 512))
+    s = a[::step, ::step]
+    if s.ndim == 3:
+        s = s[..., :3].mean(axis=2)
+    if s.dtype.kind in "ui":
+        s = s.astype(np.float32) / float(np.iinfo(s.dtype).max)
+    s = np.asarray(s, dtype=np.float32)
+    s = s[np.isfinite(s) & (s > 0)]
+    if s.size < 64:
+        return 0.0, 0.0
+    med = float(np.median(s))
+    return float(np.percentile(s, 99.0)) - med, med
+
+
+def stretch_state(image) -> str:
+    """"linear", "stretched" or "unsure" (see STRETCHED_SPREAD)."""
     try:
-        a = np.asarray(image)
-        if a.size == 0:
-            return True
-        step = max(1, int(max(a.shape[:2]) // 512))
-        s = a[::step, ::step]
-        if s.ndim == 3:
-            s = s.mean(axis=2)
-        med = float(np.nanmedian(s))
-        return (not np.isfinite(med)) or med < LINEAR_MEDIAN
+        spread, med = highlight_spread_and_median(image)
     except Exception:
-        return True
+        return "linear"
+    if spread < STRETCHED_SPREAD:
+        return "linear"
+    if spread >= STRETCHED_SPREAD_SURE or med >= LINEAR_MEDIAN:
+        return "stretched"
+    return "unsure"
+
+
+def looks_linear(image) -> bool:
+    """True unless the image is clearly stretched. "unsure" counts as linear:
+    that is what the background-level test this replaces answered there."""
+    return stretch_state(image) != "stretched"
 
 
 def sample_image_path() -> str | None:

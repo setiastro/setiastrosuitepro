@@ -29,6 +29,8 @@ def resolve_params(preset: dict | None) -> dict:
         mode=str(p.get("mode", "min")).lower(),
         percentile=round(float(p.get("percentile", p.get("pct", 0.1))), 3),
         per_channel=bool(p.get("per_channel", True)),
+        # 16-bit ADU; only mode "fixed" reads it
+        value=max(0.0, float(p.get("value", 0.0) or 0.0)),
     )
 
 
@@ -38,15 +40,17 @@ def metadata_for(p: dict, vals, is_mono: bool) -> dict:
         "bit_depth": "32-bit floating point",
         "is_mono": bool(is_mono),
         "pedestal": {"mode": p["mode"], "percentile": p["percentile"],
-                     "per_channel": p["per_channel"], "subtracted": [float(v) for v in vals]},
+                     "per_channel": p["per_channel"], "value": p.get("value", 0.0),
+                     "subtracted": [float(v) for v in vals]},
     }
 
 
 def core(image: np.ndarray, preset: dict, tc: ToolContext) -> np.ndarray:
-    from setiastro.saspro.pedestal_math import remove_pedestal_array
+    from setiastro.saspro.pedestal_math import ADU16, remove_pedestal_array
     p = resolve_params(preset)
     out, vals, clipped = remove_pedestal_array(
-        image, mode=p["mode"], pct=p["percentile"], per_channel=p["per_channel"])
+        image, mode=p["mode"], pct=p["percentile"], per_channel=p["per_channel"],
+        fixed=p["value"] / ADU16)
     tc.info.update(vals=vals, clipped=clipped,
                    total=int(image.shape[0] * image.shape[1]) if image.ndim >= 2 else int(image.size),
                    edit_metadata=metadata_for(p, vals, out.ndim == 2))

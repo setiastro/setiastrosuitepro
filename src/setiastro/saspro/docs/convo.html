@@ -38,7 +38,9 @@
 <h1>Convolution / Deconvolution</h1>
 <p class="sub">Four tools in one dialog. The <b>Convolution</b> tab blurs
 with a user-shaped PSF (useful for softening synthetic stars, generating
-calibration kernels, or deliberately matching another image's seeing).
+calibration kernels, or deliberately matching another image's seeing), or
+filters with a <b>custom kernel</b>: a small grid of weights you fill in
+yourself (blur, sharpen, edges, emboss, Sobel).
 <b>Deconvolution</b> runs four classical sharpeners &mdash; Richardson&ndash;Lucy,
 Wiener, Larson&ndash;Sekanina (comet feature enhancer), and Van Cittert.
 <b>PSF Estimator</b> extracts a real stellar PSF from the frame with SEP
@@ -98,7 +100,9 @@ actually be used by Preview on the current tab. For the Convolution
 tab, that's the elliptical super-Gaussian built from the four sliders.
 For RL/Wiener on the Deconvolution tab, it's either those sliders'
 Gaussian or the custom stellar PSF when one is active. For other tabs
-the chip is empty. Change any slider and the chip updates live.</p>
+the chip is empty. Change any slider and the chip updates live. With a
+custom kernel on the Convolution tab the chip shows the grid itself: one
+square per weight, blue above 0, red below 0.</p>
 
 <h3>Strength</h3>
 <p>Global blend between the processed result and the original, applied
@@ -142,7 +146,9 @@ the right channel count. See &sect;&nbsp;6.6 for the formula.</p>
 tab's</i> state as a preset &mdash; drag it onto the canvas to make a
 shortcut tile, or drop it onto an image to apply those settings
 headlessly. Each tab has its own preset schema: Convolution carries
-the four PSF sliders + strength; Deconvolution carries every slider on
+the four PSF sliders + strength, or, with a custom kernel, the grid and
+its settings (divisor, offset, passes, absolute value) + strength, so a
+kernel of your own can be kept as a shortcut; Deconvolution carries every slider on
 every algorithm's panel (plus the Larson&ndash;Sekanina centre if one has
 been clicked) so that Replay Last Action and the shortcut re-create the
 <i>exact</i> run; Classical Denoise carries the method + its parameters.
@@ -154,6 +160,16 @@ stellar PSF the active one, and its preset editor has a checkbox to fall
 back to the sliders.</p>
 
 <h2>2. Convolution tab</h2>
+<p><b>Convolve with</b> chooses what the image is convolved with:</p>
+<ul>
+  <li><b>PSF sliders</b> (default) &mdash; a smooth, star-shaped blur
+      built from four sliders.</li>
+  <li><b>Custom kernel (grid)</b> &mdash; a small grid of weights that you
+      fill in yourself, or pick from a list of ready-made kernels (blur,
+      sharpen, edge detection, emboss, Sobel).</li>
+</ul>
+
+<h3>PSF sliders</h3>
 <p>Blurs the image with a parametric elliptical super-Gaussian. All four
 sliders feed the live PSF chip; see &sect;&nbsp;6.1 for the formula.</p>
 <ul>
@@ -175,6 +191,106 @@ sliders feed the live PSF chip; see &sect;&nbsp;6.1 for the formula.</p>
 </ul>
 <p>Preview convolves each channel independently with reflect padding, so
 borders don't darken (see &sect;&nbsp;6.2).</p>
+
+<h3 id="custom-kernel">Custom kernel</h3>
+<p>A kernel is a small grid of numbers. The grid is laid over the image,
+centered on one pixel (the bold cell). Every pixel under the grid is
+multiplied by the weight above it, the products are added up, and the sum
+becomes the new value of the center pixel. This is done for every pixel
+of the image. What the filter does depends only on the weights:</p>
+<ul>
+  <li>all weights positive &rarr; a <b>blur</b> (each pixel becomes an
+      average of its neighbors);</li>
+  <li>a large center with negative neighbors &rarr; a <b>sharpen</b>
+      (differences from the neighbors are made larger);</li>
+  <li>weights that add up to 0 &rarr; <b>edges only</b> (flat areas come
+      out black; only changes in brightness remain).</li>
+</ul>
+<p>The controls:</p>
+<ul>
+  <li><b>Kernel</b> &mdash; the ready-made kernels (table below). Pick
+      one, then change any weight; the list shows <i>Custom</i> as soon
+      as the grid is your own, and goes back to a name when the grid
+      matches that kernel again.</li>
+  <li><b>Size</b> &mdash; 3&times;3, 5&times;5, 7&times;7 or 9&times;9.
+      The weights you have stay in the middle when the grid grows or
+      shrinks. Sizes are odd on purpose: the grid needs a center pixel.
+      An even grid (4&times;4) has its center between pixels, so the
+      result would shift by half a pixel and no longer line up with your
+      other channels or frames.</li>
+  <li><b>Rotate 90&deg;</b> &mdash; turns the grid a quarter turn
+      clockwise. One Sobel, emboss or motion-blur kernel gives every
+      direction this way.</li>
+  <li><b>The grid</b> &mdash; click a cell and type; <b>Tab</b> moves to
+      the next cell. Decimals and fractions such as <code>1/16</code>
+      work. Blue cells are above 0, red cells below 0, and a stronger
+      color means a larger weight. Text that is not a number is put back
+      to the previous value.</li>
+  <li><b>Divide by</b> &mdash; the sum is divided by this number.
+      <b>Automatic</b> (default) uses the sum of the weights, so the
+      image keeps its brightness: the 1-2-1 blur is divided by 16. When
+      the weights add up to 0, as in edge kernels, Automatic divides by
+      1. Untick it to type your own divisor.</li>
+  <li><b>Offset</b> (&minus;1 to 1, default 0) &mdash; added to every
+      pixel of the result. 0.5 turns an edge or emboss kernel into a gray
+      relief that shows both sides of an edge.</li>
+  <li><b>Passes</b> (1&ndash;50, default 1) &mdash; how many times the
+      kernel is applied. Several passes of a small blur act like one
+      larger blur: 8 passes of the 3&times;3 Gaussian give a blur about
+      5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when
+      repeated. Picking a ready-made kernel sets Passes back to 1.</li>
+  <li><b>Absolute value</b> &mdash; negative results become positive
+      instead of black, so both sides of an edge are kept. Use it with
+      the edge kernels, for example to build an edge mask. The Sobel and
+      Edges entries turn it on.</li>
+</ul>
+<p>The line under the controls says what the weights add up to and what
+that does to the brightness. <b>Strength</b>, the active mask, Preview,
+Undo and Push work as on every other tab; with Strength below 1 an edge
+or emboss result is mixed into the original instead of replacing it.</p>
+
+<table>
+<tr><th>Ready-made kernel</th><th>Weights</th><th>What it does</th></tr>
+<tr><td>Gaussian blur 3&times;3</td><td><code>1 2 1 / 2 4 2 / 1 2 1</code>, &divide;16</td>
+    <td>Gentle blur. Use Passes for more.</td></tr>
+<tr><td>Gaussian blur 5&times;5</td><td>binomial <code>1 4 6 4 1</code> in both directions, &divide;256</td>
+    <td>A wider, smoother blur.</td></tr>
+<tr><td>Box blur 3&times;3</td><td>all 1, &divide;9</td>
+    <td>Plain average of the 9 pixels.</td></tr>
+<tr><td>Motion blur, horizontal (9&nbsp;px)</td><td>middle row all 1, &divide;9</td>
+    <td>Smears 9 pixels sideways. Rotate 90&deg; for vertical.</td></tr>
+<tr><td>Motion blur, diagonal (5&nbsp;px)</td><td>the diagonal all 1, &divide;5</td>
+    <td>Smears along one diagonal. Rotate 90&deg; for the other.</td></tr>
+<tr><td>Sharpen</td><td><code>0 &minus;1 0 / &minus;1 5 &minus;1 / 0 &minus;1 0</code></td>
+    <td>Classic 4-neighbor sharpen.</td></tr>
+<tr><td>Sharpen, strong</td><td>all &minus;1, center 9</td>
+    <td>8-neighbor sharpen; raises noise as well.</td></tr>
+<tr><td>Unsharp mask 5&times;5</td><td>2&times;identity minus the 5&times;5 Gaussian, &divide;256</td>
+    <td>A softer sharpen that acts on slightly larger detail.</td></tr>
+<tr><td>Edges, all directions</td><td>all &minus;1, center 8</td>
+    <td>Edges in every direction (absolute value on).</td></tr>
+<tr><td>Edges, Laplacian</td><td><code>0 &minus;1 0 / &minus;1 4 &minus;1 / 0 &minus;1 0</code></td>
+    <td>Edges from the 4 direct neighbors (absolute value on).</td></tr>
+<tr><td>Sobel, vertical edges</td><td><code>&minus;1 0 1 / &minus;2 0 2 / &minus;1 0 1</code></td>
+    <td>Edges that run up and down (absolute value on).</td></tr>
+<tr><td>Sobel, horizontal edges</td><td><code>&minus;1 &minus;2 &minus;1 / 0 0 0 / 1 2 1</code></td>
+    <td>Edges that run left to right (absolute value on).</td></tr>
+<tr><td>Emboss</td><td><code>&minus;2 &minus;1 0 / &minus;1 1 1 / 0 1 2</code></td>
+    <td>A relief look, lit from the upper left.</td></tr>
+<tr><td>Small detail (Laplacian of Gaussian 5&times;5)</td><td>center 16, ring of &minus;2 and &minus;1</td>
+    <td>Keeps stars and other detail a few pixels across; flat areas and
+        large structures come out black.</td></tr>
+<tr><td>Identity (no change)</td><td>center 1, the rest 0</td>
+    <td>Leaves the image as it is: a clean start for a grid of your own.</td></tr>
+</table>
+
+<div class="tip">
+<b>Tips.</b> On linear data turn on <b>Auto-stretch preview</b>: an edge
+result is very dim before a stretch. A 3&times;3 kernel acts on single
+pixels, so on a well-sampled image it mostly changes the noise; use a
+larger grid or more passes to reach real detail. To keep a kernel of your
+own, drag the preset grip to the canvas: the shortcut holds the grid.
+</div>
 
 <h2>3. Deconvolution tab</h2>
 
@@ -421,6 +537,29 @@ then cropped back. Reflect padding (as opposed to zero padding) is
 what keeps the image border from darkening when a large soft kernel
 reaches past the frame &mdash; the reflected pixels present the kernel
 with sensible data instead of zeros.</p>
+
+<h4>Custom kernel</h4>
+<p>The custom grid <code>K</code> (size <code>n&times;n</code>, center
+<code>c&nbsp;=&nbsp;(n&minus;1)/2</code>) is applied as a
+<i>correlation</i>: the grid is laid over the pixels exactly as it is
+drawn, the convention of the &ldquo;custom filter&rdquo; in photo editors.
+(A true convolution would use the grid turned by 180&deg;; for a
+symmetric kernel the two are the same.)</p>
+<div class="matheq-hero">S(x,y) \;=\; \frac{1}{d}\,\sum_{i=0}^{n-1}\sum_{j=0}^{n-1} K_{ij}\; I(x+j-c,\;y+i-c)</div>
+<p>With <b>Passes</b>&nbsp;=&nbsp;<code>p</code> this step is repeated
+<code>p</code> times, each pass on the result of the one before. The
+absolute value, the offset <code>o</code> and the clip to [0,&nbsp;1] come
+once, at the end:</p>
+<div class="matheq">I_{\mathrm{out}} \;=\; \mathrm{clip}\left(S + o,\;0,\;1\right) \quad\mathrm{or,\;with\;Absolute\;value:}\quad I_{\mathrm{out}} \;=\; \mathrm{clip}\left(|S| + o,\;0,\;1\right)</div>
+<p>The automatic divisor <code>d</code> is the sum of the weights, or 1
+when they cancel out (|sum| at most 10<sup>&minus;6</sup> of the sum of
+the absolute weights). Each channel is filtered on its own in 32-bit
+float (<code>cv2.filter2D</code>), with mirrored edges as above. A preset
+carries the grid as <code>kernel</code> (rows of weights) with
+<code>kernel_divisor</code> (0&nbsp;=&nbsp;automatic),
+<code>kernel_offset</code>, <code>kernel_abs</code> and
+<code>kernel_passes</code>; a preset without <code>kernel</code> runs the
+PSF sliders.</p>
 
 <h3>6.3 Richardson&ndash;Lucy</h3>
 <p>The classical multiplicative update:</p>

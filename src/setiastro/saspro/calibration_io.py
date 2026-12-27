@@ -378,3 +378,125 @@ class StageTimer:
                 tot, n = self._t[k], self._n[k]
                 rows.append(f"  {k:<8} {tot:8.2f}s total  {tot/max(n,1)*1000:8.1f} ms/call  (n={n})")
         return "StageTimer:\n" + "\n".join(rows)
+
+
+# ════════════════════════════════════════════════════════════════════════
+#  Automatic pedestal
+# ════════════════════════════════════════════════════════════════════════
+# A pedestal exists for one reason: 0.0 is no-data everywhere in SASpro, so a
+# sky pixel that dark subtraction pushes to zero or below is not merely black,
+# it is dropped from the stack. A fixed value has to be guessed per data set.
+# This measures what each frame needs instead.
+#
+# The rule: lift the DARKEST part of the frame's sky until it sits
+# AUTO_PEDESTAL_SIGMA of its own noise above zero. Sky level and noise are a
+# median and a MAD per block, so hot pixels, cold pixels and stars -- the long
+# tails a "no more than N pixels at zero" rule would chase -- do not move it.
+# Measured per CFA phase, because on a colour mosaic the four phases sit at
+# different levels and a statistic across them reads those offsets as noise.
+# Capped, because a master dark that does not match its lights can ask for
+# anything.
+AUTO_PEDESTAL_CAP_ADU = 1000.0    # the manual Pedestal field's own ceiling
+AUTO_PEDESTAL_SIGMA = 4.0         # a Gaussian leaves ~3 px in 100 000 below it
+AUTO_PEDESTAL_GRID = 8            # blocks per axis
+_AUTO_PEDESTAL_SAMPLES = 250_000  # per CFA phase, per plane
+_ADU16 = 65535.0
+
+
+def auto_pedestal_slices(h: int, w: int):
+    """Index tuples for the four CFA-phase subsamples of an (h, w) plane.
+
+    The same tuples index a numpy array or a torch tensor, so the GPU path
+    moves only these small samples to the host.
+    """
+    out = []
+    for a in (0, 1):
+        for b in (0, 1):
+            n = max(1, ((int(h) - a + 1) // 2) * ((int(w) - b + 1) // 2))
+            s = max(1, int((n / float(_AUTO_PEDESTAL_SAMPLES)) ** 0.5))
+            out.append((slice(a, None, 2 * s), slice(b, None, 2 * s)))
+    return out
+
+
+def auto_pedestal_planes(a):
+    """The 2-D planes of a mono (H,W), CHW or HWC array, as views."""
+    if a.ndim == 2:
+        return [a]
+    if a.ndim == 3:
+        if a.shape[0] in (1, 3) and a.shape[-1] not in (1, 3):
+            return [a[c] for c in range(a.shape[0])]
+        if a.shape[-1] in (1, 3):
+            return [a[..., c] for c in range(a.shape[-1])]
+        return [a[c] for c in range(a.shape[0])]
+    raise ValueError(f"Unsupported shape: {a.shape}")
+
+
+def auto_pedestal_from_samples(samples, nodata=None, *,
+                               sigma: float = AUTO_PEDESTAL_SIGMA,
+                               cap_adu: float = AUTO_PEDESTAL_CAP_ADU,
+                               grid: int = AUTO_PEDESTAL_GRID):
+    """Pedestal for one calibrated frame that has no pedestal yet.
+
+    samples: 2-D arrays, the phase subsamples of every plane (dark subtracted,
+    flat divided, NOT floored). nodata: matching bool arrays, True where the
+    raw light held 0.0 -- a registration border or a masked trail, which dark
+    subtraction turns into a block of negative values that is not sky.
+
+    Returns (pedestal on the 0-1 scale, info). info["adu"] is what is added,
+    in whole 16-bit ADU; info["wanted_adu"] what the frame asked for;
+    info["capped"] whether the cap held it back.
+    """
+    need = None
+    for i, s in enumerate(samples):
+        s = np.asarray(s, dtype=np.float32)
+        if s.ndim != 2 or s.size == 0:
+            continue
+        nd = None if nodata is None else nodata[i]
+        if nd is not None and np.any(nd):
+            s = np.where(nd, np.float32(np.nan), s)
+        h, w = s.shape
+        gh = max(1, min(int(grid), h // 16))
+        gw = max(1, min(int(grid), w // 16))
+        bh, bw = h // gh, w // gw
+        blocks = (s[:gh * bh, :gw * bw].reshape(gh, bh, gw, bw)
+                  .transpose(0, 2, 1, 3).reshape(gh * gw, bh * bw))
+        if np.isfinite(blocks).all():
+            m = np.median(blocks, axis=1)
+            sg = 1.4826 * np.median(np.abs(blocks - m[:, None]), axis=1)
+            worst = float(np.max(float(sigma) * sg - m))
+        else:
+            worst = None
+            for row in blocks:
+                r = row[np.isfinite(row)]
+                if r.size < 64:
+                    continue
+                m = float(np.median(r))
+                x = float(sigma) * 1.4826 * float(np.median(np.abs(r - m))) - m
+                worst = x if worst is None else max(worst, x)
+            if worst is None:
+                continue
+        need = worst if need is None else max(need, worst)
+
+    info = {"auto": True, "adu": 0.0, "wanted_adu": 0.0, "capped": False}
+    if need is None or not np.isfinite(need) or need <= 0.0:
+        return 0.0, info
+    wanted = float(np.ceil(need * _ADU16 - 1e-4))          # whole ADU, rounded up
+    adu = min(wanted, float(cap_adu))
+    info.update(adu=adu, wanted_adu=wanted, capped=bool(wanted > float(cap_adu)))
+    return adu / _ADU16, info
+
+
+def auto_pedestal(img, nodata2d=None, **kw):
+    """auto_pedestal_from_samples for a numpy frame (mono, CHW or HWC).
+
+    nodata2d: optional (H, W) bool, True where the raw light was 0.0.
+    """
+    nd2 = None if nodata2d is None else np.asarray(nodata2d, dtype=bool)
+    samples = []
+    nd = None if nd2 is None else []
+    for plane in auto_pedestal_planes(np.asarray(img)):
+        for sl in auto_pedestal_slices(*plane.shape):
+            samples.append(plane[sl])
+            if nd is not None:
+                nd.append(nd2[sl] if nd2.shape == plane.shape else None)
+    return auto_pedestal_from_samples(samples, nd, **kw)

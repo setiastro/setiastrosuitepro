@@ -132,6 +132,10 @@ def parse_sasd(path: str) -> tuple[list[str], list[Optional[np.ndarray]], tuple[
             rest = s[7:].strip()
             if rest and rest != "UNSUPPORTED":
                 matrix_lines.append(rest)
+        elif s.startswith("POLY"):
+            # POLY / POLYX / POLYY: a polynomial frame's coefficients, for
+            # drizzle. The rows before them are its base affine.
+            in_matrix = False
         elif in_matrix and s and not s.startswith("#"):
             if s == "UNSUPPORTED":
                 in_matrix = False
@@ -149,7 +153,9 @@ def _parse_matrix_rows(kind: str, rows: list[str]) -> Optional[np.ndarray]:
         vals = []
         for r in rows:
             vals.extend(float(v) for v in r.replace(",", " ").split())
-        if kind in ("affine", "similarity") and len(vals) >= 6:
+        if (kind in ("affine", "similarity") or kind.startswith("poly")) and len(vals) >= 6:
+            # a poly3 / poly4 block carries its base affine in the same two
+            # rows; a frame's dither offset is read from that
             return np.array(vals[:6], dtype=np.float64).reshape(2, 3)
         elif kind == "homography" and len(vals) >= 9:
             H = np.array(vals[:9], dtype=np.float64).reshape(3, 3)

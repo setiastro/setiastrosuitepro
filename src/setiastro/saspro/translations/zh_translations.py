@@ -28122,3 +28122,201 @@ _ADDITIONS_2026_12_22_STACK_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-24: Stacking Suite automatic pedestal (Auto) and Remove Pedestal "Fixed value".
+_ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED = {
+    'Pedestal': {
+        'Fixed value': '固定值',
+    },
+    '_RemovePedestalPresetDialog': {
+        'Fixed value': '固定值',
+        'Value (ADU):': '数值 (ADU)：',
+        "Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.": '从每个通道减去的数值（仅 固定值），以 16 位 ADU 为单位：与 Stacking Suite 的 底数 单位相同。',
+    },
+    'RemovePedestalDialog': {
+        '• Fixed value — subtracts the amount you enter, in 16-bit ADU,\n  such as the pedestal the Stacking Suite added.': '• 固定值 — 减去您输入的数值，以 16 位 ADU 为单位，\n  例如 Stacking Suite 添加的底数。',
+        'Value (ADU):': '数值 (ADU)：',
+        "Amount to subtract from every channel, in 16-bit ADU\n(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's\nPedestal uses the same units, so entering the pedestal it added\nremoves exactly that much.": '从每个通道减去的数值，以 16 位 ADU 为单位\n（在 SASpro 的 0-1 范围中为该值 / 65535）。Stacking Suite 的\n底数 使用相同的单位，因此输入它添加的底数，\n就会正好减去这么多。',
+    },
+    'StackingSuiteDialog': {
+        'Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.': '为每个亮场计算底数，而不使用设定的数值：刚好足以把其天空最暗的部分抬到零以上；如果天空已经高于零，则不添加。最多不超过 1000 ADU。日志会列出实际使用的数值。',
+        'auto': '自动',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-25: Stacking Suite "Skip if strength <" tooltip (share of the sky level, pedestal left out).
+_ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL = {
+    'StackingSuiteDialog': {
+        'A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.': '当一帧拟合出的梯度幅度小于其天空水平的此比例时（0.010 = 1%），该帧保持不变。校准时添加的底数不计入天空。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC saturated-calibrators messages, Cosmic Clarity denoise Link box, Stacking Suite stop-and-close prompt.
+_ADDITIONS_2026_12_26_I18N_SYNC = {
+    'CosmicClarityDialogPro': {
+        'Link': '联动',
+        'Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.': '让亮度降噪和色彩降噪一起移动，作为同一个量：改动任一滑块，另一个随之变化。取消勾选即可分别设置。',
+    },
+    'SpectralCalibration': {
+        'Calibration Stars Are Saturated': '校准恒星已饱和',
+        'Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)': '在这幅图像中，{0} 颗有光谱的恒星里只有 {3} 颗没有饱和。（找到的 {2} 颗恒星中有 {1} 颗已饱和。）',
+        'All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)': '这幅图像中全部 {0} 颗有光谱的恒星都已饱和，因此没有可用于测量颜色的恒星。（找到的 {2} 颗恒星中有 {1} 颗已饱和。）',
+        'This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.': '这幅图像看起来已拉伸：其背景明显高于黑色。{0} 需要线性图像，请在任何拉伸之前运行它。',
+        "If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.": '如果这幅图像已拉伸，请改为在拉伸之前的线性图像上运行 {0}。如果它是线性的，那么未饱和的恒星比已安装的光谱更暗：Gaia 库中更暗的分组涵盖了它们。',
+    },
+    'StackingSuiteDialog': {
+        'Stacking Run in Progress': '叠加正在进行',
+        'A stacking run is still working.': '一次叠加仍在运行。',
+        'Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.': '停止本次叠加并关闭 Stacking Suite？叠加停止后窗口立即关闭。',
+        'Stop and Close': '停止并关闭',
+        'Keep Running': '继续运行',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_I18N_SYNC.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC ask before calibrating an image that looks stretched.
+_ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK = {
+    'SpectralCalibration': {
+        'This Image Looks Stretched': '这幅图像看起来已拉伸',
+        'This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.': '这幅图像看起来是非线性的（已拉伸）。{0} 测量恒星的亮度，这只对线性数据有效。请在任何拉伸之前，在线性图像上运行它。',
+        'Calibrate Anyway': '仍然校准',
+        'Use this only if the image is linear. On stretched data the colours come out wrong.': '仅当图像为线性时使用。在已拉伸的数据上，颜色会出错。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: image view - the Display-Stretch chip is a switch (stays up as Off after a click).
+_ADDITIONS_2026_12_26_STRETCH_CHIP = {
+    'ImageSubWindow': {
+        'Display-Stretch Off': '显示拉伸已关闭',
+        'Display-Stretch is off for this view, so you see the pixels as they are.\n\nClick to turn Display-Stretch back on for this view.': '此视图的显示拉伸已关闭，您看到的是像素的原样。\n\n点击可为此视图重新开启显示拉伸。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STRETCH_CHIP.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: Stacking Suite - Align colour channels (Off / On the master / Every frame + the master).
+_ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
+    'StackingSuiteDialog': {
+        'Align colour channels:': '对齐颜色通道:',
+        'On the master': '在主场上',
+        'Every frame + the master': '每帧 + 主场',
+        "Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.\n\nOn the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.\n\nEvery frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.": '仅限彩色（单次彩色）叠加。红色和蓝色会稍微偏离绿色：来自镜头或校正镜的横向色差（每帧相同），以及随目标下沉而变化的大气色散。\n\n在主场上：对完成的主场做 RGB Align 的 EDGE 拟合。速度快；去除镜头部分和整夜的平均色散。\n\n每帧 + 主场：另外在每一帧上测量红色和蓝色相对于绿色的偏移，并在该帧的配准变换中移动它们，因此不会重复重采样，整夜变化的色散也不会使颜色模糊。配准耗时更长，drizzle 会分别放置每个通道。',
+        'colour channels aligned on the master': '颜色通道已在主场上对齐',
+        'colour channels aligned per frame': '颜色通道已逐帧对齐',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: Workflow Assistant, Run All.
+_ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
+    'Workflows': {
+        "'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.": '“{0}”会将多个泳道汇合在一起，全部运行 无法替您完成这一步。请合并这些图像，并将结果保留为当前图像。',
+        "'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": '“{0}”没有改变图像：它可能已被取消，或运行失败（请查看 系统日志）。请用 打开步骤 重新运行它，或单击 标记为完成 跳过它，然后单击 全部运行 继续。',
+        "'{0}' failed:\n\n{1}\n\nRun it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": '“{0}”失败：\n\n{1}\n\n请用 打开步骤 重新运行它，或单击 标记为完成 跳过它，然后单击 全部运行 继续。',
+        "'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.": '“{0}”没有保存的设置，因此 全部运行 无法自动运行它。请在 工作流助手 中右键单击该步骤并选择 编辑预设…，为它保存设置，然后再次单击 全部运行。或者打开该步骤，自己运行它。',
+        "'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.": '“{0}”没有关联任何工具，因此没有可运行的内容。请单击 标记为完成，然后单击 全部运行 继续。',
+        "'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.": '“{0}”是在多个工具之间选择的选项组，因此 全部运行 把它留给您处理。请打开它并选一个工具。',
+        "'{0}' opened its tool window instead of running on its own. Finish it there.": '“{0}”打开了它的工具窗口，而没有自动运行。请在该窗口中完成它。',
+        "'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.": '“{0}”需要使用另一个泳道的图像，因此 全部运行 把它留给您处理。请打开它并运行。',
+        'Click the image to run the workflow on, so it is the active image, then click Run All.': '请单击要运行工作流程的图像，使其成为当前图像，然后单击 全部运行。',
+        'Every step is already ticked off. Click Reset Progress to run the workflow again.': '所有步骤都已勾掉。请单击 重置进度 以再次运行工作流程。',
+        'Run All': '全部运行',
+        'Run All Paused': '全部运行已暂停',
+        "Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.": '全部运行 不知道泳道“{0}”要处理哪张图像：没有前面的步骤分支到该泳道。请单击那张图像，使其成为当前图像，然后单击 全部运行。',
+        'Run All finished. Steps run: {0}.': '全部运行已完成。已运行步骤：{0}。',
+        "Run All paused at '{0}'. Steps run: {1}.": '全部运行已在“{0}”处暂停。已运行步骤：{1}。',
+        'Run All stopped. Steps run: {0}.': '全部运行已停止。已运行步骤：{0}。',
+        'Run All stopped: {0}': '全部运行已停止：{0}',
+        "Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.": '在当前图像上依次运行所有未完成的步骤，无需打开各个工具。在泳道分支处，该泳道会获得一份自己的图像副本。全部运行 遇到无法自动运行的步骤时会停下并说明原因：处理好该步骤，单击 标记为完成，然后再次单击 全部运行 继续。',
+        'Running step {0} of {1}: {2}': '正在运行第 {0} 步（共 {1} 步）：{2}',
+        "SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.": 'SASpro 找不到“{0}”使用的工具。请打开该步骤以替换或跳过它，然后单击 全部运行。',
+        'Stopping after this step…': '将在此步骤完成后停止…',
+        'When it is done, click Mark Complete, then Run All to carry on.': '完成后，请单击 标记为完成，然后单击 全部运行 继续。',
+        '■  Stop': '■  停止',
+        '▶  Run All': '▶  全部运行',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: custom kernel grid in the Convolution tab of Convolution / Deconvolution.
+_ADDITIONS_2026_12_26_CUSTOM_KERNEL = {
+    'ConvoDeconvoDialog': {
+        'Convolve with:': '卷积方式：',
+        'PSF sliders': 'PSF 滑块',
+        'Custom kernel (grid)': '自定义内核（网格）',
+        'PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'PSF 滑块：使用平滑的星形内核进行模糊，由半径、形状、纵横比和旋转决定。自定义内核：填写您自己的权重网格，或从现成的内核开始（模糊、锐化、边缘、浮雕、Sobel）。',
+        'The kernel the next Preview uses: one square per weight, blue above 0, red below 0.': '下一次预览使用的内核：每个权重一个方块，大于 0 为蓝色，小于 0 为红色。',
+        'Every weight in the kernel is 0: there is nothing to apply.': '内核中的所有权重均为 0：没有可应用的内容。',
+    },
+    'ConvoPresetDialog': {
+        'Convolve with:': '卷积方式：',
+        'PSF sliders': 'PSF 滑块',
+        'Custom kernel (grid)': '自定义内核（网格）',
+        'PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'PSF 滑块：使用平滑的星形内核进行模糊。自定义内核：您自己的权重网格，或现成的内核（模糊、锐化、边缘、浮雕、Sobel）。',
+    },
+    'CustomKernelPanel': {
+        'Kernel:': '内核：',
+        'Custom': '自定义',
+        'Size:': '大小：',
+        'Rotate 90°': '旋转 90°',
+        'Divide by:': '除以：',
+        'Automatic': '自动',
+        'Offset:': '偏移：',
+        'Passes:': '处理遍数：',
+        'Absolute value': '绝对值',
+        'Gaussian blur 3×3': '高斯模糊 3×3',
+        'Gaussian blur 5×5': '高斯模糊 5×5',
+        'Box blur 3×3': '方框模糊 3×3',
+        'Motion blur, horizontal (9 px)': '运动模糊，水平 (9 px)',
+        'Motion blur, diagonal (5 px)': '运动模糊，对角 (5 px)',
+        'Sharpen': '锐化',
+        'Sharpen, strong': '锐化，强',
+        'Unsharp mask 5×5': 'USM 锐化 5×5',
+        'Edges, all directions': '边缘，所有方向',
+        'Edges, Laplacian': '边缘，拉普拉斯',
+        'Sobel, vertical edges': 'Sobel，垂直边缘',
+        'Sobel, horizontal edges': 'Sobel，水平边缘',
+        'Emboss': '浮雕',
+        'Small detail (Laplacian of Gaussian 5×5)': '细小细节（高斯拉普拉斯 5×5）',
+        'Identity (no change)': '恒等（无变化）',
+        'Every weight is 0: there is nothing to apply.': '所有权重均为 0：没有可应用的内容。',
+        'Weights sum to {0}: flat areas come out black, only changes in brightness remain.': '权重之和为 {0}：平坦区域变为黑色，只保留亮度变化。',
+        'Weights sum to {0}, divided by {1}: the image keeps its brightness.': '权重之和为 {0}，除以 {1}：图像保持原有亮度。',
+        'Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.': '权重之和为 {0}，除以 {1}：图像亮度变为原来的 {2}×。',
+        'Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.': '可作为起点的现成内核。选择一个，然后修改任意权重：一旦网格成为您自己的，列表就会切换为“自定义”。',
+        'Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.': '网格的大小。网格变大或变小时，已有的权重保持在中间。大小均为奇数，这样网格才有中心像素；偶数网格会使图像偏移半个像素。',
+        'Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.': '将网格顺时针旋转四分之一圈。这样，一个 Sobel、浮雕或运动模糊内核就能得到各个方向。',
+        'The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.': '权重。网格按您看到的样子覆盖在图像上，依次以每个像素为中心（粗体单元格）：网格下的每个像素乘以其权重，总和成为新的像素。单击单元格并输入；Tab 键移到下一个。可以使用 1/16 这样的分数。蓝色 = 大于 0，红色 = 小于 0。',
+        'The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.': '总和除以该数字。“自动”使用权重之和，因此图像保持原有亮度（1-2-1 模糊除以 16）。当权重之和为 0 时（如边缘内核），“自动”除以 1。',
+        'Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.': '加到结果的每个像素上。0.5 可将边缘或浮雕内核变成灰色浮雕，显示边缘的两侧。默认 0。',
+        'How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.': '内核应用的次数。小模糊多次处理相当于一次较大的模糊：3×3 高斯处理 8 遍可得到约 5 像素宽的模糊。锐化和边缘内核请保持为 1，重复时它们会迅速增大。',
+        'Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.': '保留边缘的两侧：负值结果变为正值，而不是黑色。与边缘内核（Sobel、拉普拉斯）一起使用，例如用于创建边缘蒙版。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_CUSTOM_KERNEL.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

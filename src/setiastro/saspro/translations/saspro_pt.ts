@@ -14182,6 +14182,30 @@ A PSF dos controles deslizantes é usada no lugar.</translation>
       <source>Save as FITS…</source>
       <translation>Salvar como FITS…</translation>
     </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>Convoluir com:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>Controles deslizantes da PSF</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>Kernel personalizado (grade)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>Controles deslizantes da PSF: desfoque com um kernel suave em forma de estrela, definido por raio, forma, proporção e rotação. Kernel personalizado: preencha sua própria grade de pesos ou comece com um kernel pronto (desfoque, nitidez, bordas, relevo, Sobel).</translation>
+    </message>
+    <message>
+      <source>The kernel the next Preview uses: one square per weight, blue above 0, red below 0.</source>
+      <translation>O kernel que a próxima Visualização usa: um quadrado por peso, azul acima de 0, vermelho abaixo de 0.</translation>
+    </message>
+    <message>
+      <source>Every weight in the kernel is 0: there is nothing to apply.</source>
+      <translation>Todos os pesos do kernel são 0: não há nada a aplicar.</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityDialogPro</name>
@@ -14960,6 +14984,14 @@ Solte diretamente sobre uma imagem para aplicá-las sem abrir o diálogo.</trans
     <message>
       <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
       <translation>A largura do desfoque a remover, em pixels (a largura à meia altura de um ponto desfocado como esta imagem).</translation>
+    </message>
+    <message>
+      <source>Link</source>
+      <translation>Vincular</translation>
+    </message>
+    <message>
+      <source>Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.</source>
+      <translation>Move Denoise de luminância e Denoise de cor juntos, como um só valor: altere qualquer um dos controles deslizantes e o outro acompanha. Desmarque para ajustá-los separadamente.</translation>
     </message>
   </context>
   <context>
@@ -21741,6 +21773,18 @@ Disponível em uma aba de visualização (criada com ⟂) depois que uma ferrame
     <message>
       <source>Copy Image</source>
       <translation>Copiar imagem</translation>
+    </message>
+    <message>
+      <source>Display-Stretch Off</source>
+      <translation>Display-Stretch desligado</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is off for this view, so you see the pixels as they are.
+
+Click to turn Display-Stretch back on for this view.</source>
+      <translation>O Display-Stretch está desligado nesta visualização, então você vê os pixels como eles são.
+
+Clique para religar o Display-Stretch nesta visualização.</translation>
     </message>
   </context>
   <context>
@@ -38210,6 +38254,70 @@ então um novo empilhamento não repete esse custo.</translation>
       <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
       <translation>(Observação: não foi possível ler o cabeçalho FITS de {0} arquivo(s); esses frames são contados, mas têm metadados 'Unknown'.)</translation>
     </message>
+    <message>
+      <source>Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.</source>
+      <translation>Calcula o pedestal de cada light em vez de usar o valor: apenas o suficiente para elevar a parte mais escura do céu dele acima de zero, e nada quando o céu já está acima. Nunca mais de 1000 ADU. O log lista o que foi usado.</translation>
+    </message>
+    <message>
+      <source>auto</source>
+      <translation>auto</translation>
+    </message>
+    <message>
+      <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
+      <translation>Um frame fica inalterado quando o gradiente ajustado abrange menos que esta fração do seu nível de céu (0.010 = 1%). Um pedestal adicionado na calibração não é contado como céu.</translation>
+    </message>
+    <message>
+      <source>Stacking Run in Progress</source>
+      <translation>Empilhamento em andamento</translation>
+    </message>
+    <message>
+      <source>A stacking run is still working.</source>
+      <translation>Um empilhamento ainda está em andamento.</translation>
+    </message>
+    <message>
+      <source>Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.</source>
+      <translation>Parar o empilhamento e fechar o Stacking Suite? A janela fecha assim que o empilhamento tiver parado.</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>Parar e fechar</translation>
+    </message>
+    <message>
+      <source>Keep Running</source>
+      <translation>Continuar executando</translation>
+    </message>
+    <message>
+      <source>Align colour channels:</source>
+      <translation>Alinhar canais de cor:</translation>
+    </message>
+    <message>
+      <source>On the master</source>
+      <translation>No master</translation>
+    </message>
+    <message>
+      <source>Every frame + the master</source>
+      <translation>Cada quadro + o master</translation>
+    </message>
+    <message>
+      <source>Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.
+
+On the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.
+
+Every frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.</source>
+      <translation>Apenas empilhamentos coloridos (one-shot-color). O vermelho e o azul ficam um pouco fora do verde: cor lateral da lente ou do corretor, igual em todos os quadros, e dispersão atmosférica, que muda à medida que o alvo desce.
+
+No master: o ajuste EDGE do RGB Align no master pronto. Rápido; remove a parte da lente e a dispersão média da noite.
+
+Cada quadro + o master: também mede o vermelho e o azul em relação ao verde em cada quadro e os move dentro da transformação de registro desse quadro, para que nada seja reamostrado duas vezes e a dispersão que mudou ao longo da noite não borre a cor. O registro demora mais, e o drizzle deposita cada canal separadamente.</translation>
+    </message>
+    <message>
+      <source>colour channels aligned on the master</source>
+      <translation>canais de cor alinhados no master</translation>
+    </message>
+    <message>
+      <source>colour channels aligned per frame</source>
+      <translation>canais de cor alinhados por quadro</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -49336,6 +49444,22 @@ sym4/sym8 = quase simétricas, boas para nebulosidade.</translation>
     <message>
       <source>soft = smoother.  hard = sharper edges, may ring.</source>
       <translation>soft = mais suave.  hard = bordas mais nítidas, pode gerar anéis.</translation>
+    </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>Convoluir com:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>Controles deslizantes da PSF</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>Kernel personalizado (grade)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>Controles deslizantes da PSF: desfoque com um kernel suave em forma de estrela. Kernel personalizado: sua própria grade de pesos ou um kernel pronto (desfoque, nitidez, bordas, relevo, Sobel).</translation>
     </message>
   </context>
   <context>
@@ -68826,6 +68950,10 @@ Painéis lineares e com plate solve funcionam melhor.</translation>
       <source>Pedestal Removal</source>
       <translation>Remoção de Pedestal</translation>
     </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>Valor fixo</translation>
+    </message>
   </context>
   <context>
     <name>PerfectPalettePicker</name>
@@ -73220,6 +73348,26 @@ outliers frios/quentes sem consumir sinal real.</translation>
     <message>
       <source>Preview of the result. Mouse wheel zooms, drag pans.</source>
       <translation>Visualização do resultado. A roda do mouse aplica zoom, arrastar move.</translation>
+    </message>
+    <message>
+      <source>• Fixed value — subtracts the amount you enter, in 16-bit ADU,
+  such as the pedestal the Stacking Suite added.</source>
+      <translation>• Valor fixo — subtrai a quantidade que você informa, em ADU de 16 bits,
+  como o pedestal que o Stacking Suite adicionou.</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>Valor (ADU):</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel, in 16-bit ADU
+(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's
+Pedestal uses the same units, so entering the pedestal it added
+removes exactly that much.</source>
+      <translation>Quantidade a subtrair de cada canal, em ADU de 16 bits
+(o valor / 65535 na escala 0-1 do SASpro). O Pedestal do
+Stacking Suite usa as mesmas unidades, então informar o pedestal
+que ele adicionou remove exatamente essa quantidade.</translation>
     </message>
   </context>
   <context>
@@ -94949,6 +95097,110 @@ Escolha como começar:</translation>
       <source>SASpro could not find the tool this step uses ({0}). It may be a script that is no longer in your scripts folder, or a tool this version of SASpro does not have. Replace the step with another tool.</source>
       <translation>O SASpro não encontrou a ferramenta que esta etapa usa ({0}). Pode ser um script que não está mais na sua pasta de scripts, ou uma ferramenta que esta versão do SASpro não tem. Substitua a etapa por outra ferramenta.</translation>
     </message>
+    <message>
+      <source>'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.</source>
+      <translation>'{0}' junta raias, e o Executar tudo não faz isso por você. Combine as imagens e deixe o resultado como a imagem ativa.</translation>
+    </message>
+    <message>
+      <source>'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>'{0}' não alterou a imagem: talvez tenha sido cancelada ou tenha falhado (veja o Log do sistema). Execute a etapa de novo com Abrir etapa, ou clique em Marcar como concluída para pulá-la, e depois em Executar tudo para continuar.</translation>
+    </message>
+    <message>
+      <source>'{0}' failed:
+
+{1}
+
+Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>'{0}' falhou:
+
+{1}
+
+Execute a etapa de novo com Abrir etapa, ou clique em Marcar como concluída para pulá-la, e depois em Executar tudo para continuar.</translation>
+    </message>
+    <message>
+      <source>'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.</source>
+      <translation>'{0}' não tem configurações salvas, então o Executar tudo não consegue executá-la sozinho. No Assistente de Fluxo de Trabalho, clique com o botão direito na etapa e escolha Editar Predefinição… para salvar configurações com ela, e depois clique em Executar tudo novamente. Ou abra a etapa e execute-a você mesmo.</translation>
+    </message>
+    <message>
+      <source>'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.</source>
+      <translation>'{0}' não tem ferramenta associada, então não há nada para executar. Clique em Marcar como concluída e depois em Executar tudo para continuar.</translation>
+    </message>
+    <message>
+      <source>'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.</source>
+      <translation>'{0}' é uma escolha entre ferramentas, então o Executar tudo deixa essa etapa com você. Abra-a e escolha uma.</translation>
+    </message>
+    <message>
+      <source>'{0}' opened its tool window instead of running on its own. Finish it there.</source>
+      <translation>'{0}' abriu a janela da ferramenta em vez de rodar por conta própria. Termine a etapa por lá.</translation>
+    </message>
+    <message>
+      <source>'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.</source>
+      <translation>'{0}' recebe uma imagem de outra raia, então o Executar tudo deixa essa etapa com você. Abra-a e execute-a.</translation>
+    </message>
+    <message>
+      <source>Click the image to run the workflow on, so it is the active image, then click Run All.</source>
+      <translation>Clique na imagem em que o fluxo de trabalho deve rodar, para que ela seja a imagem ativa, e depois clique em Executar tudo.</translation>
+    </message>
+    <message>
+      <source>Every step is already ticked off. Click Reset Progress to run the workflow again.</source>
+      <translation>Todas as etapas já estão marcadas como feitas. Clique em Redefinir progresso para executar o fluxo de trabalho de novo.</translation>
+    </message>
+    <message>
+      <source>Run All</source>
+      <translation>Executar tudo</translation>
+    </message>
+    <message>
+      <source>Run All Paused</source>
+      <translation>Executar tudo pausado</translation>
+    </message>
+    <message>
+      <source>Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.</source>
+      <translation>O Executar tudo não sabe com qual imagem a raia '{0}' trabalha: nenhuma etapa anterior se ramifica para ela. Clique nessa imagem para que ela seja a imagem ativa e depois clique em Executar tudo.</translation>
+    </message>
+    <message>
+      <source>Run All finished. Steps run: {0}.</source>
+      <translation>Executar tudo concluído. Etapas executadas: {0}.</translation>
+    </message>
+    <message>
+      <source>Run All paused at '{0}'. Steps run: {1}.</source>
+      <translation>Executar tudo pausado em '{0}'. Etapas executadas: {1}.</translation>
+    </message>
+    <message>
+      <source>Run All stopped. Steps run: {0}.</source>
+      <translation>Executar tudo interrompido. Etapas executadas: {0}.</translation>
+    </message>
+    <message>
+      <source>Run All stopped: {0}</source>
+      <translation>Executar tudo interrompido: {0}</translation>
+    </message>
+    <message>
+      <source>Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.</source>
+      <translation>Executa todas as etapas não concluídas na imagem ativa, uma após a outra, sem abrir as ferramentas. Onde uma raia se ramifica, essa raia recebe sua própria cópia da imagem. O Executar tudo para em uma etapa que não consegue executar sozinho e diz por quê: resolva essa etapa, clique em Marcar como concluída e depois clique em Executar tudo novamente para continuar.</translation>
+    </message>
+    <message>
+      <source>Running step {0} of {1}: {2}</source>
+      <translation>Executando a etapa {0} de {1}: {2}</translation>
+    </message>
+    <message>
+      <source>SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.</source>
+      <translation>O SASpro não encontrou a ferramenta que '{0}' usa. Abra a etapa para substituir a ferramenta ou pular a etapa e depois clique em Executar tudo.</translation>
+    </message>
+    <message>
+      <source>Stopping after this step…</source>
+      <translation>Parando após esta etapa…</translation>
+    </message>
+    <message>
+      <source>When it is done, click Mark Complete, then Run All to carry on.</source>
+      <translation>Quando terminar, clique em Marcar como concluída e depois em Executar tudo para continuar.</translation>
+    </message>
+    <message>
+      <source>■  Stop</source>
+      <translation>■  Parar</translation>
+    </message>
+    <message>
+      <source>▶  Run All</source>
+      <translation>▶  Executar tudo</translation>
+    </message>
   </context>
   <context>
     <name>ZeroPointPlotsDialog</name>
@@ -98687,6 +98939,18 @@ Maior = menos estrelas. Usado apenas quando o modelo = EDGE.</translation>
     <message>
       <source>On: a separate pedestal for R, G and B (also removes a background color cast). Off: one pedestal across all channels.</source>
       <translation>Ativado: um pedestal separado para R, G e B (também remove uma dominante de cor do fundo). Desativado: um único pedestal para todos os canais.</translation>
+    </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>Valor fixo</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>Valor (ADU):</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.</source>
+      <translation>Quantidade a subtrair de cada canal (apenas Valor fixo), em ADU de 16 bits: as mesmas unidades do Pedestal do Stacking Suite.</translation>
     </message>
   </context>
   <context>
@@ -105184,6 +105448,42 @@ estrela pulsante, mínimo para uma binária eclipsante).</translation>
       <source>Opens the Gaia Local Library, where more Gaia XP spectra can be installed. Calibrate again once they are in.</source>
       <translation>Abre a Biblioteca local Gaia, onde mais espectros Gaia XP podem ser instalados. Calibre novamente depois que estiverem instalados.</translation>
     </message>
+    <message>
+      <source>Calibration Stars Are Saturated</source>
+      <translation>Estrelas de calibração saturadas</translation>
+    </message>
+    <message>
+      <source>Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)</source>
+      <translation>Apenas {3} das {0} estrelas que têm espectro não estão saturadas nesta imagem. ({1} das {2} estrelas encontradas estão saturadas.)</translation>
+    </message>
+    <message>
+      <source>All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)</source>
+      <translation>Todas as {0} estrelas que têm espectro estão saturadas nesta imagem, então não resta nenhuma da qual medir uma cor. ({1} das {2} estrelas encontradas estão saturadas.)</translation>
+    </message>
+    <message>
+      <source>This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.</source>
+      <translation>Esta imagem parece ter stretch: o fundo está bem acima do preto. O {0} precisa da imagem linear, então execute-o antes de qualquer stretch.</translation>
+    </message>
+    <message>
+      <source>If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.</source>
+      <translation>Se esta imagem já recebeu stretch, execute o {0} na imagem linear, antes de qualquer stretch. Se ela é linear, as estrelas que não estão saturadas são mais fracas que os espectros instalados: os grupos de estrelas mais fracas da Biblioteca Gaia as cobrem.</translation>
+    </message>
+    <message>
+      <source>This Image Looks Stretched</source>
+      <translation>Esta imagem parece ter stretch</translation>
+    </message>
+    <message>
+      <source>This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.</source>
+      <translation>Esta imagem parece não linear (com stretch). O {0} mede o brilho das estrelas, o que só funciona com dados lineares. Execute-o na imagem linear, antes de qualquer stretch.</translation>
+    </message>
+    <message>
+      <source>Calibrate Anyway</source>
+      <translation>Calibrar mesmo assim</translation>
+    </message>
+    <message>
+      <source>Use this only if the image is linear. On stretched data the colours come out wrong.</source>
+      <translation>Use apenas se a imagem for linear. Em dados com stretch as cores saem erradas.</translation>
+    </message>
   </context>
   <context>
     <name>_PreviewPane</name>
@@ -109526,6 +109826,153 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <translation>Com um filtro de banda estreita por canal:
 Estrelas brancas — a estrela de referência de branco sai branca (a luz estelar que passa por cada filtro define o balanço).
 Fluxo de linha igual — o mesmo fluxo de linha de emissão através de cada filtro dá o mesmo sinal em cada canal, de modo que as cores da nebulosa mostram as proporções reais entre as suas linhas; as estrelas saem tingidas.</translation>
+    </message>
+  </context>
+  <context>
+    <name>CustomKernelPanel</name>
+    <message>
+      <source>Kernel:</source>
+      <translation>Kernel:</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>Personalizado</translation>
+    </message>
+    <message>
+      <source>Size:</source>
+      <translation>Tamanho:</translation>
+    </message>
+    <message>
+      <source>Rotate 90°</source>
+      <translation>Girar 90°</translation>
+    </message>
+    <message>
+      <source>Divide by:</source>
+      <translation>Dividir por:</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>Automático</translation>
+    </message>
+    <message>
+      <source>Offset:</source>
+      <translation>Deslocamento:</translation>
+    </message>
+    <message>
+      <source>Passes:</source>
+      <translation>Passagens:</translation>
+    </message>
+    <message>
+      <source>Absolute value</source>
+      <translation>Valor absoluto</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 3×3</source>
+      <translation>Desfoque gaussiano 3×3</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 5×5</source>
+      <translation>Desfoque gaussiano 5×5</translation>
+    </message>
+    <message>
+      <source>Box blur 3×3</source>
+      <translation>Desfoque de caixa 3×3</translation>
+    </message>
+    <message>
+      <source>Motion blur, horizontal (9 px)</source>
+      <translation>Desfoque de movimento, horizontal (9 px)</translation>
+    </message>
+    <message>
+      <source>Motion blur, diagonal (5 px)</source>
+      <translation>Desfoque de movimento, diagonal (5 px)</translation>
+    </message>
+    <message>
+      <source>Sharpen</source>
+      <translation>Nitidez</translation>
+    </message>
+    <message>
+      <source>Sharpen, strong</source>
+      <translation>Nitidez, forte</translation>
+    </message>
+    <message>
+      <source>Unsharp mask 5×5</source>
+      <translation>Máscara de nitidez 5×5</translation>
+    </message>
+    <message>
+      <source>Edges, all directions</source>
+      <translation>Bordas, todas as direções</translation>
+    </message>
+    <message>
+      <source>Edges, Laplacian</source>
+      <translation>Bordas, laplaciano</translation>
+    </message>
+    <message>
+      <source>Sobel, vertical edges</source>
+      <translation>Sobel, bordas verticais</translation>
+    </message>
+    <message>
+      <source>Sobel, horizontal edges</source>
+      <translation>Sobel, bordas horizontais</translation>
+    </message>
+    <message>
+      <source>Emboss</source>
+      <translation>Relevo</translation>
+    </message>
+    <message>
+      <source>Small detail (Laplacian of Gaussian 5×5)</source>
+      <translation>Detalhe fino (laplaciano da gaussiana 5×5)</translation>
+    </message>
+    <message>
+      <source>Identity (no change)</source>
+      <translation>Identidade (sem alteração)</translation>
+    </message>
+    <message>
+      <source>Every weight is 0: there is nothing to apply.</source>
+      <translation>Todos os pesos são 0: não há nada a aplicar.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}: flat areas come out black, only changes in brightness remain.</source>
+      <translation>Os pesos somam {0}: as áreas uniformes ficam pretas, restam apenas as variações de brilho.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image keeps its brightness.</source>
+      <translation>Os pesos somam {0}, dividido por {1}: a imagem mantém seu brilho.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.</source>
+      <translation>Os pesos somam {0}, dividido por {1}: o brilho da imagem é multiplicado por {2}.</translation>
+    </message>
+    <message>
+      <source>Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.</source>
+      <translation>Kernels prontos como ponto de partida. Escolha um e depois altere qualquer peso: a lista muda para “Personalizado” assim que a grade for sua.</translation>
+    </message>
+    <message>
+      <source>Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.</source>
+      <translation>Tamanho da grade. Os pesos que você já tem ficam no centro quando a grade aumenta ou diminui. Os tamanhos são ímpares para que a grade tenha um pixel central; uma grade par deslocaria a imagem em meio pixel.</translation>
+    </message>
+    <message>
+      <source>Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.</source>
+      <translation>Gira a grade um quarto de volta no sentido horário. Assim, um único kernel de Sobel, de relevo ou de desfoque de movimento dá todas as direções.</translation>
+    </message>
+    <message>
+      <source>The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.</source>
+      <translation>Os pesos. A grade é colocada sobre a imagem como você a vê, centrada em cada pixel por vez (a célula em negrito): cada pixel sob a grade é multiplicado pelo seu peso, e a soma se torna o novo pixel. Clique em uma célula e digite; Tab passa para a próxima. Frações como 1/16 funcionam. Azul = acima de 0, vermelho = abaixo de 0.</translation>
+    </message>
+    <message>
+      <source>The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.</source>
+      <translation>A soma é dividida por este número. “Automático” usa a soma dos pesos, de modo que a imagem mantém seu brilho (um desfoque 1-2-1 é dividido por 16). Quando os pesos somam 0, como nos kernels de bordas, “Automático” divide por 1.</translation>
+    </message>
+    <message>
+      <source>Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.</source>
+      <translation>Somado a cada pixel do resultado. 0.5 transforma um kernel de bordas ou de relevo em um relevo cinza que mostra os dois lados de uma borda. Padrão: 0.</translation>
+    </message>
+    <message>
+      <source>How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.</source>
+      <translation>Quantas vezes o kernel é aplicado. Várias passagens de um desfoque pequeno agem como um desfoque maior: 8 passagens do gaussiano 3×3 dão um desfoque de cerca de 5 pixels de largura. Mantenha 1 para kernels de nitidez e de bordas, que crescem rápido quando repetidos.</translation>
+    </message>
+    <message>
+      <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
+      <translation>Mantém os dois lados de uma borda: os resultados negativos se tornam positivos em vez de pretos. Use com kernels de bordas (Sobel, laplaciano), por exemplo para criar uma máscara de bordas.</translation>
     </message>
   </context>
 </TS>

@@ -641,11 +641,12 @@ class FileMixin:
         # One-stop "All Supported" plus focused groups the user can switch to
         filters = (
             "All Supported (*.png *.jpg *.jpeg *.webp *.tif *.tiff "
-            "*.fits *.fit *.fts *.fits.gz *.fit.gz *.fz *.xisf *.syq *.pdf "
+            "*.fits *.fit *.fts *.fits.gz *.fit.gz *.fz *.xisf *.syq *.asdf *.pdf "
             "*.cr2 *.cr3 *.nef *.arw *.dng *.raf *.orf *.rw2 *.pef *.psb *.psd);;"
             "PDF (*.pdf);;"
-            "Astro (FITS/XISF/SYQ) (*.xisf *.syq *.fits *.fit *.fts *.fits.gz *.fit.gz *.fz);;"
+            "Astro (FITS/XISF/SYQ/ASDF) (*.xisf *.syq *.asdf *.fits *.fit *.fts *.fits.gz *.fit.gz *.fz);;"
             "SYQ (SyQon) (*.syq);;"
+            "ASDF (Roman Space Telescope) (*.asdf);;"
             "RAW Images (*.cr2 *.cr3 *.nef *.arw *.dng *.raf *.orf *.rw2 *.pef);;"
             "Photoshop Documents (*.psb *.psd);;"
             "Common Images (*.png *.jpg *.jpeg *.webp *.tif *.tiff);;"

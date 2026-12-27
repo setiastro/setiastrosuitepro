@@ -72,6 +72,7 @@ AVAILABLE_LIBRARIES: Dict[str, List[LibSpec]] = {
     ],
     "image formats & camera raw": [
         LibSpec("xisf"),
+        LibSpec("asdf", note="ASDF (Roman Space Telescope)"),
         LibSpec("rawpy"),
     ],
     "utilities": [

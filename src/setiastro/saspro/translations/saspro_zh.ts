@@ -14362,6 +14362,30 @@ The slider PSF is used instead.</source>
       <source>Save as FITS…</source>
       <translation>另存为 FITS…</translation>
     </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>卷积方式：</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>PSF 滑块</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>自定义内核（网格）</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>PSF 滑块：使用平滑的星形内核进行模糊，由半径、形状、纵横比和旋转决定。自定义内核：填写您自己的权重网格，或从现成的内核开始（模糊、锐化、边缘、浮雕、Sobel）。</translation>
+    </message>
+    <message>
+      <source>The kernel the next Preview uses: one square per weight, blue above 0, red below 0.</source>
+      <translation>下一次预览使用的内核：每个权重一个方块，大于 0 为蓝色，小于 0 为红色。</translation>
+    </message>
+    <message>
+      <source>Every weight in the kernel is 0: there is nothing to apply.</source>
+      <translation>内核中的所有权重均为 0：没有可应用的内容。</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityDialogPro</name>
@@ -15140,6 +15164,14 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
       <translation>要去除的模糊宽度，单位为像素（与本图像同样模糊的一个点的半高全宽）。</translation>
+    </message>
+    <message>
+      <source>Link</source>
+      <translation>联动</translation>
+    </message>
+    <message>
+      <source>Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.</source>
+      <translation>让亮度降噪和色彩降噪一起移动，作为同一个量：改动任一滑块，另一个随之变化。取消勾选即可分别设置。</translation>
     </message>
   </context>
   <context>
@@ -21907,6 +21939,18 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
     <message>
       <source>Copy Image</source>
       <translation>复制图像</translation>
+    </message>
+    <message>
+      <source>Display-Stretch Off</source>
+      <translation>显示拉伸已关闭</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is off for this view, so you see the pixels as they are.
+
+Click to turn Display-Stretch back on for this view.</source>
+      <translation>此视图的显示拉伸已关闭，您看到的是像素的原样。
+
+点击可为此视图重新开启显示拉伸。</translation>
     </message>
   </context>
   <context>
@@ -38370,6 +38414,70 @@ so a re-stack does not pay it again.</source>
       <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
       <translation>（注：有 {0} 个文件的 FITS 文件头无法读取；这些帧已计入，但其元数据为 'Unknown'。）</translation>
     </message>
+    <message>
+      <source>Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.</source>
+      <translation>为每个亮场计算底数，而不使用设定的数值：刚好足以把其天空最暗的部分抬到零以上；如果天空已经高于零，则不添加。最多不超过 1000 ADU。日志会列出实际使用的数值。</translation>
+    </message>
+    <message>
+      <source>auto</source>
+      <translation>自动</translation>
+    </message>
+    <message>
+      <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
+      <translation>当一帧拟合出的梯度幅度小于其天空水平的此比例时（0.010 = 1%），该帧保持不变。校准时添加的底数不计入天空。</translation>
+    </message>
+    <message>
+      <source>Stacking Run in Progress</source>
+      <translation>叠加正在进行</translation>
+    </message>
+    <message>
+      <source>A stacking run is still working.</source>
+      <translation>一次叠加仍在运行。</translation>
+    </message>
+    <message>
+      <source>Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.</source>
+      <translation>停止本次叠加并关闭 Stacking Suite？叠加停止后窗口立即关闭。</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>停止并关闭</translation>
+    </message>
+    <message>
+      <source>Keep Running</source>
+      <translation>继续运行</translation>
+    </message>
+    <message>
+      <source>Align colour channels:</source>
+      <translation>对齐颜色通道:</translation>
+    </message>
+    <message>
+      <source>On the master</source>
+      <translation>在主场上</translation>
+    </message>
+    <message>
+      <source>Every frame + the master</source>
+      <translation>每帧 + 主场</translation>
+    </message>
+    <message>
+      <source>Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.
+
+On the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.
+
+Every frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.</source>
+      <translation>仅限彩色（单次彩色）叠加。红色和蓝色会稍微偏离绿色：来自镜头或校正镜的横向色差（每帧相同），以及随目标下沉而变化的大气色散。
+
+在主场上：对完成的主场做 RGB Align 的 EDGE 拟合。速度快；去除镜头部分和整夜的平均色散。
+
+每帧 + 主场：另外在每一帧上测量红色和蓝色相对于绿色的偏移，并在该帧的配准变换中移动它们，因此不会重复重采样，整夜变化的色散也不会使颜色模糊。配准耗时更长，drizzle 会分别放置每个通道。</translation>
+    </message>
+    <message>
+      <source>colour channels aligned on the master</source>
+      <translation>颜色通道已在主场上对齐</translation>
+    </message>
+    <message>
+      <source>colour channels aligned per frame</source>
+      <translation>颜色通道已逐帧对齐</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -49465,6 +49573,22 @@ sym4/sym8 = 近似对称，适合星云。</translation>
     <message>
       <source>soft = smoother.  hard = sharper edges, may ring.</source>
       <translation>soft = 更平滑。  hard = 边缘更锐利，可能产生振铃。</translation>
+    </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>卷积方式：</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>PSF 滑块</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>自定义内核（网格）</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>PSF 滑块：使用平滑的星形内核进行模糊。自定义内核：您自己的权重网格，或现成的内核（模糊、锐化、边缘、浮雕、Sobel）。</translation>
     </message>
   </context>
   <context>
@@ -68881,6 +69005,10 @@ Linear, plate-solved panels work best.</source>
       <source>Pedestal Removal</source>
       <translation>底数移除</translation>
     </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>固定值</translation>
+    </message>
   </context>
   <context>
     <name>PerfectPalettePicker</name>
@@ -73233,6 +73361,26 @@ cold/hot outliers without eating real signal.</source>
     <message>
       <source>Preview of the result. Mouse wheel zooms, drag pans.</source>
       <translation>结果预览。鼠标滚轮缩放，拖动平移。</translation>
+    </message>
+    <message>
+      <source>• Fixed value — subtracts the amount you enter, in 16-bit ADU,
+  such as the pedestal the Stacking Suite added.</source>
+      <translation>• 固定值 — 减去您输入的数值，以 16 位 ADU 为单位，
+  例如 Stacking Suite 添加的底数。</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>数值 (ADU)：</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel, in 16-bit ADU
+(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's
+Pedestal uses the same units, so entering the pedestal it added
+removes exactly that much.</source>
+      <translation>从每个通道减去的数值，以 16 位 ADU 为单位
+（在 SASpro 的 0-1 范围中为该值 / 65535）。Stacking Suite 的
+底数 使用相同的单位，因此输入它添加的底数，
+就会正好减去这么多。</translation>
     </message>
   </context>
   <context>
@@ -94829,6 +94977,110 @@ Choose how to get started:</source>
       <source>SASpro could not find the tool this step uses ({0}). It may be a script that is no longer in your scripts folder, or a tool this version of SASpro does not have. Replace the step with another tool.</source>
       <translation>SASpro 找不到此步骤使用的工具（{0}）。它可能是已不在您脚本文件夹中的脚本，或是此版本 SASpro 没有的工具。请用其他工具替换此步骤。</translation>
     </message>
+    <message>
+      <source>'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.</source>
+      <translation>“{0}”会将多个泳道汇合在一起，全部运行 无法替您完成这一步。请合并这些图像，并将结果保留为当前图像。</translation>
+    </message>
+    <message>
+      <source>'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>“{0}”没有改变图像：它可能已被取消，或运行失败（请查看 系统日志）。请用 打开步骤 重新运行它，或单击 标记为完成 跳过它，然后单击 全部运行 继续。</translation>
+    </message>
+    <message>
+      <source>'{0}' failed:
+
+{1}
+
+Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>“{0}”失败：
+
+{1}
+
+请用 打开步骤 重新运行它，或单击 标记为完成 跳过它，然后单击 全部运行 继续。</translation>
+    </message>
+    <message>
+      <source>'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.</source>
+      <translation>“{0}”没有保存的设置，因此 全部运行 无法自动运行它。请在 工作流助手 中右键单击该步骤并选择 编辑预设…，为它保存设置，然后再次单击 全部运行。或者打开该步骤，自己运行它。</translation>
+    </message>
+    <message>
+      <source>'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.</source>
+      <translation>“{0}”没有关联任何工具，因此没有可运行的内容。请单击 标记为完成，然后单击 全部运行 继续。</translation>
+    </message>
+    <message>
+      <source>'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.</source>
+      <translation>“{0}”是在多个工具之间选择的选项组，因此 全部运行 把它留给您处理。请打开它并选一个工具。</translation>
+    </message>
+    <message>
+      <source>'{0}' opened its tool window instead of running on its own. Finish it there.</source>
+      <translation>“{0}”打开了它的工具窗口，而没有自动运行。请在该窗口中完成它。</translation>
+    </message>
+    <message>
+      <source>'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.</source>
+      <translation>“{0}”需要使用另一个泳道的图像，因此 全部运行 把它留给您处理。请打开它并运行。</translation>
+    </message>
+    <message>
+      <source>Click the image to run the workflow on, so it is the active image, then click Run All.</source>
+      <translation>请单击要运行工作流程的图像，使其成为当前图像，然后单击 全部运行。</translation>
+    </message>
+    <message>
+      <source>Every step is already ticked off. Click Reset Progress to run the workflow again.</source>
+      <translation>所有步骤都已勾掉。请单击 重置进度 以再次运行工作流程。</translation>
+    </message>
+    <message>
+      <source>Run All</source>
+      <translation>全部运行</translation>
+    </message>
+    <message>
+      <source>Run All Paused</source>
+      <translation>全部运行已暂停</translation>
+    </message>
+    <message>
+      <source>Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.</source>
+      <translation>全部运行 不知道泳道“{0}”要处理哪张图像：没有前面的步骤分支到该泳道。请单击那张图像，使其成为当前图像，然后单击 全部运行。</translation>
+    </message>
+    <message>
+      <source>Run All finished. Steps run: {0}.</source>
+      <translation>全部运行已完成。已运行步骤：{0}。</translation>
+    </message>
+    <message>
+      <source>Run All paused at '{0}'. Steps run: {1}.</source>
+      <translation>全部运行已在“{0}”处暂停。已运行步骤：{1}。</translation>
+    </message>
+    <message>
+      <source>Run All stopped. Steps run: {0}.</source>
+      <translation>全部运行已停止。已运行步骤：{0}。</translation>
+    </message>
+    <message>
+      <source>Run All stopped: {0}</source>
+      <translation>全部运行已停止：{0}</translation>
+    </message>
+    <message>
+      <source>Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.</source>
+      <translation>在当前图像上依次运行所有未完成的步骤，无需打开各个工具。在泳道分支处，该泳道会获得一份自己的图像副本。全部运行 遇到无法自动运行的步骤时会停下并说明原因：处理好该步骤，单击 标记为完成，然后再次单击 全部运行 继续。</translation>
+    </message>
+    <message>
+      <source>Running step {0} of {1}: {2}</source>
+      <translation>正在运行第 {0} 步（共 {1} 步）：{2}</translation>
+    </message>
+    <message>
+      <source>SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.</source>
+      <translation>SASpro 找不到“{0}”使用的工具。请打开该步骤以替换或跳过它，然后单击 全部运行。</translation>
+    </message>
+    <message>
+      <source>Stopping after this step…</source>
+      <translation>将在此步骤完成后停止…</translation>
+    </message>
+    <message>
+      <source>When it is done, click Mark Complete, then Run All to carry on.</source>
+      <translation>完成后，请单击 标记为完成，然后单击 全部运行 继续。</translation>
+    </message>
+    <message>
+      <source>■  Stop</source>
+      <translation>■  停止</translation>
+    </message>
+    <message>
+      <source>▶  Run All</source>
+      <translation>▶  全部运行</translation>
+    </message>
   </context>
   <context>
     <name>ZeroPointPlotsDialog</name>
@@ -98480,6 +98732,18 @@ Higher = fewer stars. Only used when model = EDGE.</source>
     <message>
       <source>On: a separate pedestal for R, G and B (also removes a background color cast). Off: one pedestal across all channels.</source>
       <translation>开启：R、G 和 B 各自使用单独的底噪（同时去除背景色偏）。关闭：所有通道使用同一个底噪。</translation>
+    </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>固定值</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>数值 (ADU)：</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.</source>
+      <translation>从每个通道减去的数值（仅 固定值），以 16 位 ADU 为单位：与 Stacking Suite 的 底数 单位相同。</translation>
     </message>
   </context>
   <context>
@@ -104889,6 +105153,42 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Opens the Gaia Local Library, where more Gaia XP spectra can be installed. Calibrate again once they are in.</source>
       <translation>打开 Gaia 本地库，可在其中安装更多 Gaia XP 光谱。安装完成后再次校准。</translation>
     </message>
+    <message>
+      <source>Calibration Stars Are Saturated</source>
+      <translation>校准恒星已饱和</translation>
+    </message>
+    <message>
+      <source>Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)</source>
+      <translation>在这幅图像中，{0} 颗有光谱的恒星里只有 {3} 颗没有饱和。（找到的 {2} 颗恒星中有 {1} 颗已饱和。）</translation>
+    </message>
+    <message>
+      <source>All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)</source>
+      <translation>这幅图像中全部 {0} 颗有光谱的恒星都已饱和，因此没有可用于测量颜色的恒星。（找到的 {2} 颗恒星中有 {1} 颗已饱和。）</translation>
+    </message>
+    <message>
+      <source>This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.</source>
+      <translation>这幅图像看起来已拉伸：其背景明显高于黑色。{0} 需要线性图像，请在任何拉伸之前运行它。</translation>
+    </message>
+    <message>
+      <source>If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.</source>
+      <translation>如果这幅图像已拉伸，请改为在拉伸之前的线性图像上运行 {0}。如果它是线性的，那么未饱和的恒星比已安装的光谱更暗：Gaia 库中更暗的分组涵盖了它们。</translation>
+    </message>
+    <message>
+      <source>This Image Looks Stretched</source>
+      <translation>这幅图像看起来已拉伸</translation>
+    </message>
+    <message>
+      <source>This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.</source>
+      <translation>这幅图像看起来是非线性的（已拉伸）。{0} 测量恒星的亮度，这只对线性数据有效。请在任何拉伸之前，在线性图像上运行它。</translation>
+    </message>
+    <message>
+      <source>Calibrate Anyway</source>
+      <translation>仍然校准</translation>
+    </message>
+    <message>
+      <source>Use this only if the image is linear. On stretched data the colours come out wrong.</source>
+      <translation>仅当图像为线性时使用。在已拉伸的数据上，颜色会出错。</translation>
+    </message>
   </context>
   <context>
     <name>_PreviewPane</name>
@@ -109231,6 +109531,153 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <translation>每个通道各使用一个窄带滤镜时：
 白色恒星 — 白色参考星呈现为白色（由穿过各滤镜的星光决定平衡）。
 谱线通量相等 — 通过各滤镜的相同发射线通量在各通道中产生相同的信号，因此星云的颜色显示其真实的谱线比；恒星会带有色调。</translation>
+    </message>
+  </context>
+  <context>
+    <name>CustomKernelPanel</name>
+    <message>
+      <source>Kernel:</source>
+      <translation>内核：</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>自定义</translation>
+    </message>
+    <message>
+      <source>Size:</source>
+      <translation>大小：</translation>
+    </message>
+    <message>
+      <source>Rotate 90°</source>
+      <translation>旋转 90°</translation>
+    </message>
+    <message>
+      <source>Divide by:</source>
+      <translation>除以：</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>自动</translation>
+    </message>
+    <message>
+      <source>Offset:</source>
+      <translation>偏移：</translation>
+    </message>
+    <message>
+      <source>Passes:</source>
+      <translation>处理遍数：</translation>
+    </message>
+    <message>
+      <source>Absolute value</source>
+      <translation>绝对值</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 3×3</source>
+      <translation>高斯模糊 3×3</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 5×5</source>
+      <translation>高斯模糊 5×5</translation>
+    </message>
+    <message>
+      <source>Box blur 3×3</source>
+      <translation>方框模糊 3×3</translation>
+    </message>
+    <message>
+      <source>Motion blur, horizontal (9 px)</source>
+      <translation>运动模糊，水平 (9 px)</translation>
+    </message>
+    <message>
+      <source>Motion blur, diagonal (5 px)</source>
+      <translation>运动模糊，对角 (5 px)</translation>
+    </message>
+    <message>
+      <source>Sharpen</source>
+      <translation>锐化</translation>
+    </message>
+    <message>
+      <source>Sharpen, strong</source>
+      <translation>锐化，强</translation>
+    </message>
+    <message>
+      <source>Unsharp mask 5×5</source>
+      <translation>USM 锐化 5×5</translation>
+    </message>
+    <message>
+      <source>Edges, all directions</source>
+      <translation>边缘，所有方向</translation>
+    </message>
+    <message>
+      <source>Edges, Laplacian</source>
+      <translation>边缘，拉普拉斯</translation>
+    </message>
+    <message>
+      <source>Sobel, vertical edges</source>
+      <translation>Sobel，垂直边缘</translation>
+    </message>
+    <message>
+      <source>Sobel, horizontal edges</source>
+      <translation>Sobel，水平边缘</translation>
+    </message>
+    <message>
+      <source>Emboss</source>
+      <translation>浮雕</translation>
+    </message>
+    <message>
+      <source>Small detail (Laplacian of Gaussian 5×5)</source>
+      <translation>细小细节（高斯拉普拉斯 5×5）</translation>
+    </message>
+    <message>
+      <source>Identity (no change)</source>
+      <translation>恒等（无变化）</translation>
+    </message>
+    <message>
+      <source>Every weight is 0: there is nothing to apply.</source>
+      <translation>所有权重均为 0：没有可应用的内容。</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}: flat areas come out black, only changes in brightness remain.</source>
+      <translation>权重之和为 {0}：平坦区域变为黑色，只保留亮度变化。</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image keeps its brightness.</source>
+      <translation>权重之和为 {0}，除以 {1}：图像保持原有亮度。</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.</source>
+      <translation>权重之和为 {0}，除以 {1}：图像亮度变为原来的 {2}×。</translation>
+    </message>
+    <message>
+      <source>Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.</source>
+      <translation>可作为起点的现成内核。选择一个，然后修改任意权重：一旦网格成为您自己的，列表就会切换为“自定义”。</translation>
+    </message>
+    <message>
+      <source>Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.</source>
+      <translation>网格的大小。网格变大或变小时，已有的权重保持在中间。大小均为奇数，这样网格才有中心像素；偶数网格会使图像偏移半个像素。</translation>
+    </message>
+    <message>
+      <source>Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.</source>
+      <translation>将网格顺时针旋转四分之一圈。这样，一个 Sobel、浮雕或运动模糊内核就能得到各个方向。</translation>
+    </message>
+    <message>
+      <source>The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.</source>
+      <translation>权重。网格按您看到的样子覆盖在图像上，依次以每个像素为中心（粗体单元格）：网格下的每个像素乘以其权重，总和成为新的像素。单击单元格并输入；Tab 键移到下一个。可以使用 1/16 这样的分数。蓝色 = 大于 0，红色 = 小于 0。</translation>
+    </message>
+    <message>
+      <source>The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.</source>
+      <translation>总和除以该数字。“自动”使用权重之和，因此图像保持原有亮度（1-2-1 模糊除以 16）。当权重之和为 0 时（如边缘内核），“自动”除以 1。</translation>
+    </message>
+    <message>
+      <source>Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.</source>
+      <translation>加到结果的每个像素上。0.5 可将边缘或浮雕内核变成灰色浮雕，显示边缘的两侧。默认 0。</translation>
+    </message>
+    <message>
+      <source>How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.</source>
+      <translation>内核应用的次数。小模糊多次处理相当于一次较大的模糊：3×3 高斯处理 8 遍可得到约 5 像素宽的模糊。锐化和边缘内核请保持为 1，重复时它们会迅速增大。</translation>
+    </message>
+    <message>
+      <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
+      <translation>保留边缘的两侧：负值结果变为正值，而不是黑色。与边缘内核（Sobel、拉普拉斯）一起使用，例如用于创建边缘蒙版。</translation>
     </message>
   </context>
 </TS>

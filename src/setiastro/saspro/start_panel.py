@@ -70,7 +70,6 @@ MAX_TILES = 8
 # which tool first.
 DEFAULT_TILES = ("open", "workflows", "blink", "whats_in_my_sky",
                  "sp.deep_sky", "sp.mosaics", "planetary_stacker")
-LINEAR_MEDIAN = 0.08             # as first_steps_tour: below this, unstretched
 
 
 def _t(text: str) -> str:
@@ -169,12 +168,15 @@ def render_thumbnail(image) -> QImage | None:
         if top > 1.0:
             a /= top
     np.clip(a, 0.0, 1.0, out=a)
+    # Before the averaging below: it takes the stars the test reads.
+    from setiastro.saspro.first_steps_tour import looks_linear
+    linear = looks_linear(a)
     scale = max(w / a.shape[1], h / a.shape[0])
     size = (max(w, round(a.shape[1] * scale)), max(h, round(a.shape[0] * scale)))
     a = cv2.resize(a, size, interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR)
     y, x = (a.shape[0] - h) // 2, (a.shape[1] - w) // 2
     a = a[y:y + h, x:x + w]
-    if float(np.median(a)) < LINEAR_MEDIAN:
+    if linear:
         from setiastro.saspro.autostretch import autostretch
         a = np.asarray(autostretch(np.ascontiguousarray(a), 0.25), dtype=np.float32)
         if a.max() > 1.0:

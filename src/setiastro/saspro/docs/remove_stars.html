@@ -104,10 +104,14 @@ classic vs 2.5+ command style. It may be a wrapper script that sets up a GPU
 runtime and then runs StarNet: SASpro runs the wrapper, takes the command style
 from the StarNet program the wrapper names, and runs in that program's folder.
 The StarNet Progress window's first line says which program ran.</div>
-<p>StarNet asks whether the current image is <b>linear</b>, with the likely answer
-preselected (a background near black reads as linear). If yes, SASpro applies
-the temporary stretch (&sect;2.1) before handing the frame to StarNet and inverts
-it on the way back; if no, the image is passed through as-is. A progress window
+<p>StarNet needs to know whether the image is <b>linear</b>, and SASpro reads
+that from the image: in a stretched image the brightest parts sit far above the
+background, in linear data they do not. A linear image gets the temporary
+stretch (&sect;2.1) before it goes to StarNet, inverted on the way back; a
+stretched image is passed through as-is. The log says which it was. SASpro
+only asks when the image does not say: fairly bright parts over a dark
+background, which is linear data with a bright object in it or a very light
+stretch; <b>Yes</b> is preselected there. A progress window
 streams StarNet's own output, and a stars-only image is produced alongside the
 starless result.</p>
 

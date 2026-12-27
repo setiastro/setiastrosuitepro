@@ -14182,6 +14182,30 @@ The slider PSF is used instead.</source>
       <source>Save as FITS…</source>
       <translation>FITS として保存…</translation>
     </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>畳み込みに使用:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>PSF スライダー</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>カスタムカーネル (グリッド)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>PSF スライダー: 半径、形状、アスペクト比、回転で決まる滑らかな星形のカーネルでぼかします。カスタムカーネル: 独自の重みグリッドを入力するか、既製のカーネル (ぼかし、シャープ化、エッジ、エンボス、Sobel) から始めます。</translation>
+    </message>
+    <message>
+      <source>The kernel the next Preview uses: one square per weight, blue above 0, red below 0.</source>
+      <translation>次の「プレビュー」に使用されるカーネル: 重み 1 つにつき 1 マス、0 より大きい値は青、0 より小さい値は赤。</translation>
+    </message>
+    <message>
+      <source>Every weight in the kernel is 0: there is nothing to apply.</source>
+      <translation>カーネルの重みがすべて 0 です: 適用するものがありません。</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityDialogPro</name>
@@ -14960,6 +14984,14 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
       <translation>取り除くぼけの幅 (ピクセル単位)。この画像と同じようにぼけた点の半値全幅です。</translation>
+    </message>
+    <message>
+      <source>Link</source>
+      <translation>連動</translation>
+    </message>
+    <message>
+      <source>Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.</source>
+      <translation>輝度ノイズ除去とカラーノイズ除去を 1 つの量として一緒に動かします。どちらかのスライダーを変えると、もう一方も追従します。別々に設定するにはチェックを外してください。</translation>
     </message>
   </context>
   <context>
@@ -21727,6 +21759,18 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
     <message>
       <source>Copy Image</source>
       <translation>画像をコピー</translation>
+    </message>
+    <message>
+      <source>Display-Stretch Off</source>
+      <translation>Display-Stretch オフ</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is off for this view, so you see the pixels as they are.
+
+Click to turn Display-Stretch back on for this view.</source>
+      <translation>このビューの Display-Stretch はオフです。ピクセルをそのまま表示しています。
+
+クリックすると、このビューの Display-Stretch を再びオンにします。</translation>
     </message>
   </context>
   <context>
@@ -38154,6 +38198,70 @@ so a re-stack does not pay it again.</source>
       <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
       <translation>(注: {0} 個のファイルの FITS ヘッダーを読み取れませんでした。これらのフレームはカウントされますが、メタデータは 'Unknown' になります。)</translation>
     </message>
+    <message>
+      <source>Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.</source>
+      <translation>値を使う代わりに、ライトごとにペデスタルを求めます。そのライトの空の最も暗い部分がゼロを上回るのにちょうど必要な分だけ加え、空がすでにゼロを上回っていれば何も加えません。1000 ADU を超えることはありません。使用した値はログに記録されます。</translation>
+    </message>
+    <message>
+      <source>auto</source>
+      <translation>自動</translation>
+    </message>
+    <message>
+      <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
+      <translation>フィットしたグラデーションの幅が空のレベルに対してこの割合未満のフレームは、変更されません (0.010 = 1%)。キャリブレーションで加えたペデスタルは空には数えません。</translation>
+    </message>
+    <message>
+      <source>Stacking Run in Progress</source>
+      <translation>スタッキングを実行中</translation>
+    </message>
+    <message>
+      <source>A stacking run is still working.</source>
+      <translation>スタッキングがまだ実行中です。</translation>
+    </message>
+    <message>
+      <source>Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.</source>
+      <translation>実行を停止して Stacking Suite を閉じますか？実行が停止するとすぐにウィンドウが閉じます。</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>停止して閉じる</translation>
+    </message>
+    <message>
+      <source>Keep Running</source>
+      <translation>実行を続ける</translation>
+    </message>
+    <message>
+      <source>Align colour channels:</source>
+      <translation>カラーチャンネルを揃える:</translation>
+    </message>
+    <message>
+      <source>On the master</source>
+      <translation>マスターで</translation>
+    </message>
+    <message>
+      <source>Every frame + the master</source>
+      <translation>各フレーム + マスター</translation>
+    </message>
+    <message>
+      <source>Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.
+
+On the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.
+
+Every frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.</source>
+      <translation>カラー（ワンショットカラー）スタックのみ。赤と青は緑から少しずれます。原因は、レンズやコレクターの倍率色収差（どのフレームでも同じ）と、対象が沈むにつれて変わる大気分散です。
+
+マスターで: 完成したマスターに RGB Align の EDGE フィットをかけます。高速で、レンズ由来の分と一晩の平均的な分散を取り除きます。
+
+各フレーム + マスター: さらに各フレームで赤と青を緑に対して測定し、そのフレームの位置合わせ変換の中で移動させます。再サンプリングは一度だけで、夜の間に変化した分散が色をにじませることもありません。位置合わせに時間がかかり、ドリズルは各チャンネルを個別に配置します。</translation>
+    </message>
+    <message>
+      <source>colour channels aligned on the master</source>
+      <translation>カラーチャンネル: マスターで整列</translation>
+    </message>
+    <message>
+      <source>colour channels aligned per frame</source>
+      <translation>カラーチャンネル: フレームごとに整列</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -49280,6 +49388,22 @@ sym4/sym8 = ほぼ対称で、星雲に適しています。</translation>
     <message>
       <source>soft = smoother.  hard = sharper edges, may ring.</source>
       <translation>soft = より滑らか。hard = エッジがシャープ、リンギングが出る場合あり。</translation>
+    </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>畳み込みに使用:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>PSF スライダー</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>カスタムカーネル (グリッド)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>PSF スライダー: 滑らかな星形のカーネルでぼかします。カスタムカーネル: 独自の重みグリッド、または既製のカーネル (ぼかし、シャープ化、エッジ、エンボス、Sobel)。</translation>
     </message>
   </context>
   <context>
@@ -68696,6 +68820,10 @@ Linear, plate-solved panels work best.</source>
       <source>Pedestal Removal</source>
       <translation>ペデスタル除去</translation>
     </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>固定値</translation>
+    </message>
   </context>
   <context>
     <name>PerfectPalettePicker</name>
@@ -73048,6 +73176,26 @@ cold/hot outliers without eating real signal.</source>
     <message>
       <source>Preview of the result. Mouse wheel zooms, drag pans.</source>
       <translation>結果のプレビュー。マウスホイールでズーム、ドラッグでパンします。</translation>
+    </message>
+    <message>
+      <source>• Fixed value — subtracts the amount you enter, in 16-bit ADU,
+  such as the pedestal the Stacking Suite added.</source>
+      <translation>• 固定値 — 入力した量を 16 ビット ADU 単位で減算します。
+  Stacking Suite が加えたペデスタルなどに使います。</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>値 (ADU):</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel, in 16-bit ADU
+(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's
+Pedestal uses the same units, so entering the pedestal it added
+removes exactly that much.</source>
+      <translation>各チャネルから減算する量 (16 ビット ADU 単位。
+SASpro の 0-1 スケールでは値 / 65535)。Stacking Suite の
+「ペデスタル」も同じ単位なので、そこで加えたペデスタルを入力すると、
+ちょうどその分だけ除去されます。</translation>
     </message>
   </context>
   <context>
@@ -94643,6 +94791,110 @@ Choose how to get started:</source>
       <source>SASpro could not find the tool this step uses ({0}). It may be a script that is no longer in your scripts folder, or a tool this version of SASpro does not have. Replace the step with another tool.</source>
       <translation>このステップで使用するツール ({0}) が見つかりませんでした。スクリプトフォルダーにもう存在しないスクリプトか、このバージョンの SASpro にないツールの可能性があります。ステップを別のツールに置き換えてください。</translation>
     </message>
+    <message>
+      <source>'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.</source>
+      <translation>'{0}' はレーンを合流させるステップのため、「すべて実行」では代わりに処理できません。画像を合成し、その結果をアクティブな画像にしておいてください。</translation>
+    </message>
+    <message>
+      <source>'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>'{0}' は画像を変更しませんでした。キャンセルされたか、失敗した可能性があります (システム ログを参照してください)。「ステップを開く」でもう一度実行するか、「完了にする」をクリックしてスキップし、その後「すべて実行」で続けてください。</translation>
+    </message>
+    <message>
+      <source>'{0}' failed:
+
+{1}
+
+Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>'{0}' が失敗しました:
+
+{1}
+
+「ステップを開く」でもう一度実行するか、「完了にする」をクリックしてスキップし、その後「すべて実行」で続けてください。</translation>
+    </message>
+    <message>
+      <source>'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.</source>
+      <translation>'{0}' には保存された設定がないため、「すべて実行」では自動で実行できません。ワークフローアシスタントでステップを右クリックし、「プリセットを編集…」を選んで設定を保存してから、もう一度「すべて実行」をクリックしてください。または、ステップを開いて自分で実行してください。</translation>
+    </message>
+    <message>
+      <source>'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.</source>
+      <translation>'{0}' にはツールが割り当てられていないため、実行するものがありません。「完了にする」をクリックしてから、「すべて実行」で続けてください。</translation>
+    </message>
+    <message>
+      <source>'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.</source>
+      <translation>'{0}' は複数のツールから選ぶ選択肢なので、「すべて実行」では処理しません。開いて 1 つ選んでください。</translation>
+    </message>
+    <message>
+      <source>'{0}' opened its tool window instead of running on its own. Finish it there.</source>
+      <translation>'{0}' は自動で実行されず、ツールウィンドウが開きました。そのウィンドウで完了させてください。</translation>
+    </message>
+    <message>
+      <source>'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.</source>
+      <translation>'{0}' は別のレーンの画像を使うため、「すべて実行」では処理しません。開いて実行してください。</translation>
+    </message>
+    <message>
+      <source>Click the image to run the workflow on, so it is the active image, then click Run All.</source>
+      <translation>ワークフローを実行する画像をクリックしてアクティブな画像にしてから、「すべて実行」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>Every step is already ticked off. Click Reset Progress to run the workflow again.</source>
+      <translation>すべてのステップは既にチェック済みです。ワークフローをもう一度実行するには、「進行状況をリセット」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>Run All</source>
+      <translation>すべて実行</translation>
+    </message>
+    <message>
+      <source>Run All Paused</source>
+      <translation>すべて実行を一時停止しました</translation>
+    </message>
+    <message>
+      <source>Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.</source>
+      <translation>「すべて実行」では、レーン '{0}' がどの画像を処理するのかわかりません。このレーンに分岐する前のステップがありません。その画像をクリックしてアクティブな画像にしてから、「すべて実行」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>Run All finished. Steps run: {0}.</source>
+      <translation>「すべて実行」が完了しました。実行したステップ: {0}。</translation>
+    </message>
+    <message>
+      <source>Run All paused at '{0}'. Steps run: {1}.</source>
+      <translation>「すべて実行」は '{0}' で一時停止しました。実行したステップ: {1}。</translation>
+    </message>
+    <message>
+      <source>Run All stopped. Steps run: {0}.</source>
+      <translation>「すべて実行」を停止しました。実行したステップ: {0}。</translation>
+    </message>
+    <message>
+      <source>Run All stopped: {0}</source>
+      <translation>「すべて実行」が停止しました: {0}</translation>
+    </message>
+    <message>
+      <source>Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.</source>
+      <translation>アクティブな画像に対して、未完了のステップをツールを開かずに順番にすべて実行します。レーンが分岐する箇所では、そのレーンに画像の専用コピーが渡されます。自動で実行できないステップがあると、「すべて実行」はそこで停止して理由を表示します。そのステップを処理して「完了にする」をクリックし、もう一度「すべて実行」をクリックすると続きを実行します。</translation>
+    </message>
+    <message>
+      <source>Running step {0} of {1}: {2}</source>
+      <translation>ステップ {0} / {1} を実行中: {2}</translation>
+    </message>
+    <message>
+      <source>SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.</source>
+      <translation>SASpro は '{0}' が使用するツールを見つけられませんでした。ステップを開いて置き換えるかスキップしてから、「すべて実行」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>Stopping after this step…</source>
+      <translation>このステップの後で停止します…</translation>
+    </message>
+    <message>
+      <source>When it is done, click Mark Complete, then Run All to carry on.</source>
+      <translation>完了したら「完了にする」をクリックし、その後「すべて実行」で続けてください。</translation>
+    </message>
+    <message>
+      <source>■  Stop</source>
+      <translation>■  停止</translation>
+    </message>
+    <message>
+      <source>▶  Run All</source>
+      <translation>▶  すべて実行</translation>
+    </message>
   </context>
   <context>
     <name>ZeroPointPlotsDialog</name>
@@ -98294,6 +98546,18 @@ Higher = fewer stars. Only used when model = EDGE.</source>
     <message>
       <source>On: a separate pedestal for R, G and B (also removes a background color cast). Off: one pedestal across all channels.</source>
       <translation>オン: R、G、B に個別のペデスタルを使用します (背景の色かぶりも除去されます)。オフ: すべてのチャネルに共通のペデスタルを使用します。</translation>
+    </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>固定値</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>値 (ADU):</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.</source>
+      <translation>各チャネルから減算する量 (固定値のみ)。16 ビット ADU 単位: Stacking Suite の「ペデスタル」と同じ単位です。</translation>
     </message>
   </context>
   <context>
@@ -104703,6 +104967,42 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Opens the Gaia Local Library, where more Gaia XP spectra can be installed. Calibrate again once they are in.</source>
       <translation>Gaia ローカルライブラリを開きます。ここで Gaia XP スペクトルを追加インストールできます。インストール後に、もう一度キャリブレーションしてください。</translation>
     </message>
+    <message>
+      <source>Calibration Stars Are Saturated</source>
+      <translation>キャリブレーション用の星が飽和しています</translation>
+    </message>
+    <message>
+      <source>Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)</source>
+      <translation>この画像では、スペクトルのある {0} 個の星のうち飽和していないのは {3} 個だけです。(見つかった {2} 個の星のうち {1} 個が飽和しています。)</translation>
+    </message>
+    <message>
+      <source>All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)</source>
+      <translation>この画像では、スペクトルのある {0} 個の星がすべて飽和しており、色を測定できる星が残っていません。(見つかった {2} 個の星のうち {1} 個が飽和しています。)</translation>
+    </message>
+    <message>
+      <source>This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.</source>
+      <translation>この画像はストレッチ済みに見えます: 背景が黒よりかなり高くなっています。{0} にはリニア画像が必要なので、ストレッチの前に実行してください。</translation>
+    </message>
+    <message>
+      <source>If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.</source>
+      <translation>この画像がストレッチ済みの場合は、ストレッチ前のリニア画像で {0} を実行してください。リニア画像の場合は、飽和していない星がインストール済みのスペクトルより暗い星です: Gaia ライブラリのより暗いグループがそれらをカバーします。</translation>
+    </message>
+    <message>
+      <source>This Image Looks Stretched</source>
+      <translation>この画像はストレッチ済みに見えます</translation>
+    </message>
+    <message>
+      <source>This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.</source>
+      <translation>この画像は非リニア (ストレッチ済み) のようです。{0} は星の明るさを測定しますが、これはリニアデータでしか機能しません。ストレッチの前に、リニア画像で実行してください。</translation>
+    </message>
+    <message>
+      <source>Calibrate Anyway</source>
+      <translation>それでもキャリブレーション</translation>
+    </message>
+    <message>
+      <source>Use this only if the image is linear. On stretched data the colours come out wrong.</source>
+      <translation>画像がリニアの場合にのみ使用してください。ストレッチ済みのデータでは色が正しくなりません。</translation>
+    </message>
   </context>
   <context>
     <name>_PreviewPane</name>
@@ -109045,6 +109345,153 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <translation>チャネルごとに 1 枚のナローバンドフィルターを使う場合:
 恒星を白に — ホワイト基準の星が白になります (各フィルターを通る星の光でバランスが決まります)。
 輝線フラックスを均等に — 各フィルターを通る同じ輝線フラックスが各チャネルで同じ信号になるため、星雲の色は実際の輝線比を示します。恒星には色が付きます。</translation>
+    </message>
+  </context>
+  <context>
+    <name>CustomKernelPanel</name>
+    <message>
+      <source>Kernel:</source>
+      <translation>カーネル:</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>カスタム</translation>
+    </message>
+    <message>
+      <source>Size:</source>
+      <translation>サイズ:</translation>
+    </message>
+    <message>
+      <source>Rotate 90°</source>
+      <translation>90° 回転</translation>
+    </message>
+    <message>
+      <source>Divide by:</source>
+      <translation>除数:</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>自動</translation>
+    </message>
+    <message>
+      <source>Offset:</source>
+      <translation>オフセット:</translation>
+    </message>
+    <message>
+      <source>Passes:</source>
+      <translation>パス数:</translation>
+    </message>
+    <message>
+      <source>Absolute value</source>
+      <translation>絶対値</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 3×3</source>
+      <translation>ガウスぼかし 3×3</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 5×5</source>
+      <translation>ガウスぼかし 5×5</translation>
+    </message>
+    <message>
+      <source>Box blur 3×3</source>
+      <translation>ボックスぼかし 3×3</translation>
+    </message>
+    <message>
+      <source>Motion blur, horizontal (9 px)</source>
+      <translation>モーションぼかし、水平 (9 px)</translation>
+    </message>
+    <message>
+      <source>Motion blur, diagonal (5 px)</source>
+      <translation>モーションぼかし、斜め (5 px)</translation>
+    </message>
+    <message>
+      <source>Sharpen</source>
+      <translation>シャープ化</translation>
+    </message>
+    <message>
+      <source>Sharpen, strong</source>
+      <translation>シャープ化、強</translation>
+    </message>
+    <message>
+      <source>Unsharp mask 5×5</source>
+      <translation>アンシャープマスク 5×5</translation>
+    </message>
+    <message>
+      <source>Edges, all directions</source>
+      <translation>エッジ、全方向</translation>
+    </message>
+    <message>
+      <source>Edges, Laplacian</source>
+      <translation>エッジ、ラプラシアン</translation>
+    </message>
+    <message>
+      <source>Sobel, vertical edges</source>
+      <translation>Sobel、垂直エッジ</translation>
+    </message>
+    <message>
+      <source>Sobel, horizontal edges</source>
+      <translation>Sobel、水平エッジ</translation>
+    </message>
+    <message>
+      <source>Emboss</source>
+      <translation>エンボス</translation>
+    </message>
+    <message>
+      <source>Small detail (Laplacian of Gaussian 5×5)</source>
+      <translation>微細ディテール (LoG 5×5)</translation>
+    </message>
+    <message>
+      <source>Identity (no change)</source>
+      <translation>恒等 (変化なし)</translation>
+    </message>
+    <message>
+      <source>Every weight is 0: there is nothing to apply.</source>
+      <translation>重みがすべて 0 です: 適用するものがありません。</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}: flat areas come out black, only changes in brightness remain.</source>
+      <translation>重みの合計は {0}: 平坦な領域は黒になり、明るさの変化だけが残ります。</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image keeps its brightness.</source>
+      <translation>重みの合計は {0}、{1} で除算: 画像の明るさは保たれます。</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.</source>
+      <translation>重みの合計は {0}、{1} で除算: 画像の明るさは {2}× になります。</translation>
+    </message>
+    <message>
+      <source>Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.</source>
+      <translation>出発点として使える既製のカーネルです。1 つ選んでから任意の重みを変更します。グリッドが独自のものになると、リストは「カスタム」に切り替わります。</translation>
+    </message>
+    <message>
+      <source>Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.</source>
+      <translation>グリッドのサイズ。グリッドを拡大・縮小しても、現在の重みは中央に残ります。グリッドに中心ピクセルができるよう、サイズは奇数です。偶数のグリッドでは画像が半ピクセルずれます。</translation>
+    </message>
+    <message>
+      <source>Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.</source>
+      <translation>グリッドを時計回りに 1/4 回転します。これにより、1 つの Sobel、エンボス、モーションぼかしのカーネルからすべての方向が得られます。</translation>
+    </message>
+    <message>
+      <source>The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.</source>
+      <translation>重みです。グリッドは表示どおりに画像に重ねられ、各ピクセルを順に中心 (太字のセル) にします。グリッドの下の各ピクセルにその重みを掛け、合計が新しいピクセルになります。セルをクリックして入力します。Tab で次のセルに移動します。1/16 のような分数も使えます。青 = 0 より大きい、赤 = 0 より小さい。</translation>
+    </message>
+    <message>
+      <source>The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.</source>
+      <translation>合計をこの数で割ります。「自動」は重みの合計を使うため、画像の明るさが保たれます (1-2-1 のぼかしは 16 で割ります)。エッジカーネルのように重みの合計が 0 の場合、「自動」は 1 で割ります。</translation>
+    </message>
+    <message>
+      <source>Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.</source>
+      <translation>結果のすべてのピクセルに加算されます。0.5 にすると、エッジやエンボスのカーネルが、エッジの両側を示すグレーのレリーフになります。デフォルトは 0。</translation>
+    </message>
+    <message>
+      <source>How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.</source>
+      <translation>カーネルを適用する回数。小さなぼかしを複数回かけると、大きなぼかし 1 回と同じように働きます。3×3 ガウスを 8 パスかけると、幅およそ 5 ピクセルのぼかしになります。シャープ化とエッジのカーネルは繰り返すと急激に強くなるため、1 のままにします。</translation>
+    </message>
+    <message>
+      <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
+      <translation>エッジの両側を残します。負の結果は黒ではなく正の値になります。エッジカーネル (Sobel、ラプラシアン) と併用します。たとえばエッジマスクの作成に使えます。</translation>
     </message>
   </context>
 </TS>

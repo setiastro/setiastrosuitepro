@@ -14350,6 +14350,30 @@ The slider PSF is used instead.</source>
       <source>Save as FITS…</source>
       <translation>FITS के रूप में सहेजें…</translation>
     </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>इससे कॉन्वोल्व करें:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>PSF स्लाइडर</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>कस्टम कर्नेल (ग्रिड)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>PSF स्लाइडर: त्रिज्या, आकार, आस्पेक्ट और घुमाव से तय होने वाले चिकने, तारे जैसे कर्नेल से ब्लर। कस्टम कर्नेल: भारों का अपना ग्रिड भरें, या किसी तैयार कर्नेल से शुरू करें (ब्लर, शार्पन, किनारे, एम्बॉस, Sobel)।</translation>
+    </message>
+    <message>
+      <source>The kernel the next Preview uses: one square per weight, blue above 0, red below 0.</source>
+      <translation>वह कर्नेल जिसे अगला पूर्वावलोकन उपयोग करता है: हर भार के लिए एक वर्ग, 0 से ऊपर नीला, 0 से नीचे लाल।</translation>
+    </message>
+    <message>
+      <source>Every weight in the kernel is 0: there is nothing to apply.</source>
+      <translation>कर्नेल का हर भार 0 है: लागू करने के लिए कुछ नहीं है।</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityDialogPro</name>
@@ -15128,6 +15152,14 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
       <translation>हटाए जाने वाले ब्लर की चौड़ाई, पिक्सेल में (इस इमेज जितने धुंधले किसी बिंदु की आधी ऊँचाई पर पूरी चौड़ाई, FWHM)।</translation>
+    </message>
+    <message>
+      <source>Link</source>
+      <translation>लिंक करें</translation>
+    </message>
+    <message>
+      <source>Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.</source>
+      <translation>ल्यूमिनेंस डीनोइज़ और रंग डीनोइज़ को एक ही मात्रा के रूप में साथ-साथ चलाता है: किसी भी स्लाइडर को बदलें और दूसरा उसके साथ चलेगा। इन्हें अलग-अलग सेट करने के लिए सही का निशान हटाएँ।</translation>
     </message>
   </context>
   <context>
@@ -21895,6 +21927,18 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
     <message>
       <source>Copy Image</source>
       <translation>छवि कॉपी करें</translation>
+    </message>
+    <message>
+      <source>Display-Stretch Off</source>
+      <translation>डिस्प्ले-स्ट्रेच बंद</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is off for this view, so you see the pixels as they are.
+
+Click to turn Display-Stretch back on for this view.</source>
+      <translation>इस व्यू के लिए डिस्प्ले-स्ट्रेच बंद है, इसलिए आप पिक्सेल को वैसे ही देखते हैं जैसे वे हैं।
+
+इस व्यू के लिए डिस्प्ले-स्ट्रेच फिर से चालू करने के लिए क्लिक करें।</translation>
     </message>
   </context>
   <context>
@@ -38100,6 +38144,70 @@ so a re-stack does not pay it again.</source>
       <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
       <translation>(नोट: {0} फ़ाइल(ओं) का FITS हेडर नहीं पढ़ा जा सका; वे फ़्रेम गिने गए हैं, पर उनका मेटाडेटा 'Unknown' है।)</translation>
     </message>
+    <message>
+      <source>Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.</source>
+      <translation>दिए गए मान का उपयोग करने के बजाय हर लाइट के लिए पेडस्टल निकालता है: बस उतना ही कि उसके आकाश का सबसे गहरा हिस्सा शून्य से ऊपर उठ जाए, और जब आकाश पहले से ऊपर हो तो कुछ नहीं। कभी 1000 ADU से अधिक नहीं। लॉग बताता है कि क्या उपयोग हुआ।</translation>
+    </message>
+    <message>
+      <source>auto</source>
+      <translation>स्वचालित</translation>
+    </message>
+    <message>
+      <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
+      <translation>किसी फ़्रेम को अपरिवर्तित छोड़ा जाता है जब उसका फिट किया गया ग्रेडिएंट उसके आकाश स्तर के इस अंश से कम में फैला हो (0.010 = 1%)। कैलिब्रेशन में जोड़ा गया पेडस्टल आकाश में नहीं गिना जाता।</translation>
+    </message>
+    <message>
+      <source>Stacking Run in Progress</source>
+      <translation>स्टैकिंग चल रही है</translation>
+    </message>
+    <message>
+      <source>A stacking run is still working.</source>
+      <translation>एक स्टैकिंग रन अभी भी चल रहा है।</translation>
+    </message>
+    <message>
+      <source>Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.</source>
+      <translation>रन रोककर Stacking Suite बंद करें? रन रुकते ही विंडो बंद हो जाएगी।</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>रोकें और बंद करें</translation>
+    </message>
+    <message>
+      <source>Keep Running</source>
+      <translation>चलने दें</translation>
+    </message>
+    <message>
+      <source>Align colour channels:</source>
+      <translation>रंग चैनल संरेखित करें:</translation>
+    </message>
+    <message>
+      <source>On the master</source>
+      <translation>मास्टर पर</translation>
+    </message>
+    <message>
+      <source>Every frame + the master</source>
+      <translation>हर फ़्रेम + मास्टर</translation>
+    </message>
+    <message>
+      <source>Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.
+
+On the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.
+
+Every frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.</source>
+      <translation>केवल रंगीन (वन-शॉट-कलर) स्टैक। लाल और नीला हरे से थोड़ा हटकर पड़ते हैं: लेंस या करेक्टर का पार्श्व रंग-दोष, जो हर फ़्रेम में एक जैसा होता है, और वायुमंडलीय विक्षेपण, जो लक्ष्य के नीचे जाने के साथ बदलता है।
+
+मास्टर पर: तैयार मास्टर पर RGB Align का EDGE फ़िट। तेज़; यह लेंस वाला हिस्सा और रात का औसत विक्षेपण हटाता है।
+
+हर फ़्रेम + मास्टर: हर फ़्रेम पर लाल और नीले को हरे के सापेक्ष भी मापता है और उन्हें उस फ़्रेम के पंजीकरण वार्प के भीतर खिसकाता है, ताकि कुछ भी दो बार पुनः-सैंपल न हो और रात भर बदला विक्षेपण रंग को न फैलाए। पंजीकरण में अधिक समय लगता है, और ड्रिज़ल हर चैनल को अलग से रखता है।</translation>
+    </message>
+    <message>
+      <source>colour channels aligned on the master</source>
+      <translation>रंग चैनल मास्टर पर संरेखित</translation>
+    </message>
+    <message>
+      <source>colour channels aligned per frame</source>
+      <translation>रंग चैनल प्रति फ़्रेम संरेखित</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -49195,6 +49303,22 @@ sym4/sym8 = लगभग सममित, नीहारिका के लि
     <message>
       <source>soft = smoother.  hard = sharper edges, may ring.</source>
       <translation>soft = अधिक चिकना।  hard = तीखे किनारे, रिंगिंग हो सकती है।</translation>
+    </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>इससे कॉन्वोल्व करें:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>PSF स्लाइडर</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>कस्टम कर्नेल (ग्रिड)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>PSF स्लाइडर: चिकने, तारे जैसे कर्नेल से ब्लर। कस्टम कर्नेल: भारों का अपना ग्रिड, या कोई तैयार कर्नेल (ब्लर, शार्पन, किनारे, एम्बॉस, Sobel)।</translation>
     </message>
   </context>
   <context>
@@ -68611,6 +68735,10 @@ Linear, plate-solved panels work best.</source>
       <source>Pedestal Removal</source>
       <translation>पेडस्टल निष्कासन</translation>
     </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>निश्चित मान</translation>
+    </message>
   </context>
   <context>
     <name>PerfectPalettePicker</name>
@@ -72963,6 +73091,26 @@ cold/hot outliers without eating real signal.</source>
     <message>
       <source>Preview of the result. Mouse wheel zooms, drag pans.</source>
       <translation>परिणाम का पूर्वावलोकन। माउस व्हील ज़ूम करता है, खींचने से पैन होता है।</translation>
+    </message>
+    <message>
+      <source>• Fixed value — subtracts the amount you enter, in 16-bit ADU,
+  such as the pedestal the Stacking Suite added.</source>
+      <translation>• निश्चित मान — आपकी दर्ज की गई मात्रा घटाता है, 16-बिट ADU में,
+  जैसे वह पेडस्टल जो Stacking Suite ने जोड़ा था।</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>मान (ADU):</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel, in 16-bit ADU
+(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's
+Pedestal uses the same units, so entering the pedestal it added
+removes exactly that much.</source>
+      <translation>हर चैनल से घटाई जाने वाली मात्रा, 16-बिट ADU में
+(SASpro के 0-1 स्केल पर मान / 65535)। Stacking Suite का
+पेडस्टल भी इन्हीं इकाइयों में होता है, इसलिए उसका जोड़ा हुआ पेडस्टल
+दर्ज करने पर ठीक उतना ही हटता है।</translation>
     </message>
   </context>
   <context>
@@ -94560,6 +94708,110 @@ Choose how to get started:</source>
       <source>SASpro could not find the tool this step uses ({0}). It may be a script that is no longer in your scripts folder, or a tool this version of SASpro does not have. Replace the step with another tool.</source>
       <translation>SASpro इस चरण द्वारा उपयोग किया जाने वाला टूल ({0}) नहीं ढूँढ सका। यह कोई स्क्रिप्ट हो सकती है जो अब आपके स्क्रिप्ट फ़ोल्डर में नहीं है, या कोई टूल जो SASpro के इस संस्करण में नहीं है। चरण को किसी दूसरे टूल से बदलें।</translation>
     </message>
+    <message>
+      <source>'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.</source>
+      <translation>'{0}' लेनों को आपस में मिलाता है; यह काम सभी चलाएँ आपके लिए नहीं कर सकता। छवियों को मिलाएँ और परिणाम को सक्रिय छवि के रूप में छोड़ दें।</translation>
+    </message>
+    <message>
+      <source>'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>'{0}' ने छवि नहीं बदली: शायद इसे रद्द कर दिया गया, या यह विफल हो गया (सिस्टम लॉग देखें)। चरण खोलें से इसे फिर से चलाएँ, या इसे छोड़ने के लिए पूर्ण चिह्नित करें पर क्लिक करें, फिर जारी रखने के लिए सभी चलाएँ पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>'{0}' failed:
+
+{1}
+
+Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>'{0}' विफल हुआ:
+
+{1}
+
+चरण खोलें से इसे फिर से चलाएँ, या इसे छोड़ने के लिए पूर्ण चिह्नित करें पर क्लिक करें, फिर जारी रखने के लिए सभी चलाएँ पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.</source>
+      <translation>'{0}' की कोई सहेजी गई सेटिंग नहीं है, इसलिए सभी चलाएँ इसे अपने आप नहीं चला सकता। वर्कफ़्लो सहायक में चरण पर राइट-क्लिक करें और उसके साथ सेटिंग सहेजने के लिए प्रीसेट संपादित करें… चुनें, फिर सभी चलाएँ पर दोबारा क्लिक करें। या चरण को खोलकर उसे स्वयं चलाएँ।</translation>
+    </message>
+    <message>
+      <source>'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.</source>
+      <translation>'{0}' से कोई टूल जुड़ा नहीं है, इसलिए चलाने को कुछ नहीं है। पूर्ण चिह्नित करें पर क्लिक करें, फिर जारी रखने के लिए सभी चलाएँ पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.</source>
+      <translation>'{0}' टूल्स के बीच एक चयन है, इसलिए सभी चलाएँ इसे आप पर छोड़ता है। इसे खोलें और एक टूल चुनें।</translation>
+    </message>
+    <message>
+      <source>'{0}' opened its tool window instead of running on its own. Finish it there.</source>
+      <translation>'{0}' ने अपने आप चलने के बजाय अपनी टूल विंडो खोल दी। इसे वहीं पूरा करें।</translation>
+    </message>
+    <message>
+      <source>'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.</source>
+      <translation>'{0}' दूसरी लेन से एक छवि लेता है, इसलिए सभी चलाएँ इसे आप पर छोड़ता है। इसे खोलें और चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Click the image to run the workflow on, so it is the active image, then click Run All.</source>
+      <translation>जिस छवि पर वर्कफ़्लो चलाना है उस पर क्लिक करें, ताकि वह सक्रिय छवि बन जाए, फिर सभी चलाएँ पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Every step is already ticked off. Click Reset Progress to run the workflow again.</source>
+      <translation>हर चरण पर पहले से टिक लगा है। वर्कफ़्लो फिर से चलाने के लिए प्रगति रीसेट करें पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Run All</source>
+      <translation>सभी चलाएँ</translation>
+    </message>
+    <message>
+      <source>Run All Paused</source>
+      <translation>सभी चलाएँ: रुका हुआ</translation>
+    </message>
+    <message>
+      <source>Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.</source>
+      <translation>सभी चलाएँ को पता नहीं कि लेन '{0}' किस छवि पर काम करती है: कोई पिछला चरण इस लेन में शाखा नहीं बनाता। उस छवि पर क्लिक करें ताकि वह सक्रिय छवि बन जाए, फिर सभी चलाएँ पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Run All finished. Steps run: {0}.</source>
+      <translation>सभी चलाएँ पूरा हुआ। चलाए गए चरण: {0}।</translation>
+    </message>
+    <message>
+      <source>Run All paused at '{0}'. Steps run: {1}.</source>
+      <translation>सभी चलाएँ '{0}' पर रुक गया। चलाए गए चरण: {1}।</translation>
+    </message>
+    <message>
+      <source>Run All stopped. Steps run: {0}.</source>
+      <translation>सभी चलाएँ रोक दिया गया। चलाए गए चरण: {0}।</translation>
+    </message>
+    <message>
+      <source>Run All stopped: {0}</source>
+      <translation>सभी चलाएँ रुक गया: {0}</translation>
+    </message>
+    <message>
+      <source>Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.</source>
+      <translation>हर अधूरा चरण सक्रिय छवि पर एक के बाद एक चलाएँ, टूल्स खोले बिना। जहाँ कोई लेन शाखा बनाकर अलग होती है, उस लेन को छवि की अपनी प्रति मिलती है। सभी चलाएँ उस चरण पर रुक जाता है जिसे वह अपने आप नहीं चला सकता, और कारण बताता है: उस चरण को निपटाएँ, पूर्ण चिह्नित करें पर क्लिक करें, फिर जारी रखने के लिए सभी चलाएँ पर दोबारा क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Running step {0} of {1}: {2}</source>
+      <translation>{1} में से चरण {0} चल रहा है: {2}</translation>
+    </message>
+    <message>
+      <source>SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.</source>
+      <translation>SASpro वह टूल नहीं ढूँढ सका जिसे '{0}' उपयोग करता है। उसे बदलने या छोड़ने के लिए चरण खोलें, फिर सभी चलाएँ पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Stopping after this step…</source>
+      <translation>इस चरण के बाद रोका जा रहा है…</translation>
+    </message>
+    <message>
+      <source>When it is done, click Mark Complete, then Run All to carry on.</source>
+      <translation>जब यह हो जाए, तो पूर्ण चिह्नित करें पर क्लिक करें, फिर जारी रखने के लिए सभी चलाएँ पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>■  Stop</source>
+      <translation>■  रोकें</translation>
+    </message>
+    <message>
+      <source>▶  Run All</source>
+      <translation>▶  सभी चलाएँ</translation>
+    </message>
   </context>
   <context>
     <name>ZeroPointPlotsDialog</name>
@@ -98211,6 +98463,18 @@ Higher = fewer stars. Only used when model = EDGE.</source>
     <message>
       <source>On: a separate pedestal for R, G and B (also removes a background color cast). Off: one pedestal across all channels.</source>
       <translation>चालू: R, G और B के लिए अलग पेडस्टल (पृष्ठभूमि का रंग-आभास भी हटाता है)। बंद: सभी चैनलों पर एक ही पेडस्टल।</translation>
+    </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>निश्चित मान</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>मान (ADU):</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.</source>
+      <translation>हर चैनल से घटाई जाने वाली मात्रा (केवल निश्चित मान), 16-बिट ADU में: वही इकाइयाँ जो Stacking Suite के पेडस्टल की हैं।</translation>
     </message>
   </context>
   <context>
@@ -104620,6 +104884,42 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Opens the Gaia Local Library, where more Gaia XP spectra can be installed. Calibrate again once they are in.</source>
       <translation>Gaia स्थानीय लाइब्रेरी खोलता है, जहाँ और Gaia XP स्पेक्ट्रा इंस्टॉल किए जा सकते हैं। उनके आने के बाद फिर से कैलिब्रेट करें।</translation>
     </message>
+    <message>
+      <source>Calibration Stars Are Saturated</source>
+      <translation>कैलिब्रेशन तारे संतृप्त हैं</translation>
+    </message>
+    <message>
+      <source>Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)</source>
+      <translation>इस छवि में स्पेक्ट्रम वाले {0} तारों में से केवल {3} संतृप्त नहीं हैं। (मिले {2} तारों में से {1} संतृप्त हैं।)</translation>
+    </message>
+    <message>
+      <source>All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)</source>
+      <translation>इस छवि में स्पेक्ट्रम वाले सभी {0} तारे संतृप्त हैं, इसलिए रंग मापने के लिए कोई भी तारा नहीं बचा। (मिले {2} तारों में से {1} संतृप्त हैं।)</translation>
+    </message>
+    <message>
+      <source>This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.</source>
+      <translation>यह छवि स्ट्रेच की हुई लगती है: इसकी पृष्ठभूमि काले से काफ़ी ऊपर है। {0} को लीनियर छवि चाहिए, इसलिए इसे किसी भी स्ट्रेच से पहले चलाएँ।</translation>
+    </message>
+    <message>
+      <source>If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.</source>
+      <translation>यदि यह छवि स्ट्रेच की जा चुकी है, तो {0} को किसी भी स्ट्रेच से पहले की लीनियर छवि पर चलाएँ। यदि यह लीनियर है, तो जो तारे संतृप्त नहीं हैं वे इंस्टॉल किए गए स्पेक्ट्रा से धुंधले हैं: Gaia लाइब्रेरी के अधिक धुंधले समूह उन्हें कवर करते हैं।</translation>
+    </message>
+    <message>
+      <source>This Image Looks Stretched</source>
+      <translation>यह छवि स्ट्रेच की हुई लगती है</translation>
+    </message>
+    <message>
+      <source>This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.</source>
+      <translation>यह छवि नॉन-लीनियर (स्ट्रेच की हुई) लगती है। {0} तारों की चमक मापता है, और यह केवल लीनियर डेटा पर काम करता है। इसे किसी भी स्ट्रेच से पहले, लीनियर छवि पर चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Calibrate Anyway</source>
+      <translation>फिर भी कैलिब्रेट करें</translation>
+    </message>
+    <message>
+      <source>Use this only if the image is linear. On stretched data the colours come out wrong.</source>
+      <translation>इसका उपयोग तभी करें जब छवि लीनियर हो। स्ट्रेच किए हुए डेटा पर रंग गलत आते हैं।</translation>
+    </message>
   </context>
   <context>
     <name>_PreviewPane</name>
@@ -108962,6 +109262,153 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <translation>प्रति चैनल एक नैरोबैंड फ़िल्टर के साथ:
 सफ़ेद तारे — श्वेत संदर्भ तारा सफ़ेद दिखता है (हर फ़िल्टर से आने वाला तारों का प्रकाश संतुलन तय करता है)।
 समान लाइन फ्लक्स — हर फ़िल्टर से गुज़रने वाला समान उत्सर्जन-लाइन फ्लक्स हर चैनल में समान सिग्नल देता है, इसलिए नीहारिका के रंग उसके वास्तविक लाइन अनुपात दिखाते हैं; तारे हल्की रंगत लिए दिखते हैं।</translation>
+    </message>
+  </context>
+  <context>
+    <name>CustomKernelPanel</name>
+    <message>
+      <source>Kernel:</source>
+      <translation>कर्नेल:</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>कस्टम</translation>
+    </message>
+    <message>
+      <source>Size:</source>
+      <translation>आकार:</translation>
+    </message>
+    <message>
+      <source>Rotate 90°</source>
+      <translation>90° घुमाएँ</translation>
+    </message>
+    <message>
+      <source>Divide by:</source>
+      <translation>इससे भाग दें:</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>स्वचालित</translation>
+    </message>
+    <message>
+      <source>Offset:</source>
+      <translation>ऑफसेट:</translation>
+    </message>
+    <message>
+      <source>Passes:</source>
+      <translation>पास:</translation>
+    </message>
+    <message>
+      <source>Absolute value</source>
+      <translation>निरपेक्ष मान</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 3×3</source>
+      <translation>गॉसियन ब्लर 3×3</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 5×5</source>
+      <translation>गॉसियन ब्लर 5×5</translation>
+    </message>
+    <message>
+      <source>Box blur 3×3</source>
+      <translation>बॉक्स ब्लर 3×3</translation>
+    </message>
+    <message>
+      <source>Motion blur, horizontal (9 px)</source>
+      <translation>मोशन ब्लर, क्षैतिज (9 px)</translation>
+    </message>
+    <message>
+      <source>Motion blur, diagonal (5 px)</source>
+      <translation>मोशन ब्लर, विकर्ण (5 px)</translation>
+    </message>
+    <message>
+      <source>Sharpen</source>
+      <translation>शार्पन</translation>
+    </message>
+    <message>
+      <source>Sharpen, strong</source>
+      <translation>शार्पन, तेज़</translation>
+    </message>
+    <message>
+      <source>Unsharp mask 5×5</source>
+      <translation>अनशार्प मास्क 5×5</translation>
+    </message>
+    <message>
+      <source>Edges, all directions</source>
+      <translation>किनारे, सभी दिशाएँ</translation>
+    </message>
+    <message>
+      <source>Edges, Laplacian</source>
+      <translation>किनारे, लाप्लासियन</translation>
+    </message>
+    <message>
+      <source>Sobel, vertical edges</source>
+      <translation>Sobel, लंबवत किनारे</translation>
+    </message>
+    <message>
+      <source>Sobel, horizontal edges</source>
+      <translation>Sobel, क्षैतिज किनारे</translation>
+    </message>
+    <message>
+      <source>Emboss</source>
+      <translation>एम्बॉस</translation>
+    </message>
+    <message>
+      <source>Small detail (Laplacian of Gaussian 5×5)</source>
+      <translation>बारीक विवरण (Laplacian of Gaussian 5×5)</translation>
+    </message>
+    <message>
+      <source>Identity (no change)</source>
+      <translation>आइडेंटिटी (कोई बदलाव नहीं)</translation>
+    </message>
+    <message>
+      <source>Every weight is 0: there is nothing to apply.</source>
+      <translation>हर भार 0 है: लागू करने के लिए कुछ नहीं है।</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}: flat areas come out black, only changes in brightness remain.</source>
+      <translation>भारों का योग {0} है: सपाट क्षेत्र काले हो जाते हैं, केवल चमक के बदलाव बचते हैं।</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image keeps its brightness.</source>
+      <translation>भारों का योग {0}, {1} से भाग: छवि की चमक बनी रहती है।</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.</source>
+      <translation>भारों का योग {0}, {1} से भाग: छवि की चमक {2}× हो जाती है।</translation>
+    </message>
+    <message>
+      <source>Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.</source>
+      <translation>शुरू करने के लिए तैयार कर्नेल। कोई एक चुनें, फिर कोई भी भार बदलें: जैसे ही ग्रिड आपका अपना हो जाता है, सूची “कस्टम” पर चली जाती है।</translation>
+    </message>
+    <message>
+      <source>Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.</source>
+      <translation>ग्रिड का आकार। ग्रिड के बढ़ने या घटने पर आपके मौजूदा भार बीच में रहते हैं। आकार विषम होते हैं ताकि ग्रिड में एक केंद्रीय पिक्सेल हो; सम ग्रिड छवि को आधा पिक्सेल खिसका देगा।</translation>
+    </message>
+    <message>
+      <source>Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.</source>
+      <translation>ग्रिड को घड़ी की दिशा में चौथाई चक्कर घुमाएँ। इस तरह एक ही Sobel, एम्बॉस या मोशन ब्लर कर्नेल से हर दिशा मिल जाती है।</translation>
+    </message>
+    <message>
+      <source>The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.</source>
+      <translation>भार। ग्रिड छवि पर वैसे ही रखा जाता है जैसा आप उसे देखते हैं, और बारी-बारी से हर पिक्सेल पर केंद्रित होता है (बोल्ड सेल): ग्रिड के नीचे का हर पिक्सेल अपने भार से गुणा होता है, और योग नया पिक्सेल बन जाता है। किसी सेल पर क्लिक करें और टाइप करें; Tab अगले सेल पर ले जाता है। 1/16 जैसे भिन्न चलते हैं। नीला = 0 से ऊपर, लाल = 0 से नीचे।</translation>
+    </message>
+    <message>
+      <source>The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.</source>
+      <translation>योग को इस संख्या से भाग दिया जाता है। “स्वचालित” भारों के योग का उपयोग करता है, ताकि छवि की चमक बनी रहे (1-2-1 ब्लर को 16 से भाग दिया जाता है)। जब भारों का योग 0 हो, जैसे किनारों वाले कर्नेल में, तो “स्वचालित” 1 से भाग देता है।</translation>
+    </message>
+    <message>
+      <source>Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.</source>
+      <translation>परिणाम के हर पिक्सेल में जोड़ा जाता है। 0.5 किनारे या एम्बॉस कर्नेल को एक धूसर उभार में बदल देता है जो किनारे के दोनों पक्ष दिखाता है। डिफ़ॉल्ट 0।</translation>
+    </message>
+    <message>
+      <source>How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.</source>
+      <translation>कर्नेल कितनी बार लगाया जाता है। छोटे ब्लर के कई पास एक बड़े ब्लर की तरह काम करते हैं: 3×3 गॉसियन के 8 पास लगभग 5 पिक्सेल चौड़ा ब्लर देते हैं। शार्पन और किनारों वाले कर्नेल के लिए 1 रखें, जो दोहराने पर तेज़ी से बढ़ते हैं।</translation>
+    </message>
+    <message>
+      <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
+      <translation>किनारे के दोनों पक्ष रखें: ऋणात्मक परिणाम काले होने के बजाय धनात्मक हो जाते हैं। इसे किनारों वाले कर्नेल (Sobel, लाप्लासियन) के साथ उपयोग करें, उदाहरण के लिए किनारों का मास्क बनाने के लिए।</translation>
     </message>
   </context>
 </TS>

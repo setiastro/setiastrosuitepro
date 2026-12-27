@@ -28018,3 +28018,201 @@ _ADDITIONS_2026_12_22_STACK_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-24: Stacking Suite automatic pedestal (Auto) and Remove Pedestal "Fixed value".
+_ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED = {
+    'Pedestal': {
+        'Fixed value': 'निश्चित मान',
+    },
+    '_RemovePedestalPresetDialog': {
+        'Fixed value': 'निश्चित मान',
+        'Value (ADU):': 'मान (ADU):',
+        "Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.": 'हर चैनल से घटाई जाने वाली मात्रा (केवल निश्चित मान), 16-बिट ADU में: वही इकाइयाँ जो Stacking Suite के पेडस्टल की हैं।',
+    },
+    'RemovePedestalDialog': {
+        '• Fixed value — subtracts the amount you enter, in 16-bit ADU,\n  such as the pedestal the Stacking Suite added.': '• निश्चित मान — आपकी दर्ज की गई मात्रा घटाता है, 16-बिट ADU में,\n  जैसे वह पेडस्टल जो Stacking Suite ने जोड़ा था।',
+        'Value (ADU):': 'मान (ADU):',
+        "Amount to subtract from every channel, in 16-bit ADU\n(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's\nPedestal uses the same units, so entering the pedestal it added\nremoves exactly that much.": 'हर चैनल से घटाई जाने वाली मात्रा, 16-बिट ADU में\n(SASpro के 0-1 स्केल पर मान / 65535)। Stacking Suite का\nपेडस्टल भी इन्हीं इकाइयों में होता है, इसलिए उसका जोड़ा हुआ पेडस्टल\nदर्ज करने पर ठीक उतना ही हटता है।',
+    },
+    'StackingSuiteDialog': {
+        'Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.': 'दिए गए मान का उपयोग करने के बजाय हर लाइट के लिए पेडस्टल निकालता है: बस उतना ही कि उसके आकाश का सबसे गहरा हिस्सा शून्य से ऊपर उठ जाए, और जब आकाश पहले से ऊपर हो तो कुछ नहीं। कभी 1000 ADU से अधिक नहीं। लॉग बताता है कि क्या उपयोग हुआ।',
+        'auto': 'स्वचालित',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-25: Stacking Suite "Skip if strength <" tooltip (share of the sky level, pedestal left out).
+_ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL = {
+    'StackingSuiteDialog': {
+        'A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.': 'किसी फ़्रेम को अपरिवर्तित छोड़ा जाता है जब उसका फिट किया गया ग्रेडिएंट उसके आकाश स्तर के इस अंश से कम में फैला हो (0.010 = 1%)। कैलिब्रेशन में जोड़ा गया पेडस्टल आकाश में नहीं गिना जाता।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC saturated-calibrators messages, Cosmic Clarity denoise Link box, Stacking Suite stop-and-close prompt.
+_ADDITIONS_2026_12_26_I18N_SYNC = {
+    'CosmicClarityDialogPro': {
+        'Link': 'लिंक करें',
+        'Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.': 'ल्यूमिनेंस डीनोइज़ और रंग डीनोइज़ को एक ही मात्रा के रूप में साथ-साथ चलाता है: किसी भी स्लाइडर को बदलें और दूसरा उसके साथ चलेगा। इन्हें अलग-अलग सेट करने के लिए सही का निशान हटाएँ।',
+    },
+    'SpectralCalibration': {
+        'Calibration Stars Are Saturated': 'कैलिब्रेशन तारे संतृप्त हैं',
+        'Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)': 'इस छवि में स्पेक्ट्रम वाले {0} तारों में से केवल {3} संतृप्त नहीं हैं। (मिले {2} तारों में से {1} संतृप्त हैं।)',
+        'All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)': 'इस छवि में स्पेक्ट्रम वाले सभी {0} तारे संतृप्त हैं, इसलिए रंग मापने के लिए कोई भी तारा नहीं बचा। (मिले {2} तारों में से {1} संतृप्त हैं।)',
+        'This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.': 'यह छवि स्ट्रेच की हुई लगती है: इसकी पृष्ठभूमि काले से काफ़ी ऊपर है। {0} को लीनियर छवि चाहिए, इसलिए इसे किसी भी स्ट्रेच से पहले चलाएँ।',
+        "If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.": 'यदि यह छवि स्ट्रेच की जा चुकी है, तो {0} को किसी भी स्ट्रेच से पहले की लीनियर छवि पर चलाएँ। यदि यह लीनियर है, तो जो तारे संतृप्त नहीं हैं वे इंस्टॉल किए गए स्पेक्ट्रा से धुंधले हैं: Gaia लाइब्रेरी के अधिक धुंधले समूह उन्हें कवर करते हैं।',
+    },
+    'StackingSuiteDialog': {
+        'Stacking Run in Progress': 'स्टैकिंग चल रही है',
+        'A stacking run is still working.': 'एक स्टैकिंग रन अभी भी चल रहा है।',
+        'Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.': 'रन रोककर Stacking Suite बंद करें? रन रुकते ही विंडो बंद हो जाएगी।',
+        'Stop and Close': 'रोकें और बंद करें',
+        'Keep Running': 'चलने दें',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_I18N_SYNC.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC ask before calibrating an image that looks stretched.
+_ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK = {
+    'SpectralCalibration': {
+        'This Image Looks Stretched': 'यह छवि स्ट्रेच की हुई लगती है',
+        'This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.': 'यह छवि नॉन-लीनियर (स्ट्रेच की हुई) लगती है। {0} तारों की चमक मापता है, और यह केवल लीनियर डेटा पर काम करता है। इसे किसी भी स्ट्रेच से पहले, लीनियर छवि पर चलाएँ।',
+        'Calibrate Anyway': 'फिर भी कैलिब्रेट करें',
+        'Use this only if the image is linear. On stretched data the colours come out wrong.': 'इसका उपयोग तभी करें जब छवि लीनियर हो। स्ट्रेच किए हुए डेटा पर रंग गलत आते हैं।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: image view - the Display-Stretch chip is a switch (stays up as Off after a click).
+_ADDITIONS_2026_12_26_STRETCH_CHIP = {
+    'ImageSubWindow': {
+        'Display-Stretch Off': 'डिस्प्ले-स्ट्रेच बंद',
+        'Display-Stretch is off for this view, so you see the pixels as they are.\n\nClick to turn Display-Stretch back on for this view.': 'इस व्यू के लिए डिस्प्ले-स्ट्रेच बंद है, इसलिए आप पिक्सेल को वैसे ही देखते हैं जैसे वे हैं।\n\nइस व्यू के लिए डिस्प्ले-स्ट्रेच फिर से चालू करने के लिए क्लिक करें।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STRETCH_CHIP.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: Stacking Suite - Align colour channels (Off / On the master / Every frame + the master).
+_ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
+    'StackingSuiteDialog': {
+        'Align colour channels:': 'रंग चैनल संरेखित करें:',
+        'On the master': 'मास्टर पर',
+        'Every frame + the master': 'हर फ़्रेम + मास्टर',
+        "Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.\n\nOn the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.\n\nEvery frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.": 'केवल रंगीन (वन-शॉट-कलर) स्टैक। लाल और नीला हरे से थोड़ा हटकर पड़ते हैं: लेंस या करेक्टर का पार्श्व रंग-दोष, जो हर फ़्रेम में एक जैसा होता है, और वायुमंडलीय विक्षेपण, जो लक्ष्य के नीचे जाने के साथ बदलता है।\n\nमास्टर पर: तैयार मास्टर पर RGB Align का EDGE फ़िट। तेज़; यह लेंस वाला हिस्सा और रात का औसत विक्षेपण हटाता है।\n\nहर फ़्रेम + मास्टर: हर फ़्रेम पर लाल और नीले को हरे के सापेक्ष भी मापता है और उन्हें उस फ़्रेम के पंजीकरण वार्प के भीतर खिसकाता है, ताकि कुछ भी दो बार पुनः-सैंपल न हो और रात भर बदला विक्षेपण रंग को न फैलाए। पंजीकरण में अधिक समय लगता है, और ड्रिज़ल हर चैनल को अलग से रखता है।',
+        'colour channels aligned on the master': 'रंग चैनल मास्टर पर संरेखित',
+        'colour channels aligned per frame': 'रंग चैनल प्रति फ़्रेम संरेखित',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: Workflow Assistant, Run All.
+_ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
+    'Workflows': {
+        "'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.": "'{0}' लेनों को आपस में मिलाता है; यह काम सभी चलाएँ आपके लिए नहीं कर सकता। छवियों को मिलाएँ और परिणाम को सक्रिय छवि के रूप में छोड़ दें।",
+        "'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "'{0}' ने छवि नहीं बदली: शायद इसे रद्द कर दिया गया, या यह विफल हो गया (सिस्टम लॉग देखें)। चरण खोलें से इसे फिर से चलाएँ, या इसे छोड़ने के लिए पूर्ण चिह्नित करें पर क्लिक करें, फिर जारी रखने के लिए सभी चलाएँ पर क्लिक करें।",
+        "'{0}' failed:\n\n{1}\n\nRun it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "'{0}' विफल हुआ:\n\n{1}\n\nचरण खोलें से इसे फिर से चलाएँ, या इसे छोड़ने के लिए पूर्ण चिह्नित करें पर क्लिक करें, फिर जारी रखने के लिए सभी चलाएँ पर क्लिक करें।",
+        "'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.": "'{0}' की कोई सहेजी गई सेटिंग नहीं है, इसलिए सभी चलाएँ इसे अपने आप नहीं चला सकता। वर्कफ़्लो सहायक में चरण पर राइट-क्लिक करें और उसके साथ सेटिंग सहेजने के लिए प्रीसेट संपादित करें… चुनें, फिर सभी चलाएँ पर दोबारा क्लिक करें। या चरण को खोलकर उसे स्वयं चलाएँ।",
+        "'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.": "'{0}' से कोई टूल जुड़ा नहीं है, इसलिए चलाने को कुछ नहीं है। पूर्ण चिह्नित करें पर क्लिक करें, फिर जारी रखने के लिए सभी चलाएँ पर क्लिक करें।",
+        "'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.": "'{0}' टूल्स के बीच एक चयन है, इसलिए सभी चलाएँ इसे आप पर छोड़ता है। इसे खोलें और एक टूल चुनें।",
+        "'{0}' opened its tool window instead of running on its own. Finish it there.": "'{0}' ने अपने आप चलने के बजाय अपनी टूल विंडो खोल दी। इसे वहीं पूरा करें।",
+        "'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.": "'{0}' दूसरी लेन से एक छवि लेता है, इसलिए सभी चलाएँ इसे आप पर छोड़ता है। इसे खोलें और चलाएँ।",
+        'Click the image to run the workflow on, so it is the active image, then click Run All.': 'जिस छवि पर वर्कफ़्लो चलाना है उस पर क्लिक करें, ताकि वह सक्रिय छवि बन जाए, फिर सभी चलाएँ पर क्लिक करें।',
+        'Every step is already ticked off. Click Reset Progress to run the workflow again.': 'हर चरण पर पहले से टिक लगा है। वर्कफ़्लो फिर से चलाने के लिए प्रगति रीसेट करें पर क्लिक करें।',
+        'Run All': 'सभी चलाएँ',
+        'Run All Paused': 'सभी चलाएँ: रुका हुआ',
+        "Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.": "सभी चलाएँ को पता नहीं कि लेन '{0}' किस छवि पर काम करती है: कोई पिछला चरण इस लेन में शाखा नहीं बनाता। उस छवि पर क्लिक करें ताकि वह सक्रिय छवि बन जाए, फिर सभी चलाएँ पर क्लिक करें।",
+        'Run All finished. Steps run: {0}.': 'सभी चलाएँ पूरा हुआ। चलाए गए चरण: {0}।',
+        "Run All paused at '{0}'. Steps run: {1}.": "सभी चलाएँ '{0}' पर रुक गया। चलाए गए चरण: {1}।",
+        'Run All stopped. Steps run: {0}.': 'सभी चलाएँ रोक दिया गया। चलाए गए चरण: {0}।',
+        'Run All stopped: {0}': 'सभी चलाएँ रुक गया: {0}',
+        "Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.": 'हर अधूरा चरण सक्रिय छवि पर एक के बाद एक चलाएँ, टूल्स खोले बिना। जहाँ कोई लेन शाखा बनाकर अलग होती है, उस लेन को छवि की अपनी प्रति मिलती है। सभी चलाएँ उस चरण पर रुक जाता है जिसे वह अपने आप नहीं चला सकता, और कारण बताता है: उस चरण को निपटाएँ, पूर्ण चिह्नित करें पर क्लिक करें, फिर जारी रखने के लिए सभी चलाएँ पर दोबारा क्लिक करें।',
+        'Running step {0} of {1}: {2}': '{1} में से चरण {0} चल रहा है: {2}',
+        "SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.": "SASpro वह टूल नहीं ढूँढ सका जिसे '{0}' उपयोग करता है। उसे बदलने या छोड़ने के लिए चरण खोलें, फिर सभी चलाएँ पर क्लिक करें।",
+        'Stopping after this step…': 'इस चरण के बाद रोका जा रहा है…',
+        'When it is done, click Mark Complete, then Run All to carry on.': 'जब यह हो जाए, तो पूर्ण चिह्नित करें पर क्लिक करें, फिर जारी रखने के लिए सभी चलाएँ पर क्लिक करें।',
+        '■  Stop': '■  रोकें',
+        '▶  Run All': '▶  सभी चलाएँ',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: custom kernel grid in the Convolution tab of Convolution / Deconvolution.
+_ADDITIONS_2026_12_26_CUSTOM_KERNEL = {
+    'ConvoDeconvoDialog': {
+        'Convolve with:': 'इससे कॉन्वोल्व करें:',
+        'PSF sliders': 'PSF स्लाइडर',
+        'Custom kernel (grid)': 'कस्टम कर्नेल (ग्रिड)',
+        'PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'PSF स्लाइडर: त्रिज्या, आकार, आस्पेक्ट और घुमाव से तय होने वाले चिकने, तारे जैसे कर्नेल से ब्लर। कस्टम कर्नेल: भारों का अपना ग्रिड भरें, या किसी तैयार कर्नेल से शुरू करें (ब्लर, शार्पन, किनारे, एम्बॉस, Sobel)।',
+        'The kernel the next Preview uses: one square per weight, blue above 0, red below 0.': 'वह कर्नेल जिसे अगला पूर्वावलोकन उपयोग करता है: हर भार के लिए एक वर्ग, 0 से ऊपर नीला, 0 से नीचे लाल।',
+        'Every weight in the kernel is 0: there is nothing to apply.': 'कर्नेल का हर भार 0 है: लागू करने के लिए कुछ नहीं है।',
+    },
+    'ConvoPresetDialog': {
+        'Convolve with:': 'इससे कॉन्वोल्व करें:',
+        'PSF sliders': 'PSF स्लाइडर',
+        'Custom kernel (grid)': 'कस्टम कर्नेल (ग्रिड)',
+        'PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'PSF स्लाइडर: चिकने, तारे जैसे कर्नेल से ब्लर। कस्टम कर्नेल: भारों का अपना ग्रिड, या कोई तैयार कर्नेल (ब्लर, शार्पन, किनारे, एम्बॉस, Sobel)।',
+    },
+    'CustomKernelPanel': {
+        'Kernel:': 'कर्नेल:',
+        'Custom': 'कस्टम',
+        'Size:': 'आकार:',
+        'Rotate 90°': '90° घुमाएँ',
+        'Divide by:': 'इससे भाग दें:',
+        'Automatic': 'स्वचालित',
+        'Offset:': 'ऑफसेट:',
+        'Passes:': 'पास:',
+        'Absolute value': 'निरपेक्ष मान',
+        'Gaussian blur 3×3': 'गॉसियन ब्लर 3×3',
+        'Gaussian blur 5×5': 'गॉसियन ब्लर 5×5',
+        'Box blur 3×3': 'बॉक्स ब्लर 3×3',
+        'Motion blur, horizontal (9 px)': 'मोशन ब्लर, क्षैतिज (9 px)',
+        'Motion blur, diagonal (5 px)': 'मोशन ब्लर, विकर्ण (5 px)',
+        'Sharpen': 'शार्पन',
+        'Sharpen, strong': 'शार्पन, तेज़',
+        'Unsharp mask 5×5': 'अनशार्प मास्क 5×5',
+        'Edges, all directions': 'किनारे, सभी दिशाएँ',
+        'Edges, Laplacian': 'किनारे, लाप्लासियन',
+        'Sobel, vertical edges': 'Sobel, लंबवत किनारे',
+        'Sobel, horizontal edges': 'Sobel, क्षैतिज किनारे',
+        'Emboss': 'एम्बॉस',
+        'Small detail (Laplacian of Gaussian 5×5)': 'बारीक विवरण (Laplacian of Gaussian 5×5)',
+        'Identity (no change)': 'आइडेंटिटी (कोई बदलाव नहीं)',
+        'Every weight is 0: there is nothing to apply.': 'हर भार 0 है: लागू करने के लिए कुछ नहीं है।',
+        'Weights sum to {0}: flat areas come out black, only changes in brightness remain.': 'भारों का योग {0} है: सपाट क्षेत्र काले हो जाते हैं, केवल चमक के बदलाव बचते हैं।',
+        'Weights sum to {0}, divided by {1}: the image keeps its brightness.': 'भारों का योग {0}, {1} से भाग: छवि की चमक बनी रहती है।',
+        'Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.': 'भारों का योग {0}, {1} से भाग: छवि की चमक {2}× हो जाती है।',
+        'Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.': 'शुरू करने के लिए तैयार कर्नेल। कोई एक चुनें, फिर कोई भी भार बदलें: जैसे ही ग्रिड आपका अपना हो जाता है, सूची “कस्टम” पर चली जाती है।',
+        'Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.': 'ग्रिड का आकार। ग्रिड के बढ़ने या घटने पर आपके मौजूदा भार बीच में रहते हैं। आकार विषम होते हैं ताकि ग्रिड में एक केंद्रीय पिक्सेल हो; सम ग्रिड छवि को आधा पिक्सेल खिसका देगा।',
+        'Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.': 'ग्रिड को घड़ी की दिशा में चौथाई चक्कर घुमाएँ। इस तरह एक ही Sobel, एम्बॉस या मोशन ब्लर कर्नेल से हर दिशा मिल जाती है।',
+        'The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.': 'भार। ग्रिड छवि पर वैसे ही रखा जाता है जैसा आप उसे देखते हैं, और बारी-बारी से हर पिक्सेल पर केंद्रित होता है (बोल्ड सेल): ग्रिड के नीचे का हर पिक्सेल अपने भार से गुणा होता है, और योग नया पिक्सेल बन जाता है। किसी सेल पर क्लिक करें और टाइप करें; Tab अगले सेल पर ले जाता है। 1/16 जैसे भिन्न चलते हैं। नीला = 0 से ऊपर, लाल = 0 से नीचे।',
+        'The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.': 'योग को इस संख्या से भाग दिया जाता है। “स्वचालित” भारों के योग का उपयोग करता है, ताकि छवि की चमक बनी रहे (1-2-1 ब्लर को 16 से भाग दिया जाता है)। जब भारों का योग 0 हो, जैसे किनारों वाले कर्नेल में, तो “स्वचालित” 1 से भाग देता है।',
+        'Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.': 'परिणाम के हर पिक्सेल में जोड़ा जाता है। 0.5 किनारे या एम्बॉस कर्नेल को एक धूसर उभार में बदल देता है जो किनारे के दोनों पक्ष दिखाता है। डिफ़ॉल्ट 0।',
+        'How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.': 'कर्नेल कितनी बार लगाया जाता है। छोटे ब्लर के कई पास एक बड़े ब्लर की तरह काम करते हैं: 3×3 गॉसियन के 8 पास लगभग 5 पिक्सेल चौड़ा ब्लर देते हैं। शार्पन और किनारों वाले कर्नेल के लिए 1 रखें, जो दोहराने पर तेज़ी से बढ़ते हैं।',
+        'Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.': 'किनारे के दोनों पक्ष रखें: ऋणात्मक परिणाम काले होने के बजाय धनात्मक हो जाते हैं। इसे किनारों वाले कर्नेल (Sobel, लाप्लासियन) के साथ उपयोग करें, उदाहरण के लिए किनारों का मास्क बनाने के लिए।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_CUSTOM_KERNEL.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

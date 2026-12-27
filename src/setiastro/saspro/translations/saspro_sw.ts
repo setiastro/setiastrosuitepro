@@ -14326,6 +14326,30 @@ PSF ya kitelezi inatumika badala yake.</translation>
       <source>Save as FITS…</source>
       <translation>Hifadhi kama FITS…</translation>
     </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>Fanya convolution kwa:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>Vitelezi vya PSF</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>Kernel maalum (gridi)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>Vitelezi vya PSF: ukungu kwa kernel laini yenye umbo la nyota, inayowekwa na nusu kipenyo, umbo, uwiano na mzunguko. Kernel maalum: jaza gridi yako mwenyewe ya uzito, au anza na iliyo tayari (ukungu, kunoa, kingo, emboss, Sobel).</translation>
+    </message>
+    <message>
+      <source>The kernel the next Preview uses: one square per weight, blue above 0, red below 0.</source>
+      <translation>Kernel ambayo Muhtasari unaofuata hutumia: mraba mmoja kwa kila uzito, bluu juu ya 0, nyekundu chini ya 0.</translation>
+    </message>
+    <message>
+      <source>Every weight in the kernel is 0: there is nothing to apply.</source>
+      <translation>Kila uzito katika kernel ni 0: hakuna cha kutumia.</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityDialogPro</name>
@@ -15104,6 +15128,14 @@ Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
     <message>
       <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
       <translation>Upana wa ukungu wa kuondoa, kwa pikseli (upana kamili katika nusu ya kilele wa nukta iliyofifishwa kama picha hii).</translation>
+    </message>
+    <message>
+      <source>Link</source>
+      <translation>Unganisha</translation>
+    </message>
+    <message>
+      <source>Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.</source>
+      <translation>Husogeza Denoise ya Luminance na Denoise ya Rangi pamoja, kama kiasi kimoja: badilisha kitelezi chochote na kingine kitafuata. Ondoa tiki ili kuviweka kila kimoja peke yake.</translation>
     </message>
   </context>
   <context>
@@ -21875,6 +21907,18 @@ Kinapatikana kwenye kichupo cha muhtasari (kilichoundwa kwa ⟂) mara zana inapo
     <message>
       <source>Copy Image</source>
       <translation>Nakili Picha</translation>
+    </message>
+    <message>
+      <source>Display-Stretch Off</source>
+      <translation>Display-Stretch Imezimwa</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is off for this view, so you see the pixels as they are.
+
+Click to turn Display-Stretch back on for this view.</source>
+      <translation>Display-Stretch imezimwa kwa mwonekano huu, kwa hiyo unaona pikseli kama zilivyo.
+
+Bofya ili kuwasha tena Display-Stretch kwa mwonekano huu.</translation>
     </message>
   </context>
   <context>
@@ -38404,6 +38448,70 @@ kwa hivyo kustack upya hakulipi gharama hiyo tena.</translation>
       <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
       <translation>(Kumbuka: kichwa cha FITS hakikuweza kusomwa kwa faili {0}; fremu hizo zimehesabiwa lakini zina metadata ya 'Unknown'.)</translation>
     </message>
+    <message>
+      <source>Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.</source>
+      <translation>Hukokotoa pedestal kwa kila light badala ya kutumia thamani: kiasi cha kutosha tu kuinua sehemu nyeusi zaidi ya anga yake juu ya sifuri, na hakuna chochote ikiwa anga tayari iko juu. Kamwe si zaidi ya 1000 ADU. Log huorodhesha kilichotumika.</translation>
+    </message>
+    <message>
+      <source>auto</source>
+      <translation>moja kwa moja</translation>
+    </message>
+    <message>
+      <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
+      <translation>Fremu huachwa bila kubadilishwa wakati gradient yake iliyolinganishwa inapanuka chini ya sehemu hii ya kiwango chake cha anga (0.010 = 1%). Pedestal iliyoongezwa wakati wa calibration haihesabiwi kama anga.</translation>
+    </message>
+    <message>
+      <source>Stacking Run in Progress</source>
+      <translation>Stacking Inaendelea</translation>
+    </message>
+    <message>
+      <source>A stacking run is still working.</source>
+      <translation>Stacking bado inaendelea.</translation>
+    </message>
+    <message>
+      <source>Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.</source>
+      <translation>Simamisha stacking na ufunge Stacking Suite? Dirisha litafungwa mara tu stacking itakaposimama.</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>Simamisha na Funga</translation>
+    </message>
+    <message>
+      <source>Keep Running</source>
+      <translation>Endelea Kuendesha</translation>
+    </message>
+    <message>
+      <source>Align colour channels:</source>
+      <translation>Panga chaneli za rangi:</translation>
+    </message>
+    <message>
+      <source>On the master</source>
+      <translation>Kwenye master</translation>
+    </message>
+    <message>
+      <source>Every frame + the master</source>
+      <translation>Kila fremu + master</translation>
+    </message>
+    <message>
+      <source>Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.
+
+On the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.
+
+Every frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.</source>
+      <translation>Kwa mirundiko ya rangi (one-shot-color) pekee. Nyekundu na bluu huangukia kidogo nje ya kijani: rangi ya pembeni kutoka kwa lenzi au kirekebishaji, sawa katika kila fremu, na mtawanyiko wa angahewa, unaobadilika kadiri lengo linavyoshuka.
+
+Kwenye master: ulinganishaji wa EDGE wa RGB Align kwenye master iliyokamilika. Haraka; huondoa sehemu ya lenzi na wastani wa mtawanyiko wa usiku.
+
+Kila fremu + master: pia hupima nyekundu na bluu dhidi ya kijani kwenye kila fremu na kuzisogeza ndani ya ugeuzaji wa registration wa fremu hiyo, hivyo hakuna kinachosampuliwa upya mara mbili na mtawanyiko uliobadilika usiku kucha haupakai rangi. Registration huchukua muda mrefu zaidi, na drizzle huweka kila chaneli kando.</translation>
+    </message>
+    <message>
+      <source>colour channels aligned on the master</source>
+      <translation>chaneli za rangi zimepangwa kwenye master</translation>
+    </message>
+    <message>
+      <source>colour channels aligned per frame</source>
+      <translation>chaneli za rangi zimepangwa kwa kila fremu</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -49499,6 +49607,22 @@ sym4/sym8 = karibu-ulinganifu, nzuri kwa nebulosity.</translation>
     <message>
       <source>soft = smoother.  hard = sharper edges, may ring.</source>
       <translation>soft = laini zaidi.  hard = kingo kali zaidi, inaweza kuleta pete.</translation>
+    </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>Fanya convolution kwa:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>Vitelezi vya PSF</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>Kernel maalum (gridi)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>Vitelezi vya PSF: ukungu kwa kernel laini yenye umbo la nyota. Kernel maalum: gridi yako mwenyewe ya uzito, au iliyo tayari (ukungu, kunoa, kingo, emboss, Sobel).</translation>
     </message>
   </context>
   <context>
@@ -68989,6 +69113,10 @@ Paneli za linear zilizofanyiwa plate-solve hufanya kazi vizuri zaidi.</translati
       <source>Pedestal Removal</source>
       <translation>Uondoaji wa Pedestal</translation>
     </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>Thamani isiyobadilika</translation>
+    </message>
   </context>
   <context>
     <name>PerfectPalettePicker</name>
@@ -73383,6 +73511,26 @@ cold/hot bila kula ishara halisi.</translation>
     <message>
       <source>Preview of the result. Mouse wheel zooms, drag pans.</source>
       <translation>Muhtasari wa matokeo. Gurudumu la kipanya hukuza, kuvuta husogeza.</translation>
+    </message>
+    <message>
+      <source>• Fixed value — subtracts the amount you enter, in 16-bit ADU,
+  such as the pedestal the Stacking Suite added.</source>
+      <translation>• Thamani isiyobadilika — hutoa kiasi unachoingiza, kwa ADU ya biti 16,
+  kama vile pedestal ambayo Stacking Suite iliongeza.</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>Thamani (ADU):</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel, in 16-bit ADU
+(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's
+Pedestal uses the same units, so entering the pedestal it added
+removes exactly that much.</source>
+      <translation>Kiasi cha kutoa kutoka kwa kila chaneli, kwa ADU ya biti 16
+(thamani / 65535 kwenye kipimo cha 0-1 cha SASpro). Pedestal ya
+Stacking Suite hutumia vipimo vilevile, kwa hivyo kuingiza pedestal
+iliyoongezwa huondoa kiasi hichohicho hasa.</translation>
     </message>
   </context>
   <context>
@@ -95112,6 +95260,110 @@ Chagua jinsi ya kuanza:</translation>
       <source>SASpro could not find the tool this step uses ({0}). It may be a script that is no longer in your scripts folder, or a tool this version of SASpro does not have. Replace the step with another tool.</source>
       <translation>SASpro haikuweza kupata zana ambayo hatua hii hutumia ({0}). Huenda ni hati ambayo haipo tena kwenye folda yako ya hati, au zana ambayo toleo hili la SASpro halina. Badilisha hatua kwa zana nyingine.</translation>
     </message>
+    <message>
+      <source>'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.</source>
+      <translation>'{0}' hukutanisha njia, jambo ambalo Endesha Zote haiwezi kukufanyia. Unganisha picha, kisha uache matokeo yawe picha inayotumika.</translation>
+    </message>
+    <message>
+      <source>'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>'{0}' haikubadilisha picha: huenda ilighairiwa, au ilishindwa (tazama Kumbukumbu ya Mfumo). Iendeshe tena kwa Fungua Hatua, au bofya Weka Alama Imekamilika ili kuiruka, kisha Endesha Zote ili kuendelea.</translation>
+    </message>
+    <message>
+      <source>'{0}' failed:
+
+{1}
+
+Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>'{0}' imeshindwa:
+
+{1}
+
+Iendeshe tena kwa Fungua Hatua, au bofya Weka Alama Imekamilika ili kuiruka, kisha Endesha Zote ili kuendelea.</translation>
+    </message>
+    <message>
+      <source>'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.</source>
+      <translation>'{0}' haina mipangilio iliyohifadhiwa, kwa hivyo Endesha Zote haiwezi kuiendesha yenyewe. Katika Msaidizi wa Mtiririko wa Kazi, bofya-kulia hatua hiyo na uchague Hariri Usanidi wa Awali… ili kuhifadhi mipangilio pamoja nayo, kisha bofya Endesha Zote tena. Au fungua hatua hiyo na uiendeshe mwenyewe.</translation>
+    </message>
+    <message>
+      <source>'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.</source>
+      <translation>'{0}' haina zana iliyoambatishwa, kwa hivyo hakuna cha kuendesha. Bofya Weka Alama Imekamilika, kisha Endesha Zote ili kuendelea.</translation>
+    </message>
+    <message>
+      <source>'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.</source>
+      <translation>'{0}' ni uchaguzi kati ya zana, kwa hivyo Endesha Zote inakuachia wewe. Ifungue na uchague zana moja.</translation>
+    </message>
+    <message>
+      <source>'{0}' opened its tool window instead of running on its own. Finish it there.</source>
+      <translation>'{0}' ilifungua dirisha la zana yake badala ya kujiendesha yenyewe. Ikamilishe huko.</translation>
+    </message>
+    <message>
+      <source>'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.</source>
+      <translation>'{0}' huchukua picha kutoka njia nyingine, kwa hivyo Endesha Zote inakuachia wewe. Ifungue na uiendeshe.</translation>
+    </message>
+    <message>
+      <source>Click the image to run the workflow on, so it is the active image, then click Run All.</source>
+      <translation>Bofya picha ambayo mtiririko wa kazi utaendeshwa juu yake, ili iwe picha inayotumika, kisha bofya Endesha Zote.</translation>
+    </message>
+    <message>
+      <source>Every step is already ticked off. Click Reset Progress to run the workflow again.</source>
+      <translation>Hatua zote tayari zimewekewa alama. Bofya Weka Upya Maendeleo ili kuendesha mtiririko wa kazi tena.</translation>
+    </message>
+    <message>
+      <source>Run All</source>
+      <translation>Endesha Zote</translation>
+    </message>
+    <message>
+      <source>Run All Paused</source>
+      <translation>Endesha Zote Imesitishwa</translation>
+    </message>
+    <message>
+      <source>Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.</source>
+      <translation>Endesha Zote haijui njia '{0}' inafanya kazi na picha gani: hakuna hatua ya awali inayotawanyika kwenda kwenye njia hiyo. Bofya picha hiyo ili iwe picha inayotumika, kisha bofya Endesha Zote.</translation>
+    </message>
+    <message>
+      <source>Run All finished. Steps run: {0}.</source>
+      <translation>Endesha Zote imemaliza. Hatua zilizoendeshwa: {0}.</translation>
+    </message>
+    <message>
+      <source>Run All paused at '{0}'. Steps run: {1}.</source>
+      <translation>Endesha Zote imesitishwa kwenye '{0}'. Hatua zilizoendeshwa: {1}.</translation>
+    </message>
+    <message>
+      <source>Run All stopped. Steps run: {0}.</source>
+      <translation>Endesha Zote imesimama. Hatua zilizoendeshwa: {0}.</translation>
+    </message>
+    <message>
+      <source>Run All stopped: {0}</source>
+      <translation>Endesha Zote imesimama: {0}</translation>
+    </message>
+    <message>
+      <source>Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.</source>
+      <translation>Endesha kila hatua ambayo haijakamilika kwenye picha inayotumika, moja baada ya nyingine, bila kufungua zana. Pale njia inapotawanyika, njia hiyo hupata nakala yake yenyewe ya picha. Endesha Zote husimama kwenye hatua ambayo haiwezi kuiendesha yenyewe na hueleza sababu: shughulikia hatua hiyo, bofya Weka Alama Imekamilika, kisha bofya Endesha Zote tena ili kuendelea.</translation>
+    </message>
+    <message>
+      <source>Running step {0} of {1}: {2}</source>
+      <translation>Inaendesha hatua {0} kati ya {1}: {2}</translation>
+    </message>
+    <message>
+      <source>SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.</source>
+      <translation>SASpro haikuweza kupata zana ambayo '{0}' hutumia. Fungua hatua ili kubadilisha zana au kuruka hatua, kisha bofya Endesha Zote.</translation>
+    </message>
+    <message>
+      <source>Stopping after this step…</source>
+      <translation>Itasimama baada ya hatua hii…</translation>
+    </message>
+    <message>
+      <source>When it is done, click Mark Complete, then Run All to carry on.</source>
+      <translation>Ikikamilika, bofya Weka Alama Imekamilika, kisha Endesha Zote ili kuendelea.</translation>
+    </message>
+    <message>
+      <source>■  Stop</source>
+      <translation>■  Simamisha</translation>
+    </message>
+    <message>
+      <source>▶  Run All</source>
+      <translation>▶  Endesha Zote</translation>
+    </message>
   </context>
   <context>
     <name>ZeroPointPlotsDialog</name>
@@ -98850,6 +99102,18 @@ Juu zaidi = nyota chache. Hutumika tu wakati modeli = EDGE.</translation>
     <message>
       <source>On: a separate pedestal for R, G and B (also removes a background color cast). Off: one pedestal across all channels.</source>
       <translation>Imewashwa: pedestal tofauti kwa R, G na B (pia huondoa rangi ya ziada ya background). Imezimwa: pedestal moja kwa chaneli zote.</translation>
+    </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>Thamani isiyobadilika</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>Thamani (ADU):</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.</source>
+      <translation>Kiasi cha kutoa kutoka kwa kila chaneli (Thamani isiyobadilika pekee), kwa ADU ya biti 16: vipimo vilevile vya Pedestal ya Stacking Suite.</translation>
     </message>
   </context>
   <context>
@@ -105347,6 +105611,42 @@ nyota inayopiga, wa chini kabisa kwa eclipsing binary).</translation>
       <source>Opens the Gaia Local Library, where more Gaia XP spectra can be installed. Calibrate again once they are in.</source>
       <translation>Hufungua Maktaba ya Ndani ya Gaia, ambapo spektra zaidi za Gaia XP zinaweza kusakinishwa. Fanya calibration tena zikishaingia.</translation>
     </message>
+    <message>
+      <source>Calibration Stars Are Saturated</source>
+      <translation>Nyota za Calibration Zimejaa (Saturated)</translation>
+    </message>
+    <message>
+      <source>Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)</source>
+      <translation>Ni nyota {3} tu kati ya {0} zenye spectrum ambazo hazijajaa (saturated) katika picha hii. (Nyota {1} kati ya {2} zilizopatikana zimejaa.)</translation>
+    </message>
+    <message>
+      <source>All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)</source>
+      <translation>Nyota zote {0} zenye spectrum zimejaa (saturated) katika picha hii, kwa hiyo hakuna iliyobaki ya kupima rangi kutoka kwayo. (Nyota {1} kati ya {2} zilizopatikana zimejaa.)</translation>
+    </message>
+    <message>
+      <source>This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.</source>
+      <translation>Picha hii inaonekana imefanyiwa stretch: mandharinyuma yake iko juu sana ya nyeusi. {0} inahitaji picha ya linear, kwa hiyo iendeshe kabla ya stretch yoyote.</translation>
+    </message>
+    <message>
+      <source>If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.</source>
+      <translation>Ikiwa picha hii imefanyiwa stretch, endesha {0} kwenye picha ya linear badala yake, kabla ya stretch yoyote. Ikiwa ni linear, nyota ambazo hazijajaa ni hafifu kuliko spektra zilizosakinishwa: vikundi vya nyota hafifu zaidi katika Maktaba ya Gaia vinazifunika.</translation>
+    </message>
+    <message>
+      <source>This Image Looks Stretched</source>
+      <translation>Picha Hii Inaonekana Imefanyiwa Stretch</translation>
+    </message>
+    <message>
+      <source>This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.</source>
+      <translation>Picha hii inaonekana si ya linear (imefanyiwa stretch). {0} hupima mwangaza wa nyota, na hilo hufanya kazi kwenye data ya linear pekee. Iendeshe kwenye picha ya linear, kabla ya stretch yoyote.</translation>
+    </message>
+    <message>
+      <source>Calibrate Anyway</source>
+      <translation>Fanya Calibration Hata Hivyo</translation>
+    </message>
+    <message>
+      <source>Use this only if the image is linear. On stretched data the colours come out wrong.</source>
+      <translation>Tumia hii tu ikiwa picha ni ya linear. Kwenye data iliyofanyiwa stretch rangi hutoka vibaya.</translation>
+    </message>
   </context>
   <context>
     <name>_PreviewPane</name>
@@ -109689,6 +109989,153 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <translation>Ukiwa na kichujio kimoja cha narrowband kwa kila chaneli:
 Nyota nyeupe — nyota ya marejeo ya weupe hutoka nyeupe (mwanga wa nyota kupitia kila kichujio huamua usawa).
 Flux sawa kwa kila mstari — flux sawa ya mstari wa utoaji kupitia kila kichujio hutoa ishara sawa katika kila chaneli, hivyo rangi za nebula huonyesha uwiano wake halisi wa mistari; nyota hutoka zikiwa na rangi ya ziada.</translation>
+    </message>
+  </context>
+  <context>
+    <name>CustomKernelPanel</name>
+    <message>
+      <source>Kernel:</source>
+      <translation>Kernel:</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>Maalum</translation>
+    </message>
+    <message>
+      <source>Size:</source>
+      <translation>Ukubwa:</translation>
+    </message>
+    <message>
+      <source>Rotate 90°</source>
+      <translation>Zungusha 90°</translation>
+    </message>
+    <message>
+      <source>Divide by:</source>
+      <translation>Gawanya kwa:</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>Moja kwa moja</translation>
+    </message>
+    <message>
+      <source>Offset:</source>
+      <translation>Ofset:</translation>
+    </message>
+    <message>
+      <source>Passes:</source>
+      <translation>Mizunguko:</translation>
+    </message>
+    <message>
+      <source>Absolute value</source>
+      <translation>Thamani kamili</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 3×3</source>
+      <translation>Ukungu wa Gaussian 3×3</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 5×5</source>
+      <translation>Ukungu wa Gaussian 5×5</translation>
+    </message>
+    <message>
+      <source>Box blur 3×3</source>
+      <translation>Ukungu wa kisanduku 3×3</translation>
+    </message>
+    <message>
+      <source>Motion blur, horizontal (9 px)</source>
+      <translation>Ukungu wa mwendo, mlalo (9 px)</translation>
+    </message>
+    <message>
+      <source>Motion blur, diagonal (5 px)</source>
+      <translation>Ukungu wa mwendo, mshazari (5 px)</translation>
+    </message>
+    <message>
+      <source>Sharpen</source>
+      <translation>Kunoa</translation>
+    </message>
+    <message>
+      <source>Sharpen, strong</source>
+      <translation>Kunoa, kwa nguvu</translation>
+    </message>
+    <message>
+      <source>Unsharp mask 5×5</source>
+      <translation>Unsharp mask 5×5</translation>
+    </message>
+    <message>
+      <source>Edges, all directions</source>
+      <translation>Kingo, pande zote</translation>
+    </message>
+    <message>
+      <source>Edges, Laplacian</source>
+      <translation>Kingo, Laplacian</translation>
+    </message>
+    <message>
+      <source>Sobel, vertical edges</source>
+      <translation>Sobel, kingo za wima</translation>
+    </message>
+    <message>
+      <source>Sobel, horizontal edges</source>
+      <translation>Sobel, kingo za mlalo</translation>
+    </message>
+    <message>
+      <source>Emboss</source>
+      <translation>Emboss</translation>
+    </message>
+    <message>
+      <source>Small detail (Laplacian of Gaussian 5×5)</source>
+      <translation>Undani mdogo (Laplacian of Gaussian 5×5)</translation>
+    </message>
+    <message>
+      <source>Identity (no change)</source>
+      <translation>Identity (hakuna mabadiliko)</translation>
+    </message>
+    <message>
+      <source>Every weight is 0: there is nothing to apply.</source>
+      <translation>Kila uzito ni 0: hakuna cha kutumia.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}: flat areas come out black, only changes in brightness remain.</source>
+      <translation>Jumla ya uzito ni {0}: maeneo tambarare huwa meusi, mabadiliko ya mwangaza pekee hubaki.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image keeps its brightness.</source>
+      <translation>Jumla ya uzito ni {0}, ikigawanywa kwa {1}: picha huhifadhi mwangaza wake.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.</source>
+      <translation>Jumla ya uzito ni {0}, ikigawanywa kwa {1}: mwangaza wa picha huwa mara {2}×.</translation>
+    </message>
+    <message>
+      <source>Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.</source>
+      <translation>Kernel zilizo tayari za kuanzia. Chagua moja, kisha badilisha uzito wowote: orodha hubadilika kuwa Maalum mara tu gridi inapokuwa yako mwenyewe.</translation>
+    </message>
+    <message>
+      <source>Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.</source>
+      <translation>Ukubwa wa gridi. Uzito ulio nao hubaki katikati gridi inapokua au kupungua. Ukubwa ni witiri ili gridi iwe na pixel ya katikati; gridi ya shufwa ingesogeza picha kwa nusu pixel.</translation>
+    </message>
+    <message>
+      <source>Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.</source>
+      <translation>Zungusha gridi robo mzunguko kwa mwelekeo wa saa. Kwa njia hii kernel moja ya Sobel, emboss au ukungu wa mwendo hutoa kila mwelekeo.</translation>
+    </message>
+    <message>
+      <source>The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.</source>
+      <translation>Uzito. Gridi huwekwa juu ya picha jinsi unavyoiona, ikiwekwa katikati ya kila pixel kwa zamu (seli yenye herufi nzito): kila pixel chini ya gridi huzidishwa kwa uzito wake, na jumla huwa pixel mpya. Bofya seli na uandike; Tab huhamia kwenye inayofuata. Sehemu kama 1/16 hufanya kazi. Bluu = juu ya 0, nyekundu = chini ya 0.</translation>
+    </message>
+    <message>
+      <source>The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.</source>
+      <translation>Jumla hugawanywa kwa namba hii. Moja kwa moja hutumia jumla ya uzito, hivyo picha huhifadhi mwangaza wake (ukungu wa 1-2-1 hugawanywa kwa 16). Jumla ya uzito inapokuwa 0, kama katika kernel za kingo, Moja kwa moja hugawanya kwa 1.</translation>
+    </message>
+    <message>
+      <source>Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.</source>
+      <translation>Huongezwa kwa kila pixel ya matokeo. 0.5 hugeuza kernel ya kingo au emboss kuwa mchongo wa kijivu unaoonyesha pande zote mbili za ukingo. Chaguo-msingi 0.</translation>
+    </message>
+    <message>
+      <source>How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.</source>
+      <translation>Kernel hutumika mara ngapi. Mizunguko kadhaa ya ukungu mdogo hufanya kazi kama ukungu mmoja mkubwa: mizunguko 8 ya Gaussian 3×3 hutoa ukungu wenye upana wa takriban pixel 5. Acha 1 kwa kernel za kunoa na za kingo, ambazo hukua haraka zinaporudiwa.</translation>
+    </message>
+    <message>
+      <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
+      <translation>Hifadhi pande zote mbili za ukingo: matokeo hasi huwa chanya badala ya meusi. Itumie pamoja na kernel za kingo (Sobel, Laplacian), kwa mfano kutengeneza mask ya kingo.</translation>
     </message>
   </context>
 </TS>

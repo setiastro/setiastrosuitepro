@@ -72,14 +72,18 @@ plate-solved.</p>
 <h3>Multi-Image Overlap</h3>
 <p>The <b>&#8862; Multi-Image Overlap</b> panel composites several open images so
 you can see their common coverage and choose a crop valid for all of them
-(mosaics, dithered sets). <b>Blend</b> sets how contributors combine;
-<b>Colorize</b> tints each so you can see which image covers which region. The
+(mosaics, dithered sets). The composite shows as soon as the panel opens, and
+closing the panel goes back to the single image. <b>Blend</b> sets how
+contributors combine. It starts at <b>Min</b>, which shows only the area every
+image covers: an empty (black) border in any of them stays black, whichever
+image is being cropped. <b>Colorize</b> tints each so you can see which image
+covers which region. The
 composite is a framing aid only &mdash; the crop still applies to the real image
 data, and each image's WCS is re-solved on apply.</p>
 
 <div class="tip">Typical workflow: open your registered set &rarr; Multi-Image
-Overlap &rarr; Apply Composite Preview to see the shared region &rarr; draw a
-crop inside it &rarr; Back to Single Image &rarr; Batch Crop (all open).</div>
+Overlap, which shows the shared region &rarr; draw a crop inside the area that
+isn't black &rarr; Batch Crop, which crops the ticked images.</div>
 
 <h2>2. Technical details</h2>
 <p class="tech-lead">The rest of this page documents exactly what the tool

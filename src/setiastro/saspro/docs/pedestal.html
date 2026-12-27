@@ -43,10 +43,15 @@ mask-aware.</p>
 <table>
   <tr><th>Control</th><th>What it does</th></tr>
   <tr><td>Subtract (mode)</td><td>Chooses how the pedestal value is measured:
-      <b>Image minimum</b>, <b>Low percentile</b>, or <b>First non-zero
-      value</b> (see &sect;2.2).</td></tr>
+      <b>Image minimum</b>, <b>Low percentile</b> or <b>First non-zero
+      value</b>, or is given by you: <b>Fixed value</b> (see &sect;2.2).</td></tr>
   <tr><td>Percentile</td><td>Active only in Low-percentile mode (0&ndash;50%,
       default 0.1%). The pixel-value percentile to subtract.</td></tr>
+  <tr><td>Value (ADU)</td><td>Active only in Fixed-value mode. The amount to
+      subtract from every channel, in 16-bit ADU (the value / 65535 on
+      SASpro's 0&ndash;1 scale). The Stacking Suite's Pedestal is set in the
+      same units, so entering the pedestal it added removes exactly that
+      much. Per-channel does not apply: a fixed value is one number.</td></tr>
   <tr><td>Per-channel (RGB)</td><td>On: an independent pedestal for R, G and B
       (removes a background colour cast too). Off: one shared pedestal across
       all channels (preserves the relative channel offsets).</td></tr>
@@ -83,7 +88,8 @@ one of:</p>
 <div class="matheq">\mathrm{Image\ minimum}:\quad v=\min(x)</div>
 <div class="matheq">\mathrm{Low\ percentile}:\quad v=\mathrm{percentile}(x,\,p)\qquad(p\ \mathrm{in}\ \%,\ \mathrm{default}\ 0.1)</div>
 <div class="matheq">\mathrm{First\ non\text{-}zero}:\quad v=\min\left(x[x>0]\right)\qquad(0\ \mathrm{if\ none})</div>
-<p>Why three modes:</p>
+<div class="matheq">\mathrm{Fixed\ value}:\quad v=\frac{\mathrm{ADU}}{65535}\qquad(\mathrm{the\ same\ for\ every\ channel})</div>
+<p>Why these modes:</p>
 <ul>
   <li><b>Image minimum</b> is the classic pedestal removal &mdash; it drops the
       darkest pixel to zero.</li>
@@ -94,6 +100,10 @@ one of:</p>
   <li><b>First non-zero value</b> handles data sitting on a hard zero floor where
       genuine signal begins at a small positive offset &mdash; it subtracts that
       offset without being fooled by the exact-zero pixels.</li>
+  <li><b>Fixed value</b> is for a pedestal you already know. The other modes
+      measure the image, so they also take out real sky that sits above the
+      pedestal; a fixed value removes only what was added. A calibrated light
+      made with a Stacking Suite pedestal of 80 loses exactly 80 ADU.</li>
 </ul>
 
 <h3>2.3 Applying the subtraction</h3>
@@ -126,7 +136,7 @@ against the original so the pedestal only affects masked regions:</p>
       (it uses a no-black-clip screen stretch so the floor's movement stays
       visible) and is never baked in.</li>
   <li>The headless path (grip drop / shortcut &ldquo;Run&rdquo;) applies the
-      same math from the preset <code>{mode, percentile, per_channel}</code>;
+      same math from the preset <code>{mode, percentile, per_channel, value}</code>;
       with no preset it defaults to the classic per-channel image-minimum
       subtract.</li>
 </ul>

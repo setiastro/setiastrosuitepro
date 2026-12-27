@@ -10,10 +10,14 @@ from setiastro.saspro.ops.tool_registry import Param, declare
 
 PARAMS = [
     Param("mode", "choice", "min", "What to subtract: min (the minimum), percentile (a low "
-          "percentile, ignoring outliers) or first_nonzero (the smallest value above zero).",
-          choices=["min", "percentile", "first_nonzero"]),
+          "percentile, ignoring outliers), first_nonzero (the smallest value above zero) or "
+          "fixed (the amount given with --value).",
+          choices=["min", "percentile", "first_nonzero", "fixed"]),
     Param("percentile", "float", 0.1, "For --mode percentile: 0.1 means the 0.1th percentile.",
           min=0.0, max=50.0),
+    Param("value", "float", 0.0, "For --mode fixed: the amount to subtract from every channel, "
+          "in 16-bit ADU (value / 65535 on the 0-1 scale). The Stacking Suite's Pedestal uses "
+          "the same units.", min=0.0, max=65535.0),
     Param("per_channel", "bool", True, "Each channel its own value (true) or one value for all (false)."),
 ]
 

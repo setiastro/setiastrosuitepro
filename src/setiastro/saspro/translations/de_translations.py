@@ -28100,3 +28100,201 @@ _ADDITIONS_2026_12_22_STACK_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-24: Stacking Suite automatic pedestal (Auto) and Remove Pedestal "Fixed value".
+_ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED = {
+    'Pedestal': {
+        'Fixed value': 'Fester Wert',
+    },
+    '_RemovePedestalPresetDialog': {
+        'Fixed value': 'Fester Wert',
+        'Value (ADU):': 'Wert (ADU):',
+        "Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.": 'Betrag, der von jedem Kanal subtrahiert wird (nur Fester Wert), in 16-Bit-ADU: dieselbe Einheit wie das Pedestal der Stacking Suite.',
+    },
+    'RemovePedestalDialog': {
+        '• Fixed value — subtracts the amount you enter, in 16-bit ADU,\n  such as the pedestal the Stacking Suite added.': '• Fester Wert — subtrahiert den eingegebenen Betrag, in 16-Bit-ADU,\n  zum Beispiel das Pedestal, das die Stacking Suite addiert hat.',
+        'Value (ADU):': 'Wert (ADU):',
+        "Amount to subtract from every channel, in 16-bit ADU\n(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's\nPedestal uses the same units, so entering the pedestal it added\nremoves exactly that much.": 'Betrag, der von jedem Kanal subtrahiert wird, in 16-Bit-ADU\n(der Wert / 65535 auf der 0-1-Skala von SASpro). Das Pedestal der\nStacking Suite verwendet dieselbe Einheit: Geben Sie das dort addierte\nPedestal ein, wird genau dieser Betrag entfernt.',
+    },
+    'StackingSuiteDialog': {
+        'Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.': 'Das Pedestal für jedes Light ermitteln, statt den Wert zu verwenden: gerade genug, um den dunkelsten Teil seines Himmels über null zu heben, und nichts, wenn der Himmel bereits darüber liegt. Nie mehr als 1000 ADU. Das Log listet auf, was verwendet wurde.',
+        'auto': 'auto',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-25: Stacking Suite "Skip if strength <" tooltip (share of the sky level, pedestal left out).
+_ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL = {
+    'StackingSuiteDialog': {
+        'A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.': 'Ein Frame bleibt unverändert, wenn sein angepasster Gradient weniger als diesen Anteil seines Himmelsniveaus umfasst (0.010 = 1%). Ein bei der Kalibrierung addiertes Pedestal zählt nicht zum Himmel.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC saturated-calibrators messages, Cosmic Clarity denoise Link box, Stacking Suite stop-and-close prompt.
+_ADDITIONS_2026_12_26_I18N_SYNC = {
+    'CosmicClarityDialogPro': {
+        'Link': 'Koppeln',
+        'Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.': 'Bewegt Luminanz-Entrauschung und Farbentrauschung gemeinsam, als einen Betrag: Ändern Sie einen der Regler, folgt der andere. Deaktivieren, um sie getrennt einzustellen.',
+    },
+    'SpectralCalibration': {
+        'Calibration Stars Are Saturated': 'Kalibriersterne sind gesättigt',
+        'Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)': 'Nur {3} der {0} Sterne mit einem Spektrum sind in diesem Bild nicht gesättigt. ({1} der {2} gefundenen Sterne sind gesättigt.)',
+        'All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)': 'Alle {0} Sterne mit einem Spektrum sind in diesem Bild gesättigt, es bleibt also keiner, an dem sich eine Farbe messen lässt. ({1} der {2} gefundenen Sterne sind gesättigt.)',
+        'This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.': 'Dieses Bild wirkt gestreckt: Sein Hintergrund liegt deutlich über Schwarz. {0} braucht das lineare Bild, führen Sie es also vor jeder Streckung aus.',
+        "If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.": 'Wenn dieses Bild gestreckt wurde, führen Sie {0} stattdessen auf dem linearen Bild aus, vor jeder Streckung. Wenn es linear ist, sind die nicht gesättigten Sterne schwächer als die installierten Spektren: Die Gruppen für schwächere Sterne in der Gaia-Bibliothek decken sie ab.',
+    },
+    'StackingSuiteDialog': {
+        'Stacking Run in Progress': 'Stacking-Durchlauf läuft noch',
+        'A stacking run is still working.': 'Ein Stacking-Durchlauf arbeitet noch.',
+        'Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.': 'Durchlauf anhalten und die Stacking Suite schließen? Das Fenster schließt sich, sobald der Durchlauf angehalten ist.',
+        'Stop and Close': 'Anhalten und schließen',
+        'Keep Running': 'Weiterlaufen lassen',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_I18N_SYNC.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC ask before calibrating an image that looks stretched.
+_ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK = {
+    'SpectralCalibration': {
+        'This Image Looks Stretched': 'Dieses Bild wirkt gestreckt',
+        'This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.': 'Dieses Bild scheint nicht linear (gestreckt) zu sein. {0} misst die Helligkeit der Sterne, und das funktioniert nur mit linearen Daten. Führen Sie es auf dem linearen Bild aus, vor jeder Streckung.',
+        'Calibrate Anyway': 'Trotzdem kalibrieren',
+        'Use this only if the image is linear. On stretched data the colours come out wrong.': 'Nur verwenden, wenn das Bild linear ist. Bei gestreckten Daten werden die Farben falsch.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: image view - the Display-Stretch chip is a switch (stays up as Off after a click).
+_ADDITIONS_2026_12_26_STRETCH_CHIP = {
+    'ImageSubWindow': {
+        'Display-Stretch Off': 'Display-Stretch aus',
+        'Display-Stretch is off for this view, so you see the pixels as they are.\n\nClick to turn Display-Stretch back on for this view.': 'Display-Stretch ist für diese Ansicht ausgeschaltet, Sie sehen die Pixel also so, wie sie sind.\n\nKlicken, um Display-Stretch für diese Ansicht wieder einzuschalten.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STRETCH_CHIP.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: Stacking Suite - Align colour channels (Off / On the master / Every frame + the master).
+_ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
+    'StackingSuiteDialog': {
+        'Align colour channels:': 'Farbkanäle ausrichten:',
+        'On the master': 'Auf dem Master',
+        'Every frame + the master': 'Jedes Bild + der Master',
+        "Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.\n\nOn the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.\n\nEvery frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.": 'Nur Farbstapel (One-Shot-Color). Rot und Blau liegen etwas neben Grün: Farbquerfehler von Objektiv oder Korrektor, in jedem Bild gleich, und atmosphärische Dispersion, die sich ändert, während das Objekt sinkt.\n\nAuf dem Master: die EDGE-Anpassung von RGB Align auf dem fertigen Master. Schnell; sie entfernt den Objektivanteil und die mittlere Dispersion der Nacht.\n\nJedes Bild + der Master: misst zusätzlich in jedem Bild Rot und Blau gegen Grün und verschiebt sie innerhalb der Registrierungs-Transformation dieses Bildes, sodass nichts zweimal neu abgetastet wird und eine im Lauf der Nacht veränderte Dispersion die Farbe nicht verschmiert. Die Registrierung dauert länger, und Drizzle setzt jeden Kanal einzeln ab.',
+        'colour channels aligned on the master': 'Farbkanäle auf dem Master ausgerichtet',
+        'colour channels aligned per frame': 'Farbkanäle pro Bild ausgerichtet',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: Workflow Assistant, Run All.
+_ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
+    'Workflows': {
+        "'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.": "'{0}' führt Bahnen zusammen, und das kann „Alle ausführen“ nicht für Sie übernehmen. Kombinieren Sie die Bilder und machen Sie das Ergebnis zum aktiven Bild.",
+        "'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "'{0}' hat das Bild nicht verändert: Der Schritt wurde vielleicht abgebrochen oder ist fehlgeschlagen (siehe Systemlog). Führen Sie ihn mit „Schritt öffnen“ erneut aus, oder klicken Sie auf „Als erledigt markieren“, um ihn zu überspringen, und dann auf „Alle ausführen“, um fortzufahren.",
+        "'{0}' failed:\n\n{1}\n\nRun it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "'{0}' ist fehlgeschlagen:\n\n{1}\n\nFühren Sie den Schritt mit „Schritt öffnen“ erneut aus, oder klicken Sie auf „Als erledigt markieren“, um ihn zu überspringen, und dann auf „Alle ausführen“, um fortzufahren.",
+        "'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.": "'{0}' hat keine gespeicherten Einstellungen, daher kann „Alle ausführen“ den Schritt nicht selbstständig ausführen. Klicken Sie im Workflow-Assistenten mit rechts auf den Schritt und wählen Sie „Voreinstellung bearbeiten…“, um Einstellungen mit ihm zu speichern, und klicken Sie dann erneut auf „Alle ausführen“. Oder öffnen Sie den Schritt und führen Sie ihn selbst aus.",
+        "'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.": "'{0}' hat kein zugeordnetes Werkzeug, daher gibt es nichts auszuführen. Klicken Sie auf „Als erledigt markieren“ und dann auf „Alle ausführen“, um fortzufahren.",
+        "'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.": "'{0}' ist eine Auswahl zwischen Werkzeugen, daher überlässt „Alle ausführen“ sie Ihnen. Öffnen Sie sie und wählen Sie eines aus.",
+        "'{0}' opened its tool window instead of running on its own. Finish it there.": "'{0}' hat das Werkzeugfenster geöffnet, statt von selbst zu laufen. Schließen Sie den Schritt dort ab.",
+        "'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.": "'{0}' erhält ein Bild aus einer anderen Bahn, daher überlässt „Alle ausführen“ den Schritt Ihnen. Öffnen Sie ihn und führen Sie ihn aus.",
+        'Click the image to run the workflow on, so it is the active image, then click Run All.': 'Klicken Sie auf das Bild, auf dem der Workflow laufen soll, damit es das aktive Bild ist, und klicken Sie dann auf „Alle ausführen“.',
+        'Every step is already ticked off. Click Reset Progress to run the workflow again.': 'Alle Schritte sind bereits abgehakt. Klicken Sie auf „Fortschritt zurücksetzen“, um den Workflow erneut auszuführen.',
+        'Run All': 'Alle ausführen',
+        'Run All Paused': '„Alle ausführen“ angehalten',
+        "Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.": "„Alle ausführen“ weiß nicht, mit welchem Bild die Bahn '{0}' arbeitet: Kein früherer Schritt verzweigt in sie. Klicken Sie auf dieses Bild, damit es das aktive Bild ist, und klicken Sie dann auf „Alle ausführen“.",
+        'Run All finished. Steps run: {0}.': '„Alle ausführen“ ist fertig. Ausgeführte Schritte: {0}.',
+        "Run All paused at '{0}'. Steps run: {1}.": "„Alle ausführen“ hat bei '{0}' angehalten. Ausgeführte Schritte: {1}.",
+        'Run All stopped. Steps run: {0}.': '„Alle ausführen“ wurde gestoppt. Ausgeführte Schritte: {0}.',
+        'Run All stopped: {0}': '„Alle ausführen“ wurde gestoppt: {0}',
+        "Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.": 'Alle unerledigten Schritte nacheinander auf dem aktiven Bild ausführen, ohne die Werkzeuge zu öffnen. Wo eine Bahn abzweigt, erhält diese Bahn eine eigene Kopie des Bildes. „Alle ausführen“ hält bei einem Schritt an, den es nicht selbst ausführen kann, und sagt, warum: Kümmern Sie sich um diesen Schritt, klicken Sie auf „Als erledigt markieren“ und dann erneut auf „Alle ausführen“, um fortzufahren.',
+        'Running step {0} of {1}: {2}': 'Schritt {0} von {1} wird ausgeführt: {2}',
+        "SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.": "SASpro konnte das Werkzeug nicht finden, das '{0}' verwendet. Öffnen Sie den Schritt, um das Werkzeug zu ersetzen oder den Schritt zu überspringen, und klicken Sie dann auf „Alle ausführen“.",
+        'Stopping after this step…': 'Wird nach diesem Schritt gestoppt…',
+        'When it is done, click Mark Complete, then Run All to carry on.': 'Wenn das erledigt ist, klicken Sie auf „Als erledigt markieren“ und dann auf „Alle ausführen“, um fortzufahren.',
+        '■  Stop': '■  Stopp',
+        '▶  Run All': '▶  Alle ausführen',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: custom kernel grid in the Convolution tab of Convolution / Deconvolution.
+_ADDITIONS_2026_12_26_CUSTOM_KERNEL = {
+    'ConvoDeconvoDialog': {
+        'Convolve with:': 'Falten mit:',
+        'PSF sliders': 'PSF-Regler',
+        'Custom kernel (grid)': 'Benutzerdefinierter Kernel (Gitter)',
+        'PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'PSF-Regler: Weichzeichnen mit einem glatten, sternförmigen Kernel, festgelegt durch Radius, Form, Seitenverhältnis und Rotation. Benutzerdefinierter Kernel: Füllen Sie Ihr eigenes Gitter aus Gewichten aus oder beginnen Sie mit einem fertigen (Weichzeichnen, Schärfen, Kanten, Relief, Sobel).',
+        'The kernel the next Preview uses: one square per weight, blue above 0, red below 0.': 'Der Kernel, den die nächste Vorschau verwendet: ein Quadrat pro Gewicht, blau über 0, rot unter 0.',
+        'Every weight in the kernel is 0: there is nothing to apply.': 'Jedes Gewicht im Kernel ist 0: Es gibt nichts anzuwenden.',
+    },
+    'ConvoPresetDialog': {
+        'Convolve with:': 'Falten mit:',
+        'PSF sliders': 'PSF-Regler',
+        'Custom kernel (grid)': 'Benutzerdefinierter Kernel (Gitter)',
+        'PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'PSF-Regler: Weichzeichnen mit einem glatten, sternförmigen Kernel. Benutzerdefinierter Kernel: Ihr eigenes Gitter aus Gewichten oder ein fertiges (Weichzeichnen, Schärfen, Kanten, Relief, Sobel).',
+    },
+    'CustomKernelPanel': {
+        'Kernel:': 'Kernel:',
+        'Custom': 'Benutzerdefiniert',
+        'Size:': 'Größe:',
+        'Rotate 90°': '90° drehen',
+        'Divide by:': 'Teilen durch:',
+        'Automatic': 'Automatisch',
+        'Offset:': 'Offset:',
+        'Passes:': 'Durchgänge:',
+        'Absolute value': 'Absolutwert',
+        'Gaussian blur 3×3': 'Gaußsche Unschärfe 3×3',
+        'Gaussian blur 5×5': 'Gaußsche Unschärfe 5×5',
+        'Box blur 3×3': 'Box-Unschärfe 3×3',
+        'Motion blur, horizontal (9 px)': 'Bewegungsunschärfe, horizontal (9 px)',
+        'Motion blur, diagonal (5 px)': 'Bewegungsunschärfe, diagonal (5 px)',
+        'Sharpen': 'Schärfen',
+        'Sharpen, strong': 'Schärfen, stark',
+        'Unsharp mask 5×5': 'Unscharf maskieren 5×5',
+        'Edges, all directions': 'Kanten, alle Richtungen',
+        'Edges, Laplacian': 'Kanten, Laplace',
+        'Sobel, vertical edges': 'Sobel, vertikale Kanten',
+        'Sobel, horizontal edges': 'Sobel, horizontale Kanten',
+        'Emboss': 'Relief',
+        'Small detail (Laplacian of Gaussian 5×5)': 'Feine Details (Laplacian of Gaussian 5×5)',
+        'Identity (no change)': 'Identität (keine Änderung)',
+        'Every weight is 0: there is nothing to apply.': 'Jedes Gewicht ist 0: Es gibt nichts anzuwenden.',
+        'Weights sum to {0}: flat areas come out black, only changes in brightness remain.': 'Summe der Gewichte {0}: Gleichmäßige Flächen werden schwarz, nur Helligkeitsänderungen bleiben.',
+        'Weights sum to {0}, divided by {1}: the image keeps its brightness.': 'Summe der Gewichte {0}, geteilt durch {1}: Das Bild behält seine Helligkeit.',
+        'Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.': 'Summe der Gewichte {0}, geteilt durch {1}: Das Bild wird {2}× so hell.',
+        'Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.': 'Fertige Kernel als Ausgangspunkt. Wählen Sie einen aus und ändern Sie dann beliebige Gewichte: Die Liste wechselt auf „Benutzerdefiniert“, sobald das Gitter Ihr eigenes ist.',
+        'Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.': 'Größe des Gitters. Die vorhandenen Gewichte bleiben in der Mitte, wenn das Gitter wächst oder schrumpft. Die Größen sind ungerade, damit das Gitter ein mittleres Pixel hat; ein gerades Gitter würde das Bild um ein halbes Pixel verschieben.',
+        'Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.': 'Dreht das Gitter um eine Vierteldrehung im Uhrzeigersinn. So liefert ein einziger Sobel-, Relief- oder Bewegungsunschärfe-Kernel jede Richtung.',
+        'The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.': 'Die Gewichte. Das Gitter wird so über das Bild gelegt, wie Sie es sehen, und der Reihe nach auf jedes Pixel zentriert (die fette Zelle): Jedes Pixel unter dem Gitter wird mit seinem Gewicht multipliziert, und die Summe wird zum neuen Pixel. Klicken Sie auf eine Zelle und tippen Sie; Tab springt zur nächsten. Brüche wie 1/16 funktionieren. Blau = über 0, rot = unter 0.',
+        'The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.': 'Die Summe wird durch diese Zahl geteilt. „Automatisch“ verwendet die Summe der Gewichte, sodass das Bild seine Helligkeit behält (ein 1-2-1-Weichzeichner wird durch 16 geteilt). Ist die Summe der Gewichte 0, wie bei Kanten-Kerneln, teilt „Automatisch“ durch 1.',
+        'Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.': 'Wird zu jedem Pixel des Ergebnisses addiert. 0.5 macht aus einem Kanten- oder Relief-Kernel ein graues Relief, das beide Seiten einer Kante zeigt. Standard 0.',
+        'How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.': 'Wie oft der Kernel angewendet wird. Mehrere Durchgänge eines kleinen Weichzeichners wirken wie ein größerer: 8 Durchgänge des 3×3-Gauß ergeben eine etwa 5 Pixel breite Unschärfe. Bei Schärfungs- und Kanten-Kerneln bei 1 bleiben, da sie bei Wiederholung schnell anwachsen.',
+        'Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.': 'Beide Seiten einer Kante behalten: Negative Ergebnisse werden positiv statt schwarz. Verwenden Sie es mit Kanten-Kerneln (Sobel, Laplace), zum Beispiel um eine Kantenmaske zu erstellen.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_CUSTOM_KERNEL.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

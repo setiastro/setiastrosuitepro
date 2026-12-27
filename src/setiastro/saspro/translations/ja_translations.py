@@ -28050,3 +28050,201 @@ _ADDITIONS_2026_12_22_STACK_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-24: Stacking Suite automatic pedestal (Auto) and Remove Pedestal "Fixed value".
+_ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED = {
+    'Pedestal': {
+        'Fixed value': '固定値',
+    },
+    '_RemovePedestalPresetDialog': {
+        'Fixed value': '固定値',
+        'Value (ADU):': '値 (ADU):',
+        "Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.": '各チャネルから減算する量 (固定値のみ)。16 ビット ADU 単位: Stacking Suite の「ペデスタル」と同じ単位です。',
+    },
+    'RemovePedestalDialog': {
+        '• Fixed value — subtracts the amount you enter, in 16-bit ADU,\n  such as the pedestal the Stacking Suite added.': '• 固定値 — 入力した量を 16 ビット ADU 単位で減算します。\n  Stacking Suite が加えたペデスタルなどに使います。',
+        'Value (ADU):': '値 (ADU):',
+        "Amount to subtract from every channel, in 16-bit ADU\n(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's\nPedestal uses the same units, so entering the pedestal it added\nremoves exactly that much.": '各チャネルから減算する量 (16 ビット ADU 単位。\nSASpro の 0-1 スケールでは値 / 65535)。Stacking Suite の\n「ペデスタル」も同じ単位なので、そこで加えたペデスタルを入力すると、\nちょうどその分だけ除去されます。',
+    },
+    'StackingSuiteDialog': {
+        'Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.': '値を使う代わりに、ライトごとにペデスタルを求めます。そのライトの空の最も暗い部分がゼロを上回るのにちょうど必要な分だけ加え、空がすでにゼロを上回っていれば何も加えません。1000 ADU を超えることはありません。使用した値はログに記録されます。',
+        'auto': '自動',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-25: Stacking Suite "Skip if strength <" tooltip (share of the sky level, pedestal left out).
+_ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL = {
+    'StackingSuiteDialog': {
+        'A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.': 'フィットしたグラデーションの幅が空のレベルに対してこの割合未満のフレームは、変更されません (0.010 = 1%)。キャリブレーションで加えたペデスタルは空には数えません。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC saturated-calibrators messages, Cosmic Clarity denoise Link box, Stacking Suite stop-and-close prompt.
+_ADDITIONS_2026_12_26_I18N_SYNC = {
+    'CosmicClarityDialogPro': {
+        'Link': '連動',
+        'Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.': '輝度ノイズ除去とカラーノイズ除去を 1 つの量として一緒に動かします。どちらかのスライダーを変えると、もう一方も追従します。別々に設定するにはチェックを外してください。',
+    },
+    'SpectralCalibration': {
+        'Calibration Stars Are Saturated': 'キャリブレーション用の星が飽和しています',
+        'Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)': 'この画像では、スペクトルのある {0} 個の星のうち飽和していないのは {3} 個だけです。(見つかった {2} 個の星のうち {1} 個が飽和しています。)',
+        'All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)': 'この画像では、スペクトルのある {0} 個の星がすべて飽和しており、色を測定できる星が残っていません。(見つかった {2} 個の星のうち {1} 個が飽和しています。)',
+        'This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.': 'この画像はストレッチ済みに見えます: 背景が黒よりかなり高くなっています。{0} にはリニア画像が必要なので、ストレッチの前に実行してください。',
+        "If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.": 'この画像がストレッチ済みの場合は、ストレッチ前のリニア画像で {0} を実行してください。リニア画像の場合は、飽和していない星がインストール済みのスペクトルより暗い星です: Gaia ライブラリのより暗いグループがそれらをカバーします。',
+    },
+    'StackingSuiteDialog': {
+        'Stacking Run in Progress': 'スタッキングを実行中',
+        'A stacking run is still working.': 'スタッキングがまだ実行中です。',
+        'Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.': '実行を停止して Stacking Suite を閉じますか？実行が停止するとすぐにウィンドウが閉じます。',
+        'Stop and Close': '停止して閉じる',
+        'Keep Running': '実行を続ける',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_I18N_SYNC.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC ask before calibrating an image that looks stretched.
+_ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK = {
+    'SpectralCalibration': {
+        'This Image Looks Stretched': 'この画像はストレッチ済みに見えます',
+        'This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.': 'この画像は非リニア (ストレッチ済み) のようです。{0} は星の明るさを測定しますが、これはリニアデータでしか機能しません。ストレッチの前に、リニア画像で実行してください。',
+        'Calibrate Anyway': 'それでもキャリブレーション',
+        'Use this only if the image is linear. On stretched data the colours come out wrong.': '画像がリニアの場合にのみ使用してください。ストレッチ済みのデータでは色が正しくなりません。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: image view - the Display-Stretch chip is a switch (stays up as Off after a click).
+_ADDITIONS_2026_12_26_STRETCH_CHIP = {
+    'ImageSubWindow': {
+        'Display-Stretch Off': 'Display-Stretch オフ',
+        'Display-Stretch is off for this view, so you see the pixels as they are.\n\nClick to turn Display-Stretch back on for this view.': 'このビューの Display-Stretch はオフです。ピクセルをそのまま表示しています。\n\nクリックすると、このビューの Display-Stretch を再びオンにします。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STRETCH_CHIP.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: Stacking Suite - Align colour channels (Off / On the master / Every frame + the master).
+_ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
+    'StackingSuiteDialog': {
+        'Align colour channels:': 'カラーチャンネルを揃える:',
+        'On the master': 'マスターで',
+        'Every frame + the master': '各フレーム + マスター',
+        "Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.\n\nOn the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.\n\nEvery frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.": 'カラー（ワンショットカラー）スタックのみ。赤と青は緑から少しずれます。原因は、レンズやコレクターの倍率色収差（どのフレームでも同じ）と、対象が沈むにつれて変わる大気分散です。\n\nマスターで: 完成したマスターに RGB Align の EDGE フィットをかけます。高速で、レンズ由来の分と一晩の平均的な分散を取り除きます。\n\n各フレーム + マスター: さらに各フレームで赤と青を緑に対して測定し、そのフレームの位置合わせ変換の中で移動させます。再サンプリングは一度だけで、夜の間に変化した分散が色をにじませることもありません。位置合わせに時間がかかり、ドリズルは各チャンネルを個別に配置します。',
+        'colour channels aligned on the master': 'カラーチャンネル: マスターで整列',
+        'colour channels aligned per frame': 'カラーチャンネル: フレームごとに整列',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: Workflow Assistant, Run All.
+_ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
+    'Workflows': {
+        "'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.": "'{0}' はレーンを合流させるステップのため、「すべて実行」では代わりに処理できません。画像を合成し、その結果をアクティブな画像にしておいてください。",
+        "'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "'{0}' は画像を変更しませんでした。キャンセルされたか、失敗した可能性があります (システム ログを参照してください)。「ステップを開く」でもう一度実行するか、「完了にする」をクリックしてスキップし、その後「すべて実行」で続けてください。",
+        "'{0}' failed:\n\n{1}\n\nRun it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "'{0}' が失敗しました:\n\n{1}\n\n「ステップを開く」でもう一度実行するか、「完了にする」をクリックしてスキップし、その後「すべて実行」で続けてください。",
+        "'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.": "'{0}' には保存された設定がないため、「すべて実行」では自動で実行できません。ワークフローアシスタントでステップを右クリックし、「プリセットを編集…」を選んで設定を保存してから、もう一度「すべて実行」をクリックしてください。または、ステップを開いて自分で実行してください。",
+        "'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.": "'{0}' にはツールが割り当てられていないため、実行するものがありません。「完了にする」をクリックしてから、「すべて実行」で続けてください。",
+        "'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.": "'{0}' は複数のツールから選ぶ選択肢なので、「すべて実行」では処理しません。開いて 1 つ選んでください。",
+        "'{0}' opened its tool window instead of running on its own. Finish it there.": "'{0}' は自動で実行されず、ツールウィンドウが開きました。そのウィンドウで完了させてください。",
+        "'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.": "'{0}' は別のレーンの画像を使うため、「すべて実行」では処理しません。開いて実行してください。",
+        'Click the image to run the workflow on, so it is the active image, then click Run All.': 'ワークフローを実行する画像をクリックしてアクティブな画像にしてから、「すべて実行」をクリックしてください。',
+        'Every step is already ticked off. Click Reset Progress to run the workflow again.': 'すべてのステップは既にチェック済みです。ワークフローをもう一度実行するには、「進行状況をリセット」をクリックしてください。',
+        'Run All': 'すべて実行',
+        'Run All Paused': 'すべて実行を一時停止しました',
+        "Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.": "「すべて実行」では、レーン '{0}' がどの画像を処理するのかわかりません。このレーンに分岐する前のステップがありません。その画像をクリックしてアクティブな画像にしてから、「すべて実行」をクリックしてください。",
+        'Run All finished. Steps run: {0}.': '「すべて実行」が完了しました。実行したステップ: {0}。',
+        "Run All paused at '{0}'. Steps run: {1}.": "「すべて実行」は '{0}' で一時停止しました。実行したステップ: {1}。",
+        'Run All stopped. Steps run: {0}.': '「すべて実行」を停止しました。実行したステップ: {0}。',
+        'Run All stopped: {0}': '「すべて実行」が停止しました: {0}',
+        "Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.": 'アクティブな画像に対して、未完了のステップをツールを開かずに順番にすべて実行します。レーンが分岐する箇所では、そのレーンに画像の専用コピーが渡されます。自動で実行できないステップがあると、「すべて実行」はそこで停止して理由を表示します。そのステップを処理して「完了にする」をクリックし、もう一度「すべて実行」をクリックすると続きを実行します。',
+        'Running step {0} of {1}: {2}': 'ステップ {0} / {1} を実行中: {2}',
+        "SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.": "SASpro は '{0}' が使用するツールを見つけられませんでした。ステップを開いて置き換えるかスキップしてから、「すべて実行」をクリックしてください。",
+        'Stopping after this step…': 'このステップの後で停止します…',
+        'When it is done, click Mark Complete, then Run All to carry on.': '完了したら「完了にする」をクリックし、その後「すべて実行」で続けてください。',
+        '■  Stop': '■  停止',
+        '▶  Run All': '▶  すべて実行',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: custom kernel grid in the Convolution tab of Convolution / Deconvolution.
+_ADDITIONS_2026_12_26_CUSTOM_KERNEL = {
+    'ConvoDeconvoDialog': {
+        'Convolve with:': '畳み込みに使用:',
+        'PSF sliders': 'PSF スライダー',
+        'Custom kernel (grid)': 'カスタムカーネル (グリッド)',
+        'PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'PSF スライダー: 半径、形状、アスペクト比、回転で決まる滑らかな星形のカーネルでぼかします。カスタムカーネル: 独自の重みグリッドを入力するか、既製のカーネル (ぼかし、シャープ化、エッジ、エンボス、Sobel) から始めます。',
+        'The kernel the next Preview uses: one square per weight, blue above 0, red below 0.': '次の「プレビュー」に使用されるカーネル: 重み 1 つにつき 1 マス、0 より大きい値は青、0 より小さい値は赤。',
+        'Every weight in the kernel is 0: there is nothing to apply.': 'カーネルの重みがすべて 0 です: 適用するものがありません。',
+    },
+    'ConvoPresetDialog': {
+        'Convolve with:': '畳み込みに使用:',
+        'PSF sliders': 'PSF スライダー',
+        'Custom kernel (grid)': 'カスタムカーネル (グリッド)',
+        'PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'PSF スライダー: 滑らかな星形のカーネルでぼかします。カスタムカーネル: 独自の重みグリッド、または既製のカーネル (ぼかし、シャープ化、エッジ、エンボス、Sobel)。',
+    },
+    'CustomKernelPanel': {
+        'Kernel:': 'カーネル:',
+        'Custom': 'カスタム',
+        'Size:': 'サイズ:',
+        'Rotate 90°': '90° 回転',
+        'Divide by:': '除数:',
+        'Automatic': '自動',
+        'Offset:': 'オフセット:',
+        'Passes:': 'パス数:',
+        'Absolute value': '絶対値',
+        'Gaussian blur 3×3': 'ガウスぼかし 3×3',
+        'Gaussian blur 5×5': 'ガウスぼかし 5×5',
+        'Box blur 3×3': 'ボックスぼかし 3×3',
+        'Motion blur, horizontal (9 px)': 'モーションぼかし、水平 (9 px)',
+        'Motion blur, diagonal (5 px)': 'モーションぼかし、斜め (5 px)',
+        'Sharpen': 'シャープ化',
+        'Sharpen, strong': 'シャープ化、強',
+        'Unsharp mask 5×5': 'アンシャープマスク 5×5',
+        'Edges, all directions': 'エッジ、全方向',
+        'Edges, Laplacian': 'エッジ、ラプラシアン',
+        'Sobel, vertical edges': 'Sobel、垂直エッジ',
+        'Sobel, horizontal edges': 'Sobel、水平エッジ',
+        'Emboss': 'エンボス',
+        'Small detail (Laplacian of Gaussian 5×5)': '微細ディテール (LoG 5×5)',
+        'Identity (no change)': '恒等 (変化なし)',
+        'Every weight is 0: there is nothing to apply.': '重みがすべて 0 です: 適用するものがありません。',
+        'Weights sum to {0}: flat areas come out black, only changes in brightness remain.': '重みの合計は {0}: 平坦な領域は黒になり、明るさの変化だけが残ります。',
+        'Weights sum to {0}, divided by {1}: the image keeps its brightness.': '重みの合計は {0}、{1} で除算: 画像の明るさは保たれます。',
+        'Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.': '重みの合計は {0}、{1} で除算: 画像の明るさは {2}× になります。',
+        'Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.': '出発点として使える既製のカーネルです。1 つ選んでから任意の重みを変更します。グリッドが独自のものになると、リストは「カスタム」に切り替わります。',
+        'Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.': 'グリッドのサイズ。グリッドを拡大・縮小しても、現在の重みは中央に残ります。グリッドに中心ピクセルができるよう、サイズは奇数です。偶数のグリッドでは画像が半ピクセルずれます。',
+        'Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.': 'グリッドを時計回りに 1/4 回転します。これにより、1 つの Sobel、エンボス、モーションぼかしのカーネルからすべての方向が得られます。',
+        'The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.': '重みです。グリッドは表示どおりに画像に重ねられ、各ピクセルを順に中心 (太字のセル) にします。グリッドの下の各ピクセルにその重みを掛け、合計が新しいピクセルになります。セルをクリックして入力します。Tab で次のセルに移動します。1/16 のような分数も使えます。青 = 0 より大きい、赤 = 0 より小さい。',
+        'The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.': '合計をこの数で割ります。「自動」は重みの合計を使うため、画像の明るさが保たれます (1-2-1 のぼかしは 16 で割ります)。エッジカーネルのように重みの合計が 0 の場合、「自動」は 1 で割ります。',
+        'Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.': '結果のすべてのピクセルに加算されます。0.5 にすると、エッジやエンボスのカーネルが、エッジの両側を示すグレーのレリーフになります。デフォルトは 0。',
+        'How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.': 'カーネルを適用する回数。小さなぼかしを複数回かけると、大きなぼかし 1 回と同じように働きます。3×3 ガウスを 8 パスかけると、幅およそ 5 ピクセルのぼかしになります。シャープ化とエッジのカーネルは繰り返すと急激に強くなるため、1 のままにします。',
+        'Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.': 'エッジの両側を残します。負の結果は黒ではなく正の値になります。エッジカーネル (Sobel、ラプラシアン) と併用します。たとえばエッジマスクの作成に使えます。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_CUSTOM_KERNEL.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -28410,3 +28410,201 @@ _ADDITIONS_2026_12_22_STACK_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-24: Stacking Suite automatic pedestal (Auto) and Remove Pedestal "Fixed value".
+_ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED = {
+    'Pedestal': {
+        'Fixed value': 'Фіксоване значення',
+    },
+    '_RemovePedestalPresetDialog': {
+        'Fixed value': 'Фіксоване значення',
+        'Value (ADU):': 'Значення (ADU):',
+        "Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.": "Величина, що віднімається від кожного каналу (лише для «Фіксоване значення»), у 16-бітних ADU: ті самі одиниці, що й у полі «П'єдестал» у Stacking Suite.",
+    },
+    'RemovePedestalDialog': {
+        '• Fixed value — subtracts the amount you enter, in 16-bit ADU,\n  such as the pedestal the Stacking Suite added.': "• Фіксоване значення — віднімає введену вами величину, у 16-бітних ADU,\n  наприклад п'єдестал, який додала Stacking Suite.",
+        'Value (ADU):': 'Значення (ADU):',
+        "Amount to subtract from every channel, in 16-bit ADU\n(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's\nPedestal uses the same units, so entering the pedestal it added\nremoves exactly that much.": "Величина, що віднімається від кожного каналу, у 16-бітних ADU\n(значення / 65535 у шкалі SASpro 0-1). «П'єдестал» у Stacking Suite\nзадається в тих самих одиницях, тож якщо ввести доданий там\nп'єдестал, буде віднято рівно стільки ж.",
+    },
+    'StackingSuiteDialog': {
+        'Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.': "Розраховувати п'єдестал для кожного лайта замість заданого значення: рівно стільки, щоб найтемніша частина його неба піднялася вище нуля, і нічого, якщо небо вже вище нуля. Не більше 1000 ADU. Лог перелічує, що було використано.",
+        'auto': 'авто',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-25: Stacking Suite "Skip if strength <" tooltip (share of the sky level, pedestal left out).
+_ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL = {
+    'StackingSuiteDialog': {
+        'A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.': "Кадр лишається без змін, коли розмах його підігнаного градієнта менший за цю частку рівня неба (0.010 = 1%). П'єдестал, доданий під час калібрування, небом не вважається.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC saturated-calibrators messages, Cosmic Clarity denoise Link box, Stacking Suite stop-and-close prompt.
+_ADDITIONS_2026_12_26_I18N_SYNC = {
+    'CosmicClarityDialogPro': {
+        'Link': "Зв'язати",
+        'Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.': 'Переміщує «Шумозаглушення яскравості» та «Шумозаглушення кольору» разом, як одне значення: змініть будь-який повзунок, і другий піде за ним. Зніміть прапорець, щоб задавати їх окремо.',
+    },
+    'SpectralCalibration': {
+        'Calibration Stars Are Saturated': 'Калібрувальні зірки насичені',
+        'Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)': 'Лише {3} із {0} зірок зі спектром не насичені на цьому зображенні. (Насичено {1} із {2} знайдених зірок.)',
+        'All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)': 'Усі {0} зірок зі спектром насичені на цьому зображенні, тож не залишилося жодної, за якою можна виміряти колір. (Насичено {1} із {2} знайдених зірок.)',
+        'This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.': 'Це зображення виглядає розтягнутим: його фон помітно вище чорного. Для {0} потрібне лінійне зображення, тож запускайте його до будь-якого розтягування.',
+        "If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.": 'Якщо це зображення було розтягнуто, запустіть {0} на лінійному зображенні, до будь-якого розтягування. Якщо воно лінійне, ненасичені зірки слабші за встановлені спектри: їх охоплюють групи слабших зірок у бібліотеці Gaia.',
+    },
+    'StackingSuiteDialog': {
+        'Stacking Run in Progress': 'Триває складання',
+        'A stacking run is still working.': 'Складання ще виконується.',
+        'Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.': 'Зупинити складання й закрити Stacking Suite? Вікно закриється, щойно складання зупиниться.',
+        'Stop and Close': 'Зупинити й закрити',
+        'Keep Running': 'Продовжити роботу',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_I18N_SYNC.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC ask before calibrating an image that looks stretched.
+_ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK = {
+    'SpectralCalibration': {
+        'This Image Looks Stretched': 'Це зображення виглядає розтягнутим',
+        'This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.': 'Це зображення, схоже, нелінійне (розтягнуте). {0} вимірює яскравість зірок, а це працює лише на лінійних даних. Запускайте його на лінійному зображенні, до будь-якого розтягування.',
+        'Calibrate Anyway': 'Усе одно калібрувати',
+        'Use this only if the image is linear. On stretched data the colours come out wrong.': 'Використовуйте, лише якщо зображення лінійне. На розтягнутих даних кольори вийдуть хибними.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: image view - the Display-Stretch chip is a switch (stays up as Off after a click).
+_ADDITIONS_2026_12_26_STRETCH_CHIP = {
+    'ImageSubWindow': {
+        'Display-Stretch Off': 'Стретч відображення вимк.',
+        'Display-Stretch is off for this view, so you see the pixels as they are.\n\nClick to turn Display-Stretch back on for this view.': 'Стретч відображення для цього вікна вимкнено, тож ви бачите пікселі такими, якими вони є.\n\nКлацніть, щоб знову ввімкнути стретч відображення для цього вікна.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STRETCH_CHIP.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: Stacking Suite - Align colour channels (Off / On the master / Every frame + the master).
+_ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
+    'StackingSuiteDialog': {
+        'Align colour channels:': 'Вирівнювати колірні канали:',
+        'On the master': 'На майстер-кадрі',
+        'Every frame + the master': 'Кожен кадр + майстер-кадр',
+        "Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.\n\nOn the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.\n\nEvery frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.": "Лише кольорові стеки (one-shot-color). Червоний і синій лягають трохи повз зелений: латеральний хроматизм об'єктива чи коректора, однаковий у кожному кадрі, і атмосферна дисперсія, що змінюється, коли об'єкт опускається.\n\nНа майстер-кадрі: підгонка EDGE з RGB Align на готовому майстер-кадрі. Швидко; прибирає частину від об'єктива та середню дисперсію за ніч.\n\nКожен кадр + майстер-кадр: додатково вимірює червоний і синій відносно зеленого в кожному кадрі та зсуває їх усередині перетворення реєстрації цього кадру, тож нічого не передискретизується двічі, а дисперсія, що змінювалася протягом ночі, не розмазує колір. Реєстрація триває довше, а drizzle розкладає кожен канал окремо.",
+        'colour channels aligned on the master': 'колірні канали вирівняно на майстер-кадрі',
+        'colour channels aligned per frame': 'колірні канали вирівняно по кадрах',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: Workflow Assistant, Run All.
+_ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
+    'Workflows': {
+        "'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.": "Крок '{0}' зводить доріжки разом, а «Запустити все» не може зробити це за вас. Об'єднайте зображення й залиште результат як активне зображення.",
+        "'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "Крок '{0}' не змінив зображення: можливо, його скасовано або він не вдався (див. «Системний лог»). Запустіть його знову через «Відкрити крок» або натисніть «Позначити завершеним», щоб пропустити його, потім «Запустити все», щоб продовжити.",
+        "'{0}' failed:\n\n{1}\n\nRun it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "Крок '{0}' не вдався:\n\n{1}\n\nЗапустіть його знову через «Відкрити крок» або натисніть «Позначити завершеним», щоб пропустити його, потім «Запустити все», щоб продовжити.",
+        "'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.": "Крок '{0}' не має збережених налаштувань, тому «Запустити все» не може виконати його самостійно. У вікні «Помічник робочого процесу» клацніть крок правою кнопкою й виберіть «Редагувати Пресет…», щоб зберегти з ним налаштування, потім знову натисніть «Запустити все». Або відкрийте крок і запустіть його самі.",
+        "'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.": "Крок '{0}' не має прив'язаного інструмента, тож запускати нічого. Натисніть «Позначити завершеним», потім «Запустити все», щоб продовжити.",
+        "'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.": "Крок '{0}' — це вибір між інструментами, тому «Запустити все» залишає його вам. Відкрийте його й виберіть один.",
+        "'{0}' opened its tool window instead of running on its own. Finish it there.": "Крок '{0}' відкрив вікно свого інструмента замість того, щоб виконатися самостійно. Завершіть його там.",
+        "'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.": "Крок '{0}' бере зображення з іншої доріжки, тому «Запустити все» залишає його вам. Відкрийте його й запустіть.",
+        'Click the image to run the workflow on, so it is the active image, then click Run All.': 'Клацніть зображення, на якому треба запустити робочий процес, щоб воно стало активним, потім натисніть «Запустити все».',
+        'Every step is already ticked off. Click Reset Progress to run the workflow again.': 'Усі кроки вже відмічено. Натисніть «Скинути прогрес», щоб запустити робочий процес знову.',
+        'Run All': 'Запустити все',
+        'Run All Paused': '«Запустити все» призупинено',
+        "Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.": "«Запустити все» не знає, з яким зображенням працює доріжка '{0}': жоден попередній крок не відгалужується в неї. Клацніть це зображення, щоб воно стало активним, потім натисніть «Запустити все».",
+        'Run All finished. Steps run: {0}.': '«Запустити все» завершено. Виконано кроків: {0}.',
+        "Run All paused at '{0}'. Steps run: {1}.": "«Запустити все» призупинено на кроці '{0}'. Виконано кроків: {1}.",
+        'Run All stopped. Steps run: {0}.': '«Запустити все» зупинено. Виконано кроків: {0}.',
+        'Run All stopped: {0}': '«Запустити все» зупинено: {0}',
+        "Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.": 'Виконати всі незавершені кроки на активному зображенні один за одним, не відкриваючи інструментів. Там, де відгалужується доріжка, вона отримує власну копію зображення. «Запустити все» зупиняється на кроці, який не може виконати самостійно, і пояснює чому: розберіться з цим кроком, натисніть «Позначити завершеним», потім знову натисніть «Запустити все», щоб продовжити.',
+        'Running step {0} of {1}: {2}': 'Виконується крок {0} з {1}: {2}',
+        "SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.": "SASpro не знайшов інструмент, який використовує крок '{0}'. Відкрийте крок, щоб замінити або пропустити його, потім натисніть «Запустити все».",
+        'Stopping after this step…': 'Зупинка після цього кроку…',
+        'When it is done, click Mark Complete, then Run All to carry on.': 'Коли закінчите, натисніть «Позначити завершеним», потім «Запустити все», щоб продовжити.',
+        '■  Stop': '■  Зупинити',
+        '▶  Run All': '▶  Запустити все',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: custom kernel grid in the Convolution tab of Convolution / Deconvolution.
+_ADDITIONS_2026_12_26_CUSTOM_KERNEL = {
+    'ConvoDeconvoDialog': {
+        'Convolve with:': 'Згортка за допомогою:',
+        'PSF sliders': 'Повзунки PSF',
+        'Custom kernel (grid)': 'Власне ядро (сітка)',
+        'PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'Повзунки PSF: розмиття гладким ядром у формі зірки, заданим радіусом, формою, співвідношенням сторін і поворотом. Власне ядро: заповніть власну сітку ваг або почніть із готового (розмиття, різкість, краї, тиснення, Собель).',
+        'The kernel the next Preview uses: one square per weight, blue above 0, red below 0.': 'Ядро, яке використає наступний попередній перегляд: один квадрат на кожну вагу, синій вище 0, червоний нижче 0.',
+        'Every weight in the kernel is 0: there is nothing to apply.': 'Усі ваги ядра дорівнюють 0: застосовувати нічого.',
+    },
+    'ConvoPresetDialog': {
+        'Convolve with:': 'Згортка за допомогою:',
+        'PSF sliders': 'Повзунки PSF',
+        'Custom kernel (grid)': 'Власне ядро (сітка)',
+        'PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'Повзунки PSF: розмиття гладким ядром у формі зірки. Власне ядро: власна сітка ваг або готове ядро (розмиття, різкість, краї, тиснення, Собель).',
+    },
+    'CustomKernelPanel': {
+        'Kernel:': 'Ядро:',
+        'Custom': 'Власне',
+        'Size:': 'Розмір:',
+        'Rotate 90°': 'Повернути на 90°',
+        'Divide by:': 'Ділити на:',
+        'Automatic': 'Автоматично',
+        'Offset:': 'Зміщення:',
+        'Passes:': 'Проходи:',
+        'Absolute value': 'Абсолютне значення',
+        'Gaussian blur 3×3': 'Розмиття Гаусса 3×3',
+        'Gaussian blur 5×5': 'Розмиття Гаусса 5×5',
+        'Box blur 3×3': 'Прямокутне розмиття 3×3',
+        'Motion blur, horizontal (9 px)': 'Розмиття в русі, горизонтальне (9 px)',
+        'Motion blur, diagonal (5 px)': 'Розмиття в русі, діагональне (5 px)',
+        'Sharpen': 'Різкість',
+        'Sharpen, strong': 'Різкість, сильна',
+        'Unsharp mask 5×5': 'Нерізке маскування 5×5',
+        'Edges, all directions': 'Краї, усі напрямки',
+        'Edges, Laplacian': 'Краї, лапласіан',
+        'Sobel, vertical edges': 'Собель, вертикальні краї',
+        'Sobel, horizontal edges': 'Собель, горизонтальні краї',
+        'Emboss': 'Тиснення',
+        'Small detail (Laplacian of Gaussian 5×5)': 'Дрібні деталі (лапласіан гауссіана 5×5)',
+        'Identity (no change)': 'Тотожне (без змін)',
+        'Every weight is 0: there is nothing to apply.': 'Усі ваги дорівнюють 0: застосовувати нічого.',
+        'Weights sum to {0}: flat areas come out black, only changes in brightness remain.': 'Сума ваг {0}: рівні ділянки стають чорними, лишаються тільки перепади яскравості.',
+        'Weights sum to {0}, divided by {1}: the image keeps its brightness.': 'Сума ваг {0}, ділення на {1}: зображення зберігає яскравість.',
+        'Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.': 'Сума ваг {0}, ділення на {1}: яскравість зображення множиться на {2}.',
+        'Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.': 'Готові ядра для початку. Виберіть одне, потім змініть будь-яку вагу: список перемкнеться на «Власне», щойно сітка стане вашою власною.',
+        'Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.': 'Розмір сітки. Наявні ваги лишаються посередині, коли сітка збільшується чи зменшується. Розміри непарні, щоб сітка мала центральний піксель; парна сітка зсунула б зображення на пів пікселя.',
+        'Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.': 'Повертає сітку на чверть оберту за годинниковою стрілкою. Так одне ядро Собеля, тиснення чи розмиття в русі дає будь-який напрямок.',
+        'The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.': 'Ваги. Сітка накладається на зображення так, як ви його бачите, і по черзі центрується на кожному пікселі (клітинка з жирним шрифтом): кожен піксель під сіткою множиться на свою вагу, а сума стає новим пікселем. Клацніть клітинку й введіть значення; Tab переходить до наступної. Дроби на кшталт 1/16 працюють. Синій = вище 0, червоний = нижче 0.',
+        'The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.': 'Сума ділиться на це число. «Автоматично» використовує суму ваг, тому зображення зберігає яскравість (розмиття 1-2-1 ділиться на 16). Коли сума ваг дорівнює 0, як у ядрах для країв, «Автоматично» ділить на 1.',
+        'Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.': 'Додається до кожного пікселя результату. 0.5 перетворює ядро країв чи тиснення на сірий рельєф, що показує обидва боки краю. Стандартно 0.',
+        'How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.': 'Скільки разів застосовується ядро. Кілька проходів малого розмиття діють як одне більше: 8 проходів ядра Гаусса 3×3 дають розмиття завширшки близько 5 пікселів. Залиште 1 для ядер різкості та країв: при повторенні вони швидко наростають.',
+        'Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.': "Зберігає обидва боки краю: від'ємні результати стають додатними, а не чорними. Використовуйте з ядрами для країв (Собель, лапласіан), наприклад щоб створити маску країв.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_CUSTOM_KERNEL.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -11981,6 +11981,30 @@ The slider PSF is used instead.</source>
       <source>Save as FITS…</source>
       <translation>Сохранить как FITS…</translation>
     </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>Чем свертывать:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>Ползунки PSF</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>Пользовательское ядро (сетка)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>Ползунки PSF: размытие гладким ядром в форме звезды, заданным радиусом, формой, соотношением сторон и поворотом. Пользовательское ядро: заполните собственную сетку весов или начните с готового (размытие, резкость, края, тиснение, Собель).</translation>
+    </message>
+    <message>
+      <source>The kernel the next Preview uses: one square per weight, blue above 0, red below 0.</source>
+      <translation>Ядро, которое использует следующий предпросмотр: один квадрат на каждый вес, синий выше 0, красный ниже 0.</translation>
+    </message>
+    <message>
+      <source>Every weight in the kernel is 0: there is nothing to apply.</source>
+      <translation>Все веса ядра равны 0: применять нечего.</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityDialogPro</name>
@@ -12759,6 +12783,14 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
       <translation>Ширина убираемого размытия в пикселях (полная ширина на половине высоты точки, размытой так же, как это изображение).</translation>
+    </message>
+    <message>
+      <source>Link</source>
+      <translation>Связать</translation>
+    </message>
+    <message>
+      <source>Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.</source>
+      <translation>Перемещает «Шумоподавление яркости» и «Цветовое шумоподавление» вместе, как одно значение: измените любой ползунок, и второй последует за ним. Снимите флажок, чтобы задавать их по отдельности.</translation>
     </message>
   </context>
   <context>
@@ -19472,6 +19504,18 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
     <message>
       <source>Copy Image</source>
       <translation>Копировать изображение</translation>
+    </message>
+    <message>
+      <source>Display-Stretch Off</source>
+      <translation>Растяжение экрана выкл.</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is off for this view, so you see the pixels as they are.
+
+Click to turn Display-Stretch back on for this view.</source>
+      <translation>Растяжение экрана для этого вида выключено, поэтому вы видите пиксели такими, какие они есть.
+
+Щелкните, чтобы снова включить растяжение экрана для этого вида.</translation>
     </message>
   </context>
   <context>
@@ -35306,6 +35350,70 @@ so a re-stack does not pay it again.</source>
       <source>(Note: FITS header could not be read for {0} file(s); those frames are counted but have 'Unknown' metadata.)</source>
       <translation>(Примечание: не удалось прочитать заголовок FITS у файлов: {0}; эти кадры учтены, но их метаданные — «Unknown».)</translation>
     </message>
+    <message>
+      <source>Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.</source>
+      <translation>Рассчитывать пьедестал для каждого лайта вместо заданного значения: ровно столько, чтобы самая темная часть его неба поднялась выше нуля, и ничего, если небо уже выше нуля. Не больше 1000 ADU. Лог перечисляет, что было использовано.</translation>
+    </message>
+    <message>
+      <source>auto</source>
+      <translation>авто</translation>
+    </message>
+    <message>
+      <source>A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.</source>
+      <translation>Кадр оставляется без изменений, если размах его подогнанного градиента меньше этой доли уровня неба (0.010 = 1%). Пьедестал, добавленный при калибровке, небом не считается.</translation>
+    </message>
+    <message>
+      <source>Stacking Run in Progress</source>
+      <translation>Идет сложение</translation>
+    </message>
+    <message>
+      <source>A stacking run is still working.</source>
+      <translation>Сложение еще выполняется.</translation>
+    </message>
+    <message>
+      <source>Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.</source>
+      <translation>Остановить сложение и закрыть Stacking Suite? Окно закроется, как только сложение остановится.</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>Остановить и закрыть</translation>
+    </message>
+    <message>
+      <source>Keep Running</source>
+      <translation>Продолжить работу</translation>
+    </message>
+    <message>
+      <source>Align colour channels:</source>
+      <translation>Выравнивать цветовые каналы:</translation>
+    </message>
+    <message>
+      <source>On the master</source>
+      <translation>На мастере</translation>
+    </message>
+    <message>
+      <source>Every frame + the master</source>
+      <translation>Каждый кадр + мастер</translation>
+    </message>
+    <message>
+      <source>Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.
+
+On the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.
+
+Every frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.</source>
+      <translation>Только цветные стеки (one-shot-color). Красный и синий ложатся немного мимо зелёного: латеральный хроматизм объектива или корректора, одинаковый в каждом кадре, и атмосферная дисперсия, которая меняется по мере того, как объект опускается.
+
+На мастере: подгонка EDGE из RGB Align на готовом мастере. Быстро; убирает часть от объектива и среднюю дисперсию за ночь.
+
+Каждый кадр + мастер: дополнительно измеряет красный и синий относительно зелёного в каждом кадре и сдвигает их внутри преобразования регистрации этого кадра, так что ничего не передискретизируется дважды, а дисперсия, менявшаяся в течение ночи, не размазывает цвет. Регистрация занимает больше времени, а drizzle раскладывает каждый канал отдельно.</translation>
+    </message>
+    <message>
+      <source>colour channels aligned on the master</source>
+      <translation>цветовые каналы выровнены на мастере</translation>
+    </message>
+    <message>
+      <source>colour channels aligned per frame</source>
+      <translation>цветовые каналы выровнены по кадрам</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -48204,6 +48312,22 @@ sym4/sym8 = почти симметричные, хороши для туман�
     <message>
       <source>soft = smoother.  hard = sharper edges, may ring.</source>
       <translation>soft = более гладко.  hard = более резкие края, возможен звон.</translation>
+    </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>Чем свертывать:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>Ползунки PSF</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>Пользовательское ядро (сетка)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>Ползунки PSF: размытие гладким ядром в форме звезды. Пользовательское ядро: собственная сетка весов или готовое ядро (размытие, резкость, края, тиснение, Собель).</translation>
     </message>
   </context>
   <context>
@@ -67694,6 +67818,10 @@ Linear, plate-solved panels work best.</source>
       <source>Pedestal Removal</source>
       <translation>Удаление пьедестала</translation>
     </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>Фиксированное значение</translation>
+    </message>
   </context>
   <context>
     <name>PerfectPalettePicker</name>
@@ -72243,6 +72371,26 @@ cold/hot outliers without eating real signal.</source>
     <message>
       <source>Preview of the result. Mouse wheel zooms, drag pans.</source>
       <translation>Предпросмотр результата. Колесо мыши — масштаб, перетаскивание — панорама.</translation>
+    </message>
+    <message>
+      <source>• Fixed value — subtracts the amount you enter, in 16-bit ADU,
+  such as the pedestal the Stacking Suite added.</source>
+      <translation>• Фиксированное значение — вычитает введенную вами величину, в 16-битных ADU,
+  например пьедестал, добавленный Stacking Suite.</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>Значение (ADU):</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel, in 16-bit ADU
+(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's
+Pedestal uses the same units, so entering the pedestal it added
+removes exactly that much.</source>
+      <translation>Величина, вычитаемая из каждого канала, в 16-битных ADU
+(значение / 65535 по шкале 0-1 SASpro). «Пьедестал» в Stacking Suite
+задается в тех же единицах, поэтому, если ввести добавленный там
+пьедестал, будет вычтено ровно столько же.</translation>
     </message>
   </context>
   <context>
@@ -93972,6 +94120,110 @@ Choose how to get started:</source>
       <source>SASpro could not find the tool this step uses ({0}). It may be a script that is no longer in your scripts folder, or a tool this version of SASpro does not have. Replace the step with another tool.</source>
       <translation>SASpro не нашел инструмент, который использует этот шаг ({0}). Возможно, это скрипт, которого больше нет в вашей папке скриптов, или инструмент, которого нет в этой версии SASpro. Замените шаг другим инструментом.</translation>
     </message>
+    <message>
+      <source>'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.</source>
+      <translation>Шаг '{0}' сводит дорожки вместе, а «Запустить все» не может сделать это за вас. Объедините изображения и оставьте результат активным изображением.</translation>
+    </message>
+    <message>
+      <source>'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>Шаг '{0}' не изменил изображение: возможно, его отменили или он завершился с ошибкой (см. «Системный лог»). Запустите его снова через «Открыть шаг» или нажмите «Отметить выполненным», чтобы пропустить его, затем «Запустить все», чтобы продолжить.</translation>
+    </message>
+    <message>
+      <source>'{0}' failed:
+
+{1}
+
+Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>Шаг '{0}' завершился с ошибкой:
+
+{1}
+
+Запустите его снова через «Открыть шаг» или нажмите «Отметить выполненным», чтобы пропустить его, затем «Запустить все», чтобы продолжить.</translation>
+    </message>
+    <message>
+      <source>'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.</source>
+      <translation>У шага '{0}' нет сохраненных настроек, поэтому «Запустить все» не может выполнить его сам. В окне «Помощник рабочего процесса» щелкните шаг правой кнопкой и выберите «Редактировать Пресет…», чтобы сохранить с ним настройки, затем снова нажмите «Запустить все». Или откройте шаг и запустите его сами.</translation>
+    </message>
+    <message>
+      <source>'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.</source>
+      <translation>К шагу '{0}' не привязан инструмент, так что запускать нечего. Нажмите «Отметить выполненным», затем «Запустить все», чтобы продолжить.</translation>
+    </message>
+    <message>
+      <source>'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.</source>
+      <translation>Шаг '{0}' — это выбор между инструментами, поэтому «Запустить все» оставляет его вам. Откройте его и выберите один.</translation>
+    </message>
+    <message>
+      <source>'{0}' opened its tool window instead of running on its own. Finish it there.</source>
+      <translation>Шаг '{0}' открыл окно своего инструмента вместо того, чтобы выполниться самостоятельно. Завершите его там.</translation>
+    </message>
+    <message>
+      <source>'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.</source>
+      <translation>Шаг '{0}' берет изображение с другой дорожки, поэтому «Запустить все» оставляет его вам. Откройте его и запустите.</translation>
+    </message>
+    <message>
+      <source>Click the image to run the workflow on, so it is the active image, then click Run All.</source>
+      <translation>Щелкните изображение, на котором нужно запустить рабочий процесс, чтобы оно стало активным, затем нажмите «Запустить все».</translation>
+    </message>
+    <message>
+      <source>Every step is already ticked off. Click Reset Progress to run the workflow again.</source>
+      <translation>Все шаги уже отмечены. Нажмите «Сбросить прогресс», чтобы запустить рабочий процесс заново.</translation>
+    </message>
+    <message>
+      <source>Run All</source>
+      <translation>Запустить все</translation>
+    </message>
+    <message>
+      <source>Run All Paused</source>
+      <translation>«Запустить все» приостановлено</translation>
+    </message>
+    <message>
+      <source>Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.</source>
+      <translation>«Запустить все» не знает, с каким изображением работает дорожка '{0}': ни один предыдущий шаг не ответвляется в нее. Щелкните это изображение, чтобы оно стало активным, затем нажмите «Запустить все».</translation>
+    </message>
+    <message>
+      <source>Run All finished. Steps run: {0}.</source>
+      <translation>«Запустить все» завершено. Выполнено шагов: {0}.</translation>
+    </message>
+    <message>
+      <source>Run All paused at '{0}'. Steps run: {1}.</source>
+      <translation>«Запустить все» приостановлено на шаге '{0}'. Выполнено шагов: {1}.</translation>
+    </message>
+    <message>
+      <source>Run All stopped. Steps run: {0}.</source>
+      <translation>«Запустить все» остановлено. Выполнено шагов: {0}.</translation>
+    </message>
+    <message>
+      <source>Run All stopped: {0}</source>
+      <translation>«Запустить все» остановлено: {0}</translation>
+    </message>
+    <message>
+      <source>Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.</source>
+      <translation>Выполнить все невыполненные шаги на активном изображении один за другим, не открывая инструменты. Там, где ответвляется дорожка, она получает собственную копию изображения. «Запустить все» останавливается на шаге, который не может выполнить сам, и объясняет почему: разберитесь с этим шагом, нажмите «Отметить выполненным», затем снова нажмите «Запустить все», чтобы продолжить.</translation>
+    </message>
+    <message>
+      <source>Running step {0} of {1}: {2}</source>
+      <translation>Выполняется шаг {0} из {1}: {2}</translation>
+    </message>
+    <message>
+      <source>SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.</source>
+      <translation>SASpro не нашел инструмент, который использует шаг '{0}'. Откройте шаг, чтобы заменить или пропустить его, затем нажмите «Запустить все».</translation>
+    </message>
+    <message>
+      <source>Stopping after this step…</source>
+      <translation>Остановка после этого шага…</translation>
+    </message>
+    <message>
+      <source>When it is done, click Mark Complete, then Run All to carry on.</source>
+      <translation>Когда закончите, нажмите «Отметить выполненным», затем «Запустить все», чтобы продолжить.</translation>
+    </message>
+    <message>
+      <source>■  Stop</source>
+      <translation>■  Стоп</translation>
+    </message>
+    <message>
+      <source>▶  Run All</source>
+      <translation>▶  Запустить все</translation>
+    </message>
   </context>
   <context>
     <name>ZeroPointPlotsDialog</name>
@@ -97710,6 +97962,18 @@ Higher = fewer stars. Only used when model = EDGE.</source>
     <message>
       <source>On: a separate pedestal for R, G and B (also removes a background color cast). Off: one pedestal across all channels.</source>
       <translation>Вкл.: отдельный пьедестал для R, G и B (также убирает цветовой оттенок фона). Выкл.: один пьедестал для всех каналов.</translation>
+    </message>
+    <message>
+      <source>Fixed value</source>
+      <translation>Фиксированное значение</translation>
+    </message>
+    <message>
+      <source>Value (ADU):</source>
+      <translation>Значение (ADU):</translation>
+    </message>
+    <message>
+      <source>Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.</source>
+      <translation>Величина, вычитаемая из каждого канала (только «Фиксированное значение»), в 16-битных ADU: те же единицы, что в поле «Пьедестал» в Stacking Suite.</translation>
     </message>
   </context>
   <context>
@@ -104207,6 +104471,42 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Opens the Gaia Local Library, where more Gaia XP spectra can be installed. Calibrate again once they are in.</source>
       <translation>Открывает локальную библиотеку Gaia, где можно установить дополнительные спектры Gaia XP. После установки запустите калибровку снова.</translation>
     </message>
+    <message>
+      <source>Calibration Stars Are Saturated</source>
+      <translation>Калибровочные звезды насыщены</translation>
+    </message>
+    <message>
+      <source>Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)</source>
+      <translation>Только {3} из {0} звезд со спектром не насыщены на этом изображении. (Насыщено {1} из {2} найденных звезд.)</translation>
+    </message>
+    <message>
+      <source>All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)</source>
+      <translation>Все {0} звезд со спектром насыщены на этом изображении, поэтому не осталось ни одной, по которой можно измерить цвет. (Насыщено {1} из {2} найденных звезд.)</translation>
+    </message>
+    <message>
+      <source>This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.</source>
+      <translation>Это изображение выглядит растянутым: его фон заметно выше черного. Для {0} нужно линейное изображение, поэтому запускайте его до любого растяжения.</translation>
+    </message>
+    <message>
+      <source>If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.</source>
+      <translation>Если это изображение было растянуто, запустите {0} на линейном изображении, до любого растяжения. Если оно линейное, ненасыщенные звезды слабее, чем установленные спектры: их охватывают группы более слабых звезд в библиотеке Gaia.</translation>
+    </message>
+    <message>
+      <source>This Image Looks Stretched</source>
+      <translation>Это изображение выглядит растянутым</translation>
+    </message>
+    <message>
+      <source>This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.</source>
+      <translation>Это изображение, по-видимому, нелинейное (растянутое). {0} измеряет яркость звезд, а это работает только на линейных данных. Запускайте его на линейном изображении, до любого растяжения.</translation>
+    </message>
+    <message>
+      <source>Calibrate Anyway</source>
+      <translation>Все равно калибровать</translation>
+    </message>
+    <message>
+      <source>Use this only if the image is linear. On stretched data the colours come out wrong.</source>
+      <translation>Используйте, только если изображение линейное. На растянутых данных цвета получатся неверными.</translation>
+    </message>
   </context>
   <context>
     <name>_PreviewPane</name>
@@ -108390,6 +108690,153 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <translation>С одним узкополосным фильтром на канал:
 Белые звезды — звезда, выбранная как белый референс, получается белой (баланс задает звездный свет, прошедший через каждый фильтр).
 Равный поток линий — одинаковый поток эмиссионной линии через каждый фильтр дает одинаковый сигнал в каждом канале, поэтому цвета туманности показывают ее реальные соотношения линий; звезды получаются окрашенными.</translation>
+    </message>
+  </context>
+  <context>
+    <name>CustomKernelPanel</name>
+    <message>
+      <source>Kernel:</source>
+      <translation>Ядро:</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>Пользовательское</translation>
+    </message>
+    <message>
+      <source>Size:</source>
+      <translation>Размер:</translation>
+    </message>
+    <message>
+      <source>Rotate 90°</source>
+      <translation>Повернуть на 90°</translation>
+    </message>
+    <message>
+      <source>Divide by:</source>
+      <translation>Делить на:</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>Автоматически</translation>
+    </message>
+    <message>
+      <source>Offset:</source>
+      <translation>Смещение:</translation>
+    </message>
+    <message>
+      <source>Passes:</source>
+      <translation>Проходы:</translation>
+    </message>
+    <message>
+      <source>Absolute value</source>
+      <translation>Абсолютное значение</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 3×3</source>
+      <translation>Гауссово размытие 3×3</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 5×5</source>
+      <translation>Гауссово размытие 5×5</translation>
+    </message>
+    <message>
+      <source>Box blur 3×3</source>
+      <translation>Прямоугольное размытие 3×3</translation>
+    </message>
+    <message>
+      <source>Motion blur, horizontal (9 px)</source>
+      <translation>Размытие в движении, гориз. (9 px)</translation>
+    </message>
+    <message>
+      <source>Motion blur, diagonal (5 px)</source>
+      <translation>Размытие в движении, диаг. (5 px)</translation>
+    </message>
+    <message>
+      <source>Sharpen</source>
+      <translation>Резкость</translation>
+    </message>
+    <message>
+      <source>Sharpen, strong</source>
+      <translation>Резкость, сильная</translation>
+    </message>
+    <message>
+      <source>Unsharp mask 5×5</source>
+      <translation>Нерезкая маска 5×5</translation>
+    </message>
+    <message>
+      <source>Edges, all directions</source>
+      <translation>Края, все направления</translation>
+    </message>
+    <message>
+      <source>Edges, Laplacian</source>
+      <translation>Края, лапласиан</translation>
+    </message>
+    <message>
+      <source>Sobel, vertical edges</source>
+      <translation>Собель, вертикальные края</translation>
+    </message>
+    <message>
+      <source>Sobel, horizontal edges</source>
+      <translation>Собель, горизонтальные края</translation>
+    </message>
+    <message>
+      <source>Emboss</source>
+      <translation>Тиснение</translation>
+    </message>
+    <message>
+      <source>Small detail (Laplacian of Gaussian 5×5)</source>
+      <translation>Мелкие детали (лапласиан гауссиана 5×5)</translation>
+    </message>
+    <message>
+      <source>Identity (no change)</source>
+      <translation>Тождественное (без изменений)</translation>
+    </message>
+    <message>
+      <source>Every weight is 0: there is nothing to apply.</source>
+      <translation>Все веса равны 0: применять нечего.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}: flat areas come out black, only changes in brightness remain.</source>
+      <translation>Сумма весов {0}: ровные области становятся черными, остаются только перепады яркости.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image keeps its brightness.</source>
+      <translation>Сумма весов {0}, деление на {1}: изображение сохраняет яркость.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.</source>
+      <translation>Сумма весов {0}, деление на {1}: яркость изображения умножается на {2}.</translation>
+    </message>
+    <message>
+      <source>Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.</source>
+      <translation>Готовые ядра для начала. Выберите одно, затем измените любой вес: список переключится на «Пользовательское», как только сетка станет вашей собственной.</translation>
+    </message>
+    <message>
+      <source>Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.</source>
+      <translation>Размер сетки. Имеющиеся веса остаются в середине, когда сетка растет или уменьшается. Размеры нечетные, чтобы у сетки был центральный пиксель; четная сетка сдвинула бы изображение на полпикселя.</translation>
+    </message>
+    <message>
+      <source>Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.</source>
+      <translation>Поворачивает сетку на четверть оборота по часовой стрелке. Так одно ядро Собеля, тиснения или размытия в движении дает любое направление.</translation>
+    </message>
+    <message>
+      <source>The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.</source>
+      <translation>Веса. Сетка накладывается на изображение так, как вы его видите, и по очереди центрируется на каждом пикселе (ячейка с жирным шрифтом): каждый пиксель под сеткой умножается на свой вес, а сумма становится новым пикселем. Щелкните ячейку и введите значение; Tab переходит к следующей. Дроби вида 1/16 допускаются. Синий = выше 0, красный = ниже 0.</translation>
+    </message>
+    <message>
+      <source>The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.</source>
+      <translation>Сумма делится на это число. «Автоматически» использует сумму весов, поэтому изображение сохраняет яркость (размытие 1-2-1 делится на 16). Когда сумма весов равна 0, как в ядрах для краев, «Автоматически» делит на 1.</translation>
+    </message>
+    <message>
+      <source>Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.</source>
+      <translation>Прибавляется к каждому пикселю результата. 0.5 превращает ядро краев или тиснения в серый рельеф, на котором видны обе стороны края. По умолчанию 0.</translation>
+    </message>
+    <message>
+      <source>How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.</source>
+      <translation>Сколько раз применяется ядро. Несколько проходов малого размытия действуют как одно большее: 8 проходов гауссова ядра 3×3 дают размытие шириной около 5 пикселей. Оставьте 1 для ядер резкости и краев: при повторении они быстро нарастают.</translation>
+    </message>
+    <message>
+      <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
+      <translation>Сохраняет обе стороны края: отрицательные результаты становятся положительными, а не черными. Используйте с ядрами для краев (Собель, лапласиан), например чтобы построить маску краев.</translation>
     </message>
   </context>
 </TS>

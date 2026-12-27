@@ -310,7 +310,11 @@ Blue → Green:
   <li><b>poly3 / poly4</b> — custom warp via <code>cv2.remap</code> using map arrays computed by evaluating the polynomial on every output pixel's normalized coordinates.</li>
 </ul>
 
-<p>The warp is applied only to R and B. G is unchanged (it's the reference). The output image stacks the warped R, original G, and warped B into a new 3-channel array matching the input dtype. The simpler single-pass warp here (unlike the <a href="star_alignment.html">Stellar Alignment</a> anti-ring blend) is appropriate because RGB alignment shifts are small (typically &lt; 5 px) — Lanczos ringing is minimal and the sharpness benefit is worth more than ring suppression at this scale.</p>
+<p>The warp is applied only to R and B. G is unchanged (it's the reference). The output image stacks the warped R, original G, and warped B into a new 3-channel array matching the input dtype.</p>
+
+<p><b>Ring-free star warps.</b> Plain Lanczos has negative side lobes. Beside a tight or clipped star they leave single dark or bright pixels in the moved channel, which show as cyan or yellow dots once the channels are back together, and now and then a pixel below zero. The star-matching modes (EDGE, Affine, Homography, Poly 3/4) therefore use the same anti-ring blend as <a href="star_alignment.html">Stellar Alignment</a>: Lanczos held inside the local range of a bilinear warp, and the bilinear warp itself inside small feathered discs round bright stars (found in the brighter of the moved channel and Green). Sky and nebula keep full Lanczos sharpness. The price is small: on very tight stars (about 2 px wide) moved by half a pixel, the moved channel's star peak comes out up to about 10 % lower than with plain Lanczos, with its total light kept; on stars 3 px and wider the difference is 1–3 %.</p>
+
+<p>Planet Centroid and Manual mode keep the plain single-pass Lanczos warp. A planet's disc would count as one huge bright star, and R and B would come out softer than the Green that is never resampled.</p>
 
 <h3>12.8 Manual mode ROI detection</h3>
 

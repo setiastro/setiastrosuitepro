@@ -27896,3 +27896,201 @@ _ADDITIONS_2026_12_22_STACK_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_22_STACK_CLI_HELP.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-24: Stacking Suite automatic pedestal (Auto) and Remove Pedestal "Fixed value".
+_ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED = {
+    'Pedestal': {
+        'Fixed value': 'Фиксированное значение',
+    },
+    '_RemovePedestalPresetDialog': {
+        'Fixed value': 'Фиксированное значение',
+        'Value (ADU):': 'Значение (ADU):',
+        "Amount to subtract from every channel (Fixed value only), in 16-bit ADU: the same units as the Stacking Suite's Pedestal.": 'Величина, вычитаемая из каждого канала (только «Фиксированное значение»), в 16-битных ADU: те же единицы, что в поле «Пьедестал» в Stacking Suite.',
+    },
+    'RemovePedestalDialog': {
+        '• Fixed value — subtracts the amount you enter, in 16-bit ADU,\n  such as the pedestal the Stacking Suite added.': '• Фиксированное значение — вычитает введенную вами величину, в 16-битных ADU,\n  например пьедестал, добавленный Stacking Suite.',
+        'Value (ADU):': 'Значение (ADU):',
+        "Amount to subtract from every channel, in 16-bit ADU\n(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's\nPedestal uses the same units, so entering the pedestal it added\nremoves exactly that much.": 'Величина, вычитаемая из каждого канала, в 16-битных ADU\n(значение / 65535 по шкале 0-1 SASpro). «Пьедестал» в Stacking Suite\nзадается в тех же единицах, поэтому, если ввести добавленный там\nпьедестал, будет вычтено ровно столько же.',
+    },
+    'StackingSuiteDialog': {
+        'Work out the pedestal for each light instead of using the value: just enough to lift the darkest part of its sky clear of zero, and nothing when the sky is already clear. Never more than 1000 ADU. The log lists what was used.': 'Рассчитывать пьедестал для каждого лайта вместо заданного значения: ровно столько, чтобы самая темная часть его неба поднялась выше нуля, и ничего, если небо уже выше нуля. Не больше 1000 ADU. Лог перечисляет, что было использовано.',
+        'auto': 'авто',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_24_PEDESTAL_AUTO_FIXED.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-25: Stacking Suite "Skip if strength <" tooltip (share of the sky level, pedestal left out).
+_ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL = {
+    'StackingSuiteDialog': {
+        'A frame is left unchanged when its fitted gradient spans less than this fraction of its sky level (0.010 = 1%). A pedestal added at calibration is not counted as sky.': 'Кадр оставляется без изменений, если размах его подогнанного градиента меньше этой доли уровня неба (0.010 = 1%). Пьедестал, добавленный при калибровке, небом не считается.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_25_GRADIENT_SKY_LEVEL.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC saturated-calibrators messages, Cosmic Clarity denoise Link box, Stacking Suite stop-and-close prompt.
+_ADDITIONS_2026_12_26_I18N_SYNC = {
+    'CosmicClarityDialogPro': {
+        'Link': 'Связать',
+        'Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.': 'Перемещает «Шумоподавление яркости» и «Цветовое шумоподавление» вместе, как одно значение: измените любой ползунок, и второй последует за ним. Снимите флажок, чтобы задавать их по отдельности.',
+    },
+    'SpectralCalibration': {
+        'Calibration Stars Are Saturated': 'Калибровочные звезды насыщены',
+        'Only {3} of the {0} stars that have a spectrum are not saturated in this image. ({1} of the {2} stars found are saturated.)': 'Только {3} из {0} звезд со спектром не насыщены на этом изображении. (Насыщено {1} из {2} найденных звезд.)',
+        'All {0} stars that have a spectrum are saturated in this image, so none is left to measure a colour from. ({1} of the {2} stars found are saturated.)': 'Все {0} звезд со спектром насыщены на этом изображении, поэтому не осталось ни одной, по которой можно измерить цвет. (Насыщено {1} из {2} найденных звезд.)',
+        'This image looks stretched: its background sits well above black. {0} needs the linear image, so run it before any stretch.': 'Это изображение выглядит растянутым: его фон заметно выше черного. Для {0} нужно линейное изображение, поэтому запускайте его до любого растяжения.',
+        "If this image has been stretched, run {0} on the linear image instead, before any stretch. If it is linear, the stars that are not saturated are fainter than the spectra installed: the Gaia Library's fainter groups cover them.": 'Если это изображение было растянуто, запустите {0} на линейном изображении, до любого растяжения. Если оно линейное, ненасыщенные звезды слабее, чем установленные спектры: их охватывают группы более слабых звезд в библиотеке Gaia.',
+    },
+    'StackingSuiteDialog': {
+        'Stacking Run in Progress': 'Идет сложение',
+        'A stacking run is still working.': 'Сложение еще выполняется.',
+        'Stop the run and close the Stacking Suite? The window closes as soon as the run has stopped.': 'Остановить сложение и закрыть Stacking Suite? Окно закроется, как только сложение остановится.',
+        'Stop and Close': 'Остановить и закрыть',
+        'Keep Running': 'Продолжить работу',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_I18N_SYNC.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: SPCC / SSSC ask before calibrating an image that looks stretched.
+_ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK = {
+    'SpectralCalibration': {
+        'This Image Looks Stretched': 'Это изображение выглядит растянутым',
+        'This image appears to be non-linear (stretched). {0} measures the brightness of the stars, which only works on linear data. Run it on the linear image, before any stretch.': 'Это изображение, по-видимому, нелинейное (растянутое). {0} измеряет яркость звезд, а это работает только на линейных данных. Запускайте его на линейном изображении, до любого растяжения.',
+        'Calibrate Anyway': 'Все равно калибровать',
+        'Use this only if the image is linear. On stretched data the colours come out wrong.': 'Используйте, только если изображение линейное. На растянутых данных цвета получатся неверными.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_SPCC_LINEAR_CHECK.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: image view - the Display-Stretch chip is a switch (stays up as Off after a click).
+_ADDITIONS_2026_12_26_STRETCH_CHIP = {
+    'ImageSubWindow': {
+        'Display-Stretch Off': 'Растяжение экрана выкл.',
+        'Display-Stretch is off for this view, so you see the pixels as they are.\n\nClick to turn Display-Stretch back on for this view.': 'Растяжение экрана для этого вида выключено, поэтому вы видите пиксели такими, какие они есть.\n\nЩелкните, чтобы снова включить растяжение экрана для этого вида.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STRETCH_CHIP.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: Stacking Suite - Align colour channels (Off / On the master / Every frame + the master).
+_ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
+    'StackingSuiteDialog': {
+        'Align colour channels:': 'Выравнивать цветовые каналы:',
+        'On the master': 'На мастере',
+        'Every frame + the master': 'Каждый кадр + мастер',
+        "Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.\n\nOn the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.\n\nEvery frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.": 'Только цветные стеки (one-shot-color). Красный и синий ложатся немного мимо зелёного: латеральный хроматизм объектива или корректора, одинаковый в каждом кадре, и атмосферная дисперсия, которая меняется по мере того, как объект опускается.\n\nНа мастере: подгонка EDGE из RGB Align на готовом мастере. Быстро; убирает часть от объектива и среднюю дисперсию за ночь.\n\nКаждый кадр + мастер: дополнительно измеряет красный и синий относительно зелёного в каждом кадре и сдвигает их внутри преобразования регистрации этого кадра, так что ничего не передискретизируется дважды, а дисперсия, менявшаяся в течение ночи, не размазывает цвет. Регистрация занимает больше времени, а drizzle раскладывает каждый канал отдельно.',
+        'colour channels aligned on the master': 'цветовые каналы выровнены на мастере',
+        'colour channels aligned per frame': 'цветовые каналы выровнены по кадрам',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: Workflow Assistant, Run All.
+_ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
+    'Workflows': {
+        "'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.": "Шаг '{0}' сводит дорожки вместе, а «Запустить все» не может сделать это за вас. Объедините изображения и оставьте результат активным изображением.",
+        "'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "Шаг '{0}' не изменил изображение: возможно, его отменили или он завершился с ошибкой (см. «Системный лог»). Запустите его снова через «Открыть шаг» или нажмите «Отметить выполненным», чтобы пропустить его, затем «Запустить все», чтобы продолжить.",
+        "'{0}' failed:\n\n{1}\n\nRun it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "Шаг '{0}' завершился с ошибкой:\n\n{1}\n\nЗапустите его снова через «Открыть шаг» или нажмите «Отметить выполненным», чтобы пропустить его, затем «Запустить все», чтобы продолжить.",
+        "'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.": "У шага '{0}' нет сохраненных настроек, поэтому «Запустить все» не может выполнить его сам. В окне «Помощник рабочего процесса» щелкните шаг правой кнопкой и выберите «Редактировать Пресет…», чтобы сохранить с ним настройки, затем снова нажмите «Запустить все». Или откройте шаг и запустите его сами.",
+        "'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.": "К шагу '{0}' не привязан инструмент, так что запускать нечего. Нажмите «Отметить выполненным», затем «Запустить все», чтобы продолжить.",
+        "'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.": "Шаг '{0}' — это выбор между инструментами, поэтому «Запустить все» оставляет его вам. Откройте его и выберите один.",
+        "'{0}' opened its tool window instead of running on its own. Finish it there.": "Шаг '{0}' открыл окно своего инструмента вместо того, чтобы выполниться самостоятельно. Завершите его там.",
+        "'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.": "Шаг '{0}' берет изображение с другой дорожки, поэтому «Запустить все» оставляет его вам. Откройте его и запустите.",
+        'Click the image to run the workflow on, so it is the active image, then click Run All.': 'Щелкните изображение, на котором нужно запустить рабочий процесс, чтобы оно стало активным, затем нажмите «Запустить все».',
+        'Every step is already ticked off. Click Reset Progress to run the workflow again.': 'Все шаги уже отмечены. Нажмите «Сбросить прогресс», чтобы запустить рабочий процесс заново.',
+        'Run All': 'Запустить все',
+        'Run All Paused': '«Запустить все» приостановлено',
+        "Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.": "«Запустить все» не знает, с каким изображением работает дорожка '{0}': ни один предыдущий шаг не ответвляется в нее. Щелкните это изображение, чтобы оно стало активным, затем нажмите «Запустить все».",
+        'Run All finished. Steps run: {0}.': '«Запустить все» завершено. Выполнено шагов: {0}.',
+        "Run All paused at '{0}'. Steps run: {1}.": "«Запустить все» приостановлено на шаге '{0}'. Выполнено шагов: {1}.",
+        'Run All stopped. Steps run: {0}.': '«Запустить все» остановлено. Выполнено шагов: {0}.',
+        'Run All stopped: {0}': '«Запустить все» остановлено: {0}',
+        "Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.": 'Выполнить все невыполненные шаги на активном изображении один за другим, не открывая инструменты. Там, где ответвляется дорожка, она получает собственную копию изображения. «Запустить все» останавливается на шаге, который не может выполнить сам, и объясняет почему: разберитесь с этим шагом, нажмите «Отметить выполненным», затем снова нажмите «Запустить все», чтобы продолжить.',
+        'Running step {0} of {1}: {2}': 'Выполняется шаг {0} из {1}: {2}',
+        "SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.": "SASpro не нашел инструмент, который использует шаг '{0}'. Откройте шаг, чтобы заменить или пропустить его, затем нажмите «Запустить все».",
+        'Stopping after this step…': 'Остановка после этого шага…',
+        'When it is done, click Mark Complete, then Run All to carry on.': 'Когда закончите, нажмите «Отметить выполненным», затем «Запустить все», чтобы продолжить.',
+        '■  Stop': '■  Стоп',
+        '▶  Run All': '▶  Запустить все',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-26: custom kernel grid in the Convolution tab of Convolution / Deconvolution.
+_ADDITIONS_2026_12_26_CUSTOM_KERNEL = {
+    'ConvoDeconvoDialog': {
+        'Convolve with:': 'Чем свертывать:',
+        'PSF sliders': 'Ползунки PSF',
+        'Custom kernel (grid)': 'Пользовательское ядро (сетка)',
+        'PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'Ползунки PSF: размытие гладким ядром в форме звезды, заданным радиусом, формой, соотношением сторон и поворотом. Пользовательское ядро: заполните собственную сетку весов или начните с готового (размытие, резкость, края, тиснение, Собель).',
+        'The kernel the next Preview uses: one square per weight, blue above 0, red below 0.': 'Ядро, которое использует следующий предпросмотр: один квадрат на каждый вес, синий выше 0, красный ниже 0.',
+        'Every weight in the kernel is 0: there is nothing to apply.': 'Все веса ядра равны 0: применять нечего.',
+    },
+    'ConvoPresetDialog': {
+        'Convolve with:': 'Чем свертывать:',
+        'PSF sliders': 'Ползунки PSF',
+        'Custom kernel (grid)': 'Пользовательское ядро (сетка)',
+        'PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'Ползунки PSF: размытие гладким ядром в форме звезды. Пользовательское ядро: собственная сетка весов или готовое ядро (размытие, резкость, края, тиснение, Собель).',
+    },
+    'CustomKernelPanel': {
+        'Kernel:': 'Ядро:',
+        'Custom': 'Пользовательское',
+        'Size:': 'Размер:',
+        'Rotate 90°': 'Повернуть на 90°',
+        'Divide by:': 'Делить на:',
+        'Automatic': 'Автоматически',
+        'Offset:': 'Смещение:',
+        'Passes:': 'Проходы:',
+        'Absolute value': 'Абсолютное значение',
+        'Gaussian blur 3×3': 'Гауссово размытие 3×3',
+        'Gaussian blur 5×5': 'Гауссово размытие 5×5',
+        'Box blur 3×3': 'Прямоугольное размытие 3×3',
+        'Motion blur, horizontal (9 px)': 'Размытие в движении, гориз. (9 px)',
+        'Motion blur, diagonal (5 px)': 'Размытие в движении, диаг. (5 px)',
+        'Sharpen': 'Резкость',
+        'Sharpen, strong': 'Резкость, сильная',
+        'Unsharp mask 5×5': 'Нерезкая маска 5×5',
+        'Edges, all directions': 'Края, все направления',
+        'Edges, Laplacian': 'Края, лапласиан',
+        'Sobel, vertical edges': 'Собель, вертикальные края',
+        'Sobel, horizontal edges': 'Собель, горизонтальные края',
+        'Emboss': 'Тиснение',
+        'Small detail (Laplacian of Gaussian 5×5)': 'Мелкие детали (лапласиан гауссиана 5×5)',
+        'Identity (no change)': 'Тождественное (без изменений)',
+        'Every weight is 0: there is nothing to apply.': 'Все веса равны 0: применять нечего.',
+        'Weights sum to {0}: flat areas come out black, only changes in brightness remain.': 'Сумма весов {0}: ровные области становятся черными, остаются только перепады яркости.',
+        'Weights sum to {0}, divided by {1}: the image keeps its brightness.': 'Сумма весов {0}, деление на {1}: изображение сохраняет яркость.',
+        'Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.': 'Сумма весов {0}, деление на {1}: яркость изображения умножается на {2}.',
+        'Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.': 'Готовые ядра для начала. Выберите одно, затем измените любой вес: список переключится на «Пользовательское», как только сетка станет вашей собственной.',
+        'Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.': 'Размер сетки. Имеющиеся веса остаются в середине, когда сетка растет или уменьшается. Размеры нечетные, чтобы у сетки был центральный пиксель; четная сетка сдвинула бы изображение на полпикселя.',
+        'Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.': 'Поворачивает сетку на четверть оборота по часовой стрелке. Так одно ядро Собеля, тиснения или размытия в движении дает любое направление.',
+        'The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.': 'Веса. Сетка накладывается на изображение так, как вы его видите, и по очереди центрируется на каждом пикселе (ячейка с жирным шрифтом): каждый пиксель под сеткой умножается на свой вес, а сумма становится новым пикселем. Щелкните ячейку и введите значение; Tab переходит к следующей. Дроби вида 1/16 допускаются. Синий = выше 0, красный = ниже 0.',
+        'The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.': 'Сумма делится на это число. «Автоматически» использует сумму весов, поэтому изображение сохраняет яркость (размытие 1-2-1 делится на 16). Когда сумма весов равна 0, как в ядрах для краев, «Автоматически» делит на 1.',
+        'Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.': 'Прибавляется к каждому пикселю результата. 0.5 превращает ядро краев или тиснения в серый рельеф, на котором видны обе стороны края. По умолчанию 0.',
+        'How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.': 'Сколько раз применяется ядро. Несколько проходов малого размытия действуют как одно большее: 8 проходов гауссова ядра 3×3 дают размытие шириной около 5 пикселей. Оставьте 1 для ядер резкости и краев: при повторении они быстро нарастают.',
+        'Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.': 'Сохраняет обе стороны края: отрицательные результаты становятся положительными, а не черными. Используйте с ядрами для краев (Собель, лапласиан), например чтобы построить маску краев.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_CUSTOM_KERNEL.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

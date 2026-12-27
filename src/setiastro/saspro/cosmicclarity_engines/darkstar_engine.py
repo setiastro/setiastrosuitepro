@@ -623,6 +623,86 @@ def _redo_big_stars(starless: np.ndarray, src: np.ndarray, lum: np.ndarray, *, i
     return out
 
 
+_CLIP_FLAT_MIN = 0.25       # a clipped core: this share of its half-peak area lies within a tenth of the peak
+_CLIP_NEAR_MIN = 0.7        # ... and the peak stands this near the frame's top level
+_CLIP_TOP_K = 16            # the frame's top level: the 16th largest of its row maxima (hot pixels cannot set it)
+
+
+def _clipped_cores(src: np.ndarray, stars: list) -> list[bool]:
+    """Which of _big_stars' discs hold a CLIPPED star core in src (the image as it was given to the stretch).
+    _big_stars sees the stretched image, where every round core above 0.9 looks alike: a saturated star, a bright
+    unclipped star, a galaxy core. In the image as given they differ: a clipped core is a plateau near the frame's
+    top level, the others are peaks. Per channel, inside the connected region at half the core's peak or more:
+    flat = px at 0.9 of the peak or more / px of that region. A Gaussian peak gives 0.15, a Moffat 0.13, a galaxy
+    cusp far less; a plateau 0.3 and more. Measured 2026-12-26 on 12 frames: 96 saturated stars 0.34 - 0.78, the 6
+    others (the cores of M51 and NGC 5195, unclipped stars) 0.09 - 0.15. A disc counts as clipped when one channel
+    is flat and its peak stands near that channel's top level (a globular's or a nebula's flat core does not)."""
+    import cv2
+    a = np.asarray(src, np.float32)
+    if a.ndim == 2:
+        a = a[..., None]
+    H, W, C = a.shape
+    k = min(_CLIP_TOP_K, H)
+    top = [float(np.partition(a[..., c].max(axis=1), -k)[-k]) for c in range(C)]
+    out = []
+    for cy, cx, r in stars:
+        R = max(24, int(r / 2))
+        i0, i1, j0, j1 = max(0, cy - R), min(H, cy + R + 1), max(0, cx - R), min(W, cx + R + 1)
+        rc = int(r / 6.0) + 3                           # the core: _big_stars' r is 6 core radii
+        a0, a1 = max(0, cy - rc - i0), min(i1 - i0, cy + rc + 1 - i0)
+        b0, b1 = max(0, cx - rc - j0), min(j1 - j0, cx + rc + 1 - j0)
+        hit = False
+        for c in range(C):
+            w = a[i0:i1, j0:j1, c]
+            core = w[a0:a1, b0:b1]
+            pk = float(core.max()) if core.size else 0.0
+            if pk <= 0.0 or pk < _CLIP_NEAR_MIN * top[c]:
+                continue
+            py, px = np.unravel_index(int(core.argmax()), core.shape)
+            _n, lab = cv2.connectedComponents((w >= 0.5 * pk).astype(np.uint8), connectivity=8)
+            half = lab == lab[a0 + py, b0 + px]
+            if int((w[half] >= 0.9 * pk).sum()) >= _CLIP_FLAT_MIN * int(half.sum()):
+                hit = True
+                break
+        out.append(hit)
+    return out
+
+
+def _hybrid_big_star_luma(luma: np.ndarray, color: np.ndarray, lum_src: np.ndarray, src: np.ndarray,
+                          chunk_size: int) -> np.ndarray:
+    """Hybrid's luminance inside the discs of CLIPPED big stars (_big_stars on the luminance the tiles saw, then
+    _clipped_cores on src, the image as given to the stretch): the darker of the luminance net's and the colour
+    net's own, feathered as _redo_big_stars feathers; elsewhere the luminance net's, unchanged.
+    2026-12-23, a user's M45 master: AI4's luminance net left the Pleiades' flat saturated cores whole
+    (1.0) where the colour net took most of each star; the recombination scaled the colour net's chroma up to that
+    luminance and clipped each channel at 1 on its own (0.92, 1, 1), the un-stretch sent 0.92 back to 0.01 and kept
+    1.0 at 1.0, so the starless image kept the star in G and B only and the star layer was pure red (0.97, 0, 0).
+    Colour only had them right.
+    2026-12-26 (Frank: "forcing color only is the issue, we still need hybrid"): only where the core is clipped.
+    _big_stars also finds galaxy cores, and the luminance net is the one that keeps them where the colour net takes
+    them for stars; with every disc in the rule, half the light of NGC 5195's core went into the star layer. A
+    disc that is not a clipped star is left to the luminance net, as before 12-23.
+    A frame without clipped cores is unchanged, bit for bit (no disc)."""
+    stars = _big_stars(lum_src, chunk_size)
+    if stars:
+        stars = [s for s, ok in zip(stars, _clipped_cores(src, stars)) if ok]
+    if not stars:
+        return luma
+    L = np.asarray(luma, np.float32)
+    L2 = L[..., 0] if L.ndim == 3 else L
+    Yc = _compute_luminance_rec709(np.asarray(color, np.float32))
+    H, W = L2.shape
+    m = np.zeros((H, W), np.float32)
+    for cy, cx, r in stars:
+        R = int(r + _BIG_STAR_FEATHER) + 1
+        i0, i1, j0, j1 = max(0, cy - R), min(H, cy + R + 1), max(0, cx - R), min(W, cx + R + 1)
+        yy, xx = np.ogrid[i0:i1, j0:j1]
+        w = np.clip((r + _BIG_STAR_FEATHER - np.hypot(yy - cy, xx - cx)) / _BIG_STAR_FEATHER, 0.0, 1.0)
+        m[i0:i1, j0:j1] = np.maximum(m[i0:i1, j0:j1], (0.5 - 0.5 * np.cos(np.pi * w)).astype(np.float32))
+    out = L2 + (np.minimum(L2, Yc) - L2) * m
+    return out[..., None] if L.ndim == 3 else out
+
+
 def _hold_progress(progress_cb, done: int, total: int, stage: str):
     """The big-star tiles' progress: the count stays where the normal tiles left it (the total never had them),
     and a cancel still stops them."""
@@ -1403,7 +1483,9 @@ def _darkstar_impl(
             stage_name="Dark Star color model",
         )
 
-        # recombine robust mono luminance into color-model chroma
+        # recombine robust mono luminance into color-model chroma; in a CLIPPED big star's disc the luminance
+        # net may leave the star whole where the colour net took it (_hybrid_big_star_luma)
+        starless_lum = _hybrid_big_star_luma(starless_lum, starless_color, lum, img3, chunk_size)
         starless = _recombine_luminance_linear_scale(starless_color, starless_lum)
 
     if stretch_needed:

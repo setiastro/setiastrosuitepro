@@ -61,7 +61,7 @@ setiastrosuitepro stack -i ./M42 -o ./M42/stacking --list</div>
   <li><b>-i</b> takes files and folders. Folders are searched with their subfolders, and the Suite's own output folders (<i>Calibrated</i>, <i>Aligned_Images</i>, <i>Master_Light</i>&hellip;) are skipped, so the stacking folder may sit inside the folder of frames. Each file goes where its <code>IMAGETYP</code> card, else its file or folder name, says, exactly as <b>Add Directory</b> sorts it: lights to the Lights tab, raw darks and flats to theirs, masters to the master lists, finished stacks left out. A file that says nothing is taken as a light.</li>
   <li><b>--darks</b> and <b>--flats</b> take frames or masters in the same way; a file that says nothing is taken as a dark or a flat. Flat darks go with the darks. A file named in two places goes in once, where it was named first (darks, then flats, then lights).</li>
   <li><b>--bias FILE</b> subtracts a master bias from every light (CCD cameras; CMOS cameras don't need one).</li>
-  <li><b>--reference FILE</b> registers to that frame. Without it the Suite picks the best frame, as with <i>Auto-accept</i> on.</li>
+  <li><b>--reference FILE</b> registers to that frame. Without it the Suite picks the best frame, as with <i>Auto-accept</i> on. Name one of the lights (the original file is fine). When the lights hold several targets, each <code>OBJECT</code> is registered as its own set: the named frame anchors its own set and the others pick their best frame.</li>
   <li>Frames with no <code>FILTER</code> card are grouped as <i>Unknown</i>.</li>
 </ul>
 
@@ -78,6 +78,7 @@ setiastrosuitepro stack -i ./M42 -o ./M42/stacking --list</div>
   <tr><td><code>--drizzle 1|2|3</code><br><code>--no-drizzle</code></td><td>Also drizzle each master at that scale, or not.</td></tr>
   <tr><td><code>--weighting MODE</code></td><td><code>balanced</code>, <code>psf</code>, <code>snr</code> or <code>stars</code>.</td></tr>
   <tr><td><code>--autocrop</code><br><code>--no-autocrop</code></td><td>Also save an auto-cropped copy of each master, or not.</td></tr>
+  <tr><td><code>--rgb-align WHERE</code></td><td>Colour stacks: align red and blue onto green. <code>off</code>; <code>master</code> (RGB Align's EDGE fit on each colour master); or <code>frames</code> (also each frame's own shift, folded into its registration warp). See <b>Align colour channels</b> in the Stacking Suite help.</td></tr>
   <tr><td><code>--set KEY=VALUE</code></td><td>Any other setting, by its key as Export Settings writes it (<code>stacking/</code> may be left off), for example <code>--set sigma_high=2.5</code>. May be given more than once.</td></tr>
 </table>
 <p>The master lists saved in the window and a reference frame picked by hand are not carried over: a run uses only the frames and masters it is given.</p>

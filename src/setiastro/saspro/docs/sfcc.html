@@ -59,6 +59,14 @@ spectra, measures them, fits the correction and applies it, then shows a
 one-line summary and every chart beside the settings. On a 12&nbsp;Mpx frame
 that takes about 6&ndash;10&nbsp;seconds; the first run of a session is the
 slower one, because SIMBAD is checked and the curve files are read once.</p>
+<p><b>Run it on the linear image, before any stretch.</b> SPCC measures the
+brightness of the stars, and a stretch changes each star's brightness by a
+different amount, so the colours worked out on a stretched image are wrong.
+Calibrate checks this first: if the image looks stretched it asks before it
+does anything, and <b>Calibrate Anyway</b> is there for an image that is
+linear after all. The check looks at how far the brightest parts of the picture
+sit above the background, which is what a stretch changes; a bright sky or a
+camera pedestal does not set it off.</p>
 <p>The image needs a plate solution. If it has none, Calibrate offers to run
 the plate solver first. <b>Undo</b> reverts the calibration like any other
 edit, so trying a different white reference is just Undo and Calibrate
