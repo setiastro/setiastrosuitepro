@@ -672,6 +672,48 @@ def _zeros_are_no_data(a: np.ndarray) -> bool:
     return n0 > 8 * int(counts.max())
 
 
+def _fill_asdf_nodata(img, meta, header):
+    """Roman mosaics (ASDF) hold no data in the middle of saturated stars and at
+    dead pixels, and each one shows as a black dot. Fill the no-data patches
+    that are closed in by data (imageops.nodata_fill: the PixelClip routine);
+    the empty area around the mosaic stays 0.0 = no-data. Settings > "Fill
+    empty star cores in ASDF (Roman) images" (files/asdf_fill_nodata, default
+    on).
+
+    Called by open_path only. load_image stays as it is on purpose: stacking
+    reads through it and must see no-data as no-data, so that another visit's
+    real pixel fills a dead pixel."""
+    try:
+        from PyQt6.QtCore import QSettings
+        if not QSettings().value("files/asdf_fill_nodata", True, type=bool):
+            return img
+    except Exception:
+        pass
+    try:
+        from setiastro.saspro.imageops.nodata_fill import fill_closed_nodata
+        out, n_px, n_patches, n_left = fill_closed_nodata(img)
+    except Exception as e:
+        print(f"[ASDF] no-data fill skipped: {e}")
+        return img
+    if n_px == 0:
+        return img
+    note = f"SASpro: filled {n_px} no-data px in {n_patches} closed patches (PixelClip)"
+    seen = set()
+    for hdr in ((meta or {}).get("original_header"), (meta or {}).get("fits_header"), header):
+        if hdr is None or id(hdr) in seen or not hasattr(hdr, "add_history"):
+            continue
+        seen.add(id(hdr))
+        try:
+            hdr.add_history(note)
+        except Exception:
+            pass
+    print(f"[ASDF] {n_px} no-data pixels in {n_patches} patches closed in by data filled "
+          f"from their neighbours"
+          + (f"; {n_left} larger closed patch{'es' if n_left != 1 else ''} left empty" if n_left else "")
+          + " (Settings: Fill empty star cores in ASDF (Roman) images)")
+    return out
+
+
 def _normalize_image_01(arr: np.ndarray) -> np.ndarray:
     """
     Normalize an image to [0,1] in-place-ish:
@@ -4039,6 +4081,11 @@ class DocManager(QObject):
                     )
                     if derived:
                         meta["display_name"] = derived
+
+            # Before the header snapshot (the fill adds a HISTORY line) and
+            # before the 0..1 scaling (0.0 is still exactly no-data here).
+            if lower_path.endswith(".asdf"):
+                img = _fill_asdf_nodata(img, meta, header)
 
             _snapshot_header_for_metadata(meta)
 

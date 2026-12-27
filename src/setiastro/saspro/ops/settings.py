@@ -290,6 +290,16 @@ class SettingsDialog(QDialog):
             "(weights, rejection maps, other image layers, tables).\n"
             "Uncheck to open the Primary image only."
         ))
+        self.chk_asdf_fill = QCheckBox(self.tr("Fill empty star cores in ASDF (Roman) images"))
+        self.chk_asdf_fill.setToolTip(self.tr(
+            "Roman Space Telescope mosaics have no data in the middle of saturated\n"
+            "stars and at dead pixels, and each one shows as a black dot.\n\n"
+            "When checked, opening an ASDF file fills every empty patch that is closed\n"
+            "in by image data from the pixels around it (the PixelClip method). The\n"
+            "empty area around the mosaic stays empty, and the header gets a HISTORY line.\n\n"
+            "Stacking always reads the file as it is.\n"
+            "Uncheck to open the file's pixels unchanged."
+        ))
 
         self.chk_smart_view_naming = QCheckBox(self.tr("Smart view naming"))
         self.chk_smart_view_naming.setToolTip(self.tr(
@@ -555,6 +565,7 @@ class SettingsDialog(QDialog):
         left_col.addRow(self.chk_save_shortcuts)
         left_col.addRow(self.chk_confirm_exit)
         left_col.addRow(self.chk_open_all_hdus)
+        left_col.addRow(self.chk_asdf_fill)
         row_naming = QHBoxLayout()
         row_naming.setContentsMargins(0, 0, 0, 0)
         row_naming.addWidget(self.chk_smart_view_naming)
@@ -2806,6 +2817,9 @@ class SettingsDialog(QDialog):
         self.chk_open_all_hdus.setChecked(
             self.settings.value("files/open_auxiliary_images", True, type=bool)
         )
+        self.chk_asdf_fill.setChecked(
+            self.settings.value("files/asdf_fill_nodata", True, type=bool)
+        )
         # Default True — the smart name is almost always what the user wants.
         # Uncheck to fall back to the raw filename as the view title.
         self.chk_smart_view_naming.setChecked(
@@ -3107,6 +3121,7 @@ class SettingsDialog(QDialog):
         self.settings.setValue("shortcuts/save_on_exit", self.chk_save_shortcuts.isChecked())
         self.settings.setValue("ui/confirm_exit", self.chk_confirm_exit.isChecked())
         self.settings.setValue("files/open_auxiliary_images", self.chk_open_all_hdus.isChecked())
+        self.settings.setValue("files/asdf_fill_nodata", self.chk_asdf_fill.isChecked())
         self.settings.setValue("files/smart_view_naming", self.chk_smart_view_naming.isChecked())
         if self._smart_naming_parts:
             self.settings.setValue("files/smart_naming_parts", ",".join(self._smart_naming_parts))
