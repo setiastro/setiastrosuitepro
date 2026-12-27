@@ -2781,22 +2781,6 @@ def _run_syqon_studio_headless(main, doc, preset: dict | None = None):
             except Exception:
                 pass
 
-        if secondary is not None:
-            try:
-                sec = np.asarray(secondary, dtype=np.float32)
-                if sec.ndim == 2:
-                    sec = np.stack([sec] * 3, axis=-1)
-                if fam == "deep-gradient":
-                    suffix, source = "_gradient", "Gradient (SyQon Deep Gradient)"
-                elif info.get("secondary_source") == "unscreen":
-                    suffix, source = "_stars", "Stars-Only (SyQon Axiom, unscreen)"
-                else:
-                    suffix, source = "_stars", "Stars-Only (SyQon Axiom)"
-                sec_push = sec.mean(axis=2).astype(np.float32, copy=False) if orig_was_mono else sec
-                _push_as_new_doc(main, doc, sec_push, title_suffix=suffix, source=source)
-            except Exception:
-                pass
-
         final_to_apply = final_rgb.mean(axis=2).astype(np.float32, copy=False) if orig_was_mono else final_rgb
         final_to_apply = np.asarray(final_to_apply, dtype=np.float32)
         # Clip only a document that was in [0, 1] to begin with.
@@ -2826,6 +2810,23 @@ def _run_syqon_studio_headless(main, doc, preset: dict | None = None):
                 main._log(f"SyQon Studio {mid} (headless)")
         except Exception:
             pass
+
+        # After the apply so the pushed doc's copied history includes this step.
+        if secondary is not None:
+            try:
+                sec = np.asarray(secondary, dtype=np.float32)
+                if sec.ndim == 2:
+                    sec = np.stack([sec] * 3, axis=-1)
+                if fam == "deep-gradient":
+                    suffix, source = "_gradient", "Gradient (SyQon Deep Gradient)"
+                elif info.get("secondary_source") == "unscreen":
+                    suffix, source = "_stars", "Stars-Only (SyQon Axiom, unscreen)"
+                else:
+                    suffix, source = "_stars", "Stars-Only (SyQon Axiom)"
+                sec_push = sec.mean(axis=2).astype(np.float32, copy=False) if orig_was_mono else sec
+                _push_as_new_doc(main, doc, sec_push, title_suffix=suffix, source=source)
+            except Exception:
+                pass
         dlg.close()
 
     # Studio before 1.2 opens the image in the app: shown once it waits for

@@ -167,6 +167,10 @@ def apply_crop_via_preset(mw, doc, preset: dict) -> np.ndarray:
         if dm is None:
             raise RuntimeError("Document manager unavailable for create_new_view=True.")
         newdoc = dm.open_array(out.copy(), metadata={**meta, "step_name": "Crop"}, title=title)
+        # The new view carries the source's history plus this crop step.
+        from setiastro.saspro.doc_manager import inherit_history
+        inherit_history(newdoc, doc, step_name="Crop",
+                        step_meta={"command_id": "crop", "preset": dict(pr)})
         if hasattr(mw, "_spawn_subwindow_for"):
             mw._spawn_subwindow_for(newdoc)
     else:

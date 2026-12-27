@@ -1800,6 +1800,9 @@ class SelectiveLuminanceCorrection(QDialog):
         new_doc = None
         if hasattr(self.docman, "open_array"):
             new_doc = self.docman.open_array(result, title=f"{name} [SelLum]")
+            # The new view carries the source's history plus this step.
+            from setiastro.saspro.doc_manager import inherit_history
+            inherit_history(new_doc, self.document, step_name="Selective Luma")
         if new_doc is not None:
             self.document = new_doc
             try:

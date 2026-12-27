@@ -1421,14 +1421,6 @@ class SyQonStarlessDialog(QDialog):
 
         starless_rgb = starless_lin.astype(np.float32, copy=False)
 
-        if self.chk_make_stars.isChecked():
-            stars_only = _extract_stars_only(original_rgb, starless_rgb, mode=stars_extract_mode)
-            m3 = _active_mask3_from_doc(self.doc, stars_only.shape[1], stars_only.shape[0])
-            if m3 is not None:
-                stars_only *= m3
-            stars_to_push = stars_only.mean(axis=2).astype(np.float32, copy=False) if orig_was_mono else stars_only
-            _push_as_new_doc(self.main, self.doc, stars_to_push, title_suffix="_stars", source="Stars-Only (SyQon)")
-
         final_starless  = _mask_blend_with_doc_mask(self.doc, starless_rgb, original_rgb)
         final_to_apply  = final_starless.mean(axis=2).astype(np.float32, copy=False) if orig_was_mono else final_starless
         final_to_apply  = np.clip(final_to_apply, 0.0, 1.0).astype(np.float32, copy=False)
@@ -1466,6 +1458,16 @@ class SyQonStarlessDialog(QDialog):
         self.doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed (SyQon)")
         if hasattr(self.main, "_log"):
             self.main._log("Stars Removed (SyQon)")
+
+        # After the apply so the stars-only doc's copied history includes
+        # this removal step.
+        if self.chk_make_stars.isChecked():
+            stars_only = _extract_stars_only(original_rgb, starless_rgb, mode=stars_extract_mode)
+            m3 = _active_mask3_from_doc(self.doc, stars_only.shape[1], stars_only.shape[0])
+            if m3 is not None:
+                stars_only *= m3
+            stars_to_push = stars_only.mean(axis=2).astype(np.float32, copy=False) if orig_was_mono else stars_only
+            _push_as_new_doc(self.main, self.doc, stars_to_push, title_suffix="_stars", source="Stars-Only (SyQon)")
 
         try:
             self.main._last_headless_command = {
@@ -2629,10 +2631,6 @@ def _on_starnet_finished(main, doc, return_code, dialog, input_path, output_path
     else:
         stars_to_push = stars_only
 
-    # push Stars-Only as new document with suffix _stars
-    _push_as_new_doc(main, doc, stars_to_push, title_suffix="_stars", source="Stars-Only (StarNet)")
-    dialog.append_text("Stars-only image pushed.\n")
-
     # mask-blend starless with original using active mask, then overwrite current view
     dialog.append_text("Preparing to update current view with starless (mask-blend)...\n")
     final_starless = _mask_blend_with_doc_mask(doc, starless_rgb, original_rgb)
@@ -2695,6 +2693,11 @@ def _on_starnet_finished(main, doc, return_code, dialog, input_path, output_path
             main._log("Stars Removed (StarNet)")
     except Exception as e:
         QMessageBox.critical(main, _tr("StarNet Error"), _tr("Failed to apply starless result:\n{0}").format(e))
+
+    # Push Stars-Only after the apply so the new doc's copied history
+    # includes this removal step.
+    _push_as_new_doc(main, doc, stars_to_push, title_suffix="_stars", source="Stars-Only (StarNet)")
+    dialog.append_text("Stars-only image pushed.\n")
 
     dialog.append_text("Temporary files cleaned up.\n")
     dialog.close()
@@ -2981,32 +2984,6 @@ def _darkstar_run_with_values(main, doc, v: dict):
 
         starless_rgb = starless_rgb.astype(np.float32, copy=False)
 
-        # ---- Optional stars-only push ----
-        if show_extracted_stars:
-            if stars_only is None:
-                # Safety fallback if someone changes engine params later
-                stars_only_rgb = np.clip(original_rgb - starless_rgb, 0.0, 1.0).astype(np.float32, copy=False)
-            else:
-                if stars_only.ndim == 2:
-                    stars_only_rgb = np.stack([stars_only]*3, axis=-1)
-                elif stars_only.ndim == 3 and stars_only.shape[2] == 1:
-                    stars_only_rgb = np.repeat(stars_only, 3, axis=2)
-                else:
-                    stars_only_rgb = stars_only.astype(np.float32, copy=False)
-
-            m3 = _active_mask3_from_doc(doc, stars_only_rgb.shape[1], stars_only_rgb.shape[0])
-            if m3 is not None:
-                stars_only_rgb *= m3
-                dlg.append_text("✅ Applied active mask to stars-only image.\n")
-
-            if orig_was_mono:
-                stars_to_push = stars_only_rgb.mean(axis=2).astype(np.float32, copy=False)
-            else:
-                stars_to_push = stars_only_rgb
-
-            _push_as_new_doc(main, doc, stars_to_push, title_suffix="_stars", source="Stars-Only (DarkStar)")
-            dlg.append_text("Stars-only image pushed.\n")
-
         # ---- Mask-blend starless into current doc ----
         final_starless = _mask_blend_with_doc_mask(doc, starless_rgb, original_rgb)
 
@@ -3052,6 +3029,33 @@ def _darkstar_run_with_values(main, doc, v: dict):
                 main._log("Stars Removed (DarkStar, Cosmic Clarity 5)" if ai5 else "Stars Removed (DarkStar)")
         except Exception as e:
             QMessageBox.critical(main, _tr("Dark Star Error"), _tr("Failed to apply result:\n{0}").format(e))
+
+        # ---- Optional stars-only push (after the apply, so the new doc's
+        # copied history includes this removal step) ----
+        if show_extracted_stars:
+            if stars_only is None:
+                # Safety fallback if someone changes engine params later
+                stars_only_rgb = np.clip(original_rgb - starless_rgb, 0.0, 1.0).astype(np.float32, copy=False)
+            else:
+                if stars_only.ndim == 2:
+                    stars_only_rgb = np.stack([stars_only]*3, axis=-1)
+                elif stars_only.ndim == 3 and stars_only.shape[2] == 1:
+                    stars_only_rgb = np.repeat(stars_only, 3, axis=2)
+                else:
+                    stars_only_rgb = stars_only.astype(np.float32, copy=False)
+
+            m3 = _active_mask3_from_doc(doc, stars_only_rgb.shape[1], stars_only_rgb.shape[0])
+            if m3 is not None:
+                stars_only_rgb *= m3
+                dlg.append_text("✅ Applied active mask to stars-only image.\n")
+
+            if orig_was_mono:
+                stars_to_push = stars_only_rgb.mean(axis=2).astype(np.float32, copy=False)
+            else:
+                stars_to_push = stars_only_rgb
+
+            _push_as_new_doc(main, doc, stars_to_push, title_suffix="_stars", source="Stars-Only (DarkStar)")
+            dlg.append_text("Stars-only image pushed.\n")
 
         dlg.append_text("Done.\n")
         dlg.close()
@@ -3209,6 +3213,10 @@ def _push_as_new_doc(main, doc, arr: np.ndarray, title_suffix="_stars", source="
             "source": source,
         }
         newdoc = dm.open_array(arr.astype(np.float32, copy=False), metadata=meta, title=title)
+        # The by-product carries the source's history; callers push it after
+        # the starless apply_edit so the removal step is in it too.
+        from setiastro.saspro.doc_manager import inherit_history
+        inherit_history(newdoc, doc)
         if hasattr(main, "_spawn_subwindow_for"):
             main._spawn_subwindow_for(newdoc)
         _share_display_stretch(main, doc, newdoc)

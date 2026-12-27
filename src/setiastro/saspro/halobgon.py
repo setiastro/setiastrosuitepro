@@ -503,6 +503,11 @@ class HaloBGonDialogPro(QDialog):
                         pass
 
                     new_doc = dm.create_document(out.copy(), metadata=meta, name=f"{title} [Halo-B-Gon]")
+                    # The new view carries the source's history plus this run's step.
+                    from setiastro.saspro.doc_manager import inherit_history
+                    inherit_history(new_doc, self.doc, step_name="Halo-B-Gon",
+                                    step_meta={"command_id": "halo_b_gon",
+                                               "preset": {"reduction": int(lvl), "linear": bool(lin)}})
                     _describe_halo(lvl, lin, self.orig.shape, m is not None)
                     try:
                         dm.set_active_document(new_doc)
