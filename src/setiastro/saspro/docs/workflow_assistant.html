@@ -184,6 +184,7 @@
 
 <h2 id="s8">8. Running steps and progress</h2>
 <p>Two buttons at the top right start a run. <b>Walk</b> opens the compact mini runner for a manual pass. <b>Run</b> applies every step that has a headless path, in workflow order, on the active image. It ticks each step ✓ as it finishes and stops at the first step that needs a tool window; that tool opens, and the next Run press treats the step as finished and carries on. A choice runs its first listed tool. Notes, splits and merges are ticked without doing anything.</p>
+<p>A lane that starts at a split point works on its own duplicate of the source image, so parallel lanes never stack their edits on one image. Lanes run after the lanes that feed them, and a join waits for its inputs.</p>
 <p>Four buttons in the side panel drive one step at a time:</p>
 <ul>
 <li><b>Previous Step</b> / <b>Next Step</b> &mdash; walk a flat sequence of steps across all lanes in order (lane 1 top-to-bottom, then lane 2, &hellip;). The current step is bolded; selecting it also makes its lane the &ldquo;current lane.&rdquo;</li>

@@ -450,6 +450,43 @@ def _workflow_step_headless(command_id: str) -> bool:
     return False
 
 
+def _duplicate_source_view(main, sw):
+    """A view holding an independent copy of the image in `sw`, or None.
+
+    A lane that starts at a split point works on its own copy, so the lanes
+    never stack their edits on one image."""
+    if sw is None:
+        return None
+    try:
+        view = sw.widget()
+    except Exception:
+        return None
+    if view is None:
+        return None
+    fn = getattr(main, "_duplicate_view_from_signal", None)
+    if not callable(fn):
+        return None
+    try:
+        before = {id(w) for w in main.mdi.subWindowList()}
+    except Exception:
+        before = set()
+    try:
+        fn(view)
+    except Exception:
+        return None
+    try:
+        new = [w for w in main.mdi.subWindowList() if id(w) not in before]
+    except Exception:
+        new = []
+    if new:
+        return new[-1]
+    try:
+        cur = main.mdi.activeSubWindow()
+    except Exception:
+        cur = None
+    return cur if cur is not None and cur is not sw else None
+
+
 def _discover_script_categories(main) -> Dict[str, List[WorkflowActionInfo]]:
     """
     Build workflow catalog entries from ScriptManager registry.
@@ -1992,6 +2029,8 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         self._layout_after_drag = False
         self._layout_select_id: Optional[str] = None
         self._go_pending_id = ""
+        self._go_lane_sw: Dict[str, object] = {}
+        self._go_step_sw: Dict[str, object] = {}
         self._graph_init()
 
         self._build_ui()
@@ -2265,6 +2304,7 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
 
     def _run_workflow_all(self):
         self.sync_steps_from_ui()
+        wf = self.current_workflow
         flat = self._ordered_items()
         if not flat:
             QMessageBox.information(self, self.tr("Run"), self.tr(
@@ -2290,29 +2330,72 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
                     break
             self._refresh_step_visuals()
 
-        entries = []
-        skip = set()
-        for idx, (lane_name, lst, row, item) in enumerate(flat):
-            if idx in skip:
-                continue
+        def _live(view):
+            try:
+                return view is not None and view.widget() is not None
+            except Exception:
+                return False
+
+        lane_rows = {}
+        for lane_name, lst, row, item in flat:
             step = unpack_workflow_step_item(item, lane=lane_name)
-            if step.kind == "choice":
-                child = None
-                j = idx + 1
-                while j < len(flat):
-                    c_lane, _c_lst, _c_row, c_item = flat[j]
-                    c_step = unpack_workflow_step_item(c_item, lane=c_lane)
-                    if str(c_step.parent_id or "") != step.id:
-                        break
-                    skip.add(j)
-                    if child is None and c_step.kind == "action" and str(c_step.command_id or "").strip():
-                        child = c_step
-                    j += 1
-                entries.append((lane_name, lst, row, item, step, child))
-            elif step.parent_id:
+            if step.parent_id:
                 continue
-            else:
-                entries.append((lane_name, lst, row, item, step, None))
+            lane_rows.setdefault(lane_name, []).append((row, item, step))
+
+        by_id = {s.id: s for s in wf.steps}
+        links = workflow_links(wf)
+        links_by_src = {}
+        incoming = {}
+        for link in links:
+            src = by_id.get(link.src)
+            if src is None:
+                continue
+            links_by_src.setdefault(link.src, []).append(link)
+            dst_lane = link.dst_lane
+            if not dst_lane:
+                dst = by_id.get(link.dst)
+                dst_lane = dst.lane if dst is not None else ""
+            if dst_lane and dst_lane != src.lane:
+                incoming.setdefault(dst_lane, []).append((link, src))
+
+        remaining = [lane for lane in wf.lanes if lane_rows.get(lane)]
+        ordered = []
+        done_lanes = set()
+        while remaining:
+            progressed = False
+            for lane in list(remaining):
+                deps = {s.lane for _link, s in incoming.get(lane, [])}
+                if deps <= done_lanes:
+                    ordered.append(lane)
+                    done_lanes.add(lane)
+                    remaining.remove(lane)
+                    progressed = True
+            if not progressed:
+                ordered.extend(remaining)
+                break
+
+        lane_sw = getattr(self, "_go_lane_sw", None)
+        if not isinstance(lane_sw, dict):
+            lane_sw = {}
+        step_sw = getattr(self, "_go_step_sw", None)
+        if not isinstance(step_sw, dict):
+            step_sw = {}
+
+        def _seed_branches(step, source_sw):
+            for link in links_by_src.get(step.id, []):
+                dst_lane = link.dst_lane
+                if not dst_lane:
+                    dst = by_id.get(link.dst)
+                    dst_lane = dst.lane if dst is not None else ""
+                if not dst_lane or dst_lane == step.lane:
+                    continue
+                if _live(lane_sw.get(dst_lane)):
+                    continue
+                dup = _duplicate_source_view(self.main, source_sw)
+                if dup is not None:
+                    lane_sw[dst_lane] = dup
+                    step_sw[step.id] = source_sw
 
         ran = 0
         stopped = None
@@ -2321,50 +2404,108 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         try:
             QApplication.setOverrideCursor(Qt.CursorShape.BusyCursor)
             QApplication.processEvents()
-            for number, (lane_name, lst, row, item, step, child) in enumerate(entries, start=1):
-                if bool(item.data(Qt.ItemDataRole.UserRole + 7)):
-                    continue
-                target_step = child if step.kind == "choice" else step
-                title = format_workflow_step_label(target_step or step, self.catalog)
-                if target_step is None:
-                    stopped = (item, number, title, self.tr(
-                        "This choice has no tools under it, so there is nothing to run."))
-                    break
-                if target_step.kind != "action":
-                    mark_group_complete(lst, item)
+            for lane_name in ordered:
+                rows = lane_rows.get(lane_name) or []
+                lst = self.lane_lists.get(lane_name)
+                lane_view = lane_sw.get(lane_name)
+                if not _live(lane_view):
+                    lane_view = None
+                if lane_view is None:
+                    for _link, src in incoming.get(lane_name, []):
+                        src_view = step_sw.get(src.id)
+                        if _live(src_view):
+                            lane_view = _duplicate_source_view(self.main, src_view)
+                            if lane_view is not None:
+                                break
+                if lane_view is None:
+                    lane_view = sw
+                lane_sw[lane_name] = lane_view
+
+                for row, item, lane_step in rows:
+                    if bool(item.data(Qt.ItemDataRole.UserRole + 7)):
+                        if lane_step.kind in ("action", "split"):
+                            _seed_branches(lane_step, lane_view)
+                        continue
+
+                    target_step = None
+                    if lane_step.kind == "choice":
+                        if lst is not None:
+                            for j in range(row + 1, lst.count()):
+                                c_item = lst.item(j)
+                                c_step = unpack_workflow_step_item(c_item, lane=lane_name)
+                                if str(c_step.parent_id or "") != lane_step.id:
+                                    break
+                                if c_step.kind == "action" and str(c_step.command_id or "").strip():
+                                    target_step = c_step
+                                    break
+                    else:
+                        target_step = lane_step
+
+                    title = format_workflow_step_label(target_step or lane_step, self.catalog)
+                    if lane_step.kind == "choice" and target_step is None:
+                        stopped = (lane_name, title, self.tr(
+                            "This choice has no tools under it, so there is nothing to run."))
+                        break
+                    if target_step is None or target_step.kind != "action":
+                        if lst is not None:
+                            mark_group_complete(lst, item)
+                        step_sw[lane_step.id] = lane_view
+                        _seed_branches(lane_step, lane_view)
+                        self._go_lane_sw = lane_sw
+                        self._go_step_sw = step_sw
+                        ran += 1
+                        self._refresh_step_visuals()
+                        QApplication.processEvents()
+                        continue
+
+                    cid = str(target_step.command_id or "").strip()
+                    if not cid:
+                        stopped = (lane_name, title, self.tr(
+                            "This step has no tool attached, so there is nothing to run."))
+                        break
+                    if not _workflow_step_headless(cid):
+                        self.current_lane_name = lane_name
+                        if lst is not None:
+                            lst.setCurrentRow(row)
+                        self._refresh_step_visuals()
+                        self._update_selected_step_info()
+                        try:
+                            self.main.mdi.setActiveSubWindow(lane_view)
+                        except Exception:
+                            pass
+                        self._go_pending_id = lane_step.id
+                        self._run_selected_step()
+                        stopped = (lane_name, title, self.tr(
+                            "This step has no automatic run, so its tool is open. Finish it, "
+                            "then press Run again to carry on."))
+                        break
+
+                    payload = {"command_id": cid, "preset": dict(target_step.preset or {})}
+                    try:
+                        lane_view = run_bundle_step(self.main, payload, lane_view)
+                    except Exception as e:
+                        error = (lane_name, title, e)
+                        break
+                    step_sw[lane_step.id] = lane_view
+                    if target_step is not lane_step:
+                        step_sw[target_step.id] = lane_view
+                    if lst is not None:
+                        mark_group_complete(lst, item)
+                    _seed_branches(lane_step, lane_view)
+                    if target_step is not lane_step:
+                        _seed_branches(target_step, lane_view)
+                    self._go_lane_sw = lane_sw
+                    self._go_step_sw = step_sw
                     ran += 1
                     self._refresh_step_visuals()
                     QApplication.processEvents()
-                    continue
 
-                cid = str(target_step.command_id or "").strip()
-                if not cid:
-                    stopped = (item, number, title, self.tr(
-                        "This step has no tool attached, so there is nothing to run."))
+                if stopped is not None or error is not None:
                     break
-                if not _workflow_step_headless(cid):
-                    self.current_lane_name = lane_name
-                    lst.setCurrentRow(row)
-                    self._refresh_step_visuals()
-                    self._update_selected_step_info()
-                    self._go_pending_id = step.id
-                    self._run_selected_step()
-                    stopped = (item, number, title, self.tr(
-                        "This step has no automatic run, so its tool is open. Finish it, "
-                        "then press Run again to carry on."))
-                    break
-
-                payload = {"command_id": cid, "preset": dict(target_step.preset or {})}
-                try:
-                    sw = run_bundle_step(self.main, payload, sw)
-                except Exception as e:
-                    error = (number, title, e)
-                    break
-                mark_group_complete(lst, item)
-                ran += 1
-                self._refresh_step_visuals()
-                QApplication.processEvents()
+                lane_sw[lane_name] = lane_view
         finally:
+            self._go_lane_sw = lane_sw
+            self._go_step_sw = step_sw
             try:
                 QApplication.restoreOverrideCursor()
             except Exception:
@@ -2373,13 +2514,13 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
             self._autosave_session()
 
         if error is not None:
-            number, title, err = error
+            lane_name, title, err = error
             QMessageBox.warning(self, self.tr("Run"), self.tr(
-                "Run stopped at step {0}, {1}:\n\n{2}").format(number, title, err))
+                "Run stopped at {0} in lane {1}:\n\n{2}").format(title, lane_name, err))
         elif stopped is not None:
-            _item, number, title, reason = stopped
+            lane_name, title, reason = stopped
             QMessageBox.information(self, self.tr("Run"), self.tr(
-                "Run stopped at step {0}, {1}.\n\n{2}").format(number, title, reason))
+                "Run stopped at {0} in lane {1}.\n\n{2}").format(title, lane_name, reason))
         elif ran:
             QMessageBox.information(self, self.tr("Run"), self.tr(
                 "Run finished. {0} step(s) applied or ticked.").format(ran))
@@ -2634,6 +2775,8 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
 
     def load_workflow_definition(self, wf: WorkflowDefinition):
         self._go_pending_id = ""
+        self._go_lane_sw = {}
+        self._go_step_sw = {}
         self.current_workflow = WorkflowDefinition(
             name=wf.name,
             description=wf.description,
@@ -3089,12 +3232,18 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         self.current_workflow.lanes = ["main"]
         self.current_workflow.links = []
         self.current_workflow.graph_rows = {}
+        self._go_pending_id = ""
+        self._go_lane_sw = {}
+        self._go_step_sw = {}
         self.current_lane_name = None
         self._graph_request_fit()
         self.refresh_workflow_view()
 
     def _new_workflow(self):
         self.current_workflow = WorkflowDefinition(name="Untitled Workflow", lanes=["main"], links=[])
+        self._go_pending_id = ""
+        self._go_lane_sw = {}
+        self._go_step_sw = {}
         self.current_lane_name = None
         self._graph_request_fit()
         self.refresh_workflow_view()
@@ -3509,6 +3658,8 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
 
     def _reset_progress(self):
         self._go_pending_id = ""
+        self._go_lane_sw = {}
+        self._go_step_sw = {}
         for lst in self.lane_lists.values():
             for i in range(lst.count()):
                 lst.item(i).setData(Qt.ItemDataRole.UserRole + 7, False)
