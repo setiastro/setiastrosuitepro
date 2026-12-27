@@ -27,6 +27,56 @@ try:
 except Exception:
     PolynomialTransform = None
 
+# the ring-free Lanczos of the stacking registration (see `_antiring`)
+try:
+    from setiastro.saspro.star_alignment import _warp_antiring, _build_antiring_mask
+except Exception:
+    _warp_antiring = None
+    _build_antiring_mask = None
+
+
+def _antiring(warp, ref: np.ndarray | None = None) -> np.ndarray:
+    """One channel resampled with Lanczos-4 that does not ring beside stars.
+
+    `warp(interp)` is the warp with the given cv2 interpolation flag.
+
+    Plain Lanczos has negative side lobes. Beside a tight or clipped star they left
+    single dark or bright pixels in the moved channel (cyan / yellow dots once the
+    channels are back together) and now and then a negative pixel. This is the cure
+    the stacking registration uses (`star_alignment._warp_antiring`): Lanczos held
+    inside the local range of the bilinear warp, and the bilinear warp itself inside
+    grown, feathered discs round bright stars.
+
+    `ref`: a channel that is already on the output grid (green). The discs are then
+    found in the brighter of it and this channel, so a star that is faint in this
+    channel is covered too.
+
+    For the star-matching models only. The planetary shifts keep plain Lanczos: a
+    planet's disc would count as one huge bright star and come out bilinear, softer
+    in red and blue than in the green that is never resampled.
+
+    The price, measured 2026-12-26: bilinear spreads a star a little, and green is not
+    resampled. On 2 px wide stars moved half a pixel the red peak drops about 10 %
+    (its total light is kept); on stars 3 px and wider 1 - 3 %.
+    """
+    if _warp_antiring is None:
+        return warp(cv2.INTER_LANCZOS4)
+    lo = warp(cv2.INTER_LINEAR)
+    try:
+        seen = lo if ref is None or ref.shape != lo.shape else np.maximum(lo, ref)
+        mask = _build_antiring_mask(seen)
+    except Exception:
+        return warp(cv2.INTER_LANCZOS4)
+    # _warp_antiring floors its result at zero. An image that holds values below zero
+    # keeps them: lift both warps by the bilinear warp's own minimum, put it back after.
+    low = min(float(lo.min()), 0.0)
+    if low < 0.0:
+        out = _warp_antiring(lambda: warp(cv2.INTER_LANCZOS4) - low, lambda: lo - low, ref_mask=mask)
+        out += low
+    else:
+        out = _warp_antiring(lambda: warp(cv2.INTER_LANCZOS4), lambda: lo, ref_mask=mask)
+    return out.astype(lo.dtype, copy=False)
+
 
 def _translate_channel(ch: np.ndarray, dx: float, dy: float) -> np.ndarray:
     if cv2 is None:
@@ -189,7 +239,7 @@ class RGBAligner:
         self.r_xform = (kind_R, X_R)
         self.r_pairs = (r_src, r_dst)
         self._progress(35, "Red transform = {0}", kind_R)
-        R_aligned = self._warp_channel(R, kind_R, X_R, G.shape)
+        R_aligned = self._warp_channel(R, kind_R, X_R, G.shape, ref=G)
 
         # B → G
         self._check_cancel()
@@ -200,7 +250,7 @@ class RGBAligner:
         self.b_xform = (kind_B, X_B)
         self.b_pairs = (b_src, b_dst)
         self._progress(75, "Blue transform = {0}", kind_B)
-        B_aligned = self._warp_channel(B, kind_B, X_B, G.shape)
+        B_aligned = self._warp_channel(B, kind_B, X_B, G.shape, ref=G)
 
         out = np.stack([R_aligned, G, B_aligned], axis=2).astype(self.img.dtype, copy=False)
         self._check_cancel()
@@ -750,21 +800,27 @@ class RGBAligner:
                 )
                 return ("homography", Hh, (src_xy, dst_xy))
 
-            def _warp_poly(img: np.ndarray, out_shape: tuple[int, int]):
-                Hh_, Ww_ = out_shape
-                yy, xx = np.mgrid[0:Hh_, 0:Ww_].astype(np.float32)
-                coords = np.stack([xx, yy], axis=-1).reshape(-1, 2)
-                coords_n = coords / scale_vec
-                mapped_n = t_poly(coords_n)
-                mapped = mapped_n * scale_vec
-                map_x = mapped[:, 0].reshape(Hh_, Ww_).astype(np.float32)
-                map_y = mapped[:, 1].reshape(Hh_, Ww_).astype(np.float32)
+            maps: dict = {}     # the anti-ring warp asks twice (Lanczos, bilinear): one map for both
+
+            def _warp_poly(img: np.ndarray, out_shape: tuple[int, int], interp: int = cv2.INTER_LANCZOS4):
+                key = (int(out_shape[0]), int(out_shape[1]))
+                if key not in maps:
+                    Hh_, Ww_ = key
+                    yy, xx = np.mgrid[0:Hh_, 0:Ww_].astype(np.float32)
+                    coords = np.stack([xx, yy], axis=-1).reshape(-1, 2)
+                    coords_n = coords / scale_vec
+                    mapped_n = t_poly(coords_n)
+                    mapped = mapped_n * scale_vec
+                    maps[key] = (mapped[:, 0].reshape(Hh_, Ww_).astype(np.float32),
+                                 mapped[:, 1].reshape(Hh_, Ww_).astype(np.float32))
+                map_x, map_y = maps[key]
                 return cv2.remap(
                     img, map_x, map_y,
-                    interpolation=cv2.INTER_LANCZOS4,
+                    interpolation=interp,
                     borderMode=cv2.BORDER_CONSTANT, borderValue=0
                 )
 
+            _warp_poly.maps = maps      # _warp_channel empties it: two frame-size maps per channel
             return (model, _warp_poly, (src_xy, dst_xy))
 
         # fallback → homography
@@ -808,10 +864,11 @@ class RGBAligner:
         return picked
 
 
-    def _warp_channel(self, ch: np.ndarray, kind: str, X, ref_shape):
+    def _warp_channel(self, ch: np.ndarray, kind: str, X, ref_shape, ref: np.ndarray | None = None):
         H, W = ref_shape[:2]
 
         if kind == "translate":
+            # the planetary shift: plain Lanczos on purpose (see `_antiring`)
             dx, dy = X
             A = np.array([[1, 0, dx],
                         [0, 1, dy]], dtype=np.float32)
@@ -824,16 +881,21 @@ class RGBAligner:
         if kind == "affine":
             # Just assume cv2 is available (standard dependency) for perf
             A = np.asarray(X, dtype=np.float32).reshape(2, 3)
-            return cv2.warpAffine(ch, A, (W, H), flags=cv2.INTER_LANCZOS4,
-                                  borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+            return _antiring(lambda interp: cv2.warpAffine(
+                ch, A, (W, H), flags=interp, borderMode=cv2.BORDER_CONSTANT, borderValue=0), ref)
 
         if kind == "homography":
             Hm = np.asarray(X, dtype=np.float32).reshape(3, 3)
-            return cv2.warpPerspective(ch, Hm, (W, H), flags=cv2.INTER_LANCZOS4,
-                                       borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+            return _antiring(lambda interp: cv2.warpPerspective(
+                ch, Hm, (W, H), flags=interp, borderMode=cv2.BORDER_CONSTANT, borderValue=0), ref)
 
         if kind.startswith("poly"):
-            return X(ch, (H, W))
+            try:
+                return _antiring(lambda interp: X(ch, (H, W), interp), ref)
+            finally:
+                kept = getattr(X, "maps", None)
+                if kept is not None:
+                    kept.clear()
 
         return ch
 

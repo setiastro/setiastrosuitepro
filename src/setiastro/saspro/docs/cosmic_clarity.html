@@ -85,6 +85,10 @@ p { margin: 6px 0; }
 </ul>
 
 <div class="tip">
+<b>Colour fringes on stars? Run RGB Align first.</b> A red rim on one side of a star and a blue rim on the other means the colour channels sit at slightly different places: atmospheric dispersion, or lateral chromatic aberration toward the corners. That is a registration error between the channels, not a star shape error. Stellar correction does not move the channels against each other, so the fringe stays. Run <a href="rgb_align.html">RGB Align</a> on the image first (EDGE mode for fringes that grow toward the corners), then Cosmic Clarity.
+</div>
+
+<div class="tip">
 <b>V1 vs V2 correction model.</b> The <b>Correction Model</b> dropdown appears when a correction option is selected. V2 is the latest-generation model with updated weights and improved correction quality — it's the default when installed. V1 is the original release, kept available because some users prefer its slightly milder behavior on already-good data. V2 is marked disabled in the dropdown if its weights aren't installed; use Preferences → AI Models → Download/Update to pull it. The <b>Conservative White Compression</b> checkbox below applies to correction only — it reduces tiling seams on images with extreme contrast within a single tile (bright core + black background) by compressing white points more aggressively before inference.
 </div>
 
