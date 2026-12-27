@@ -29095,3 +29095,63 @@ _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
     TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: custom kernel grid in the Convolution tab of Convolution / Deconvolution.
+_ADDITIONS_2026_12_26_CUSTOM_KERNEL = {
+    'ConvoDeconvoDialog': {
+        'Convolve with:': 'Convoluzione con:',
+        'PSF sliders': 'Cursori PSF',
+        'Custom kernel (grid)': 'Kernel personalizzato (griglia)',
+        'PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).': "Cursori PSF: sfocatura con un kernel morbido a forma di stella, definito da raggio, forma, rapporto d'aspetto e rotazione. Kernel personalizzato: compila la tua griglia di pesi, oppure parti da uno già pronto (sfocatura, nitidezza, bordi, rilievo, Sobel).",
+        'The kernel the next Preview uses: one square per weight, blue above 0, red below 0.': 'Il kernel che la prossima Anteprima usa: un quadrato per peso, blu sopra 0, rosso sotto 0.',
+        'Every weight in the kernel is 0: there is nothing to apply.': "Tutti i pesi del kernel sono 0: non c'è nulla da applicare.",
+    },
+    'ConvoPresetDialog': {
+        'Convolve with:': 'Convoluzione con:',
+        'PSF sliders': 'Cursori PSF',
+        'Custom kernel (grid)': 'Kernel personalizzato (griglia)',
+        'PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'Cursori PSF: sfocatura con un kernel morbido a forma di stella. Kernel personalizzato: la tua griglia di pesi, oppure uno già pronto (sfocatura, nitidezza, bordi, rilievo, Sobel).',
+    },
+    'CustomKernelPanel': {
+        'Kernel:': 'Kernel:',
+        'Custom': 'Personalizzato',
+        'Size:': 'Dimensione:',
+        'Rotate 90°': 'Ruota 90°',
+        'Divide by:': 'Dividi per:',
+        'Automatic': 'Automatico',
+        'Offset:': 'Offset:',
+        'Passes:': 'Passaggi:',
+        'Absolute value': 'Valore assoluto',
+        'Gaussian blur 3×3': 'Sfocatura gaussiana 3×3',
+        'Gaussian blur 5×5': 'Sfocatura gaussiana 5×5',
+        'Box blur 3×3': 'Sfocatura uniforme (box) 3×3',
+        'Motion blur, horizontal (9 px)': 'Sfocatura movimento, orizzontale (9 px)',
+        'Motion blur, diagonal (5 px)': 'Sfocatura movimento, diagonale (5 px)',
+        'Sharpen': 'Nitidezza',
+        'Sharpen, strong': 'Nitidezza, forte',
+        'Unsharp mask 5×5': 'Maschera di contrasto 5×5',
+        'Edges, all directions': 'Bordi, tutte le direzioni',
+        'Edges, Laplacian': 'Bordi, laplaciano',
+        'Sobel, vertical edges': 'Sobel, bordi verticali',
+        'Sobel, horizontal edges': 'Sobel, bordi orizzontali',
+        'Emboss': 'Rilievo',
+        'Small detail (Laplacian of Gaussian 5×5)': 'Dettagli fini (LoG 5×5)',
+        'Identity (no change)': 'Identità (nessuna modifica)',
+        'Every weight is 0: there is nothing to apply.': "Tutti i pesi sono 0: non c'è nulla da applicare.",
+        'Weights sum to {0}: flat areas come out black, only changes in brightness remain.': 'La somma dei pesi è {0}: le zone uniformi diventano nere, restano solo le variazioni di luminosità.',
+        'Weights sum to {0}, divided by {1}: the image keeps its brightness.': "La somma dei pesi è {0}, divisa per {1}: l'immagine mantiene la sua luminosità.",
+        'Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.': "La somma dei pesi è {0}, divisa per {1}: la luminosità dell'immagine viene moltiplicata per {2}.",
+        'Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.': "Kernel già pronti da cui partire. Scegline uno, poi modifica qualsiasi peso: l'elenco passa a «Personalizzato» non appena la griglia è tua.",
+        'Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.': "Dimensione della griglia. I pesi presenti restano al centro quando la griglia cresce o si riduce. Le dimensioni sono dispari perché la griglia abbia un pixel centrale; una griglia pari sposterebbe l'immagine di mezzo pixel.",
+        'Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.': 'Ruota la griglia di un quarto di giro in senso orario. Così un solo kernel di Sobel, di rilievo o di sfocatura di movimento dà tutte le direzioni.',
+        'The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.': "I pesi. La griglia viene posata sull'immagine così come la vedi, centrata a turno su ogni pixel (la cella in grassetto): ogni pixel sotto la griglia viene moltiplicato per il suo peso, e la somma diventa il nuovo pixel. Fai clic su una cella e digita; Tab passa alla successiva. Le frazioni come 1/16 funzionano. Blu = sopra 0, rosso = sotto 0.",
+        'The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.': "La somma viene divisa per questo numero. «Automatico» usa la somma dei pesi, così l'immagine mantiene la sua luminosità (una sfocatura 1-2-1 viene divisa per 16). Quando la somma dei pesi è 0, come nei kernel dei bordi, «Automatico» divide per 1.",
+        'Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.': 'Aggiunto a ogni pixel del risultato. 0.5 trasforma un kernel di bordi o di rilievo in un rilievo grigio che mostra entrambi i lati di un bordo. Predefinito: 0.',
+        'How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.': 'Quante volte viene applicato il kernel. Più passaggi di una piccola sfocatura agiscono come una sfocatura più grande: 8 passaggi della gaussiana 3×3 danno una sfocatura larga circa 5 pixel. Lascia 1 per i kernel di nitidezza e dei bordi, che crescono in fretta se ripetuti.',
+        'Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.': 'Mantiene entrambi i lati di un bordo: i risultati negativi diventano positivi invece che neri. Usalo con i kernel dei bordi (Sobel, laplaciano), per esempio per creare una maschera dei bordi.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_CUSTOM_KERNEL.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

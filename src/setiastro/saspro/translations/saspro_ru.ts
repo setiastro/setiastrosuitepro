@@ -11981,6 +11981,30 @@ The slider PSF is used instead.</source>
       <source>Save as FITS…</source>
       <translation>Сохранить как FITS…</translation>
     </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>Чем свертывать:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>Ползунки PSF</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>Пользовательское ядро (сетка)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>Ползунки PSF: размытие гладким ядром в форме звезды, заданным радиусом, формой, соотношением сторон и поворотом. Пользовательское ядро: заполните собственную сетку весов или начните с готового (размытие, резкость, края, тиснение, Собель).</translation>
+    </message>
+    <message>
+      <source>The kernel the next Preview uses: one square per weight, blue above 0, red below 0.</source>
+      <translation>Ядро, которое использует следующий предпросмотр: один квадрат на каждый вес, синий выше 0, красный ниже 0.</translation>
+    </message>
+    <message>
+      <source>Every weight in the kernel is 0: there is nothing to apply.</source>
+      <translation>Все веса ядра равны 0: применять нечего.</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityDialogPro</name>
@@ -48288,6 +48312,22 @@ sym4/sym8 = почти симметричные, хороши для туман�
     <message>
       <source>soft = smoother.  hard = sharper edges, may ring.</source>
       <translation>soft = более гладко.  hard = более резкие края, возможен звон.</translation>
+    </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>Чем свертывать:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>Ползунки PSF</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>Пользовательское ядро (сетка)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>Ползунки PSF: размытие гладким ядром в форме звезды. Пользовательское ядро: собственная сетка весов или готовое ядро (размытие, резкость, края, тиснение, Собель).</translation>
     </message>
   </context>
   <context>
@@ -108650,6 +108690,153 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <translation>С одним узкополосным фильтром на канал:
 Белые звезды — звезда, выбранная как белый референс, получается белой (баланс задает звездный свет, прошедший через каждый фильтр).
 Равный поток линий — одинаковый поток эмиссионной линии через каждый фильтр дает одинаковый сигнал в каждом канале, поэтому цвета туманности показывают ее реальные соотношения линий; звезды получаются окрашенными.</translation>
+    </message>
+  </context>
+  <context>
+    <name>CustomKernelPanel</name>
+    <message>
+      <source>Kernel:</source>
+      <translation>Ядро:</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>Пользовательское</translation>
+    </message>
+    <message>
+      <source>Size:</source>
+      <translation>Размер:</translation>
+    </message>
+    <message>
+      <source>Rotate 90°</source>
+      <translation>Повернуть на 90°</translation>
+    </message>
+    <message>
+      <source>Divide by:</source>
+      <translation>Делить на:</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>Автоматически</translation>
+    </message>
+    <message>
+      <source>Offset:</source>
+      <translation>Смещение:</translation>
+    </message>
+    <message>
+      <source>Passes:</source>
+      <translation>Проходы:</translation>
+    </message>
+    <message>
+      <source>Absolute value</source>
+      <translation>Абсолютное значение</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 3×3</source>
+      <translation>Гауссово размытие 3×3</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 5×5</source>
+      <translation>Гауссово размытие 5×5</translation>
+    </message>
+    <message>
+      <source>Box blur 3×3</source>
+      <translation>Прямоугольное размытие 3×3</translation>
+    </message>
+    <message>
+      <source>Motion blur, horizontal (9 px)</source>
+      <translation>Размытие в движении, гориз. (9 px)</translation>
+    </message>
+    <message>
+      <source>Motion blur, diagonal (5 px)</source>
+      <translation>Размытие в движении, диаг. (5 px)</translation>
+    </message>
+    <message>
+      <source>Sharpen</source>
+      <translation>Резкость</translation>
+    </message>
+    <message>
+      <source>Sharpen, strong</source>
+      <translation>Резкость, сильная</translation>
+    </message>
+    <message>
+      <source>Unsharp mask 5×5</source>
+      <translation>Нерезкая маска 5×5</translation>
+    </message>
+    <message>
+      <source>Edges, all directions</source>
+      <translation>Края, все направления</translation>
+    </message>
+    <message>
+      <source>Edges, Laplacian</source>
+      <translation>Края, лапласиан</translation>
+    </message>
+    <message>
+      <source>Sobel, vertical edges</source>
+      <translation>Собель, вертикальные края</translation>
+    </message>
+    <message>
+      <source>Sobel, horizontal edges</source>
+      <translation>Собель, горизонтальные края</translation>
+    </message>
+    <message>
+      <source>Emboss</source>
+      <translation>Тиснение</translation>
+    </message>
+    <message>
+      <source>Small detail (Laplacian of Gaussian 5×5)</source>
+      <translation>Мелкие детали (лапласиан гауссиана 5×5)</translation>
+    </message>
+    <message>
+      <source>Identity (no change)</source>
+      <translation>Тождественное (без изменений)</translation>
+    </message>
+    <message>
+      <source>Every weight is 0: there is nothing to apply.</source>
+      <translation>Все веса равны 0: применять нечего.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}: flat areas come out black, only changes in brightness remain.</source>
+      <translation>Сумма весов {0}: ровные области становятся черными, остаются только перепады яркости.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image keeps its brightness.</source>
+      <translation>Сумма весов {0}, деление на {1}: изображение сохраняет яркость.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.</source>
+      <translation>Сумма весов {0}, деление на {1}: яркость изображения умножается на {2}.</translation>
+    </message>
+    <message>
+      <source>Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.</source>
+      <translation>Готовые ядра для начала. Выберите одно, затем измените любой вес: список переключится на «Пользовательское», как только сетка станет вашей собственной.</translation>
+    </message>
+    <message>
+      <source>Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.</source>
+      <translation>Размер сетки. Имеющиеся веса остаются в середине, когда сетка растет или уменьшается. Размеры нечетные, чтобы у сетки был центральный пиксель; четная сетка сдвинула бы изображение на полпикселя.</translation>
+    </message>
+    <message>
+      <source>Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.</source>
+      <translation>Поворачивает сетку на четверть оборота по часовой стрелке. Так одно ядро Собеля, тиснения или размытия в движении дает любое направление.</translation>
+    </message>
+    <message>
+      <source>The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.</source>
+      <translation>Веса. Сетка накладывается на изображение так, как вы его видите, и по очереди центрируется на каждом пикселе (ячейка с жирным шрифтом): каждый пиксель под сеткой умножается на свой вес, а сумма становится новым пикселем. Щелкните ячейку и введите значение; Tab переходит к следующей. Дроби вида 1/16 допускаются. Синий = выше 0, красный = ниже 0.</translation>
+    </message>
+    <message>
+      <source>The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.</source>
+      <translation>Сумма делится на это число. «Автоматически» использует сумму весов, поэтому изображение сохраняет яркость (размытие 1-2-1 делится на 16). Когда сумма весов равна 0, как в ядрах для краев, «Автоматически» делит на 1.</translation>
+    </message>
+    <message>
+      <source>Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.</source>
+      <translation>Прибавляется к каждому пикселю результата. 0.5 превращает ядро краев или тиснения в серый рельеф, на котором видны обе стороны края. По умолчанию 0.</translation>
+    </message>
+    <message>
+      <source>How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.</source>
+      <translation>Сколько раз применяется ядро. Несколько проходов малого размытия действуют как одно большее: 8 проходов гауссова ядра 3×3 дают размытие шириной около 5 пикселей. Оставьте 1 для ядер резкости и краев: при повторении они быстро нарастают.</translation>
+    </message>
+    <message>
+      <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
+      <translation>Сохраняет обе стороны края: отрицательные результаты становятся положительными, а не черными. Используйте с ядрами для краев (Собель, лапласиан), например чтобы построить маску краев.</translation>
     </message>
   </context>
 </TS>

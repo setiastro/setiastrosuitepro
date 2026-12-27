@@ -14286,6 +14286,30 @@ The slider PSF is used instead.</source>
       <source>Save as FITS…</source>
       <translation>حفظ كـ FITS…</translation>
     </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>الالتفاف باستخدام:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>منزلقات PSF</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>نواة مخصصة (شبكة)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>منزلقات PSF: تمويه بنواة ناعمة على شكل نجمة، يحددها نصف القطر والشكل ونسبة الأبعاد والدوران. نواة مخصصة: املأ شبكة الأوزان الخاصة بك، أو ابدأ من نواة جاهزة (تمويه، توضيح، حواف، نقش بارز، Sobel).</translation>
+    </message>
+    <message>
+      <source>The kernel the next Preview uses: one square per weight, blue above 0, red below 0.</source>
+      <translation>النواة التي تستخدمها المعاينة التالية: مربع لكل وزن، أزرق فوق 0، أحمر تحت 0.</translation>
+    </message>
+    <message>
+      <source>Every weight in the kernel is 0: there is nothing to apply.</source>
+      <translation>كل أوزان النواة تساوي 0: لا يوجد ما يُطبَّق.</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityDialogPro</name>
@@ -50485,6 +50509,22 @@ sym4/sym8 = شبه متماثلة، جيدة للسدم.</translation>
     <message>
       <source>soft = smoother.  hard = sharper edges, may ring.</source>
       <translation>soft = أنعم.  hard = حواف أحدّ، وقد تظهر حلقات.</translation>
+    </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>الالتفاف باستخدام:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>منزلقات PSF</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>نواة مخصصة (شبكة)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>منزلقات PSF: تمويه بنواة ناعمة على شكل نجمة. نواة مخصصة: شبكة الأوزان الخاصة بك، أو نواة جاهزة (تمويه، توضيح، حواف، نقش بارز، Sobel).</translation>
     </message>
   </context>
   <context>
@@ -110340,6 +110380,153 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <translation>مع مرشح نطاق ضيق واحد لكل قناة:
 نجوم بيضاء — يظهر نجم المرجع الأبيض أبيض (ضوء النجوم عبر كل مرشح يحدد التوازن).
 تساوي تدفق الخطوط — التدفق نفسه لخط الانبعاث عبر كل مرشح يعطي الإشارة نفسها في كل قناة، فتُظهر ألوان السديم نسب خطوطه الحقيقية؛ وتظهر النجوم مائلة إلى لون ما.</translation>
+    </message>
+  </context>
+  <context>
+    <name>CustomKernelPanel</name>
+    <message>
+      <source>Kernel:</source>
+      <translation>النواة:</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>مخصصة</translation>
+    </message>
+    <message>
+      <source>Size:</source>
+      <translation>الحجم:</translation>
+    </message>
+    <message>
+      <source>Rotate 90°</source>
+      <translation>تدوير 90°</translation>
+    </message>
+    <message>
+      <source>Divide by:</source>
+      <translation>القسمة على:</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>تلقائي</translation>
+    </message>
+    <message>
+      <source>Offset:</source>
+      <translation>الإزاحة:</translation>
+    </message>
+    <message>
+      <source>Passes:</source>
+      <translation>التمريرات:</translation>
+    </message>
+    <message>
+      <source>Absolute value</source>
+      <translation>القيمة المطلقة</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 3×3</source>
+      <translation>تمويه غاوسي 3×3</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 5×5</source>
+      <translation>تمويه غاوسي 5×5</translation>
+    </message>
+    <message>
+      <source>Box blur 3×3</source>
+      <translation>تمويه صندوقي 3×3</translation>
+    </message>
+    <message>
+      <source>Motion blur, horizontal (9 px)</source>
+      <translation>تمويه حركي، أفقي (9 px)</translation>
+    </message>
+    <message>
+      <source>Motion blur, diagonal (5 px)</source>
+      <translation>تمويه حركي، قطري (5 px)</translation>
+    </message>
+    <message>
+      <source>Sharpen</source>
+      <translation>توضيح</translation>
+    </message>
+    <message>
+      <source>Sharpen, strong</source>
+      <translation>توضيح، قوي</translation>
+    </message>
+    <message>
+      <source>Unsharp mask 5×5</source>
+      <translation>قناع عدم الحدة 5×5</translation>
+    </message>
+    <message>
+      <source>Edges, all directions</source>
+      <translation>الحواف، كل الاتجاهات</translation>
+    </message>
+    <message>
+      <source>Edges, Laplacian</source>
+      <translation>الحواف، لابلاس</translation>
+    </message>
+    <message>
+      <source>Sobel, vertical edges</source>
+      <translation>Sobel، حواف عمودية</translation>
+    </message>
+    <message>
+      <source>Sobel, horizontal edges</source>
+      <translation>Sobel، حواف أفقية</translation>
+    </message>
+    <message>
+      <source>Emboss</source>
+      <translation>نقش بارز</translation>
+    </message>
+    <message>
+      <source>Small detail (Laplacian of Gaussian 5×5)</source>
+      <translation>تفاصيل صغيرة (لابلاس الغاوسي 5×5)</translation>
+    </message>
+    <message>
+      <source>Identity (no change)</source>
+      <translation>المحايدة (بلا تغيير)</translation>
+    </message>
+    <message>
+      <source>Every weight is 0: there is nothing to apply.</source>
+      <translation>كل الأوزان تساوي 0: لا يوجد ما يُطبَّق.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}: flat areas come out black, only changes in brightness remain.</source>
+      <translation>مجموع الأوزان {0}: المناطق المستوية تصبح سوداء، ولا يبقى سوى تغيرات السطوع.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image keeps its brightness.</source>
+      <translation>مجموع الأوزان {0}، مقسومًا على {1}: تحتفظ الصورة بسطوعها.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.</source>
+      <translation>مجموع الأوزان {0}، مقسومًا على {1}: يصبح سطوع الصورة {2}× ما كان عليه.</translation>
+    </message>
+    <message>
+      <source>Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.</source>
+      <translation>نوى جاهزة للبدء منها. اختر واحدة ثم غيّر أي وزن: تتحول القائمة إلى «مخصصة» بمجرد أن تصبح الشبكة من صنعك.</translation>
+    </message>
+    <message>
+      <source>Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.</source>
+      <translation>حجم الشبكة. تبقى الأوزان الموجودة في الوسط عندما تكبر الشبكة أو تصغر. الأحجام فردية ليكون للشبكة بكسل مركزي؛ الشبكة الزوجية تزيح الصورة بنصف بكسل.</translation>
+    </message>
+    <message>
+      <source>Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.</source>
+      <translation>تدوير الشبكة ربع دورة باتجاه عقارب الساعة. بهذا تعطي نواة واحدة من Sobel أو النقش البارز أو التمويه الحركي كل الاتجاهات.</translation>
+    </message>
+    <message>
+      <source>The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.</source>
+      <translation>الأوزان. توضع الشبكة فوق الصورة كما تراها، متمركزة على كل بكسل بالتناوب (الخلية بالخط العريض): يُضرب كل بكسل تحت الشبكة في وزنه، ويصبح المجموع هو البكسل الجديد. انقر على خلية واكتب؛ مفتاح Tab ينتقل إلى التالية. الكسور مثل 1/16 مقبولة. أزرق = فوق 0، أحمر = تحت 0.</translation>
+    </message>
+    <message>
+      <source>The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.</source>
+      <translation>يُقسم المجموع على هذا الرقم. «تلقائي» يستخدم مجموع الأوزان، فتحتفظ الصورة بسطوعها (تمويه 1-2-1 يُقسم على 16). عندما يكون مجموع الأوزان 0، كما في نوى الحواف، يقسم «تلقائي» على 1.</translation>
+    </message>
+    <message>
+      <source>Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.</source>
+      <translation>يُضاف إلى كل بكسل في النتيجة. القيمة 0.5 تحوّل نواة حواف أو نقش بارز إلى نقش رمادي يُظهر جانبي الحافة. الافتراضي 0.</translation>
+    </message>
+    <message>
+      <source>How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.</source>
+      <translation>عدد مرات تطبيق النواة. عدة تمريرات لتمويه صغير تعمل كتمويه واحد أكبر: 8 تمريرات للغاوسي 3×3 تعطي تمويهًا بعرض نحو 5 بكسلات. أبقِ القيمة 1 لنوى التوضيح والحواف، فهي تتضخم بسرعة عند التكرار.</translation>
+    </message>
+    <message>
+      <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
+      <translation>الإبقاء على جانبي الحافة: النتائج السالبة تصبح موجبة بدل أن تصير سوداء. استخدمه مع نوى الحواف (Sobel، لابلاس)، مثلًا لإنشاء قناع حواف.</translation>
     </message>
   </context>
 </TS>

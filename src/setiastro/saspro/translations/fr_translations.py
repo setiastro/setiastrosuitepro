@@ -28526,3 +28526,63 @@ _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: custom kernel grid in the Convolution tab of Convolution / Deconvolution.
+_ADDITIONS_2026_12_26_CUSTOM_KERNEL = {
+    'ConvoDeconvoDialog': {
+        'Convolve with:': 'Convoluer avec:',
+        'PSF sliders': 'Curseurs PSF',
+        'Custom kernel (grid)': 'Noyau personnalisé (grille)',
+        'PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).': "Curseurs PSF: flou avec un noyau lisse en forme d'étoile, défini par le rayon, la forme, le rapport d'aspect et la rotation. Noyau personnalisé: remplissez votre propre grille de poids, ou partez d'un noyau tout prêt (flou, netteté, contours, estampage, Sobel).",
+        'The kernel the next Preview uses: one square per weight, blue above 0, red below 0.': "Le noyau qu'utilisera le prochain « Aperçu »: un carré par poids, bleu au-dessus de 0, rouge en dessous de 0.",
+        'Every weight in the kernel is 0: there is nothing to apply.': "Tous les poids du noyau valent 0: il n'y a rien à appliquer.",
+    },
+    'ConvoPresetDialog': {
+        'Convolve with:': 'Convoluer avec:',
+        'PSF sliders': 'Curseurs PSF',
+        'Custom kernel (grid)': 'Noyau personnalisé (grille)',
+        'PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).': "Curseurs PSF: flou avec un noyau lisse en forme d'étoile. Noyau personnalisé: votre propre grille de poids, ou un noyau tout prêt (flou, netteté, contours, estampage, Sobel).",
+    },
+    'CustomKernelPanel': {
+        'Kernel:': 'Noyau:',
+        'Custom': 'Personnalisé',
+        'Size:': 'Taille:',
+        'Rotate 90°': 'Pivoter de 90°',
+        'Divide by:': 'Diviser par:',
+        'Automatic': 'Automatique',
+        'Offset:': 'Décalage:',
+        'Passes:': 'Passes:',
+        'Absolute value': 'Valeur absolue',
+        'Gaussian blur 3×3': 'Flou gaussien 3×3',
+        'Gaussian blur 5×5': 'Flou gaussien 5×5',
+        'Box blur 3×3': 'Flou uniforme (boîte) 3×3',
+        'Motion blur, horizontal (9 px)': 'Flou de mouvement, horizontal (9 px)',
+        'Motion blur, diagonal (5 px)': 'Flou de mouvement, diagonal (5 px)',
+        'Sharpen': 'Netteté',
+        'Sharpen, strong': 'Netteté, forte',
+        'Unsharp mask 5×5': 'Masque flou 5×5',
+        'Edges, all directions': 'Contours, toutes directions',
+        'Edges, Laplacian': 'Contours, laplacien',
+        'Sobel, vertical edges': 'Sobel, contours verticaux',
+        'Sobel, horizontal edges': 'Sobel, contours horizontaux',
+        'Emboss': 'Estampage',
+        'Small detail (Laplacian of Gaussian 5×5)': 'Petits détails (laplacien de gaussienne 5×5)',
+        'Identity (no change)': 'Identité (aucun changement)',
+        'Every weight is 0: there is nothing to apply.': "Tous les poids valent 0: il n'y a rien à appliquer.",
+        'Weights sum to {0}: flat areas come out black, only changes in brightness remain.': 'Somme des poids {0}: les zones uniformes deviennent noires, seules les variations de luminosité restent.',
+        'Weights sum to {0}, divided by {1}: the image keeps its brightness.': "Somme des poids {0}, divisée par {1}: l'image conserve sa luminosité.",
+        'Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.': "Somme des poids {0}, divisée par {1}: la luminosité de l'image est multipliée par {2}.",
+        'Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.': "Noyaux tout prêts pour démarrer. Choisissez-en un, puis modifiez n'importe quel poids: la liste passe à « Personnalisé » dès que la grille est la vôtre.",
+        'Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.': "Taille de la grille. Les poids existants restent au centre quand la grille s'agrandit ou rétrécit. Les tailles sont impaires pour que la grille ait un pixel central. Une grille paire décalerait l'image d'un demi-pixel.",
+        'Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.': "Fait pivoter la grille d'un quart de tour dans le sens horaire. Un seul noyau de Sobel, d'estampage ou de flou de mouvement donne ainsi toutes les directions.",
+        'The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.': "Les poids. La grille est posée sur l'image telle que vous la voyez, centrée tour à tour sur chaque pixel (la cellule en gras): chaque pixel sous la grille est multiplié par son poids, et la somme devient le nouveau pixel. Cliquez sur une cellule et saisissez une valeur. Tab passe à la suivante. Les fractions comme 1/16 fonctionnent. Bleu = au-dessus de 0, rouge = en dessous de 0.",
+        'The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.': "La somme est divisée par ce nombre. « Automatique » utilise la somme des poids, de sorte que l'image conserve sa luminosité (un flou 1-2-1 est divisé par 16). Quand la somme des poids vaut 0, comme pour les noyaux de contours, « Automatique » divise par 1.",
+        'Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.': "Ajouté à chaque pixel du résultat. 0.5 transforme un noyau de contours ou d'estampage en un relief gris qui montre les deux côtés d'un contour. Par défaut 0.",
+        'How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.': "Nombre d'applications du noyau. Plusieurs passes d'un petit flou agissent comme un flou plus grand: 8 passes du gaussien 3×3 donnent un flou d'environ 5 pixels de large. Gardez 1 pour les noyaux de netteté et de contours, qui s'amplifient vite quand on les répète.",
+        'Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.': "Conserve les deux côtés d'un contour: les résultats négatifs deviennent positifs au lieu de noirs. À utiliser avec les noyaux de contours (Sobel, laplacien), par exemple pour créer un masque de contours.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_CUSTOM_KERNEL.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

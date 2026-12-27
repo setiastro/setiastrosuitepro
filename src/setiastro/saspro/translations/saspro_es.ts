@@ -14800,6 +14800,30 @@ Se usa en su lugar la PSF de los deslizadores.</translation>
       <source>Save as FITS…</source>
       <translation>Guardar como FITS…</translation>
     </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>Convolución con:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>Deslizadores de PSF</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>Núcleo personalizado (cuadrícula)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>Deslizadores de PSF: desenfoque con un núcleo suave en forma de estrella, definido por radio, forma, relación de aspecto y rotación. Núcleo personalizado: rellene su propia cuadrícula de pesos, o parta de uno ya preparado (desenfoque, enfoque, bordes, relieve, Sobel).</translation>
+    </message>
+    <message>
+      <source>The kernel the next Preview uses: one square per weight, blue above 0, red below 0.</source>
+      <translation>El núcleo que usa la próxima vista previa: un cuadrado por peso, azul por encima de 0, rojo por debajo de 0.</translation>
+    </message>
+    <message>
+      <source>Every weight in the kernel is 0: there is nothing to apply.</source>
+      <translation>Todos los pesos del núcleo son 0: no hay nada que aplicar.</translation>
+    </message>
   </context>
   <context>
     <name>ConvoDialog</name>
@@ -50406,6 +50430,22 @@ sym4/sym8 = casi simétricas, buenas para nebulosidad.</translation>
     <message>
       <source>soft = smoother.  hard = sharper edges, may ring.</source>
       <translation>soft = más suave.  hard = bordes más nítidos, puede generar anillos.</translation>
+    </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>Convolución con:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>Deslizadores de PSF</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>Núcleo personalizado (cuadrícula)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>Deslizadores de PSF: desenfoque con un núcleo suave en forma de estrella. Núcleo personalizado: su propia cuadrícula de pesos, o uno ya preparado (desenfoque, enfoque, bordes, relieve, Sobel).</translation>
     </message>
   </context>
   <context>
@@ -110772,6 +110812,153 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <translation>Con un filtro de banda estrecha por canal:
 Estrellas blancas — la estrella de referencia de blanco sale blanca (la luz estelar que pasa por cada filtro fija el balance).
 Igual flujo de línea — el mismo flujo de línea de emisión a través de cada filtro da la misma señal en cada canal, así que los colores de la nebulosa muestran las proporciones reales entre sus líneas; las estrellas salen teñidas.</translation>
+    </message>
+  </context>
+  <context>
+    <name>CustomKernelPanel</name>
+    <message>
+      <source>Kernel:</source>
+      <translation>Núcleo:</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>Personalizado</translation>
+    </message>
+    <message>
+      <source>Size:</source>
+      <translation>Tamaño:</translation>
+    </message>
+    <message>
+      <source>Rotate 90°</source>
+      <translation>Rotar 90°</translation>
+    </message>
+    <message>
+      <source>Divide by:</source>
+      <translation>Dividir entre:</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>Automático</translation>
+    </message>
+    <message>
+      <source>Offset:</source>
+      <translation>Desplazamiento:</translation>
+    </message>
+    <message>
+      <source>Passes:</source>
+      <translation>Pasadas:</translation>
+    </message>
+    <message>
+      <source>Absolute value</source>
+      <translation>Valor absoluto</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 3×3</source>
+      <translation>Desenfoque gaussiano 3×3</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 5×5</source>
+      <translation>Desenfoque gaussiano 5×5</translation>
+    </message>
+    <message>
+      <source>Box blur 3×3</source>
+      <translation>Desenfoque de caja 3×3</translation>
+    </message>
+    <message>
+      <source>Motion blur, horizontal (9 px)</source>
+      <translation>Desenfoque de movimiento, horiz. (9 px)</translation>
+    </message>
+    <message>
+      <source>Motion blur, diagonal (5 px)</source>
+      <translation>Desenfoque de movimiento, diagonal (5 px)</translation>
+    </message>
+    <message>
+      <source>Sharpen</source>
+      <translation>Enfocar</translation>
+    </message>
+    <message>
+      <source>Sharpen, strong</source>
+      <translation>Enfocar, fuerte</translation>
+    </message>
+    <message>
+      <source>Unsharp mask 5×5</source>
+      <translation>Máscara de enfoque 5×5</translation>
+    </message>
+    <message>
+      <source>Edges, all directions</source>
+      <translation>Bordes, todas las direcciones</translation>
+    </message>
+    <message>
+      <source>Edges, Laplacian</source>
+      <translation>Bordes, laplaciano</translation>
+    </message>
+    <message>
+      <source>Sobel, vertical edges</source>
+      <translation>Sobel, bordes verticales</translation>
+    </message>
+    <message>
+      <source>Sobel, horizontal edges</source>
+      <translation>Sobel, bordes horizontales</translation>
+    </message>
+    <message>
+      <source>Emboss</source>
+      <translation>Relieve</translation>
+    </message>
+    <message>
+      <source>Small detail (Laplacian of Gaussian 5×5)</source>
+      <translation>Detalle fino (laplaciano de gaussiana 5×5)</translation>
+    </message>
+    <message>
+      <source>Identity (no change)</source>
+      <translation>Identidad (sin cambios)</translation>
+    </message>
+    <message>
+      <source>Every weight is 0: there is nothing to apply.</source>
+      <translation>Todos los pesos son 0: no hay nada que aplicar.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}: flat areas come out black, only changes in brightness remain.</source>
+      <translation>Los pesos suman {0}: las zonas uniformes salen negras, solo quedan los cambios de brillo.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image keeps its brightness.</source>
+      <translation>Los pesos suman {0}, dividido entre {1}: la imagen conserva su brillo.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.</source>
+      <translation>Los pesos suman {0}, dividido entre {1}: el brillo de la imagen se multiplica por {2}.</translation>
+    </message>
+    <message>
+      <source>Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.</source>
+      <translation>Núcleos ya preparados como punto de partida. Elija uno y luego cambie cualquier peso: la lista pasa a «Personalizado» en cuanto la cuadrícula es suya.</translation>
+    </message>
+    <message>
+      <source>Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.</source>
+      <translation>Tamaño de la cuadrícula. Los pesos que ya tiene permanecen en el centro cuando la cuadrícula crece o se reduce. Los tamaños son impares para que la cuadrícula tenga un píxel central; una cuadrícula par desplazaría la imagen medio píxel.</translation>
+    </message>
+    <message>
+      <source>Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.</source>
+      <translation>Gira la cuadrícula un cuarto de vuelta en sentido horario. Así, un solo núcleo de Sobel, de relieve o de desenfoque de movimiento da todas las direcciones.</translation>
+    </message>
+    <message>
+      <source>The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.</source>
+      <translation>Los pesos. La cuadrícula se coloca sobre la imagen tal como la ve, centrada en cada píxel por turno (la celda en negrita): cada píxel bajo la cuadrícula se multiplica por su peso, y la suma pasa a ser el nuevo píxel. Haga clic en una celda y escriba; Tab pasa a la siguiente. Se admiten fracciones como 1/16. Azul = por encima de 0, rojo = por debajo de 0.</translation>
+    </message>
+    <message>
+      <source>The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.</source>
+      <translation>La suma se divide entre este número. «Automático» usa la suma de los pesos, de modo que la imagen conserva su brillo (un desenfoque 1-2-1 se divide entre 16). Cuando los pesos suman 0, como en los núcleos de bordes, «Automático» divide entre 1.</translation>
+    </message>
+    <message>
+      <source>Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.</source>
+      <translation>Se suma a cada píxel del resultado. 0.5 convierte un núcleo de bordes o de relieve en un relieve gris que muestra ambos lados de un borde. Predeterminado: 0.</translation>
+    </message>
+    <message>
+      <source>How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.</source>
+      <translation>Cuántas veces se aplica el núcleo. Varias pasadas de un desenfoque pequeño actúan como un desenfoque mayor: 8 pasadas del gaussiano 3×3 dan un desenfoque de unos 5 píxeles de ancho. Mantenga 1 para los núcleos de enfoque y de bordes, que crecen rápido al repetirse.</translation>
+    </message>
+    <message>
+      <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
+      <translation>Conserva ambos lados de un borde: los resultados negativos pasan a ser positivos en lugar de negros. Úselo con núcleos de bordes (Sobel, laplaciano), por ejemplo para crear una máscara de bordes.</translation>
     </message>
   </context>
 </TS>

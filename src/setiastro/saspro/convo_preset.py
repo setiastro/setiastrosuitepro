@@ -7,14 +7,19 @@ from PyQt6.QtWidgets import (
     QDialog, QFormLayout, QDialogButtonBox, QVBoxLayout, QHBoxLayout,
     QLabel, QComboBox, QCheckBox
 )
-from PyQt6.QtCore import Qt, QCoreApplication
+from PyQt6.QtCore import Qt, QCoreApplication, QTimer
 
 # Reuse widgets/utilities from convo.py
 from .convo import (
     ConvoDeconvoDialog, FloatSliderWithEdit,
     make_elliptical_gaussian_psf, van_cittert_deconv, larson_sekanina,
-    preset_psf_kernel, _row_tip,
+    preset_psf_kernel, _row_tip, _pc_emit, _pc_planes,
 )
+# Custom kernel of the Convolution tab (SASPRO_CUSTOM_KERNEL_V1)
+from .convo_kernel import (
+    apply_custom_kernel, describe_custom_kernel, preset_kernel, preset_kernel_settings,
+)
+from .widgets.kernel_grid import CustomKernelPanel
 
 
 def _tr(text: str) -> str:
@@ -53,6 +58,13 @@ class ConvoPresetDialog(QDialog):
 
         # --- stacked parameter forms (we'll toggle visibility) ---
         self.form_conv = QFormLayout()
+        # PSF sliders or a custom grid of weights, as on the dialog's Convolution tab.
+        self.conv_mode = QComboBox()
+        self.conv_mode.addItems([self.tr("PSF sliders"), self.tr("Custom kernel (grid)")])
+        self.form_conv.addRow(self.tr("Convolve with:"), self.conv_mode)
+        _row_tip(self.form_conv, self.conv_mode, self.tr(
+            "PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid "
+            "of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel)."))
         self.conv_radius   = FloatSliderWithEdit(minimum=0.1, maximum=200.0, step=0.1, initial=float(p.get("radius", 5.0)), suffix=" px")
         self.conv_kurtosis = FloatSliderWithEdit(minimum=0.1, maximum=10.0,  step=0.1, initial=float(p.get("kurtosis", 2.0)), suffix="σ")
         self.conv_aspect   = FloatSliderWithEdit(minimum=0.1, maximum=10.0,  step=0.1, initial=float(p.get("aspect", 1.0)))
@@ -62,7 +74,31 @@ class ConvoPresetDialog(QDialog):
         self.form_conv.addRow(self.tr("Kurtosis (σ):"), self.conv_kurtosis)
         self.form_conv.addRow(self.tr("Aspect Ratio:"), self.conv_aspect)
         self.form_conv.addRow(self.tr("Rotation:"), self.conv_rotation)
+        self.kernel_panel = CustomKernelPanel()
+        _has_kernel = self.kernel_panel.setValue(p)     # False: the preset uses the sliders
+        self.form_conv.addRow(self.kernel_panel)
         self.form_conv.addRow(self.tr("Strength:"), self.conv_strength)
+
+        def _conv_mode_toggle():
+            custom = self.conv_mode.currentIndex() == 1
+            for w in (self.conv_radius, self.conv_kurtosis, self.conv_aspect, self.conv_rotation):
+                w.setVisible(not custom)
+                lbl = self.form_conv.labelForField(w)
+                if lbl is not None:
+                    lbl.setVisible(not custom)
+            self.kernel_panel.setVisible(custom)
+            # The layouts still hold the height of the rows just hidden: drop it,
+            # or the window opens (and stays) as tall as the sliders plus the grid.
+            self.kernel_panel.updateGeometry()
+            self.form_conv.invalidate()
+            if self.layout() is not None:
+                self.layout().invalidate()
+            if self.isVisible():
+                # on screen: fit the form now shown, once Qt has seen the hide / show
+                QTimer.singleShot(0, self.adjustSize)
+        self.conv_mode.setCurrentIndex(1 if _has_kernel else 0)
+        self.conv_mode.currentIndexChanged.connect(lambda _: _conv_mode_toggle())
+        self._conv_mode_toggle = _conv_mode_toggle
         _row_tip(self.form_conv, self.conv_radius, self.tr(
             "Size of the blur kernel in pixels, along its main axis. Larger = stronger blur."))
         _row_tip(self.form_conv, self.conv_kurtosis, self._tip_kurtosis())
@@ -327,6 +363,8 @@ class ConvoPresetDialog(QDialog):
             self.box_conv.setVisible(v == "convolution")
             self.box_decv.setVisible(v == "deconvolution")
             self.box_tv.setVisible(v == "denoise")
+            if v == "convolution":
+                self._conv_mode_toggle()    # sliders or the grid, not both
             if v == "denoise":
                 self._dn_toggle()   # collapse to the selected method's rows
         self.op_combo.currentTextChanged.connect(lambda _: _toggle())
@@ -358,6 +396,11 @@ class ConvoPresetDialog(QDialog):
 
     def result_dict(self) -> dict:
         op = self.op_combo.currentText()
+        if op == "convolution" and self.conv_mode.currentIndex() == 1:
+            d = {"op": "convolution"}
+            d.update(self.kernel_panel.value())
+            d["strength"] = self.conv_strength.value()
+            return d
         if op == "convolution":
             return {
                 "op": "convolution",
@@ -437,6 +480,22 @@ def apply_convo_via_preset(main_window, doc, preset: dict):
     Headless executor for Convolution/Deconvolution/TV using the same kernels/flows
     as the dialog. Applies result to `doc` via doc_manager.
     """
+    # The run borrows a dialog that is never shown (for its helpers). It must not
+    # outlive the call: left parented to the main window, every shortcut drop or
+    # Replay added one more hidden dialog, and each of them copied every newly
+    # active image from then on (its active-view follow).
+    helpers: list = []
+    try:
+        return _apply_convo_via_preset(main_window, doc, preset, helpers)
+    finally:
+        for h in helpers:
+            try:
+                h.deleteLater()
+            except Exception:
+                pass
+
+
+def _apply_convo_via_preset(main_window, doc, preset: dict, helpers: list):
     import numpy as np
     from skimage.color import rgb2lab, lab2rgb
     from skimage.restoration import denoise_tv_chambolle
@@ -456,21 +515,31 @@ def apply_convo_via_preset(main_window, doc, preset: dict):
     p = dict(preset or {})
     op = p.get("op", "convolution")
 
-    # Create a dialog instance to reuse its helpers (no UI shown)
-    d = ConvoDeconvoDialog(doc_manager=dm, parent=main_window)
+    # Create a dialog instance to reuse its helpers (no UI shown). Bound to
+    # `doc`, so it does not hook the main window's active-view signal.
+    d = ConvoDeconvoDialog(doc_manager=dm, parent=main_window, doc=doc)
+    helpers.append(d)
 
     def _blend(a, b, s):
         s = float(max(0.0, min(1.0, s)))
         return np.clip(b * s + a * (1.0 - s), 0.0, 1.0).astype(np.float32)
 
     if op == "convolution":
-        psf = make_elliptical_gaussian_psf(
-            float(p.get("radius", 5.0)),
-            float(p.get("kurtosis", 2.0)),
-            float(p.get("aspect", 1.0)),
-            float(p.get("rotation", 0.0)),
-        ).astype(np.float32)
-        out = d._convolve_color(img, psf)
+        # A "kernel" in the preset = the custom grid (ValueError for a grid that
+        # can't be one, as for a bad stellar PSF); otherwise the PSF sliders.
+        grid = preset_kernel(p)
+        if grid is not None:
+            ks = preset_kernel_settings(p)
+            out = apply_custom_kernel(img, grid, **ks)
+            _pc_emit(describe_custom_kernel(grid, **ks) + [_pc_planes(img.shape, False)])
+        else:
+            psf = make_elliptical_gaussian_psf(
+                float(p.get("radius", 5.0)),
+                float(p.get("kurtosis", 2.0)),
+                float(p.get("aspect", 1.0)),
+                float(p.get("rotation", 0.0)),
+            ).astype(np.float32)
+            out = d._convolve_color(img, psf)
         out = _blend(img, out, float(p.get("strength", 1.0)))
 
     elif op == "deconvolution":

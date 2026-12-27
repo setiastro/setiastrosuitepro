@@ -14800,6 +14800,30 @@ The slider PSF is used instead.</source>
       <source>Save as FITS…</source>
       <translation>Зберегти як FITS…</translation>
     </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>Згортка за допомогою:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>Повзунки PSF</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>Власне ядро (сітка)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>Повзунки PSF: розмиття гладким ядром у формі зірки, заданим радіусом, формою, співвідношенням сторін і поворотом. Власне ядро: заповніть власну сітку ваг або почніть із готового (розмиття, різкість, краї, тиснення, Собель).</translation>
+    </message>
+    <message>
+      <source>The kernel the next Preview uses: one square per weight, blue above 0, red below 0.</source>
+      <translation>Ядро, яке використає наступний попередній перегляд: один квадрат на кожну вагу, синій вище 0, червоний нижче 0.</translation>
+    </message>
+    <message>
+      <source>Every weight in the kernel is 0: there is nothing to apply.</source>
+      <translation>Усі ваги ядра дорівнюють 0: застосовувати нічого.</translation>
+    </message>
   </context>
   <context>
     <name>ConvoDialog</name>
@@ -50315,6 +50339,22 @@ sym4/sym8 = майже симетричні, добре для туманнос�
     <message>
       <source>soft = smoother.  hard = sharper edges, may ring.</source>
       <translation>soft = плавніше.  hard = різкіші краї, можливий дзвін.</translation>
+    </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>Згортка за допомогою:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>Повзунки PSF</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>Власне ядро (сітка)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>Повзунки PSF: розмиття гладким ядром у формі зірки. Власне ядро: власна сітка ваг або готове ядро (розмиття, різкість, краї, тиснення, Собель).</translation>
     </message>
   </context>
   <context>
@@ -110716,6 +110756,153 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <translation>З одним вузькосмуговим фільтром на канал:
 Білі зірки — зірка, вибрана як еталон білого, виходить білою (баланс задає світло зірок, що пройшло через кожен фільтр).
 Рівний потік ліній — однаковий потік емісійної лінії через кожен фільтр дає однаковий сигнал у кожному каналі, тож кольори туманності показують її справжні співвідношення ліній; зірки виходять забарвленими.</translation>
+    </message>
+  </context>
+  <context>
+    <name>CustomKernelPanel</name>
+    <message>
+      <source>Kernel:</source>
+      <translation>Ядро:</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>Власне</translation>
+    </message>
+    <message>
+      <source>Size:</source>
+      <translation>Розмір:</translation>
+    </message>
+    <message>
+      <source>Rotate 90°</source>
+      <translation>Повернути на 90°</translation>
+    </message>
+    <message>
+      <source>Divide by:</source>
+      <translation>Ділити на:</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>Автоматично</translation>
+    </message>
+    <message>
+      <source>Offset:</source>
+      <translation>Зміщення:</translation>
+    </message>
+    <message>
+      <source>Passes:</source>
+      <translation>Проходи:</translation>
+    </message>
+    <message>
+      <source>Absolute value</source>
+      <translation>Абсолютне значення</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 3×3</source>
+      <translation>Розмиття Гаусса 3×3</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 5×5</source>
+      <translation>Розмиття Гаусса 5×5</translation>
+    </message>
+    <message>
+      <source>Box blur 3×3</source>
+      <translation>Прямокутне розмиття 3×3</translation>
+    </message>
+    <message>
+      <source>Motion blur, horizontal (9 px)</source>
+      <translation>Розмиття в русі, горизонтальне (9 px)</translation>
+    </message>
+    <message>
+      <source>Motion blur, diagonal (5 px)</source>
+      <translation>Розмиття в русі, діагональне (5 px)</translation>
+    </message>
+    <message>
+      <source>Sharpen</source>
+      <translation>Різкість</translation>
+    </message>
+    <message>
+      <source>Sharpen, strong</source>
+      <translation>Різкість, сильна</translation>
+    </message>
+    <message>
+      <source>Unsharp mask 5×5</source>
+      <translation>Нерізке маскування 5×5</translation>
+    </message>
+    <message>
+      <source>Edges, all directions</source>
+      <translation>Краї, усі напрямки</translation>
+    </message>
+    <message>
+      <source>Edges, Laplacian</source>
+      <translation>Краї, лапласіан</translation>
+    </message>
+    <message>
+      <source>Sobel, vertical edges</source>
+      <translation>Собель, вертикальні краї</translation>
+    </message>
+    <message>
+      <source>Sobel, horizontal edges</source>
+      <translation>Собель, горизонтальні краї</translation>
+    </message>
+    <message>
+      <source>Emboss</source>
+      <translation>Тиснення</translation>
+    </message>
+    <message>
+      <source>Small detail (Laplacian of Gaussian 5×5)</source>
+      <translation>Дрібні деталі (лапласіан гауссіана 5×5)</translation>
+    </message>
+    <message>
+      <source>Identity (no change)</source>
+      <translation>Тотожне (без змін)</translation>
+    </message>
+    <message>
+      <source>Every weight is 0: there is nothing to apply.</source>
+      <translation>Усі ваги дорівнюють 0: застосовувати нічого.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}: flat areas come out black, only changes in brightness remain.</source>
+      <translation>Сума ваг {0}: рівні ділянки стають чорними, лишаються тільки перепади яскравості.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image keeps its brightness.</source>
+      <translation>Сума ваг {0}, ділення на {1}: зображення зберігає яскравість.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.</source>
+      <translation>Сума ваг {0}, ділення на {1}: яскравість зображення множиться на {2}.</translation>
+    </message>
+    <message>
+      <source>Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.</source>
+      <translation>Готові ядра для початку. Виберіть одне, потім змініть будь-яку вагу: список перемкнеться на «Власне», щойно сітка стане вашою власною.</translation>
+    </message>
+    <message>
+      <source>Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.</source>
+      <translation>Розмір сітки. Наявні ваги лишаються посередині, коли сітка збільшується чи зменшується. Розміри непарні, щоб сітка мала центральний піксель; парна сітка зсунула б зображення на пів пікселя.</translation>
+    </message>
+    <message>
+      <source>Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.</source>
+      <translation>Повертає сітку на чверть оберту за годинниковою стрілкою. Так одне ядро Собеля, тиснення чи розмиття в русі дає будь-який напрямок.</translation>
+    </message>
+    <message>
+      <source>The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.</source>
+      <translation>Ваги. Сітка накладається на зображення так, як ви його бачите, і по черзі центрується на кожному пікселі (клітинка з жирним шрифтом): кожен піксель під сіткою множиться на свою вагу, а сума стає новим пікселем. Клацніть клітинку й введіть значення; Tab переходить до наступної. Дроби на кшталт 1/16 працюють. Синій = вище 0, червоний = нижче 0.</translation>
+    </message>
+    <message>
+      <source>The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.</source>
+      <translation>Сума ділиться на це число. «Автоматично» використовує суму ваг, тому зображення зберігає яскравість (розмиття 1-2-1 ділиться на 16). Коли сума ваг дорівнює 0, як у ядрах для країв, «Автоматично» ділить на 1.</translation>
+    </message>
+    <message>
+      <source>Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.</source>
+      <translation>Додається до кожного пікселя результату. 0.5 перетворює ядро країв чи тиснення на сірий рельєф, що показує обидва боки краю. Стандартно 0.</translation>
+    </message>
+    <message>
+      <source>How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.</source>
+      <translation>Скільки разів застосовується ядро. Кілька проходів малого розмиття діють як одне більше: 8 проходів ядра Гаусса 3×3 дають розмиття завширшки близько 5 пікселів. Залиште 1 для ядер різкості та країв: при повторенні вони швидко наростають.</translation>
+    </message>
+    <message>
+      <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
+      <translation>Зберігає обидва боки краю: від'ємні результати стають додатними, а не чорними. Використовуйте з ядрами для країв (Собель, лапласіан), наприклад щоб створити маску країв.</translation>
     </message>
   </context>
 </TS>

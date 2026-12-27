@@ -14326,6 +14326,30 @@ PSF ya kitelezi inatumika badala yake.</translation>
       <source>Save as FITS…</source>
       <translation>Hifadhi kama FITS…</translation>
     </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>Fanya convolution kwa:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>Vitelezi vya PSF</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>Kernel maalum (gridi)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>Vitelezi vya PSF: ukungu kwa kernel laini yenye umbo la nyota, inayowekwa na nusu kipenyo, umbo, uwiano na mzunguko. Kernel maalum: jaza gridi yako mwenyewe ya uzito, au anza na iliyo tayari (ukungu, kunoa, kingo, emboss, Sobel).</translation>
+    </message>
+    <message>
+      <source>The kernel the next Preview uses: one square per weight, blue above 0, red below 0.</source>
+      <translation>Kernel ambayo Muhtasari unaofuata hutumia: mraba mmoja kwa kila uzito, bluu juu ya 0, nyekundu chini ya 0.</translation>
+    </message>
+    <message>
+      <source>Every weight in the kernel is 0: there is nothing to apply.</source>
+      <translation>Kila uzito katika kernel ni 0: hakuna cha kutumia.</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityDialogPro</name>
@@ -49583,6 +49607,22 @@ sym4/sym8 = karibu-ulinganifu, nzuri kwa nebulosity.</translation>
     <message>
       <source>soft = smoother.  hard = sharper edges, may ring.</source>
       <translation>soft = laini zaidi.  hard = kingo kali zaidi, inaweza kuleta pete.</translation>
+    </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>Fanya convolution kwa:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>Vitelezi vya PSF</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>Kernel maalum (gridi)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>Vitelezi vya PSF: ukungu kwa kernel laini yenye umbo la nyota. Kernel maalum: gridi yako mwenyewe ya uzito, au iliyo tayari (ukungu, kunoa, kingo, emboss, Sobel).</translation>
     </message>
   </context>
   <context>
@@ -109949,6 +109989,153 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <translation>Ukiwa na kichujio kimoja cha narrowband kwa kila chaneli:
 Nyota nyeupe — nyota ya marejeo ya weupe hutoka nyeupe (mwanga wa nyota kupitia kila kichujio huamua usawa).
 Flux sawa kwa kila mstari — flux sawa ya mstari wa utoaji kupitia kila kichujio hutoa ishara sawa katika kila chaneli, hivyo rangi za nebula huonyesha uwiano wake halisi wa mistari; nyota hutoka zikiwa na rangi ya ziada.</translation>
+    </message>
+  </context>
+  <context>
+    <name>CustomKernelPanel</name>
+    <message>
+      <source>Kernel:</source>
+      <translation>Kernel:</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>Maalum</translation>
+    </message>
+    <message>
+      <source>Size:</source>
+      <translation>Ukubwa:</translation>
+    </message>
+    <message>
+      <source>Rotate 90°</source>
+      <translation>Zungusha 90°</translation>
+    </message>
+    <message>
+      <source>Divide by:</source>
+      <translation>Gawanya kwa:</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>Moja kwa moja</translation>
+    </message>
+    <message>
+      <source>Offset:</source>
+      <translation>Ofset:</translation>
+    </message>
+    <message>
+      <source>Passes:</source>
+      <translation>Mizunguko:</translation>
+    </message>
+    <message>
+      <source>Absolute value</source>
+      <translation>Thamani kamili</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 3×3</source>
+      <translation>Ukungu wa Gaussian 3×3</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 5×5</source>
+      <translation>Ukungu wa Gaussian 5×5</translation>
+    </message>
+    <message>
+      <source>Box blur 3×3</source>
+      <translation>Ukungu wa kisanduku 3×3</translation>
+    </message>
+    <message>
+      <source>Motion blur, horizontal (9 px)</source>
+      <translation>Ukungu wa mwendo, mlalo (9 px)</translation>
+    </message>
+    <message>
+      <source>Motion blur, diagonal (5 px)</source>
+      <translation>Ukungu wa mwendo, mshazari (5 px)</translation>
+    </message>
+    <message>
+      <source>Sharpen</source>
+      <translation>Kunoa</translation>
+    </message>
+    <message>
+      <source>Sharpen, strong</source>
+      <translation>Kunoa, kwa nguvu</translation>
+    </message>
+    <message>
+      <source>Unsharp mask 5×5</source>
+      <translation>Unsharp mask 5×5</translation>
+    </message>
+    <message>
+      <source>Edges, all directions</source>
+      <translation>Kingo, pande zote</translation>
+    </message>
+    <message>
+      <source>Edges, Laplacian</source>
+      <translation>Kingo, Laplacian</translation>
+    </message>
+    <message>
+      <source>Sobel, vertical edges</source>
+      <translation>Sobel, kingo za wima</translation>
+    </message>
+    <message>
+      <source>Sobel, horizontal edges</source>
+      <translation>Sobel, kingo za mlalo</translation>
+    </message>
+    <message>
+      <source>Emboss</source>
+      <translation>Emboss</translation>
+    </message>
+    <message>
+      <source>Small detail (Laplacian of Gaussian 5×5)</source>
+      <translation>Undani mdogo (Laplacian of Gaussian 5×5)</translation>
+    </message>
+    <message>
+      <source>Identity (no change)</source>
+      <translation>Identity (hakuna mabadiliko)</translation>
+    </message>
+    <message>
+      <source>Every weight is 0: there is nothing to apply.</source>
+      <translation>Kila uzito ni 0: hakuna cha kutumia.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}: flat areas come out black, only changes in brightness remain.</source>
+      <translation>Jumla ya uzito ni {0}: maeneo tambarare huwa meusi, mabadiliko ya mwangaza pekee hubaki.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image keeps its brightness.</source>
+      <translation>Jumla ya uzito ni {0}, ikigawanywa kwa {1}: picha huhifadhi mwangaza wake.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.</source>
+      <translation>Jumla ya uzito ni {0}, ikigawanywa kwa {1}: mwangaza wa picha huwa mara {2}×.</translation>
+    </message>
+    <message>
+      <source>Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.</source>
+      <translation>Kernel zilizo tayari za kuanzia. Chagua moja, kisha badilisha uzito wowote: orodha hubadilika kuwa Maalum mara tu gridi inapokuwa yako mwenyewe.</translation>
+    </message>
+    <message>
+      <source>Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.</source>
+      <translation>Ukubwa wa gridi. Uzito ulio nao hubaki katikati gridi inapokua au kupungua. Ukubwa ni witiri ili gridi iwe na pixel ya katikati; gridi ya shufwa ingesogeza picha kwa nusu pixel.</translation>
+    </message>
+    <message>
+      <source>Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.</source>
+      <translation>Zungusha gridi robo mzunguko kwa mwelekeo wa saa. Kwa njia hii kernel moja ya Sobel, emboss au ukungu wa mwendo hutoa kila mwelekeo.</translation>
+    </message>
+    <message>
+      <source>The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.</source>
+      <translation>Uzito. Gridi huwekwa juu ya picha jinsi unavyoiona, ikiwekwa katikati ya kila pixel kwa zamu (seli yenye herufi nzito): kila pixel chini ya gridi huzidishwa kwa uzito wake, na jumla huwa pixel mpya. Bofya seli na uandike; Tab huhamia kwenye inayofuata. Sehemu kama 1/16 hufanya kazi. Bluu = juu ya 0, nyekundu = chini ya 0.</translation>
+    </message>
+    <message>
+      <source>The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.</source>
+      <translation>Jumla hugawanywa kwa namba hii. Moja kwa moja hutumia jumla ya uzito, hivyo picha huhifadhi mwangaza wake (ukungu wa 1-2-1 hugawanywa kwa 16). Jumla ya uzito inapokuwa 0, kama katika kernel za kingo, Moja kwa moja hugawanya kwa 1.</translation>
+    </message>
+    <message>
+      <source>Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.</source>
+      <translation>Huongezwa kwa kila pixel ya matokeo. 0.5 hugeuza kernel ya kingo au emboss kuwa mchongo wa kijivu unaoonyesha pande zote mbili za ukingo. Chaguo-msingi 0.</translation>
+    </message>
+    <message>
+      <source>How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.</source>
+      <translation>Kernel hutumika mara ngapi. Mizunguko kadhaa ya ukungu mdogo hufanya kazi kama ukungu mmoja mkubwa: mizunguko 8 ya Gaussian 3×3 hutoa ukungu wenye upana wa takriban pixel 5. Acha 1 kwa kernel za kunoa na za kingo, ambazo hukua haraka zinaporudiwa.</translation>
+    </message>
+    <message>
+      <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
+      <translation>Hifadhi pande zote mbili za ukingo: matokeo hasi huwa chanya badala ya meusi. Itumie pamoja na kernel za kingo (Sobel, Laplacian), kwa mfano kutengeneza mask ya kingo.</translation>
     </message>
   </context>
 </TS>

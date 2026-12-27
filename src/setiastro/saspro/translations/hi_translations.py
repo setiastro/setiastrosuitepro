@@ -28156,3 +28156,63 @@ _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: custom kernel grid in the Convolution tab of Convolution / Deconvolution.
+_ADDITIONS_2026_12_26_CUSTOM_KERNEL = {
+    'ConvoDeconvoDialog': {
+        'Convolve with:': 'इससे कॉन्वोल्व करें:',
+        'PSF sliders': 'PSF स्लाइडर',
+        'Custom kernel (grid)': 'कस्टम कर्नेल (ग्रिड)',
+        'PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'PSF स्लाइडर: त्रिज्या, आकार, आस्पेक्ट और घुमाव से तय होने वाले चिकने, तारे जैसे कर्नेल से ब्लर। कस्टम कर्नेल: भारों का अपना ग्रिड भरें, या किसी तैयार कर्नेल से शुरू करें (ब्लर, शार्पन, किनारे, एम्बॉस, Sobel)।',
+        'The kernel the next Preview uses: one square per weight, blue above 0, red below 0.': 'वह कर्नेल जिसे अगला पूर्वावलोकन उपयोग करता है: हर भार के लिए एक वर्ग, 0 से ऊपर नीला, 0 से नीचे लाल।',
+        'Every weight in the kernel is 0: there is nothing to apply.': 'कर्नेल का हर भार 0 है: लागू करने के लिए कुछ नहीं है।',
+    },
+    'ConvoPresetDialog': {
+        'Convolve with:': 'इससे कॉन्वोल्व करें:',
+        'PSF sliders': 'PSF स्लाइडर',
+        'Custom kernel (grid)': 'कस्टम कर्नेल (ग्रिड)',
+        'PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'PSF स्लाइडर: चिकने, तारे जैसे कर्नेल से ब्लर। कस्टम कर्नेल: भारों का अपना ग्रिड, या कोई तैयार कर्नेल (ब्लर, शार्पन, किनारे, एम्बॉस, Sobel)।',
+    },
+    'CustomKernelPanel': {
+        'Kernel:': 'कर्नेल:',
+        'Custom': 'कस्टम',
+        'Size:': 'आकार:',
+        'Rotate 90°': '90° घुमाएँ',
+        'Divide by:': 'इससे भाग दें:',
+        'Automatic': 'स्वचालित',
+        'Offset:': 'ऑफसेट:',
+        'Passes:': 'पास:',
+        'Absolute value': 'निरपेक्ष मान',
+        'Gaussian blur 3×3': 'गॉसियन ब्लर 3×3',
+        'Gaussian blur 5×5': 'गॉसियन ब्लर 5×5',
+        'Box blur 3×3': 'बॉक्स ब्लर 3×3',
+        'Motion blur, horizontal (9 px)': 'मोशन ब्लर, क्षैतिज (9 px)',
+        'Motion blur, diagonal (5 px)': 'मोशन ब्लर, विकर्ण (5 px)',
+        'Sharpen': 'शार्पन',
+        'Sharpen, strong': 'शार्पन, तेज़',
+        'Unsharp mask 5×5': 'अनशार्प मास्क 5×5',
+        'Edges, all directions': 'किनारे, सभी दिशाएँ',
+        'Edges, Laplacian': 'किनारे, लाप्लासियन',
+        'Sobel, vertical edges': 'Sobel, लंबवत किनारे',
+        'Sobel, horizontal edges': 'Sobel, क्षैतिज किनारे',
+        'Emboss': 'एम्बॉस',
+        'Small detail (Laplacian of Gaussian 5×5)': 'बारीक विवरण (Laplacian of Gaussian 5×5)',
+        'Identity (no change)': 'आइडेंटिटी (कोई बदलाव नहीं)',
+        'Every weight is 0: there is nothing to apply.': 'हर भार 0 है: लागू करने के लिए कुछ नहीं है।',
+        'Weights sum to {0}: flat areas come out black, only changes in brightness remain.': 'भारों का योग {0} है: सपाट क्षेत्र काले हो जाते हैं, केवल चमक के बदलाव बचते हैं।',
+        'Weights sum to {0}, divided by {1}: the image keeps its brightness.': 'भारों का योग {0}, {1} से भाग: छवि की चमक बनी रहती है।',
+        'Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.': 'भारों का योग {0}, {1} से भाग: छवि की चमक {2}× हो जाती है।',
+        'Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.': 'शुरू करने के लिए तैयार कर्नेल। कोई एक चुनें, फिर कोई भी भार बदलें: जैसे ही ग्रिड आपका अपना हो जाता है, सूची “कस्टम” पर चली जाती है।',
+        'Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.': 'ग्रिड का आकार। ग्रिड के बढ़ने या घटने पर आपके मौजूदा भार बीच में रहते हैं। आकार विषम होते हैं ताकि ग्रिड में एक केंद्रीय पिक्सेल हो; सम ग्रिड छवि को आधा पिक्सेल खिसका देगा।',
+        'Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.': 'ग्रिड को घड़ी की दिशा में चौथाई चक्कर घुमाएँ। इस तरह एक ही Sobel, एम्बॉस या मोशन ब्लर कर्नेल से हर दिशा मिल जाती है।',
+        'The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.': 'भार। ग्रिड छवि पर वैसे ही रखा जाता है जैसा आप उसे देखते हैं, और बारी-बारी से हर पिक्सेल पर केंद्रित होता है (बोल्ड सेल): ग्रिड के नीचे का हर पिक्सेल अपने भार से गुणा होता है, और योग नया पिक्सेल बन जाता है। किसी सेल पर क्लिक करें और टाइप करें; Tab अगले सेल पर ले जाता है। 1/16 जैसे भिन्न चलते हैं। नीला = 0 से ऊपर, लाल = 0 से नीचे।',
+        'The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.': 'योग को इस संख्या से भाग दिया जाता है। “स्वचालित” भारों के योग का उपयोग करता है, ताकि छवि की चमक बनी रहे (1-2-1 ब्लर को 16 से भाग दिया जाता है)। जब भारों का योग 0 हो, जैसे किनारों वाले कर्नेल में, तो “स्वचालित” 1 से भाग देता है।',
+        'Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.': 'परिणाम के हर पिक्सेल में जोड़ा जाता है। 0.5 किनारे या एम्बॉस कर्नेल को एक धूसर उभार में बदल देता है जो किनारे के दोनों पक्ष दिखाता है। डिफ़ॉल्ट 0।',
+        'How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.': 'कर्नेल कितनी बार लगाया जाता है। छोटे ब्लर के कई पास एक बड़े ब्लर की तरह काम करते हैं: 3×3 गॉसियन के 8 पास लगभग 5 पिक्सेल चौड़ा ब्लर देते हैं। शार्पन और किनारों वाले कर्नेल के लिए 1 रखें, जो दोहराने पर तेज़ी से बढ़ते हैं।',
+        'Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.': 'किनारे के दोनों पक्ष रखें: ऋणात्मक परिणाम काले होने के बजाय धनात्मक हो जाते हैं। इसे किनारों वाले कर्नेल (Sobel, लाप्लासियन) के साथ उपयोग करें, उदाहरण के लिए किनारों का मास्क बनाने के लिए।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_CUSTOM_KERNEL.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

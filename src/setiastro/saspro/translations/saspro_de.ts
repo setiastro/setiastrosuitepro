@@ -14166,6 +14166,30 @@ Stattdessen wird die Regler-PSF verwendet.</translation>
       <source>Save as FITS…</source>
       <translation>Als FITS speichern…</translation>
     </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>Falten mit:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>PSF-Regler</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>Benutzerdefinierter Kernel (Gitter)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>PSF-Regler: Weichzeichnen mit einem glatten, sternförmigen Kernel, festgelegt durch Radius, Form, Seitenverhältnis und Rotation. Benutzerdefinierter Kernel: Füllen Sie Ihr eigenes Gitter aus Gewichten aus oder beginnen Sie mit einem fertigen (Weichzeichnen, Schärfen, Kanten, Relief, Sobel).</translation>
+    </message>
+    <message>
+      <source>The kernel the next Preview uses: one square per weight, blue above 0, red below 0.</source>
+      <translation>Der Kernel, den die nächste Vorschau verwendet: ein Quadrat pro Gewicht, blau über 0, rot unter 0.</translation>
+    </message>
+    <message>
+      <source>Every weight in the kernel is 0: there is nothing to apply.</source>
+      <translation>Jedes Gewicht im Kernel ist 0: Es gibt nichts anzuwenden.</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityDialogPro</name>
@@ -49398,6 +49422,22 @@ sym4/sym8 = nahezu symmetrisch, gut für Nebel.</translation>
     <message>
       <source>soft = smoother.  hard = sharper edges, may ring.</source>
       <translation>soft = glatter.  hard = schärfere Kanten, kann Ringe erzeugen.</translation>
+    </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>Falten mit:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>PSF-Regler</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>Benutzerdefinierter Kernel (Gitter)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>PSF-Regler: Weichzeichnen mit einem glatten, sternförmigen Kernel. Benutzerdefinierter Kernel: Ihr eigenes Gitter aus Gewichten oder ein fertiges (Weichzeichnen, Schärfen, Kanten, Relief, Sobel).</translation>
     </message>
   </context>
   <context>
@@ -109768,6 +109808,153 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <translation>Mit einem Schmalbandfilter pro Kanal:
 Weiße Sterne — der Weißreferenzstern erscheint weiß (das Sternlicht durch jeden Filter bestimmt den Abgleich).
 Gleicher Linienfluss — gleicher Emissionslinienfluss durch jeden Filter ergibt in jedem Kanal dasselbe Signal, sodass die Farben des Nebels seine echten Linienverhältnisse zeigen; Sterne erhalten einen Farbstich.</translation>
+    </message>
+  </context>
+  <context>
+    <name>CustomKernelPanel</name>
+    <message>
+      <source>Kernel:</source>
+      <translation>Kernel:</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>Benutzerdefiniert</translation>
+    </message>
+    <message>
+      <source>Size:</source>
+      <translation>Größe:</translation>
+    </message>
+    <message>
+      <source>Rotate 90°</source>
+      <translation>90° drehen</translation>
+    </message>
+    <message>
+      <source>Divide by:</source>
+      <translation>Teilen durch:</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>Automatisch</translation>
+    </message>
+    <message>
+      <source>Offset:</source>
+      <translation>Offset:</translation>
+    </message>
+    <message>
+      <source>Passes:</source>
+      <translation>Durchgänge:</translation>
+    </message>
+    <message>
+      <source>Absolute value</source>
+      <translation>Absolutwert</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 3×3</source>
+      <translation>Gaußsche Unschärfe 3×3</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 5×5</source>
+      <translation>Gaußsche Unschärfe 5×5</translation>
+    </message>
+    <message>
+      <source>Box blur 3×3</source>
+      <translation>Box-Unschärfe 3×3</translation>
+    </message>
+    <message>
+      <source>Motion blur, horizontal (9 px)</source>
+      <translation>Bewegungsunschärfe, horizontal (9 px)</translation>
+    </message>
+    <message>
+      <source>Motion blur, diagonal (5 px)</source>
+      <translation>Bewegungsunschärfe, diagonal (5 px)</translation>
+    </message>
+    <message>
+      <source>Sharpen</source>
+      <translation>Schärfen</translation>
+    </message>
+    <message>
+      <source>Sharpen, strong</source>
+      <translation>Schärfen, stark</translation>
+    </message>
+    <message>
+      <source>Unsharp mask 5×5</source>
+      <translation>Unscharf maskieren 5×5</translation>
+    </message>
+    <message>
+      <source>Edges, all directions</source>
+      <translation>Kanten, alle Richtungen</translation>
+    </message>
+    <message>
+      <source>Edges, Laplacian</source>
+      <translation>Kanten, Laplace</translation>
+    </message>
+    <message>
+      <source>Sobel, vertical edges</source>
+      <translation>Sobel, vertikale Kanten</translation>
+    </message>
+    <message>
+      <source>Sobel, horizontal edges</source>
+      <translation>Sobel, horizontale Kanten</translation>
+    </message>
+    <message>
+      <source>Emboss</source>
+      <translation>Relief</translation>
+    </message>
+    <message>
+      <source>Small detail (Laplacian of Gaussian 5×5)</source>
+      <translation>Feine Details (Laplacian of Gaussian 5×5)</translation>
+    </message>
+    <message>
+      <source>Identity (no change)</source>
+      <translation>Identität (keine Änderung)</translation>
+    </message>
+    <message>
+      <source>Every weight is 0: there is nothing to apply.</source>
+      <translation>Jedes Gewicht ist 0: Es gibt nichts anzuwenden.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}: flat areas come out black, only changes in brightness remain.</source>
+      <translation>Summe der Gewichte {0}: Gleichmäßige Flächen werden schwarz, nur Helligkeitsänderungen bleiben.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image keeps its brightness.</source>
+      <translation>Summe der Gewichte {0}, geteilt durch {1}: Das Bild behält seine Helligkeit.</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.</source>
+      <translation>Summe der Gewichte {0}, geteilt durch {1}: Das Bild wird {2}× so hell.</translation>
+    </message>
+    <message>
+      <source>Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.</source>
+      <translation>Fertige Kernel als Ausgangspunkt. Wählen Sie einen aus und ändern Sie dann beliebige Gewichte: Die Liste wechselt auf „Benutzerdefiniert“, sobald das Gitter Ihr eigenes ist.</translation>
+    </message>
+    <message>
+      <source>Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.</source>
+      <translation>Größe des Gitters. Die vorhandenen Gewichte bleiben in der Mitte, wenn das Gitter wächst oder schrumpft. Die Größen sind ungerade, damit das Gitter ein mittleres Pixel hat; ein gerades Gitter würde das Bild um ein halbes Pixel verschieben.</translation>
+    </message>
+    <message>
+      <source>Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.</source>
+      <translation>Dreht das Gitter um eine Vierteldrehung im Uhrzeigersinn. So liefert ein einziger Sobel-, Relief- oder Bewegungsunschärfe-Kernel jede Richtung.</translation>
+    </message>
+    <message>
+      <source>The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.</source>
+      <translation>Die Gewichte. Das Gitter wird so über das Bild gelegt, wie Sie es sehen, und der Reihe nach auf jedes Pixel zentriert (die fette Zelle): Jedes Pixel unter dem Gitter wird mit seinem Gewicht multipliziert, und die Summe wird zum neuen Pixel. Klicken Sie auf eine Zelle und tippen Sie; Tab springt zur nächsten. Brüche wie 1/16 funktionieren. Blau = über 0, rot = unter 0.</translation>
+    </message>
+    <message>
+      <source>The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.</source>
+      <translation>Die Summe wird durch diese Zahl geteilt. „Automatisch“ verwendet die Summe der Gewichte, sodass das Bild seine Helligkeit behält (ein 1-2-1-Weichzeichner wird durch 16 geteilt). Ist die Summe der Gewichte 0, wie bei Kanten-Kerneln, teilt „Automatisch“ durch 1.</translation>
+    </message>
+    <message>
+      <source>Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.</source>
+      <translation>Wird zu jedem Pixel des Ergebnisses addiert. 0.5 macht aus einem Kanten- oder Relief-Kernel ein graues Relief, das beide Seiten einer Kante zeigt. Standard 0.</translation>
+    </message>
+    <message>
+      <source>How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.</source>
+      <translation>Wie oft der Kernel angewendet wird. Mehrere Durchgänge eines kleinen Weichzeichners wirken wie ein größerer: 8 Durchgänge des 3×3-Gauß ergeben eine etwa 5 Pixel breite Unschärfe. Bei Schärfungs- und Kanten-Kerneln bei 1 bleiben, da sie bei Wiederholung schnell anwachsen.</translation>
+    </message>
+    <message>
+      <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
+      <translation>Beide Seiten einer Kante behalten: Negative Ergebnisse werden positiv statt schwarz. Verwenden Sie es mit Kanten-Kerneln (Sobel, Laplace), zum Beispiel um eine Kantenmaske zu erstellen.</translation>
     </message>
   </context>
 </TS>

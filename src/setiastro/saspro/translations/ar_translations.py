@@ -28509,3 +28509,63 @@ _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: custom kernel grid in the Convolution tab of Convolution / Deconvolution.
+_ADDITIONS_2026_12_26_CUSTOM_KERNEL = {
+    'ConvoDeconvoDialog': {
+        'Convolve with:': 'الالتفاف باستخدام:',
+        'PSF sliders': 'منزلقات PSF',
+        'Custom kernel (grid)': 'نواة مخصصة (شبكة)',
+        'PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'منزلقات PSF: تمويه بنواة ناعمة على شكل نجمة، يحددها نصف القطر والشكل ونسبة الأبعاد والدوران. نواة مخصصة: املأ شبكة الأوزان الخاصة بك، أو ابدأ من نواة جاهزة (تمويه، توضيح، حواف، نقش بارز، Sobel).',
+        'The kernel the next Preview uses: one square per weight, blue above 0, red below 0.': 'النواة التي تستخدمها المعاينة التالية: مربع لكل وزن، أزرق فوق 0، أحمر تحت 0.',
+        'Every weight in the kernel is 0: there is nothing to apply.': 'كل أوزان النواة تساوي 0: لا يوجد ما يُطبَّق.',
+    },
+    'ConvoPresetDialog': {
+        'Convolve with:': 'الالتفاف باستخدام:',
+        'PSF sliders': 'منزلقات PSF',
+        'Custom kernel (grid)': 'نواة مخصصة (شبكة)',
+        'PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'منزلقات PSF: تمويه بنواة ناعمة على شكل نجمة. نواة مخصصة: شبكة الأوزان الخاصة بك، أو نواة جاهزة (تمويه، توضيح، حواف، نقش بارز، Sobel).',
+    },
+    'CustomKernelPanel': {
+        'Kernel:': 'النواة:',
+        'Custom': 'مخصصة',
+        'Size:': 'الحجم:',
+        'Rotate 90°': 'تدوير 90°',
+        'Divide by:': 'القسمة على:',
+        'Automatic': 'تلقائي',
+        'Offset:': 'الإزاحة:',
+        'Passes:': 'التمريرات:',
+        'Absolute value': 'القيمة المطلقة',
+        'Gaussian blur 3×3': 'تمويه غاوسي 3×3',
+        'Gaussian blur 5×5': 'تمويه غاوسي 5×5',
+        'Box blur 3×3': 'تمويه صندوقي 3×3',
+        'Motion blur, horizontal (9 px)': 'تمويه حركي، أفقي (9 px)',
+        'Motion blur, diagonal (5 px)': 'تمويه حركي، قطري (5 px)',
+        'Sharpen': 'توضيح',
+        'Sharpen, strong': 'توضيح، قوي',
+        'Unsharp mask 5×5': 'قناع عدم الحدة 5×5',
+        'Edges, all directions': 'الحواف، كل الاتجاهات',
+        'Edges, Laplacian': 'الحواف، لابلاس',
+        'Sobel, vertical edges': 'Sobel، حواف عمودية',
+        'Sobel, horizontal edges': 'Sobel، حواف أفقية',
+        'Emboss': 'نقش بارز',
+        'Small detail (Laplacian of Gaussian 5×5)': 'تفاصيل صغيرة (لابلاس الغاوسي 5×5)',
+        'Identity (no change)': 'المحايدة (بلا تغيير)',
+        'Every weight is 0: there is nothing to apply.': 'كل الأوزان تساوي 0: لا يوجد ما يُطبَّق.',
+        'Weights sum to {0}: flat areas come out black, only changes in brightness remain.': 'مجموع الأوزان {0}: المناطق المستوية تصبح سوداء، ولا يبقى سوى تغيرات السطوع.',
+        'Weights sum to {0}, divided by {1}: the image keeps its brightness.': 'مجموع الأوزان {0}، مقسومًا على {1}: تحتفظ الصورة بسطوعها.',
+        'Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.': 'مجموع الأوزان {0}، مقسومًا على {1}: يصبح سطوع الصورة {2}× ما كان عليه.',
+        'Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.': 'نوى جاهزة للبدء منها. اختر واحدة ثم غيّر أي وزن: تتحول القائمة إلى «مخصصة» بمجرد أن تصبح الشبكة من صنعك.',
+        'Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.': 'حجم الشبكة. تبقى الأوزان الموجودة في الوسط عندما تكبر الشبكة أو تصغر. الأحجام فردية ليكون للشبكة بكسل مركزي؛ الشبكة الزوجية تزيح الصورة بنصف بكسل.',
+        'Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.': 'تدوير الشبكة ربع دورة باتجاه عقارب الساعة. بهذا تعطي نواة واحدة من Sobel أو النقش البارز أو التمويه الحركي كل الاتجاهات.',
+        'The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.': 'الأوزان. توضع الشبكة فوق الصورة كما تراها، متمركزة على كل بكسل بالتناوب (الخلية بالخط العريض): يُضرب كل بكسل تحت الشبكة في وزنه، ويصبح المجموع هو البكسل الجديد. انقر على خلية واكتب؛ مفتاح Tab ينتقل إلى التالية. الكسور مثل 1/16 مقبولة. أزرق = فوق 0، أحمر = تحت 0.',
+        'The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.': 'يُقسم المجموع على هذا الرقم. «تلقائي» يستخدم مجموع الأوزان، فتحتفظ الصورة بسطوعها (تمويه 1-2-1 يُقسم على 16). عندما يكون مجموع الأوزان 0، كما في نوى الحواف، يقسم «تلقائي» على 1.',
+        'Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.': 'يُضاف إلى كل بكسل في النتيجة. القيمة 0.5 تحوّل نواة حواف أو نقش بارز إلى نقش رمادي يُظهر جانبي الحافة. الافتراضي 0.',
+        'How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.': 'عدد مرات تطبيق النواة. عدة تمريرات لتمويه صغير تعمل كتمويه واحد أكبر: 8 تمريرات للغاوسي 3×3 تعطي تمويهًا بعرض نحو 5 بكسلات. أبقِ القيمة 1 لنوى التوضيح والحواف، فهي تتضخم بسرعة عند التكرار.',
+        'Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.': 'الإبقاء على جانبي الحافة: النتائج السالبة تصبح موجبة بدل أن تصير سوداء. استخدمه مع نوى الحواف (Sobel، لابلاس)، مثلًا لإنشاء قناع حواف.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_CUSTOM_KERNEL.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

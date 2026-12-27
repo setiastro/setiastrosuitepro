@@ -28548,3 +28548,63 @@ _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: custom kernel grid in the Convolution tab of Convolution / Deconvolution.
+_ADDITIONS_2026_12_26_CUSTOM_KERNEL = {
+    'ConvoDeconvoDialog': {
+        'Convolve with:': 'Згортка за допомогою:',
+        'PSF sliders': 'Повзунки PSF',
+        'Custom kernel (grid)': 'Власне ядро (сітка)',
+        'PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'Повзунки PSF: розмиття гладким ядром у формі зірки, заданим радіусом, формою, співвідношенням сторін і поворотом. Власне ядро: заповніть власну сітку ваг або почніть із готового (розмиття, різкість, краї, тиснення, Собель).',
+        'The kernel the next Preview uses: one square per weight, blue above 0, red below 0.': 'Ядро, яке використає наступний попередній перегляд: один квадрат на кожну вагу, синій вище 0, червоний нижче 0.',
+        'Every weight in the kernel is 0: there is nothing to apply.': 'Усі ваги ядра дорівнюють 0: застосовувати нічого.',
+    },
+    'ConvoPresetDialog': {
+        'Convolve with:': 'Згортка за допомогою:',
+        'PSF sliders': 'Повзунки PSF',
+        'Custom kernel (grid)': 'Власне ядро (сітка)',
+        'PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'Повзунки PSF: розмиття гладким ядром у формі зірки. Власне ядро: власна сітка ваг або готове ядро (розмиття, різкість, краї, тиснення, Собель).',
+    },
+    'CustomKernelPanel': {
+        'Kernel:': 'Ядро:',
+        'Custom': 'Власне',
+        'Size:': 'Розмір:',
+        'Rotate 90°': 'Повернути на 90°',
+        'Divide by:': 'Ділити на:',
+        'Automatic': 'Автоматично',
+        'Offset:': 'Зміщення:',
+        'Passes:': 'Проходи:',
+        'Absolute value': 'Абсолютне значення',
+        'Gaussian blur 3×3': 'Розмиття Гаусса 3×3',
+        'Gaussian blur 5×5': 'Розмиття Гаусса 5×5',
+        'Box blur 3×3': 'Прямокутне розмиття 3×3',
+        'Motion blur, horizontal (9 px)': 'Розмиття в русі, горизонтальне (9 px)',
+        'Motion blur, diagonal (5 px)': 'Розмиття в русі, діагональне (5 px)',
+        'Sharpen': 'Різкість',
+        'Sharpen, strong': 'Різкість, сильна',
+        'Unsharp mask 5×5': 'Нерізке маскування 5×5',
+        'Edges, all directions': 'Краї, усі напрямки',
+        'Edges, Laplacian': 'Краї, лапласіан',
+        'Sobel, vertical edges': 'Собель, вертикальні краї',
+        'Sobel, horizontal edges': 'Собель, горизонтальні краї',
+        'Emboss': 'Тиснення',
+        'Small detail (Laplacian of Gaussian 5×5)': 'Дрібні деталі (лапласіан гауссіана 5×5)',
+        'Identity (no change)': 'Тотожне (без змін)',
+        'Every weight is 0: there is nothing to apply.': 'Усі ваги дорівнюють 0: застосовувати нічого.',
+        'Weights sum to {0}: flat areas come out black, only changes in brightness remain.': 'Сума ваг {0}: рівні ділянки стають чорними, лишаються тільки перепади яскравості.',
+        'Weights sum to {0}, divided by {1}: the image keeps its brightness.': 'Сума ваг {0}, ділення на {1}: зображення зберігає яскравість.',
+        'Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.': 'Сума ваг {0}, ділення на {1}: яскравість зображення множиться на {2}.',
+        'Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.': 'Готові ядра для початку. Виберіть одне, потім змініть будь-яку вагу: список перемкнеться на «Власне», щойно сітка стане вашою власною.',
+        'Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.': 'Розмір сітки. Наявні ваги лишаються посередині, коли сітка збільшується чи зменшується. Розміри непарні, щоб сітка мала центральний піксель; парна сітка зсунула б зображення на пів пікселя.',
+        'Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.': 'Повертає сітку на чверть оберту за годинниковою стрілкою. Так одне ядро Собеля, тиснення чи розмиття в русі дає будь-який напрямок.',
+        'The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.': 'Ваги. Сітка накладається на зображення так, як ви його бачите, і по черзі центрується на кожному пікселі (клітинка з жирним шрифтом): кожен піксель під сіткою множиться на свою вагу, а сума стає новим пікселем. Клацніть клітинку й введіть значення; Tab переходить до наступної. Дроби на кшталт 1/16 працюють. Синій = вище 0, червоний = нижче 0.',
+        'The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.': 'Сума ділиться на це число. «Автоматично» використовує суму ваг, тому зображення зберігає яскравість (розмиття 1-2-1 ділиться на 16). Коли сума ваг дорівнює 0, як у ядрах для країв, «Автоматично» ділить на 1.',
+        'Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.': 'Додається до кожного пікселя результату. 0.5 перетворює ядро країв чи тиснення на сірий рельєф, що показує обидва боки краю. Стандартно 0.',
+        'How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.': 'Скільки разів застосовується ядро. Кілька проходів малого розмиття діють як одне більше: 8 проходів ядра Гаусса 3×3 дають розмиття завширшки близько 5 пікселів. Залиште 1 для ядер різкості та країв: при повторенні вони швидко наростають.',
+        'Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.': "Зберігає обидва боки краю: від'ємні результати стають додатними, а не чорними. Використовуйте з ядрами для країв (Собель, лапласіан), наприклад щоб створити маску країв.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_CUSTOM_KERNEL.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

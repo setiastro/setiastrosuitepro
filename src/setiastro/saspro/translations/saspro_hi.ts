@@ -14350,6 +14350,30 @@ The slider PSF is used instead.</source>
       <source>Save as FITS…</source>
       <translation>FITS के रूप में सहेजें…</translation>
     </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>इससे कॉन्वोल्व करें:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>PSF स्लाइडर</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>कस्टम कर्नेल (ग्रिड)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>PSF स्लाइडर: त्रिज्या, आकार, आस्पेक्ट और घुमाव से तय होने वाले चिकने, तारे जैसे कर्नेल से ब्लर। कस्टम कर्नेल: भारों का अपना ग्रिड भरें, या किसी तैयार कर्नेल से शुरू करें (ब्लर, शार्पन, किनारे, एम्बॉस, Sobel)।</translation>
+    </message>
+    <message>
+      <source>The kernel the next Preview uses: one square per weight, blue above 0, red below 0.</source>
+      <translation>वह कर्नेल जिसे अगला पूर्वावलोकन उपयोग करता है: हर भार के लिए एक वर्ग, 0 से ऊपर नीला, 0 से नीचे लाल।</translation>
+    </message>
+    <message>
+      <source>Every weight in the kernel is 0: there is nothing to apply.</source>
+      <translation>कर्नेल का हर भार 0 है: लागू करने के लिए कुछ नहीं है।</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityDialogPro</name>
@@ -49279,6 +49303,22 @@ sym4/sym8 = लगभग सममित, नीहारिका के लि
     <message>
       <source>soft = smoother.  hard = sharper edges, may ring.</source>
       <translation>soft = अधिक चिकना।  hard = तीखे किनारे, रिंगिंग हो सकती है।</translation>
+    </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>इससे कॉन्वोल्व करें:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>PSF स्लाइडर</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>कस्टम कर्नेल (ग्रिड)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>PSF स्लाइडर: चिकने, तारे जैसे कर्नेल से ब्लर। कस्टम कर्नेल: भारों का अपना ग्रिड, या कोई तैयार कर्नेल (ब्लर, शार्पन, किनारे, एम्बॉस, Sobel)।</translation>
     </message>
   </context>
   <context>
@@ -109222,6 +109262,153 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <translation>प्रति चैनल एक नैरोबैंड फ़िल्टर के साथ:
 सफ़ेद तारे — श्वेत संदर्भ तारा सफ़ेद दिखता है (हर फ़िल्टर से आने वाला तारों का प्रकाश संतुलन तय करता है)।
 समान लाइन फ्लक्स — हर फ़िल्टर से गुज़रने वाला समान उत्सर्जन-लाइन फ्लक्स हर चैनल में समान सिग्नल देता है, इसलिए नीहारिका के रंग उसके वास्तविक लाइन अनुपात दिखाते हैं; तारे हल्की रंगत लिए दिखते हैं।</translation>
+    </message>
+  </context>
+  <context>
+    <name>CustomKernelPanel</name>
+    <message>
+      <source>Kernel:</source>
+      <translation>कर्नेल:</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>कस्टम</translation>
+    </message>
+    <message>
+      <source>Size:</source>
+      <translation>आकार:</translation>
+    </message>
+    <message>
+      <source>Rotate 90°</source>
+      <translation>90° घुमाएँ</translation>
+    </message>
+    <message>
+      <source>Divide by:</source>
+      <translation>इससे भाग दें:</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>स्वचालित</translation>
+    </message>
+    <message>
+      <source>Offset:</source>
+      <translation>ऑफसेट:</translation>
+    </message>
+    <message>
+      <source>Passes:</source>
+      <translation>पास:</translation>
+    </message>
+    <message>
+      <source>Absolute value</source>
+      <translation>निरपेक्ष मान</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 3×3</source>
+      <translation>गॉसियन ब्लर 3×3</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 5×5</source>
+      <translation>गॉसियन ब्लर 5×5</translation>
+    </message>
+    <message>
+      <source>Box blur 3×3</source>
+      <translation>बॉक्स ब्लर 3×3</translation>
+    </message>
+    <message>
+      <source>Motion blur, horizontal (9 px)</source>
+      <translation>मोशन ब्लर, क्षैतिज (9 px)</translation>
+    </message>
+    <message>
+      <source>Motion blur, diagonal (5 px)</source>
+      <translation>मोशन ब्लर, विकर्ण (5 px)</translation>
+    </message>
+    <message>
+      <source>Sharpen</source>
+      <translation>शार्पन</translation>
+    </message>
+    <message>
+      <source>Sharpen, strong</source>
+      <translation>शार्पन, तेज़</translation>
+    </message>
+    <message>
+      <source>Unsharp mask 5×5</source>
+      <translation>अनशार्प मास्क 5×5</translation>
+    </message>
+    <message>
+      <source>Edges, all directions</source>
+      <translation>किनारे, सभी दिशाएँ</translation>
+    </message>
+    <message>
+      <source>Edges, Laplacian</source>
+      <translation>किनारे, लाप्लासियन</translation>
+    </message>
+    <message>
+      <source>Sobel, vertical edges</source>
+      <translation>Sobel, लंबवत किनारे</translation>
+    </message>
+    <message>
+      <source>Sobel, horizontal edges</source>
+      <translation>Sobel, क्षैतिज किनारे</translation>
+    </message>
+    <message>
+      <source>Emboss</source>
+      <translation>एम्बॉस</translation>
+    </message>
+    <message>
+      <source>Small detail (Laplacian of Gaussian 5×5)</source>
+      <translation>बारीक विवरण (Laplacian of Gaussian 5×5)</translation>
+    </message>
+    <message>
+      <source>Identity (no change)</source>
+      <translation>आइडेंटिटी (कोई बदलाव नहीं)</translation>
+    </message>
+    <message>
+      <source>Every weight is 0: there is nothing to apply.</source>
+      <translation>हर भार 0 है: लागू करने के लिए कुछ नहीं है।</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}: flat areas come out black, only changes in brightness remain.</source>
+      <translation>भारों का योग {0} है: सपाट क्षेत्र काले हो जाते हैं, केवल चमक के बदलाव बचते हैं।</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image keeps its brightness.</source>
+      <translation>भारों का योग {0}, {1} से भाग: छवि की चमक बनी रहती है।</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.</source>
+      <translation>भारों का योग {0}, {1} से भाग: छवि की चमक {2}× हो जाती है।</translation>
+    </message>
+    <message>
+      <source>Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.</source>
+      <translation>शुरू करने के लिए तैयार कर्नेल। कोई एक चुनें, फिर कोई भी भार बदलें: जैसे ही ग्रिड आपका अपना हो जाता है, सूची “कस्टम” पर चली जाती है।</translation>
+    </message>
+    <message>
+      <source>Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.</source>
+      <translation>ग्रिड का आकार। ग्रिड के बढ़ने या घटने पर आपके मौजूदा भार बीच में रहते हैं। आकार विषम होते हैं ताकि ग्रिड में एक केंद्रीय पिक्सेल हो; सम ग्रिड छवि को आधा पिक्सेल खिसका देगा।</translation>
+    </message>
+    <message>
+      <source>Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.</source>
+      <translation>ग्रिड को घड़ी की दिशा में चौथाई चक्कर घुमाएँ। इस तरह एक ही Sobel, एम्बॉस या मोशन ब्लर कर्नेल से हर दिशा मिल जाती है।</translation>
+    </message>
+    <message>
+      <source>The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.</source>
+      <translation>भार। ग्रिड छवि पर वैसे ही रखा जाता है जैसा आप उसे देखते हैं, और बारी-बारी से हर पिक्सेल पर केंद्रित होता है (बोल्ड सेल): ग्रिड के नीचे का हर पिक्सेल अपने भार से गुणा होता है, और योग नया पिक्सेल बन जाता है। किसी सेल पर क्लिक करें और टाइप करें; Tab अगले सेल पर ले जाता है। 1/16 जैसे भिन्न चलते हैं। नीला = 0 से ऊपर, लाल = 0 से नीचे।</translation>
+    </message>
+    <message>
+      <source>The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.</source>
+      <translation>योग को इस संख्या से भाग दिया जाता है। “स्वचालित” भारों के योग का उपयोग करता है, ताकि छवि की चमक बनी रहे (1-2-1 ब्लर को 16 से भाग दिया जाता है)। जब भारों का योग 0 हो, जैसे किनारों वाले कर्नेल में, तो “स्वचालित” 1 से भाग देता है।</translation>
+    </message>
+    <message>
+      <source>Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.</source>
+      <translation>परिणाम के हर पिक्सेल में जोड़ा जाता है। 0.5 किनारे या एम्बॉस कर्नेल को एक धूसर उभार में बदल देता है जो किनारे के दोनों पक्ष दिखाता है। डिफ़ॉल्ट 0।</translation>
+    </message>
+    <message>
+      <source>How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.</source>
+      <translation>कर्नेल कितनी बार लगाया जाता है। छोटे ब्लर के कई पास एक बड़े ब्लर की तरह काम करते हैं: 3×3 गॉसियन के 8 पास लगभग 5 पिक्सेल चौड़ा ब्लर देते हैं। शार्पन और किनारों वाले कर्नेल के लिए 1 रखें, जो दोहराने पर तेज़ी से बढ़ते हैं।</translation>
+    </message>
+    <message>
+      <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
+      <translation>किनारे के दोनों पक्ष रखें: ऋणात्मक परिणाम काले होने के बजाय धनात्मक हो जाते हैं। इसे किनारों वाले कर्नेल (Sobel, लाप्लासियन) के साथ उपयोग करें, उदाहरण के लिए किनारों का मास्क बनाने के लिए।</translation>
     </message>
   </context>
 </TS>

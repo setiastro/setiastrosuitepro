@@ -28238,3 +28238,63 @@ _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: custom kernel grid in the Convolution tab of Convolution / Deconvolution.
+_ADDITIONS_2026_12_26_CUSTOM_KERNEL = {
+    'ConvoDeconvoDialog': {
+        'Convolve with:': 'Falten mit:',
+        'PSF sliders': 'PSF-Regler',
+        'Custom kernel (grid)': 'Benutzerdefinierter Kernel (Gitter)',
+        'PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'PSF-Regler: Weichzeichnen mit einem glatten, sternförmigen Kernel, festgelegt durch Radius, Form, Seitenverhältnis und Rotation. Benutzerdefinierter Kernel: Füllen Sie Ihr eigenes Gitter aus Gewichten aus oder beginnen Sie mit einem fertigen (Weichzeichnen, Schärfen, Kanten, Relief, Sobel).',
+        'The kernel the next Preview uses: one square per weight, blue above 0, red below 0.': 'Der Kernel, den die nächste Vorschau verwendet: ein Quadrat pro Gewicht, blau über 0, rot unter 0.',
+        'Every weight in the kernel is 0: there is nothing to apply.': 'Jedes Gewicht im Kernel ist 0: Es gibt nichts anzuwenden.',
+    },
+    'ConvoPresetDialog': {
+        'Convolve with:': 'Falten mit:',
+        'PSF sliders': 'PSF-Regler',
+        'Custom kernel (grid)': 'Benutzerdefinierter Kernel (Gitter)',
+        'PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'PSF-Regler: Weichzeichnen mit einem glatten, sternförmigen Kernel. Benutzerdefinierter Kernel: Ihr eigenes Gitter aus Gewichten oder ein fertiges (Weichzeichnen, Schärfen, Kanten, Relief, Sobel).',
+    },
+    'CustomKernelPanel': {
+        'Kernel:': 'Kernel:',
+        'Custom': 'Benutzerdefiniert',
+        'Size:': 'Größe:',
+        'Rotate 90°': '90° drehen',
+        'Divide by:': 'Teilen durch:',
+        'Automatic': 'Automatisch',
+        'Offset:': 'Offset:',
+        'Passes:': 'Durchgänge:',
+        'Absolute value': 'Absolutwert',
+        'Gaussian blur 3×3': 'Gaußsche Unschärfe 3×3',
+        'Gaussian blur 5×5': 'Gaußsche Unschärfe 5×5',
+        'Box blur 3×3': 'Box-Unschärfe 3×3',
+        'Motion blur, horizontal (9 px)': 'Bewegungsunschärfe, horizontal (9 px)',
+        'Motion blur, diagonal (5 px)': 'Bewegungsunschärfe, diagonal (5 px)',
+        'Sharpen': 'Schärfen',
+        'Sharpen, strong': 'Schärfen, stark',
+        'Unsharp mask 5×5': 'Unscharf maskieren 5×5',
+        'Edges, all directions': 'Kanten, alle Richtungen',
+        'Edges, Laplacian': 'Kanten, Laplace',
+        'Sobel, vertical edges': 'Sobel, vertikale Kanten',
+        'Sobel, horizontal edges': 'Sobel, horizontale Kanten',
+        'Emboss': 'Relief',
+        'Small detail (Laplacian of Gaussian 5×5)': 'Feine Details (Laplacian of Gaussian 5×5)',
+        'Identity (no change)': 'Identität (keine Änderung)',
+        'Every weight is 0: there is nothing to apply.': 'Jedes Gewicht ist 0: Es gibt nichts anzuwenden.',
+        'Weights sum to {0}: flat areas come out black, only changes in brightness remain.': 'Summe der Gewichte {0}: Gleichmäßige Flächen werden schwarz, nur Helligkeitsänderungen bleiben.',
+        'Weights sum to {0}, divided by {1}: the image keeps its brightness.': 'Summe der Gewichte {0}, geteilt durch {1}: Das Bild behält seine Helligkeit.',
+        'Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.': 'Summe der Gewichte {0}, geteilt durch {1}: Das Bild wird {2}× so hell.',
+        'Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.': 'Fertige Kernel als Ausgangspunkt. Wählen Sie einen aus und ändern Sie dann beliebige Gewichte: Die Liste wechselt auf „Benutzerdefiniert“, sobald das Gitter Ihr eigenes ist.',
+        'Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.': 'Größe des Gitters. Die vorhandenen Gewichte bleiben in der Mitte, wenn das Gitter wächst oder schrumpft. Die Größen sind ungerade, damit das Gitter ein mittleres Pixel hat; ein gerades Gitter würde das Bild um ein halbes Pixel verschieben.',
+        'Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.': 'Dreht das Gitter um eine Vierteldrehung im Uhrzeigersinn. So liefert ein einziger Sobel-, Relief- oder Bewegungsunschärfe-Kernel jede Richtung.',
+        'The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.': 'Die Gewichte. Das Gitter wird so über das Bild gelegt, wie Sie es sehen, und der Reihe nach auf jedes Pixel zentriert (die fette Zelle): Jedes Pixel unter dem Gitter wird mit seinem Gewicht multipliziert, und die Summe wird zum neuen Pixel. Klicken Sie auf eine Zelle und tippen Sie; Tab springt zur nächsten. Brüche wie 1/16 funktionieren. Blau = über 0, rot = unter 0.',
+        'The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.': 'Die Summe wird durch diese Zahl geteilt. „Automatisch“ verwendet die Summe der Gewichte, sodass das Bild seine Helligkeit behält (ein 1-2-1-Weichzeichner wird durch 16 geteilt). Ist die Summe der Gewichte 0, wie bei Kanten-Kerneln, teilt „Automatisch“ durch 1.',
+        'Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.': 'Wird zu jedem Pixel des Ergebnisses addiert. 0.5 macht aus einem Kanten- oder Relief-Kernel ein graues Relief, das beide Seiten einer Kante zeigt. Standard 0.',
+        'How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.': 'Wie oft der Kernel angewendet wird. Mehrere Durchgänge eines kleinen Weichzeichners wirken wie ein größerer: 8 Durchgänge des 3×3-Gauß ergeben eine etwa 5 Pixel breite Unschärfe. Bei Schärfungs- und Kanten-Kerneln bei 1 bleiben, da sie bei Wiederholung schnell anwachsen.',
+        'Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.': 'Beide Seiten einer Kante behalten: Negative Ergebnisse werden positiv statt schwarz. Verwenden Sie es mit Kanten-Kerneln (Sobel, Laplace), zum Beispiel um eine Kantenmaske zu erstellen.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_CUSTOM_KERNEL.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

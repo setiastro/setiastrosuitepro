@@ -28323,3 +28323,63 @@ _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: custom kernel grid in the Convolution tab of Convolution / Deconvolution.
+_ADDITIONS_2026_12_26_CUSTOM_KERNEL = {
+    'ConvoDeconvoDialog': {
+        'Convolve with:': 'Fanya convolution kwa:',
+        'PSF sliders': 'Vitelezi vya PSF',
+        'Custom kernel (grid)': 'Kernel maalum (gridi)',
+        'PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'Vitelezi vya PSF: ukungu kwa kernel laini yenye umbo la nyota, inayowekwa na nusu kipenyo, umbo, uwiano na mzunguko. Kernel maalum: jaza gridi yako mwenyewe ya uzito, au anza na iliyo tayari (ukungu, kunoa, kingo, emboss, Sobel).',
+        'The kernel the next Preview uses: one square per weight, blue above 0, red below 0.': 'Kernel ambayo Muhtasari unaofuata hutumia: mraba mmoja kwa kila uzito, bluu juu ya 0, nyekundu chini ya 0.',
+        'Every weight in the kernel is 0: there is nothing to apply.': 'Kila uzito katika kernel ni 0: hakuna cha kutumia.',
+    },
+    'ConvoPresetDialog': {
+        'Convolve with:': 'Fanya convolution kwa:',
+        'PSF sliders': 'Vitelezi vya PSF',
+        'Custom kernel (grid)': 'Kernel maalum (gridi)',
+        'PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'Vitelezi vya PSF: ukungu kwa kernel laini yenye umbo la nyota. Kernel maalum: gridi yako mwenyewe ya uzito, au iliyo tayari (ukungu, kunoa, kingo, emboss, Sobel).',
+    },
+    'CustomKernelPanel': {
+        'Kernel:': 'Kernel:',
+        'Custom': 'Maalum',
+        'Size:': 'Ukubwa:',
+        'Rotate 90°': 'Zungusha 90°',
+        'Divide by:': 'Gawanya kwa:',
+        'Automatic': 'Moja kwa moja',
+        'Offset:': 'Ofset:',
+        'Passes:': 'Mizunguko:',
+        'Absolute value': 'Thamani kamili',
+        'Gaussian blur 3×3': 'Ukungu wa Gaussian 3×3',
+        'Gaussian blur 5×5': 'Ukungu wa Gaussian 5×5',
+        'Box blur 3×3': 'Ukungu wa kisanduku 3×3',
+        'Motion blur, horizontal (9 px)': 'Ukungu wa mwendo, mlalo (9 px)',
+        'Motion blur, diagonal (5 px)': 'Ukungu wa mwendo, mshazari (5 px)',
+        'Sharpen': 'Kunoa',
+        'Sharpen, strong': 'Kunoa, kwa nguvu',
+        'Unsharp mask 5×5': 'Unsharp mask 5×5',
+        'Edges, all directions': 'Kingo, pande zote',
+        'Edges, Laplacian': 'Kingo, Laplacian',
+        'Sobel, vertical edges': 'Sobel, kingo za wima',
+        'Sobel, horizontal edges': 'Sobel, kingo za mlalo',
+        'Emboss': 'Emboss',
+        'Small detail (Laplacian of Gaussian 5×5)': 'Undani mdogo (Laplacian of Gaussian 5×5)',
+        'Identity (no change)': 'Identity (hakuna mabadiliko)',
+        'Every weight is 0: there is nothing to apply.': 'Kila uzito ni 0: hakuna cha kutumia.',
+        'Weights sum to {0}: flat areas come out black, only changes in brightness remain.': 'Jumla ya uzito ni {0}: maeneo tambarare huwa meusi, mabadiliko ya mwangaza pekee hubaki.',
+        'Weights sum to {0}, divided by {1}: the image keeps its brightness.': 'Jumla ya uzito ni {0}, ikigawanywa kwa {1}: picha huhifadhi mwangaza wake.',
+        'Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.': 'Jumla ya uzito ni {0}, ikigawanywa kwa {1}: mwangaza wa picha huwa mara {2}×.',
+        'Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.': 'Kernel zilizo tayari za kuanzia. Chagua moja, kisha badilisha uzito wowote: orodha hubadilika kuwa Maalum mara tu gridi inapokuwa yako mwenyewe.',
+        'Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.': 'Ukubwa wa gridi. Uzito ulio nao hubaki katikati gridi inapokua au kupungua. Ukubwa ni witiri ili gridi iwe na pixel ya katikati; gridi ya shufwa ingesogeza picha kwa nusu pixel.',
+        'Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.': 'Zungusha gridi robo mzunguko kwa mwelekeo wa saa. Kwa njia hii kernel moja ya Sobel, emboss au ukungu wa mwendo hutoa kila mwelekeo.',
+        'The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.': 'Uzito. Gridi huwekwa juu ya picha jinsi unavyoiona, ikiwekwa katikati ya kila pixel kwa zamu (seli yenye herufi nzito): kila pixel chini ya gridi huzidishwa kwa uzito wake, na jumla huwa pixel mpya. Bofya seli na uandike; Tab huhamia kwenye inayofuata. Sehemu kama 1/16 hufanya kazi. Bluu = juu ya 0, nyekundu = chini ya 0.',
+        'The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.': 'Jumla hugawanywa kwa namba hii. Moja kwa moja hutumia jumla ya uzito, hivyo picha huhifadhi mwangaza wake (ukungu wa 1-2-1 hugawanywa kwa 16). Jumla ya uzito inapokuwa 0, kama katika kernel za kingo, Moja kwa moja hugawanya kwa 1.',
+        'Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.': 'Huongezwa kwa kila pixel ya matokeo. 0.5 hugeuza kernel ya kingo au emboss kuwa mchongo wa kijivu unaoonyesha pande zote mbili za ukingo. Chaguo-msingi 0.',
+        'How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.': 'Kernel hutumika mara ngapi. Mizunguko kadhaa ya ukungu mdogo hufanya kazi kama ukungu mmoja mkubwa: mizunguko 8 ya Gaussian 3×3 hutoa ukungu wenye upana wa takriban pixel 5. Acha 1 kwa kernel za kunoa na za kingo, ambazo hukua haraka zinaporudiwa.',
+        'Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.': 'Hifadhi pande zote mbili za ukingo: matokeo hasi huwa chanya badala ya meusi. Itumie pamoja na kernel za kingo (Sobel, Laplacian), kwa mfano kutengeneza mask ya kingo.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_CUSTOM_KERNEL.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

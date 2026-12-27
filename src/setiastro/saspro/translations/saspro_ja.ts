@@ -14182,6 +14182,30 @@ The slider PSF is used instead.</source>
       <source>Save as FITS…</source>
       <translation>FITS として保存…</translation>
     </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>畳み込みに使用:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>PSF スライダー</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>カスタムカーネル (グリッド)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>PSF スライダー: 半径、形状、アスペクト比、回転で決まる滑らかな星形のカーネルでぼかします。カスタムカーネル: 独自の重みグリッドを入力するか、既製のカーネル (ぼかし、シャープ化、エッジ、エンボス、Sobel) から始めます。</translation>
+    </message>
+    <message>
+      <source>The kernel the next Preview uses: one square per weight, blue above 0, red below 0.</source>
+      <translation>次の「プレビュー」に使用されるカーネル: 重み 1 つにつき 1 マス、0 より大きい値は青、0 より小さい値は赤。</translation>
+    </message>
+    <message>
+      <source>Every weight in the kernel is 0: there is nothing to apply.</source>
+      <translation>カーネルの重みがすべて 0 です: 適用するものがありません。</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityDialogPro</name>
@@ -49364,6 +49388,22 @@ sym4/sym8 = ほぼ対称で、星雲に適しています。</translation>
     <message>
       <source>soft = smoother.  hard = sharper edges, may ring.</source>
       <translation>soft = より滑らか。hard = エッジがシャープ、リンギングが出る場合あり。</translation>
+    </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>畳み込みに使用:</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>PSF スライダー</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>カスタムカーネル (グリッド)</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>PSF スライダー: 滑らかな星形のカーネルでぼかします。カスタムカーネル: 独自の重みグリッド、または既製のカーネル (ぼかし、シャープ化、エッジ、エンボス、Sobel)。</translation>
     </message>
   </context>
   <context>
@@ -109305,6 +109345,153 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <translation>チャネルごとに 1 枚のナローバンドフィルターを使う場合:
 恒星を白に — ホワイト基準の星が白になります (各フィルターを通る星の光でバランスが決まります)。
 輝線フラックスを均等に — 各フィルターを通る同じ輝線フラックスが各チャネルで同じ信号になるため、星雲の色は実際の輝線比を示します。恒星には色が付きます。</translation>
+    </message>
+  </context>
+  <context>
+    <name>CustomKernelPanel</name>
+    <message>
+      <source>Kernel:</source>
+      <translation>カーネル:</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>カスタム</translation>
+    </message>
+    <message>
+      <source>Size:</source>
+      <translation>サイズ:</translation>
+    </message>
+    <message>
+      <source>Rotate 90°</source>
+      <translation>90° 回転</translation>
+    </message>
+    <message>
+      <source>Divide by:</source>
+      <translation>除数:</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>自動</translation>
+    </message>
+    <message>
+      <source>Offset:</source>
+      <translation>オフセット:</translation>
+    </message>
+    <message>
+      <source>Passes:</source>
+      <translation>パス数:</translation>
+    </message>
+    <message>
+      <source>Absolute value</source>
+      <translation>絶対値</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 3×3</source>
+      <translation>ガウスぼかし 3×3</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 5×5</source>
+      <translation>ガウスぼかし 5×5</translation>
+    </message>
+    <message>
+      <source>Box blur 3×3</source>
+      <translation>ボックスぼかし 3×3</translation>
+    </message>
+    <message>
+      <source>Motion blur, horizontal (9 px)</source>
+      <translation>モーションぼかし、水平 (9 px)</translation>
+    </message>
+    <message>
+      <source>Motion blur, diagonal (5 px)</source>
+      <translation>モーションぼかし、斜め (5 px)</translation>
+    </message>
+    <message>
+      <source>Sharpen</source>
+      <translation>シャープ化</translation>
+    </message>
+    <message>
+      <source>Sharpen, strong</source>
+      <translation>シャープ化、強</translation>
+    </message>
+    <message>
+      <source>Unsharp mask 5×5</source>
+      <translation>アンシャープマスク 5×5</translation>
+    </message>
+    <message>
+      <source>Edges, all directions</source>
+      <translation>エッジ、全方向</translation>
+    </message>
+    <message>
+      <source>Edges, Laplacian</source>
+      <translation>エッジ、ラプラシアン</translation>
+    </message>
+    <message>
+      <source>Sobel, vertical edges</source>
+      <translation>Sobel、垂直エッジ</translation>
+    </message>
+    <message>
+      <source>Sobel, horizontal edges</source>
+      <translation>Sobel、水平エッジ</translation>
+    </message>
+    <message>
+      <source>Emboss</source>
+      <translation>エンボス</translation>
+    </message>
+    <message>
+      <source>Small detail (Laplacian of Gaussian 5×5)</source>
+      <translation>微細ディテール (LoG 5×5)</translation>
+    </message>
+    <message>
+      <source>Identity (no change)</source>
+      <translation>恒等 (変化なし)</translation>
+    </message>
+    <message>
+      <source>Every weight is 0: there is nothing to apply.</source>
+      <translation>重みがすべて 0 です: 適用するものがありません。</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}: flat areas come out black, only changes in brightness remain.</source>
+      <translation>重みの合計は {0}: 平坦な領域は黒になり、明るさの変化だけが残ります。</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image keeps its brightness.</source>
+      <translation>重みの合計は {0}、{1} で除算: 画像の明るさは保たれます。</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.</source>
+      <translation>重みの合計は {0}、{1} で除算: 画像の明るさは {2}× になります。</translation>
+    </message>
+    <message>
+      <source>Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.</source>
+      <translation>出発点として使える既製のカーネルです。1 つ選んでから任意の重みを変更します。グリッドが独自のものになると、リストは「カスタム」に切り替わります。</translation>
+    </message>
+    <message>
+      <source>Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.</source>
+      <translation>グリッドのサイズ。グリッドを拡大・縮小しても、現在の重みは中央に残ります。グリッドに中心ピクセルができるよう、サイズは奇数です。偶数のグリッドでは画像が半ピクセルずれます。</translation>
+    </message>
+    <message>
+      <source>Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.</source>
+      <translation>グリッドを時計回りに 1/4 回転します。これにより、1 つの Sobel、エンボス、モーションぼかしのカーネルからすべての方向が得られます。</translation>
+    </message>
+    <message>
+      <source>The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.</source>
+      <translation>重みです。グリッドは表示どおりに画像に重ねられ、各ピクセルを順に中心 (太字のセル) にします。グリッドの下の各ピクセルにその重みを掛け、合計が新しいピクセルになります。セルをクリックして入力します。Tab で次のセルに移動します。1/16 のような分数も使えます。青 = 0 より大きい、赤 = 0 より小さい。</translation>
+    </message>
+    <message>
+      <source>The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.</source>
+      <translation>合計をこの数で割ります。「自動」は重みの合計を使うため、画像の明るさが保たれます (1-2-1 のぼかしは 16 で割ります)。エッジカーネルのように重みの合計が 0 の場合、「自動」は 1 で割ります。</translation>
+    </message>
+    <message>
+      <source>Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.</source>
+      <translation>結果のすべてのピクセルに加算されます。0.5 にすると、エッジやエンボスのカーネルが、エッジの両側を示すグレーのレリーフになります。デフォルトは 0。</translation>
+    </message>
+    <message>
+      <source>How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.</source>
+      <translation>カーネルを適用する回数。小さなぼかしを複数回かけると、大きなぼかし 1 回と同じように働きます。3×3 ガウスを 8 パスかけると、幅およそ 5 ピクセルのぼかしになります。シャープ化とエッジのカーネルは繰り返すと急激に強くなるため、1 のままにします。</translation>
+    </message>
+    <message>
+      <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
+      <translation>エッジの両側を残します。負の結果は黒ではなく正の値になります。エッジカーネル (Sobel、ラプラシアン) と併用します。たとえばエッジマスクの作成に使えます。</translation>
     </message>
   </context>
 </TS>

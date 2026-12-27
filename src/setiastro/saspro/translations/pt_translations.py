@@ -28253,3 +28253,63 @@ _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
     TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: custom kernel grid in the Convolution tab of Convolution / Deconvolution.
+_ADDITIONS_2026_12_26_CUSTOM_KERNEL = {
+    'ConvoDeconvoDialog': {
+        'Convolve with:': 'Convoluir com:',
+        'PSF sliders': 'Controles deslizantes da PSF',
+        'Custom kernel (grid)': 'Kernel personalizado (grade)',
+        'PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'Controles deslizantes da PSF: desfoque com um kernel suave em forma de estrela, definido por raio, forma, proporção e rotação. Kernel personalizado: preencha sua própria grade de pesos ou comece com um kernel pronto (desfoque, nitidez, bordas, relevo, Sobel).',
+        'The kernel the next Preview uses: one square per weight, blue above 0, red below 0.': 'O kernel que a próxima Visualização usa: um quadrado por peso, azul acima de 0, vermelho abaixo de 0.',
+        'Every weight in the kernel is 0: there is nothing to apply.': 'Todos os pesos do kernel são 0: não há nada a aplicar.',
+    },
+    'ConvoPresetDialog': {
+        'Convolve with:': 'Convoluir com:',
+        'PSF sliders': 'Controles deslizantes da PSF',
+        'Custom kernel (grid)': 'Kernel personalizado (grade)',
+        'PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'Controles deslizantes da PSF: desfoque com um kernel suave em forma de estrela. Kernel personalizado: sua própria grade de pesos ou um kernel pronto (desfoque, nitidez, bordas, relevo, Sobel).',
+    },
+    'CustomKernelPanel': {
+        'Kernel:': 'Kernel:',
+        'Custom': 'Personalizado',
+        'Size:': 'Tamanho:',
+        'Rotate 90°': 'Girar 90°',
+        'Divide by:': 'Dividir por:',
+        'Automatic': 'Automático',
+        'Offset:': 'Deslocamento:',
+        'Passes:': 'Passagens:',
+        'Absolute value': 'Valor absoluto',
+        'Gaussian blur 3×3': 'Desfoque gaussiano 3×3',
+        'Gaussian blur 5×5': 'Desfoque gaussiano 5×5',
+        'Box blur 3×3': 'Desfoque de caixa 3×3',
+        'Motion blur, horizontal (9 px)': 'Desfoque de movimento, horizontal (9 px)',
+        'Motion blur, diagonal (5 px)': 'Desfoque de movimento, diagonal (5 px)',
+        'Sharpen': 'Nitidez',
+        'Sharpen, strong': 'Nitidez, forte',
+        'Unsharp mask 5×5': 'Máscara de nitidez 5×5',
+        'Edges, all directions': 'Bordas, todas as direções',
+        'Edges, Laplacian': 'Bordas, laplaciano',
+        'Sobel, vertical edges': 'Sobel, bordas verticais',
+        'Sobel, horizontal edges': 'Sobel, bordas horizontais',
+        'Emboss': 'Relevo',
+        'Small detail (Laplacian of Gaussian 5×5)': 'Detalhe fino (laplaciano da gaussiana 5×5)',
+        'Identity (no change)': 'Identidade (sem alteração)',
+        'Every weight is 0: there is nothing to apply.': 'Todos os pesos são 0: não há nada a aplicar.',
+        'Weights sum to {0}: flat areas come out black, only changes in brightness remain.': 'Os pesos somam {0}: as áreas uniformes ficam pretas, restam apenas as variações de brilho.',
+        'Weights sum to {0}, divided by {1}: the image keeps its brightness.': 'Os pesos somam {0}, dividido por {1}: a imagem mantém seu brilho.',
+        'Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.': 'Os pesos somam {0}, dividido por {1}: o brilho da imagem é multiplicado por {2}.',
+        'Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.': 'Kernels prontos como ponto de partida. Escolha um e depois altere qualquer peso: a lista muda para “Personalizado” assim que a grade for sua.',
+        'Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.': 'Tamanho da grade. Os pesos que você já tem ficam no centro quando a grade aumenta ou diminui. Os tamanhos são ímpares para que a grade tenha um pixel central; uma grade par deslocaria a imagem em meio pixel.',
+        'Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.': 'Gira a grade um quarto de volta no sentido horário. Assim, um único kernel de Sobel, de relevo ou de desfoque de movimento dá todas as direções.',
+        'The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.': 'Os pesos. A grade é colocada sobre a imagem como você a vê, centrada em cada pixel por vez (a célula em negrito): cada pixel sob a grade é multiplicado pelo seu peso, e a soma se torna o novo pixel. Clique em uma célula e digite; Tab passa para a próxima. Frações como 1/16 funcionam. Azul = acima de 0, vermelho = abaixo de 0.',
+        'The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.': 'A soma é dividida por este número. “Automático” usa a soma dos pesos, de modo que a imagem mantém seu brilho (um desfoque 1-2-1 é dividido por 16). Quando os pesos somam 0, como nos kernels de bordas, “Automático” divide por 1.',
+        'Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.': 'Somado a cada pixel do resultado. 0.5 transforma um kernel de bordas ou de relevo em um relevo cinza que mostra os dois lados de uma borda. Padrão: 0.',
+        'How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.': 'Quantas vezes o kernel é aplicado. Várias passagens de um desfoque pequeno agem como um desfoque maior: 8 passagens do gaussiano 3×3 dão um desfoque de cerca de 5 pixels de largura. Mantenha 1 para kernels de nitidez e de bordas, que crescem rápido quando repetidos.',
+        'Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.': 'Mantém os dois lados de uma borda: os resultados negativos se tornam positivos em vez de pretos. Use com kernels de bordas (Sobel, laplaciano), por exemplo para criar uma máscara de bordas.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_CUSTOM_KERNEL.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

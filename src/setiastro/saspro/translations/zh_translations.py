@@ -28260,3 +28260,63 @@ _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: custom kernel grid in the Convolution tab of Convolution / Deconvolution.
+_ADDITIONS_2026_12_26_CUSTOM_KERNEL = {
+    'ConvoDeconvoDialog': {
+        'Convolve with:': '卷积方式：',
+        'PSF sliders': 'PSF 滑块',
+        'Custom kernel (grid)': '自定义内核（网格）',
+        'PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'PSF 滑块：使用平滑的星形内核进行模糊，由半径、形状、纵横比和旋转决定。自定义内核：填写您自己的权重网格，或从现成的内核开始（模糊、锐化、边缘、浮雕、Sobel）。',
+        'The kernel the next Preview uses: one square per weight, blue above 0, red below 0.': '下一次预览使用的内核：每个权重一个方块，大于 0 为蓝色，小于 0 为红色。',
+        'Every weight in the kernel is 0: there is nothing to apply.': '内核中的所有权重均为 0：没有可应用的内容。',
+    },
+    'ConvoPresetDialog': {
+        'Convolve with:': '卷积方式：',
+        'PSF sliders': 'PSF 滑块',
+        'Custom kernel (grid)': '自定义内核（网格）',
+        'PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).': 'PSF 滑块：使用平滑的星形内核进行模糊。自定义内核：您自己的权重网格，或现成的内核（模糊、锐化、边缘、浮雕、Sobel）。',
+    },
+    'CustomKernelPanel': {
+        'Kernel:': '内核：',
+        'Custom': '自定义',
+        'Size:': '大小：',
+        'Rotate 90°': '旋转 90°',
+        'Divide by:': '除以：',
+        'Automatic': '自动',
+        'Offset:': '偏移：',
+        'Passes:': '处理遍数：',
+        'Absolute value': '绝对值',
+        'Gaussian blur 3×3': '高斯模糊 3×3',
+        'Gaussian blur 5×5': '高斯模糊 5×5',
+        'Box blur 3×3': '方框模糊 3×3',
+        'Motion blur, horizontal (9 px)': '运动模糊，水平 (9 px)',
+        'Motion blur, diagonal (5 px)': '运动模糊，对角 (5 px)',
+        'Sharpen': '锐化',
+        'Sharpen, strong': '锐化，强',
+        'Unsharp mask 5×5': 'USM 锐化 5×5',
+        'Edges, all directions': '边缘，所有方向',
+        'Edges, Laplacian': '边缘，拉普拉斯',
+        'Sobel, vertical edges': 'Sobel，垂直边缘',
+        'Sobel, horizontal edges': 'Sobel，水平边缘',
+        'Emboss': '浮雕',
+        'Small detail (Laplacian of Gaussian 5×5)': '细小细节（高斯拉普拉斯 5×5）',
+        'Identity (no change)': '恒等（无变化）',
+        'Every weight is 0: there is nothing to apply.': '所有权重均为 0：没有可应用的内容。',
+        'Weights sum to {0}: flat areas come out black, only changes in brightness remain.': '权重之和为 {0}：平坦区域变为黑色，只保留亮度变化。',
+        'Weights sum to {0}, divided by {1}: the image keeps its brightness.': '权重之和为 {0}，除以 {1}：图像保持原有亮度。',
+        'Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.': '权重之和为 {0}，除以 {1}：图像亮度变为原来的 {2}×。',
+        'Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.': '可作为起点的现成内核。选择一个，然后修改任意权重：一旦网格成为您自己的，列表就会切换为“自定义”。',
+        'Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.': '网格的大小。网格变大或变小时，已有的权重保持在中间。大小均为奇数，这样网格才有中心像素；偶数网格会使图像偏移半个像素。',
+        'Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.': '将网格顺时针旋转四分之一圈。这样，一个 Sobel、浮雕或运动模糊内核就能得到各个方向。',
+        'The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.': '权重。网格按您看到的样子覆盖在图像上，依次以每个像素为中心（粗体单元格）：网格下的每个像素乘以其权重，总和成为新的像素。单击单元格并输入；Tab 键移到下一个。可以使用 1/16 这样的分数。蓝色 = 大于 0，红色 = 小于 0。',
+        'The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.': '总和除以该数字。“自动”使用权重之和，因此图像保持原有亮度（1-2-1 模糊除以 16）。当权重之和为 0 时（如边缘内核），“自动”除以 1。',
+        'Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.': '加到结果的每个像素上。0.5 可将边缘或浮雕内核变成灰色浮雕，显示边缘的两侧。默认 0。',
+        'How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.': '内核应用的次数。小模糊多次处理相当于一次较大的模糊：3×3 高斯处理 8 遍可得到约 5 像素宽的模糊。锐化和边缘内核请保持为 1，重复时它们会迅速增大。',
+        'Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.': '保留边缘的两侧：负值结果变为正值，而不是黑色。与边缘内核（Sobel、拉普拉斯）一起使用，例如用于创建边缘蒙版。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_CUSTOM_KERNEL.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

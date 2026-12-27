@@ -14362,6 +14362,30 @@ The slider PSF is used instead.</source>
       <source>Save as FITS…</source>
       <translation>另存为 FITS…</translation>
     </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>卷积方式：</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>PSF 滑块</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>自定义内核（网格）</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel set by radius, shape, aspect and rotation. Custom kernel: fill in your own grid of weights, or start from a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>PSF 滑块：使用平滑的星形内核进行模糊，由半径、形状、纵横比和旋转决定。自定义内核：填写您自己的权重网格，或从现成的内核开始（模糊、锐化、边缘、浮雕、Sobel）。</translation>
+    </message>
+    <message>
+      <source>The kernel the next Preview uses: one square per weight, blue above 0, red below 0.</source>
+      <translation>下一次预览使用的内核：每个权重一个方块，大于 0 为蓝色，小于 0 为红色。</translation>
+    </message>
+    <message>
+      <source>Every weight in the kernel is 0: there is nothing to apply.</source>
+      <translation>内核中的所有权重均为 0：没有可应用的内容。</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityDialogPro</name>
@@ -49549,6 +49573,22 @@ sym4/sym8 = 近似对称，适合星云。</translation>
     <message>
       <source>soft = smoother.  hard = sharper edges, may ring.</source>
       <translation>soft = 更平滑。  hard = 边缘更锐利，可能产生振铃。</translation>
+    </message>
+    <message>
+      <source>Convolve with:</source>
+      <translation>卷积方式：</translation>
+    </message>
+    <message>
+      <source>PSF sliders</source>
+      <translation>PSF 滑块</translation>
+    </message>
+    <message>
+      <source>Custom kernel (grid)</source>
+      <translation>自定义内核（网格）</translation>
+    </message>
+    <message>
+      <source>PSF sliders: blur with a smooth, star-shaped kernel. Custom kernel: your own grid of weights, or a ready-made one (blur, sharpen, edges, emboss, Sobel).</source>
+      <translation>PSF 滑块：使用平滑的星形内核进行模糊。自定义内核：您自己的权重网格，或现成的内核（模糊、锐化、边缘、浮雕、Sobel）。</translation>
     </message>
   </context>
   <context>
@@ -109491,6 +109531,153 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <translation>每个通道各使用一个窄带滤镜时：
 白色恒星 — 白色参考星呈现为白色（由穿过各滤镜的星光决定平衡）。
 谱线通量相等 — 通过各滤镜的相同发射线通量在各通道中产生相同的信号，因此星云的颜色显示其真实的谱线比；恒星会带有色调。</translation>
+    </message>
+  </context>
+  <context>
+    <name>CustomKernelPanel</name>
+    <message>
+      <source>Kernel:</source>
+      <translation>内核：</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>自定义</translation>
+    </message>
+    <message>
+      <source>Size:</source>
+      <translation>大小：</translation>
+    </message>
+    <message>
+      <source>Rotate 90°</source>
+      <translation>旋转 90°</translation>
+    </message>
+    <message>
+      <source>Divide by:</source>
+      <translation>除以：</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>自动</translation>
+    </message>
+    <message>
+      <source>Offset:</source>
+      <translation>偏移：</translation>
+    </message>
+    <message>
+      <source>Passes:</source>
+      <translation>处理遍数：</translation>
+    </message>
+    <message>
+      <source>Absolute value</source>
+      <translation>绝对值</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 3×3</source>
+      <translation>高斯模糊 3×3</translation>
+    </message>
+    <message>
+      <source>Gaussian blur 5×5</source>
+      <translation>高斯模糊 5×5</translation>
+    </message>
+    <message>
+      <source>Box blur 3×3</source>
+      <translation>方框模糊 3×3</translation>
+    </message>
+    <message>
+      <source>Motion blur, horizontal (9 px)</source>
+      <translation>运动模糊，水平 (9 px)</translation>
+    </message>
+    <message>
+      <source>Motion blur, diagonal (5 px)</source>
+      <translation>运动模糊，对角 (5 px)</translation>
+    </message>
+    <message>
+      <source>Sharpen</source>
+      <translation>锐化</translation>
+    </message>
+    <message>
+      <source>Sharpen, strong</source>
+      <translation>锐化，强</translation>
+    </message>
+    <message>
+      <source>Unsharp mask 5×5</source>
+      <translation>USM 锐化 5×5</translation>
+    </message>
+    <message>
+      <source>Edges, all directions</source>
+      <translation>边缘，所有方向</translation>
+    </message>
+    <message>
+      <source>Edges, Laplacian</source>
+      <translation>边缘，拉普拉斯</translation>
+    </message>
+    <message>
+      <source>Sobel, vertical edges</source>
+      <translation>Sobel，垂直边缘</translation>
+    </message>
+    <message>
+      <source>Sobel, horizontal edges</source>
+      <translation>Sobel，水平边缘</translation>
+    </message>
+    <message>
+      <source>Emboss</source>
+      <translation>浮雕</translation>
+    </message>
+    <message>
+      <source>Small detail (Laplacian of Gaussian 5×5)</source>
+      <translation>细小细节（高斯拉普拉斯 5×5）</translation>
+    </message>
+    <message>
+      <source>Identity (no change)</source>
+      <translation>恒等（无变化）</translation>
+    </message>
+    <message>
+      <source>Every weight is 0: there is nothing to apply.</source>
+      <translation>所有权重均为 0：没有可应用的内容。</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}: flat areas come out black, only changes in brightness remain.</source>
+      <translation>权重之和为 {0}：平坦区域变为黑色，只保留亮度变化。</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image keeps its brightness.</source>
+      <translation>权重之和为 {0}，除以 {1}：图像保持原有亮度。</translation>
+    </message>
+    <message>
+      <source>Weights sum to {0}, divided by {1}: the image comes out {2}× as bright.</source>
+      <translation>权重之和为 {0}，除以 {1}：图像亮度变为原来的 {2}×。</translation>
+    </message>
+    <message>
+      <source>Ready-made kernels to start from. Pick one, then change any weight: the list switches to Custom as soon as the grid is your own.</source>
+      <translation>可作为起点的现成内核。选择一个，然后修改任意权重：一旦网格成为您自己的，列表就会切换为“自定义”。</translation>
+    </message>
+    <message>
+      <source>Size of the grid. The weights you have stay in the middle when the grid grows or shrinks. Sizes are odd so the grid has a center pixel; an even grid would shift the image by half a pixel.</source>
+      <translation>网格的大小。网格变大或变小时，已有的权重保持在中间。大小均为奇数，这样网格才有中心像素；偶数网格会使图像偏移半个像素。</translation>
+    </message>
+    <message>
+      <source>Turn the grid a quarter turn clockwise. One Sobel, emboss or motion-blur kernel gives every direction this way.</source>
+      <translation>将网格顺时针旋转四分之一圈。这样，一个 Sobel、浮雕或运动模糊内核就能得到各个方向。</translation>
+    </message>
+    <message>
+      <source>The weights. The grid is laid over the image as you see it, centered on each pixel in turn (the bold cell): every pixel under the grid is multiplied by its weight, and the sum becomes the new pixel. Click a cell and type; Tab moves to the next one. Fractions such as 1/16 work. Blue = above 0, red = below 0.</source>
+      <translation>权重。网格按您看到的样子覆盖在图像上，依次以每个像素为中心（粗体单元格）：网格下的每个像素乘以其权重，总和成为新的像素。单击单元格并输入；Tab 键移到下一个。可以使用 1/16 这样的分数。蓝色 = 大于 0，红色 = 小于 0。</translation>
+    </message>
+    <message>
+      <source>The sum is divided by this number. Automatic uses the sum of the weights, so the image keeps its brightness (a 1-2-1 blur is divided by 16). When the weights sum to 0, as in edge kernels, Automatic divides by 1.</source>
+      <translation>总和除以该数字。“自动”使用权重之和，因此图像保持原有亮度（1-2-1 模糊除以 16）。当权重之和为 0 时（如边缘内核），“自动”除以 1。</translation>
+    </message>
+    <message>
+      <source>Added to every pixel of the result. 0.5 turns an edge or emboss kernel into a gray relief that shows both sides of an edge. Default 0.</source>
+      <translation>加到结果的每个像素上。0.5 可将边缘或浮雕内核变成灰色浮雕，显示边缘的两侧。默认 0。</translation>
+    </message>
+    <message>
+      <source>How many times the kernel is applied. Several passes of a small blur act like one larger blur: 8 passes of the 3×3 Gaussian give a blur about 5 pixels wide. Keep 1 for sharpen and edge kernels, which grow fast when repeated.</source>
+      <translation>内核应用的次数。小模糊多次处理相当于一次较大的模糊：3×3 高斯处理 8 遍可得到约 5 像素宽的模糊。锐化和边缘内核请保持为 1，重复时它们会迅速增大。</translation>
+    </message>
+    <message>
+      <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
+      <translation>保留边缘的两侧：负值结果变为正值，而不是黑色。与边缘内核（Sobel、拉普拉斯）一起使用，例如用于创建边缘蒙版。</translation>
     </message>
   </context>
 </TS>
