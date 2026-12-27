@@ -647,11 +647,38 @@ def _derive_layer_display_name(ident_hdr, primary_hdr, base: str, tag: str, *,
     return f"{derived}_{tag_clean}"
 
 
+def _zeros_are_no_data(a: np.ndarray) -> bool:
+    """True when the exact 0.0 pixels of a float image are fill, not values of
+    the data: SASpro's 0.0 = no-data (load_image turns NaN into it), such as
+    the empty sky beyond a mosaic's coverage. Decided on a strided sample:
+    zeros far more common than any one data value, in data that is not
+    integer-valued. A dark-subtracted ADU frame stored as float has real
+    zeros all through it, about as common as its 1s and -1s, and keeps the
+    plain shift."""
+    if a.ndim < 2 or a.size == 0:
+        return False
+    k = max(1, int(np.sqrt(a.shape[0] * a.shape[1] / 1_000_000.0)))
+    s = a[::k, ::k]
+    zero = (s == 0.0)
+    n0 = int(np.count_nonzero(zero))
+    if n0 < max(16, s.size // 1000):
+        return False
+    d = s[~zero & np.isfinite(s)]
+    if d.size == 0:
+        return True
+    if np.array_equal(d, np.round(d)):
+        return False
+    counts = np.unique(d, return_counts=True)[1]
+    return n0 > 8 * int(counts.max())
+
+
 def _normalize_image_01(arr: np.ndarray) -> np.ndarray:
     """
     Normalize an image to [0,1] in-place-ish:
 
-      1. If min < 0  → shift so min becomes 0.
+      1. If min < 0  → shift so min becomes 0. Pixels at 0.0 that are no-data
+         fill (_zeros_are_no_data) stay at 0.0, or the shift would lift the
+         empty area of a mosaic to just below its sky.
       2. Then if max > 1 → divide by max.
 
     NaNs/Infs are ignored when computing min/max.
@@ -678,6 +705,8 @@ def _normalize_image_01(arr: np.ndarray) -> np.ndarray:
             b = a
             if mn < 0.0:
                 b = a - mn
+                if _zeros_are_no_data(a):
+                    b[a == 0.0] = 0.0
                 mx = b.max()
             if np.isfinite(mx):
                 if mx > 1.0 and mx > 0.0:
@@ -692,7 +721,10 @@ def _normalize_image_01(arr: np.ndarray) -> np.ndarray:
     # Step 1: shift up if we have negatives
     min_val = a[finite].min()
     if min_val < 0.0:
+        nodata = (a == 0.0) if _zeros_are_no_data(a) else None
         a = a - min_val
+        if nodata is not None:
+            a[nodata] = 0.0
         finite = np.isfinite(a)
 
     # Step 2: scale down if we exceed 1
