@@ -28459,3 +28459,19 @@ _ADDITIONS_2026_12_26_STRETCH_CHIP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_STRETCH_CHIP.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: Stacking Suite - Align colour channels (Off / On the master / Every frame + the master).
+_ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
+    'StackingSuiteDialog': {
+        'Align colour channels:': 'محاذاة قنوات الألوان:',
+        'On the master': 'على master',
+        'Every frame + the master': 'كل إطار + master',
+        "Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.\n\nOn the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.\n\nEvery frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.": 'لتكديسات الألوان (one-shot-color) فقط. يقع الأحمر والأزرق بعيدًا قليلًا عن الأخضر: الزيغ اللوني الجانبي من العدسة أو المصحح، وهو نفسه في كل إطار، والتشتت الجوي الذي يتغير مع انخفاض الهدف.\n\nعلى master: ملاءمة EDGE من RGB Align على ملف master النهائي. سريع؛ يزيل جزء العدسة ومتوسط تشتت الليلة.\n\nكل إطار + master: يقيس أيضًا الأحمر والأزرق مقابل الأخضر في كل إطار ويحركهما داخل تحويل محاذاة ذلك الإطار، فلا يُعاد أخذ العينات مرتين ولا يلطّخ التشتت الذي تغير خلال الليل اللون. تستغرق المحاذاة وقتًا أطول، ويضع drizzle كل قناة على حدة.',
+        'colour channels aligned on the master': 'قنوات الألوان محاذاة على master',
+        'colour channels aligned per frame': 'قنوات الألوان محاذاة لكل إطار',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

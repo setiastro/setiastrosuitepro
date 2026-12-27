@@ -39715,6 +39715,38 @@ so a re-stack does not pay it again.</source>
       <source>Keep Running</source>
       <translation>Продовжити роботу</translation>
     </message>
+    <message>
+      <source>Align colour channels:</source>
+      <translation>Вирівнювати колірні канали:</translation>
+    </message>
+    <message>
+      <source>On the master</source>
+      <translation>На майстер-кадрі</translation>
+    </message>
+    <message>
+      <source>Every frame + the master</source>
+      <translation>Кожен кадр + майстер-кадр</translation>
+    </message>
+    <message>
+      <source>Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.
+
+On the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.
+
+Every frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.</source>
+      <translation>Лише кольорові стеки (one-shot-color). Червоний і синій лягають трохи повз зелений: латеральний хроматизм об'єктива чи коректора, однаковий у кожному кадрі, і атмосферна дисперсія, що змінюється, коли об'єкт опускається.
+
+На майстер-кадрі: підгонка EDGE з RGB Align на готовому майстер-кадрі. Швидко; прибирає частину від об'єктива та середню дисперсію за ніч.
+
+Кожен кадр + майстер-кадр: додатково вимірює червоний і синій відносно зеленого в кожному кадрі та зсуває їх усередині перетворення реєстрації цього кадру, тож нічого не передискретизується двічі, а дисперсія, що змінювалася протягом ночі, не розмазує колір. Реєстрація триває довше, а drizzle розкладає кожен канал окремо.</translation>
+    </message>
+    <message>
+      <source>colour channels aligned on the master</source>
+      <translation>колірні канали вирівняно на майстер-кадрі</translation>
+    </message>
+    <message>
+      <source>colour channels aligned per frame</source>
+      <translation>колірні канали вирівняно по кадрах</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

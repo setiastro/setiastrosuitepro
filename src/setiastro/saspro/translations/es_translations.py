@@ -28517,3 +28517,19 @@ _ADDITIONS_2026_12_26_STRETCH_CHIP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_STRETCH_CHIP.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: Stacking Suite - Align colour channels (Off / On the master / Every frame + the master).
+_ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
+    'StackingSuiteDialog': {
+        'Align colour channels:': 'Alinear canales de color:',
+        'On the master': 'En el máster',
+        'Every frame + the master': 'Cada fotograma + el máster',
+        "Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.\n\nOn the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.\n\nEvery frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.": 'Solo apilados en color (one-shot-color). El rojo y el azul quedan un poco desplazados respecto al verde: color lateral del objetivo o del corrector, igual en cada fotograma, y dispersión atmosférica, que cambia a medida que el objeto baja.\n\nEn el máster: el ajuste EDGE de RGB Align sobre el máster terminado. Rápido; elimina la parte del objetivo y la dispersión media de la noche.\n\nCada fotograma + el máster: además mide el rojo y el azul frente al verde en cada fotograma y los mueve dentro de la transformación de registro de ese fotograma, de modo que nada se remuestrea dos veces y la dispersión que cambió durante la noche no emborrona el color. El registro tarda más, y el drizzle coloca cada canal por separado.',
+        'colour channels aligned on the master': 'canales de color alineados en el máster',
+        'colour channels aligned per frame': 'canales de color alineados por fotograma',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

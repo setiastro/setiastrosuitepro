@@ -38206,6 +38206,38 @@ so a re-stack does not pay it again.</source>
       <source>Keep Running</source>
       <translation>実行を続ける</translation>
     </message>
+    <message>
+      <source>Align colour channels:</source>
+      <translation>カラーチャンネルを揃える:</translation>
+    </message>
+    <message>
+      <source>On the master</source>
+      <translation>マスターで</translation>
+    </message>
+    <message>
+      <source>Every frame + the master</source>
+      <translation>各フレーム + マスター</translation>
+    </message>
+    <message>
+      <source>Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.
+
+On the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.
+
+Every frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.</source>
+      <translation>カラー（ワンショットカラー）スタックのみ。赤と青は緑から少しずれます。原因は、レンズやコレクターの倍率色収差（どのフレームでも同じ）と、対象が沈むにつれて変わる大気分散です。
+
+マスターで: 完成したマスターに RGB Align の EDGE フィットをかけます。高速で、レンズ由来の分と一晩の平均的な分散を取り除きます。
+
+各フレーム + マスター: さらに各フレームで赤と青を緑に対して測定し、そのフレームの位置合わせ変換の中で移動させます。再サンプリングは一度だけで、夜の間に変化した分散が色をにじませることもありません。位置合わせに時間がかかり、ドリズルは各チャンネルを個別に配置します。</translation>
+    </message>
+    <message>
+      <source>colour channels aligned on the master</source>
+      <translation>カラーチャンネル: マスターで整列</translation>
+    </message>
+    <message>
+      <source>colour channels aligned per frame</source>
+      <translation>カラーチャンネル: フレームごとに整列</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

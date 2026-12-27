@@ -38456,6 +38456,38 @@ kwa hivyo kustack upya hakulipi gharama hiyo tena.</translation>
       <source>Keep Running</source>
       <translation>Endelea Kuendesha</translation>
     </message>
+    <message>
+      <source>Align colour channels:</source>
+      <translation>Panga chaneli za rangi:</translation>
+    </message>
+    <message>
+      <source>On the master</source>
+      <translation>Kwenye master</translation>
+    </message>
+    <message>
+      <source>Every frame + the master</source>
+      <translation>Kila fremu + master</translation>
+    </message>
+    <message>
+      <source>Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.
+
+On the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.
+
+Every frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.</source>
+      <translation>Kwa mirundiko ya rangi (one-shot-color) pekee. Nyekundu na bluu huangukia kidogo nje ya kijani: rangi ya pembeni kutoka kwa lenzi au kirekebishaji, sawa katika kila fremu, na mtawanyiko wa angahewa, unaobadilika kadiri lengo linavyoshuka.
+
+Kwenye master: ulinganishaji wa EDGE wa RGB Align kwenye master iliyokamilika. Haraka; huondoa sehemu ya lenzi na wastani wa mtawanyiko wa usiku.
+
+Kila fremu + master: pia hupima nyekundu na bluu dhidi ya kijani kwenye kila fremu na kuzisogeza ndani ya ugeuzaji wa registration wa fremu hiyo, hivyo hakuna kinachosampuliwa upya mara mbili na mtawanyiko uliobadilika usiku kucha haupakai rangi. Registration huchukua muda mrefu zaidi, na drizzle huweka kila chaneli kando.</translation>
+    </message>
+    <message>
+      <source>colour channels aligned on the master</source>
+      <translation>chaneli za rangi zimepangwa kwenye master</translation>
+    </message>
+    <message>
+      <source>colour channels aligned per frame</source>
+      <translation>chaneli za rangi zimepangwa kwa kila fremu</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

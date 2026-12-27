@@ -3482,7 +3482,7 @@ _KAPPA_RECOMMENDED = 3.0
 # Bump _RECOMMENDED_STACKING_VERSION whenever this table changes, or installs
 # that already have the profile keep the old one.
 _RECOMMENDED_STACKING_PROFILE = "Frank's Settings (Recommended)"
-_RECOMMENDED_STACKING_VERSION = 4
+_RECOMMENDED_STACKING_VERSION = 5
 _RECOMMENDED_STACKING_VERSION_KEY = "stacking/profiles/_builtin_version"
 _RECOMMENDED_STACKING = {
     # General / performance
@@ -3545,6 +3545,7 @@ _RECOMMENDED_STACKING = {
     "reg_set_filename_keyword": "Panel",
     "adv_nb_split_enabled": False,
     "platesolve_master_enabled": False,
+    "rgb_align_mode": "master",
     "debayer_method": "rcd",
     "cfa_drizzle": False,
 
@@ -12683,6 +12684,12 @@ class StackingSuiteDialog(QDialog):
                 w.setValue(s.value(key, dflt, type=type(dflt)))
         i = self.debayer_method_combo.findData(str(s.value("stacking/debayer_method", "rcd")).lower())
         self.debayer_method_combo.setCurrentIndex(max(0, i))
+        try:
+            from setiastro.saspro import stacking_rgb_align as _sra
+            self.rgb_align_combo.setCurrentIndex(max(0, self.rgb_align_combo.findData(
+                _sra.mode_from_settings(s))))
+        except Exception:
+            pass
         self.mf_color_combo.setCurrentText(s.value("stacking/mfdeconv/color_mode", "PerChannel", type=str))
         self.mf_rho_combo.setCurrentText(s.value("stacking/mfdeconv/rho", "Huber", type=str))
         self.reg_set_keyword_edit.setText(
@@ -20753,6 +20760,38 @@ class StackingSuiteDialog(QDialog):
 
         output_opts_row.addStretch(1)
 
+        # Colour channels (one-shot colour): red and blue onto green
+        # (stacking_rgb_align; settings key stacking/rgb_align_mode)
+        from setiastro.saspro import stacking_rgb_align as _sra
+        rgb_row = QHBoxLayout()
+        rgb_lbl = QLabel(self.tr("Align colour channels:"))
+        self.rgb_align_combo = QComboBox()
+        for _tok, _lab in (("off", self.tr("Off")),
+                           ("master", self.tr("On the master")),
+                           ("frames", self.tr("Every frame + the master"))):
+            self.rgb_align_combo.addItem(_lab, _tok)
+        _rgb_tip = self.tr(
+            "Colour (one-shot-colour) stacks only. Red and blue land a little off green: "
+            "lateral colour from the lens or corrector, the same in every frame, and "
+            "atmospheric dispersion, which changes as the target sinks.\n\n"
+            "On the master: RGB Align's EDGE fit on the finished master. Fast; it removes the "
+            "lens part and the night's average dispersion.\n\n"
+            "Every frame + the master: also measures red and blue against green on every "
+            "frame and moves them inside that frame's registration warp, so nothing is "
+            "resampled twice and dispersion that changed through the night does not smear "
+            "the colour. Registration takes longer, and drizzle places each channel "
+            "separately.")
+        rgb_lbl.setToolTip(_rgb_tip)
+        self.rgb_align_combo.setToolTip(_rgb_tip)
+        self.rgb_align_combo.setCurrentIndex(max(0, self.rgb_align_combo.findData(
+            _sra.mode_from_settings(self.settings))))
+        self.rgb_align_combo.currentIndexChanged.connect(
+            lambda _i: self.settings.setValue(
+                _sra.SETTINGS_KEY, self.rgb_align_combo.currentData() or _sra.DEFAULT_MODE))
+        rgb_row.addWidget(rgb_lbl)
+        rgb_row.addWidget(self.rgb_align_combo)
+        rgb_row.addStretch(1)
+
         # ─────────────────────────────────────────
         # 8) Backend / Install GPU Acceleration — MOVED BELOW comet+trail row
         # ─────────────────────────────────────────
@@ -20893,7 +20932,7 @@ class StackingSuiteDialog(QDialog):
 
         self.reg_tree.setMinimumHeight(120)
         self._int_split, self._int_sections = self._build_section_split(layout, top, [
-            ("output", self.tr("Output"), [out_row1, output_opts_row]),
+            ("output", self.tr("Output"), [out_row1, output_opts_row, rgb_row]),
             ("drizzle", self.tr("Drizzle"), [drizzle_layout]),
             ("frames", self.tr("Grouping & Debayer"), [tol_layout, debayer_row]),
             ("sets", self.tr("Registration Sets"), [set_box]),
@@ -21011,7 +21050,7 @@ class StackingSuiteDialog(QDialog):
             self.debayer_method_combo.currentIndexChanged,
             self.autocrop_cb.toggled, self.autocrop_pct.valueChanged,
             self.platesolve_master_cb.toggled, self.save_rejection_layers_cb.toggled,
-            self.save_rejection_frames_cb.toggled,
+            self.save_rejection_frames_cb.toggled, self.rgb_align_combo.currentIndexChanged,
             self.drizzle_checkbox.toggled, self.drizzle_scale_combo.currentIndexChanged,
             self.drizzle_drop_shrink_spin.valueChanged, self.drizzle_gauss_sigma_spin.valueChanged,
             self.cfa_drizzle_cb.toggled,
@@ -21158,6 +21197,11 @@ class StackingSuiteDialog(QDialog):
             out.append(self.tr("rejection layers"))
         if self.save_rejection_frames_cb.isChecked():
             out.append(self.tr("per-frame masks"))
+        _rgb_mode = self.rgb_align_combo.currentData()
+        if _rgb_mode == "master":
+            out.append(self.tr("colour channels aligned on the master"))
+        elif _rgb_mode == "frames":
+            out.append(self.tr("colour channels aligned per frame"))
         secs["output"].set_summary(sep.join(out))
 
         if self.drizzle_checkbox.isChecked():
@@ -35428,6 +35472,27 @@ class StackingSuiteDialog(QDialog):
                 self.alignment_thread.det_sigma_by_file = _sig_by_file
             except Exception:
                 pass
+            # Align colour channels: every frame -> each colour frame's red
+            # and blue shift is measured and folded into its warp (1); with
+            # CFA drizzle also on its raw CFA samples, which drizzle deposits
+            # (2).
+            try:
+                from setiastro.saspro import stacking_rgb_align as _sra
+                _rgbm = 0
+                if _sra.mode_from_settings(self.settings) == "frames":
+                    _cfa_on = (bool(self._cfa_for_this_run)
+                               if getattr(self, "_cfa_for_this_run", None) is not None
+                               else bool(getattr(self, "cfa_drizzle_cb", None)
+                                         and self.cfa_drizzle_cb.isChecked()))
+                    _rgbm = 2 if _cfa_on else 1
+                self.alignment_thread.rgb_shift_frames = _rgbm
+                if _rgbm:
+                    self.update_status("🌈 Colour channels: measuring red and blue against "
+                                       "green on every colour frame (folded into its warp)."
+                                       + (" CFA drizzle: also on each frame's raw CFA samples."
+                                          if _rgbm == 2 else ""))
+            except Exception:
+                pass
 
             try:
                 self.alignment_thread.progress_update.disconnect(self.update_status)
@@ -37872,6 +37937,9 @@ class StackingSuiteDialog(QDialog):
             hdr_orig = self._apply_upscale_fix_to_header(
                 hdr_orig, file_list, label=f"'{group_key}' master", status_cb=log
             )
+            # colour masters: red and blue onto green (Align colour channels)
+            integrated_image = self._rgb_align_master(
+                integrated_image, hdr_orig, label=f"'{group_key}' master", status_cb=log)
 
             is_mono_orig = (integrated_image.ndim == 2)
             if is_mono_orig:
@@ -39654,6 +39722,40 @@ class StackingSuiteDialog(QDialog):
             except Exception:
                 pass
 
+    def _rgb_align_master(self, img_array, header, *, label="master", status_cb=None):
+        """Align colour channels (stacking_rgb_align): RGB Align's EDGE fit on a
+        colour master, red and blue onto green. Returns the image to save: the
+        aligned one, or the master as stacked when the setting is Off, the master
+        is mono, or the fit can't be done or is not believable (logged)."""
+        log = status_cb or self.update_status
+        try:
+            from setiastro.saspro import stacking_rgb_align as _sra
+            mode = _sra.mode_from_settings(self.settings)
+            if mode == "off" or not _sra.is_colour(img_array):
+                return img_array
+        except Exception:
+            return img_array
+        log(f"🌈 Colour channels on {label}: fitting red and blue onto green (RGB Align EDGE)…")
+        t0 = perf_counter()
+        try:
+            out, lines = _sra.run_off_gui_thread(lambda: _sra.align_master(img_array))
+        except Exception as e:
+            log(f"⚠️ Colour channels on {label} not aligned ({e}); saved as stacked.")
+            return img_array
+        for ln in lines:
+            log(f"   {ln}")
+        log(f"🌈 Colour channels on {label}: aligned in {perf_counter() - t0:.1f} s.")
+        if header is not None:
+            try:
+                header["RGBALIGN"] = ("EDGE", "Red and blue aligned onto green (SASpro)")
+                if mode == "frames":
+                    header["RGBALFRM"] = (True, "Per-frame colour shift folded into registration")
+                for ln in lines:
+                    header.add_history(("RGB Align EDGE " + ln)[:70])
+            except Exception:
+                pass
+        return out.astype(np.asarray(img_array).dtype, copy=False)
+
     def _maybe_plate_solve_master(self, img_array, header, *, label="master", status_cb=None):
         log = status_cb or self.update_status
         if not self.settings.value("stacking/platesolve_master_enabled", False, type=bool):
@@ -40087,6 +40189,9 @@ class StackingSuiteDialog(QDialog):
             hdr_orig = self._apply_upscale_fix_to_header(
                 hdr_orig, file_list, label=f"'{group_key}' master", status_cb=log
             )
+            # colour masters: red and blue onto green (Align colour channels)
+            integrated_image = self._rgb_align_master(
+                integrated_image, hdr_orig, label=f"'{group_key}' master", status_cb=log)
             hdr_orig = self._ensure_wcs_matrix(
                 hdr_orig, label=f"'{group_key}' master", status_cb=log
             )
@@ -45044,6 +45149,57 @@ class StackingSuiteDialog(QDialog):
                 return _nr.load_pixels(p)
             return load_image(p)[0]
 
+        # Align colour channels, every frame (stacking_rgb_align): registration
+        # moved red and blue by the frame's own measured shift and stamped it
+        # on the aligned frame (SASRGB* cards). Drizzle places the ORIGINAL
+        # pixels, so each channel is deposited with that shift on its matrix.
+        from setiastro.saspro import stacking_rgb_align as _sra
+        _rgb_cache = {}
+        rgb_shifted = 0
+
+        def _rgb_shift_for(aligned_path, cfa=False):
+            # cfa: the deposit is the raw CFA sibling, so the shift measured on
+            # its samples (SASCFA* cards), else the frame's own
+            k = (aligned_path, bool(cfa))
+            if k not in _rgb_cache:
+                try:
+                    _rgb_cache[k] = _sra.read_cards(fits.getheader(aligned_path), cfa=bool(cfa))
+                except Exception:
+                    _rgb_cache[k] = None
+            return _rgb_cache[k]
+
+        def _deposit(arr, Hc, weight, fwd):
+            nonlocal drizzle_buffer, coverage_buffer
+            A23 = Hc[:2, :]
+            if gpu_drizzle is not None:
+                if fwd is not None:
+                    gpu_drizzle.add(arr, Hc, weight, residual=(fwd.grid, fwd.cell))
+                else:
+                    gpu_drizzle.add(arr, Hc, weight)
+            elif fwd is not None:
+                # projective kernel, plus the polynomial's leftover grid
+                drizzle_buffer, coverage_buffer = deposit_func(
+                    arr, Hc, drizzle_buffer, coverage_buffer,
+                    scale_factor, drop_shrink, weight, _kcode, float(gauss_sigma),
+                    res=fwd.grid, res_cell=fwd.cell
+                )
+            elif deposit_func is drizzle_deposit_numba_naive:
+                drizzle_buffer, coverage_buffer = deposit_func(
+                    arr, A23, drizzle_buffer, coverage_buffer,
+                    scale_factor, weight
+                )
+            elif deposit_func is drizzle_deposit_color_naive:
+                drizzle_buffer, coverage_buffer = deposit_func(
+                    arr, A23, drizzle_buffer, coverage_buffer,
+                    scale_factor, drop_shrink, weight
+                )
+            else:
+                # kernel mono OR kernel color — projective kernels take a 3x3
+                drizzle_buffer, coverage_buffer = deposit_func(
+                    arr, Hc, drizzle_buffer, coverage_buffer,
+                    scale_factor, drop_shrink, weight, _kcode, float(gauss_sigma)
+                )
+
         _prefetch = _FramePrefetcher(
             _prefetch_paths,
             loader=_drizzle_pixels,   # pixels only; header/meta re-read where needed
@@ -45182,6 +45338,23 @@ class StackingSuiteDialog(QDialog):
                         img_data = img_data[..., ch_idx]  # mono plane
                     # if already mono, leave it alone
 
+                # per-frame colour shift: one channel of a split frame takes its
+                # own shift on the whole matrix; a colour frame is deposited
+                # channel by channel below
+                _rgb_s = None if pixels_are_registered else _rgb_shift_for(
+                    aligned_file,
+                    cfa=(os.path.normpath(pixel_path) != os.path.normpath(orig_file)
+                         and os.path.splitext(pixel_path)[0].endswith("_cfa")))
+                if _rgb_s is not None:
+                    rgb_shifted += 1
+                    if chan in ("R", "G", "B"):
+                        H_canvas = (np.asarray(H_canvas, np.float64)
+                                    @ _sra.shift_3x3(_rgb_s[{"R": 0, "G": 1, "B": 2}[chan]])
+                                    ).astype(np.float32)
+                        _rgb_s = None
+                    elif not (img_data.ndim == 3 and img_data.shape[2] == 3):
+                        _rgb_s = None
+
                 # Debug bbox once
                 if i == 0:
                     x0, y0 = 0, 0
@@ -45217,50 +45390,47 @@ class StackingSuiteDialog(QDialog):
                     A23_for_mask = H_canvas[:2, :]  # raw->ref affine (or identity)
                     if not img_data.flags.writeable:
                         img_data = np.array(img_data, copy=True)
-                    img_data = _apply_rejections_to_img(
-                        img_data=img_data,
-                        rej_mask_ref=rej_mask_ref,
-                        pixels_are_registered=pixels_are_registered,
-                        A23=A23_for_mask,
-                        H33=H_canvas,
-                        fwd=fwd,
-                    )
+                    if _rgb_s is not None:
+                        # each channel's raw pixels land through its own matrix
+                        for _c in range(3):
+                            _Hc = (np.asarray(H_canvas, np.float64)
+                                   @ _sra.shift_3x3(_rgb_s[_c])).astype(np.float32)
+                            _apply_rejections_to_img(
+                                img_data=img_data[..., _c],
+                                rej_mask_ref=rej_mask_ref,
+                                pixels_are_registered=pixels_are_registered,
+                                A23=_Hc[:2, :],
+                                H33=_Hc,
+                                fwd=fwd,
+                            )
+                    else:
+                        img_data = _apply_rejections_to_img(
+                            img_data=img_data,
+                            rej_mask_ref=rej_mask_ref,
+                            pixels_are_registered=pixels_are_registered,
+                            A23=A23_for_mask,
+                            H33=H_canvas,
+                            fwd=fwd,
+                        )
 
                 # ---- deposit ----
-                A23 = H_canvas[:2, :]
-
-                if gpu_drizzle is not None:
-                    if fwd is not None:
-                        gpu_drizzle.add(img_data, H_canvas, weight,
-                                        residual=(fwd.grid, fwd.cell))
-                    else:
-                        gpu_drizzle.add(img_data, H_canvas, weight)
-                elif fwd is not None:
-                    # projective kernel, plus the polynomial's leftover grid
-                    drizzle_buffer, coverage_buffer = deposit_func(
-                        img_data, H_canvas, drizzle_buffer, coverage_buffer,
-                        scale_factor, drop_shrink, weight, _kcode, float(gauss_sigma),
-                        res=fwd.grid, res_cell=fwd.cell
-                    )
-                elif deposit_func is drizzle_deposit_numba_naive:
-                    drizzle_buffer, coverage_buffer = deposit_func(
-                        img_data, A23, drizzle_buffer, coverage_buffer,
-                        scale_factor, weight
-                    )
-
-                elif deposit_func is drizzle_deposit_color_naive:
-                    drizzle_buffer, coverage_buffer = deposit_func(
-                        img_data, A23, drizzle_buffer, coverage_buffer,
-                        scale_factor, drop_shrink, weight
-                    )
-
+                if _rgb_s is None:
+                    _deposit(img_data, H_canvas, weight, fwd)
                 else:
-                    # kernel mono OR kernel color — projective kernels take a 3x3
-                    drizzle_buffer, coverage_buffer = deposit_func(
-                        img_data, H_canvas, drizzle_buffer, coverage_buffer,
-                        scale_factor, drop_shrink, weight, _kcode, float(gauss_sigma)
-                    )
+                    # One channel at a time, the others 0.0: both kernels skip
+                    # a 0.0 sample per channel (no-data), so each pass adds one
+                    # channel and its coverage, placed with its own shift.
+                    for _c in range(3):
+                        _one = np.zeros(img_data.shape, dtype=np.float32)
+                        _one[..., _c] = img_data[..., _c]
+                        _Hc = (np.asarray(H_canvas, np.float64)
+                               @ _sra.shift_3x3(_rgb_s[_c])).astype(np.float32)
+                        _deposit(_one, _Hc, weight, fwd)
+                        del _one
 
+            if rgb_shifted:
+                log(f"🌈 Drizzle for '{group_key}': {rgb_shifted} of {len(entries)} frame(s) "
+                    f"placed with their own red and blue shift.")
             if poly_direct or poly_registered:
                 _pmsg = (f"🧭 Polynomial registration for '{group_key}': {poly_direct} "
                          f"frame(s) drizzled from their original pixels")
@@ -45361,6 +45531,9 @@ class StackingSuiteDialog(QDialog):
 
         is_mono_driz = (final_drizzle.ndim == 2)
         final_drizzle = self._normalize_stack_01(final_drizzle)
+        # colour masters: red and blue onto green (Align colour channels)
+        final_drizzle = self._rgb_align_master(
+            final_drizzle, hdr_orig, label=f"'{group_key}' drizzle master", status_cb=log)
 
         # ── NEW: upscale fix (normalization + drizzle factor) → ensure WCS CD
         # matrix → plate solve. Drizzle multiplies the image geometry by

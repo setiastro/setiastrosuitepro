@@ -28498,3 +28498,19 @@ _ADDITIONS_2026_12_26_STRETCH_CHIP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_STRETCH_CHIP.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: Stacking Suite - Align colour channels (Off / On the master / Every frame + the master).
+_ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
+    'StackingSuiteDialog': {
+        'Align colour channels:': 'Вирівнювати колірні канали:',
+        'On the master': 'На майстер-кадрі',
+        'Every frame + the master': 'Кожен кадр + майстер-кадр',
+        "Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.\n\nOn the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.\n\nEvery frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.": "Лише кольорові стеки (one-shot-color). Червоний і синій лягають трохи повз зелений: латеральний хроматизм об'єктива чи коректора, однаковий у кожному кадрі, і атмосферна дисперсія, що змінюється, коли об'єкт опускається.\n\nНа майстер-кадрі: підгонка EDGE з RGB Align на готовому майстер-кадрі. Швидко; прибирає частину від об'єктива та середню дисперсію за ніч.\n\nКожен кадр + майстер-кадр: додатково вимірює червоний і синій відносно зеленого в кожному кадрі та зсуває їх усередині перетворення реєстрації цього кадру, тож нічого не передискретизується двічі, а дисперсія, що змінювалася протягом ночі, не розмазує колір. Реєстрація триває довше, а drizzle розкладає кожен канал окремо.",
+        'colour channels aligned on the master': 'колірні канали вирівняно на майстер-кадрі',
+        'colour channels aligned per frame': 'колірні канали вирівняно по кадрах',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

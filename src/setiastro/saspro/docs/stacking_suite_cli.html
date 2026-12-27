@@ -78,6 +78,7 @@ setiastrosuitepro stack -i ./M42 -o ./M42/stacking --list</div>
   <tr><td><code>--drizzle 1|2|3</code><br><code>--no-drizzle</code></td><td>Also drizzle each master at that scale, or not.</td></tr>
   <tr><td><code>--weighting MODE</code></td><td><code>balanced</code>, <code>psf</code>, <code>snr</code> or <code>stars</code>.</td></tr>
   <tr><td><code>--autocrop</code><br><code>--no-autocrop</code></td><td>Also save an auto-cropped copy of each master, or not.</td></tr>
+  <tr><td><code>--rgb-align WHERE</code></td><td>Colour stacks: align red and blue onto green. <code>off</code>; <code>master</code> (RGB Align's EDGE fit on each colour master); or <code>frames</code> (also each frame's own shift, folded into its registration warp). See <b>Align colour channels</b> in the Stacking Suite help.</td></tr>
   <tr><td><code>--set KEY=VALUE</code></td><td>Any other setting, by its key as Export Settings writes it (<code>stacking/</code> may be left off), for example <code>--set sigma_high=2.5</code>. May be given more than once.</td></tr>
 </table>
 <p>The master lists saved in the window and a reference frame picked by hand are not carried over: a run uses only the frames and masters it is given.</p>

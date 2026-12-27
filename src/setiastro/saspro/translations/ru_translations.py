@@ -27984,3 +27984,19 @@ _ADDITIONS_2026_12_26_STRETCH_CHIP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_STRETCH_CHIP.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: Stacking Suite - Align colour channels (Off / On the master / Every frame + the master).
+_ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
+    'StackingSuiteDialog': {
+        'Align colour channels:': 'Выравнивать цветовые каналы:',
+        'On the master': 'На мастере',
+        'Every frame + the master': 'Каждый кадр + мастер',
+        "Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.\n\nOn the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.\n\nEvery frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.": 'Только цветные стеки (one-shot-color). Красный и синий ложатся немного мимо зелёного: латеральный хроматизм объектива или корректора, одинаковый в каждом кадре, и атмосферная дисперсия, которая меняется по мере того, как объект опускается.\n\nНа мастере: подгонка EDGE из RGB Align на готовом мастере. Быстро; убирает часть от объектива и среднюю дисперсию за ночь.\n\nКаждый кадр + мастер: дополнительно измеряет красный и синий относительно зелёного в каждом кадре и сдвигает их внутри преобразования регистрации этого кадра, так что ничего не передискретизируется дважды, а дисперсия, менявшаяся в течение ночи, не размазывает цвет. Регистрация занимает больше времени, а drizzle раскладывает каждый канал отдельно.',
+        'colour channels aligned on the master': 'цветовые каналы выровнены на мастере',
+        'colour channels aligned per frame': 'цветовые каналы выровнены по кадрам',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

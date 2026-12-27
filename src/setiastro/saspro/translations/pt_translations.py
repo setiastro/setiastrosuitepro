@@ -28203,3 +28203,19 @@ _ADDITIONS_2026_12_26_STRETCH_CHIP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_STRETCH_CHIP.items():
     TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: Stacking Suite - Align colour channels (Off / On the master / Every frame + the master).
+_ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
+    'StackingSuiteDialog': {
+        'Align colour channels:': 'Alinhar canais de cor:',
+        'On the master': 'No master',
+        'Every frame + the master': 'Cada quadro + o master',
+        "Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.\n\nOn the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.\n\nEvery frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.": 'Apenas empilhamentos coloridos (one-shot-color). O vermelho e o azul ficam um pouco fora do verde: cor lateral da lente ou do corretor, igual em todos os quadros, e dispersão atmosférica, que muda à medida que o alvo desce.\n\nNo master: o ajuste EDGE do RGB Align no master pronto. Rápido; remove a parte da lente e a dispersão média da noite.\n\nCada quadro + o master: também mede o vermelho e o azul em relação ao verde em cada quadro e os move dentro da transformação de registro desse quadro, para que nada seja reamostrado duas vezes e a dispersão que mudou ao longo da noite não borre a cor. O registro demora mais, e o drizzle deposita cada canal separadamente.',
+        'colour channels aligned on the master': 'canais de cor alinhados no master',
+        'colour channels aligned per frame': 'canais de cor alinhados por quadro',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

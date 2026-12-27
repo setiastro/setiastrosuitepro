@@ -38422,6 +38422,38 @@ so a re-stack does not pay it again.</source>
       <source>Keep Running</source>
       <translation>继续运行</translation>
     </message>
+    <message>
+      <source>Align colour channels:</source>
+      <translation>对齐颜色通道:</translation>
+    </message>
+    <message>
+      <source>On the master</source>
+      <translation>在主场上</translation>
+    </message>
+    <message>
+      <source>Every frame + the master</source>
+      <translation>每帧 + 主场</translation>
+    </message>
+    <message>
+      <source>Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.
+
+On the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.
+
+Every frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.</source>
+      <translation>仅限彩色（单次彩色）叠加。红色和蓝色会稍微偏离绿色：来自镜头或校正镜的横向色差（每帧相同），以及随目标下沉而变化的大气色散。
+
+在主场上：对完成的主场做 RGB Align 的 EDGE 拟合。速度快；去除镜头部分和整夜的平均色散。
+
+每帧 + 主场：另外在每一帧上测量红色和蓝色相对于绿色的偏移，并在该帧的配准变换中移动它们，因此不会重复重采样，整夜变化的色散也不会使颜色模糊。配准耗时更长，drizzle 会分别放置每个通道。</translation>
+    </message>
+    <message>
+      <source>colour channels aligned on the master</source>
+      <translation>颜色通道已在主场上对齐</translation>
+    </message>
+    <message>
+      <source>colour channels aligned per frame</source>
+      <translation>颜色通道已逐帧对齐</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

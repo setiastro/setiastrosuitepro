@@ -38152,6 +38152,38 @@ so a re-stack does not pay it again.</source>
       <source>Keep Running</source>
       <translation>चलने दें</translation>
     </message>
+    <message>
+      <source>Align colour channels:</source>
+      <translation>रंग चैनल संरेखित करें:</translation>
+    </message>
+    <message>
+      <source>On the master</source>
+      <translation>मास्टर पर</translation>
+    </message>
+    <message>
+      <source>Every frame + the master</source>
+      <translation>हर फ़्रेम + मास्टर</translation>
+    </message>
+    <message>
+      <source>Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.
+
+On the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.
+
+Every frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.</source>
+      <translation>केवल रंगीन (वन-शॉट-कलर) स्टैक। लाल और नीला हरे से थोड़ा हटकर पड़ते हैं: लेंस या करेक्टर का पार्श्व रंग-दोष, जो हर फ़्रेम में एक जैसा होता है, और वायुमंडलीय विक्षेपण, जो लक्ष्य के नीचे जाने के साथ बदलता है।
+
+मास्टर पर: तैयार मास्टर पर RGB Align का EDGE फ़िट। तेज़; यह लेंस वाला हिस्सा और रात का औसत विक्षेपण हटाता है।
+
+हर फ़्रेम + मास्टर: हर फ़्रेम पर लाल और नीले को हरे के सापेक्ष भी मापता है और उन्हें उस फ़्रेम के पंजीकरण वार्प के भीतर खिसकाता है, ताकि कुछ भी दो बार पुनः-सैंपल न हो और रात भर बदला विक्षेपण रंग को न फैलाए। पंजीकरण में अधिक समय लगता है, और ड्रिज़ल हर चैनल को अलग से रखता है।</translation>
+    </message>
+    <message>
+      <source>colour channels aligned on the master</source>
+      <translation>रंग चैनल मास्टर पर संरेखित</translation>
+    </message>
+    <message>
+      <source>colour channels aligned per frame</source>
+      <translation>रंग चैनल प्रति फ़्रेम संरेखित</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

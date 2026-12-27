@@ -40258,6 +40258,38 @@ così un nuovo stacking non deve ripeterlo.</translation>
       <source>Keep Running</source>
       <translation>Lascia in esecuzione</translation>
     </message>
+    <message>
+      <source>Align colour channels:</source>
+      <translation>Allinea canali colore:</translation>
+    </message>
+    <message>
+      <source>On the master</source>
+      <translation>Sul master</translation>
+    </message>
+    <message>
+      <source>Every frame + the master</source>
+      <translation>Ogni fotogramma + il master</translation>
+    </message>
+    <message>
+      <source>Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.
+
+On the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.
+
+Every frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.</source>
+      <translation>Solo stack a colori (one-shot-color). Rosso e blu cadono un po' fuori dal verde: colore laterale dell'obiettivo o del correttore, uguale in ogni fotogramma, e dispersione atmosferica, che cambia mentre il soggetto scende.
+
+Sul master: il fit EDGE di RGB Align sul master finito. Veloce; rimuove la parte dell'obiettivo e la dispersione media della notte.
+
+Ogni fotogramma + il master: misura anche rosso e blu rispetto al verde su ogni fotogramma e li sposta dentro la trasformazione di registrazione di quel fotogramma, così nulla viene ricampionato due volte e la dispersione cambiata durante la notte non sbava il colore. La registrazione richiede più tempo, e il drizzle deposita ogni canale separatamente.</translation>
+    </message>
+    <message>
+      <source>colour channels aligned on the master</source>
+      <translation>canali colore allineati sul master</translation>
+    </message>
+    <message>
+      <source>colour channels aligned per frame</source>
+      <translation>canali colore allineati per fotogramma</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

@@ -28273,3 +28273,19 @@ _ADDITIONS_2026_12_26_STRETCH_CHIP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_STRETCH_CHIP.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: Stacking Suite - Align colour channels (Off / On the master / Every frame + the master).
+_ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
+    'StackingSuiteDialog': {
+        'Align colour channels:': 'Panga chaneli za rangi:',
+        'On the master': 'Kwenye master',
+        'Every frame + the master': 'Kila fremu + master',
+        "Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.\n\nOn the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.\n\nEvery frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.": 'Kwa mirundiko ya rangi (one-shot-color) pekee. Nyekundu na bluu huangukia kidogo nje ya kijani: rangi ya pembeni kutoka kwa lenzi au kirekebishaji, sawa katika kila fremu, na mtawanyiko wa angahewa, unaobadilika kadiri lengo linavyoshuka.\n\nKwenye master: ulinganishaji wa EDGE wa RGB Align kwenye master iliyokamilika. Haraka; huondoa sehemu ya lenzi na wastani wa mtawanyiko wa usiku.\n\nKila fremu + master: pia hupima nyekundu na bluu dhidi ya kijani kwenye kila fremu na kuzisogeza ndani ya ugeuzaji wa registration wa fremu hiyo, hivyo hakuna kinachosampuliwa upya mara mbili na mtawanyiko uliobadilika usiku kucha haupakai rangi. Registration huchukua muda mrefu zaidi, na drizzle huweka kila chaneli kando.',
+        'colour channels aligned on the master': 'chaneli za rangi zimepangwa kwenye master',
+        'colour channels aligned per frame': 'chaneli za rangi zimepangwa kwa kila fremu',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

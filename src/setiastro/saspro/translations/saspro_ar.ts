@@ -39378,6 +39378,38 @@ so a re-stack does not pay it again.</source>
       <source>Keep Running</source>
       <translation>متابعة التشغيل</translation>
     </message>
+    <message>
+      <source>Align colour channels:</source>
+      <translation>محاذاة قنوات الألوان:</translation>
+    </message>
+    <message>
+      <source>On the master</source>
+      <translation>على master</translation>
+    </message>
+    <message>
+      <source>Every frame + the master</source>
+      <translation>كل إطار + master</translation>
+    </message>
+    <message>
+      <source>Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.
+
+On the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.
+
+Every frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.</source>
+      <translation>لتكديسات الألوان (one-shot-color) فقط. يقع الأحمر والأزرق بعيدًا قليلًا عن الأخضر: الزيغ اللوني الجانبي من العدسة أو المصحح، وهو نفسه في كل إطار، والتشتت الجوي الذي يتغير مع انخفاض الهدف.
+
+على master: ملاءمة EDGE من RGB Align على ملف master النهائي. سريع؛ يزيل جزء العدسة ومتوسط تشتت الليلة.
+
+كل إطار + master: يقيس أيضًا الأحمر والأزرق مقابل الأخضر في كل إطار ويحركهما داخل تحويل محاذاة ذلك الإطار، فلا يُعاد أخذ العينات مرتين ولا يلطّخ التشتت الذي تغير خلال الليل اللون. تستغرق المحاذاة وقتًا أطول، ويضع drizzle كل قناة على حدة.</translation>
+    </message>
+    <message>
+      <source>colour channels aligned on the master</source>
+      <translation>قنوات الألوان محاذاة على master</translation>
+    </message>
+    <message>
+      <source>colour channels aligned per frame</source>
+      <translation>قنوات الألوان محاذاة لكل إطار</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

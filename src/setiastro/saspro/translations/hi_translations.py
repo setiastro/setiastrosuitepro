@@ -28106,3 +28106,19 @@ _ADDITIONS_2026_12_26_STRETCH_CHIP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_STRETCH_CHIP.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: Stacking Suite - Align colour channels (Off / On the master / Every frame + the master).
+_ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
+    'StackingSuiteDialog': {
+        'Align colour channels:': 'रंग चैनल संरेखित करें:',
+        'On the master': 'मास्टर पर',
+        'Every frame + the master': 'हर फ़्रेम + मास्टर',
+        "Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.\n\nOn the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.\n\nEvery frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.": 'केवल रंगीन (वन-शॉट-कलर) स्टैक। लाल और नीला हरे से थोड़ा हटकर पड़ते हैं: लेंस या करेक्टर का पार्श्व रंग-दोष, जो हर फ़्रेम में एक जैसा होता है, और वायुमंडलीय विक्षेपण, जो लक्ष्य के नीचे जाने के साथ बदलता है।\n\nमास्टर पर: तैयार मास्टर पर RGB Align का EDGE फ़िट। तेज़; यह लेंस वाला हिस्सा और रात का औसत विक्षेपण हटाता है।\n\nहर फ़्रेम + मास्टर: हर फ़्रेम पर लाल और नीले को हरे के सापेक्ष भी मापता है और उन्हें उस फ़्रेम के पंजीकरण वार्प के भीतर खिसकाता है, ताकि कुछ भी दो बार पुनः-सैंपल न हो और रात भर बदला विक्षेपण रंग को न फैलाए। पंजीकरण में अधिक समय लगता है, और ड्रिज़ल हर चैनल को अलग से रखता है।',
+        'colour channels aligned on the master': 'रंग चैनल मास्टर पर संरेखित',
+        'colour channels aligned per frame': 'रंग चैनल प्रति फ़्रेम संरेखित',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

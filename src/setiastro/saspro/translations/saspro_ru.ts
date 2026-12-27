@@ -35358,6 +35358,38 @@ so a re-stack does not pay it again.</source>
       <source>Keep Running</source>
       <translation>Продолжить работу</translation>
     </message>
+    <message>
+      <source>Align colour channels:</source>
+      <translation>Выравнивать цветовые каналы:</translation>
+    </message>
+    <message>
+      <source>On the master</source>
+      <translation>На мастере</translation>
+    </message>
+    <message>
+      <source>Every frame + the master</source>
+      <translation>Каждый кадр + мастер</translation>
+    </message>
+    <message>
+      <source>Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.
+
+On the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.
+
+Every frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.</source>
+      <translation>Только цветные стеки (one-shot-color). Красный и синий ложатся немного мимо зелёного: латеральный хроматизм объектива или корректора, одинаковый в каждом кадре, и атмосферная дисперсия, которая меняется по мере того, как объект опускается.
+
+На мастере: подгонка EDGE из RGB Align на готовом мастере. Быстро; убирает часть от объектива и среднюю дисперсию за ночь.
+
+Каждый кадр + мастер: дополнительно измеряет красный и синий относительно зелёного в каждом кадре и сдвигает их внутри преобразования регистрации этого кадра, так что ничего не передискретизируется дважды, а дисперсия, менявшаяся в течение ночи, не размазывает цвет. Регистрация занимает больше времени, а drizzle раскладывает каждый канал отдельно.</translation>
+    </message>
+    <message>
+      <source>colour channels aligned on the master</source>
+      <translation>цветовые каналы выровнены на мастере</translation>
+    </message>
+    <message>
+      <source>colour channels aligned per frame</source>
+      <translation>цветовые каналы выровнены по кадрам</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

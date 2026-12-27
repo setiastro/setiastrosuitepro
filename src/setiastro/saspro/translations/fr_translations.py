@@ -28476,3 +28476,19 @@ _ADDITIONS_2026_12_26_STRETCH_CHIP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_STRETCH_CHIP.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: Stacking Suite - Align colour channels (Off / On the master / Every frame + the master).
+_ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
+    'StackingSuiteDialog': {
+        'Align colour channels:': 'Aligner les canaux couleur :',
+        'On the master': 'Sur le master',
+        'Every frame + the master': 'Chaque image + le master',
+        "Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.\n\nOn the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.\n\nEvery frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.": "Empilements couleur (one-shot-color) uniquement. Le rouge et le bleu tombent un peu à côté du vert : chromatisme latéral de l'objectif ou du correcteur, identique sur chaque image, et dispersion atmosphérique, qui change à mesure que la cible descend.\n\nSur le master : l'ajustement EDGE de RGB Align sur le master terminé. Rapide ; il retire la part de l'objectif et la dispersion moyenne de la nuit.\n\nChaque image + le master : mesure aussi le rouge et le bleu par rapport au vert sur chaque image et les déplace dans la transformation d'alignement de cette image, si bien que rien n'est rééchantillonné deux fois et qu'une dispersion qui a changé pendant la nuit ne bave pas sur la couleur. L'alignement prend plus de temps, et le drizzle place chaque canal séparément.",
+        'colour channels aligned on the master': 'canaux couleur alignés sur le master',
+        'colour channels aligned per frame': 'canaux couleur alignés par image',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

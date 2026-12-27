@@ -28210,3 +28210,19 @@ _ADDITIONS_2026_12_26_STRETCH_CHIP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_STRETCH_CHIP.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: Stacking Suite - Align colour channels (Off / On the master / Every frame + the master).
+_ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
+    'StackingSuiteDialog': {
+        'Align colour channels:': '对齐颜色通道:',
+        'On the master': '在主场上',
+        'Every frame + the master': '每帧 + 主场',
+        "Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.\n\nOn the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.\n\nEvery frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.": '仅限彩色（单次彩色）叠加。红色和蓝色会稍微偏离绿色：来自镜头或校正镜的横向色差（每帧相同），以及随目标下沉而变化的大气色散。\n\n在主场上：对完成的主场做 RGB Align 的 EDGE 拟合。速度快；去除镜头部分和整夜的平均色散。\n\n每帧 + 主场：另外在每一帧上测量红色和蓝色相对于绿色的偏移，并在该帧的配准变换中移动它们，因此不会重复重采样，整夜变化的色散也不会使颜色模糊。配准耗时更长，drizzle 会分别放置每个通道。',
+        'colour channels aligned on the master': '颜色通道已在主场上对齐',
+        'colour channels aligned per frame': '颜色通道已逐帧对齐',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

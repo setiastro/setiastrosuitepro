@@ -28188,3 +28188,19 @@ _ADDITIONS_2026_12_26_STRETCH_CHIP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_STRETCH_CHIP.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: Stacking Suite - Align colour channels (Off / On the master / Every frame + the master).
+_ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
+    'StackingSuiteDialog': {
+        'Align colour channels:': 'Farbkanäle ausrichten:',
+        'On the master': 'Auf dem Master',
+        'Every frame + the master': 'Jedes Bild + der Master',
+        "Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.\n\nOn the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.\n\nEvery frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.": 'Nur Farbstapel (One-Shot-Color). Rot und Blau liegen etwas neben Grün: Farbquerfehler von Objektiv oder Korrektor, in jedem Bild gleich, und atmosphärische Dispersion, die sich ändert, während das Objekt sinkt.\n\nAuf dem Master: die EDGE-Anpassung von RGB Align auf dem fertigen Master. Schnell; sie entfernt den Objektivanteil und die mittlere Dispersion der Nacht.\n\nJedes Bild + der Master: misst zusätzlich in jedem Bild Rot und Blau gegen Grün und verschiebt sie innerhalb der Registrierungs-Transformation dieses Bildes, sodass nichts zweimal neu abgetastet wird und eine im Lauf der Nacht veränderte Dispersion die Farbe nicht verschmiert. Die Registrierung dauert länger, und Drizzle setzt jeden Kanal einzeln ab.',
+        'colour channels aligned on the master': 'Farbkanäle auf dem Master ausgerichtet',
+        'colour channels aligned per frame': 'Farbkanäle pro Bild ausgerichtet',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

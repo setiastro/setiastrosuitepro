@@ -28138,3 +28138,19 @@ _ADDITIONS_2026_12_26_STRETCH_CHIP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_STRETCH_CHIP.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: Stacking Suite - Align colour channels (Off / On the master / Every frame + the master).
+_ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
+    'StackingSuiteDialog': {
+        'Align colour channels:': 'カラーチャンネルを揃える:',
+        'On the master': 'マスターで',
+        'Every frame + the master': '各フレーム + マスター',
+        "Colour (one-shot-colour) stacks only. Red and blue land a little off green: lateral colour from the lens or corrector, the same in every frame, and atmospheric dispersion, which changes as the target sinks.\n\nOn the master: RGB Align's EDGE fit on the finished master. Fast; it removes the lens part and the night's average dispersion.\n\nEvery frame + the master: also measures red and blue against green on every frame and moves them inside that frame's registration warp, so nothing is resampled twice and dispersion that changed through the night does not smear the colour. Registration takes longer, and drizzle places each channel separately.": 'カラー（ワンショットカラー）スタックのみ。赤と青は緑から少しずれます。原因は、レンズやコレクターの倍率色収差（どのフレームでも同じ）と、対象が沈むにつれて変わる大気分散です。\n\nマスターで: 完成したマスターに RGB Align の EDGE フィットをかけます。高速で、レンズ由来の分と一晩の平均的な分散を取り除きます。\n\n各フレーム + マスター: さらに各フレームで赤と青を緑に対して測定し、そのフレームの位置合わせ変換の中で移動させます。再サンプリングは一度だけで、夜の間に変化した分散が色をにじませることもありません。位置合わせに時間がかかり、ドリズルは各チャンネルを個別に配置します。',
+        'colour channels aligned on the master': 'カラーチャンネル: マスターで整列',
+        'colour channels aligned per frame': 'カラーチャンネル: フレームごとに整列',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

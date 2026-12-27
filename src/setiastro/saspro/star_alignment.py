@@ -5760,7 +5760,16 @@ def _finalize_write_job(args):
 
     Returns (orig_path, out_path or "", msg, success, drizzle_tuple or None)
     drizzle_tuple = (kind, matrix_or_None)
+
+    A 14th argument, 1, measures the shift of red and blue against green on
+    a colour frame and folds it into the warp (stacking_rgb_align, "frames");
+    2 also measures it on the frame's raw CFA samples (the _n_cfa.fit sibling
+    CFA drizzle deposits) and stamps that too.
     """
+    rgb_frames = 0
+    if isinstance(args, (tuple, list)) and len(args) == 14:
+        rgb_frames = int(args[13] or 0)
+        args = tuple(args[:13])
     try:
         (orig_path, align_model, ref_shape, ref_npy_path,
          affine_2x3, h_reproj, output_directory,
@@ -5844,6 +5853,52 @@ def _finalize_write_job(args):
         src_gray_full, img = _scrub_detect_and_warp(img)
         # four full-frame passes over 187 MB: int scaling, the gray reduction,
         # two nan_to_num and this copy. Cheap individually, not collectively.
+
+        # Colour channels (SASPRO_RGB_ALIGN_FRAMES_V1): where red and blue sit
+        # against green on THIS frame (atmospheric dispersion changes all
+        # night). The warp below moves each channel by its own shift on top of
+        # the registration, so each is still resampled once; drizzle reads the
+        # shift back from the aligned frame's SASRGB* cards.
+        _rgb_s = None
+        try:
+            from setiastro.saspro import stacking_rgb_align as _sra
+            _sra.clear_cards(hdr)
+            if rgb_frames and img.ndim == 3 and img.shape[2] == 3:
+                _sh, _sh_note = _sra.measure_channel_shifts(img)
+                if _sh is not None:
+                    _rgb_s = _sra.channel_shift_list(_sh)
+                    _sra.write_cards(hdr, _sh)
+                    dbg(f"🌈 Colour shift on {os.path.basename(orig_path)}: "
+                        f"{_sra.describe_shifts(_sh, img.shape)}")
+                else:
+                    dbg(f"🌈 Colour shift not measured on {os.path.basename(orig_path)} "
+                        f"({_sh_note}); its channels are registered together")
+        except Exception as _e_rgb:
+            _rgb_s = None
+            dbg(f"⚠️ Colour shift failed on {os.path.basename(orig_path)}: {_e_rgb}")
+        if rgb_frames >= 2 and img.ndim == 3 and img.shape[2] == 3:
+            # CFA drizzle deposits the raw samples, whose shift a
+            # colour-difference debayer (RCD) has partly hidden in img
+            try:
+                from setiastro.saspro import stacking_rgb_align as _sra
+                _b, _x = os.path.splitext(orig_path)
+                _sib = (_b + "_cfa" + _x) if _b.endswith("_n") else (_b + "_n_cfa" + _x)
+                if os.path.exists(_sib):
+                    with _open_frame_fits(_sib) as _hd:
+                        _sp = _hwc_from_fits_data(np.asarray(_hd[0].data, dtype=np.float32))
+                    if _sp.ndim == 3 and _sp.shape[2] == 3:
+                        _shc, _shc_note = _sra.measure_channel_shifts(_sra.densify_cfa(_sp))
+                        if _shc is not None:
+                            _sra.write_cards(hdr, _shc, cfa=True)
+                            dbg(f"🌈 Colour shift on the raw CFA samples of "
+                                f"{os.path.basename(orig_path)} (CFA drizzle): "
+                                f"{_sra.describe_shifts(_shc, _sp.shape)}")
+                        else:
+                            dbg(f"🌈 Colour shift not measured on the raw CFA samples of "
+                                f"{os.path.basename(orig_path)} ({_shc_note})")
+            except Exception as _e_cfa:
+                dbg(f"⚠️ Colour shift on the raw CFA samples failed for "
+                    f"{os.path.basename(orig_path)}: {_e_cfa}")
 
         # Satellite sidecar masks retired: trail pixels are baked to 0.0 at
         # calibration and treated as no-data through integration, so there is no
@@ -6089,9 +6144,23 @@ def _finalize_write_job(args):
         # them. cv2.warpAffine/warpPerspective/remap handle up to 4
         # channels natively. For >4 channels we fall back to
         # `_warp_hwc_antiring`, which still shares one cross-channel mask.
+        # A measured colour shift: each channel warped with its own copy of the
+        # transform, stacked back. One call of _warp_antiring still sees all
+        # three channels, so its star mask is shared as described above.
+        def _per_channel(ch, warp_one):
+            if _rgb_s is None or ch.ndim != 3 or ch.shape[2] != 3:
+                return None
+            return np.dstack([warp_one(np.ascontiguousarray(ch[..., c]), _rgb_s[c])
+                              for c in range(3)])
+
         if kind in ("affine", "similarity"):
             A = np.asarray(X, np.float64).reshape(2, 3)
             def _wa(ch, flags):
+                out = _per_channel(ch, lambda c1, s: cv2.warpAffine(
+                    c1, _sra.compose_affine(A, s), (Ww, Hh), flags=flags,
+                    borderMode=_BMODE, borderValue=_BVAL))
+                if out is not None:
+                    return out
                 return cv2.warpAffine(ch, A, (Ww, Hh), flags=flags,
                                       borderMode=_BMODE, borderValue=_BVAL)
             if is_mono:
@@ -6117,6 +6186,11 @@ def _finalize_write_job(args):
         elif kind == "homography":
             Hm = np.asarray(X, np.float64).reshape(3, 3)
             def _wp(ch, flags):
+                out = _per_channel(ch, lambda c1, s: cv2.warpPerspective(
+                    c1, _sra.compose_3x3(Hm, s), (Ww, Hh), flags=flags,
+                    borderMode=_BMODE, borderValue=_BVAL))
+                if out is not None:
+                    return out
                 return cv2.warpPerspective(ch, Hm, (Ww, Hh), flags=flags,
                                            borderMode=_BMODE, borderValue=_BVAL)
             if is_mono:
@@ -6142,6 +6216,14 @@ def _finalize_write_job(args):
         elif kind in ("poly3", "poly4"):
             map_x, map_y = X
             def _wr(ch, flags):
+                # the maps say where in the frame each reference pixel is read;
+                # a channel's content sits s further on
+                out = _per_channel(ch, lambda c1, s: cv2.remap(
+                    c1, (map_x + np.float32(s[0])) if s[0] else map_x,
+                    (map_y + np.float32(s[1])) if s[1] else map_y, flags,
+                    borderMode=_BMODE, borderValue=_BVAL))
+                if out is not None:
+                    return out
                 return cv2.remap(ch, map_x, map_y, flags,
                                  borderMode=_BMODE, borderValue=_BVAL)
             if is_mono:
@@ -7893,6 +7975,9 @@ class StarRegistrationThread(QThread):
                 float(getattr(self, "min_fwhm", 1.2)),
                 float(getattr(self, "max_ellipticity", 0.6)),
                 int(getattr(self, "solve_downsample", 3)),
+                # the Stacking Suite sets this for "Align colour channels:
+                # every frame" (stacking_rgb_align)
+                int(getattr(self, "rgb_shift_frames", 0) or 0),
             ))
         self.progress_update.emit(f"📝 Finalizing aligned outputs with {finalize_workers} processes…")
 
