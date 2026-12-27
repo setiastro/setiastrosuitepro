@@ -235,6 +235,53 @@ files = [
 ]
 
 [[package]]
+name = "asdf"
+version = "5.3.1"
+description = "Python implementation of the ASDF Standard"
+optional = false
+python-versions = ">=3.10"
+groups = ["main"]
+files = [
+    {file = "asdf-5.3.1-py3-none-any.whl", hash = "sha256:ebb44af31fe347848aa2e38c5bdfb06f757e9c12bd93addf3175882cd18fb730"},
+    {file = "asdf-5.3.1.tar.gz", hash = "sha256:c96c936cb65e75d8778d889f274f79ac90464a9ef2e7b794227dc204235fdcdf"},
+]
+
+[package.dependencies]
+asdf-standard = ">=1.1.0"
+attrs = ">=22.2.0"
+importlib-metadata = {version = ">=4.11.4", markers = "python_version <= \"3.11\""}
+jmespath = ">=0.6.2"
+numpy = ">=1.22"
+packaging = ">=19"
+pyyaml = ">=6.0"
+semantic_version = ">=2.8"
+
+[package.extras]
+all = ["asdf[http]", "asdf[lz4]"]
+benchmark = ["asdf[tests]", "pytest-benchmark"]
+docs = ["furo", "graphviz", "sphinx-asdf (>=0.2.2)", "sphinx-inline-tabs", "tomli ; python_version < \"3.11\""]
+http = ["fsspec[http] (>=2022.8.2)"]
+lz4 = ["lz4 (>=0.10)"]
+test = ["asdf[tests]"]
+tests = ["asdf[all]", "psutil", "pytest (>=8)", "syrupy (>=5.1)"]
+
+[[package]]
+name = "asdf-standard"
+version = "1.5.0"
+description = "The ASDF Standard schemas"
+optional = false
+python-versions = ">=3.10"
+groups = ["main"]
+files = [
+    {file = "asdf_standard-1.5.0-py3-none-any.whl", hash = "sha256:487d192c5eb1335a62c07a88d82503e1fe57911c0876ee183cf572d385f97213"},
+    {file = "asdf_standard-1.5.0.tar.gz", hash = "sha256:5942caf7d143f39f72f634484373c7f40ce48571d1db3c271e13858e33fe5966"},
+]
+
+[package.extras]
+docs = ["docutils", "furo", "graphviz", "sphinx (>=4.0)", "sphinx-asdf (>=0.1.3)", "tomli ; python_version < \"3.11\""]
+test = ["asdf (>=3.0.0)", "packaging (>=16.0)", "pytest", "pytest-asdf-plugin", "pyyaml"]
+
+[[package]]
 name = "astropy"
 version = "6.1.7"
 description = "Astronomy and astrophysics core library"
@@ -5124,6 +5171,22 @@ cryptography = ">=2.0"
 jeepney = ">=0.6"
 
 [[package]]
+name = "semantic-version"
+version = "2.10.0"
+description = "A library implementing the 'SemVer' scheme."
+optional = false
+python-versions = ">=2.7"
+groups = ["main"]
+files = [
+    {file = "semantic_version-2.10.0-py2.py3-none-any.whl", hash = "sha256:de78a3b8e0feda74cabc54aab2da702113e33ac9d9eb9d2389bcf1f58b7d9177"},
+    {file = "semantic_version-2.10.0.tar.gz", hash = "sha256:bdabb6d336998cbb378d4b9db3a4b56a1e3235701dc05ea2690d9a997ed5041c"},
+]
+
+[package.extras]
+dev = ["Django (>=1.11)", "check-manifest", "colorama (<=0.4.1) ; python_version == \"3.4\"", "coverage", "flake8", "nose2", "readme-renderer (<25.0) ; python_version == \"3.4\"", "tox", "wheel", "zest.releaser[recommended]"]
+doc = ["Sphinx", "sphinx-rtd-theme"]
+
+[[package]]
 name = "sep"
 version = "1.4.1"
 description = "Astronomical source extraction and photometry library"
@@ -6029,4 +6092,4 @@ cffi = ["cffi (>=1.17,<2.0) ; platform_python_implementation != \"PyPy\" and pyt
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.10,<3.15"
-content-hash = "269eed6863f31c044d6a7a368acd101cc81845f5124e83d589b072c32db5153f"
+content-hash = "a9e9207adfd42d557fcc4d9a4c15c0a6ffe0af8ad39366189157d09f03b4f378"
