@@ -62,6 +62,10 @@ FOLD_RATIO = 3.0                          # ... the cross this many times anythi
 FOLD_MADS = 3.0                           # ... and this many times the angle-to-angle spread (half of PEAK_MADS:
                                           # four arms together)
 R_MAX = 600
+STAR_MED = 2.0                            # (12-27) one decision per star: its typical arm (the second faintest) reads this
+STAR_HI = 4.0                             # many sigma per pixel; an arm over this many times it is a neighbour's light
+JOIN_R0, JOIN_R1 = 0.15, 0.45             # (12-27) _given_join near the core: nothing where the arm stands under 0.15 x
+                                          # the star's round light, all of it from 0.45 x
 
 
 def _lum(a):
@@ -528,7 +532,24 @@ def _lum_frame(a):
     return _rows(lambda sl: a[sl].mean(axis=2), a.shape[:2])
 
 
-def _given_join(L, Lo_net, y, x, a, core, r0, end, q, bl, bad, sig_q, half):
+def _radial(Limg, y, x, a, n):
+    """(12-27) The star's round light 0 .. n - 1 px from it: the median over 24 directions around it, the nearest
+    7.5 deg off the arm at angle a (a neighbour, or a cross's arms, on some of them do not count)."""
+    th = np.radians(a + 7.5 + 15.0 * np.arange(24, dtype=np.float32))[:, None]
+    rr = np.arange(n, dtype=np.float32)[None, :]
+    v = cv2.remap(Limg, (x + rr * np.cos(th)).astype(np.float32), (y + rr * np.sin(th)).astype(np.float32),
+                  cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    return np.median(v, axis=0).astype(np.float32)
+
+
+def _is_line(p):
+    """(12-27) A cross profile (+-FILL_HALF) that is an arm's: half its light and more in the middle 5 px. A haze
+    beside the star reads as a slope or a flat band, and filled in as an 'arm' it came back as a box."""
+    p = np.clip(np.asarray(p, np.float64), 0.0, None)
+    return bool(p.sum() > 0 and p[FILL_HALF - 2:FILL_HALF + 3].sum() >= 0.5 * p.sum())
+
+
+def _given_join(L, Lo_net, y, x, a, core, r0, end, q, bl, bad, sig_q, half, line=False):
     """(12-23) The inner fill for an arm the fill in guard does not take: of middling brightness where it leaves the
     star (neither kept from the net nor handed back), shorter than 40 px past r0, kept with too few columns to read
     the net's share on, or (short-spike frames) on a star the rule's own pass did not handle. A user's comet field
@@ -556,7 +577,7 @@ def _given_join(L, Lo_net, y, x, a, core, r0, end, q, bl, bad, sig_q, half):
         return None
     pg = np.clip(np.median(rg_i[half - FILL_HALF:half + FILL_HALF + 1][:, hc] / np.maximum(Ag_i[hc], 1e-12)[None], axis=1),
                  0.0, None).astype(np.float32)
-    if pg.sum() <= 0:
+    if pg.sum() <= 0 or (line and not _is_line(pg)):
         return None
     pg /= pg.sum()
     T = np.clip(Ag_i, 0.0, None).astype(np.float32)
@@ -564,6 +585,20 @@ def _given_join(L, Lo_net, y, x, a, core, r0, end, q, bl, bad, sig_q, half):
     miss = cv2.blur(miss[None].astype(np.float32), (9, 1), borderType=cv2.BORDER_REPLICATE)[0]
     u = np.clip((miss - 0.15) / 0.25, 0.0, 1.0)
     u = (u * u * (3 - 2 * u)).astype(np.float32)
+    # (12-27) Nearer the star than its halo can be read on the strip (the table starts on the flank rows, 10 px off
+    # the arm; _arm_light smooths over 9 px more) the halo is a straight line carried inward, far under a real
+    # star's rise, so the star's own glow counts as arm light there. On the comet field that is what the join is
+    # for (a short spike stands 0.5 x over the star's round light at 10 px, 3 x at 18). On a fat round star with
+    # a faint arm (Frank's IC 2169 frame: under 0.1 x out to 14 px) it laid the given picture's wide star back
+    # in a strip, a white bump on the edge of the sharpened core. In there the join now acts only where the
+    # given picture's arm stands over the star's round light at that distance (measured around the star).
+    i1 = min(n2, int(np.ceil(np.sqrt(r_in * r_in + 100.0))) + 5 - r_in)
+    rad = _radial(L, y, x, a, r_in + min(n2, 70))
+    sky_ = float(cv2.blur(rad[None], (5, 1), borderType=cv2.BORDER_REPLICATE)[0][r_in:].min())
+    R_ = (Gi[half - 1:half + 2, :i1].mean(axis=0) - rad[r_in:r_in + i1]) / np.maximum(rad[r_in:r_in + i1] - sky_, 3.0 * sig_q)
+    R_ = cv2.blur(R_[None].astype(np.float32), (3, 1), borderType=cv2.BORDER_REPLICATE)[0]
+    g_ = np.clip((R_ - JOIN_R0) / (JOIN_R1 - JOIN_R0), 0.0, 1.0)
+    u[:i1] *= g_ * g_ * (3 - 2 * g_)
     u[n_in:] *= 1.0 - q[:end]                        # where the arm is given back, nothing is missing
     u[(T <= 3.0 * sig_q) | bad_i] = 0.0
     k0 = max(0, n2 - 15)
@@ -644,8 +679,30 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
             got.append((S, flank, y, x, a, ex, float(np.median(ex[:40])) / sig, float(sm.max() - sm.min()) / sig))
         return r0, core, got
 
-    def work(r0, core, got, whole):                      # one star: what each of its arms paints (reads only)
+    def reach_of(g):                                     # (12-27) how far an arm's own light runs past r0 (0 = not
+        S, flank, y, x, a, ex, near, rough = g           # readable), as work reads it below
+        across = (flank - _run_median(flank, 41)) > 3.0 * sig_q
+        if across.any():
+            across = cv2.dilate(across.astype(np.uint8)[None], np.ones((1, 11), np.uint8))[0] > 0
+            if (~across).sum() > 20:
+                ii_x = np.arange(ex.size)
+                ex = np.interp(ii_x, ii_x[~across], ex[~across]).astype(np.float32)
+        alive = cv2.blur(ex[None], (41, 1), borderType=cv2.BORDER_REPLICATE)[0] / sig > 0.7
+        if not alive[:20].any():
+            return 0
+        dead = np.nonzero(~alive)[0]
+        return int(dead[0]) if dead.size else len(alive)
+
+    def work(r0, core, got, whole, soft=()):             # one star: what each of its arms paints (reads only)
         packs, done = [], {}
+        # (12-27) A star that has its arms as a whole cross, and one of them cannot be read: a companion beside the
+        # star sits on that arm's comparison lines, its light reads as less than none at the very start, and the
+        # arm 'ended after 0 px' (the star Frank marked on IC 2169: two of four arms). A spider's arms are equally
+        # long, so that arm runs as far as the middle of the star's arms that can be read.
+        reach = 0
+        if soft:
+            ok_ = [e_ for e_ in (reach_of(got[k]) for k in whole if got[k] is not None) if e_ >= 25]
+            reach = int(np.median(ok_)) if ok_ else 0
         for k, g in enumerate(got):
             if g is None:
                 continue
@@ -673,12 +730,14 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
             # the arm ends where its light, averaged over 41 px along it, stays under 0.7 sigma per pixel
             far = cv2.blur(ex[None], (41, 1), borderType=cv2.BORDER_REPLICATE)[0] / sig
             alive = far > 0.7
-            if not alive[:20].any():
-                continue
             dead = np.nonzero(~alive)[0]
             end = int(dead[0]) if dead.size else len(alive)
-            if end < 25:
-                continue
+            if not alive[:20].any() or end < 25:
+                if k not in soft or reach < 25:
+                    continue
+                end = int(min(reach, len(alive)))        # (12-27) see reach above
+                if end < 25:
+                    continue
             q = np.clip((snr_hi - amp) / (snr_hi - snr_lo), 0.0, 1.0)
             q = np.maximum.accumulate(q)                 # once faint, faint all the way out
             q[end:] = 0.0
@@ -694,6 +753,12 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
             blob = ((S - sm) > np.maximum(8.0 * sig, 1.0 * np.abs(sm - flank[None]))).astype(np.uint8)
             blob = cv2.dilate(blob, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))
             keep = 1.0 - cv2.GaussianBlur(blob.astype(np.float32), (0, 0), 2.0)
+            if k in soft and blob.any():
+                # (12-27) ... and where a star sits anywhere in the strip (14 px either side of the arm), a soft arm
+                # keeps the net's result right across: the given picture's strip there holds that star's old wide
+                # halo, and handed back it stood as a pale band beside a close pair (IC 2169).
+                col_ = cv2.dilate(blob.any(axis=0).astype(np.uint8)[None], np.ones((1, 21), np.uint8))[0].astype(np.float32)
+                keep = keep * (1.0 - cv2.GaussianBlur(col_[None], (0, 0), 4.0)[0])[None, :]
             # paint: every pixel of the arm's box takes q(r) x w(t) x keep(t, r)
             x0, x1 = sorted((x + r0 * c, x + (r0 + end) * c)); y0, y1 = sorted((y + r0 * s, y + (r0 + end) * s))
             xa, xb = int(max(0, x0 - half)), int(min(W, x1 + half + 1)); ya, yb = int(max(0, y0 - half)), int(min(H, y1 + half + 1))
@@ -860,20 +925,20 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
                 sel0 &= (~bad) & (Ag > 3.0 * sig_q)
                 sel = sel0 & (q[:end] < 0.5)
                 if not before:                               # (12-23) see _given_join
-                    j_ = _given_join(L, Lo_net, y, x, a, core, r0, end, q, bl, bad, sig_q, half)
+                    j_ = _given_join(L, Lo_net, y, x, a, core, r0, end, q, bl, bad, sig_q, half, line=k in soft)
                     if j_ is not None:
                         fl_gi.append(j_)
                     continue
                 if not kept or sel.sum() < 8:                # not an arm kept from the net: one handed back?
                     cols = np.nonzero(sel0 & (q[:end] >= 0.5))[0]
                     if not back or cols.size < 8:
-                        j_ = _given_join(L, Lo_net, y, x, a, core, r0, end, q, bl, bad, sig_q, half)   # (12-23)
+                        j_ = _given_join(L, Lo_net, y, x, a, core, r0, end, q, bl, bad, sig_q, half, line=k in soft)   # (12-23)
                         if j_ is not None:
                             fl_gi.append(j_)
                         continue
                     pg = np.clip(np.median(rg[half - FILL_HALF:half + FILL_HALF + 1][:, cols] / np.maximum(Ag[cols], 1e-12)[None], axis=1),
                                  0.0, None).astype(np.float32)
-                    if pg.sum() <= 0:
+                    if pg.sum() <= 0 or (k in soft and not _is_line(pg)):
                         continue
                     okp = (~bad) & (Ag > 0)
                     okp[:15] = False
@@ -888,7 +953,7 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
                 kap = float(np.clip(np.percentile(An[sel] / Ag[sel], 75), 0.7, 2.0))
                 prof = np.median(rn[half - FILL_HALF:half + FILL_HALF + 1][:, sel] / np.maximum(An[sel], 1e-12)[None], axis=1)
                 prof = np.clip(prof, 0.0, None).astype(np.float32)
-                if prof.sum() <= 0:
+                if prof.sum() <= 0 or (k in soft and not _is_line(prof)):
                     continue
                 if soften > 0:                               # the inner fill as wide as the arm it meets
                     pg = np.clip(np.median(rg[half - FILL_HALF:half + FILL_HALF + 1][:, sel] / np.maximum(Ag[sel], 1e-12)[None], axis=1), 0.0, None)
@@ -937,7 +1002,10 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
                 Ms[half - FILL_HALF:half + FILL_HALF + 1] = prof[:, None] * Tall[None, :]
                 Us = np.broadcast_to(uall[None, :], Ms.shape).copy()
                 Us[:, n_in:] *= 1.0 - cv2.GaussianBlur(bl.astype(np.float32), (0, 0), 2.0)
-                fl.append((y, x, a, r_in, n2, Ms, Us, r0, False, False))
+                # (12-27) an arm taken on the star's decision alone (`soft`) gets back what the picture had and
+                # never more: its fills put no pixel over the picture Sharpen was given (a fill carried inward as a
+                # power of the distance stood a third over the given arm beside a round star, as pale wings)
+                fl.append((y, x, a, r_in, n2, Ms, Us, r0, False, k in soft))
             for k, (T_a, r_a, p_, prof, bl) in tgb.items():      # the handed-back arms (laid after the hand-back)
                 y, x, a, end, q, amp = done[k]
                 o = tgb.get(opposite[k])
@@ -957,7 +1025,7 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
                 Ms[half - FILL_HALF:half + FILL_HALF + 1] = prof[:, None] * Tall[None, :]
                 Us = np.broadcast_to(uall[None, :], Ms.shape).copy()
                 Us[:, n_in:] *= 1.0 - cv2.GaussianBlur(bl[:, :n2 - n_in].astype(np.float32), (0, 0), 2.0)
-                fl.append((y, x, a, r_in, n2, Ms, Us, r_in + n2 + 1, True, False))   # (r0f past its end: the cap holds all along)
+                fl.append((y, x, a, r_in, n2, Ms, Us, r_in + n2 + 1, True, k in soft))   # (r0f past its end: the cap holds all along)
             fl.extend(fl_gi)
         return packs, fl
 
@@ -1036,6 +1104,27 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
                             for k, g in enumerate(got):
                                 if k not in whole and g is not None and ref[k] > 0 and 0.5 * mid < g[6] / ref[k] < 2.0 * mid:
                                     whole.add(k)
+                # (12-27) One decision per star. The bar an arm has to clear on its own grows with how uneven the four
+                # lines beside it are, and a companion or nebula beside one arm lifts it: of the 80 stars of Frank's
+                # IC 2169 frame that show the cross and have an arm that passes on its own, 13 had all four pass and
+                # 67 one to three, and the arms left to the net came out as detached dashes beside the handled ones
+                # (Frank: "the rule not touching them correctly and consistantly"). So a star that has ONE arm
+                # taken above has its arms: where its typical arm reads STAR_MED (the second faintest, as a
+                # neighbour ON an arm lifts that arm's reading and one on its comparison lines lowers it; the
+                # faintest when the frame's edge hides one), every arm not taken above joins (`soft`), but for an
+                # arm over STAR_HI x the typical one (a neighbour's light: a tight triple came back with stubs
+                # through its stars). A star with NO arm taken above stays as it was: taking those on the typical
+                # arm alone was tried and added 39 stars with no line to show (a stub laid past a small neighbour,
+                # a flat pale band beside a round star; Frank: "completely wrong").
+                soft = set()
+                if cross and (whole or any(own)) and len(whole) < len(arms):
+                    vv = sorted(g[6] for g in got if g is not None)
+                    if len(vv) >= max(3, len(arms) - 1):
+                        typ = vv[1 if len(vv) == len(arms) else 0]
+                        if typ >= STAR_MED:
+                            soft = set(k for k, g in enumerate(got) if g is not None and k not in whole and not own[k]
+                                       and g[6] <= STAR_HI * typ)
+                            whole = whole | soft
                 for k, g in enumerate(got):              # this star's arms, for the fainter stars that sit on them
                     if g is None or not (k in whole or own[k]):
                         continue
@@ -1045,7 +1134,7 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
                     if end_ >= 25 and n_ln < ln.shape[1]:
                         ln[:, n_ln] = (g[2], g[3], np.cos(np.radians(g[4])), np.sin(np.radians(g[4])), r0, end_)
                         ln_ex.append(g[5]); ln_k.append(k); n_ln += 1
-                jobs.append((r0, core, got, whole))
+                jobs.append((r0, core, got, whole, soft))
             for packs, fl in run(lambda j: work(*j), jobs):
                 for (ya, yb, xa, xb, m, dmaps, m2, dimgs) in packs:
                     if dmaps is not None:

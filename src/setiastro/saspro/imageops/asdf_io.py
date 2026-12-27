@@ -23,11 +23,15 @@ What SASpro takes from a file:
   * a fits.Header synthesized from the metadata (TELESCOP, INSTRUME,
     DETECTOR, FILTER, DATE-OBS, EXPTIME, BUNIT, ...), so naming, filter
     grouping and the rest of SASpro read it like a FITS header.
-  * the WCS. Roman stores a GWCS (a transform pipeline, not FITS cards);
-    when the optional `gwcs` package is installed it is fitted as FITS
-    TAN-SIP (degree 5 reproduces Roman's distortion exactly) and checked
-    against the GWCS before it is attached. Without gwcs, RA/DEC and
-    PIXSCALE hints from the file's footprint let the plate solver start
+  * the WCS. Level 3 sky-cell images (wfi_mosaic, *_coadd.asdf) are tiles
+    of a plain TAN projection, and meta.wcsinfo describes the tile in full,
+    so exact FITS TAN cards are written from it with no extra package,
+    after a check against the file's own footprint. Level 2 detector images
+    keep their distortion only in the GWCS (a transform pipeline, not FITS
+    cards); when the optional `gwcs` package is installed it is fitted as
+    FITS TAN-SIP (degree 5 reproduces Roman's distortion exactly) and
+    checked against the GWCS before it is attached. Without gwcs, RA/DEC
+    and PIXSCALE hints from the file's footprint let the plate solver start
     close.
 
 Opening needs only the `asdf` package (SASpro depends on asdf<5.4); Roman's
@@ -55,7 +59,8 @@ from astropy.io import fits
 # DQ bit 0, the same in Roman's and JWST's flag sets: "do not use this pixel".
 DO_NOT_USE = 1
 
-# A fitted SIP header is attached only when it agrees with the GWCS this well.
+# A fitted SIP header is attached only when it agrees with the GWCS this well,
+# and a sky-cell TAN header only when it meets the file's footprint this well.
 _SIP_MAX_ERR_PX = 0.5
 
 _warnings_quieted = False
@@ -262,6 +267,82 @@ def _gwcs_to_sip(gw, nx: int, ny: int):
     order = int(hdr.get("A_ORDER", 0) or 0)
     kind = f"FITS SIP fit of the file's GWCS (order {order}," if order else "FITS TAN fit of the file's GWCS ("
     return hdr, f"{kind} max error {err:.3f} px)"
+
+
+def _polygon_vertices(s_region):
+    """(ra array, dec array) of an s_region 'POLYGON ICRS ra dec ...' with
+    four corners, or None."""
+    if not isinstance(s_region, str):
+        return None
+    nums = re.findall(r"[-+]?\d+(?:\.\d*)?(?:[eE][-+]?\d+)?", s_region)
+    try:
+        vals = [float(n) for n in nums]
+    except Exception:
+        return None
+    if len(vals) != 8:
+        return None
+    return np.asarray(vals[0::2]), np.asarray(vals[1::2])
+
+
+def _skycell_tan(meta, nx: int, ny: int):
+    """FITS TAN cards for a Roman sky-cell image (Level 3), or (None, reason).
+
+    A sky cell is a tile of a gnomonic projection region, resampled with no
+    distortion, and meta.wcsinfo describes it in full: the region's centre
+    (ra_ref, dec_ref) sits at 0-based pixel (x_ref, y_ref) of this tile, at
+    pixel_scale_ref degrees per pixel, axes set by rotation_matrix (RA runs
+    to -x) and orientation_ref. So the WCS needs no GWCS evaluation. The
+    cards are checked against the file's own footprint (s_region, the outer
+    pixel edges) and dropped if a corner misses by more than half a pixel.
+    Checked on program 1089 sky cells: 0.0 px on the footprint, Gaia stars
+    within 0.2 px."""
+    wi = _get(meta, "wcsinfo")
+    if wi is None or str(_get(wi, "projection", default="") or "").strip().upper() != "TAN":
+        return None, "not a TAN sky cell"
+    vals = [_as_float(_get(wi, k)) for k in ("ra_ref", "dec_ref", "x_ref", "y_ref", "pixel_scale_ref")]
+    if any(v is None or not math.isfinite(v) for v in vals) or not vals[4] > 0:
+        return None, "not a TAN sky cell"
+    ra0, dec0, x0, y0, scale = vals
+    try:
+        rot = np.asarray(_get(wi, "rotation_matrix"), dtype=float).reshape(2, 2)
+        th = math.radians(_as_float(_get(wi, "orientation_ref")) or 0.0)
+        cd = np.array([[math.cos(th), -math.sin(th)],
+                       [math.sin(th), math.cos(th)]]) @ (rot * scale)
+    except Exception:
+        return None, "not a TAN sky cell"
+    if not np.all(np.isfinite(cd)) or abs(float(np.linalg.det(cd))) <= 0.0:
+        return None, "not a TAN sky cell"
+
+    hdr = fits.Header()
+    hdr["WCSAXES"] = (2, "Number of WCS axes")
+    hdr["CTYPE1"] = ("RA---TAN", "Gnomonic projection")
+    hdr["CTYPE2"] = ("DEC--TAN", "Gnomonic projection")
+    hdr["CUNIT1"] = ("deg", "")
+    hdr["CUNIT2"] = ("deg", "")
+    hdr["CRVAL1"] = (ra0, "[deg] RA of the projection region centre")
+    hdr["CRVAL2"] = (dec0, "[deg] Dec of the projection region centre")
+    hdr["CRPIX1"] = (x0 + 1.0, "Pixel of CRVAL in this sky cell (1-based)")
+    hdr["CRPIX2"] = (y0 + 1.0, "Pixel of CRVAL in this sky cell (1-based)")
+    hdr["CD1_1"] = (float(cd[0, 0]), "[deg/px]")
+    hdr["CD1_2"] = (float(cd[0, 1]), "[deg/px]")
+    hdr["CD2_1"] = (float(cd[1, 0]), "[deg/px]")
+    hdr["CD2_2"] = (float(cd[1, 1]), "[deg/px]")
+    hdr["RADESYS"] = ("ICRS", "")
+
+    poly = _polygon_vertices(_get(wi, "s_region"))
+    if poly is None:
+        return None, "the sky cell has no footprint to check its grid against"
+    try:
+        from astropy.wcs import WCS
+        px, py = WCS(hdr).all_world2pix(poly[0], poly[1], 0)
+        cx = np.array([-0.5, nx - 0.5, nx - 0.5, -0.5])
+        cy = np.array([-0.5, -0.5, ny - 0.5, ny - 0.5])
+        err = max(float(np.min(np.hypot(cx - x, cy - y))) for x, y in zip(px, py))
+    except Exception as e:
+        return None, f"could not check the sky-cell grid ({e})"
+    if not math.isfinite(err) or err > _SIP_MAX_ERR_PX:
+        return None, f"the sky-cell grid misses the file's footprint by {err:.2f} px"
+    return hdr, f"sky-cell TAN grid from meta.wcsinfo (footprint {err:.3f} px)"
 
 
 def _footprint_hints(s_region, nx: int, ny: int):
@@ -478,8 +559,16 @@ def read_asdf(filename: str):
                 wcs_hdr, wcs_note = gw.to_header(relax=True), "FITS WCS stored in the file"
         except Exception:
             pass
+        sky_note = None
+        if wcs_hdr is None and kind == "roman":
+            # sky cells: exact, from the metadata alone (no gwcs needed)
+            wcs_hdr, sky_note = _skycell_tan(meta, nx, ny)
+            if wcs_hdr is not None:
+                wcs_note = sky_note
         if wcs_hdr is None:
             wcs_hdr, wcs_note = _gwcs_to_sip(gw, nx, ny)
+            if wcs_hdr is None and sky_note and sky_note != "not a TAN sky cell":
+                wcs_note = f"{sky_note}; {wcs_note}"
 
     hdr["NAXIS"] = (image.ndim, "Number of axes")
     hdr["NAXIS1"] = (nx, "Image width")
