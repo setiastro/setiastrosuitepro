@@ -1435,7 +1435,7 @@ class SyQonStarlessDialog(QDialog):
 
         model_kind_used = self._model_kind()
         meta = {
-            "step_name": "Stars Removed",
+            "step_name": "Stars Removed (SyQon)",
             "bit_depth": "32-bit floating point",
             "is_mono":   bool(orig_was_mono),
             "replay_last": {
@@ -1463,7 +1463,7 @@ class SyQonStarlessDialog(QDialog):
         meta["command_id"] = "remove_stars"
         meta["preset"] = self.get_preset()
 
-        self.doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed")
+        self.doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed (SyQon)")
         if hasattr(self.main, "_log"):
             self.main._log("Stars Removed (SyQon)")
 
@@ -2645,7 +2645,7 @@ def _on_starnet_finished(main, doc, return_code, dialog, input_path, output_path
 
     try:
         meta = {
-            "step_name": "Stars Removed",
+            "step_name": "Stars Removed (StarNet)",
             "bit_depth": "32-bit floating point",
             "is_mono": bool(orig_was_mono),
         }
@@ -2689,7 +2689,7 @@ def _on_starnet_finished(main, doc, return_code, dialog, input_path, output_path
         doc.apply_edit(
             final_to_apply,
             metadata=meta,
-            step_name="Stars Removed"
+            step_name="Stars Removed (StarNet)"
         )
         if hasattr(main, "_log"):
             main._log("Stars Removed (StarNet)")
@@ -3020,7 +3020,7 @@ def _darkstar_run_with_values(main, doc, v: dict):
 
         try:
             meta = {
-                "step_name": "Stars Removed",
+                "step_name": "Stars Removed (Dark Star)",
                 "bit_depth": "32-bit floating point",
                 "is_mono": bool(orig_was_mono),
             }
@@ -3047,7 +3047,7 @@ def _darkstar_run_with_values(main, doc, v: dict):
                 meta["command_id"] = "remove_stars"
                 meta["preset"] = {"tool": "darkstar"}
 
-            doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed")
+            doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed (Dark Star)")
             if hasattr(main, "_log"):
                 main._log("Stars Removed (DarkStar, Cosmic Clarity 5)" if ai5 else "Stars Removed (DarkStar)")
         except Exception as e:

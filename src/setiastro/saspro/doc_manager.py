@@ -765,8 +765,9 @@ _IDENTITY_KEYS_EXACT: frozenset[str] = frozenset({
 # Star removal leaves a durable mark. Every whole-image star removal applies
 # with one of these step names: StarNet, Dark Star and SyQon (remove_stars
 # and its presets), SyQon Studio's star model ("Stars Removed"), and RC-Astro
-# StarXTerminator (its product label). Continuum Subtract reads the mark to
-# put a starless image in a starless slot.
+# StarXTerminator (its product label). A "(tool)" annotation names the tool
+# in the History line and is ignored here. Continuum Subtract reads the mark
+# to put a starless image in a starless slot.
 _STARLESS_STEPS = frozenset({"stars removed", "starxterminator"})
 
 
@@ -777,7 +778,10 @@ def _note_stars_removed(doc, metadata, step_name):
     Header, else fits_header). Per edit, not sticky: undoing the removal
     takes the mark with it. Anything unexpected leaves the edit untouched."""
     try:
-        if str(step_name or "").strip().lower() not in _STARLESS_STEPS:
+        step = str(step_name or "").strip().lower()
+        if "(" in step:
+            step = step[:step.index("(")].strip()
+        if step not in _STARLESS_STEPS:
             return metadata
         if getattr(doc, "_roi_info", None):
             return metadata                 # a preview region: the image keeps its stars

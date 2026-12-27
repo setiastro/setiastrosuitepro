@@ -235,9 +235,9 @@ def _finish_starnet(main, doc, rc, dlg, in_path, out_path, did_stretch):
 
     final_starless = _mask_blend_with_doc_mask(doc, starless_rgb, original_rgb)
     try:
-        meta = {"step_name": "Stars Removed", "bit_depth": "32-bit floating point", "is_mono": False,
+        meta = {"step_name": "Stars Removed (StarNet)", "bit_depth": "32-bit floating point", "is_mono": False,
                 "command_id": "remove_stars", "preset": {"tool": "starnet", "linear": bool(did_stretch)}}
-        doc.apply_edit(final_starless.astype(np.float32, copy=False), metadata=meta, step_name="Stars Removed")
+        doc.apply_edit(final_starless.astype(np.float32, copy=False), metadata=meta, step_name="Stars Removed (StarNet)")
         if hasattr(main, "_log"): main._log("Stars Removed (StarNet, headless)")
     except Exception as e:
         QMessageBox.critical(main, "StarNet", _tr("Failed to apply starless result:\n{0}").format(e))
@@ -356,14 +356,14 @@ def _run_darkstar_headless(main, doc, p):
         final_to_apply = np.clip(final_to_apply, 0.0, 1.0).astype(np.float32, copy=False)
 
         try:
-            meta = {"step_name": "Stars Removed", "bit_depth": "32-bit floating point", "is_mono": bool(orig_was_mono),
+            meta = {"step_name": "Stars Removed (Dark Star)", "bit_depth": "32-bit floating point", "is_mono": bool(orig_was_mono),
                     "command_id": "remove_stars",
                     "preset": {"tool": "darkstar", "mode": mode, "stride": stride,
                                "disable_gpu": disable_gpu, "show_extracted_stars": show}}
             if ai5:
                 meta["preset"]["ai5"] = True
                 meta["preset"]["processing_path"] = proc_path
-            doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed")
+            doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed (Dark Star)")
             if hasattr(main, "_log"):
                 main._log("Stars Removed (DarkStar, Cosmic Clarity 5, headless)" if ai5
                           else "Stars Removed (DarkStar, headless/integrated)")
@@ -424,8 +424,8 @@ def _finish_darkstar(main, doc, rc, dlg, in_path, output_dir):
 
     final_starless = _mask_blend_with_doc_mask(doc, starless_rgb, original_rgb)
     try:
-        meta = {"step_name": "Stars Removed", "bit_depth": "32-bit floating point", "is_mono": False}
-        doc.apply_edit(final_starless.astype(np.float32, copy=False), metadata=meta, step_name="Stars Removed")
+        meta = {"step_name": "Stars Removed (Dark Star)", "bit_depth": "32-bit floating point", "is_mono": False}
+        doc.apply_edit(final_starless.astype(np.float32, copy=False), metadata=meta, step_name="Stars Removed (Dark Star)")
         if hasattr(main, "_log"): main._log("Stars Removed (DarkStar, headless)")
     except Exception as e:
         QMessageBox.critical(main, "CosmicClarity DarkStar", _tr("Failed to apply starless result:\n{0}").format(e))
@@ -901,7 +901,7 @@ def _run_syqon_headless(main, doc, p):
         final_to_apply = np.clip(final_to_apply, 0.0, 1.0).astype(np.float32, copy=False)
 
         meta = {
-            "step_name": "Stars Removed",
+            "step_name": "Stars Removed (SyQon)",
             "bit_depth": "32-bit floating point",
             "is_mono":   bool(orig_was_mono),
             "replay_last": {
@@ -926,7 +926,7 @@ def _run_syqon_headless(main, doc, p):
         meta["preset"] = dict(meta["replay_last"]["params"])
 
         try:
-            doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed")
+            doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed (SyQon)")
             if hasattr(main, "_log"):
                 main._log("Stars Removed (SyQon, headless)")
         except Exception as e:
@@ -1054,7 +1054,7 @@ def _run_syqon_standalone_cli_headless(main, doc, p):
         final_to_apply = np.clip(final_to_apply, 0.0, 1.0).astype(np.float32, copy=False)
 
         meta = {
-            "step_name": "Stars Removed",
+            "step_name": "Stars Removed (SyQon)",
             "bit_depth": "32-bit floating point",
             "is_mono":   bool(orig_was_mono),
             "replay_last": {
@@ -1078,7 +1078,7 @@ def _run_syqon_standalone_cli_headless(main, doc, p):
         meta["preset"] = dict(meta["replay_last"]["params"])
 
         try:
-            doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed")
+            doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed (SyQon)")
             if hasattr(main, "_log"):
                 main._log("Stars Removed (SyQon Standalone CLI, headless)")
         except Exception as e:
