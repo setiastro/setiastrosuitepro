@@ -95057,6 +95057,110 @@ Escolha como começar:</translation>
       <source>SASpro could not find the tool this step uses ({0}). It may be a script that is no longer in your scripts folder, or a tool this version of SASpro does not have. Replace the step with another tool.</source>
       <translation>O SASpro não encontrou a ferramenta que esta etapa usa ({0}). Pode ser um script que não está mais na sua pasta de scripts, ou uma ferramenta que esta versão do SASpro não tem. Substitua a etapa por outra ferramenta.</translation>
     </message>
+    <message>
+      <source>'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.</source>
+      <translation>'{0}' junta raias, e o Executar tudo não faz isso por você. Combine as imagens e deixe o resultado como a imagem ativa.</translation>
+    </message>
+    <message>
+      <source>'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>'{0}' não alterou a imagem: talvez tenha sido cancelada ou tenha falhado (veja o Log do sistema). Execute a etapa de novo com Abrir etapa, ou clique em Marcar como concluída para pulá-la, e depois em Executar tudo para continuar.</translation>
+    </message>
+    <message>
+      <source>'{0}' failed:
+
+{1}
+
+Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>'{0}' falhou:
+
+{1}
+
+Execute a etapa de novo com Abrir etapa, ou clique em Marcar como concluída para pulá-la, e depois em Executar tudo para continuar.</translation>
+    </message>
+    <message>
+      <source>'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.</source>
+      <translation>'{0}' não tem configurações salvas, então o Executar tudo não consegue executá-la sozinho. No Assistente de Fluxo de Trabalho, clique com o botão direito na etapa e escolha Editar Predefinição… para salvar configurações com ela, e depois clique em Executar tudo novamente. Ou abra a etapa e execute-a você mesmo.</translation>
+    </message>
+    <message>
+      <source>'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.</source>
+      <translation>'{0}' não tem ferramenta associada, então não há nada para executar. Clique em Marcar como concluída e depois em Executar tudo para continuar.</translation>
+    </message>
+    <message>
+      <source>'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.</source>
+      <translation>'{0}' é uma escolha entre ferramentas, então o Executar tudo deixa essa etapa com você. Abra-a e escolha uma.</translation>
+    </message>
+    <message>
+      <source>'{0}' opened its tool window instead of running on its own. Finish it there.</source>
+      <translation>'{0}' abriu a janela da ferramenta em vez de rodar por conta própria. Termine a etapa por lá.</translation>
+    </message>
+    <message>
+      <source>'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.</source>
+      <translation>'{0}' recebe uma imagem de outra raia, então o Executar tudo deixa essa etapa com você. Abra-a e execute-a.</translation>
+    </message>
+    <message>
+      <source>Click the image to run the workflow on, so it is the active image, then click Run All.</source>
+      <translation>Clique na imagem em que o fluxo de trabalho deve rodar, para que ela seja a imagem ativa, e depois clique em Executar tudo.</translation>
+    </message>
+    <message>
+      <source>Every step is already ticked off. Click Reset Progress to run the workflow again.</source>
+      <translation>Todas as etapas já estão marcadas como feitas. Clique em Redefinir progresso para executar o fluxo de trabalho de novo.</translation>
+    </message>
+    <message>
+      <source>Run All</source>
+      <translation>Executar tudo</translation>
+    </message>
+    <message>
+      <source>Run All Paused</source>
+      <translation>Executar tudo pausado</translation>
+    </message>
+    <message>
+      <source>Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.</source>
+      <translation>O Executar tudo não sabe com qual imagem a raia '{0}' trabalha: nenhuma etapa anterior se ramifica para ela. Clique nessa imagem para que ela seja a imagem ativa e depois clique em Executar tudo.</translation>
+    </message>
+    <message>
+      <source>Run All finished. Steps run: {0}.</source>
+      <translation>Executar tudo concluído. Etapas executadas: {0}.</translation>
+    </message>
+    <message>
+      <source>Run All paused at '{0}'. Steps run: {1}.</source>
+      <translation>Executar tudo pausado em '{0}'. Etapas executadas: {1}.</translation>
+    </message>
+    <message>
+      <source>Run All stopped. Steps run: {0}.</source>
+      <translation>Executar tudo interrompido. Etapas executadas: {0}.</translation>
+    </message>
+    <message>
+      <source>Run All stopped: {0}</source>
+      <translation>Executar tudo interrompido: {0}</translation>
+    </message>
+    <message>
+      <source>Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.</source>
+      <translation>Executa todas as etapas não concluídas na imagem ativa, uma após a outra, sem abrir as ferramentas. Onde uma raia se ramifica, essa raia recebe sua própria cópia da imagem. O Executar tudo para em uma etapa que não consegue executar sozinho e diz por quê: resolva essa etapa, clique em Marcar como concluída e depois clique em Executar tudo novamente para continuar.</translation>
+    </message>
+    <message>
+      <source>Running step {0} of {1}: {2}</source>
+      <translation>Executando a etapa {0} de {1}: {2}</translation>
+    </message>
+    <message>
+      <source>SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.</source>
+      <translation>O SASpro não encontrou a ferramenta que '{0}' usa. Abra a etapa para substituir a ferramenta ou pular a etapa e depois clique em Executar tudo.</translation>
+    </message>
+    <message>
+      <source>Stopping after this step…</source>
+      <translation>Parando após esta etapa…</translation>
+    </message>
+    <message>
+      <source>When it is done, click Mark Complete, then Run All to carry on.</source>
+      <translation>Quando terminar, clique em Marcar como concluída e depois em Executar tudo para continuar.</translation>
+    </message>
+    <message>
+      <source>■  Stop</source>
+      <translation>■  Parar</translation>
+    </message>
+    <message>
+      <source>▶  Run All</source>
+      <translation>▶  Executar tudo</translation>
+    </message>
   </context>
   <context>
     <name>ZeroPointPlotsDialog</name>

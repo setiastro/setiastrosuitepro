@@ -28000,3 +28000,37 @@ _ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: Workflow Assistant, Run All.
+_ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
+    'Workflows': {
+        "'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.": "Шаг '{0}' сводит дорожки вместе, а «Запустить все» не может сделать это за вас. Объедините изображения и оставьте результат активным изображением.",
+        "'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "Шаг '{0}' не изменил изображение: возможно, его отменили или он завершился с ошибкой (см. «Системный лог»). Запустите его снова через «Открыть шаг» или нажмите «Отметить выполненным», чтобы пропустить его, затем «Запустить все», чтобы продолжить.",
+        "'{0}' failed:\n\n{1}\n\nRun it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "Шаг '{0}' завершился с ошибкой:\n\n{1}\n\nЗапустите его снова через «Открыть шаг» или нажмите «Отметить выполненным», чтобы пропустить его, затем «Запустить все», чтобы продолжить.",
+        "'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.": "У шага '{0}' нет сохраненных настроек, поэтому «Запустить все» не может выполнить его сам. В окне «Помощник рабочего процесса» щелкните шаг правой кнопкой и выберите «Редактировать Пресет…», чтобы сохранить с ним настройки, затем снова нажмите «Запустить все». Или откройте шаг и запустите его сами.",
+        "'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.": "К шагу '{0}' не привязан инструмент, так что запускать нечего. Нажмите «Отметить выполненным», затем «Запустить все», чтобы продолжить.",
+        "'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.": "Шаг '{0}' — это выбор между инструментами, поэтому «Запустить все» оставляет его вам. Откройте его и выберите один.",
+        "'{0}' opened its tool window instead of running on its own. Finish it there.": "Шаг '{0}' открыл окно своего инструмента вместо того, чтобы выполниться самостоятельно. Завершите его там.",
+        "'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.": "Шаг '{0}' берет изображение с другой дорожки, поэтому «Запустить все» оставляет его вам. Откройте его и запустите.",
+        'Click the image to run the workflow on, so it is the active image, then click Run All.': 'Щелкните изображение, на котором нужно запустить рабочий процесс, чтобы оно стало активным, затем нажмите «Запустить все».',
+        'Every step is already ticked off. Click Reset Progress to run the workflow again.': 'Все шаги уже отмечены. Нажмите «Сбросить прогресс», чтобы запустить рабочий процесс заново.',
+        'Run All': 'Запустить все',
+        'Run All Paused': '«Запустить все» приостановлено',
+        "Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.": "«Запустить все» не знает, с каким изображением работает дорожка '{0}': ни один предыдущий шаг не ответвляется в нее. Щелкните это изображение, чтобы оно стало активным, затем нажмите «Запустить все».",
+        'Run All finished. Steps run: {0}.': '«Запустить все» завершено. Выполнено шагов: {0}.',
+        "Run All paused at '{0}'. Steps run: {1}.": "«Запустить все» приостановлено на шаге '{0}'. Выполнено шагов: {1}.",
+        'Run All stopped. Steps run: {0}.': '«Запустить все» остановлено. Выполнено шагов: {0}.',
+        'Run All stopped: {0}': '«Запустить все» остановлено: {0}',
+        "Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.": 'Выполнить все невыполненные шаги на активном изображении один за другим, не открывая инструменты. Там, где ответвляется дорожка, она получает собственную копию изображения. «Запустить все» останавливается на шаге, который не может выполнить сам, и объясняет почему: разберитесь с этим шагом, нажмите «Отметить выполненным», затем снова нажмите «Запустить все», чтобы продолжить.',
+        'Running step {0} of {1}: {2}': 'Выполняется шаг {0} из {1}: {2}',
+        "SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.": "SASpro не нашел инструмент, который использует шаг '{0}'. Откройте шаг, чтобы заменить или пропустить его, затем нажмите «Запустить все».",
+        'Stopping after this step…': 'Остановка после этого шага…',
+        'When it is done, click Mark Complete, then Run All to carry on.': 'Когда закончите, нажмите «Отметить выполненным», затем «Запустить все», чтобы продолжить.',
+        '■  Stop': '■  Стоп',
+        '▶  Run All': '▶  Запустить все',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

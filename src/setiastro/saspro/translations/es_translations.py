@@ -28533,3 +28533,37 @@ _ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: Workflow Assistant, Run All.
+_ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
+    'Workflows': {
+        "'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.": "'{0}' reúne carriles, algo que Ejecutar todo no puede hacer por usted. Combine las imágenes y deje el resultado como imagen activa.",
+        "'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "'{0}' no cambió la imagen: puede que se cancelara o que fallara (consulte el Registro del Sistema). Vuelva a ejecutarlo con Abrir paso, o haga clic en Marcar como completado para omitirlo, y luego en Ejecutar todo para continuar.",
+        "'{0}' failed:\n\n{1}\n\nRun it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "'{0}' falló:\n\n{1}\n\nVuelva a ejecutarlo con Abrir paso, o haga clic en Marcar como completado para omitirlo, y luego en Ejecutar todo para continuar.",
+        "'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.": "'{0}' no tiene ajustes guardados, así que Ejecutar todo no puede ejecutarlo por sí solo. En Asistente de flujo de trabajo, haga clic derecho en el paso y elija Editar Preajuste… para guardar ajustes con él, y luego vuelva a hacer clic en Ejecutar todo. O abra el paso y ejecútelo usted mismo.",
+        "'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.": "'{0}' no tiene ninguna herramienta asociada, así que no hay nada que ejecutar. Haga clic en Marcar como completado y luego en Ejecutar todo para continuar.",
+        "'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.": "'{0}' es una elección entre herramientas, así que Ejecutar todo se la deja a usted. Ábrala y elija una.",
+        "'{0}' opened its tool window instead of running on its own. Finish it there.": "'{0}' abrió la ventana de su herramienta en lugar de ejecutarse por sí solo. Termínelo allí.",
+        "'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.": "'{0}' toma una imagen de otro carril, así que Ejecutar todo se lo deja a usted. Ábralo y ejecútelo.",
+        'Click the image to run the workflow on, so it is the active image, then click Run All.': 'Haga clic en la imagen en la que quiere ejecutar el flujo de trabajo, para que sea la imagen activa, y luego haga clic en Ejecutar todo.',
+        'Every step is already ticked off. Click Reset Progress to run the workflow again.': 'Todos los pasos ya están marcados. Haga clic en Restablecer progreso para volver a ejecutar el flujo de trabajo.',
+        'Run All': 'Ejecutar todo',
+        'Run All Paused': 'Ejecutar todo en pausa',
+        "Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.": "Ejecutar todo no sabe con qué imagen trabaja el carril '{0}': ningún paso anterior se bifurca hacia él. Haga clic en esa imagen para que sea la imagen activa y luego haga clic en Ejecutar todo.",
+        'Run All finished. Steps run: {0}.': 'Ejecutar todo ha terminado. Pasos ejecutados: {0}.',
+        "Run All paused at '{0}'. Steps run: {1}.": "Ejecutar todo en pausa en el paso '{0}'. Pasos ejecutados: {1}.",
+        'Run All stopped. Steps run: {0}.': 'Ejecutar todo se ha detenido. Pasos ejecutados: {0}.',
+        'Run All stopped: {0}': 'Ejecutar todo se ha detenido: {0}',
+        "Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.": 'Ejecuta cada paso no completado sobre la imagen activa, uno tras otro, sin abrir las herramientas. Cada carril que sale de una bifurcación recibe su propia copia de la imagen. Ejecutar todo se detiene en un paso que no puede ejecutar por sí solo y explica por qué: ocúpese de ese paso, haga clic en Marcar como completado y luego vuelva a hacer clic en Ejecutar todo para continuar.',
+        'Running step {0} of {1}: {2}': 'Ejecutando el paso {0} de {1}: {2}',
+        "SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.": "SASpro no encontró la herramienta que usa '{0}'. Abra el paso para sustituirlo u omitirlo, y luego haga clic en Ejecutar todo.",
+        'Stopping after this step…': 'Se detendrá después de este paso…',
+        'When it is done, click Mark Complete, then Run All to carry on.': 'Cuando haya terminado, haga clic en Marcar como completado y luego en Ejecutar todo para continuar.',
+        '■  Stop': '■  Detener',
+        '▶  Run All': '▶  Ejecutar todo',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

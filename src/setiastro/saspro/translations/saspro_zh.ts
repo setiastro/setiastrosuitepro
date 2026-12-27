@@ -94937,6 +94937,110 @@ Choose how to get started:</source>
       <source>SASpro could not find the tool this step uses ({0}). It may be a script that is no longer in your scripts folder, or a tool this version of SASpro does not have. Replace the step with another tool.</source>
       <translation>SASpro 找不到此步骤使用的工具（{0}）。它可能是已不在您脚本文件夹中的脚本，或是此版本 SASpro 没有的工具。请用其他工具替换此步骤。</translation>
     </message>
+    <message>
+      <source>'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.</source>
+      <translation>“{0}”会将多个泳道汇合在一起，全部运行 无法替您完成这一步。请合并这些图像，并将结果保留为当前图像。</translation>
+    </message>
+    <message>
+      <source>'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>“{0}”没有改变图像：它可能已被取消，或运行失败（请查看 系统日志）。请用 打开步骤 重新运行它，或单击 标记为完成 跳过它，然后单击 全部运行 继续。</translation>
+    </message>
+    <message>
+      <source>'{0}' failed:
+
+{1}
+
+Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>“{0}”失败：
+
+{1}
+
+请用 打开步骤 重新运行它，或单击 标记为完成 跳过它，然后单击 全部运行 继续。</translation>
+    </message>
+    <message>
+      <source>'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.</source>
+      <translation>“{0}”没有保存的设置，因此 全部运行 无法自动运行它。请在 工作流助手 中右键单击该步骤并选择 编辑预设…，为它保存设置，然后再次单击 全部运行。或者打开该步骤，自己运行它。</translation>
+    </message>
+    <message>
+      <source>'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.</source>
+      <translation>“{0}”没有关联任何工具，因此没有可运行的内容。请单击 标记为完成，然后单击 全部运行 继续。</translation>
+    </message>
+    <message>
+      <source>'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.</source>
+      <translation>“{0}”是在多个工具之间选择的选项组，因此 全部运行 把它留给您处理。请打开它并选一个工具。</translation>
+    </message>
+    <message>
+      <source>'{0}' opened its tool window instead of running on its own. Finish it there.</source>
+      <translation>“{0}”打开了它的工具窗口，而没有自动运行。请在该窗口中完成它。</translation>
+    </message>
+    <message>
+      <source>'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.</source>
+      <translation>“{0}”需要使用另一个泳道的图像，因此 全部运行 把它留给您处理。请打开它并运行。</translation>
+    </message>
+    <message>
+      <source>Click the image to run the workflow on, so it is the active image, then click Run All.</source>
+      <translation>请单击要运行工作流程的图像，使其成为当前图像，然后单击 全部运行。</translation>
+    </message>
+    <message>
+      <source>Every step is already ticked off. Click Reset Progress to run the workflow again.</source>
+      <translation>所有步骤都已勾掉。请单击 重置进度 以再次运行工作流程。</translation>
+    </message>
+    <message>
+      <source>Run All</source>
+      <translation>全部运行</translation>
+    </message>
+    <message>
+      <source>Run All Paused</source>
+      <translation>全部运行已暂停</translation>
+    </message>
+    <message>
+      <source>Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.</source>
+      <translation>全部运行 不知道泳道“{0}”要处理哪张图像：没有前面的步骤分支到该泳道。请单击那张图像，使其成为当前图像，然后单击 全部运行。</translation>
+    </message>
+    <message>
+      <source>Run All finished. Steps run: {0}.</source>
+      <translation>全部运行已完成。已运行步骤：{0}。</translation>
+    </message>
+    <message>
+      <source>Run All paused at '{0}'. Steps run: {1}.</source>
+      <translation>全部运行已在“{0}”处暂停。已运行步骤：{1}。</translation>
+    </message>
+    <message>
+      <source>Run All stopped. Steps run: {0}.</source>
+      <translation>全部运行已停止。已运行步骤：{0}。</translation>
+    </message>
+    <message>
+      <source>Run All stopped: {0}</source>
+      <translation>全部运行已停止：{0}</translation>
+    </message>
+    <message>
+      <source>Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.</source>
+      <translation>在当前图像上依次运行所有未完成的步骤，无需打开各个工具。在泳道分支处，该泳道会获得一份自己的图像副本。全部运行 遇到无法自动运行的步骤时会停下并说明原因：处理好该步骤，单击 标记为完成，然后再次单击 全部运行 继续。</translation>
+    </message>
+    <message>
+      <source>Running step {0} of {1}: {2}</source>
+      <translation>正在运行第 {0} 步（共 {1} 步）：{2}</translation>
+    </message>
+    <message>
+      <source>SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.</source>
+      <translation>SASpro 找不到“{0}”使用的工具。请打开该步骤以替换或跳过它，然后单击 全部运行。</translation>
+    </message>
+    <message>
+      <source>Stopping after this step…</source>
+      <translation>将在此步骤完成后停止…</translation>
+    </message>
+    <message>
+      <source>When it is done, click Mark Complete, then Run All to carry on.</source>
+      <translation>完成后，请单击 标记为完成，然后单击 全部运行 继续。</translation>
+    </message>
+    <message>
+      <source>■  Stop</source>
+      <translation>■  停止</translation>
+    </message>
+    <message>
+      <source>▶  Run All</source>
+      <translation>▶  全部运行</translation>
+    </message>
   </context>
   <context>
     <name>ZeroPointPlotsDialog</name>

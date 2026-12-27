@@ -95786,6 +95786,110 @@ Choose how to get started:</source>
       <source>SASpro could not find the tool this step uses ({0}). It may be a script that is no longer in your scripts folder, or a tool this version of SASpro does not have. Replace the step with another tool.</source>
       <translation>تعذّر على SASpro إيجاد الأداة التي تستخدمها هذه الخطوة ({0}). قد تكون نصاً برمجياً لم يعد في مجلد النصوص البرمجية لديك، أو أداة لا يتضمنها هذا الإصدار من SASpro. استبدل الخطوة بأداة أخرى.</translation>
     </message>
+    <message>
+      <source>'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.</source>
+      <translation>الخطوة '{0}' تجمع المسارات معًا، و«تشغيل الكل» لا يستطيع فعل ذلك نيابةً عنك. ادمج الصور واترك النتيجة لتكون الصورة النشطة.</translation>
+    </message>
+    <message>
+      <source>'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>الخطوة '{0}' لم تغيّر الصورة: ربما أُلغيت، أو فشلت (راجع «سجل النظام»). شغّلها مجددًا عبر «فتح الخطوة»، أو انقر «تعليم كمكتمل» لتخطيها، ثم «تشغيل الكل» للمتابعة.</translation>
+    </message>
+    <message>
+      <source>'{0}' failed:
+
+{1}
+
+Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>فشلت الخطوة '{0}':
+
+{1}
+
+شغّلها مجددًا عبر «فتح الخطوة»، أو انقر «تعليم كمكتمل» لتخطيها، ثم «تشغيل الكل» للمتابعة.</translation>
+    </message>
+    <message>
+      <source>'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.</source>
+      <translation>الخطوة '{0}' ليس لها إعدادات محفوظة، لذا لا يستطيع «تشغيل الكل» تشغيلها وحده. في نافذة «مساعد سير العمل»، انقر على الخطوة بزر الماوس الأيمن واختر «تعديل الإعداد المسبق…» لحفظ الإعدادات معها، ثم انقر «تشغيل الكل» مجددًا. أو افتح الخطوة وشغّلها بنفسك.</translation>
+    </message>
+    <message>
+      <source>'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.</source>
+      <translation>الخطوة '{0}' لا ترتبط بها أي أداة، فلا يوجد ما يُشغَّل. انقر «تعليم كمكتمل»، ثم «تشغيل الكل» للمتابعة.</translation>
+    </message>
+    <message>
+      <source>'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.</source>
+      <translation>الخطوة '{0}' اختيار بين أدوات، لذا يتركها «تشغيل الكل» لك. افتحها واختر واحدة.</translation>
+    </message>
+    <message>
+      <source>'{0}' opened its tool window instead of running on its own. Finish it there.</source>
+      <translation>فتحت الخطوة '{0}' نافذة أداتها بدلًا من أن تعمل وحدها. أكملها هناك.</translation>
+    </message>
+    <message>
+      <source>'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.</source>
+      <translation>تأخذ الخطوة '{0}' صورة من مسار آخر، لذا يتركها «تشغيل الكل» لك. افتحها وشغّلها.</translation>
+    </message>
+    <message>
+      <source>Click the image to run the workflow on, so it is the active image, then click Run All.</source>
+      <translation>انقر الصورة التي تريد تشغيل سير العمل عليها لتصبح الصورة النشطة، ثم انقر «تشغيل الكل».</translation>
+    </message>
+    <message>
+      <source>Every step is already ticked off. Click Reset Progress to run the workflow again.</source>
+      <translation>جميع الخطوات معلَّمة كمنجزة بالفعل. انقر «إعادة تعيين التقدم» لتشغيل سير العمل مجددًا.</translation>
+    </message>
+    <message>
+      <source>Run All</source>
+      <translation>تشغيل الكل</translation>
+    </message>
+    <message>
+      <source>Run All Paused</source>
+      <translation>توقف «تشغيل الكل» مؤقتًا</translation>
+    </message>
+    <message>
+      <source>Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.</source>
+      <translation>لا يعرف «تشغيل الكل» على أي صورة يعمل المسار '{0}': لا تتفرع إليه أي خطوة سابقة. انقر تلك الصورة لتصبح الصورة النشطة، ثم انقر «تشغيل الكل».</translation>
+    </message>
+    <message>
+      <source>Run All finished. Steps run: {0}.</source>
+      <translation>اكتمل «تشغيل الكل». الخطوات المنفَّذة: {0}.</translation>
+    </message>
+    <message>
+      <source>Run All paused at '{0}'. Steps run: {1}.</source>
+      <translation>توقف «تشغيل الكل» مؤقتًا عند الخطوة '{0}'. الخطوات المنفَّذة: {1}.</translation>
+    </message>
+    <message>
+      <source>Run All stopped. Steps run: {0}.</source>
+      <translation>توقف «تشغيل الكل». الخطوات المنفَّذة: {0}.</translation>
+    </message>
+    <message>
+      <source>Run All stopped: {0}</source>
+      <translation>توقف «تشغيل الكل»: {0}</translation>
+    </message>
+    <message>
+      <source>Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.</source>
+      <translation>تشغيل كل الخطوات غير المكتملة على الصورة النشطة، واحدة تلو الأخرى، دون فتح الأدوات. حيث يتفرع مسار، يحصل ذلك المسار على نسخته الخاصة من الصورة. يتوقف «تشغيل الكل» عند أي خطوة لا يستطيع تشغيلها وحده ويوضح السبب: تعامل مع تلك الخطوة، وانقر «تعليم كمكتمل»، ثم انقر «تشغيل الكل» مجددًا للمتابعة.</translation>
+    </message>
+    <message>
+      <source>Running step {0} of {1}: {2}</source>
+      <translation>جارٍ تشغيل الخطوة {0} من {1}: {2}</translation>
+    </message>
+    <message>
+      <source>SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.</source>
+      <translation>تعذّر على SASpro إيجاد الأداة التي تستخدمها الخطوة '{0}'. افتح الخطوة لاستبدالها أو تخطيها، ثم انقر «تشغيل الكل».</translation>
+    </message>
+    <message>
+      <source>Stopping after this step…</source>
+      <translation>سيتم الإيقاف بعد هذه الخطوة…</translation>
+    </message>
+    <message>
+      <source>When it is done, click Mark Complete, then Run All to carry on.</source>
+      <translation>عند الانتهاء، انقر «تعليم كمكتمل»، ثم «تشغيل الكل» للمتابعة.</translation>
+    </message>
+    <message>
+      <source>■  Stop</source>
+      <translation>■  إيقاف</translation>
+    </message>
+    <message>
+      <source>▶  Run All</source>
+      <translation>▶  تشغيل الكل</translation>
+    </message>
   </context>
   <context>
     <name>ZeroPointPlotsDialog</name>

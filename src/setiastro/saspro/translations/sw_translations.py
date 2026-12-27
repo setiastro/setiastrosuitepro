@@ -28289,3 +28289,37 @@ _ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: Workflow Assistant, Run All.
+_ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
+    'Workflows': {
+        "'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.": "'{0}' hukutanisha njia, jambo ambalo Endesha Zote haiwezi kukufanyia. Unganisha picha, kisha uache matokeo yawe picha inayotumika.",
+        "'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "'{0}' haikubadilisha picha: huenda ilighairiwa, au ilishindwa (tazama Kumbukumbu ya Mfumo). Iendeshe tena kwa Fungua Hatua, au bofya Weka Alama Imekamilika ili kuiruka, kisha Endesha Zote ili kuendelea.",
+        "'{0}' failed:\n\n{1}\n\nRun it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "'{0}' imeshindwa:\n\n{1}\n\nIendeshe tena kwa Fungua Hatua, au bofya Weka Alama Imekamilika ili kuiruka, kisha Endesha Zote ili kuendelea.",
+        "'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.": "'{0}' haina mipangilio iliyohifadhiwa, kwa hivyo Endesha Zote haiwezi kuiendesha yenyewe. Katika Msaidizi wa Mtiririko wa Kazi, bofya-kulia hatua hiyo na uchague Hariri Usanidi wa Awali… ili kuhifadhi mipangilio pamoja nayo, kisha bofya Endesha Zote tena. Au fungua hatua hiyo na uiendeshe mwenyewe.",
+        "'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.": "'{0}' haina zana iliyoambatishwa, kwa hivyo hakuna cha kuendesha. Bofya Weka Alama Imekamilika, kisha Endesha Zote ili kuendelea.",
+        "'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.": "'{0}' ni uchaguzi kati ya zana, kwa hivyo Endesha Zote inakuachia wewe. Ifungue na uchague zana moja.",
+        "'{0}' opened its tool window instead of running on its own. Finish it there.": "'{0}' ilifungua dirisha la zana yake badala ya kujiendesha yenyewe. Ikamilishe huko.",
+        "'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.": "'{0}' huchukua picha kutoka njia nyingine, kwa hivyo Endesha Zote inakuachia wewe. Ifungue na uiendeshe.",
+        'Click the image to run the workflow on, so it is the active image, then click Run All.': 'Bofya picha ambayo mtiririko wa kazi utaendeshwa juu yake, ili iwe picha inayotumika, kisha bofya Endesha Zote.',
+        'Every step is already ticked off. Click Reset Progress to run the workflow again.': 'Hatua zote tayari zimewekewa alama. Bofya Weka Upya Maendeleo ili kuendesha mtiririko wa kazi tena.',
+        'Run All': 'Endesha Zote',
+        'Run All Paused': 'Endesha Zote Imesitishwa',
+        "Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.": "Endesha Zote haijui njia '{0}' inafanya kazi na picha gani: hakuna hatua ya awali inayotawanyika kwenda kwenye njia hiyo. Bofya picha hiyo ili iwe picha inayotumika, kisha bofya Endesha Zote.",
+        'Run All finished. Steps run: {0}.': 'Endesha Zote imemaliza. Hatua zilizoendeshwa: {0}.',
+        "Run All paused at '{0}'. Steps run: {1}.": "Endesha Zote imesitishwa kwenye '{0}'. Hatua zilizoendeshwa: {1}.",
+        'Run All stopped. Steps run: {0}.': 'Endesha Zote imesimama. Hatua zilizoendeshwa: {0}.',
+        'Run All stopped: {0}': 'Endesha Zote imesimama: {0}',
+        "Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.": 'Endesha kila hatua ambayo haijakamilika kwenye picha inayotumika, moja baada ya nyingine, bila kufungua zana. Pale njia inapotawanyika, njia hiyo hupata nakala yake yenyewe ya picha. Endesha Zote husimama kwenye hatua ambayo haiwezi kuiendesha yenyewe na hueleza sababu: shughulikia hatua hiyo, bofya Weka Alama Imekamilika, kisha bofya Endesha Zote tena ili kuendelea.',
+        'Running step {0} of {1}: {2}': 'Inaendesha hatua {0} kati ya {1}: {2}',
+        "SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.": "SASpro haikuweza kupata zana ambayo '{0}' hutumia. Fungua hatua ili kubadilisha zana au kuruka hatua, kisha bofya Endesha Zote.",
+        'Stopping after this step…': 'Itasimama baada ya hatua hii…',
+        'When it is done, click Mark Complete, then Run All to carry on.': 'Ikikamilika, bofya Weka Alama Imekamilika, kisha Endesha Zote ili kuendelea.',
+        '■  Stop': '■  Simamisha',
+        '▶  Run All': '▶  Endesha Zote',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

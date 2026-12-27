@@ -94668,6 +94668,110 @@ Choose how to get started:</source>
       <source>SASpro could not find the tool this step uses ({0}). It may be a script that is no longer in your scripts folder, or a tool this version of SASpro does not have. Replace the step with another tool.</source>
       <translation>SASpro इस चरण द्वारा उपयोग किया जाने वाला टूल ({0}) नहीं ढूँढ सका। यह कोई स्क्रिप्ट हो सकती है जो अब आपके स्क्रिप्ट फ़ोल्डर में नहीं है, या कोई टूल जो SASpro के इस संस्करण में नहीं है। चरण को किसी दूसरे टूल से बदलें।</translation>
     </message>
+    <message>
+      <source>'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.</source>
+      <translation>'{0}' लेनों को आपस में मिलाता है; यह काम सभी चलाएँ आपके लिए नहीं कर सकता। छवियों को मिलाएँ और परिणाम को सक्रिय छवि के रूप में छोड़ दें।</translation>
+    </message>
+    <message>
+      <source>'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>'{0}' ने छवि नहीं बदली: शायद इसे रद्द कर दिया गया, या यह विफल हो गया (सिस्टम लॉग देखें)। चरण खोलें से इसे फिर से चलाएँ, या इसे छोड़ने के लिए पूर्ण चिह्नित करें पर क्लिक करें, फिर जारी रखने के लिए सभी चलाएँ पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>'{0}' failed:
+
+{1}
+
+Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>'{0}' विफल हुआ:
+
+{1}
+
+चरण खोलें से इसे फिर से चलाएँ, या इसे छोड़ने के लिए पूर्ण चिह्नित करें पर क्लिक करें, फिर जारी रखने के लिए सभी चलाएँ पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.</source>
+      <translation>'{0}' की कोई सहेजी गई सेटिंग नहीं है, इसलिए सभी चलाएँ इसे अपने आप नहीं चला सकता। वर्कफ़्लो सहायक में चरण पर राइट-क्लिक करें और उसके साथ सेटिंग सहेजने के लिए प्रीसेट संपादित करें… चुनें, फिर सभी चलाएँ पर दोबारा क्लिक करें। या चरण को खोलकर उसे स्वयं चलाएँ।</translation>
+    </message>
+    <message>
+      <source>'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.</source>
+      <translation>'{0}' से कोई टूल जुड़ा नहीं है, इसलिए चलाने को कुछ नहीं है। पूर्ण चिह्नित करें पर क्लिक करें, फिर जारी रखने के लिए सभी चलाएँ पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.</source>
+      <translation>'{0}' टूल्स के बीच एक चयन है, इसलिए सभी चलाएँ इसे आप पर छोड़ता है। इसे खोलें और एक टूल चुनें।</translation>
+    </message>
+    <message>
+      <source>'{0}' opened its tool window instead of running on its own. Finish it there.</source>
+      <translation>'{0}' ने अपने आप चलने के बजाय अपनी टूल विंडो खोल दी। इसे वहीं पूरा करें।</translation>
+    </message>
+    <message>
+      <source>'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.</source>
+      <translation>'{0}' दूसरी लेन से एक छवि लेता है, इसलिए सभी चलाएँ इसे आप पर छोड़ता है। इसे खोलें और चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Click the image to run the workflow on, so it is the active image, then click Run All.</source>
+      <translation>जिस छवि पर वर्कफ़्लो चलाना है उस पर क्लिक करें, ताकि वह सक्रिय छवि बन जाए, फिर सभी चलाएँ पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Every step is already ticked off. Click Reset Progress to run the workflow again.</source>
+      <translation>हर चरण पर पहले से टिक लगा है। वर्कफ़्लो फिर से चलाने के लिए प्रगति रीसेट करें पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Run All</source>
+      <translation>सभी चलाएँ</translation>
+    </message>
+    <message>
+      <source>Run All Paused</source>
+      <translation>सभी चलाएँ: रुका हुआ</translation>
+    </message>
+    <message>
+      <source>Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.</source>
+      <translation>सभी चलाएँ को पता नहीं कि लेन '{0}' किस छवि पर काम करती है: कोई पिछला चरण इस लेन में शाखा नहीं बनाता। उस छवि पर क्लिक करें ताकि वह सक्रिय छवि बन जाए, फिर सभी चलाएँ पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Run All finished. Steps run: {0}.</source>
+      <translation>सभी चलाएँ पूरा हुआ। चलाए गए चरण: {0}।</translation>
+    </message>
+    <message>
+      <source>Run All paused at '{0}'. Steps run: {1}.</source>
+      <translation>सभी चलाएँ '{0}' पर रुक गया। चलाए गए चरण: {1}।</translation>
+    </message>
+    <message>
+      <source>Run All stopped. Steps run: {0}.</source>
+      <translation>सभी चलाएँ रोक दिया गया। चलाए गए चरण: {0}।</translation>
+    </message>
+    <message>
+      <source>Run All stopped: {0}</source>
+      <translation>सभी चलाएँ रुक गया: {0}</translation>
+    </message>
+    <message>
+      <source>Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.</source>
+      <translation>हर अधूरा चरण सक्रिय छवि पर एक के बाद एक चलाएँ, टूल्स खोले बिना। जहाँ कोई लेन शाखा बनाकर अलग होती है, उस लेन को छवि की अपनी प्रति मिलती है। सभी चलाएँ उस चरण पर रुक जाता है जिसे वह अपने आप नहीं चला सकता, और कारण बताता है: उस चरण को निपटाएँ, पूर्ण चिह्नित करें पर क्लिक करें, फिर जारी रखने के लिए सभी चलाएँ पर दोबारा क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Running step {0} of {1}: {2}</source>
+      <translation>{1} में से चरण {0} चल रहा है: {2}</translation>
+    </message>
+    <message>
+      <source>SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.</source>
+      <translation>SASpro वह टूल नहीं ढूँढ सका जिसे '{0}' उपयोग करता है। उसे बदलने या छोड़ने के लिए चरण खोलें, फिर सभी चलाएँ पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Stopping after this step…</source>
+      <translation>इस चरण के बाद रोका जा रहा है…</translation>
+    </message>
+    <message>
+      <source>When it is done, click Mark Complete, then Run All to carry on.</source>
+      <translation>जब यह हो जाए, तो पूर्ण चिह्नित करें पर क्लिक करें, फिर जारी रखने के लिए सभी चलाएँ पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>■  Stop</source>
+      <translation>■  रोकें</translation>
+    </message>
+    <message>
+      <source>▶  Run All</source>
+      <translation>▶  सभी चलाएँ</translation>
+    </message>
   </context>
   <context>
     <name>ZeroPointPlotsDialog</name>

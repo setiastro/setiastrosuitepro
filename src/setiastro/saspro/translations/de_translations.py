@@ -28204,3 +28204,37 @@ _ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: Workflow Assistant, Run All.
+_ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
+    'Workflows': {
+        "'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.": "'{0}' führt Bahnen zusammen, und das kann „Alle ausführen“ nicht für Sie übernehmen. Kombinieren Sie die Bilder und machen Sie das Ergebnis zum aktiven Bild.",
+        "'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "'{0}' hat das Bild nicht verändert: Der Schritt wurde vielleicht abgebrochen oder ist fehlgeschlagen (siehe Systemlog). Führen Sie ihn mit „Schritt öffnen“ erneut aus, oder klicken Sie auf „Als erledigt markieren“, um ihn zu überspringen, und dann auf „Alle ausführen“, um fortzufahren.",
+        "'{0}' failed:\n\n{1}\n\nRun it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "'{0}' ist fehlgeschlagen:\n\n{1}\n\nFühren Sie den Schritt mit „Schritt öffnen“ erneut aus, oder klicken Sie auf „Als erledigt markieren“, um ihn zu überspringen, und dann auf „Alle ausführen“, um fortzufahren.",
+        "'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.": "'{0}' hat keine gespeicherten Einstellungen, daher kann „Alle ausführen“ den Schritt nicht selbstständig ausführen. Klicken Sie im Workflow-Assistenten mit rechts auf den Schritt und wählen Sie „Voreinstellung bearbeiten…“, um Einstellungen mit ihm zu speichern, und klicken Sie dann erneut auf „Alle ausführen“. Oder öffnen Sie den Schritt und führen Sie ihn selbst aus.",
+        "'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.": "'{0}' hat kein zugeordnetes Werkzeug, daher gibt es nichts auszuführen. Klicken Sie auf „Als erledigt markieren“ und dann auf „Alle ausführen“, um fortzufahren.",
+        "'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.": "'{0}' ist eine Auswahl zwischen Werkzeugen, daher überlässt „Alle ausführen“ sie Ihnen. Öffnen Sie sie und wählen Sie eines aus.",
+        "'{0}' opened its tool window instead of running on its own. Finish it there.": "'{0}' hat das Werkzeugfenster geöffnet, statt von selbst zu laufen. Schließen Sie den Schritt dort ab.",
+        "'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.": "'{0}' erhält ein Bild aus einer anderen Bahn, daher überlässt „Alle ausführen“ den Schritt Ihnen. Öffnen Sie ihn und führen Sie ihn aus.",
+        'Click the image to run the workflow on, so it is the active image, then click Run All.': 'Klicken Sie auf das Bild, auf dem der Workflow laufen soll, damit es das aktive Bild ist, und klicken Sie dann auf „Alle ausführen“.',
+        'Every step is already ticked off. Click Reset Progress to run the workflow again.': 'Alle Schritte sind bereits abgehakt. Klicken Sie auf „Fortschritt zurücksetzen“, um den Workflow erneut auszuführen.',
+        'Run All': 'Alle ausführen',
+        'Run All Paused': '„Alle ausführen“ angehalten',
+        "Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.": "„Alle ausführen“ weiß nicht, mit welchem Bild die Bahn '{0}' arbeitet: Kein früherer Schritt verzweigt in sie. Klicken Sie auf dieses Bild, damit es das aktive Bild ist, und klicken Sie dann auf „Alle ausführen“.",
+        'Run All finished. Steps run: {0}.': '„Alle ausführen“ ist fertig. Ausgeführte Schritte: {0}.',
+        "Run All paused at '{0}'. Steps run: {1}.": "„Alle ausführen“ hat bei '{0}' angehalten. Ausgeführte Schritte: {1}.",
+        'Run All stopped. Steps run: {0}.': '„Alle ausführen“ wurde gestoppt. Ausgeführte Schritte: {0}.',
+        'Run All stopped: {0}': '„Alle ausführen“ wurde gestoppt: {0}',
+        "Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.": 'Alle unerledigten Schritte nacheinander auf dem aktiven Bild ausführen, ohne die Werkzeuge zu öffnen. Wo eine Bahn abzweigt, erhält diese Bahn eine eigene Kopie des Bildes. „Alle ausführen“ hält bei einem Schritt an, den es nicht selbst ausführen kann, und sagt, warum: Kümmern Sie sich um diesen Schritt, klicken Sie auf „Als erledigt markieren“ und dann erneut auf „Alle ausführen“, um fortzufahren.',
+        'Running step {0} of {1}: {2}': 'Schritt {0} von {1} wird ausgeführt: {2}',
+        "SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.": "SASpro konnte das Werkzeug nicht finden, das '{0}' verwendet. Öffnen Sie den Schritt, um das Werkzeug zu ersetzen oder den Schritt zu überspringen, und klicken Sie dann auf „Alle ausführen“.",
+        'Stopping after this step…': 'Wird nach diesem Schritt gestoppt…',
+        'When it is done, click Mark Complete, then Run All to carry on.': 'Wenn das erledigt ist, klicken Sie auf „Als erledigt markieren“ und dann auf „Alle ausführen“, um fortzufahren.',
+        '■  Stop': '■  Stopp',
+        '▶  Run All': '▶  Alle ausführen',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

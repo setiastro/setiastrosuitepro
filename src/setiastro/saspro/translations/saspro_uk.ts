@@ -95987,6 +95987,110 @@ Choose how to get started:</source>
       <source>SASpro could not find the tool this step uses ({0}). It may be a script that is no longer in your scripts folder, or a tool this version of SASpro does not have. Replace the step with another tool.</source>
       <translation>SASpro не знайшов інструмент, який використовує цей крок ({0}). Можливо, це скрипт, якого вже немає у вашій папці скриптів, або інструмент, якого немає в цій версії SASpro. Замініть крок іншим інструментом.</translation>
     </message>
+    <message>
+      <source>'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.</source>
+      <translation>Крок '{0}' зводить доріжки разом, а «Запустити все» не може зробити це за вас. Об'єднайте зображення й залиште результат як активне зображення.</translation>
+    </message>
+    <message>
+      <source>'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>Крок '{0}' не змінив зображення: можливо, його скасовано або він не вдався (див. «Системний лог»). Запустіть його знову через «Відкрити крок» або натисніть «Позначити завершеним», щоб пропустити його, потім «Запустити все», щоб продовжити.</translation>
+    </message>
+    <message>
+      <source>'{0}' failed:
+
+{1}
+
+Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>Крок '{0}' не вдався:
+
+{1}
+
+Запустіть його знову через «Відкрити крок» або натисніть «Позначити завершеним», щоб пропустити його, потім «Запустити все», щоб продовжити.</translation>
+    </message>
+    <message>
+      <source>'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.</source>
+      <translation>Крок '{0}' не має збережених налаштувань, тому «Запустити все» не може виконати його самостійно. У вікні «Помічник робочого процесу» клацніть крок правою кнопкою й виберіть «Редагувати Пресет…», щоб зберегти з ним налаштування, потім знову натисніть «Запустити все». Або відкрийте крок і запустіть його самі.</translation>
+    </message>
+    <message>
+      <source>'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.</source>
+      <translation>Крок '{0}' не має прив'язаного інструмента, тож запускати нічого. Натисніть «Позначити завершеним», потім «Запустити все», щоб продовжити.</translation>
+    </message>
+    <message>
+      <source>'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.</source>
+      <translation>Крок '{0}' — це вибір між інструментами, тому «Запустити все» залишає його вам. Відкрийте його й виберіть один.</translation>
+    </message>
+    <message>
+      <source>'{0}' opened its tool window instead of running on its own. Finish it there.</source>
+      <translation>Крок '{0}' відкрив вікно свого інструмента замість того, щоб виконатися самостійно. Завершіть його там.</translation>
+    </message>
+    <message>
+      <source>'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.</source>
+      <translation>Крок '{0}' бере зображення з іншої доріжки, тому «Запустити все» залишає його вам. Відкрийте його й запустіть.</translation>
+    </message>
+    <message>
+      <source>Click the image to run the workflow on, so it is the active image, then click Run All.</source>
+      <translation>Клацніть зображення, на якому треба запустити робочий процес, щоб воно стало активним, потім натисніть «Запустити все».</translation>
+    </message>
+    <message>
+      <source>Every step is already ticked off. Click Reset Progress to run the workflow again.</source>
+      <translation>Усі кроки вже відмічено. Натисніть «Скинути прогрес», щоб запустити робочий процес знову.</translation>
+    </message>
+    <message>
+      <source>Run All</source>
+      <translation>Запустити все</translation>
+    </message>
+    <message>
+      <source>Run All Paused</source>
+      <translation>«Запустити все» призупинено</translation>
+    </message>
+    <message>
+      <source>Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.</source>
+      <translation>«Запустити все» не знає, з яким зображенням працює доріжка '{0}': жоден попередній крок не відгалужується в неї. Клацніть це зображення, щоб воно стало активним, потім натисніть «Запустити все».</translation>
+    </message>
+    <message>
+      <source>Run All finished. Steps run: {0}.</source>
+      <translation>«Запустити все» завершено. Виконано кроків: {0}.</translation>
+    </message>
+    <message>
+      <source>Run All paused at '{0}'. Steps run: {1}.</source>
+      <translation>«Запустити все» призупинено на кроці '{0}'. Виконано кроків: {1}.</translation>
+    </message>
+    <message>
+      <source>Run All stopped. Steps run: {0}.</source>
+      <translation>«Запустити все» зупинено. Виконано кроків: {0}.</translation>
+    </message>
+    <message>
+      <source>Run All stopped: {0}</source>
+      <translation>«Запустити все» зупинено: {0}</translation>
+    </message>
+    <message>
+      <source>Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.</source>
+      <translation>Виконати всі незавершені кроки на активному зображенні один за одним, не відкриваючи інструментів. Там, де відгалужується доріжка, вона отримує власну копію зображення. «Запустити все» зупиняється на кроці, який не може виконати самостійно, і пояснює чому: розберіться з цим кроком, натисніть «Позначити завершеним», потім знову натисніть «Запустити все», щоб продовжити.</translation>
+    </message>
+    <message>
+      <source>Running step {0} of {1}: {2}</source>
+      <translation>Виконується крок {0} з {1}: {2}</translation>
+    </message>
+    <message>
+      <source>SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.</source>
+      <translation>SASpro не знайшов інструмент, який використовує крок '{0}'. Відкрийте крок, щоб замінити або пропустити його, потім натисніть «Запустити все».</translation>
+    </message>
+    <message>
+      <source>Stopping after this step…</source>
+      <translation>Зупинка після цього кроку…</translation>
+    </message>
+    <message>
+      <source>When it is done, click Mark Complete, then Run All to carry on.</source>
+      <translation>Коли закінчите, натисніть «Позначити завершеним», потім «Запустити все», щоб продовжити.</translation>
+    </message>
+    <message>
+      <source>■  Stop</source>
+      <translation>■  Зупинити</translation>
+    </message>
+    <message>
+      <source>▶  Run All</source>
+      <translation>▶  Запустити все</translation>
+    </message>
   </context>
   <context>
     <name>ZeroPointPlotsDialog</name>

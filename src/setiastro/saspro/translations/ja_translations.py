@@ -28154,3 +28154,37 @@ _ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: Workflow Assistant, Run All.
+_ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
+    'Workflows': {
+        "'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.": "'{0}' はレーンを合流させるステップのため、「すべて実行」では代わりに処理できません。画像を合成し、その結果をアクティブな画像にしておいてください。",
+        "'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "'{0}' は画像を変更しませんでした。キャンセルされたか、失敗した可能性があります (システム ログを参照してください)。「ステップを開く」でもう一度実行するか、「完了にする」をクリックしてスキップし、その後「すべて実行」で続けてください。",
+        "'{0}' failed:\n\n{1}\n\nRun it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "'{0}' が失敗しました:\n\n{1}\n\n「ステップを開く」でもう一度実行するか、「完了にする」をクリックしてスキップし、その後「すべて実行」で続けてください。",
+        "'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.": "'{0}' には保存された設定がないため、「すべて実行」では自動で実行できません。ワークフローアシスタントでステップを右クリックし、「プリセットを編集…」を選んで設定を保存してから、もう一度「すべて実行」をクリックしてください。または、ステップを開いて自分で実行してください。",
+        "'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.": "'{0}' にはツールが割り当てられていないため、実行するものがありません。「完了にする」をクリックしてから、「すべて実行」で続けてください。",
+        "'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.": "'{0}' は複数のツールから選ぶ選択肢なので、「すべて実行」では処理しません。開いて 1 つ選んでください。",
+        "'{0}' opened its tool window instead of running on its own. Finish it there.": "'{0}' は自動で実行されず、ツールウィンドウが開きました。そのウィンドウで完了させてください。",
+        "'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.": "'{0}' は別のレーンの画像を使うため、「すべて実行」では処理しません。開いて実行してください。",
+        'Click the image to run the workflow on, so it is the active image, then click Run All.': 'ワークフローを実行する画像をクリックしてアクティブな画像にしてから、「すべて実行」をクリックしてください。',
+        'Every step is already ticked off. Click Reset Progress to run the workflow again.': 'すべてのステップは既にチェック済みです。ワークフローをもう一度実行するには、「進行状況をリセット」をクリックしてください。',
+        'Run All': 'すべて実行',
+        'Run All Paused': 'すべて実行を一時停止しました',
+        "Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.": "「すべて実行」では、レーン '{0}' がどの画像を処理するのかわかりません。このレーンに分岐する前のステップがありません。その画像をクリックしてアクティブな画像にしてから、「すべて実行」をクリックしてください。",
+        'Run All finished. Steps run: {0}.': '「すべて実行」が完了しました。実行したステップ: {0}。',
+        "Run All paused at '{0}'. Steps run: {1}.": "「すべて実行」は '{0}' で一時停止しました。実行したステップ: {1}。",
+        'Run All stopped. Steps run: {0}.': '「すべて実行」を停止しました。実行したステップ: {0}。',
+        'Run All stopped: {0}': '「すべて実行」が停止しました: {0}',
+        "Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.": 'アクティブな画像に対して、未完了のステップをツールを開かずに順番にすべて実行します。レーンが分岐する箇所では、そのレーンに画像の専用コピーが渡されます。自動で実行できないステップがあると、「すべて実行」はそこで停止して理由を表示します。そのステップを処理して「完了にする」をクリックし、もう一度「すべて実行」をクリックすると続きを実行します。',
+        'Running step {0} of {1}: {2}': 'ステップ {0} / {1} を実行中: {2}',
+        "SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.": "SASpro は '{0}' が使用するツールを見つけられませんでした。ステップを開いて置き換えるかスキップしてから、「すべて実行」をクリックしてください。",
+        'Stopping after this step…': 'このステップの後で停止します…',
+        'When it is done, click Mark Complete, then Run All to carry on.': '完了したら「完了にする」をクリックし、その後「すべて実行」で続けてください。',
+        '■  Stop': '■  停止',
+        '▶  Run All': '▶  すべて実行',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

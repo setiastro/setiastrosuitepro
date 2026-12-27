@@ -95735,6 +95735,110 @@ Choisissez comment commencer:</translation>
       <source>SASpro could not find the tool this step uses ({0}). It may be a script that is no longer in your scripts folder, or a tool this version of SASpro does not have. Replace the step with another tool.</source>
       <translation>SASpro n'a pas trouvé l'outil utilisé par cette étape ({0}). Il peut s'agir d'un script qui n'est plus dans votre dossier de scripts, ou d'un outil absent de cette version de SASpro. Remplacez l'étape par un autre outil.</translation>
     </message>
+    <message>
+      <source>'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.</source>
+      <translation>'{0}' réunit des voies, ce que Tout exécuter ne peut pas faire à votre place. Combinez les images et laissez le résultat comme image active.</translation>
+    </message>
+    <message>
+      <source>'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>'{0}' n'a pas modifié l'image: l'étape a peut-être été annulée, ou elle a échoué (voir le Journal Système). Relancez-la avec Ouvrir l'étape, ou cliquez sur Marquer comme terminé pour l'ignorer, puis sur Tout exécuter pour continuer.</translation>
+    </message>
+    <message>
+      <source>'{0}' failed:
+
+{1}
+
+Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.</source>
+      <translation>'{0}' a échoué:
+
+{1}
+
+Relancez cette étape avec Ouvrir l'étape, ou cliquez sur Marquer comme terminé pour l'ignorer, puis sur Tout exécuter pour continuer.</translation>
+    </message>
+    <message>
+      <source>'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.</source>
+      <translation>'{0}' n'a aucun réglage enregistré, donc Tout exécuter ne peut pas s'en charger seul. Dans l'Assistant de flux de travail, faites un clic droit sur l'étape et choisissez Modifier le préréglage… pour y enregistrer des réglages, puis cliquez à nouveau sur Tout exécuter. Ou ouvrez l'étape et exécutez-la vous-même.</translation>
+    </message>
+    <message>
+      <source>'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.</source>
+      <translation>'{0}' n'a aucun outil associé, il n'y a donc rien à exécuter. Cliquez sur Marquer comme terminé, puis sur Tout exécuter pour continuer.</translation>
+    </message>
+    <message>
+      <source>'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.</source>
+      <translation>'{0}' est un choix entre plusieurs outils, donc Tout exécuter vous le laisse. Ouvrez-le et choisissez-en un.</translation>
+    </message>
+    <message>
+      <source>'{0}' opened its tool window instead of running on its own. Finish it there.</source>
+      <translation>L'étape '{0}' a ouvert la fenêtre de son outil au lieu de s'exécuter seule. Terminez-la dans cette fenêtre.</translation>
+    </message>
+    <message>
+      <source>'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.</source>
+      <translation>L'étape '{0}' prend une image d'une autre voie, donc Tout exécuter vous la laisse. Ouvrez-la et exécutez-la.</translation>
+    </message>
+    <message>
+      <source>Click the image to run the workflow on, so it is the active image, then click Run All.</source>
+      <translation>Cliquez sur l'image sur laquelle exécuter le flux de travail, pour qu'elle devienne l'image active, puis cliquez sur Tout exécuter.</translation>
+    </message>
+    <message>
+      <source>Every step is already ticked off. Click Reset Progress to run the workflow again.</source>
+      <translation>Toutes les étapes sont déjà cochées. Cliquez sur Réinitialiser la progression pour exécuter à nouveau le flux de travail.</translation>
+    </message>
+    <message>
+      <source>Run All</source>
+      <translation>Tout exécuter</translation>
+    </message>
+    <message>
+      <source>Run All Paused</source>
+      <translation>Tout exécuter en pause</translation>
+    </message>
+    <message>
+      <source>Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.</source>
+      <translation>Tout exécuter ne sait pas sur quelle image travaille la voie '{0}': aucune étape précédente ne bifurque vers elle. Cliquez sur cette image pour qu'elle devienne l'image active, puis cliquez sur Tout exécuter.</translation>
+    </message>
+    <message>
+      <source>Run All finished. Steps run: {0}.</source>
+      <translation>Tout exécuter a terminé. Étapes exécutées: {0}.</translation>
+    </message>
+    <message>
+      <source>Run All paused at '{0}'. Steps run: {1}.</source>
+      <translation>Tout exécuter en pause à l'étape '{0}'. Étapes exécutées: {1}.</translation>
+    </message>
+    <message>
+      <source>Run All stopped. Steps run: {0}.</source>
+      <translation>Tout exécuter s'est arrêté. Étapes exécutées: {0}.</translation>
+    </message>
+    <message>
+      <source>Run All stopped: {0}</source>
+      <translation>Tout exécuter s'est arrêté: {0}</translation>
+    </message>
+    <message>
+      <source>Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.</source>
+      <translation>Exécute chaque étape non terminée sur l'image active, l'une après l'autre, sans ouvrir les outils. Chaque voie issue d'un embranchement reçoit sa propre copie de l'image. Tout exécuter s'arrête à une étape qu'il ne peut pas exécuter seul et explique pourquoi: occupez-vous de cette étape, cliquez sur Marquer comme terminé, puis cliquez à nouveau sur Tout exécuter pour continuer.</translation>
+    </message>
+    <message>
+      <source>Running step {0} of {1}: {2}</source>
+      <translation>Exécution de l'étape {0} sur {1}: {2}</translation>
+    </message>
+    <message>
+      <source>SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.</source>
+      <translation>SASpro n'a pas trouvé l'outil utilisé par '{0}'. Ouvrez l'étape pour la remplacer ou l'ignorer, puis cliquez sur Tout exécuter.</translation>
+    </message>
+    <message>
+      <source>Stopping after this step…</source>
+      <translation>Arrêt après cette étape…</translation>
+    </message>
+    <message>
+      <source>When it is done, click Mark Complete, then Run All to carry on.</source>
+      <translation>Quand c'est fait, cliquez sur Marquer comme terminé, puis sur Tout exécuter pour continuer.</translation>
+    </message>
+    <message>
+      <source>■  Stop</source>
+      <translation>■  Arrêter</translation>
+    </message>
+    <message>
+      <source>▶  Run All</source>
+      <translation>▶  Tout exécuter</translation>
+    </message>
   </context>
   <context>
     <name>ZeroPointPlotsDialog</name>

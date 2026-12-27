@@ -28122,3 +28122,37 @@ _ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: Workflow Assistant, Run All.
+_ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
+    'Workflows': {
+        "'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.": "'{0}' लेनों को आपस में मिलाता है; यह काम सभी चलाएँ आपके लिए नहीं कर सकता। छवियों को मिलाएँ और परिणाम को सक्रिय छवि के रूप में छोड़ दें।",
+        "'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "'{0}' ने छवि नहीं बदली: शायद इसे रद्द कर दिया गया, या यह विफल हो गया (सिस्टम लॉग देखें)। चरण खोलें से इसे फिर से चलाएँ, या इसे छोड़ने के लिए पूर्ण चिह्नित करें पर क्लिक करें, फिर जारी रखने के लिए सभी चलाएँ पर क्लिक करें।",
+        "'{0}' failed:\n\n{1}\n\nRun it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "'{0}' विफल हुआ:\n\n{1}\n\nचरण खोलें से इसे फिर से चलाएँ, या इसे छोड़ने के लिए पूर्ण चिह्नित करें पर क्लिक करें, फिर जारी रखने के लिए सभी चलाएँ पर क्लिक करें।",
+        "'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.": "'{0}' की कोई सहेजी गई सेटिंग नहीं है, इसलिए सभी चलाएँ इसे अपने आप नहीं चला सकता। वर्कफ़्लो सहायक में चरण पर राइट-क्लिक करें और उसके साथ सेटिंग सहेजने के लिए प्रीसेट संपादित करें… चुनें, फिर सभी चलाएँ पर दोबारा क्लिक करें। या चरण को खोलकर उसे स्वयं चलाएँ।",
+        "'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.": "'{0}' से कोई टूल जुड़ा नहीं है, इसलिए चलाने को कुछ नहीं है। पूर्ण चिह्नित करें पर क्लिक करें, फिर जारी रखने के लिए सभी चलाएँ पर क्लिक करें।",
+        "'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.": "'{0}' टूल्स के बीच एक चयन है, इसलिए सभी चलाएँ इसे आप पर छोड़ता है। इसे खोलें और एक टूल चुनें।",
+        "'{0}' opened its tool window instead of running on its own. Finish it there.": "'{0}' ने अपने आप चलने के बजाय अपनी टूल विंडो खोल दी। इसे वहीं पूरा करें।",
+        "'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.": "'{0}' दूसरी लेन से एक छवि लेता है, इसलिए सभी चलाएँ इसे आप पर छोड़ता है। इसे खोलें और चलाएँ।",
+        'Click the image to run the workflow on, so it is the active image, then click Run All.': 'जिस छवि पर वर्कफ़्लो चलाना है उस पर क्लिक करें, ताकि वह सक्रिय छवि बन जाए, फिर सभी चलाएँ पर क्लिक करें।',
+        'Every step is already ticked off. Click Reset Progress to run the workflow again.': 'हर चरण पर पहले से टिक लगा है। वर्कफ़्लो फिर से चलाने के लिए प्रगति रीसेट करें पर क्लिक करें।',
+        'Run All': 'सभी चलाएँ',
+        'Run All Paused': 'सभी चलाएँ: रुका हुआ',
+        "Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.": "सभी चलाएँ को पता नहीं कि लेन '{0}' किस छवि पर काम करती है: कोई पिछला चरण इस लेन में शाखा नहीं बनाता। उस छवि पर क्लिक करें ताकि वह सक्रिय छवि बन जाए, फिर सभी चलाएँ पर क्लिक करें।",
+        'Run All finished. Steps run: {0}.': 'सभी चलाएँ पूरा हुआ। चलाए गए चरण: {0}।',
+        "Run All paused at '{0}'. Steps run: {1}.": "सभी चलाएँ '{0}' पर रुक गया। चलाए गए चरण: {1}।",
+        'Run All stopped. Steps run: {0}.': 'सभी चलाएँ रोक दिया गया। चलाए गए चरण: {0}।',
+        'Run All stopped: {0}': 'सभी चलाएँ रुक गया: {0}',
+        "Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.": 'हर अधूरा चरण सक्रिय छवि पर एक के बाद एक चलाएँ, टूल्स खोले बिना। जहाँ कोई लेन शाखा बनाकर अलग होती है, उस लेन को छवि की अपनी प्रति मिलती है। सभी चलाएँ उस चरण पर रुक जाता है जिसे वह अपने आप नहीं चला सकता, और कारण बताता है: उस चरण को निपटाएँ, पूर्ण चिह्नित करें पर क्लिक करें, फिर जारी रखने के लिए सभी चलाएँ पर दोबारा क्लिक करें।',
+        'Running step {0} of {1}: {2}': '{1} में से चरण {0} चल रहा है: {2}',
+        "SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.": "SASpro वह टूल नहीं ढूँढ सका जिसे '{0}' उपयोग करता है। उसे बदलने या छोड़ने के लिए चरण खोलें, फिर सभी चलाएँ पर क्लिक करें।",
+        'Stopping after this step…': 'इस चरण के बाद रोका जा रहा है…',
+        'When it is done, click Mark Complete, then Run All to carry on.': 'जब यह हो जाए, तो पूर्ण चिह्नित करें पर क्लिक करें, फिर जारी रखने के लिए सभी चलाएँ पर क्लिक करें।',
+        '■  Stop': '■  रोकें',
+        '▶  Run All': '▶  सभी चलाएँ',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

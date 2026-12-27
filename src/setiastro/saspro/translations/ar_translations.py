@@ -28475,3 +28475,37 @@ _ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: Workflow Assistant, Run All.
+_ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
+    'Workflows': {
+        "'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.": "الخطوة '{0}' تجمع المسارات معًا، و«تشغيل الكل» لا يستطيع فعل ذلك نيابةً عنك. ادمج الصور واترك النتيجة لتكون الصورة النشطة.",
+        "'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "الخطوة '{0}' لم تغيّر الصورة: ربما أُلغيت، أو فشلت (راجع «سجل النظام»). شغّلها مجددًا عبر «فتح الخطوة»، أو انقر «تعليم كمكتمل» لتخطيها، ثم «تشغيل الكل» للمتابعة.",
+        "'{0}' failed:\n\n{1}\n\nRun it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": "فشلت الخطوة '{0}':\n\n{1}\n\nشغّلها مجددًا عبر «فتح الخطوة»، أو انقر «تعليم كمكتمل» لتخطيها، ثم «تشغيل الكل» للمتابعة.",
+        "'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.": "الخطوة '{0}' ليس لها إعدادات محفوظة، لذا لا يستطيع «تشغيل الكل» تشغيلها وحده. في نافذة «مساعد سير العمل»، انقر على الخطوة بزر الماوس الأيمن واختر «تعديل الإعداد المسبق…» لحفظ الإعدادات معها، ثم انقر «تشغيل الكل» مجددًا. أو افتح الخطوة وشغّلها بنفسك.",
+        "'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.": "الخطوة '{0}' لا ترتبط بها أي أداة، فلا يوجد ما يُشغَّل. انقر «تعليم كمكتمل»، ثم «تشغيل الكل» للمتابعة.",
+        "'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.": "الخطوة '{0}' اختيار بين أدوات، لذا يتركها «تشغيل الكل» لك. افتحها واختر واحدة.",
+        "'{0}' opened its tool window instead of running on its own. Finish it there.": "فتحت الخطوة '{0}' نافذة أداتها بدلًا من أن تعمل وحدها. أكملها هناك.",
+        "'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.": "تأخذ الخطوة '{0}' صورة من مسار آخر، لذا يتركها «تشغيل الكل» لك. افتحها وشغّلها.",
+        'Click the image to run the workflow on, so it is the active image, then click Run All.': 'انقر الصورة التي تريد تشغيل سير العمل عليها لتصبح الصورة النشطة، ثم انقر «تشغيل الكل».',
+        'Every step is already ticked off. Click Reset Progress to run the workflow again.': 'جميع الخطوات معلَّمة كمنجزة بالفعل. انقر «إعادة تعيين التقدم» لتشغيل سير العمل مجددًا.',
+        'Run All': 'تشغيل الكل',
+        'Run All Paused': 'توقف «تشغيل الكل» مؤقتًا',
+        "Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.": "لا يعرف «تشغيل الكل» على أي صورة يعمل المسار '{0}': لا تتفرع إليه أي خطوة سابقة. انقر تلك الصورة لتصبح الصورة النشطة، ثم انقر «تشغيل الكل».",
+        'Run All finished. Steps run: {0}.': 'اكتمل «تشغيل الكل». الخطوات المنفَّذة: {0}.',
+        "Run All paused at '{0}'. Steps run: {1}.": "توقف «تشغيل الكل» مؤقتًا عند الخطوة '{0}'. الخطوات المنفَّذة: {1}.",
+        'Run All stopped. Steps run: {0}.': 'توقف «تشغيل الكل». الخطوات المنفَّذة: {0}.',
+        'Run All stopped: {0}': 'توقف «تشغيل الكل»: {0}',
+        "Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.": 'تشغيل كل الخطوات غير المكتملة على الصورة النشطة، واحدة تلو الأخرى، دون فتح الأدوات. حيث يتفرع مسار، يحصل ذلك المسار على نسخته الخاصة من الصورة. يتوقف «تشغيل الكل» عند أي خطوة لا يستطيع تشغيلها وحده ويوضح السبب: تعامل مع تلك الخطوة، وانقر «تعليم كمكتمل»، ثم انقر «تشغيل الكل» مجددًا للمتابعة.',
+        'Running step {0} of {1}: {2}': 'جارٍ تشغيل الخطوة {0} من {1}: {2}',
+        "SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.": "تعذّر على SASpro إيجاد الأداة التي تستخدمها الخطوة '{0}'. افتح الخطوة لاستبدالها أو تخطيها، ثم انقر «تشغيل الكل».",
+        'Stopping after this step…': 'سيتم الإيقاف بعد هذه الخطوة…',
+        'When it is done, click Mark Complete, then Run All to carry on.': 'عند الانتهاء، انقر «تعليم كمكتمل»، ثم «تشغيل الكل» للمتابعة.',
+        '■  Stop': '■  إيقاف',
+        '▶  Run All': '▶  تشغيل الكل',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

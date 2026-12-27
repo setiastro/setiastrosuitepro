@@ -28226,3 +28226,37 @@ _ADDITIONS_2026_12_26_STACK_RGB_ALIGN = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_STACK_RGB_ALIGN.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-26: Workflow Assistant, Run All.
+_ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL = {
+    'Workflows': {
+        "'{0}' brings lanes together, which Run All can't do for you. Combine the images and leave the result as the active image.": '“{0}”会将多个泳道汇合在一起，全部运行 无法替您完成这一步。请合并这些图像，并将结果保留为当前图像。',
+        "'{0}' did not change the image: it may have been cancelled, or it failed (see the System Log). Run it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": '“{0}”没有改变图像：它可能已被取消，或运行失败（请查看 系统日志）。请用 打开步骤 重新运行它，或单击 标记为完成 跳过它，然后单击 全部运行 继续。',
+        "'{0}' failed:\n\n{1}\n\nRun it again with Open Step, or click Mark Complete to skip it, then Run All to carry on.": '“{0}”失败：\n\n{1}\n\n请用 打开步骤 重新运行它，或单击 标记为完成 跳过它，然后单击 全部运行 继续。',
+        "'{0}' has no saved settings, so Run All can't run it on its own. In Workflow Assistant, right-click the step and choose Edit Preset… to save settings with it, then click Run All again. Or open the step and run it yourself.": '“{0}”没有保存的设置，因此 全部运行 无法自动运行它。请在 工作流助手 中右键单击该步骤并选择 编辑预设…，为它保存设置，然后再次单击 全部运行。或者打开该步骤，自己运行它。',
+        "'{0}' has no tool attached, so there is nothing to run. Click Mark Complete, then Run All to carry on.": '“{0}”没有关联任何工具，因此没有可运行的内容。请单击 标记为完成，然后单击 全部运行 继续。',
+        "'{0}' is a choice between tools, so Run All leaves it to you. Open it and pick one.": '“{0}”是在多个工具之间选择的选项组，因此 全部运行 把它留给您处理。请打开它并选一个工具。',
+        "'{0}' opened its tool window instead of running on its own. Finish it there.": '“{0}”打开了它的工具窗口，而没有自动运行。请在该窗口中完成它。',
+        "'{0}' takes an image from another lane, so Run All leaves it to you. Open it and run it.": '“{0}”需要使用另一个泳道的图像，因此 全部运行 把它留给您处理。请打开它并运行。',
+        'Click the image to run the workflow on, so it is the active image, then click Run All.': '请单击要运行工作流程的图像，使其成为当前图像，然后单击 全部运行。',
+        'Every step is already ticked off. Click Reset Progress to run the workflow again.': '所有步骤都已勾掉。请单击 重置进度 以再次运行工作流程。',
+        'Run All': '全部运行',
+        'Run All Paused': '全部运行已暂停',
+        "Run All doesn't know which image the lane '{0}' works on: no earlier step branches into it. Click that image so it is the active image, then click Run All.": '全部运行 不知道泳道“{0}”要处理哪张图像：没有前面的步骤分支到该泳道。请单击那张图像，使其成为当前图像，然后单击 全部运行。',
+        'Run All finished. Steps run: {0}.': '全部运行已完成。已运行步骤：{0}。',
+        "Run All paused at '{0}'. Steps run: {1}.": '全部运行已在“{0}”处暂停。已运行步骤：{1}。',
+        'Run All stopped. Steps run: {0}.': '全部运行已停止。已运行步骤：{0}。',
+        'Run All stopped: {0}': '全部运行已停止：{0}',
+        "Run every unfinished step on the active image, one after another, without opening the tools. Where a lane branches off, that lane gets its own copy of the image. Run All stops at a step it can't run on its own and says why: deal with that step, click Mark Complete, then click Run All again to carry on.": '在当前图像上依次运行所有未完成的步骤，无需打开各个工具。在泳道分支处，该泳道会获得一份自己的图像副本。全部运行 遇到无法自动运行的步骤时会停下并说明原因：处理好该步骤，单击 标记为完成，然后再次单击 全部运行 继续。',
+        'Running step {0} of {1}: {2}': '正在运行第 {0} 步（共 {1} 步）：{2}',
+        "SASpro could not find the tool '{0}' uses. Open the step to replace or skip it, then click Run All.": 'SASpro 找不到“{0}”使用的工具。请打开该步骤以替换或跳过它，然后单击 全部运行。',
+        'Stopping after this step…': '将在此步骤完成后停止…',
+        'When it is done, click Mark Complete, then Run All to carry on.': '完成后，请单击 标记为完成，然后单击 全部运行 继续。',
+        '■  Stop': '■  停止',
+        '▶  Run All': '▶  全部运行',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_26_WORKFLOW_RUN_ALL.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
