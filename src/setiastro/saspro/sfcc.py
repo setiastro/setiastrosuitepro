@@ -1152,6 +1152,230 @@ def measure_stars_rgb_photometry(img_rgb_f32: np.ndarray, xs, ys, r, rin, rout) 
     return out
 
 
+# SASPRO_APERTURE_COLOUR_GROWTH_V1 -----------------------------------------
+# One aperture, r = 2.5 a, measures a star in all three channels. It holds
+# about 85 % of the star's light, and not the same share in each channel when
+# the stars are not the same size in each (focus per filter, seeing, lens
+# colour): on an NGC 1333 RGB master, 85.4 / 87.4 / 83.9 % in R / G / B.
+# The calibration then gives the whole image 2.4 % too much red and 4.2 % too
+# much blue (NH Astro, 2026-12-28: +3.9 % / +2.8 % on NGC 7822). So the
+# colour of bright stars is measured twice, inside the working aperture and
+# inside a wide one, and every star's R and B sums are scaled by the ratio.
+# Green is left alone: both tools use R/G and B/G only.
+_GROWTH_RADII = (2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 7.0, 8.0, 10.0, 12.0)
+_GROWTH_TOP_FRAC = 0.30     # the brightest unsaturated stars measure the curve; fainter ones only add noise
+_GROWTH_MAX_STARS = 250
+_GROWTH_POOL = 2000         # only the brightest detections are looked at (a dense field has 20,000)
+_GROWTH_MIN_STARS = 20
+_GROWTH_BIG_K = 2.5         # "all of the star" = this many working radii of a bright star
+_GROWTH_NEIGHBOUR = 0.02    # a growth star's neighbours hold less than this share of its light
+_GROWTH_MAX_SE = 0.005      # a curve known worse than 0.5 % is not applied
+
+
+def star_aperture_radii(a):
+    """(r, rin, rout): the aperture and the sky annulus SPCC / SSSC measure a
+    star of SEP semi-major axis `a` with. Scalars or arrays."""
+    r = np.clip(2.5 * np.asarray(a, dtype=np.float64), 2.0, 12.0)
+    rin, rout = _annulus_for_radius(r)
+    return r, rin, rout
+
+
+def _annulus_for_radius(r):
+    r = np.asarray(r, dtype=np.float64)
+    rin = np.clip(3.0 * r, 6.0, 40.0)
+    rout = np.clip(5.0 * r, rin + 2.0, 60.0)
+    return rin, rout
+
+
+def star_colour_growth(img_rgb_f32: np.ndarray, xs, ys, a, flux, *, sat_img=None):
+    """How a star's measured colour depends on the aperture it is summed in.
+
+    For the brightest unsaturated, isolated stars: the colour (R/G, B/G)
+    inside each radius of _GROWTH_RADII, summed exactly as
+    measure_stars_rgb_photometry sums it (same sky annulus rule), over the
+    colour of the whole star (a wide aperture with its own sky ring). The
+    curve is the mean of those per-star ratios, clipped at 3 MAD-sigma and
+    weighted by the star's light (capped at the 80th percentile, so no single
+    star rules). A ratio of two colours of one star: a centring error, a
+    neighbour or the nebula under the star mostly cancel.
+
+    Saturated stars are left out by saturated_star_mask, judged on `sat_img`
+    (the image as it came in; default: the image measured).
+
+    Returns (growth, note). growth is None when it cannot be measured (too few
+    stars); note says why, or what was measured, for the log. growth holds
+    "r" (radii, ending with the wide radius where the ratio is 1), "rg", "bg"
+    (colour inside r / colour of the whole star) and "se_rg", "se_bg".
+    """
+    img = np.asarray(img_rgb_f32)
+    if img.ndim != 3 or img.shape[2] < 3:
+        return None, "not a colour image"
+    H, W = img.shape[:2]
+    xs = np.asarray(xs, dtype=np.float64)
+    ys = np.asarray(ys, dtype=np.float64)
+    a = np.asarray(a, dtype=np.float64)
+    flux = np.asarray(flux, dtype=np.float64)
+    n_all = int(xs.size)
+    if n_all == 0:
+        return None, "no stars"
+    r_std = np.clip(2.5 * a, 2.0, 12.0)
+    ok = np.isfinite(xs) & np.isfinite(ys) & np.isfinite(a) & np.isfinite(flux) & (flux > 0)
+    if int(np.count_nonzero(ok)) > _GROWTH_POOL:
+        cut = np.sort(flux[ok])[-_GROWTH_POOL]
+        ok &= flux >= cut
+    pool = np.flatnonzero(ok)
+    if pool.size:
+        sat = saturated_star_mask(img if sat_img is None else sat_img, xs[pool], ys[pool], r_std[pool])
+        ok[pool[sat]] = False
+    n_ok = int(np.count_nonzero(ok))
+    if n_ok < _GROWTH_MIN_STARS:
+        return None, f"only {n_ok} unsaturated stars (need {_GROWTH_MIN_STARS})"
+    order = np.argsort(-np.where(ok, flux, -np.inf))[:n_ok]
+    n_top = max(_GROWTH_MIN_STARS, int(round(_GROWTH_TOP_FRAC * n_ok)))
+    top = order[:n_top]
+    r_ref = float(np.median(r_std[top]))
+    r_big = float(np.clip(_GROWTH_BIG_K * r_ref, 8.0, 30.0))
+    rin_b = r_big + 2.0
+    rout_b = rin_b + max(6.0, 0.5 * r_big)
+
+    keep = []
+    for i in top:                                  # brightest first
+        x, y = xs[i], ys[i]
+        if not (rout_b + 1.0 <= x < W - rout_b - 1.0 and rout_b + 1.0 <= y < H - rout_b - 1.0):
+            continue
+        d = np.hypot(xs - x, ys - y)
+        near = (d > 0) & (d < rout_b + 3.0) & np.isfinite(flux)
+        if np.any(near) and float(np.sum(flux[near])) > _GROWTH_NEIGHBOUR * flux[i]:
+            continue
+        keep.append(int(i))
+        if len(keep) >= _GROWTH_MAX_STARS:
+            break
+    if len(keep) < _GROWTH_MIN_STARS:
+        return None, (f"only {len(keep)} bright isolated stars to measure it on "
+                      f"(need {_GROWTH_MIN_STARS})")
+    gx = xs[keep]
+    gy = ys[keep]
+
+    radii = np.array([r for r in _GROWTH_RADII if r < r_big - 0.5], dtype=np.float64)
+    nr = int(radii.size)
+    area_big = np.pi * r_big * r_big
+    area_sky = np.pi * (rout_b * rout_b - rin_b * rin_b)
+    T = np.zeros((3, gx.size), dtype=np.float64)
+    S = np.zeros((3, nr, gx.size), dtype=np.float64)
+    bad = np.zeros(gx.size, dtype=bool)
+    for c in range(3):
+        ch = np.ascontiguousarray(img[..., c], dtype=np.float32)
+        tot = sep.sum_circle(ch, gx, gy, r_big, subpix=5)
+        sky = sep.sum_circann(ch, gx, gy, rin_b, rout_b, subpix=5)
+        bad |= (np.asarray(tot[-1]).astype(np.int64) | np.asarray(sky[-1]).astype(np.int64)) != 0
+        T[c] = np.asarray(tot[0], dtype=np.float64) - np.asarray(sky[0], dtype=np.float64) / area_sky * area_big
+        for k in range(nr):
+            rk = float(radii[k])
+            rin, rout = _annulus_for_radius(rk)
+            rin = float(rin)
+            rout = float(rout)
+            raw = sep.sum_circle(ch, gx, gy, rk, subpix=5)
+            ann = sep.sum_circann(ch, gx, gy, rin, rout, subpix=5)
+            bad |= (np.asarray(raw[-1]).astype(np.int64) | np.asarray(ann[-1]).astype(np.int64)) != 0
+            S[c, k] = (np.asarray(raw[0], dtype=np.float64)
+                       - np.asarray(ann[0], dtype=np.float64) / (np.pi * (rout * rout - rin * rin)) * (np.pi * rk * rk))
+    good = (~bad & np.all(np.isfinite(T), axis=0) & np.all(T > 0, axis=0)
+            & np.all(np.isfinite(S), axis=(0, 1)) & np.all(S > 0, axis=(0, 1)))
+    n = int(np.count_nonzero(good))
+    if n < _GROWTH_MIN_STARS:
+        return None, f"only {n} bright isolated stars to measure it on (need {_GROWTH_MIN_STARS})"
+    T = T[:, good]
+    S = S[:, :, good]
+    w = np.minimum(T[1], np.percentile(T[1], 80.0))
+
+    def _curve(c):
+        q_out = np.ones(nr, dtype=np.float64)
+        se_out = np.zeros(nr, dtype=np.float64)
+        for k in range(nr):
+            q = (S[c, k] / S[1, k]) / (T[c] / T[1])
+            med = float(np.median(q))
+            sig = 1.4826 * float(np.median(np.abs(q - med)))
+            g = np.abs(q - med) <= 3.0 * sig if sig > 0 else np.ones(q.size, dtype=bool)
+            ww = w[g]
+            m = float(np.sum(ww * q[g]) / np.sum(ww))
+            q_out[k] = m
+            se_out[k] = float(np.sqrt(np.sum((ww * (q[g] - m)) ** 2)) / np.sum(ww))
+        return q_out, se_out
+
+    rg, se_rg = _curve(0)
+    bg, se_bg = _curve(2)
+    if not (np.all(np.isfinite(rg)) and np.all(np.isfinite(bg))
+            and np.all((rg > 0.5) & (rg < 2.0)) and np.all((bg > 0.5) & (bg < 2.0))):
+        return None, "the measured curve is not usable"
+    growth = {
+        "r": np.append(radii, r_big),
+        "rg": np.append(rg, 1.0), "bg": np.append(bg, 1.0),
+        "se_rg": np.append(se_rg, 0.0), "se_bg": np.append(se_bg, 0.0),
+        "n": n, "r_big": r_big,
+    }
+    return growth, f"{n} bright stars, whole star = {r_big:.1f} px"
+
+
+def apply_star_colour_growth(phots: list, radii, growth) -> Optional[dict]:
+    """Scale each star's R and B sums (in place, in the dicts
+    measure_stars_rgb_photometry returned) to the colour of the whole star:
+    star_sum_R /= rg(r), star_sum_B /= bg(r), r the star's own aperture.
+
+    Nothing is changed, and None returned, when the curve is known worse than
+    _GROWTH_MAX_SE at the stars' median aperture. Otherwise returns
+    {"r": median aperture, "R": factor on R there, "B": factor on B there,
+    "se_R", "se_B", "n": growth stars}.
+    """
+    if growth is None or not phots:
+        return None
+    rs = np.broadcast_to(np.asarray(radii, dtype=np.float64), (len(phots),))
+    has = np.array([p is not None for p in phots], dtype=bool)
+    if not np.any(has):
+        return None
+    r_med = float(np.median(rs[has]))
+    se_r = float(np.interp(r_med, growth["r"], growth["se_rg"]))
+    se_b = float(np.interp(r_med, growth["r"], growth["se_bg"]))
+    if max(se_r, se_b) > _GROWTH_MAX_SE:
+        return None
+    f_r = 1.0 / np.interp(rs, growth["r"], growth["rg"])
+    f_b = 1.0 / np.interp(rs, growth["r"], growth["bg"])
+    for i, p in enumerate(phots):
+        if p is None:
+            continue
+        p["R"]["star_sum"] = float(p["R"]["star_sum"]) * float(f_r[i])
+        p["B"]["star_sum"] = float(p["B"]["star_sum"]) * float(f_b[i])
+    return {"r": r_med,
+            "R": float(1.0 / np.interp(r_med, growth["r"], growth["rg"])),
+            "B": float(1.0 / np.interp(r_med, growth["r"], growth["bg"])),
+            "se_R": se_r, "se_B": se_b, "n": int(growth["n"])}
+
+
+def correct_star_colours_for_aperture(img_rgb_f32, sources, phots: list, radii, *,
+                                      sat_img=None, tag: str = "") -> str:
+    """The whole step for SPCC / SSSC: measure the colour growth curve on the
+    detected `sources` (SEP records: x, y, a, flux), scale `phots` in place,
+    and return the line for the log. Never raises: a failure leaves the sums
+    as measured."""
+    try:
+        growth, note = star_colour_growth(
+            img_rgb_f32,
+            np.asarray(sources["x"], dtype=np.float64), np.asarray(sources["y"], dtype=np.float64),
+            np.asarray(sources["a"], dtype=np.float64), np.asarray(sources["flux"], dtype=np.float64),
+            sat_img=sat_img)
+        if growth is None:
+            return f"{tag}Aperture correction not applied: {note}."
+        done = apply_star_colour_growth(phots, radii, growth)
+        if done is None:
+            return (f"{tag}Aperture correction not applied: the star sizes per channel "
+                    f"could not be measured to 0.5 % ({note}).")
+        return (f"{tag}Aperture correction for star size per channel: inside the {done['r']:.1f} px "
+                f"aperture a star shows {100.0 / done['R']:.1f} % of its R/G and {100.0 / done['B']:.1f} % "
+                f"of its B/G, so star R x{done['R']:.3f} (±{100.0 * done['se_R']:.2f} %), "
+                f"B x{done['B']:.3f} (±{100.0 * done['se_B']:.2f} %), G unchanged ({note}).")
+    except Exception as e:
+        return f"{tag}Aperture correction not applied ({type(e).__name__}: {e})."
+
+
 def saturated_star_mask(img_rgb: np.ndarray, xs, ys, rs, *, frac: float = 0.95) -> np.ndarray:
     """True for each star too bright to measure a colour from.
 
@@ -4587,11 +4811,8 @@ class SFCCDialog(QDialog):
         base_ro = np.ascontiguousarray(base, dtype=np.float32)
 
         def _apertures(m):
-            a    = float(m.get("a", 1.5))
-            r    = float(np.clip(2.5 * a, 2.0, 12.0))
-            rin  = float(np.clip(3.0 * r,       6.0,       40.0))
-            rout = float(np.clip(5.0 * r, rin + 2.0,       60.0))
-            return r, rin, rout
+            r, rin, rout = star_aperture_radii(float(m.get("a", 1.5)))
+            return float(r), float(rin), float(rout)
 
         apertures = [_apertures(m) for m in raw_matches_with_spectrum]
         phots = measure_stars_rgb_photometry(
@@ -4600,6 +4821,10 @@ class SFCCDialog(QDialog):
             [float(m["y"]) for m in raw_matches_with_spectrum],
             [ap[0] for ap in apertures], [ap[1] for ap in apertures],
             [ap[2] for ap in apertures])
+        # Star sizes differ between channels: one aperture holds a different
+        # share of each channel's light (SASPRO_APERTURE_COLOUR_GROWTH_V1).
+        _sfcc_status(self, correct_star_colours_for_aperture(
+            base_ro, sources, phots, [ap[0] for ap in apertures], sat_img=sat_src))
 
         def _measure_one(m, ap, phot):
             si  = int(m["sim_index"])
