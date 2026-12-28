@@ -260,6 +260,39 @@ def _dilate_rect(torch, F, x, r):
     return F.max_pool2d(x, 2 * r + 1, stride=1, padding=r)
 
 
+# star_alignment._ANTIRING_SAT_FRAC (SASPRO_ANTIRING_SAT_FRAC_V1): the same
+# number, kept here so this module still imports on its own.
+_ANTIRING_SAT_FRAC = 0.5
+
+
+def _core_level(torch, F, lo4, has_nan, rows: int = 1024):
+    """star_alignment._antiring_core_level on the device: the maximum over the
+    frame of the 3x3 minimum of the bilinear plane `lo4` (1, 1, H, W), as a
+    0-d tensor; None when nothing is finite. Row bands with a one-row halo, so
+    a second full plane is never held."""
+    H = int(lo4.shape[2])
+    big = torch.finfo(lo4.dtype).max
+    best = None
+    for y0 in range(0, H, rows):
+        n = min(rows, H - y0)
+        y_a = max(0, y0 - 1)
+        y_b = min(H, y0 + n + 1)
+        ext = lo4[:, :, y_a:y_b]
+        if has_nan:
+            # the minimum skips NaN, as cv2.erode does
+            ext = torch.nan_to_num(ext, nan=big)
+        er = _erode_rect(torch, F, ext, 1)[:, :, y0 - y_a:y0 - y_a + n]
+        if has_nan:
+            # a patch that is NaN throughout has no level
+            er = torch.where(er >= big, torch.full_like(er, -big), er)
+        m = er.max()
+        best = m if best is None else torch.maximum(best, m)
+        del ext, er
+    if best is None or not bool(torch.isfinite(best)) or float(best) <= -big:
+        return None
+    return best
+
+
 def _erode_rect(torch, F, x, r):
     """Min filter over a (2r+1) square — cv2.erode with MORPH_RECT."""
     if r <= 0:
@@ -707,6 +740,7 @@ def _warp_antiring_once(img, M, out_wh, *,
                       feather_px: float = 2.0,
                       envelope: bool = True,
                       envelope_pad_px: int = 1,
+                      sat_frac: float | None = None,
                       band_rows: int | None = None,
                       allow_cpu: bool = False,
                       status_cb=None):
@@ -822,6 +856,13 @@ def _warp_antiring_once(img, M, out_wh, *,
                         else int(torch.isfinite(lo).sum()))
             med, mad = _median_mad(torch, lo, n_finite)
             thr = med + float(star_sigma) * 1.4826 * mad
+            # the disk starts at a fraction of the saturation level, never
+            # below the sigma threshold (star_alignment._antiring_star_threshold)
+            _sf = _ANTIRING_SAT_FRAC if sat_frac is None else float(sat_frac)
+            if _sf > 0.0:
+                core = _core_level(torch, F, lo4, has_nan)
+                if core is not None:
+                    thr = torch.maximum(thr, med + _sf * (core - med))
             # whether ANY pixel is a star is also global, but it needs only a
             # bool plane, not a float one plus its morphology
             blend = bool((lo4 > thr).any())

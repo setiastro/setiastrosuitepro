@@ -99,9 +99,23 @@ def _run_median(v, k):
     if n < 3:
         return v.copy()
     h = k // 2
+    # (12-27, speed: the same values, bit for bit) np.median over a gathered copy of every window took 4.5 ms for one
+    # arm's strip, half the rule's time on a 47 MP frame. An odd window's median is its middle value: one row goes
+    # through scipy's running median, a strip through one partition of its windows (as np.median partitions them,
+    # the last place for its NaN test). np.median's mean turns a -0.0 into 0.0, hence the + 0.0.
+    if k % 2 and v.ndim == 1 and not np.isnan(v).any():
+        return median_filter(v, size=k, mode="nearest") + np.float32(0.0)
     p = np.pad(v, [(0, 0)] * (v.ndim - 1) + [(h, h)], mode="edge")
-    idx = np.arange(n)[:, None] + np.arange(k)[None, :]
-    return np.median(p[..., idx], axis=-1).astype(np.float32)
+    if not k % 2:
+        idx = np.arange(n)[:, None] + np.arange(k)[None, :]
+        return np.median(p[..., idx], axis=-1).astype(np.float32)
+    a = np.array(np.lib.stride_tricks.sliding_window_view(p, k, axis=-1), order="C", copy=True)
+    a.partition((h, k - 1), axis=-1)
+    m = a[..., h] + np.float32(0.0)
+    bad = np.isnan(a[..., -1])
+    if bad.any():
+        m[bad] = np.nan
+    return m
 
 
 def _run_median_coarse(v, k, step=3):
@@ -449,13 +463,21 @@ def _halo(St, r_s, half):
     rb = np.floor(rho[fm]).astype(np.int64)
     v = St[fm]
     lo, hi = int(rb.min()), int(rb.max())
-    order = np.argsort(rb, kind="stable")
+    # (12-27, speed: the same values, bit for bit) one np.median per distance was 160 calls for every arm read,
+    # 10 ms each time and a third of the rule's time. One sort by distance and then by value: each distance's median
+    # is its middle value, or the mean of its two middle values; a NaN sorts last and makes the median NaN, and
+    # np.median's mean turns a -0.0 into 0.0.
+    order = np.lexsort((v, rb))
     rb_s, v_s = rb[order], v[order]
     edges = np.searchsorted(rb_s, np.arange(lo, hi + 2))
     tab = np.full(hi - lo + 1, np.nan, np.float32)
-    for i in range(hi - lo + 1):
-        if edges[i + 1] > edges[i]:
-            tab[i] = np.median(v_s[edges[i]:edges[i + 1]])
+    cnt = edges[1:] - edges[:-1]
+    has = cnt > 0
+    e0, cn = edges[:-1][has], cnt[has]
+    va, vb = v_s[e0 + (cn - 1) // 2], v_s[e0 + cn // 2]
+    med = (np.where(cn % 2 == 1, va, (va + vb) * np.float32(0.5)) + np.float32(0.0)).astype(np.float32)
+    med[np.isnan(v_s[e0 + cn - 1])] = np.nan
+    tab[has] = med
     idx = np.arange(tab.size)
     ok = np.isfinite(tab)
     tab = np.interp(idx, idx[ok], tab[ok]).astype(np.float32)
@@ -613,12 +635,82 @@ def _given_join(L, Lo_net, y, x, a, core, r0, end, q, bl, bad, sig_q, half, line
     return (y, x, a, r_in, n2, Ms, Us, r_in + n2 + 1, True, True)
 
 
+
+def _measure_star(L, st, arms, med, sig, sig_q, half):
+    """One star: its centre and each arm laid flat (reads only the given picture's luminance L).
+    -> (r0, core, per arm: None = cannot be measured here, else its pieces)"""
+    H, W = L.shape
+    y0_, x0_, snr, core = st
+    r0 = int(max(18, 2.5 * core))
+    yc, xc = centre(L, y0_, x0_, core, med)
+    if np.hypot(yc - y0_, xc - x0_) > max(6.0, core):    # the centroid left it for a brighter neighbour: not a
+        return r0, core, [None] * len(arms)              # star of its own (that neighbour would be handled twice)
+    got = []                                         # per arm: None = cannot be measured here, else its pieces
+    for a in arms:
+        y, x = yc, xc
+        c, s = np.cos(np.radians(a)), np.sin(np.radians(a))
+        # how far the arm can run inside the frame
+        lim = []
+        if c > 1e-6: lim.append((W - 2 - x) / c)
+        if c < -1e-6: lim.append((1 - x) / c)
+        if s > 1e-6: lim.append((H - 2 - y) / s)
+        if s < -1e-6: lim.append((1 - y) / s)
+        r1 = int(min(R_MAX, min(lim) if lim else R_MAX))
+        if r1 - r0 < 30:
+            got.append(None); continue
+        S, flank, y, x, a = fit_arm(L, y, x, a, r0, r1, sig, half, sig_w=sig_q, bounded=True)
+        ex = S[half - 1:half + 2].mean(axis=0) - flank
+        # the same measure on four lines beside the arm: what the star's round skirt and the nebula give with no
+        # spike there (median of four, so a star or another arm on one of them does not count)
+        side = np.stack([_excess(L, y, x, a + d, r0, r1, half) for d in SIDE_DEG])
+        ex = (ex - np.median(side, axis=0)).astype(np.float32)
+        # how much the four side lines differ among themselves over the same 40 px: in nebula that is the scale an
+        # arm has to beat, not the pixel noise
+        sm = np.median(side[:, :40], axis=1)
+        got.append((S, flank, y, x, a, ex, float(np.median(ex[:40])) / sig, float(sm.max() - sm.min()) / sig))
+    return r0, core, got
+
+
+def _pre_mark(a):
+    return (tuple(a.shape), float(a[::61, ::53].sum(dtype=np.float64)))
+
+
+def measure_ahead(inp, linear=True, cancelled=None):
+    """(12-27, speed) Everything guard / guard_any read from the picture Sharpen was GIVEN alone: its luminance and
+    noise, the bright stars, the arms' angles and every star's arms laid flat (a third of the rule's time, on one
+    core). The engine works it out while the GPU runs the Sharpen pass and hands it to guard_any as `pre`; the result
+    is the same, value for value, as without it. -> an opaque dict, or None (cancelled)."""
+    inp = np.asarray(inp, np.float32)
+    pre = {"mark": _pre_mark(inp), "linear": bool(linear), "on": "inp", "back": None}
+    src = inp
+    if not linear:                                    # as guard_any: a stretched picture is read on an un-stretched copy
+        y0 = float(np.median(_lum(inp[::4, ::4])))
+        if 2.0 * X_MED < y0 < 0.9:
+            m = X_MED * (y0 - 1.0) / (2.0 * X_MED * y0 - X_MED - y0)
+            src = _rows(lambda sl: _mtf(1.0 - m, np.clip(inp[sl], 0.0, 1.0)), inp.shape)
+            pre["on"], pre["back"] = "back", src
+    L = _lum_frame(src)
+    sig = _sigma(L)
+    sig_q = _sigma_wide(L)
+    stars, med = find_stars(L, sig, own_run=True)
+    notes = []
+    arms = find_arms(L, stars, med, sig, notes, rescue=True) if stars else []
+    meas = {}
+    if stars and arms:
+        for q, st in enumerate(stars):
+            if cancelled is not None and cancelled():
+                return None
+            meas[q] = _measure_star(L, st, arms, med, sig, sig_q, 14)
+    pre.update(L=L, sig=sig, sig_q=sig_q, stars=stars, med=med, arms=arms, notes=notes, meas=meas)
+    return pre
+
+
 def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_in=FADE_IN, straighten=True,
-          straight_sigma=STRAIGHT_SIGMA, cross=True, fill=True, soften=None, star_feather=None):
+          straight_sigma=STRAIGHT_SIGMA, cross=True, fill=True, soften=None, star_feather=None, pre=None):
     soften = SOFTEN if soften is None else float(soften)
     star_feather = STAR_FEATHER if star_feather is None else float(star_feather)
     inp = np.asarray(inp, np.float32); out = np.asarray(out, np.float32)
-    L = _lum_frame(inp)
+    L = pre["L"] if pre is not None else _lum_frame(inp)   # pre: measure_ahead's reading of this same picture
     H, W = L.shape
     M = np.zeros((H, W), np.float32)
     # the net's picture and (input - net), one whole array per channel, made once: every arm cuts strips out of
@@ -630,14 +722,20 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
     M2 = np.zeros((H, W), np.float32)                # where the net's arm is straightened, and by what (D2)
     D2 = np.zeros(out.shape, np.float32)
     fills = []                                           # the arms' inner light the net took away with the halo
-    sig = _sigma(L)
-    sig_q = _sigma_wide(L)                           # the ramp's unit (the finder keeps its own)
-    stars, med = find_stars(L, sig, own_run=True)
+    if pre is not None:
+        sig, sig_q, stars, med = pre["sig"], pre["sig_q"], pre["stars"], pre["med"]
+    else:
+        sig = _sigma(L)
+        sig_q = _sigma_wide(L)                       # the ramp's unit (the finder keeps its own)
+        stars, med = find_stars(L, sig, own_run=True)
     if notes is None:
         notes = []
     if not stars:
         notes.append("no bright star"); return out, M, notes
-    arms = find_arms(L, stars, med, sig, notes, rescue=True)
+    if pre is not None:
+        notes.extend(pre["notes"]); arms = pre["arms"]
+    else:
+        arms = find_arms(L, stars, med, sig, notes, rescue=True)
     if not arms:
         notes.append("no spike arms on the brightest stars"); return out, M, notes
     half = 14
@@ -648,37 +746,7 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
     ln = np.zeros((6, max(1, len(stars) * len(arms))), np.float64)   # the arms accepted so far: y, x, cos, sin, r0, reach
     ln_ex, ln_k, n_ln = [], [], 0                        # ... each one's light along itself, and which arm it is
     opposite = [min(range(len(arms)), key=lambda j: abs(((arms[j] - a - 180.0 + 180.0) % 360.0) - 180.0)) for a in arms]
-    def measure(st):                                     # one star: its centre and each arm laid flat (reads only)
-        y0_, x0_, snr, core = st
-        r0 = int(max(18, 2.5 * core))
-        yc, xc = centre(L, y0_, x0_, core, med)
-        if np.hypot(yc - y0_, xc - x0_) > max(6.0, core):    # the centroid left it for a brighter neighbour: not a
-            return r0, core, [None] * len(arms)              # star of its own (that neighbour would be handled twice)
-        got = []                                         # per arm: None = cannot be measured here, else its pieces
-        for a in arms:
-            y, x = yc, xc
-            c, s = np.cos(np.radians(a)), np.sin(np.radians(a))
-            # how far the arm can run inside the frame
-            lim = []
-            if c > 1e-6: lim.append((W - 2 - x) / c)
-            if c < -1e-6: lim.append((1 - x) / c)
-            if s > 1e-6: lim.append((H - 2 - y) / s)
-            if s < -1e-6: lim.append((1 - y) / s)
-            r1 = int(min(R_MAX, min(lim) if lim else R_MAX))
-            if r1 - r0 < 30:
-                got.append(None); continue
-            S, flank, y, x, a = fit_arm(L, y, x, a, r0, r1, sig, half, sig_w=sig_q, bounded=True)
-            ex = S[half - 1:half + 2].mean(axis=0) - flank
-            # the same measure on four lines beside the arm: what the star's round skirt and the nebula give with no
-            # spike there (median of four, so a star or another arm on one of them does not count)
-            side = np.stack([_excess(L, y, x, a + d, r0, r1, half) for d in SIDE_DEG])
-            ex = (ex - np.median(side, axis=0)).astype(np.float32)
-            # how much the four side lines differ among themselves over the same 40 px: in nebula that is the scale an
-            # arm has to beat, not the pixel noise
-            sm = np.median(side[:, :40], axis=1)
-            got.append((S, flank, y, x, a, ex, float(np.median(ex[:40])) / sig, float(sm.max() - sm.min()) / sig))
-        return r0, core, got
-
+    measure = lambda st: _measure_star(L, st, arms, med, sig, sig_q, half)     # one star: its centre and each arm laid flat
     def reach_of(g):                                     # (12-27) how far an arm's own light runs past r0 (0 = not
         S, flank, y, x, a, ex, near, rough = g           # readable), as work reads it below
         across = (flank - _run_median(flank, 41)) > 3.0 * sig_q
@@ -1048,10 +1116,11 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
         # kept one handled arm beside three of the net's thin ones (Frank: "it doesnt grab all spikes"). Now: the
         # middle of up to REF_STARS such stars, each one's arms over its own typical arm, and the stars brighter
         # than the first of them are compared too.
-        meas, cand = {}, []
+        meas, cand = (dict(pre["meas"]) if pre is not None else {}), []
         if cross:
             for b0 in range(0, min(len(stars), REF_SCAN), batch):
-                for i_, m_ in enumerate(run(measure, stars[b0:min(b0 + batch, REF_SCAN)])):
+                for i_, m_ in enumerate(run(lambda q: meas.get(q) or measure(stars[q]),
+                                            range(b0, min(b0 + batch, REF_SCAN, len(stars))))):
                     meas[b0 + i_] = m_
                     if all(g is not None and g[6] >= max(NEAR_MIN, NEAR_ROUGH * g[7]) for g in m_[2]):
                         cand.append((b0 + i_, np.array([g[6] for g in m_[2]], np.float64)))
@@ -1279,7 +1348,7 @@ def _mtf(m, x):
     return ((m - 1.0) * x) / ((2.0 * m - 1.0) * x - m)
 
 
-def guard_any(inp, out, linear=True, notes=None, **kw):
+def guard_any(inp, out, linear=True, notes=None, pre=None, **kw):
     """guard for any picture. The rule reads light in proportion (a spike's brightness against the noise, the
     share of an arm's light the net kept), which only holds on linear data: on a stretched picture it found no
     arms, or left the net's wavering arms and the gap at the star as they were (Frank's stretched Soul frame,
@@ -1287,15 +1356,19 @@ def guard_any(inp, out, linear=True, notes=None, **kw):
     the rule runs on that, and ONLY the pixels the rule changed go back through the same curve: every other
     pixel is the net's own, bit for bit. Whatever curve the picture really had, the two steps undo each other."""
     inp = np.asarray(inp, np.float32); out = np.asarray(out, np.float32)
+    if pre is not None and (pre.get("linear") != bool(linear) or pre.get("mark") != _pre_mark(inp)):
+        pre = None                                    # (measure_ahead's reading of another picture: not used)
     if linear:
-        return guard(inp, out, notes=notes, **kw)
+        return guard(inp, out, notes=notes, pre=pre, **kw)
     y0 = float(np.median(_lum(inp[::4, ::4])))
     if not (2.0 * X_MED < y0 < 0.9):                  # already dark as a linear frame, or no sky to speak of
-        return guard(inp, out, notes=notes, **kw)
+        return guard(inp, out, notes=notes, pre=(pre if (pre is not None and pre["on"] == "inp") else None), **kw)
+    if pre is not None and pre["on"] != "back":
+        pre = None
     m = X_MED * (y0 - 1.0) / (2.0 * X_MED * y0 - X_MED - y0)     # the curve that lifts a sky of X_MED to y0
     back = lambda a: _rows(lambda sl: _mtf(1.0 - m, np.clip(a[sl], 0.0, 1.0)), a.shape)
     nl = back(out)
-    r, M, notes = guard(back(inp), nl, notes=notes, **kw)
+    r, M, notes = guard(pre["back"] if pre is not None else back(inp), nl, notes=notes, pre=pre, **kw)
     ch = r != nl
     res = out.copy()
     res[ch] = _mtf(m, r[ch])

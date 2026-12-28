@@ -272,14 +272,14 @@
 
 <h3>10.8 Anti-ring warp (Lanczos + bilinear blend)</h3>
 
-<p>Lanczos interpolation produces sharp, high-quality warps everywhere except around saturated stars, where its negative lobes create a visible dark ring (the "Lanczos undershoot" halo). Clipping Lanczos to a bilinear-interpolation envelope creates rosette-pattern facets around the stars from quantizing the kernel's lobes. The right solution is a blend:</p>
+<p>Lanczos interpolation produces sharp, high-quality warps everywhere except around saturated stars, where its negative lobes create a visible dark ring (the "Lanczos undershoot" halo). Two guards remove it. Everywhere, the Lanczos result is held inside the 3&times;3 minimum and maximum of the bilinear warp, so no pixel can dip below or rise above its neighbourhood. That envelope alone leaves rosette-pattern facets around a saturated star, from quantizing the kernel's lobes, so saturated stars also get a blend:</p>
 
 <ol>
   <li>Compute the full-frame bilinear warp (soft, no ring).</li>
   <li>Compute the full-frame Lanczos warp (sharp, ring on bright stars).</li>
-  <li>Build a bright-pixel mask from the bilinear warp using robust statistics:
-    <div class="matheq">\tau = \mathrm{median}(L) + k \cdot 1.4826 \cdot \mathrm{MAD}(L)</div>
-    with k = 3.0 by default (1.4826 is the Gaussian MAD → sigma conversion).
+  <li>Build a mask of the saturated stars from the bilinear warp. The threshold is the larger of a robust sigma rule and half of the frame's saturation level:
+    <div class="matheq">\tau = \max\left( \mathrm{median}(L) + k \cdot 1.4826 \cdot \mathrm{MAD}(L), \quad \mathrm{median}(L) + 0.5 \cdot \left( S - \mathrm{median}(L) \right) \right)</div>
+    with k = 3.0 by default (1.4826 is the Gaussian MAD → sigma conversion). S is the brightest 3&times;3 plateau in the frame: the level of a clipped star core, which a cosmic ray or a hot pixel cannot raise. The sigma rule alone took in every noise peak above 3 sigma, and with the dilation below that put about a third of a frame under the bilinear warp; the second term leaves only stars at or near saturation.
   </li>
   <li>Dilate the mask by ~6 px (the Lanczos radius plus safety margin) so it covers the ring zone, not just the star core.</li>
   <li>Feather the mask edges with a 2-px-sigma Gaussian so the seam is invisible.</li>
@@ -288,7 +288,7 @@
   </li>
 </ol>
 
-<p>Where there's no bright star (m ≈ 0), the output is pure Lanczos — all the sharpness benefits. On and around bright stars (m ≈ 1), it's pure bilinear — no ring. The transition is smooth, imperceptible on inspection, and preserves the Lanczos quality on 99%+ of the frame.</p>
+<p>Where there's no bright star (m ≈ 0), the output is pure Lanczos — all the sharpness benefits. On and around saturated stars (m ≈ 1), it's pure bilinear — no ring. The transition is smooth, imperceptible on inspection, and keeps the Lanczos warp on all of the frame but the surroundings of its saturated stars.</p>
 
 <h3>10.9 Multi-pass refinement (batch registration)</h3>
 

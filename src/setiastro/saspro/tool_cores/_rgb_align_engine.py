@@ -64,7 +64,9 @@ def _antiring(warp, ref: np.ndarray | None = None) -> np.ndarray:
     lo = warp(cv2.INTER_LINEAR)
     try:
         seen = lo if ref is None or ref.shape != lo.shape else np.maximum(lo, ref)
-        mask = _build_antiring_mask(seen)
+        # sat_frac=0: this tool keeps the 3 sigma disc it was tuned and checked
+        # with (2026-12-26); the Stacking Suite's saturation rule is not used here.
+        mask = _build_antiring_mask(seen, sat_frac=0.0)
     except Exception:
         return warp(cv2.INTER_LANCZOS4)
     # _warp_antiring floors its result at zero. An image that holds values below zero

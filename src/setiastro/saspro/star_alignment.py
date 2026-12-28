@@ -5402,11 +5402,71 @@ def _median_mad_sampled(ref, stride=None):
     return med, mad
 
 
+# SASPRO_ANTIRING_SAT_FRAC_V1
+# Where the star disk starts. It used to start 3 sigma above the sky, which
+# after the 6 px grow put about a quarter of a frame under the soft bilinear
+# warp and left every star in a registered frame 3-6 % wider than Lanczos
+# draws it (NH Astro against PixInsight on two targets, 2026-12-25 and 12-28,
+# and our own synthetic runs). Only a star that is clipped, or close to it,
+# rings hard enough to need the disk; the envelope clamp deals with the rest.
+# So the disk starts this fraction of the way from the sky up to the frame's
+# saturation level (_antiring_core_level), and never below the sigma
+# threshold: every pixel under the disk now was under it before. 0 gives the
+# sigma-only rule back. gpu_warp carries the same number.
+_ANTIRING_SAT_FRAC = 0.5
+
+
+def _antiring_core_level(ref2d, eroded=None) -> float:
+    """The frame's saturation level as the warp can see it: the brightest
+    value that holds over a whole 3x3 patch, i.e. the maximum of the 3x3
+    minimum of `ref2d` (the bilinear warp).
+
+    A clipped star core is such a patch. A cosmic ray, a hot pixel and the
+    peak of an unclipped star are not, so none of them can lift the level. In
+    a frame with no clipped star it lands a little under the brightest star's
+    peak, which only puts that one star under the disk.
+
+    `eroded`: the 3x3 minimum of `ref2d`, when the caller already has it.
+    NaN when nothing is finite."""
+    import cv2
+    import numpy as np
+
+    try:
+        if eroded is None:
+            k = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
+            eroded = cv2.erode(np.ascontiguousarray(ref2d, dtype=np.float32), k)
+        m = float(eroded.max())
+        if not (np.isfinite(m) and m < 1e38):
+            # No-data in the frame. cv2.erode skips a NaN, and hands back the
+            # largest float for a patch that is NaN throughout: neither is a
+            # level, and the second would put the threshold out of reach.
+            ok = np.isfinite(eroded) & (eroded < 1e38)
+            m = float(eroded[ok].max()) if ok.any() else float("nan")
+        return m
+    except Exception:
+        return float("nan")
+
+
+def _antiring_star_threshold(med: float, mad: float, star_sigma: float,
+                             core_level, sat_frac) -> float:
+    """The level above which a pixel seeds the star disk: the higher of
+    `med + star_sigma * 1.4826 * MAD` and `med + sat_frac * (core_level - med)`.
+    With sat_frac 0 / None, or no usable core level, the first alone."""
+    import numpy as np
+
+    thr = med + float(star_sigma) * 1.4826 * mad   # 1.4826 = MAD→sigma
+    if sat_frac and float(sat_frac) > 0.0 and core_level is not None \
+            and np.isfinite(core_level):
+        thr = max(thr, med + float(sat_frac) * (float(core_level) - med))
+    return thr
+
+
 def _warp_antiring(warp_hi, warp_lo, star_sigma: float = 3.0,
                    grow_px: int = 6, feather_px: float = 2.0,
                    envelope: bool = True,
                    envelope_pad_px: int = 1,
-                   ref_mask: np.ndarray | None = None):
+                   ref_mask: np.ndarray | None = None,
+                   sat_frac: float | None = None):
     """
     Selective anti-ring resampling for HDR point sources (saturated stars).
 
@@ -5420,10 +5480,11 @@ def _warp_antiring(warp_hi, warp_lo, star_sigma: float = 3.0,
          Cheap: two cv2 min/max filters on an array we already have.
 
       2. STAR-DISK BLEND (on when stars are present). Lanczos everywhere
-         EXCEPT a grown, feathered disk around bright stars, where the
-         ring-free bilinear warp is blended in. Catches the residual
-         rosette/"petal" facets the envelope clamp can leave around a
-         bright PSF when the Lanczos lobes approach the envelope wall.
+         EXCEPT a grown, feathered disk around the stars that are clipped
+         or close to it (see _ANTIRING_SAT_FRAC), where the ring-free
+         bilinear warp is blended in. Catches the residual rosette/"petal"
+         facets the envelope clamp can leave around a bright PSF when the
+         Lanczos lobes approach the envelope wall.
 
       3. FINAL ZERO FLOOR. Any pixel still below zero (very rare after
          envelope + blend) is clamped to zero so stacking can't amplify
@@ -5444,7 +5505,11 @@ def _warp_antiring(warp_hi, warp_lo, star_sigma: float = 3.0,
          channel `ref_mask` computed once up front. See
          `_warp_hwc_antiring` below for the batched helper.
 
-    star_sigma      : robust threshold in sigmas above background (median + k·MAD)
+    star_sigma      : robust threshold in sigmas above background (median + k·MAD);
+                      the floor under the saturation rule below
+    sat_frac        : the disk starts this fraction of the way from the sky to
+                      the frame's saturation level. None = _ANTIRING_SAT_FRAC;
+                      0 = the sigma threshold alone
     grow_px         : dilate the star mask this many px to cover the ring zone
     feather_px      : Gaussian feather so the Lanczos↔bilinear seam is invisible
     envelope        : enable the per-pixel bilinear min/max clamp (recommended on)
@@ -5463,6 +5528,7 @@ def _warp_antiring(warp_hi, warp_lo, star_sigma: float = 3.0,
     # Clip the Lanczos result to the local min/max of the bilinear warp.
     # cv2.erode = per-pixel minimum, cv2.dilate = per-pixel maximum over the
     # structuring element. Works on 2D or HWC (cv2 broadcasts per channel).
+    lo_min = None
     if envelope and envelope_pad_px > 0:
         try:
             ksz = int(2 * envelope_pad_px + 1)
@@ -5502,7 +5568,14 @@ def _warp_antiring(warp_hi, warp_lo, star_sigma: float = 3.0,
         # np.median calls -- 50% of the anti-ring cost -- to produce the one
         # scalar on the next line. See SASPRO_ANTIRING_NUMPY_V1.
         med, mad = _median_mad_sampled(ref)
-        thr = med + float(star_sigma) * 1.4826 * mad   # 1.4826 = MAD→sigma
+        _sf = _ANTIRING_SAT_FRAC if sat_frac is None else sat_frac
+        core = None
+        if _sf and _sf > 0:
+            # the clamp's own 3x3 minimum is the plane this needs (mono only:
+            # for colour `ref` is the max over channels, a different plane)
+            core = _antiring_core_level(
+                ref, lo_min if (lo.ndim == 2 and int(envelope_pad_px) == 1) else None)
+        thr = _antiring_star_threshold(med, mad, star_sigma, core, _sf)
         mask = (ref > thr).astype(np.float32)
 
     if mask.any():
@@ -5531,7 +5604,8 @@ def _warp_antiring(warp_hi, warp_lo, star_sigma: float = 3.0,
 def _build_antiring_mask(ref2d: np.ndarray,
                          star_sigma: float = 3.0,
                          grow_px: int = 6,
-                         feather_px: float = 2.0) -> np.ndarray:
+                         feather_px: float = 2.0,
+                         sat_frac: float | None = None) -> np.ndarray:
     """
     Build the grown + feathered star mask from a 2D luminance reference.
 
@@ -5548,7 +5622,9 @@ def _build_antiring_mask(ref2d: np.ndarray,
     # Same subsampled median/MAD as _warp_antiring; see
     # SASPRO_ANTIRING_NUMPY_V1 for the measurements.
     med, mad = _median_mad_sampled(ref2d)
-    thr = med + float(star_sigma) * 1.4826 * mad
+    _sf = _ANTIRING_SAT_FRAC if sat_frac is None else sat_frac
+    core = _antiring_core_level(ref2d) if (_sf and _sf > 0) else None
+    thr = _antiring_star_threshold(med, mad, star_sigma, core, _sf)
     mask = (ref2d > thr).astype(np.float32)
     if not mask.any():
         return mask
@@ -5570,7 +5646,8 @@ def _warp_hwc_antiring(nch: int,
                       grow_px: int = 6,
                       feather_px: float = 2.0,
                       envelope: bool = True,
-                      envelope_pad_px: int = 1) -> np.ndarray:
+                      envelope_pad_px: int = 1,
+                      sat_frac: float | None = None) -> np.ndarray:
     """
     Per-channel anti-ring warp with a CROSS-CHANNEL star mask.
 
@@ -5598,7 +5675,8 @@ def _warp_hwc_antiring(nch: int,
     # in ALL channels in the per-channel blend below.
     ref2d = lo_hwc.max(axis=2)
     mask = _build_antiring_mask(ref2d, star_sigma=star_sigma,
-                                grow_px=grow_px, feather_px=feather_px)
+                                grow_px=grow_px, feather_px=feather_px,
+                                sat_frac=sat_frac)
 
     # Pass 2: Lanczos warps + per-channel blend using the shared mask.
     out_planes = []

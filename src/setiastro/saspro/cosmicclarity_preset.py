@@ -737,6 +737,14 @@ class _CosmicClarityPresetDialog(QDialog):
                       "and ordinary noise too. One option runs at a time.")
         self._ai5_dn_label.setToolTip(tip)
         self.ai5_dn.setToolTip(tip)
+        # the Lite model: the normal option only (_mode_changed holds the option at normal while it is ticked)
+        self.ai5_dn_lite = QCheckBox(self.tr("Lite denoise model (smaller and faster; normal option only)"))
+        self.ai5_dn_lite.setChecked(bool(p.get("ai5_denoise_lite", False)))
+        self.ai5_dn_lite.setToolTip(self.tr(
+            "Cosmic Clarity 5's Lite denoise model, for slower computers. It has the normal option only. "
+            "Where the Lite model is not installed, the standard model runs."))
+        self.ai5_dn_lite.toggled.connect(self._mode_changed)
+        f.addRow(self.ai5_dn_lite)
         f.addRow(self._ai5_dn_label, self.ai5_dn)
         self._ai5_freq = {}
         self._ai5_freq_widgets = []
@@ -905,6 +913,13 @@ class _CosmicClarityPresetDialog(QDialog):
         for w in self._denoise_sub_widgets:
             w.setVisible(show_dn and not ai5)
         ai5_dn = ai5 and show_dn
+        self.ai5_dn_lite.setVisible(ai5_dn)
+        lite = ai5_dn and self.ai5_dn_lite.isChecked()
+        if lite and self.ai5_dn.currentText() != "normal":      # the Lite model has the normal option only
+            self.ai5_dn.blockSignals(True)
+            self.ai5_dn.setCurrentText("normal")
+            self.ai5_dn.blockSignals(False)
+        self.ai5_dn.setEnabled(not lite)
         opt = self.ai5_dn.currentText()
         if ai5_dn:
             for w in (self._dn_lum_label, self.dn_lum, self._dn_col_label, self.dn_col):
@@ -981,6 +996,7 @@ class _CosmicClarityPresetDialog(QDialog):
                 "denoise_luma": float(self.dn_lum.value()),
                 "denoise_color": float(self.dn_col.value()),
                 "ai5_denoise_mode": self.ai5_dn.currentText(),
+                "ai5_denoise_lite": bool(self.ai5_dn_lite.isChecked()),
                 **{k: float(sp.value()) for k, sp in self._ai5_freq.items()},
                 "denoise_mode": self.dn_mode.currentText(),
                 "separate_channels": bool(self.dn_sep.isChecked()),

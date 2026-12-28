@@ -53,6 +53,7 @@ from setiastro.saspro.cosmicclarity_engines._backend_guard import (EngineCancell
 from setiastro.saspro.cosmicclarity_engines.ai5_dust import DUST_MODEL, DUST_WIDTH, DUST_WIDTH_WIDE, run_dust
 from setiastro.saspro.cosmicclarity_engines.ai5_superres import SR_MODEL, SR_SCALES, run_superres
 from setiastro.saspro.cosmicclarity_engines.ai5_planetary import PL_MODEL, run_planetary
+from setiastro.saspro.cosmicclarity_engines._gpu_thread import gpu_thread_entry
 from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np
 
 Cancelled = EngineCancelled            # raised when the cancelled() callback says so
@@ -66,11 +67,18 @@ Cancelled = EngineCancelled            # raised when the cancelled() callback sa
 # Walking, Frequency and Banding. See denoise_normal_model.
 DN_NORMAL_MODEL = "deep_denoise_normal_AI5.pth"
 
+# AI5 Lite Denoise: a width-32 network (the two above are width 64) taught by the Normal network, for slower
+# computers: about twice as fast on a CPU, and a tile takes about a third of the memory. Frank 2026-12-28, on the
+# candidate's sheets: "ai5 lite denoise looks perfect ... we disable banding/freq/walking if they select LITE. it
+# is just "normal" denoising for LITE". So it is a third Denoise file with the Normal option only, used when the
+# caller asks for it and the file is on this computer (denoise_lite_model); a run without it is the standard Normal.
+DN_LITE_MODEL = "deep_denoise_lite_AI5.pth"
+
 # The released models (ai5_license's manifest names)
 AI5_MODELS = {"sharpen": "deep_sharpen_AI5.pth", "correct": "deep_correct_AI5.pth",
               "denoise": "deep_denoise_AI5.pth", "darkstar_color": "darkstar_color_AI5.pth",
               "darkstar_mono": "darkstar_mono_AI5.pth", "dust": DUST_MODEL, "superres": SR_MODEL,
-              "planetary": PL_MODEL, "denoise_normal": DN_NORMAL_MODEL,
+              "planetary": PL_MODEL, "denoise_normal": DN_NORMAL_MODEL, "denoise_lite": DN_LITE_MODEL,
               "satellite": "satellite_AI5.pth"}        # ai5_satellite.SAT_MODEL: its own engine, behind satellite_engine
 
 
@@ -426,6 +434,94 @@ def _onnx_window(b, i, j, th, tw, T):
     return b[i0:i0 + T, j0:j0 + T], i - i0, j - j0
 
 
+# Sharpen and Correct tiles on an NVIDIA card, as CUDA graphs. Frank 2026-12-27: Sharpen runs the card at "about half
+# the wattage" of Denoise or Dark Star. One 512 px Sharpen tile is several thousand small kernels, and the one Python
+# thread that launches them is the limit, not the card (12-15: ~35 us a launch on Windows; more feeder threads only
+# queue behind the GIL, and several tiles per call changed the pixels). A CUDA graph is that same one-tile forward
+# recorded once and launched as ONE call: the same kernels on the same shapes, so the same values (36 tiles of his
+# IC 2169 master: 66 ms a tile against 144 ms, every value equal). One graph per padded tile shape, only for a shape
+# that enough tiles share to pay for the recording, and kept only when its replay gives, value for value, what the
+# plain call gives on that shape's first tile. Everything else (another device, an ONNX twin, a torch without CUDA
+# graphs, a refusal, a difference) takes the plain loop of run_model, as before. SASPRO_AI5_TILE_GRAPH=0 turns it off.
+GRAPH_MIN_TILES = 12
+
+
+class _TileGraphs:
+    """run(padded tile) -> (image H W C, star layer H W or None) exactly as the plain call makes them, or None when
+    this tile is to take the plain call."""
+
+    def __init__(self, torch, dev, net, c, chunks, want_head):
+        self.torch, self.dev, self.net, self.c, self.want_head = torch, dev, net, c, bool(want_head)
+        self.g, self.count, self.used = {}, {}, 0
+        for tile, _, _ in chunks:
+            h, w = tile.shape[:2]
+            key = (h + (-h) % 16, w + (-w) % 16)        # as _pad16
+            self.count[key] = self.count.get(key, 0) + 1
+
+    def _record(self, tp):
+        torch, dev, net, c = self.torch, self.dev, self.net, self.c
+        t = np_to_torch(tp.transpose(2, 0, 1), torch=torch)[None].to(dev)
+        with torch.no_grad(), _amp(torch, dev):         # the plain call on this tile: what the replay must equal
+            y, st = net(t, c)
+            ref_y = y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).contiguous()
+            ref_h = st.float().amax(1)[0]
+        g = torch.cuda.CUDAGraph()
+        with torch.cuda.graph(g):
+            with torch.no_grad(), _amp(torch, dev):
+                y, st = net(t, c)
+                oy = y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).contiguous()
+                oh = st.float().amax(1)[0]
+        g.replay()
+        if not (torch.equal(oy, ref_y) and torch.equal(oh, ref_h)):
+            raise ValueError("its replay differs from the plain call")
+        return g, t, oy, oh
+
+    def run(self, tp):
+        key = tp.shape[:2]
+        if self.count.get(key, 0) < GRAPH_MIN_TILES:
+            return None
+        fresh = key not in self.g
+        if fresh:
+            try:
+                self.g[key] = self._record(tp)
+            except Exception as e:
+                self.g[key] = None
+                print(f"Cosmic Clarity 5: no tile graph for {key[0]} x {key[1]} px tiles ({type(e).__name__}: "
+                      f"{str(e)[:120]}); they run one call at a time.")
+        got = self.g[key]
+        if got is None:
+            return None
+        g, t, oy, oh = got
+        try:
+            if not fresh:                               # (the recording left this tile's own result in oy / oh)
+                t.copy_(np_to_torch(tp.transpose(2, 0, 1), torch=self.torch)[None])
+                g.replay()
+            out = torch_to_np(oy), (torch_to_np(oh) if self.want_head else None)
+        except Exception:
+            self.g[key] = None
+            return None
+        self.used += 1
+        return out
+
+    def close(self):
+        self.g.clear()
+        self.net = self.c = None
+
+
+def _tile_graphs(torch, dev, net, c, pkind, ort_T, chunks, want_head):
+    """The _TileGraphs of one pass over the tiles, or None where it does not apply."""
+    try:
+        if (pkind != "sharpen" or c is None or ort_T or dev.type != "cuda"
+                or os.environ.get("SASPRO_AI5_TILE_GRAPH", "1").strip() == "0"
+                or not getattr(torch.version, "cuda", None)             # an NVIDIA build (ROCm is 'cuda' too)
+                or not (hasattr(torch.cuda, "CUDAGraph") and hasattr(torch.cuda, "graph"))):
+            return None
+        tg = _TileGraphs(torch, dev, net, c, chunks, want_head)
+        return tg if max(tg.count.values(), default=0) >= GRAPH_MIN_TILES else None
+    except Exception:
+        return None
+
+
 # AI5 Denoise, mode nets (n6 on): the trained modes as (luma fine, luma coarse, colour fine, colour coarse, walking)
 _DN_MODES = {"high": (1.0, 0.0, 1.0, 0.0, 0.0), "low": (0.0, 1.0, 0.0, 1.0, 0.0),
              "normal": (1.0, 1.0, 1.0, 1.0, 0.0), "walking": (1.0, 1.0, 1.0, 1.0, 1.0)}
@@ -459,9 +555,10 @@ def _dn_mode_ctrl(mode, ctrl, scheme, trained=False):
 
 def _dn_scheme(net, path):
     """The mode labels an AI5 Denoise net was trained with: its checkpoint's note (load_net), or the same note in
-    its ONNX twin (ai5_onnx.OrtNet). Where neither is there, the Normal net is known by its released name."""
+    its ONNX twin (ai5_onnx.OrtNet). Where neither is there, the Normal net and the Lite net are known by their
+    released names."""
     scheme = getattr(net, "dn_scheme", None)
-    if scheme is None and str(path) == "ai5:" + DN_NORMAL_MODEL:
+    if scheme is None and str(path) in ("ai5:" + DN_NORMAL_MODEL, "ai5:" + DN_LITE_MODEL):
         scheme = "plain"
     return scheme
 
@@ -873,11 +970,22 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             given_cache.append(np.ascontiguousarray(g, np.float32))
         return given_cache[0]
 
+    spike_pre = []                                      # the far-spike rule's reading of that picture, made ahead
+
     def given_early():                                  # an error here is raised again where the rules ask
         try:
-            sharpen_given()
+            g = sharpen_given()
         except Exception:
-            pass
+            return
+        # (12-27) What the far-spike rule reads from the given picture alone (stars, arm angles, each star's arms
+        # laid flat) took 15 s of the wait after the last tile on a 47 MP frame, on one core. It is read here, while
+        # the GPU runs the pass; guard_any gives the same values with or without it.
+        if spike_rule and kind == "sharpen":
+            try:
+                from setiastro.saspro.cosmicclarity_engines import ai5_spikes as sg_
+                spike_pre.append(sg_.measure_ahead(g, linear=linear, cancelled=cancelled))
+            except Exception:
+                pass
 
     def given_windows(wins):                            # the same, for a few equal windows of a large frame only
         g = np.concatenate([np.array(s_last_in[y0:y1, x0:x1], np.float32) for (y0, y1, x0, x1) in wins], 0)
@@ -930,7 +1038,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                         want_heads = (bool(star_colour) and not mono) or want_light
                     del r, g
                 round_note = ", round-stars step: " + ar.note(round_k, r_n, r_med)
-            if kind == "sharpen" and len(passes) > 1 and (spike_rule or want_heads):
+            if kind == "sharpen" and (spike_rule or (want_heads and len(passes) > 1)):
                 given_job = threading.Thread(target=given_early, name="ai5-given", daemon=True)
                 given_job.start()
         step("correct" if (p == 0 and len(passes) > 1 and not modes) else pkind, p + 1, len(passes))
@@ -938,6 +1046,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         descs.append(desc)
         head = getattr(net, "ds_head", None)
         ort_T = _onnx_tile(net)                         # an ONNX twin: one tile size only, see _onnx_window
+        graphs = None
         if modes:                                       # the labels this net was trained with (n6 / 'plain')
             pctrl = _dn_mode_ctrl(modes[p], ctrl, _dn_scheme(net, ppath), normal_trained)
         try:
@@ -955,32 +1064,39 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                 chunks = split_image_into_chunks_with_overlap(b, chunk, OVERLAP)
             outs = []
             hd_tiles = [] if (want_heads and pkind == "sharpen") else None
+            graphs = _tile_graphs(torch, dev, net, c, pkind, ort_T, chunks, hd_tiles is not None)
             for k, (tile, i, j) in enumerate(chunks):
                 if cancelled():
                     raise Cancelled("Cancelled.")
                 th, tw = tile.shape[:2]
                 src, oy, ox = _onnx_window(b, i, j, th, tw, ort_T) if ort_T else (tile, 0, 0)
                 tp, h, w = _pad16(src)
-                t = np_to_torch(tp.transpose(2, 0, 1), torch=torch)[None].to(dev)     # DLPack: see runtime_torch
-                amp = _amp(torch, dev)
-                if k == 0 and dev.type == "mps":        # once per model and session: this tile's corner on the CPU too
-                    tv = t[..., :256, :256]
-                    mps_verify(torch, net, (tv,) if c is None else (tv, c), (pkind, str(ppath)))
-                with torch.no_grad(), amp:
-                    if c is None:
-                        y = net(t)                      # AI4-layout Dark Star
-                    else:
-                        y, st = net(t, c)
-                        if hd_tiles is not None:        # the star layer, for the star colour rule
-                            hd_tiles.append((torch_to_np(st.float().amax(1)[0])[:h, :w][oy:oy + th, ox:ox + tw],
-                                             i, j))
-                        if head == "star":              # DS5: starless = input - star head
-                            y = t.float() - st.float()
-                # laid out as H, W, C on the device, not after the copy: on the CPU that re-layout wakes torch's
-                # thread pool at every tile and its threads then spin (measured on CUDA, 512 px Sharpen tiles:
-                # 12.7 cores busy and 165 ms a tile, against 1.0 core and 148 ms; the same values)
-                y = torch_to_np(y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).contiguous())[:h, :w][oy:oy + th,
-                                                                                                    ox:ox + tw]
+                gy = graphs.run(tp) if graphs is not None else None     # an NVIDIA card: see _TileGraphs
+                if gy is not None:                      # the plain call's own values, in one launch
+                    y = gy[0][:h, :w][oy:oy + th, ox:ox + tw]
+                    if hd_tiles is not None:
+                        hd_tiles.append((gy[1][:h, :w][oy:oy + th, ox:ox + tw], i, j))
+                else:
+                    t = np_to_torch(tp.transpose(2, 0, 1), torch=torch)[None].to(dev)     # DLPack: see runtime_torch
+                    amp = _amp(torch, dev)
+                    if k == 0 and dev.type == "mps":    # once per model and session: this tile's corner on the CPU too
+                        tv = t[..., :256, :256]
+                        mps_verify(torch, net, (tv,) if c is None else (tv, c), (pkind, str(ppath)))
+                    with torch.no_grad(), amp:
+                        if c is None:
+                            y = net(t)                  # AI4-layout Dark Star
+                        else:
+                            y, st = net(t, c)
+                            if hd_tiles is not None:    # the star layer, for the star colour rule
+                                hd_tiles.append((torch_to_np(st.float().amax(1)[0])[:h, :w][oy:oy + th,
+                                                                                            ox:ox + tw], i, j))
+                            if head == "star":          # DS5: starless = input - star head
+                                y = t.float() - st.float()
+                    # laid out as H, W, C on the device, not after the copy: on the CPU that re-layout wakes torch's
+                    # thread pool at every tile and its threads then spin (measured on CUDA, 512 px Sharpen tiles:
+                    # 12.7 cores busy and 165 ms a tile, against 1.0 core and 148 ms; the same values)
+                    y = torch_to_np(y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).contiguous())[:h, :w][
+                        oy:oy + th, ox:ox + tw]
                 if not np.isfinite(y).all():
                     raise RuntimeError("Cosmic Clarity 5: this device returned values that are not finite. "
                                        "Run it again with Use GPU set to No.")
@@ -1000,7 +1116,9 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             if modes:
                 mode_out[modes[p]] = s
         finally:
-            ran.append(_ran_on((net,), dev))
+            ran.append(_ran_on((net,), dev) + (" (tile graphs)" if (graphs is not None and graphs.used) else ""))
+            if graphs is not None:
+                graphs.close()
             del net
             if dev.type == "cuda":
                 torch.cuda.empty_cache()
@@ -1039,7 +1157,9 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     if spike_rule and kind == "sharpen":                # in the image's own units, where a spike's SNR is what it is
         from setiastro.saspro.cosmicclarity_engines import ai5_spikes as sg
         step("spikes")
-        out, _, notes = sg.guard_any(sharpen_given(), np.ascontiguousarray(out, np.float32), linear=linear)
+        out, _, notes = sg.guard_any(sharpen_given(), np.ascontiguousarray(out, np.float32), linear=linear,
+                                     pre=(spike_pre[0] if spike_pre else None))
+        spike_pre.clear()
         spike_note = ", far-spike rule: " + "; ".join(notes)
     colour_note = ""
     if want_heads and star_heads:                       # after the far-spike rule: what that put back is 'unchanged'
@@ -1408,26 +1528,51 @@ def denoise_normal_model():
     return released("denoise_normal")
 
 
+def denoise_lite_model():
+    """"ai5:<name>" of the Lite Denoise network (DN_LITE_MODEL) when it is on this computer, else None. As for
+    denoise_normal_model, a computer that runs the ONNX twins needs the twin too."""
+    try:
+        from setiastro.saspro import ai5_license
+        from setiastro.saspro.cosmicclarity_engines import ai5_onnx
+        if not ai5_license.has_model(DN_LITE_MODEL):
+            return None
+        if "onnx" in ai5_license.wanted_sets() and not ai5_license.has_model(ai5_onnx.onnx_name(DN_LITE_MODEL)):
+            return None
+    except Exception:
+        return None
+    return released("denoise_lite")
+
+
 def denoise_ai5(img, mode="normal", luma=1.0, color=1.0, fine_luma=1.0, coarse_luma=1.0, fine_color=1.0,
                 coarse_color=1.0, scale_px=DN_SCALE_DEFAULT, snr=3.0, use_gpu=True, progress=_NO_PROGRESS,
-                cancelled=_NOT_CANCELLED, status=None):
+                cancelled=_NOT_CANCELLED, status=None, lite=False):
     """AI5 Denoise with the released models; the options are denoise_plan's. status: run_model's. Normal runs its
     own network as that network was trained, where it is installed (denoise_normal_model); no change above
     DN_KEEP_ABOVE px either way.
+    lite: the Lite network (DN_LITE_MODEL), which has the Normal option only: any other option raises ValueError.
+    Where the Lite file is not on this computer the run is the standard Normal, and info says so.
     -> (result like img, the low-SNR mask (HW) when the Frequency option used one, else None, info)."""
+    if lite and mode != "normal":
+        raise ValueError("AI5 Denoise: the Lite model has the Normal option only "
+                         f"(asked for {mode!r}). Choose the standard model for Banding, Frequency and Walking Noise.")
     plan = denoise_plan(mode, luma, color, fine_luma, coarse_luma, fine_color, coarse_color, scale_px, snr)
     if plan is None:
         return np.asarray(img, np.float32), None, "AI5 Denoise: every amount is 0, nothing removed"
     model, trained = released("denoise"), plan["normal_trained"]
+    note = ""
     if mode == "normal":                                # its own network where this computer has it
-        own = denoise_normal_model()
+        own = denoise_lite_model() if lite else None
+        if lite and own is None:
+            note = " | the Lite model is not on this computer: the standard model ran"
+        if own is None:
+            own = denoise_normal_model()
         if own is not None:
             model, trained = own, True
     out, mask, info = run_model("denoise", model, True, img, plan["ctrl"], use_gpu, progress=progress,
                                 cancelled=cancelled, blend=plan["blend"], gate=plan["gate"],
                                 keep_above=plan["keep_above"], normal_trained=trained,
                                 banding=plan["banding"], status=status)
-    return out, mask, info
+    return out, mask, str(info) + note
 
 
 def darkstar_ai5(img, processing_path="hybrid_luma_color", spike_clean=True, use_gpu=True, progress=_NO_PROGRESS,
@@ -1526,6 +1671,11 @@ def ready(names=()) -> tuple:
     return True, ""
 
 
+# On the one long-lived GPU thread, as the AI4 engines' entry points (_gpu_thread): PyTorch keeps the card's set-up for
+# a tile shape per THREAD, about 2.3 s a shape for these nets. The Cosmic Clarity window runs every Execute on a new
+# worker thread, so every AI5 run paid it again (2026-12-27, a 9 MP Sharpen: 19.5 s on a new thread each time,
+# 11.0 s from the second run on this thread; the same values). The caller still blocks until the result is back.
+@gpu_thread_entry
 def run_stage(stage, img, preset=None, use_gpu=True, progress=_NO_PROGRESS, cancelled=_NOT_CANCELLED, status=None):
     """One Cosmic Clarity stage with AI5, from the Cosmic Clarity preset's keys. The defaults are the dialog's.
       sharpen    stellar_amount 0.5, nonstellar_amount 0.5, stellar_correct_mode 'correct_sharpen', ai5_spike_rule True
@@ -1533,7 +1683,7 @@ def run_stage(stage, img, preset=None, use_gpu=True, progress=_NO_PROGRESS, canc
                  ai5_star_light False: not in the dialog, a script can turn the star light rule on)
       denoise    ai5_denoise_mode 'normal' | 'banding' | 'freq' | 'walking'; denoise_luma 0.5, denoise_color 0.5
                  (Normal, Walking); ai5_dn_fine_luma / ai5_dn_coarse_luma / ai5_dn_fine_color / ai5_dn_coarse_color 1.0,
-                 ai5_dn_scale 6.0 px, ai5_dn_snr 3.0 (Frequency)
+                 ai5_dn_scale 6.0 px, ai5_dn_snr 3.0 (Frequency); ai5_denoise_lite False (the Lite model: 'normal' only)
       darkstar   processing_path 'hybrid_luma_color'
       dust       dust_strength 1.0, dust_correction 'divide'
       superres   scale 2 (2, 3 or 4), ai5_sr_grain 0.0 (0 - 1)
@@ -1565,7 +1715,8 @@ def run_stage(stage, img, preset=None, use_gpu=True, progress=_NO_PROGRESS, canc
                                    float(p.get("ai5_dn_coarse_luma", 1.0)), float(p.get("ai5_dn_fine_color", 1.0)),
                                    float(p.get("ai5_dn_coarse_color", 1.0)),
                                    float(p.get("ai5_dn_scale", DN_SCALE_DEFAULT)), float(p.get("ai5_dn_snr", 3.0)),
-                                   use_gpu, progress, cancelled, status=status)
+                                   use_gpu, progress, cancelled, status=status,
+                                   lite=bool(p.get("ai5_denoise_lite", False)))
         return out, None, info
     if stage == "darkstar":
         return darkstar_ai5(img, str(p.get("processing_path", "hybrid_luma_color")), True, use_gpu, progress,

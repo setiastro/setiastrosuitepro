@@ -27,6 +27,7 @@ Pure Python: no Qt and no file reads, so the rules can be tested on their own.
 from __future__ import annotations
 
 import math
+import os
 import re
 from collections import OrderedDict
 from dataclasses import dataclass, field
@@ -69,6 +70,11 @@ def parse_group_key(key: str) -> dict:
     parts = key.split(' - ')
     filt = parts[0].strip() if parts else key
     return {"filter": filt, "exp": exp, "gain": gain, "dims": dims}
+
+
+def path_key(path: str) -> str:
+    """One spelling per file, for dicts keyed by a frame's path."""
+    return os.path.normcase(os.path.normpath(path))
 
 
 def merge_groups(light_files: dict, set_of: Callable[[str], str], exp_tol, gain_tol,
