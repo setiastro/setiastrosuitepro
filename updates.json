@@ -1,10 +1,10 @@
 {
-  "version": "2.3.6.post3",
+  "version": "2.3.7",
   "downloads": {
-      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.6/setiastrosuitepro_windows.zip",
-      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.6/SetiAstroSuitePro_macOS_Intel.dmg",
-      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.6/SetiAstroSuitePro_AppleSilicon.dmg",
-      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.6/SetiAstroSuitePro_linux.tar.xz"
+      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.7/setiastrosuitepro_windows.zip",
+      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.7/SetiAstroSuitePro_macOS_Intel.dmg",
+      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.7/SetiAstroSuitePro_AppleSilicon.dmg",
+      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.7/SetiAstroSuitePro_linux.tar.xz"
   },
-  "notes": "Seti Astro Suite Pro\n\nV2.3.6\nSASpro now opens ASDF images from the Nancy Grace Roman Space Telescope (Level 2 images and Level 3 mosaics, with their WCS). The Stacking Suite aligns the red, green and blue channels of colour stacks (on the master by default, or on every frame for atmospheric dispersion), registers and drizzles poly3/poly4 frames with the polynomial itself, adds the calibration pedestal after the flat with an Auto option, and no longer leaves ESD patches beside bright stars. Cosmic Clarity: Sharpen no longer stops on bright rings, finds short diffraction spikes, Star Removal's Hybrid mode keeps star colours and galaxy cores, Denoise gets a Link box, and new AI5 models 5.7.0 (Sharpen) and 5.8.0 (Correct, Star Removal) are available with Check for New Models. Also: ring-free RGB Align, SPCC/SSSC ask before a stretched image, Workflow Assistant Run All, custom convolution kernels, and the Display-Stretch chip is a switch. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
+  "notes": "Seti Astro Suite Pro\n\nV2.3.7\nRegistration keeps star light and star size: the anti-ring guard now acts only at stars near saturation and no longer widens stars or lifts the sky, and the Stacking Suite's stall timeout is 300 s again with one retry. Mosaic Master runs from the command line (setiastrosuitepro mosaic) and matches panels on very different scales. Cosmic Clarity: Lite AI5 models for slower computers (model release 5.9.0, with Check for New Models), Denoise keeps bright star cores and has a Luminance / Color option, Sharpen is about twice as fast on NVIDIA cards. What's In My Image has an H-R diagram on a Gaia background with a publication figure. SPCC/SSSC correct for star size per channel. Roman ASDF sky cells get an exact WCS and filled star cores. Preferences: the mouse wheel changes a control only after a click, and trackpad / Magic Mouse scrolling zooms again. New images carry their source's history. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
 }
