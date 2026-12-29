@@ -70,7 +70,7 @@ import numpy as np
 from setiastro.saspro.cosmicclarity_engines import ai5_sat_strip as strip
 from setiastro.saspro.cosmicclarity_engines._backend_guard import (EngineCancelled, ai5_device, dml_disabled,
                                                                     is_device_lost_error, disable_dml, mps_empty_cache,
-                                                                    mps_fallback, mps_verify, safe_exception_str,
+                                                                    mps_fallback, mps_verify, say_gpu_failure,
                                                                     tick as _tick)
 from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np
 
@@ -402,16 +402,10 @@ class _OrtPart:
         return sess
 
     def _note_failure(self, err):
-        txt = safe_exception_str(err).strip()
-        why = txt.splitlines()[0][:160] if txt else type(err).__name__
-        self.fell_back = why
+        self.fell_back = say_gpu_failure(f"Cosmic Clarity 5: DirectML could not run {os.path.basename(self.name)}", err,
+                                         "Carrying on with the CPU, which is slower.", self._status)
         if is_device_lost_error(err):                    # the card was reset: DirectML is gone for this session
             disable_dml("The graphics card stopped answering during Cosmic Clarity 5.", self._status)
-        try:
-            self._status(f"Cosmic Clarity 5: DirectML could not run {os.path.basename(self.name)} ({why}). "
-                         f"Carrying on with the CPU.")
-        except Exception:
-            pass
 
     def run(self, feed):
         try:
@@ -503,8 +497,8 @@ def get_models(use_gpu: bool = True, status_cb=print, model=None, beams=None):
                 else:
                     b = dict(kind="onnx", front=front, body=body, line=line, desc=desc, beams="cpu")
             except Exception as e:
-                say(f"Cosmic Clarity 5: the ONNX satellite model could not be used ({type(e).__name__}: "
-                    f"{safe_exception_str(e)[:200]}). Running on the CPU.")
+                say_gpu_failure("Cosmic Clarity 5: the ONNX satellite model could not be used", e,
+                                "Running on the CPU.", say)
         at = dev
         if b is None:
             # The full-size network (ai5_sat_full: that module runs the frame): the released model is one, and so
@@ -623,8 +617,8 @@ def _answer_torch(b, zp):
             raise                                        # Apple's GPU: mps_fallback starts the run again on the CPU
         # the card could not run it (its memory is taken by something else, a driver error): this model stays on
         # the CPU until SASpro is restarted
-        print(f"Cosmic Clarity 5 satellite: the run failed on the graphics card ({safe_exception_str(e)[:200]}). "
-              f"Carrying on with the CPU.")
+        say_gpu_failure("Cosmic Clarity 5 satellite: the run failed on the graphics card", e,
+                        "Carrying on with the CPU, which is slower.")
         try:
             torch.cuda.empty_cache()
         except Exception:

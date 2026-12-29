@@ -15137,6 +15137,64 @@ Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
       <source>Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.</source>
       <translation>Husogeza Denoise ya Luminance na Denoise ya Rangi pamoja, kama kiasi kimoja: badilisha kitelezi chochote na kingine kitafuata. Ondoa tiki ili kuviweka kila kimoja peke yake.</translation>
     </message>
+    <message>
+      <source>Standard: the full Cosmic Clarity 5 Correct model.
+Lite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). It corrects less than Standard: strongly stretched corner stars come out less round, and bright stars a little dimmer at the centre.</source>
+      <translation>Kawaida: modeli kamili ya kusahihisha ya Cosmic Clarity 5.
+Lite: modeli ndogo na ya haraka zaidi kwa kompyuta za polepole (mtandao huchukua chini ya nusu ya muda kwenye CPU). Husahihisha kidogo kuliko Kawaida: nyota zilizovutwa sana kwenye pembe huwa si duara sana, na nyota angavu hufifia kidogo katikati.</translation>
+    </message>
+    <message>
+      <source>Standard: the full Cosmic Clarity 5 Sharpen model.
+Lite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). Stars are sharpened as by Standard; nebula and galaxy detail a little less.</source>
+      <translation>Kawaida: modeli kamili ya sharpen ya Cosmic Clarity 5.
+Lite: modeli ndogo na ya haraka zaidi kwa kompyuta za polepole (mtandao huchukua chini ya nusu ya muda kwenye CPU). Nyota hunolewa kama kwa Kawaida; maelezo ya nebula na galaksi kidogo pungufu.</translation>
+    </message>
+    <message>
+      <source>Standard: the full Cosmic Clarity 5 Denoise models, with every Denoise Option.
+Lite: a smaller, faster model for slower computers (about twice as fast on a CPU). It has the Normal and Luminance / Color options only.</source>
+      <translation>Kawaida: modeli kamili za denoise za Cosmic Clarity 5, zenye kila chaguo la denoise.
+Lite: modeli ndogo na ya haraka zaidi kwa kompyuta za polepole (karibu mara mbili ya kasi kwenye CPU). Ina chaguo za Kawaida na Luminance / Rangi pekee.</translation>
+    </message>
+    <message>
+      <source>How much of the noise that was found is removed: 1 = all of it, 0 = none. For separate brightness and color amounts choose Luminance / Color.</source>
+      <translation>Kiasi gani cha kelele iliyopatikana kinaondolewa: 1 = yote, 0 = hakuna. Kwa viwango tofauti vya mwangaza na rangi chagua Luminance / Rangi.</translation>
+    </message>
+    <message>
+      <source>Correct Model:</source>
+      <translation>Modeli ya Kusahihisha:</translation>
+    </message>
+    <message>
+      <source>Sharpen Model:</source>
+      <translation>Modeli ya Sharpen:</translation>
+    </message>
+    <message>
+      <source>Standard</source>
+      <translation>Kawaida</translation>
+    </message>
+    <message>
+      <source>Lite (faster)</source>
+      <translation>Lite (haraka zaidi)</translation>
+    </message>
+    <message>
+      <source>Luminance / Color</source>
+      <translation>Luminance / Rangi</translation>
+    </message>
+    <message>
+      <source>The same as Normal, with separate amounts for brightness (luminance) noise and color noise.</source>
+      <translation>Sawa na Kawaida, lakini kwa viwango tofauti vya kelele ya mwangaza (luminance) na kelele ya rangi.</translation>
+    </message>
+    <message>
+      <source>Denoise Strength (0–1): {0:.2f}</source>
+      <translation>Nguvu ya Denoise (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>The Lite model has the Normal and Luminance / Color options only.</source>
+      <translation>Modeli ya Lite ina chaguo za Kawaida na Luminance / Rangi pekee.</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
+      <translation>AI ya Mono kwa kila chaneli: modeli ya mono kwenye R, G na B (mizunguko mitatu, polepole zaidi). Mseto: mwangaza wa modeli ya mono pamoja na rangi ya modeli ya rangi (mizunguko miwili; mitatu kwa AI5). AI ya Rangi pekee: modeli ya rangi mara moja (haraka zaidi).</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -51744,6 +51802,10 @@ Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
     <message>
       <source>AI Model:</source>
       <translation>Modeli ya AI:</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
+      <translation>AI ya Mono kwa kila chaneli: modeli ya mono kwenye R, G na B (mizunguko mitatu, polepole zaidi). Mseto: mwangaza wa modeli ya mono pamoja na rangi ya modeli ya rangi (mizunguko miwili; mitatu kwa AI5). AI ya Rangi pekee: modeli ya rangi mara moja (haraka zaidi).</translation>
     </message>
   </context>
   <context>
@@ -96847,6 +96909,34 @@ V1: Modeli asili ya marekebisho.</translation>
     <message>
       <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
       <translation>sharpen, denoise, both (sharpen, kisha denoise), superres (Super Resolution: kukuza mara 2 hadi 4), dust (Kiondoa Vumbi na Donati) au planetary (Sharpening ya Sayari; zote mbili ni Cosmic Clarity 5 pekee). Mipangilio ya hali iliyochaguliwa pekee ndiyo inayoonyeshwa.</translation>
+    </message>
+    <message>
+      <source>normal: ordinary noise, one amount. lumcolor: the same, with separate brightness and color amounts. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.</source>
+      <translation>normal: kelele ya kawaida, kiwango kimoja. lumcolor: sawa na hiyo, kwa viwango tofauti vya mwangaza na rangi. banding: banding tu kando ya safu mlalo au safu wima nzima. freq: kelele laini na kubwa kwa viwango tofauti. walking: walking noise, na kelele ya kawaida pia. Chaguo moja hufanya kazi kwa wakati mmoja.</translation>
+    </message>
+    <message>
+      <source>Lite correct model (smaller and faster)</source>
+      <translation>Modeli ya kusahihisha ya Lite (ndogo na ya haraka zaidi)</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5's Lite correct model, for slower computers. It corrects less than the standard model. Where the Lite model is not installed, the standard model runs.</source>
+      <translation>Modeli ya kusahihisha ya Lite ya Cosmic Clarity 5, kwa kompyuta za polepole. Husahihisha kidogo kuliko modeli ya kawaida. Pale ambapo modeli ya Lite haijasakinishwa, modeli ya kawaida hutumika.</translation>
+    </message>
+    <message>
+      <source>Lite sharpen model (smaller and faster)</source>
+      <translation>Modeli ya sharpen ya Lite (ndogo na ya haraka zaidi)</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5's Lite sharpen model, for slower computers. Stars as by the standard model; nebula and galaxy detail a little less. Where the Lite model is not installed, the standard model runs.</source>
+      <translation>Modeli ya sharpen ya Lite ya Cosmic Clarity 5, kwa kompyuta za polepole. Nyota kama kwa modeli ya kawaida; maelezo ya nebula na galaksi kidogo pungufu. Pale ambapo modeli ya Lite haijasakinishwa, modeli ya kawaida hutumika.</translation>
+    </message>
+    <message>
+      <source>Lite denoise model (smaller and faster; normal and lumcolor only)</source>
+      <translation>Modeli ya denoise ya Lite (ndogo na ya haraka zaidi; normal na lumcolor pekee)</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5's Lite denoise model, for slower computers. It has the normal and lumcolor options only. Where the Lite model is not installed, the standard model runs.</source>
+      <translation>Modeli ya denoise ya Lite ya Cosmic Clarity 5, kwa kompyuta za polepole. Ina chaguo za normal na lumcolor pekee. Pale ambapo modeli ya Lite haijasakinishwa, modeli ya kawaida hutumika.</translation>
     </message>
   </context>
   <context>

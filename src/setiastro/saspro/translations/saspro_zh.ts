@@ -15173,6 +15173,64 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.</source>
       <translation>让亮度降噪和色彩降噪一起移动，作为同一个量：改动任一滑块，另一个随之变化。取消勾选即可分别设置。</translation>
     </message>
+    <message>
+      <source>Standard: the full Cosmic Clarity 5 Correct model.
+Lite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). It corrects less than Standard: strongly stretched corner stars come out less round, and bright stars a little dimmer at the centre.</source>
+      <translation>标准：完整的 Cosmic Clarity 5 校正模型。
+Lite：更小更快的模型，适合较慢的电脑（在 CPU 上网络用时不到一半）。校正力度小于标准模型：边角处严重拉长的恒星不那么圆，亮星中心略暗。</translation>
+    </message>
+    <message>
+      <source>Standard: the full Cosmic Clarity 5 Sharpen model.
+Lite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). Stars are sharpened as by Standard; nebula and galaxy detail a little less.</source>
+      <translation>标准：完整的 Cosmic Clarity 5 锐化模型。
+Lite：更小更快的模型，适合较慢的电脑（在 CPU 上网络用时不到一半）。恒星的锐化与标准模型相同；星云和星系细节略少。</translation>
+    </message>
+    <message>
+      <source>Standard: the full Cosmic Clarity 5 Denoise models, with every Denoise Option.
+Lite: a smaller, faster model for slower computers (about twice as fast on a CPU). It has the Normal and Luminance / Color options only.</source>
+      <translation>标准：完整的 Cosmic Clarity 5 降噪模型，包含所有降噪选项。
+Lite：更小更快的模型，适合较慢的电脑（在 CPU 上约快一倍）。仅有“普通”和“亮度 / 色彩”选项。</translation>
+    </message>
+    <message>
+      <source>How much of the noise that was found is removed: 1 = all of it, 0 = none. For separate brightness and color amounts choose Luminance / Color.</source>
+      <translation>去除多少检测到的噪声：1 = 全部，0 = 不去除。如需分别设置亮度和色彩的强度，请选择“亮度 / 色彩”。</translation>
+    </message>
+    <message>
+      <source>Correct Model:</source>
+      <translation>校正模型：</translation>
+    </message>
+    <message>
+      <source>Sharpen Model:</source>
+      <translation>锐化模型：</translation>
+    </message>
+    <message>
+      <source>Standard</source>
+      <translation>标准</translation>
+    </message>
+    <message>
+      <source>Lite (faster)</source>
+      <translation>Lite（更快）</translation>
+    </message>
+    <message>
+      <source>Luminance / Color</source>
+      <translation>亮度 / 色彩</translation>
+    </message>
+    <message>
+      <source>The same as Normal, with separate amounts for brightness (luminance) noise and color noise.</source>
+      <translation>与“普通”相同，但亮度噪声和色彩噪声的强度分开设置。</translation>
+    </message>
+    <message>
+      <source>Denoise Strength (0–1): {0:.2f}</source>
+      <translation>降噪强度 (0–1)：{0:.2f}</translation>
+    </message>
+    <message>
+      <source>The Lite model has the Normal and Luminance / Color options only.</source>
+      <translation>Lite 模型仅有“普通”和“亮度 / 色彩”选项。</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
+      <translation>逐通道单色 AI：在 R、G 和 B 上运行单色模型（三遍，最慢）。混合：单色模型的亮度加彩色模型的颜色（两遍；使用 AI5 时为三遍）。仅彩色 AI：彩色模型运行一次（最快）。</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -51710,6 +51768,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>AI Model:</source>
       <translation>AI 模型：</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
+      <translation>逐通道单色 AI：在 R、G 和 B 上运行单色模型（三遍，最慢）。混合：单色模型的亮度加彩色模型的颜色（两遍；使用 AI5 时为三遍）。仅彩色 AI：彩色模型运行一次（最快）。</translation>
     </message>
   </context>
   <context>
@@ -96548,6 +96610,34 @@ V1：原始校正模型。</translation>
     <message>
       <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
       <translation>sharpen（锐化）、denoise（降噪）、both（先锐化后降噪）、superres（超分辨率：放大 2 到 4 倍）、dust（灰尘与甜甜圈去除）或 planetary（行星锐化；后两者仅限 Cosmic Clarity 5）。仅显示所选模式的设置。</translation>
+    </message>
+    <message>
+      <source>normal: ordinary noise, one amount. lumcolor: the same, with separate brightness and color amounts. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.</source>
+      <translation>normal：普通噪声，一个强度。lumcolor：同上，但亮度和色彩的强度分开设置。banding：仅处理沿整行或整列的条纹。freq：细噪声和粗噪声的强度分开设置。walking：行走噪声，也处理普通噪声。每次只运行一个选项。</translation>
+    </message>
+    <message>
+      <source>Lite correct model (smaller and faster)</source>
+      <translation>Lite 校正模型（更小更快）</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5's Lite correct model, for slower computers. It corrects less than the standard model. Where the Lite model is not installed, the standard model runs.</source>
+      <translation>Cosmic Clarity 5 的 Lite 校正模型，适合较慢的电脑。校正力度小于标准模型。如果未安装 Lite 模型，则运行标准模型。</translation>
+    </message>
+    <message>
+      <source>Lite sharpen model (smaller and faster)</source>
+      <translation>Lite 锐化模型（更小更快）</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5's Lite sharpen model, for slower computers. Stars as by the standard model; nebula and galaxy detail a little less. Where the Lite model is not installed, the standard model runs.</source>
+      <translation>Cosmic Clarity 5 的 Lite 锐化模型，适合较慢的电脑。恒星与标准模型相同；星云和星系细节略少。如果未安装 Lite 模型，则运行标准模型。</translation>
+    </message>
+    <message>
+      <source>Lite denoise model (smaller and faster; normal and lumcolor only)</source>
+      <translation>Lite 降噪模型（更小更快；仅 normal 和 lumcolor）</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5's Lite denoise model, for slower computers. It has the normal and lumcolor options only. Where the Lite model is not installed, the standard model runs.</source>
+      <translation>Cosmic Clarity 5 的 Lite 降噪模型，适合较慢的电脑。仅有 normal 和 lumcolor 选项。如果未安装 Lite 模型，则运行标准模型。</translation>
     </message>
   </context>
   <context>

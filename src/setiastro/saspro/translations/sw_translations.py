@@ -28494,3 +28494,38 @@ _ADDITIONS_2026_12_29_STALL_RETRY = {
 for _ctx, _msgs in _ADDITIONS_2026_12_29_STALL_RETRY.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-29: Cosmic Clarity 5 Lite model rows, one-amount Denoise, Luminance / Color, Dark Star Hybrid tooltip.
+_ADDITIONS_2026_12_29_CC5_LITE = {
+    'CosmicClarityDialogPro': {
+        'Standard: the full Cosmic Clarity 5 Correct model.\nLite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). It corrects less than Standard: strongly stretched corner stars come out less round, and bright stars a little dimmer at the centre.': 'Kawaida: modeli kamili ya kusahihisha ya Cosmic Clarity 5.\nLite: modeli ndogo na ya haraka zaidi kwa kompyuta za polepole (mtandao huchukua chini ya nusu ya muda kwenye CPU). Husahihisha kidogo kuliko Kawaida: nyota zilizovutwa sana kwenye pembe huwa si duara sana, na nyota angavu hufifia kidogo katikati.',
+        'Standard: the full Cosmic Clarity 5 Sharpen model.\nLite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). Stars are sharpened as by Standard; nebula and galaxy detail a little less.': 'Kawaida: modeli kamili ya sharpen ya Cosmic Clarity 5.\nLite: modeli ndogo na ya haraka zaidi kwa kompyuta za polepole (mtandao huchukua chini ya nusu ya muda kwenye CPU). Nyota hunolewa kama kwa Kawaida; maelezo ya nebula na galaksi kidogo pungufu.',
+        'Standard: the full Cosmic Clarity 5 Denoise models, with every Denoise Option.\nLite: a smaller, faster model for slower computers (about twice as fast on a CPU). It has the Normal and Luminance / Color options only.': 'Kawaida: modeli kamili za denoise za Cosmic Clarity 5, zenye kila chaguo la denoise.\nLite: modeli ndogo na ya haraka zaidi kwa kompyuta za polepole (karibu mara mbili ya kasi kwenye CPU). Ina chaguo za Kawaida na Luminance / Rangi pekee.',
+        'How much of the noise that was found is removed: 1 = all of it, 0 = none. For separate brightness and color amounts choose Luminance / Color.': 'Kiasi gani cha kelele iliyopatikana kinaondolewa: 1 = yote, 0 = hakuna. Kwa viwango tofauti vya mwangaza na rangi chagua Luminance / Rangi.',
+        'Correct Model:': 'Modeli ya Kusahihisha:',
+        'Sharpen Model:': 'Modeli ya Sharpen:',
+        'Standard': 'Kawaida',
+        'Lite (faster)': 'Lite (haraka zaidi)',
+        'Luminance / Color': 'Luminance / Rangi',
+        'The same as Normal, with separate amounts for brightness (luminance) noise and color noise.': 'Sawa na Kawaida, lakini kwa viwango tofauti vya kelele ya mwangaza (luminance) na kelele ya rangi.',
+        'Denoise Strength (0–1): {0:.2f}': 'Nguvu ya Denoise (0–1): {0:.2f}',
+        'The Lite model has the Normal and Luminance / Color options only.': 'Modeli ya Lite ina chaguo za Kawaida na Luminance / Rangi pekee.',
+        "Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).": 'AI ya Mono kwa kila chaneli: modeli ya mono kwenye R, G na B (mizunguko mitatu, polepole zaidi). Mseto: mwangaza wa modeli ya mono pamoja na rangi ya modeli ya rangi (mizunguko miwili; mitatu kwa AI5). AI ya Rangi pekee: modeli ya rangi mara moja (haraka zaidi).',
+    },
+    '_CosmicClarityPresetDialog': {
+        'normal: ordinary noise, one amount. lumcolor: the same, with separate brightness and color amounts. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.': 'normal: kelele ya kawaida, kiwango kimoja. lumcolor: sawa na hiyo, kwa viwango tofauti vya mwangaza na rangi. banding: banding tu kando ya safu mlalo au safu wima nzima. freq: kelele laini na kubwa kwa viwango tofauti. walking: walking noise, na kelele ya kawaida pia. Chaguo moja hufanya kazi kwa wakati mmoja.',
+        'Lite correct model (smaller and faster)': 'Modeli ya kusahihisha ya Lite (ndogo na ya haraka zaidi)',
+        "Cosmic Clarity 5's Lite correct model, for slower computers. It corrects less than the standard model. Where the Lite model is not installed, the standard model runs.": 'Modeli ya kusahihisha ya Lite ya Cosmic Clarity 5, kwa kompyuta za polepole. Husahihisha kidogo kuliko modeli ya kawaida. Pale ambapo modeli ya Lite haijasakinishwa, modeli ya kawaida hutumika.',
+        'Lite sharpen model (smaller and faster)': 'Modeli ya sharpen ya Lite (ndogo na ya haraka zaidi)',
+        "Cosmic Clarity 5's Lite sharpen model, for slower computers. Stars as by the standard model; nebula and galaxy detail a little less. Where the Lite model is not installed, the standard model runs.": 'Modeli ya sharpen ya Lite ya Cosmic Clarity 5, kwa kompyuta za polepole. Nyota kama kwa modeli ya kawaida; maelezo ya nebula na galaksi kidogo pungufu. Pale ambapo modeli ya Lite haijasakinishwa, modeli ya kawaida hutumika.',
+        'Lite denoise model (smaller and faster; normal and lumcolor only)': 'Modeli ya denoise ya Lite (ndogo na ya haraka zaidi; normal na lumcolor pekee)',
+        "Cosmic Clarity 5's Lite denoise model, for slower computers. It has the normal and lumcolor options only. Where the Lite model is not installed, the standard model runs.": 'Modeli ya denoise ya Lite ya Cosmic Clarity 5, kwa kompyuta za polepole. Ina chaguo za normal na lumcolor pekee. Pale ambapo modeli ya Lite haijasakinishwa, modeli ya kawaida hutumika.',
+    },
+    'DarkStarConfigDialog': {
+        "Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).": 'AI ya Mono kwa kila chaneli: modeli ya mono kwenye R, G na B (mizunguko mitatu, polepole zaidi). Mseto: mwangaza wa modeli ya mono pamoja na rangi ya modeli ya rangi (mizunguko miwili; mitatu kwa AI5). AI ya Rangi pekee: modeli ya rangi mara moja (haraka zaidi).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_CC5_LITE.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -39,7 +39,7 @@ import sys
 import numpy as np
 
 from setiastro.saspro.cosmicclarity_engines._backend_guard import (disable_dml, dml_disabled, is_device_lost_error,
-                                                                    safe_exception_str)
+                                                                    say_gpu_failure)
 from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np
 
 ONNX_SET = "onnx"                      # the name of these files' set in the AI5 download list (ai5_license)
@@ -244,14 +244,17 @@ class OrtNet:
                      + (f", step {step}" if step else "") + ", ONNX")
 
     def _note_failure(self, err):
-        why = safe_exception_str(err).strip().splitlines()[0][:160] if safe_exception_str(err).strip() else type(err).__name__
-        self.fell_back = why
-        if is_device_lost_error(err):          # the card was reset: DirectML is gone for this session
+        lost = is_device_lost_error(err)       # the card was reset: DirectML is gone for this session
+        hint = ""
+        if self.name.startswith("deep_denoise") and "_lite" not in self.name:
+            # measured on an RTX 3070 Ti, one 1024 px tile: the standard Denoise nets 6.1 GB, Lite 3.2 GB
+            hint = ("Denoise takes about 6 GB of graphics memory; the Lite model takes about half and is about twice as "
+                    f"fast. {'Restart the program, then set' if lost else 'Set'} Denoise Model to Lite (it has the "
+                    "options Normal and Luminance / Color).")
+        self.fell_back = say_gpu_failure(f"Cosmic Clarity 5: DirectML could not run {self.name}", err,
+                                         "Carrying on with the CPU, which is slower.", self._status, hint)
+        if lost:
             disable_dml("The graphics card stopped answering during Cosmic Clarity 5.", self._status)
-        try:
-            self._status(f"Cosmic Clarity 5: DirectML could not run {self.name} ({why}). Carrying on with the CPU.")
-        except Exception:
-            pass
 
     def _run(self, feed):
         try:

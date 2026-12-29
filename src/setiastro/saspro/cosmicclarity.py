@@ -1380,7 +1380,7 @@ class CosmicClarityDialogPro(QDialog):
         ds.addWidget(self.lbl_ds_path, 1, 0)
         ds.addWidget(self.cmb_ds_path, 1, 1)
         tip = self.tr("Mono AI per channel: the mono model on R, G and B (three passes, slowest). "
-                      "Hybrid: mono-model brightness with the color model's color (two passes). "
+                      "Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). "
                       "Color AI only: the color model once (fastest).")
         self.lbl_ds_path.setToolTip(tip)
         self.cmb_ds_path.setToolTip(tip)

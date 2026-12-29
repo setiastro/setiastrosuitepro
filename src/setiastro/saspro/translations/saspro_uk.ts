@@ -15761,6 +15761,64 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.</source>
       <translation>Переміщує «Шумозаглушення яскравості» та «Шумозаглушення кольору» разом, як одне значення: змініть будь-який повзунок, і другий піде за ним. Зніміть прапорець, щоб задавати їх окремо.</translation>
     </message>
+    <message>
+      <source>Standard: the full Cosmic Clarity 5 Correct model.
+Lite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). It corrects less than Standard: strongly stretched corner stars come out less round, and bright stars a little dimmer at the centre.</source>
+      <translation>Стандартно: повна модель корекції Cosmic Clarity 5.
+Lite: менша й швидша модель для повільніших комп'ютерів (на CPU мережа працює менш ніж половину часу). Виправляє менше, ніж Стандартно: сильно витягнуті зорі в кутах виходять менш круглими, а яскраві зорі — трохи тьмянішими в центрі.</translation>
+    </message>
+    <message>
+      <source>Standard: the full Cosmic Clarity 5 Sharpen model.
+Lite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). Stars are sharpened as by Standard; nebula and galaxy detail a little less.</source>
+      <translation>Стандартно: повна модель різкості Cosmic Clarity 5.
+Lite: менша й швидша модель для повільніших комп'ютерів (на CPU мережа працює менш ніж половину часу). Зорі стають різкими, як зі Стандартно; деталі туманностей і галактик — трохи менше.</translation>
+    </message>
+    <message>
+      <source>Standard: the full Cosmic Clarity 5 Denoise models, with every Denoise Option.
+Lite: a smaller, faster model for slower computers (about twice as fast on a CPU). It has the Normal and Luminance / Color options only.</source>
+      <translation>Стандартно: повні моделі шумозаглушення Cosmic Clarity 5 з усіма варіантами шумозаглушення.
+Lite: менша й швидша модель для повільніших комп'ютерів (на CPU приблизно вдвічі швидша). Має лише варіанти «Звичайний» і «Яскравість / Колір».</translation>
+    </message>
+    <message>
+      <source>How much of the noise that was found is removed: 1 = all of it, 0 = none. For separate brightness and color amounts choose Luminance / Color.</source>
+      <translation>Яка частина знайденого шуму видаляється: 1 = увесь, 0 = ніскільки. Щоб задати яскравість і колір окремо, виберіть «Яскравість / Колір».</translation>
+    </message>
+    <message>
+      <source>Correct Model:</source>
+      <translation>Модель корекції:</translation>
+    </message>
+    <message>
+      <source>Sharpen Model:</source>
+      <translation>Модель різкості:</translation>
+    </message>
+    <message>
+      <source>Standard</source>
+      <translation>Стандартно</translation>
+    </message>
+    <message>
+      <source>Lite (faster)</source>
+      <translation>Lite (швидше)</translation>
+    </message>
+    <message>
+      <source>Luminance / Color</source>
+      <translation>Яскравість / Колір</translation>
+    </message>
+    <message>
+      <source>The same as Normal, with separate amounts for brightness (luminance) noise and color noise.</source>
+      <translation>Те саме, що «Звичайний», але з окремими значеннями для яскравісного та колірного шуму.</translation>
+    </message>
+    <message>
+      <source>Denoise Strength (0–1): {0:.2f}</source>
+      <translation>Сила шумозаглушення (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>The Lite model has the Normal and Luminance / Color options only.</source>
+      <translation>Модель Lite має лише варіанти «Звичайний» і «Яскравість / Колір».</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
+      <translation>«Моно AI для кожного каналу»: моно-модель на R, G і B (три проходи, найповільніше). «Гібрид»: яскравість від моно-моделі з кольором від кольорової моделі (два проходи; три з AI5). «Лише кольоровий AI»: кольорова модель один раз (найшвидше).</translation>
+    </message>
   </context>
   <context>
     <name>CrashDialog</name>
@@ -52476,6 +52534,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>AI Model:</source>
       <translation>Модель AI:</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
+      <translation>«Моно AI для кожного каналу»: моно-модель на R, G і B (три проходи, найповільніше). «Гібрид»: яскравість від моно-моделі з кольором від кольорової моделі (два проходи; три з AI5). «Лише кольоровий AI»: кольорова модель один раз (найшвидше).</translation>
     </message>
   </context>
   <context>
@@ -97614,6 +97676,34 @@ V1: оригінальна модель корекції.</translation>
     <message>
       <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
       <translation>sharpen, denoise, both (спершу різкість, потім шумозаглушення), superres (супер-роздільність: збільшення від 2x до 4x), dust (видалення пилу та бубликів) або planetary (різкість для планет; обидва лише Cosmic Clarity 5). Показуються лише налаштування вибраного режиму.</translation>
+    </message>
+    <message>
+      <source>normal: ordinary noise, one amount. lumcolor: the same, with separate brightness and color amounts. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.</source>
+      <translation>normal: звичайний шум, одне значення. lumcolor: те саме, з окремими значеннями яскравості та кольору. banding: лише смуги вздовж цілих рядків або стовпців. freq: дрібний і великий шум з окремими значеннями. walking: walking noise, а також звичайний шум. За один раз виконується один варіант.</translation>
+    </message>
+    <message>
+      <source>Lite correct model (smaller and faster)</source>
+      <translation>Модель корекції Lite (менша й швидша)</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5's Lite correct model, for slower computers. It corrects less than the standard model. Where the Lite model is not installed, the standard model runs.</source>
+      <translation>Модель корекції Lite з Cosmic Clarity 5 для повільніших комп'ютерів. Виправляє менше, ніж стандартна модель. Якщо модель Lite не встановлена, працює стандартна модель.</translation>
+    </message>
+    <message>
+      <source>Lite sharpen model (smaller and faster)</source>
+      <translation>Модель різкості Lite (менша й швидша)</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5's Lite sharpen model, for slower computers. Stars as by the standard model; nebula and galaxy detail a little less. Where the Lite model is not installed, the standard model runs.</source>
+      <translation>Модель різкості Lite з Cosmic Clarity 5 для повільніших комп'ютерів. Зорі — як зі стандартною моделлю; деталі туманностей і галактик — трохи менше. Якщо модель Lite не встановлена, працює стандартна модель.</translation>
+    </message>
+    <message>
+      <source>Lite denoise model (smaller and faster; normal and lumcolor only)</source>
+      <translation>Модель шумозаглушення Lite (менша й швидша; лише normal і lumcolor)</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5's Lite denoise model, for slower computers. It has the normal and lumcolor options only. Where the Lite model is not installed, the standard model runs.</source>
+      <translation>Модель шумозаглушення Lite з Cosmic Clarity 5 для повільніших комп'ютерів. Має лише варіанти normal і lumcolor. Якщо модель Lite не встановлена, працює стандартна модель.</translation>
     </message>
   </context>
   <context>

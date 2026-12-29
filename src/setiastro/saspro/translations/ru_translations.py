@@ -28205,3 +28205,38 @@ _ADDITIONS_2026_12_29_STALL_RETRY = {
 for _ctx, _msgs in _ADDITIONS_2026_12_29_STALL_RETRY.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-29: Cosmic Clarity 5 Lite model rows, one-amount Denoise, Luminance / Color, Dark Star Hybrid tooltip.
+_ADDITIONS_2026_12_29_CC5_LITE = {
+    'CosmicClarityDialogPro': {
+        'Standard: the full Cosmic Clarity 5 Correct model.\nLite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). It corrects less than Standard: strongly stretched corner stars come out less round, and bright stars a little dimmer at the centre.': 'Стандарт: полная модель коррекции Cosmic Clarity 5.\nLite: меньшая и более быстрая модель для медленных компьютеров (на CPU сеть работает менее половины времени). Исправляет меньше, чем Стандарт: сильно вытянутые звёзды в углах получаются менее круглыми, а яркие звёзды — чуть тусклее в центре.',
+        'Standard: the full Cosmic Clarity 5 Sharpen model.\nLite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). Stars are sharpened as by Standard; nebula and galaxy detail a little less.': 'Стандарт: полная модель резкости Cosmic Clarity 5.\nLite: меньшая и более быстрая модель для медленных компьютеров (на CPU сеть работает менее половины времени). Звёзды становятся резкими, как со Стандартом; детали туманностей и галактик — чуть меньше.',
+        'Standard: the full Cosmic Clarity 5 Denoise models, with every Denoise Option.\nLite: a smaller, faster model for slower computers (about twice as fast on a CPU). It has the Normal and Luminance / Color options only.': 'Стандарт: полные модели шумоподавления Cosmic Clarity 5 со всеми вариантами шумоподавления.\nLite: меньшая и более быстрая модель для медленных компьютеров (на CPU примерно вдвое быстрее). В ней есть только варианты «Обычный» и «Яркость / Цвет».',
+        'How much of the noise that was found is removed: 1 = all of it, 0 = none. For separate brightness and color amounts choose Luminance / Color.': 'Какая часть найденного шума удаляется: 1 = весь, 0 = нисколько. Чтобы задать яркость и цвет отдельно, выберите «Яркость / Цвет».',
+        'Correct Model:': 'Модель коррекции:',
+        'Sharpen Model:': 'Модель резкости:',
+        'Standard': 'Стандарт',
+        'Lite (faster)': 'Lite (быстрее)',
+        'Luminance / Color': 'Яркость / Цвет',
+        'The same as Normal, with separate amounts for brightness (luminance) noise and color noise.': 'То же, что «Обычный», но с отдельными значениями для яркостного и цветового шума.',
+        'Denoise Strength (0–1): {0:.2f}': 'Сила шумоподавления (0–1): {0:.2f}',
+        'The Lite model has the Normal and Luminance / Color options only.': 'В модели Lite есть только варианты «Обычный» и «Яркость / Цвет».',
+        "Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).": 'Моно ИИ по каналам: моно-модель на R, G и B (три прохода, медленнее всего). Гибрид: яркость от моно-модели с цветом от цветной модели (два прохода; три с AI5). Только цветной ИИ: цветная модель один раз (быстрее всего).',
+    },
+    '_CosmicClarityPresetDialog': {
+        'normal: ordinary noise, one amount. lumcolor: the same, with separate brightness and color amounts. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.': 'normal: обычный шум, одно значение. lumcolor: то же, с отдельными значениями яркости и цвета. banding: только полосы вдоль целых строк или столбцов. freq: мелкий и крупный шум с отдельными значениями. walking: walking noise, а также обычный шум. За один раз выполняется один вариант.',
+        'Lite correct model (smaller and faster)': 'Модель коррекции Lite (меньше и быстрее)',
+        "Cosmic Clarity 5's Lite correct model, for slower computers. It corrects less than the standard model. Where the Lite model is not installed, the standard model runs.": 'Модель коррекции Lite из Cosmic Clarity 5 для медленных компьютеров. Исправляет меньше, чем стандартная модель. Если модель Lite не установлена, работает стандартная модель.',
+        'Lite sharpen model (smaller and faster)': 'Модель резкости Lite (меньше и быстрее)',
+        "Cosmic Clarity 5's Lite sharpen model, for slower computers. Stars as by the standard model; nebula and galaxy detail a little less. Where the Lite model is not installed, the standard model runs.": 'Модель резкости Lite из Cosmic Clarity 5 для медленных компьютеров. Звёзды — как со стандартной моделью; детали туманностей и галактик — чуть меньше. Если модель Lite не установлена, работает стандартная модель.',
+        'Lite denoise model (smaller and faster; normal and lumcolor only)': 'Модель шумоподавления Lite (меньше и быстрее; только normal и lumcolor)',
+        "Cosmic Clarity 5's Lite denoise model, for slower computers. It has the normal and lumcolor options only. Where the Lite model is not installed, the standard model runs.": 'Модель шумоподавления Lite из Cosmic Clarity 5 для медленных компьютеров. В ней есть только варианты normal и lumcolor. Если модель Lite не установлена, работает стандартная модель.',
+    },
+    'DarkStarConfigDialog': {
+        "Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).": 'Моно ИИ по каналам: моно-модель на R, G и B (три прохода, медленнее всего). Гибрид: яркость от моно-модели с цветом от цветной модели (два прохода; три с AI5). Только цветной ИИ: цветная модель один раз (быстрее всего).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_CC5_LITE.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -15097,6 +15097,64 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.</source>
       <translation>يحرّك إزالة ضوضاء النصوع وإزالة ضوضاء اللون معاً كمقدار واحد: غيّر أيّاً من المنزلقين فيتبعه الآخر. ألغِ التحديد لضبطهما كلٌّ على حدة.</translation>
     </message>
+    <message>
+      <source>Standard: the full Cosmic Clarity 5 Correct model.
+Lite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). It corrects less than Standard: strongly stretched corner stars come out less round, and bright stars a little dimmer at the centre.</source>
+      <translation>قياسي: نموذج التصحيح الكامل في Cosmic Clarity 5.
+Lite: نموذج أصغر وأسرع لأجهزة الكمبيوتر الأبطأ (تستغرق الشبكة أقل من نصف الوقت على CPU). يصحّح أقل من القياسي: نجوم الزوايا شديدة الاستطالة تخرج أقل استدارة، والنجوم الساطعة أخفت قليلًا في المركز.</translation>
+    </message>
+    <message>
+      <source>Standard: the full Cosmic Clarity 5 Sharpen model.
+Lite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). Stars are sharpened as by Standard; nebula and galaxy detail a little less.</source>
+      <translation>قياسي: نموذج التوضيح الكامل في Cosmic Clarity 5.
+Lite: نموذج أصغر وأسرع لأجهزة الكمبيوتر الأبطأ (تستغرق الشبكة أقل من نصف الوقت على CPU). تُوضَّح النجوم كما في القياسي؛ وتفاصيل السدم والمجرات أقل قليلًا.</translation>
+    </message>
+    <message>
+      <source>Standard: the full Cosmic Clarity 5 Denoise models, with every Denoise Option.
+Lite: a smaller, faster model for slower computers (about twice as fast on a CPU). It has the Normal and Luminance / Color options only.</source>
+      <translation>قياسي: نماذج إزالة الضوضاء الكاملة في Cosmic Clarity 5، مع كل خيارات إزالة الضوضاء.
+Lite: نموذج أصغر وأسرع لأجهزة الكمبيوتر الأبطأ (أسرع بنحو الضعف على CPU). يوفّر خياري «عادي» و«النصوع / اللون» فقط.</translation>
+    </message>
+    <message>
+      <source>How much of the noise that was found is removed: 1 = all of it, 0 = none. For separate brightness and color amounts choose Luminance / Color.</source>
+      <translation>مقدار ما يُزال من الضوضاء المكتشفة: 1 = كلها، 0 = لا شيء. لمقدارين منفصلين للسطوع واللون اختر «النصوع / اللون».</translation>
+    </message>
+    <message>
+      <source>Correct Model:</source>
+      <translation>نموذج التصحيح:</translation>
+    </message>
+    <message>
+      <source>Sharpen Model:</source>
+      <translation>نموذج التوضيح:</translation>
+    </message>
+    <message>
+      <source>Standard</source>
+      <translation>قياسي</translation>
+    </message>
+    <message>
+      <source>Lite (faster)</source>
+      <translation>Lite (أسرع)</translation>
+    </message>
+    <message>
+      <source>Luminance / Color</source>
+      <translation>النصوع / اللون</translation>
+    </message>
+    <message>
+      <source>The same as Normal, with separate amounts for brightness (luminance) noise and color noise.</source>
+      <translation>مثل «عادي»، مع مقدارين منفصلين لضوضاء السطوع (النصوع) وضوضاء اللون.</translation>
+    </message>
+    <message>
+      <source>Denoise Strength (0–1): {0:.2f}</source>
+      <translation>قوة إزالة الضوضاء (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>The Lite model has the Normal and Luminance / Color options only.</source>
+      <translation>يوفّر نموذج Lite خياري «عادي» و«النصوع / اللون» فقط.</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
+      <translation>ذكاء اصطناعي أحادي لكل قناة: النموذج الأحادي على R وG وB (ثلاث تمريرات، الأبطأ). هجين: سطوع النموذج الأحادي مع لون النموذج اللوني (تمريرتان؛ وثلاث مع AI5). ذكاء اصطناعي للون فقط: النموذج اللوني مرة واحدة (الأسرع).</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -52612,6 +52670,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>AI Model:</source>
       <translation>نموذج الذكاء الاصطناعي:</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
+      <translation>ذكاء اصطناعي أحادي لكل قناة: النموذج الأحادي على R وG وB (ثلاث تمريرات، الأبطأ). هجين: سطوع النموذج الأحادي مع لون النموذج اللوني (تمريرتان؛ وثلاث مع AI5). ذكاء اصطناعي للون فقط: النموذج اللوني مرة واحدة (الأسرع).</translation>
     </message>
   </context>
   <context>
@@ -97397,6 +97459,34 @@ V1: نموذج التصحيح الأصلي.</translation>
     <message>
       <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
       <translation>sharpen (توضيح)، أو denoise (إزالة الضوضاء)، أو both (توضيح ثم إزالة الضوضاء)، أو superres (دقة فائقة: تكبير من 2x إلى 4x)، أو dust (مزيل الغبار والحلقات)، أو planetary (توضيح الكواكب؛ كلاهما في Cosmic Clarity 5 فقط). تُعرض إعدادات الوضع المختار فقط.</translation>
+    </message>
+    <message>
+      <source>normal: ordinary noise, one amount. lumcolor: the same, with separate brightness and color amounts. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.</source>
+      <translation>normal: ضوضاء عادية، مقدار واحد. lumcolor: الشيء نفسه، مع مقدارين منفصلين للسطوع واللون. banding: الأشرطة على امتداد صفوف أو أعمدة كاملة فقط. freq: الضوضاء الدقيقة والخشنة بمقدارين منفصلين. walking: ضوضاء walking noise، والضوضاء العادية أيضًا. يعمل خيار واحد في كل مرة.</translation>
+    </message>
+    <message>
+      <source>Lite correct model (smaller and faster)</source>
+      <translation>نموذج التصحيح Lite (أصغر وأسرع)</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5's Lite correct model, for slower computers. It corrects less than the standard model. Where the Lite model is not installed, the standard model runs.</source>
+      <translation>نموذج التصحيح Lite في Cosmic Clarity 5، لأجهزة الكمبيوتر الأبطأ. يصحّح أقل من النموذج القياسي. إذا لم يكن نموذج Lite مثبتًا، يعمل النموذج القياسي.</translation>
+    </message>
+    <message>
+      <source>Lite sharpen model (smaller and faster)</source>
+      <translation>نموذج التوضيح Lite (أصغر وأسرع)</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5's Lite sharpen model, for slower computers. Stars as by the standard model; nebula and galaxy detail a little less. Where the Lite model is not installed, the standard model runs.</source>
+      <translation>نموذج التوضيح Lite في Cosmic Clarity 5، لأجهزة الكمبيوتر الأبطأ. النجوم كما في النموذج القياسي؛ وتفاصيل السدم والمجرات أقل قليلًا. إذا لم يكن نموذج Lite مثبتًا، يعمل النموذج القياسي.</translation>
+    </message>
+    <message>
+      <source>Lite denoise model (smaller and faster; normal and lumcolor only)</source>
+      <translation>نموذج إزالة الضوضاء Lite (أصغر وأسرع؛ normal وlumcolor فقط)</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5's Lite denoise model, for slower computers. It has the normal and lumcolor options only. Where the Lite model is not installed, the standard model runs.</source>
+      <translation>نموذج إزالة الضوضاء Lite في Cosmic Clarity 5، لأجهزة الكمبيوتر الأبطأ. يوفّر خياري normal وlumcolor فقط. إذا لم يكن نموذج Lite مثبتًا، يعمل النموذج القياسي.</translation>
     </message>
   </context>
   <context>

@@ -12,11 +12,13 @@ from __future__ import annotations
 
 import functools
 import os
+import re
 import threading
 
 __all__ = [
     "DeviceLostError", "EngineCancelled", "NonFiniteOutputError",
     "safe_exception_str", "native_error_text", "forward_finite",
+    "full_error_text", "gpu_failure_reason", "say_gpu_failure",
     "is_device_lost_error", "is_backend_unusable_error", "is_recoverable_batch_error",
     "device_type", "dml_disabled", "disable_dml", "reset_dml_disabled",
     "prefer_ort_dml", "tick", "evict_models", "iter_batch_sizes",
@@ -116,6 +118,58 @@ def safe_exception_str(err: BaseException) -> str:
         return f"{type(err).__name__}: {str(err).encode('utf-8', errors='replace').decode('utf-8')}"
     except Exception:
         return type(err).__name__
+
+
+# The Windows error codes that ONNX Runtime and the drivers write at the END of a message, in plain words. The more
+# telling code first: a message about a removed card can carry the reason for the removal as well.
+_GPU_ERROR_CODES = (
+    ("8007000e", "there was not enough memory for the graphics card"),
+    ("887a0006", "the graphics card took too long to answer and Windows reset it"),
+    ("887a0020", "the graphics driver had an internal error"),
+    ("887a0005", "Windows removed or reset the graphics card"),
+    ("887a0007", "Windows removed or reset the graphics card"),
+)
+
+
+def full_error_text(err: BaseException, limit: int = 2000) -> str:
+    """The whole message of an error on one line, for the log. Never cut the end off: an ONNX Runtime message starts
+    with the operator's name and a source path, and the reason comes last ("8007000E Not enough memory resources are
+    available"). A log cut at 160 characters hid it (GitHub issue 181). A message over `limit` loses its middle."""
+    s = " ".join(safe_exception_str(err).split())
+    if len(s) > limit:
+        head = limit // 3
+        s = f"{s[:head]} ... {s[head - limit:]}"
+    return s
+
+
+def gpu_failure_reason(err: BaseException) -> str:
+    """Why the graphics card failed, in plain words with the Windows error code; "" when the message does not say."""
+    s = safe_exception_str(err).lower()
+    for code, words in _GPU_ERROR_CODES:
+        if re.search(rf"(?<![0-9a-f]){code}(?![0-9a-f])", s):
+            return f"{words} ({code.upper()})"
+    if any(t in s for t in ("out of memory", "not enough memory", "insufficient memory")):
+        return "there was not enough memory for the graphics card"
+    return ""
+
+
+def say_gpu_failure(what: str, err: BaseException, then: str, status_cb=print, hint: str = "") -> str:
+    """The log lines for a net that failed on the graphics card: what failed and why, what happens now, the whole
+    error, and a hint for the user. Returns the whole error. Never raises."""
+    full, why = full_error_text(err), gpu_failure_reason(err)
+    for line in (f"{what}{': ' + why if why else ''}. {then}", f"    Full error: {full}", f"    {hint}" if hint else ""):
+        if not line:
+            continue
+        try:
+            status_cb(line)
+        except UnicodeError:              # a console that cannot show a driver's text in the user's language
+            try:
+                status_cb(line.encode("ascii", "replace").decode("ascii"))
+            except Exception:
+                pass
+        except Exception:
+            pass
+    return full
 
 
 # Unambiguous device loss. A hit here means the adapter is gone for the life of
@@ -474,7 +528,7 @@ def mps_fallback(fn):
             except Exception as e:
                 if not _AI5_MPS_RUN.used or _AI5_MPS["off"] or _not_the_device(e):
                     raise
-                why = safe_exception_str(e)[:300]                 # already starts with the error's type
+                why = full_error_text(e)                          # already starts with the error's type
                 print(f"Cosmic Clarity 5: the run failed on Apple's GPU (MPS): {why}. Starting it again on the CPU.")
                 _AI5_MPS["off"] = True
                 try:

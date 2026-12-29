@@ -15581,6 +15581,64 @@ Rilascia direttamente su un'immagine per applicarle senza GUI.</translation>
       <source>Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.</source>
       <translation>Muove Denoise luminanza e Denoise colore insieme, come un unico valore: cambia uno dei due cursori e l'altro lo segue. Togli la spunta per impostarli separatamente.</translation>
     </message>
+    <message>
+      <source>Standard: the full Cosmic Clarity 5 Correct model.
+Lite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). It corrects less than Standard: strongly stretched corner stars come out less round, and bright stars a little dimmer at the centre.</source>
+      <translation>Standard: il modello di correzione completo di Cosmic Clarity 5.
+Lite: un modello più piccolo e veloce per computer più lenti (la rete impiega meno della metà del tempo su una CPU). Corregge meno di Standard: le stelle molto allungate negli angoli risultano meno rotonde, e le stelle luminose un po' più deboli al centro.</translation>
+    </message>
+    <message>
+      <source>Standard: the full Cosmic Clarity 5 Sharpen model.
+Lite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). Stars are sharpened as by Standard; nebula and galaxy detail a little less.</source>
+      <translation>Standard: il modello di nitidezza completo di Cosmic Clarity 5.
+Lite: un modello più piccolo e veloce per computer più lenti (la rete impiega meno della metà del tempo su una CPU). Le stelle vengono rese nitide come con Standard; i dettagli di nebulose e galassie un po' meno.</translation>
+    </message>
+    <message>
+      <source>Standard: the full Cosmic Clarity 5 Denoise models, with every Denoise Option.
+Lite: a smaller, faster model for slower computers (about twice as fast on a CPU). It has the Normal and Luminance / Color options only.</source>
+      <translation>Standard: i modelli denoise completi di Cosmic Clarity 5, con tutte le opzioni denoise.
+Lite: un modello più piccolo e veloce per computer più lenti (circa due volte più veloce su una CPU). Ha solo le opzioni Normale e Luminanza / Colore.</translation>
+    </message>
+    <message>
+      <source>How much of the noise that was found is removed: 1 = all of it, 0 = none. For separate brightness and color amounts choose Luminance / Color.</source>
+      <translation>Quanta parte del rumore trovato viene rimossa: 1 = tutto, 0 = niente. Per quantità separate di luminosità e colore scegli Luminanza / Colore.</translation>
+    </message>
+    <message>
+      <source>Correct Model:</source>
+      <translation>Modello di correzione:</translation>
+    </message>
+    <message>
+      <source>Sharpen Model:</source>
+      <translation>Modello di nitidezza:</translation>
+    </message>
+    <message>
+      <source>Standard</source>
+      <translation>Standard</translation>
+    </message>
+    <message>
+      <source>Lite (faster)</source>
+      <translation>Lite (più veloce)</translation>
+    </message>
+    <message>
+      <source>Luminance / Color</source>
+      <translation>Luminanza / Colore</translation>
+    </message>
+    <message>
+      <source>The same as Normal, with separate amounts for brightness (luminance) noise and color noise.</source>
+      <translation>Come Normale, con quantità separate per il rumore di luminosità (luminanza) e il rumore di colore.</translation>
+    </message>
+    <message>
+      <source>Denoise Strength (0–1): {0:.2f}</source>
+      <translation>Intensità denoise (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>The Lite model has the Normal and Luminance / Color options only.</source>
+      <translation>Il modello Lite ha solo le opzioni Normale e Luminanza / Colore.</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
+      <translation>IA mono per canale: il modello mono su R, G e B (tre passaggi, il più lento). Ibrido: luminosità dal modello mono con il colore del modello a colori (due passaggi; tre con AI5). Solo IA colore: il modello a colori una sola volta (il più veloce).</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -55373,6 +55431,10 @@ Rilascia direttamente su un'immagine per applicarle senza GUI.</translation>
     <message>
       <source>AI Model:</source>
       <translation>Modello AI:</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
+      <translation>IA mono per canale: il modello mono su R, G e B (tre passaggi, il più lento). Ibrido: luminosità dal modello mono con il colore del modello a colori (due passaggi; tre con AI5). Solo IA colore: il modello a colori una sola volta (il più veloce).</translation>
     </message>
   </context>
   <context>
@@ -100465,6 +100527,34 @@ V1: modello di correzione originale.</translation>
     <message>
       <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
       <translation>sharpen, denoise, both (nitidezza, poi riduzione rumore), superres (Super Risoluzione: ingrandimento da 2x a 4x), dust (Rimozione polvere e ciambelle) o planetary (Nitidezza planetaria; entrambe solo Cosmic Clarity 5). Vengono mostrate solo le impostazioni della modalità scelta.</translation>
+    </message>
+    <message>
+      <source>normal: ordinary noise, one amount. lumcolor: the same, with separate brightness and color amounts. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.</source>
+      <translation>normal: rumore ordinario, una sola quantità. lumcolor: lo stesso, con quantità separate di luminosità e colore. banding: solo il banding lungo intere righe o colonne. freq: rumore fine e grossolano con quantità separate. walking: walking noise e anche rumore ordinario. Viene eseguita una sola opzione alla volta.</translation>
+    </message>
+    <message>
+      <source>Lite correct model (smaller and faster)</source>
+      <translation>Modello di correzione Lite (più piccolo e veloce)</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5's Lite correct model, for slower computers. It corrects less than the standard model. Where the Lite model is not installed, the standard model runs.</source>
+      <translation>Il modello di correzione Lite di Cosmic Clarity 5, per computer più lenti. Corregge meno del modello standard. Se il modello Lite non è installato, viene usato il modello standard.</translation>
+    </message>
+    <message>
+      <source>Lite sharpen model (smaller and faster)</source>
+      <translation>Modello di nitidezza Lite (più piccolo e veloce)</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5's Lite sharpen model, for slower computers. Stars as by the standard model; nebula and galaxy detail a little less. Where the Lite model is not installed, the standard model runs.</source>
+      <translation>Il modello di nitidezza Lite di Cosmic Clarity 5, per computer più lenti. Stelle come con il modello standard; dettagli di nebulose e galassie un po' meno. Se il modello Lite non è installato, viene usato il modello standard.</translation>
+    </message>
+    <message>
+      <source>Lite denoise model (smaller and faster; normal and lumcolor only)</source>
+      <translation>Modello denoise Lite (più piccolo e veloce; solo normal e lumcolor)</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5's Lite denoise model, for slower computers. It has the normal and lumcolor options only. Where the Lite model is not installed, the standard model runs.</source>
+      <translation>Il modello denoise Lite di Cosmic Clarity 5, per computer più lenti. Ha solo le opzioni normal e lumcolor. Se il modello Lite non è installato, viene usato il modello standard.</translation>
     </message>
   </context>
   <context>

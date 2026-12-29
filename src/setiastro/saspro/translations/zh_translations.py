@@ -28431,3 +28431,38 @@ _ADDITIONS_2026_12_29_STALL_RETRY = {
 for _ctx, _msgs in _ADDITIONS_2026_12_29_STALL_RETRY.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-29: Cosmic Clarity 5 Lite model rows, one-amount Denoise, Luminance / Color, Dark Star Hybrid tooltip.
+_ADDITIONS_2026_12_29_CC5_LITE = {
+    'CosmicClarityDialogPro': {
+        'Standard: the full Cosmic Clarity 5 Correct model.\nLite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). It corrects less than Standard: strongly stretched corner stars come out less round, and bright stars a little dimmer at the centre.': '标准：完整的 Cosmic Clarity 5 校正模型。\nLite：更小更快的模型，适合较慢的电脑（在 CPU 上网络用时不到一半）。校正力度小于标准模型：边角处严重拉长的恒星不那么圆，亮星中心略暗。',
+        'Standard: the full Cosmic Clarity 5 Sharpen model.\nLite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). Stars are sharpened as by Standard; nebula and galaxy detail a little less.': '标准：完整的 Cosmic Clarity 5 锐化模型。\nLite：更小更快的模型，适合较慢的电脑（在 CPU 上网络用时不到一半）。恒星的锐化与标准模型相同；星云和星系细节略少。',
+        'Standard: the full Cosmic Clarity 5 Denoise models, with every Denoise Option.\nLite: a smaller, faster model for slower computers (about twice as fast on a CPU). It has the Normal and Luminance / Color options only.': '标准：完整的 Cosmic Clarity 5 降噪模型，包含所有降噪选项。\nLite：更小更快的模型，适合较慢的电脑（在 CPU 上约快一倍）。仅有“普通”和“亮度 / 色彩”选项。',
+        'How much of the noise that was found is removed: 1 = all of it, 0 = none. For separate brightness and color amounts choose Luminance / Color.': '去除多少检测到的噪声：1 = 全部，0 = 不去除。如需分别设置亮度和色彩的强度，请选择“亮度 / 色彩”。',
+        'Correct Model:': '校正模型：',
+        'Sharpen Model:': '锐化模型：',
+        'Standard': '标准',
+        'Lite (faster)': 'Lite（更快）',
+        'Luminance / Color': '亮度 / 色彩',
+        'The same as Normal, with separate amounts for brightness (luminance) noise and color noise.': '与“普通”相同，但亮度噪声和色彩噪声的强度分开设置。',
+        'Denoise Strength (0–1): {0:.2f}': '降噪强度 (0–1)：{0:.2f}',
+        'The Lite model has the Normal and Luminance / Color options only.': 'Lite 模型仅有“普通”和“亮度 / 色彩”选项。',
+        "Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).": '逐通道单色 AI：在 R、G 和 B 上运行单色模型（三遍，最慢）。混合：单色模型的亮度加彩色模型的颜色（两遍；使用 AI5 时为三遍）。仅彩色 AI：彩色模型运行一次（最快）。',
+    },
+    '_CosmicClarityPresetDialog': {
+        'normal: ordinary noise, one amount. lumcolor: the same, with separate brightness and color amounts. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.': 'normal：普通噪声，一个强度。lumcolor：同上，但亮度和色彩的强度分开设置。banding：仅处理沿整行或整列的条纹。freq：细噪声和粗噪声的强度分开设置。walking：行走噪声，也处理普通噪声。每次只运行一个选项。',
+        'Lite correct model (smaller and faster)': 'Lite 校正模型（更小更快）',
+        "Cosmic Clarity 5's Lite correct model, for slower computers. It corrects less than the standard model. Where the Lite model is not installed, the standard model runs.": 'Cosmic Clarity 5 的 Lite 校正模型，适合较慢的电脑。校正力度小于标准模型。如果未安装 Lite 模型，则运行标准模型。',
+        'Lite sharpen model (smaller and faster)': 'Lite 锐化模型（更小更快）',
+        "Cosmic Clarity 5's Lite sharpen model, for slower computers. Stars as by the standard model; nebula and galaxy detail a little less. Where the Lite model is not installed, the standard model runs.": 'Cosmic Clarity 5 的 Lite 锐化模型，适合较慢的电脑。恒星与标准模型相同；星云和星系细节略少。如果未安装 Lite 模型，则运行标准模型。',
+        'Lite denoise model (smaller and faster; normal and lumcolor only)': 'Lite 降噪模型（更小更快；仅 normal 和 lumcolor）',
+        "Cosmic Clarity 5's Lite denoise model, for slower computers. It has the normal and lumcolor options only. Where the Lite model is not installed, the standard model runs.": 'Cosmic Clarity 5 的 Lite 降噪模型，适合较慢的电脑。仅有 normal 和 lumcolor 选项。如果未安装 Lite 模型，则运行标准模型。',
+    },
+    'DarkStarConfigDialog': {
+        "Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).": '逐通道单色 AI：在 R、G 和 B 上运行单色模型（三遍，最慢）。混合：单色模型的亮度加彩色模型的颜色（两遍；使用 AI5 时为三遍）。仅彩色 AI：彩色模型运行一次（最快）。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_CC5_LITE.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

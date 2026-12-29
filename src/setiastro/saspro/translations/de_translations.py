@@ -28409,3 +28409,38 @@ _ADDITIONS_2026_12_29_STALL_RETRY = {
 for _ctx, _msgs in _ADDITIONS_2026_12_29_STALL_RETRY.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-29: Cosmic Clarity 5 Lite model rows, one-amount Denoise, Luminance / Color, Dark Star Hybrid tooltip.
+_ADDITIONS_2026_12_29_CC5_LITE = {
+    'CosmicClarityDialogPro': {
+        'Standard: the full Cosmic Clarity 5 Correct model.\nLite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). It corrects less than Standard: strongly stretched corner stars come out less round, and bright stars a little dimmer at the centre.': 'Standard: das vollständige Cosmic Clarity 5 Korrekturmodell.\nLite: ein kleineres, schnelleres Modell für langsamere Computer (das Netz braucht auf einer CPU weniger als die Hälfte der Zeit). Es korrigiert weniger als Standard: stark verzogene Sterne in den Ecken werden weniger rund, und helle Sterne sind in der Mitte etwas dunkler.',
+        'Standard: the full Cosmic Clarity 5 Sharpen model.\nLite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). Stars are sharpened as by Standard; nebula and galaxy detail a little less.': 'Standard: das vollständige Cosmic Clarity 5 Schärfungsmodell.\nLite: ein kleineres, schnelleres Modell für langsamere Computer (das Netz braucht auf einer CPU weniger als die Hälfte der Zeit). Sterne werden wie mit Standard geschärft; Nebel- und Galaxiendetails etwas weniger.',
+        'Standard: the full Cosmic Clarity 5 Denoise models, with every Denoise Option.\nLite: a smaller, faster model for slower computers (about twice as fast on a CPU). It has the Normal and Luminance / Color options only.': 'Standard: die vollständigen Cosmic Clarity 5 Entrauschungsmodelle mit allen Entrauschungsoptionen.\nLite: ein kleineres, schnelleres Modell für langsamere Computer (auf einer CPU etwa doppelt so schnell). Es bietet nur die Optionen Normal und Luminanz / Farbe.',
+        'How much of the noise that was found is removed: 1 = all of it, 0 = none. For separate brightness and color amounts choose Luminance / Color.': 'Wie viel des gefundenen Rauschens entfernt wird: 1 = alles, 0 = nichts. Für getrennte Werte für Helligkeit und Farbe wählen Sie Luminanz / Farbe.',
+        'Correct Model:': 'Korrekturmodell:',
+        'Sharpen Model:': 'Schärfungsmodell:',
+        'Standard': 'Standard',
+        'Lite (faster)': 'Lite (schneller)',
+        'Luminance / Color': 'Luminanz / Farbe',
+        'The same as Normal, with separate amounts for brightness (luminance) noise and color noise.': 'Wie Normal, mit getrennten Werten für Helligkeitsrauschen (Luminanz) und Farbrauschen.',
+        'Denoise Strength (0–1): {0:.2f}': 'Entrauschungsstärke (0–1): {0:.2f}',
+        'The Lite model has the Normal and Luminance / Color options only.': 'Das Lite-Modell bietet nur die Optionen Normal und Luminanz / Farbe.',
+        "Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).": 'Mono-KI pro Kanal: das Mono-Modell auf R, G und B (drei Durchgänge, am langsamsten). Hybrid: Helligkeit aus dem Mono-Modell mit der Farbe des Farbmodells (zwei Durchgänge; drei mit AI5). Nur Farb-KI: das Farbmodell einmal (am schnellsten).',
+    },
+    '_CosmicClarityPresetDialog': {
+        'normal: ordinary noise, one amount. lumcolor: the same, with separate brightness and color amounts. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.': 'normal: gewöhnliches Rauschen, ein Wert. lumcolor: dasselbe mit getrennten Werten für Helligkeit und Farbe. banding: nur Streifen entlang ganzer Zeilen oder Spalten. freq: feines und grobes Rauschen mit getrennten Werten. walking: Walking Noise und auch gewöhnliches Rauschen. Es läuft immer nur eine Option.',
+        'Lite correct model (smaller and faster)': 'Lite-Korrekturmodell (kleiner und schneller)',
+        "Cosmic Clarity 5's Lite correct model, for slower computers. It corrects less than the standard model. Where the Lite model is not installed, the standard model runs.": 'Das Lite-Korrekturmodell von Cosmic Clarity 5 für langsamere Computer. Es korrigiert weniger als das Standardmodell. Ist das Lite-Modell nicht installiert, läuft das Standardmodell.',
+        'Lite sharpen model (smaller and faster)': 'Lite-Schärfungsmodell (kleiner und schneller)',
+        "Cosmic Clarity 5's Lite sharpen model, for slower computers. Stars as by the standard model; nebula and galaxy detail a little less. Where the Lite model is not installed, the standard model runs.": 'Das Lite-Schärfungsmodell von Cosmic Clarity 5 für langsamere Computer. Sterne wie mit dem Standardmodell; Nebel- und Galaxiendetails etwas weniger. Ist das Lite-Modell nicht installiert, läuft das Standardmodell.',
+        'Lite denoise model (smaller and faster; normal and lumcolor only)': 'Lite-Entrauschungsmodell (kleiner und schneller; nur normal und lumcolor)',
+        "Cosmic Clarity 5's Lite denoise model, for slower computers. It has the normal and lumcolor options only. Where the Lite model is not installed, the standard model runs.": 'Das Lite-Entrauschungsmodell von Cosmic Clarity 5 für langsamere Computer. Es bietet nur die Optionen normal und lumcolor. Ist das Lite-Modell nicht installiert, läuft das Standardmodell.',
+    },
+    'DarkStarConfigDialog': {
+        "Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).": 'Mono-KI pro Kanal: das Mono-Modell auf R, G und B (drei Durchgänge, am langsamsten). Hybrid: Helligkeit aus dem Mono-Modell mit der Farbe des Farbmodells (zwei Durchgänge; drei mit AI5). Nur Farb-KI: das Farbmodell einmal (am schnellsten).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_CC5_LITE.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

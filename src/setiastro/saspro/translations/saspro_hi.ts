@@ -15161,6 +15161,64 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Moves Luminance Denoise and Color Denoise together, as one amount: change either slider and the other follows. Untick to set them separately.</source>
       <translation>ल्यूमिनेंस डीनोइज़ और रंग डीनोइज़ को एक ही मात्रा के रूप में साथ-साथ चलाता है: किसी भी स्लाइडर को बदलें और दूसरा उसके साथ चलेगा। इन्हें अलग-अलग सेट करने के लिए सही का निशान हटाएँ।</translation>
     </message>
+    <message>
+      <source>Standard: the full Cosmic Clarity 5 Correct model.
+Lite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). It corrects less than Standard: strongly stretched corner stars come out less round, and bright stars a little dimmer at the centre.</source>
+      <translation>मानक: Cosmic Clarity 5 का पूरा सुधार मॉडल।
+Lite: धीमे कंप्यूटरों के लिए छोटा और तेज़ मॉडल (CPU पर नेटवर्क आधे से भी कम समय लेता है)। यह मानक से कम सुधारता है: कोनों के बहुत खिंचे हुए तारे कम गोल बनते हैं, और चमकीले तारे केंद्र में थोड़े मंद।</translation>
+    </message>
+    <message>
+      <source>Standard: the full Cosmic Clarity 5 Sharpen model.
+Lite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). Stars are sharpened as by Standard; nebula and galaxy detail a little less.</source>
+      <translation>मानक: Cosmic Clarity 5 का पूरा शार्पन मॉडल।
+Lite: धीमे कंप्यूटरों के लिए छोटा और तेज़ मॉडल (CPU पर नेटवर्क आधे से भी कम समय लेता है)। तारे मानक जैसे ही शार्प होते हैं; नेबुला और गैलेक्सी का विवरण थोड़ा कम।</translation>
+    </message>
+    <message>
+      <source>Standard: the full Cosmic Clarity 5 Denoise models, with every Denoise Option.
+Lite: a smaller, faster model for slower computers (about twice as fast on a CPU). It has the Normal and Luminance / Color options only.</source>
+      <translation>मानक: Cosmic Clarity 5 के पूरे डीनोइज़ मॉडल, सभी डीनोइज़ विकल्पों के साथ।
+Lite: धीमे कंप्यूटरों के लिए छोटा और तेज़ मॉडल (CPU पर लगभग दोगुना तेज़)। इसमें केवल सामान्य और ल्यूमिनेंस / रंग विकल्प हैं।</translation>
+    </message>
+    <message>
+      <source>How much of the noise that was found is removed: 1 = all of it, 0 = none. For separate brightness and color amounts choose Luminance / Color.</source>
+      <translation>मिले हुए शोर का कितना हिस्सा हटाया जाए: 1 = पूरा, 0 = कुछ नहीं। चमक और रंग की अलग-अलग मात्रा के लिए ल्यूमिनेंस / रंग चुनें।</translation>
+    </message>
+    <message>
+      <source>Correct Model:</source>
+      <translation>सुधार मॉडल:</translation>
+    </message>
+    <message>
+      <source>Sharpen Model:</source>
+      <translation>शार्पन मॉडल:</translation>
+    </message>
+    <message>
+      <source>Standard</source>
+      <translation>मानक</translation>
+    </message>
+    <message>
+      <source>Lite (faster)</source>
+      <translation>Lite (तेज़)</translation>
+    </message>
+    <message>
+      <source>Luminance / Color</source>
+      <translation>ल्यूमिनेंस / रंग</translation>
+    </message>
+    <message>
+      <source>The same as Normal, with separate amounts for brightness (luminance) noise and color noise.</source>
+      <translation>सामान्य जैसा ही, पर चमक (ल्यूमिनेंस) के शोर और रंग के शोर की मात्रा अलग-अलग।</translation>
+    </message>
+    <message>
+      <source>Denoise Strength (0–1): {0:.2f}</source>
+      <translation>डीनोइज़ की तीव्रता (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>The Lite model has the Normal and Luminance / Color options only.</source>
+      <translation>Lite मॉडल में केवल सामान्य और ल्यूमिनेंस / रंग विकल्प हैं।</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
+      <translation>प्रति चैनल मोनो AI: R, G और B पर मोनो मॉडल (तीन पास, सबसे धीमा)। हाइब्रिड: मोनो-मॉडल की चमक के साथ कलर मॉडल का रंग (दो पास; AI5 के साथ तीन)। केवल कलर AI: कलर मॉडल एक बार (सबसे तेज़)।</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -51440,6 +51498,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>AI Model:</source>
       <translation>AI मॉडल:</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
+      <translation>प्रति चैनल मोनो AI: R, G और B पर मोनो मॉडल (तीन पास, सबसे धीमा)। हाइब्रिड: मोनो-मॉडल की चमक के साथ कलर मॉडल का रंग (दो पास; AI5 के साथ तीन)। केवल कलर AI: कलर मॉडल एक बार (सबसे तेज़)।</translation>
     </message>
   </context>
   <context>
@@ -96279,6 +96341,34 @@ V1: मूल सुधार मॉडल।</translation>
     <message>
       <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
       <translation>sharpen, denoise, both (पहले sharpen, फिर denoise), superres (सुपर रिज़ॉल्यूशन: 2x से 4x तक बड़ा), dust (धूल और डोनट रिमूवर) या planetary (प्लैनेटरी शार्पनिंग; ये दोनों केवल Cosmic Clarity 5)। केवल चुने गए मोड की सेटिंग्स दिखाई जाती हैं।</translation>
+    </message>
+    <message>
+      <source>normal: ordinary noise, one amount. lumcolor: the same, with separate brightness and color amounts. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.</source>
+      <translation>normal: साधारण शोर, एक मात्रा। lumcolor: वही, पर चमक और रंग की मात्रा अलग-अलग। banding: केवल पूरी पंक्तियों या स्तंभों के साथ की बैंडिंग। freq: बारीक और मोटा शोर अलग-अलग मात्राओं से। walking: walking noise, और साधारण शोर भी। एक बार में एक ही विकल्प चलता है।</translation>
+    </message>
+    <message>
+      <source>Lite correct model (smaller and faster)</source>
+      <translation>Lite सुधार मॉडल (छोटा और तेज़)</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5's Lite correct model, for slower computers. It corrects less than the standard model. Where the Lite model is not installed, the standard model runs.</source>
+      <translation>Cosmic Clarity 5 का Lite सुधार मॉडल, धीमे कंप्यूटरों के लिए। यह मानक मॉडल से कम सुधारता है। जहाँ Lite मॉडल इंस्टॉल नहीं है, वहाँ मानक मॉडल चलता है।</translation>
+    </message>
+    <message>
+      <source>Lite sharpen model (smaller and faster)</source>
+      <translation>Lite शार्पन मॉडल (छोटा और तेज़)</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5's Lite sharpen model, for slower computers. Stars as by the standard model; nebula and galaxy detail a little less. Where the Lite model is not installed, the standard model runs.</source>
+      <translation>Cosmic Clarity 5 का Lite शार्पन मॉडल, धीमे कंप्यूटरों के लिए। तारे मानक मॉडल जैसे; नेबुला और गैलेक्सी का विवरण थोड़ा कम। जहाँ Lite मॉडल इंस्टॉल नहीं है, वहाँ मानक मॉडल चलता है।</translation>
+    </message>
+    <message>
+      <source>Lite denoise model (smaller and faster; normal and lumcolor only)</source>
+      <translation>Lite डीनोइज़ मॉडल (छोटा और तेज़; केवल normal और lumcolor)</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5's Lite denoise model, for slower computers. It has the normal and lumcolor options only. Where the Lite model is not installed, the standard model runs.</source>
+      <translation>Cosmic Clarity 5 का Lite डीनोइज़ मॉडल, धीमे कंप्यूटरों के लिए। इसमें केवल normal और lumcolor विकल्प हैं। जहाँ Lite मॉडल इंस्टॉल नहीं है, वहाँ मानक मॉडल चलता है।</translation>
     </message>
   </context>
   <context>
