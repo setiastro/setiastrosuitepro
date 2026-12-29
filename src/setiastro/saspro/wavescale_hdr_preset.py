@@ -34,7 +34,18 @@ class WaveScaleHDRPresetDialog(QDialog):
 
         f.addRow(self.tr("Number of Scales:"), self.n_scales)
         f.addRow(self.tr("Coarse Compression:"), self.comp)
+        # Dimming: the spin box's lowest step reads "Auto" (stored as 0)
+        from .wavescale_hdr_math import clamp_dim_gamma, DIM_MIN, DIM_MAX
+        self.dim = QDoubleSpinBox()
+        self.dim.setRange(DIM_MIN - 0.05, DIM_MAX)
+        self.dim.setSingleStep(0.05)
+        self.dim.setDecimals(2)
+        self.dim.setSpecialValueText(self.tr("Auto"))
+        _dg = clamp_dim_gamma(p.get("dim_gamma", 0.0))
+        self.dim.setValue(_dg if _dg > 0.0 else DIM_MIN - 0.05)
+
         f.addRow(self.tr("Mask Gamma:"), self.gamma)
+        f.addRow(self.tr("Dimming:"), self.dim)
         f.addRow(self.tr("Amount:"), self.amount)
 
         # Same wording as the WaveScale HDR dialog's tooltips.
@@ -62,6 +73,12 @@ class WaveScaleHDRPresetDialog(QDialog):
                 "Higher -> effect concentrated on only the brightest regions, e.g. a "
                 "galaxy core. Lower -> effect spreads into fainter areas too, which "
                 "also lifts background noise. Default: 5.00.")),
+            (self.dim, self.tr(
+                "Dimming (Auto, or 1.00-4.00)\n\n"
+                "The last step darkens the areas the tool worked on with a power curve "
+                "(result ^ dimming). Auto follows Number of Scales (1 + 0.2 x scales: 2.00 "
+                "at 5 scales). 1.00 applies no dimming, so the bright areas are not darkened "
+                "and only the detail is added; higher darkens them more. Default: Auto.")),
             (self.amount, self.tr(
                 "Amount (0-100%)\n\n"
                 "Blends the finished result with the original image. 100% is the "
@@ -83,6 +100,8 @@ class WaveScaleHDRPresetDialog(QDialog):
             "n_scales": int(self.n_scales.value()),
             "compression_factor": float(self.comp.value()),
             "mask_gamma": float(self.gamma.value()),
+            # the lowest step is "Auto" = 0
+            "dim_gamma": (float(self.dim.value()) if self.dim.value() > self.dim.minimum() + 1e-6 else 0.0),
             "amount": float(self.amount.value()) / 100.0,
         }
 

@@ -28359,3 +28359,38 @@ _ADDITIONS_2026_12_29_STALL_RETRY = {
 for _ctx, _msgs in _ADDITIONS_2026_12_29_STALL_RETRY.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-29: Cosmic Clarity 5 Lite model rows, one-amount Denoise, Luminance / Color, Dark Star Hybrid tooltip.
+_ADDITIONS_2026_12_29_CC5_LITE = {
+    'CosmicClarityDialogPro': {
+        'Standard: the full Cosmic Clarity 5 Correct model.\nLite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). It corrects less than Standard: strongly stretched corner stars come out less round, and bright stars a little dimmer at the centre.': '標準: Cosmic Clarity 5 の完全な補正モデル。\nLite: 低速なコンピューター向けの、より小さく高速なモデル (CPU でのネットワークの処理時間は半分以下)。補正は標準より弱く、隅の大きく伸びた星は丸さがやや足りず、明るい星は中心がわずかに暗くなります。',
+        'Standard: the full Cosmic Clarity 5 Sharpen model.\nLite: a smaller, faster model for slower computers (the network takes under half the time on a CPU). Stars are sharpened as by Standard; nebula and galaxy detail a little less.': '標準: Cosmic Clarity 5 の完全なシャープ化モデル。\nLite: 低速なコンピューター向けの、より小さく高速なモデル (CPU でのネットワークの処理時間は半分以下)。星は標準と同じようにシャープになり、星雲や銀河のディテールはわずかに少なくなります。',
+        'Standard: the full Cosmic Clarity 5 Denoise models, with every Denoise Option.\nLite: a smaller, faster model for slower computers (about twice as fast on a CPU). It has the Normal and Luminance / Color options only.': '標準: Cosmic Clarity 5 の完全なノイズ除去モデル。すべてのノイズ除去オプションを使えます。\nLite: 低速なコンピューター向けの、より小さく高速なモデル (CPU で約 2 倍高速)。使えるのはノーマルと輝度 / カラーのみです。',
+        'How much of the noise that was found is removed: 1 = all of it, 0 = none. For separate brightness and color amounts choose Luminance / Color.': '見つかったノイズをどれだけ除去するか: 1 = すべて、0 = 除去しない。明るさと色を別々に設定するには「輝度 / カラー」を選びます。',
+        'Correct Model:': '補正モデル:',
+        'Sharpen Model:': 'シャープ化モデル:',
+        'Standard': '標準',
+        'Lite (faster)': 'Lite (高速)',
+        'Luminance / Color': '輝度 / カラー',
+        'The same as Normal, with separate amounts for brightness (luminance) noise and color noise.': 'ノーマルと同じ処理で、明るさ (輝度) のノイズと色のノイズを別々の量で設定できます。',
+        'Denoise Strength (0–1): {0:.2f}': 'ノイズ除去の強さ (0–1): {0:.2f}',
+        'The Lite model has the Normal and Luminance / Color options only.': 'Lite モデルで使えるのはノーマルと輝度 / カラーのみです。',
+        "Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).": 'チャネルごとのモノクロ AI: R、G、B にモノクロモデルを使用 (3 パス、最も遅い)。ハイブリッド: モノクロモデルの明るさとカラーモデルの色 (2 パス、AI5 では 3 パス)。カラー AI のみ: カラーモデルを 1 回 (最速)。',
+    },
+    '_CosmicClarityPresetDialog': {
+        'normal: ordinary noise, one amount. lumcolor: the same, with separate brightness and color amounts. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.': 'normal: 通常のノイズ、量は 1 つ。lumcolor: 同じ処理で、明るさと色を別々の量で設定。banding: 行全体または列全体に沿うバンディングのみ。freq: 細かいノイズと粗いノイズを別々の量で設定。walking: ウォーキングノイズと通常のノイズ。一度に実行されるのは 1 つのオプションです。',
+        'Lite correct model (smaller and faster)': 'Lite 補正モデル (小さく高速)',
+        "Cosmic Clarity 5's Lite correct model, for slower computers. It corrects less than the standard model. Where the Lite model is not installed, the standard model runs.": 'Cosmic Clarity 5 の Lite 補正モデル。低速なコンピューター向けです。補正は標準モデルより弱くなります。Lite モデルがインストールされていない場合は標準モデルが実行されます。',
+        'Lite sharpen model (smaller and faster)': 'Lite シャープ化モデル (小さく高速)',
+        "Cosmic Clarity 5's Lite sharpen model, for slower computers. Stars as by the standard model; nebula and galaxy detail a little less. Where the Lite model is not installed, the standard model runs.": 'Cosmic Clarity 5 の Lite シャープ化モデル。低速なコンピューター向けです。星は標準モデルと同じで、星雲や銀河のディテールはわずかに少なくなります。Lite モデルがインストールされていない場合は標準モデルが実行されます。',
+        'Lite denoise model (smaller and faster; normal and lumcolor only)': 'Lite ノイズ除去モデル (小さく高速、normal と lumcolor のみ)',
+        "Cosmic Clarity 5's Lite denoise model, for slower computers. It has the normal and lumcolor options only. Where the Lite model is not installed, the standard model runs.": 'Cosmic Clarity 5 の Lite ノイズ除去モデル。低速なコンピューター向けです。使えるオプションは normal と lumcolor のみです。Lite モデルがインストールされていない場合は標準モデルが実行されます。',
+    },
+    'DarkStarConfigDialog': {
+        "Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).": 'チャネルごとのモノクロ AI: R、G、B にモノクロモデルを使用 (3 パス、最も遅い)。ハイブリッド: モノクロモデルの明るさとカラーモデルの色 (2 パス、AI5 では 3 パス)。カラー AI のみ: カラーモデルを 1 回 (最速)。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_CC5_LITE.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

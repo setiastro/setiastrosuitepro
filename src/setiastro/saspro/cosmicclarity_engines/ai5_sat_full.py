@@ -611,9 +611,9 @@ def _run_net_here(b, z, g, off):
             raise                                        # Apple's GPU: mps_fallback starts the run again on the CPU
         # the card could not run it (its memory is taken by something else, a driver error): this model stays on
         # the CPU until SASpro is restarted
-        from setiastro.saspro.cosmicclarity_engines._backend_guard import safe_exception_str
-        print(f"Cosmic Clarity 5 satellite: the run failed on the graphics card ({safe_exception_str(e)[:200]}). "
-              f"Carrying on with the CPU.")
+        from setiastro.saspro.cosmicclarity_engines._backend_guard import say_gpu_failure
+        say_gpu_failure("Cosmic Clarity 5 satellite: the run failed on the graphics card", e,
+                        "Carrying on with the CPU, which is slower.")
         try:
             torch.cuda.empty_cache()
         except Exception:
@@ -683,9 +683,9 @@ def _run_net_tiles(b, z, g, off):
     except _OtherPath:
         return None
     except Exception as e:
-        from setiastro.saspro.cosmicclarity_engines._backend_guard import safe_exception_str
-        print(f"Cosmic Clarity 5 satellite: a tile failed on the graphics card ({safe_exception_str(e)[:200]}). "
-              f"Running the frame again in one piece.")
+        from setiastro.saspro.cosmicclarity_engines._backend_guard import say_gpu_failure
+        say_gpu_failure("Cosmic Clarity 5 satellite: a tile failed on the graphics card", e,
+                        "Running the frame again in one piece.")
         return None
 
 

@@ -48,7 +48,7 @@ import time
 
 import numpy as np
 
-from setiastro.saspro.cosmicclarity_engines._backend_guard import (EngineCancelled, ai5_device, mps_empty_cache,
+from setiastro.saspro.cosmicclarity_engines._backend_guard import (EngineCancelled, ai5_device, full_error_text, mps_empty_cache,
                                                                     mps_fallback, mps_verify)
 from setiastro.saspro.cosmicclarity_engines.ai5_dust import DUST_MODEL, DUST_WIDTH, DUST_WIDTH_WIDE, run_dust
 from setiastro.saspro.cosmicclarity_engines.ai5_superres import SR_MODEL, SR_SCALES, run_superres
@@ -554,8 +554,8 @@ class _TileGraphs:
                 self.g[key] = self._record(tp)
             except Exception as e:
                 self.g[key] = None
-                print(f"Cosmic Clarity 5: no tile graph for {key[0]} x {key[1]} px tiles ({type(e).__name__}: "
-                      f"{str(e)[:120]}); they run one call at a time.")
+                print(f"Cosmic Clarity 5: no tile graph for {key[0]} x {key[1]} px tiles "
+                      f"({full_error_text(e)}); they run one call at a time.")
         got = self.g[key]
         if got is None:
             return None
@@ -943,8 +943,11 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     star_light (Sharpen, LINEAR images, mono or colour; includes the star colour rule on colour): a star may not
     gain more light than it lost; the net's gains are only ever cut, never raised, and a star near clipping going
     in is left to the net (keep_colour's light=True; Frank 12-14: "a version that conserves star light ... only on
-    faint stars"). Without it the light inside 14 px of a star grows 20 - 35 % on a faint linear frame. Off by
-    default: it lowers the sharpened cores, which he has not judged yet.
+    faint stars"). Without it the light inside 14 px of a star grows 20 - 35 % on a faint linear frame, and on a
+    frame whose sky is near zero (a cropped narrowband master) it nearly doubles: measured 2026-12-29 with the
+    released nets, light after / before 1.84 - 1.88 for stars of peak 0.03 - 0.3, 24 stars pushed to white; with
+    the rule 1.00 - 1.05 and none at white; a frame with an ordinary sky (M106 L) reads 1.01 - 1.05 either way.
+    run_model's own default stays off; the app's Sharpen turns it on (sharpen_ai5, run_stage).
     round_stars (Sharpen after a Correct pass): ai5_round on what Sharpen is about to be given. Where neighbouring
     stars share one three-pointed shape (a phone lens; a crowded field shares none and is left alone, 12-19) the
     single stars in step with it are made round; the Sharpen pass then runs on that
@@ -1404,7 +1407,8 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
                                 torch=torch, chunk_size=tile)
     params = dse.DarkStarParams(use_gpu=bool(use_gpu), chunk_size=dse._cap_chunk_size_for_device(dev, tile),
                                 overlap_frac=0.125, mode="unscreen", output_stars_only=False,
-                                processing_path=proc_path, edge_padding=64, exact_unstretch=True)
+                                processing_path=proc_path, edge_padding=64, exact_unstretch=True,
+                                color_evidence=True)     # Hybrid: colour net's colour only where a mono net saw a star
     # exact_unstretch (12-22, the engine's default since then; named here because this path cannot do without
     # it): the starless image goes back through the curve that stretched it. The old un-stretch refitted that
     # curve to the starless median, which drops when a dense field loses its stars: the image came back brighter
@@ -1519,7 +1523,7 @@ def _std_or_lite(kind, lite):
 
 
 def sharpen_ai5(img, stellar_amount=0.5, nonstellar_amount=0.5, correct_mode="correct_sharpen", spike_rule=True,
-                use_gpu=True, progress=_NO_PROGRESS, cancelled=_NOT_CANCELLED, star_colour=True, star_light=False,
+                use_gpu=True, progress=_NO_PROGRESS, cancelled=_NOT_CANCELLED, star_colour=True, star_light=True,
                 status=None, round_stars=True, correct_lite=False, sharpen_lite=False):
     """AI5 Sharpen with the released models. img: HW, HW1 or HWC float in 0..1.
     correct_mode: 'correct_sharpen' (the Correct net over the whole image, then Sharpen), 'sharpen_only', or
@@ -1530,7 +1534,9 @@ def sharpen_ai5(img, stellar_amount=0.5, nonstellar_amount=0.5, correct_mode="co
     Correct over-corrects (Correct moves light further than the star layer reaches, see ai5_star_colour).
     spike_rule: the faint far ends of diffraction spikes keep what Sharpen was given (no spikes found = no change).
     star_colour: on a colour image each star keeps the colour Sharpen was given (see run_model). On by default.
-    star_light: on a linear image a star gains no more light than it lost (see run_model). Off by default.
+    star_light: on a linear image a star gains no more light than it lost (see run_model). On by default since
+    2026-12-29 (SASPRO_AI5_STAR_LIGHT_DEFAULT_ON; Frank's yes after NH Astro's report that Sharpen multiplied star
+    light on dark-sky linear masters). Not used by 'correct_only' and not on a stretched image.
     status: run_model's (what the run is doing, for a progress window).
     round_stars: after the Correct net, three-pointed stars (a phone lens) are made round (see run_model and
     ai5_round). Decided for the whole image; an ordinary image is not changed by it. On by default; not used by
@@ -1784,7 +1790,7 @@ def run_stage(stage, img, preset=None, use_gpu=True, progress=_NO_PROGRESS, canc
     """One Cosmic Clarity stage with AI5, from the Cosmic Clarity preset's keys. The defaults are the dialog's.
       sharpen    stellar_amount 0.5, nonstellar_amount 0.5, stellar_correct_mode 'correct_sharpen', ai5_spike_rule True
                  (ai5_star_colour True: not in the dialog, a script can turn the star colour rule off;
-                 ai5_star_light False: not in the dialog, a script can turn the star light rule on;
+                 ai5_star_light True: not in the dialog, a script can turn the star light rule off;
                  ai5_correct_lite False, ai5_sharpen_lite False: the Lite Correct / Lite Sharpen model, where it is
                  on this computer)
       denoise    ai5_denoise_mode 'normal' | 'lumcolor' | 'banding' | 'freq' | 'walking'; denoise_luma 0.5,
@@ -1813,7 +1819,7 @@ def run_stage(stage, img, preset=None, use_gpu=True, progress=_NO_PROGRESS, canc
                                 str(p.get("stellar_correct_mode", "correct_sharpen")),
                                 bool(p.get("ai5_spike_rule", True)), use_gpu, progress, cancelled,
                                 star_colour=bool(p.get("ai5_star_colour", True)),
-                                star_light=bool(p.get("ai5_star_light", False)), status=status,
+                                star_light=bool(p.get("ai5_star_light", True)), status=status,
                                 round_stars=bool(p.get("ai5_round_stars", True)),
                                 correct_lite=bool(p.get("ai5_correct_lite", False)),
                                 sharpen_lite=bool(p.get("ai5_sharpen_lite", False)))

@@ -3634,7 +3634,7 @@ class DarkStarConfigDialog(QDialog):
         self.cmb_mode.setToolTip(tip)
         form.labelForField(self.cmb_mode).setToolTip(tip)
         tip = self.tr("Mono AI per channel: the mono model on R, G and B (three passes, slowest). "
-                      "Hybrid: mono-model brightness with the color model's color (two passes). "
+                      "Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). "
                       "Color AI only: the color model once (fastest).")
         self.cmb_processing.setToolTip(tip)
         form.labelForField(self.cmb_processing).setToolTip(tip)

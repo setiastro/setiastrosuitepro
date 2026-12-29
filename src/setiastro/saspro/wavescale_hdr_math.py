@@ -223,7 +223,9 @@ def compute_wavescale_hdr(rgb_image: np.ndarray,
                           stats: dict | None = None) -> tuple[np.ndarray, np.ndarray]:
     """
     Returns (transformed_rgb, luminance_mask).
-    If dim_gamma is None, uses auto gamma = 1.0 + 0.2 * n_scales.
+    If dim_gamma is None, uses auto gamma = 1.0 + 0.2 * n_scales
+    (SASPRO_WSHDR_DIMMING_V1: the window's Dimming control passes a value
+    when its Auto box is unticked; 1.0 = no dimming).
     lab_cache: _rgb_to_lab(rgb_image) computed earlier (copied, not modified).
     Overshoot past white is limited (_limit_headroom), never clipped; pixels
     with no overshoot nearby are unchanged by that step.
@@ -281,7 +283,8 @@ def compute_wavescale_hdr(rgb_image: np.ndarray,
     if stats is not None:
         try:
             stats.update(med0=med0, med1=med1, ratio=ratio, n_limited=int(n_limited),
-                         n_px=int(L0.size), dim_gamma=float(g), decay=float(decay_rate))
+                         n_px=int(L0.size), dim_gamma=float(g), decay=float(decay_rate),
+                         dim_auto=bool(dim_gamma is None))
         except Exception:
             pass
     out_rgb = np.empty(rgb.shape, dtype=np.float32)
@@ -302,6 +305,27 @@ def clamp_amount(value, default: float = 1.0) -> float:
     if not np.isfinite(a):
         a = float(default)
     return int(round(min(1.0, max(0.0, a)) * 100.0)) / 100.0
+
+
+# SASPRO_WSHDR_DIMMING_V1: the Dimming value of a preset. 0 (or no key: every
+# preset made before the control existed) = Auto; else the exponent on the
+# window's slider grid, 1.00-4.00 in steps of 0.01.
+DIM_MIN, DIM_MAX = 1.0, 4.0
+
+
+def clamp_dim_gamma(value) -> float:
+    """-> 0.0 for Auto, else the exponent clamped to DIM_MIN..DIM_MAX."""
+    try:
+        v = float(value)
+    except (TypeError, ValueError):
+        return 0.0
+    if not (v > 0.0):                    # 0, negative, NaN
+        return 0.0
+    return int(max(DIM_MIN * 100, min(DIM_MAX * 100, round(v * 100)))) / 100.0
+
+
+def auto_dim_gamma(n_scales: int) -> float:
+    return 1.0 + 0.2 * int(n_scales)
 
 
 def blend_amount(original: np.ndarray, result: np.ndarray, amount: float) -> np.ndarray:

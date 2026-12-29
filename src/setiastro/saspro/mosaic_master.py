@@ -1665,6 +1665,148 @@ def _gain_proven(gain, r2, n_kept, n_all) -> bool:
                 and r2 >= _GAIN_TRUST_R2)
 
 
+# SASPRO_MOSAIC_SEAM_LEVEL_V1 (2026-12-29). A gain and an offset (and Advanced's
+# tilted plane) make a panel right on average over its overlaps. Where the
+# difference changes ALONG a seam -- two nights' gradients, sky levels that vary
+# inside a panel -- a faint edge stays, and a hard stretch shows it. This takes
+# the rest out: the differences still measured in the overlap, as a smooth
+# surface that relaxes over the rest of the panel (least squares with a
+# membrane term on a coarse grid).
+#   * Additive only. Every value of the surface is a weighted average of
+#     measured differences and 0, so it can never be larger than what was
+#     measured, and nothing is extrapolated -- unlike a fitted polynomial.
+#   * Blocks on bright nebula or a galaxy count little (_LEVEL_SIGNAL): there a
+#     small flux difference is larger than any sky difference.
+#   * Off with the setting mosaic/seam_level = false.
+_LEVEL_NODES = 64       # grid nodes along the panel's long side, at most
+_LEVEL_BLOCK = 16       # px, blocks the difference is measured in
+_LEVEL_SMOOTH = 0.7     # nodes: differences are smoothed over about this length
+_LEVEL_SIGNAL = 0.02    # a block may differ by this share of its signal above sky
+
+
+def seam_level_field(src, ref, mask, *, pivot=None):
+    """Smooth additive surface that brings `src` to `ref` along their overlap.
+
+    src, ref: (H, W) or (H, W, C), already gain / offset matched; mask: bool
+    overlap. Returns (grid (gh, gw, C), node spacing in px), or (None, 0) when
+    the overlap is too small. Apply with add_level_field.
+    """
+    s, r = _as_hwc(src), _as_hwc(ref)
+    H, W, C = s.shape
+    B = _LEVEL_BLOCK
+    per = max(3, int(math.ceil(max(H, W) / float(_LEVEL_NODES * B))))   # blocks per node
+    bh, bw = H // B, W // B
+    if bh < 2 * per or bw < 2 * per:
+        return None, 0
+    m = np.asarray(mask, bool)[:bh * B, :bw * B]
+    cnt = m.reshape(bh, B, bw, B).sum(axis=(1, 3))
+    use = cnt >= 0.9 * B * B
+    if int(use.sum()) < 64:
+        return None, 0
+    gh, gw = -(-bh // per), -(-bw // per)
+    by, bx = np.nonzero(use)
+    node = (by // per) * gw + (bx // per)
+    order = np.argsort(node, kind="stable")
+    nodes, start = np.unique(node[order], return_index=True)
+    size = np.diff(np.append(start, node.size))
+
+    from scipy.sparse import coo_matrix, diags
+    from scipy.sparse.linalg import spsolve
+    N = gh * gw
+    ii = np.arange(N).reshape(gh, gw)
+    e0 = np.concatenate([ii[:, :-1].ravel(), ii[:-1, :].ravel()])
+    e1 = np.concatenate([ii[:, 1:].ravel(), ii[1:, :].ravel()])
+    one = np.ones(e0.size)
+    adj = coo_matrix((np.concatenate([one, one]),
+                      (np.concatenate([e0, e1]), np.concatenate([e1, e0]))), shape=(N, N)).tocsr()
+    lap = diags(np.asarray(adj.sum(axis=1)).ravel()) - adj
+
+    p = np.zeros(C)
+    if pivot is not None and np.size(pivot):
+        p = np.resize(np.asarray(pivot, np.float64).ravel(), C)
+    grid = np.zeros((gh, gw, C), np.float32)
+    n_ok = cnt[use]
+    for c in range(C):
+        def blocks(a):
+            v = np.where(m, a[:bh * B, :bw * B, c], 0.0)
+            return v.reshape(bh, B, bw, B).sum(axis=(1, 3), dtype=np.float64)[use] / n_ok
+        R = blocks(r)
+        d = R - blocks(s)
+        sig = np.maximum(R - p[c], 0.0)
+        faint = sig <= np.median(sig)
+        # noise of one block: its scatter about its own node's median
+        dn, sn = d[order], sig[order]
+        med = np.array([np.median(dn[a:a + k]) for a, k in zip(start, size)])
+        sg = np.array([np.median(sn[a:a + k]) for a, k in zip(start, size)])
+        dev = np.abs(dn - np.repeat(med, size))[faint[order]]
+        noise = max(1.4826 * float(np.median(dev)), 1e-12)
+        w = np.zeros(N)
+        w[nodes] = (size / float(per * per)) * noise ** 2 / (noise ** 2 + (_LEVEL_SIGNAL * sg) ** 2)
+        y = np.zeros(N)
+        y[nodes] = med
+        A = diags(w + 1e-6) + (_LEVEL_SMOOTH ** 2) * lap
+        x = spsolve(A.tocsc(), w * y)
+        if np.all(np.isfinite(x)):
+            grid[..., c] = x.reshape(gh, gw)
+    return grid, per * B
+
+
+def add_level_field(img, cov, grid, step):
+    """img + the surface of seam_level_field, on covered pixels only."""
+    H, W = img.shape[:2]
+    gh, gw = grid.shape[:2]
+    # node k sits at pixel (k + 0.5) * step - 0.5
+    M = np.array([[1.0 / step, 0.0, 0.5 / step - 0.5], [0.0, 1.0 / step, 0.5 / step - 0.5]])
+    out = np.array(img, np.float32, copy=True)
+    for c in range(grid.shape[2]):
+        f = cv2.warpAffine(grid[..., c], M, (W, H), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP,
+                           borderMode=cv2.BORDER_REPLICATE)
+        if out.ndim == 2:
+            out[cov] += f[cov]
+        elif grid.shape[2] == 1:
+            out[cov] += f[cov][:, None]
+        else:
+            out[..., c][cov] += f[cov]
+    return out
+
+
+def level_seam(panel, cov, mosaic, weight, *, pivot=None, name="", box=None):
+    """Even out what still differs between a matched panel and the mosaic so far.
+    `mosaic` is the weighted SUM and `weight` its weights; box = (y0, y1, x0, x1)
+    when `panel` and `cov` are already cut to it. Returns the panel."""
+    if box is None:
+        ys, xs = np.nonzero(cov.any(axis=1))[0], np.nonzero(cov.any(axis=0))[0]
+        if ys.size == 0:
+            return panel
+        y0, y1, x0, x1 = int(ys[0]), int(ys[-1]) + 1, int(xs[0]), int(xs[-1]) + 1
+        cut = np.s_[y0:y1, x0:x1]
+    else:
+        y0, y1, x0, x1 = box
+        cut = np.s_[:, :]
+    w = weight[y0:y1, x0:x1]
+    cv_ = np.asarray(cov[cut], bool)
+    ov = cv_ & (w > 0)
+    if int(ov.sum()) <= 5000:
+        return panel
+    m = mosaic[y0:y1, x0:x1]
+    est = np.where(ov[..., None] if m.ndim == 3 else ov,
+                   m / np.maximum(w[..., None] if m.ndim == 3 else w, 1e-12), 0.0).astype(np.float32)
+    pc = panel[cut]
+    if pc.ndim == 3 and pc.shape[2] == 1 and est.ndim == 2:
+        est = est[..., None]
+    grid, step = seam_level_field(pc, est, ov, pivot=pivot)
+    if grid is None:
+        return panel
+    done = add_level_field(pc, cv_, grid, step)
+    print(f"[Mosaic] {name}: seam levelled, correction {float(grid.min()):+.3g} to "
+          f"{float(grid.max()):+.3g}")
+    if box is not None:
+        return done
+    out = panel.copy()
+    out[cut] = done
+    return out
+
+
 def solve_linear_match(src, ref, mask, *, fit_scale=True, pivot=None,
                        block=16, iters=4, clip=2.5, gain_limits=(0.5, 2.0),
                        verbose=True):
@@ -4560,8 +4702,14 @@ class MosaicMasterDialog(QDialog):
             cov = _adv_load(rec["cov_path"], mmap=False)
             w = _adv_load(rec["smooth_path"], mmap=False)
             corr = apply_panel_match(img, cov, rec, params[k], self._ref_bg)
-            del img, cov
             y0, y1, x0, x1 = rec["bbox"]
+            if k and qs_bool(self.settings, "mosaic/seam_level", True):
+                try:
+                    corr = level_seam(corr, np.asarray(cov, bool), self.final_mosaic, self.weight_mosaic,
+                                      pivot=self._ref_bg, name=rec["name"], box=rec["bbox"])
+                except Exception as e:
+                    print(f"[Mosaic+] seam levelling skipped: {type(e).__name__}: {e}")
+            del img, cov
             if is_color:
                 if corr.shape[2] == 1:
                     corr = np.repeat(corr, 3, axis=2)
@@ -6584,6 +6732,8 @@ class MosaicMasterDialog(QDialog):
         elif want_adv:
             adv = {"dir": tempfile.mkdtemp(prefix="saspro_mosaic_"), "recs": []}
             print(f"[Mosaic+] advanced panel matching on; panels kept in {adv['dir']}")
+        # Advanced levels its seams in the rebuild, from its own solve
+        seam_level = adv is None and qs_bool(self.settings, "mosaic/seam_level", True)
 
         # Legacy fallback target, only used if the estimator bailed out
         if did_normalize and not use_bg_match:
@@ -6882,6 +7032,12 @@ class MosaicMasterDialog(QDialog):
                     aligned[~coverage] = 0.0
                     panel_gain = float(np.mean(a))
                     panel_offset = float(np.mean(b))
+                    if seam_level:
+                        try:
+                            aligned = level_seam(aligned, coverage, self.final_mosaic, self.weight_mosaic,
+                                                 pivot=self._ref_bg, name=self._item_label(itm))
+                        except Exception as e:
+                            print(f"[Mosaic] seam levelling skipped: {type(e).__name__}: {e}")
                     try:
                         S1, R1 = _overlap_blocks(aligned, mos_est, overlap)
                         if S0 is not None and S1 is not None:

@@ -11,6 +11,7 @@ from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np, mps_is_usab
 from setiastro.saspro.cosmicclarity_engines._backend_guard import (
     DeviceLostError,
     EngineCancelled,
+    full_error_text,
     safe_exception_str,
     is_device_lost_error as _is_device_lost_error,
     is_backend_unusable_error as _is_backend_unusable_error,
@@ -502,7 +503,7 @@ def get_satellite_models(resources: Any = None, use_gpu: bool = True, status_cb=
                 raise
             try:
                 status_cb("[Satellite] The Cosmic Clarity 5 satellite model could not be loaded "
-                          f"({type(e).__name__}: {safe_exception_str(e)[:200]}). Using the AI4 models.")
+                          f"({full_error_text(e)}). Using the AI4 models.")
             except Exception:
                 pass
     with _SAT_CACHE_LOCK:

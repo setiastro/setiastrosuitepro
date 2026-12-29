@@ -9,7 +9,7 @@ from PyQt6.QtGui import QImage, QPixmap, QIcon
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QGroupBox, QFormLayout, QLabel, QPushButton,
     QSlider, QGraphicsScene, QGraphicsPixmapItem, QScrollArea,
-    QMessageBox, QProgressBar
+    QMessageBox, QProgressBar, QCheckBox
 )
 
 # Import centralized widget
@@ -42,6 +42,7 @@ from setiastro.saspro.wavescale_hdr_math import (  # noqa: F401  (moved; old nam
     _headroom_gain,
     _limit_headroom,
     compute_wavescale_hdr,
+    clamp_dim_gamma, auto_dim_gamma, DIM_MIN, DIM_MAX,
     clamp_amount,
     blend_amount,
 )
@@ -240,8 +241,9 @@ class HDRWorker(QObject):
 
     def __init__(self, rgb_image: np.ndarray, n_scales: int, compression_factor: float,
                  mask_gamma: float, base_kernel: np.ndarray, *, post=None,
-                 lab_cache: np.ndarray | None = None):
+                 lab_cache: np.ndarray | None = None, dim_gamma: float | None = None):
         super().__init__()
+        self.dim_gamma = dim_gamma    # None = automatic (1 + 0.2 x scales)
         self.rgb_image = rgb_image
         self.n_scales = n_scales
         self.compression_factor = compression_factor
@@ -259,7 +261,7 @@ class HDRWorker(QObject):
             stats = {}
             transformed, mask = compute_wavescale_hdr(
                 self.rgb_image, self.n_scales, self.compression_factor, self.mask_gamma, self.base_kernel,
-                lab_cache=self.lab_cache, stats=stats
+                dim_gamma=self.dim_gamma, lab_cache=self.lab_cache, stats=stats
             )
             self.progress_update.emit(self.tr("Finalizing…"), 95)
             if self.post is not None:
@@ -448,6 +450,28 @@ class WaveScaleHDRDialogPro(QDialog):
         self.s_comp.setToolTip(_tip_comp)
         self.s_gamma.setToolTip(_tip_gamma)
 
+        # SASPRO_WSHDR_DIMMING_V1: the final dimming curve. Auto (the default) is
+        # 1 + 0.2 x scales, what the tool always did; unticked, the slider sets it
+        # (NH Astro, Discord: detail and dimming could not be chosen apart).
+        self.s_dim = QSlider(Qt.Orientation.Horizontal)
+        self.s_dim.setRange(int(DIM_MIN * 100), int(DIM_MAX * 100))
+        self.s_dim.setValue(int(round(auto_dim_gamma(5) * 100)))
+        self.chk_dim_auto = QCheckBox(self.tr("Auto"))
+        self.chk_dim_auto.setChecked(True)
+        self.lbl_dim_val = QLabel()
+        _tip_dim = self.tr(
+            "Dimming (1.00-4.00)\n\n"
+            "The last step darkens the areas the tool worked on with a power curve "
+            "(result ^ dimming), so the detail brought out in a bright core is not "
+            "washed out by its glare.\n\n"
+            "Auto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). Untick "
+            "Auto to set it yourself: 1.00 applies no dimming, so the bright areas are not "
+            "darkened and only the detail is added; higher darkens them more. Press Preview "
+            "to see a change."
+        )
+        for _w in (self.s_dim, self.chk_dim_auto, self.lbl_dim_val):
+            _w.setToolTip(_tip_dim)
+
         # live value readouts next to each slider
         self.lbl_scales_val = QLabel()
         self.lbl_comp_val   = QLabel()
@@ -455,7 +479,7 @@ class WaveScaleHDRDialogPro(QDialog):
         self.lbl_scales_val.setToolTip(_tip_scales)
         self.lbl_comp_val.setToolTip(_tip_comp)
         self.lbl_gamma_val.setToolTip(_tip_gamma)
-        for _l in (self.lbl_scales_val, self.lbl_comp_val, self.lbl_gamma_val):
+        for _l in (self.lbl_scales_val, self.lbl_comp_val, self.lbl_gamma_val, self.lbl_dim_val):
             _l.setMinimumWidth(42)
             _l.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
 
@@ -471,6 +495,9 @@ class WaveScaleHDRDialogPro(QDialog):
         form.addRow(self.tr("Number of Scales:"), _r_scales)
         form.addRow(self.tr("Coarse Compression:"), _r_comp)
         form.addRow(self.tr("Mask Gamma:"), _r_gamma)
+        _r_dim = _slider_row(self.s_dim, self.lbl_dim_val)
+        _r_dim.insertWidget(0, self.chk_dim_auto)     # before the slider: the value column stays aligned
+        form.addRow(self.tr("Dimming:"), _r_dim)
 
         # Amount: blend of the finished result with the original (no recompute)
         self.s_amount = QSlider(Qt.Orientation.Horizontal); self.s_amount.setRange(0, 100); self.s_amount.setValue(100)
@@ -490,7 +517,7 @@ class WaveScaleHDRDialogPro(QDialog):
         form.addRow(self.tr("Amount:"), _r_amount)
         # the row labels get their slider's tooltip too
         for _r, _t in ((_r_scales, _tip_scales), (_r_comp, _tip_comp),
-                       (_r_gamma, _tip_gamma), (_r_amount, _tip_amount)):
+                       (_r_gamma, _tip_gamma), (_r_dim, _tip_dim), (_r_amount, _tip_amount)):
             _lab = form.labelForField(_r)
             if _lab is not None:
                 _lab.setToolTip(_t)
@@ -505,6 +532,11 @@ class WaveScaleHDRDialogPro(QDialog):
         self.lbl_comp_val.setText(f"{self.s_comp.value() / 100.0:.2f}")
         self.lbl_gamma_val.setText(f"{self.s_gamma.value() / 100.0:.2f}")
         self.lbl_amount_val.setText(f"{int(self.s_amount.value())}%")
+        # Dimming: in Auto the slider is locked and shows the value Number of Scales gives
+        self.chk_dim_auto.toggled.connect(self._sync_dim)
+        self.s_scales.valueChanged.connect(self._sync_dim)
+        self.s_dim.valueChanged.connect(self._sync_dim)
+        self._sync_dim()
 
         row = QHBoxLayout()
         self.btn_preview = QPushButton(self.tr("Preview"))
@@ -628,6 +660,12 @@ class WaveScaleHDRDialogPro(QDialog):
         self.s_gamma.setValue(mg_i)
         # presets made before Amount existed have no key: full effect, as they ran then
         self.s_amount.setValue(int(round(clamp_amount(p.get("amount", 1.0)) * 100)))
+        # no key or 0 (every preset made before Dimming existed) = Auto, as they ran then
+        dg = clamp_dim_gamma(p.get("dim_gamma", 0.0))
+        self.chk_dim_auto.setChecked(dg <= 0.0)
+        if dg > 0.0:
+            self.s_dim.setValue(int(round(dg * 100)))
+        self._sync_dim()
         # refresh mask preview (even if window is hidden)
         self._update_mask_from_gamma()
 
@@ -638,8 +676,24 @@ class WaveScaleHDRDialogPro(QDialog):
             "n_scales": int(self.s_scales.value()),
             "compression_factor": float(self.s_comp.value()) / 100.0,
             "mask_gamma": float(self.s_gamma.value()) / 100.0,
+            "dim_gamma": float(self._dim_gamma() or 0.0),      # 0 = Auto
             "amount": float(self.s_amount.value()) / 100.0,
         }
+
+    def _dim_gamma(self) -> float | None:
+        """The Dimming exponent to run with: None = Auto (1 + 0.2 x scales)."""
+        if self.chk_dim_auto.isChecked():
+            return None
+        return float(self.s_dim.value()) / 100.0
+
+    def _sync_dim(self, *_):
+        auto = self.chk_dim_auto.isChecked()
+        self.s_dim.setEnabled(not auto)
+        if auto:
+            was = self.s_dim.blockSignals(True)
+            self.s_dim.setValue(int(round(auto_dim_gamma(self.s_scales.value()) * 100)))
+            self.s_dim.blockSignals(was)
+        self.lbl_dim_val.setText(f"{self.s_dim.value() / 100.0:.2f}")
 
     def seed_from_preset(self, p: dict | None):
         """Alias to apply_preset for the standard opener naming."""
@@ -818,6 +872,8 @@ class WaveScaleHDRDialogPro(QDialog):
         self.s_comp.setValue(150)
         self.s_gamma.setValue(500)
         self.s_amount.setValue(100)
+        self.chk_dim_auto.setChecked(True)
+        self._sync_dim()
         self.preview_rgb = self.original_rgb
         self._pm_preview = None
         self._show_original()
@@ -844,7 +900,8 @@ class WaveScaleHDRDialogPro(QDialog):
         # no parent: thread_keeper holds it, so closing the dialog mid-run is safe
         self.thread = QThread()
         self.worker = HDRWorker(self.original_rgb, n_scales, comp, mgamma, self.base_kernel,
-                                post=post, lab_cache=self._mask_cache.get("lab"))
+                                post=post, lab_cache=self._mask_cache.get("lab"),
+                                dim_gamma=self._dim_gamma())
         self.worker.moveToThread(self.thread)
         self.thread.started.connect(self.worker.run)
         self.worker.progress_update.connect(self._on_progress)
@@ -969,10 +1026,11 @@ class WaveScaleHDRDialogPro(QDialog):
                         comp = float(preset.get("compression_factor", 1.5))
                         mg   = float(preset.get("mask_gamma", 5.0))
                         amt  = float(preset.get("amount", 1.0))
+                        dg   = float(preset.get("dim_gamma", 0.0) or 0.0)
                         main._log(
                             f"[Replay] Registered WaveScale HDR as last action "
                             f"(n_scales={ns}, compression={comp:.2f}, mask_gamma={mg:.2f}, "
-                            f"amount={amt:.2f})"
+                            f"dimming={'auto' if dg <= 0.0 else format(dg, '.2f')}, amount={amt:.2f})"
                         )
                 except Exception:
                     pass

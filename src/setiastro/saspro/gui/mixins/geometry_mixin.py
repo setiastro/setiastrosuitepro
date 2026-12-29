@@ -44,6 +44,34 @@ import math
 if TYPE_CHECKING:
     pass
 
+
+# SASPRO_RESCALE_AREA_BELOW_1X (2026-12-29). Rescale's "Bilinear" below 1x.
+# Bilinear reads the source at x / factor and blends the two pixels beside that
+# point. Shrinking, that point steps over pixels: at 0.5x it lands exactly on
+# every second pixel and at 0.25x on every fourth, so three quarters (fifteen
+# sixteenths) of the light never reached the result and the noise stayed at the
+# input's (measured 1.00, where a 2x2 bin gives 0.50; NH Astro, Discord). Below
+# 1x every source pixel now goes in, weighted by the share of it that an output
+# pixel covers (cv2.INTER_AREA): the image's mean is kept, the noise falls as it
+# does for an integer bin, and fine detail no longer aliases. 1x and above are
+# unchanged (rescale_image_numba).
+def _rescale_area_below_1x(arr: np.ndarray, factor: float):
+    """-> (image, fx, fy): `arr` (HW, HW1 or HWC float32) area-averaged to
+    int(w * factor) x int(h * factor), and the true scale of each axis (the
+    output size is a whole number, so fx and fy can differ from `factor` by a
+    fraction of a pixel over the frame)."""
+    h, w = arr.shape[:2]
+    new_w = max(1, int(w * factor))
+    new_h = max(1, int(h * factor))
+    src = np.ascontiguousarray(arr, dtype=np.float32)
+    single = (src.ndim == 3 and src.shape[2] == 1)
+    if single:
+        src = np.ascontiguousarray(src[..., 0])
+    out = cv2.resize(src, (new_w, new_h), interpolation=cv2.INTER_AREA)
+    if single:
+        out = out[..., None]
+    return np.ascontiguousarray(out, dtype=np.float32), new_w / float(w), new_h / float(h)
+
 class RescaleDialog(QDialog):
     # English method names for the log (item data -> name); the combo text is translated
     LOG_NAMES = {
@@ -1545,9 +1573,13 @@ class GeometryMixin:
         # centred at N*i + (N-1)/2. Without the shift a solved image's WCS came
         # out up to 1.5 output pixels off after these.
         shift = 0.0
+        fx = fy = None                      # set where the two axes differ from `factor`
         if method == "bilinear":
             factor = max(0.1, min(10.0, factor))
-            out = rescale_image_numba(arr, factor)
+            if factor < 1.0:
+                out, fx, fy = _rescale_area_below_1x(arr, factor)
+            else:
+                out = rescale_image_numba(arr, factor)
         elif method == "bin2x2":
             out = bin2x2_numba(arr)
             factor = 0.5
@@ -1574,13 +1606,26 @@ class GeometryMixin:
             shift = 1.5
         else:
             factor = max(0.1, min(10.0, factor))
-            out = rescale_image_numba(arr, factor)
+            if factor < 1.0:
+                out, fx, fy = _rescale_area_below_1x(arr, factor)
+            else:
+                out = rescale_image_numba(arr, factor)
 
-        M = np.array([
-            [factor, 0.0,    shift],
-            [0.0,    factor, shift],
-            [0.0,    0.0,    1.0],
-        ], dtype=float)
+        if fx is None:
+            M = np.array([
+                [factor, 0.0,    shift],
+                [0.0,    factor, shift],
+                [0.0,    0.0,    1.0],
+            ], dtype=float)
+        else:
+            # area average: output pixel j holds source x in [j/fx, (j+1)/fx),
+            # so source pixel 0's centre lands at (fx - 1) / 2 (-0.25 at 0.5x,
+            # the same as the 2x2 bin)
+            M = np.array([
+                [fx,  0.0, (fx - 1.0) / 2.0],
+                [0.0, fy,  (fy - 1.0) / 2.0],
+                [0.0, 0.0, 1.0],
+            ], dtype=float)
 
         self._apply_geom_with_wcs(doc, out, M_src_to_dst=M,
                                   step_name=f"Rescale ({method}, {factor:g}×)",

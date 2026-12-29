@@ -106,7 +106,8 @@ Drop your panel files on the <b>Panels</b> list (or use <b>+ Files</b> / <b>+ Vi
 <a href="#s15_20">15.20 Astrometry.net integration</a><br>
 <a href="#s15_21">15.21 Seestar frames: plate solving and placement</a><br>
 <a href="#s15_22">15.22 Seestar frames: averaging and outlier rejection</a><br>
-<a href="#s15_23">15.23 Advanced panel matching (global solve)</a>
+<a href="#s15_23">15.23 Advanced panel matching (global solve)</a><br>
+<a href="#s15_24">15.24 Seam levelling</a>
 </div>
 
 <h2 id="s1">1. The window</h2>
@@ -145,8 +146,9 @@ Drop your panel files on the <b>Panels</b> list (or use <b>+ Files</b> / <b>+ Vi
 <ul>
   <li><b>Standard</b> (default) &mdash; two stages. <b>Sky level match</b> (&sect;15.10): each panel's sky is measured by tiled sigma-clipping (darkest 15% of tiles, luminance-ranked so all channels sample the same sky) and shifted onto the reference panel's sky. <b>Overlap fit</b> (&sect;15.11): after reprojection, each panel is fitted to the mosaic built so far with a linear match pivoted on the sky level (the hero equation). A gain outside 0.5&ndash;2 is rejected as a failed fit unless the overlap itself proves it (&sect;15.11), and an overlap under 5000 pixels keeps the sky match only.</li>
   <li><b>Advanced &mdash; all overlaps at once</b> &mdash; Standard fits each panel against the mosaic built so far, one after another, so a small error in one panel passes to the next and the result depends on the panel order. Advanced matches every panel from <i>all</i> of its overlaps at once: a gain about the sky level and a smooth background plane per panel and colour channel, solved jointly with the reference panel fixed (&sect;15.23). Errors don't chain, and panels from different nights or altitudes get their background tilts matched too. Worth it for grids of four or more panels and multi-night mosaics. The mosaic is built twice (the aligned panels are kept on disk in between, in the system temp folder, deleted when the build ends), so it takes longer and needs free disk space about the size of your panels. The log lists each overlap's brightness difference before and after and each panel's gain, offset and tilt.</li>
-  <li><b>Off</b> &mdash; panels are blended as they are.</li>
+  <li><b>Off</b> &mdash; panels are blended as they are, so any difference in sky brightness shows as a line.</li>
 </ul>
+<p>Standard and Advanced both finish each panel with <b>seam levelling</b> (&sect;15.24): whatever sky difference is still measured along the overlap is evened out with a smooth correction, so gradients that differ from panel to panel don't leave a faint edge. It needs no setting.</p>
 <p>If the sky can't be measured on the reference panel (rare: very few stars or heavy clipping), SASpro falls back to matching each panel's median to the reference.</p>
 
 <h2 id="s7">7. Placement (reprojection)</h2>
@@ -434,6 +436,17 @@ CD2_2 = -s cos(&theta;)</div>
   <li><b>Gain limits.</b> A gain outside 0.5&ndash;2 is rejected (held at 1 and re-solved), never clamped, unless the panel's own overlaps prove it by the rule of &sect;15.11.</li>
 </ul>
 <p>The second pass rebuilds the mosaic from the stored panels with the solved corrections and the same feather weights. In synthetic 3&times;3 tests with different gains, offsets and tilts per panel, the large-scale error against the true sky was about 4&times; smaller than with the one-by-one Stage&nbsp;2 match.</p>
+
+<h3 id="s15_24">15.24 Seam levelling</h3>
+<p>A gain and an offset (and the tilted plane of Advanced) make a panel right on average over its overlaps. When the difference changes <i>along</i> a seam, for example because the gradients of two nights are curved differently, a faint edge stays and a hard stretch shows it. After the match, the remaining difference <i>D</i> = mosaic &minus; panel is measured in 16-pixel blocks of the overlap and gathered on a coarse grid of up to 64 nodes along the panel (the median per node). The correction <i>c</i> added to the panel minimizes</p>
+<div class="matheq">\sum_n w_n\,(c_n - D_n)^2 \;+\; L^2 \sum_{n \sim m} (c_n - c_m)^2</div>
+<p>over all nodes of the panel, with neighbouring nodes <i>n&nbsp;~&nbsp;m</i>, <i>L</i> = 0.7 nodes, and <i>w</i> = 0 where there is no overlap. The first term follows what was measured, the second keeps the surface smooth and lets it relax across the rest of the panel.</p>
+<ul>
+  <li><b>It can't run away.</b> Every value of <i>c</i> is an average of measured differences (and zero), so the correction is never larger than the differences found in the overlap. Nothing is extrapolated, as a fitted polynomial would.</li>
+  <li><b>Nebulae and galaxies.</b> A node's weight falls with its signal, <i>w</i> &prop; &sigma;&sup2; / (&sigma;&sup2; + (2% of the signal)&sup2;): on bright objects a small flux difference is larger than any sky difference and must not be read as sky.</li>
+  <li><b>Additive only</b>, per colour channel, after the gain. Pixels without data stay without data.</li>
+</ul>
+<p>In a colour master of the Pleiades cut into two panels, with a curved gradient added to one of them, the error across the seam fell from 2.5 to 0.6 times the sky's pixel noise; without the added gradient nothing changed. The setting <code>mosaic/seam_level = false</code> turns it off (from the command line: <code>--set seam_level=false</code>).</p>
 
 <div class="credit">
 <b>Credits.</b> The <b>exact SIP-aware per-pixel inverse mapping</b> with tiled dispatch, forward-only footprint-bbox restriction, and quarter-pixel round-trip validation; the <b>destination-WCS linearization</b> decision; the <b>pedestal coverage-preservation technique</b> (+1.0 pedestal, 0.995 threshold, 12-px edge trim for Lanczos4 ringing); the <b>two-stage normalization</b> (per-panel tiled sigma-clipped sky estimator plus sky-pivoted overlap gain fit <code>R &asymp; a&middot;(S&minus;p) + p + b</code> reduced to 16&times;16 block means with 4-iteration robust MAD sigma-clipping and <code>[0.05, 20]</code> gain clamp); the <b>mixed tone-scale detector</b> (per-panel MAD matched to the Histogram tool's algorithm, 8&times; spread trigger); the <b>panel ordering</b> (centre-first + max pairwise overlap, deliberately not union-box); the <b>pre-blur raised-power distance-transform feathering</b> with sharpness power that converts a global coefficient into an overlap-relative blend ratio; the <b>SIP coefficient-based auto-disable</b> for the star refinement path; the <b>Seestar Mode iterative pipeline</b> with centre-first base selection by star count, WCS-rough and physics-rough transform fallbacks, feathered sum-and-count accumulation with brightness-ratio pixel rejection, canvas-expanding warping, failed-panel retry pass; the <b>Add-from-View multi-pick</b> dialog with WCS tagging; the <b>Reproject Mode dispatcher</b>; and the <b>ASTAP-first then Astrometry.net fallback</b> plate-solve chain are all original work by <b>Franklin Marek</b> for SetiAstro Suite Pro.

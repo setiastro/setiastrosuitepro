@@ -21,12 +21,13 @@ from setiastro.saspro.tool_specs.wavescale_hdr import DECL, PARAMS   # noqa: E40
 
 def resolve_params(preset: dict | None) -> dict:
     """The full parameter set a preset means, on the grid the dialog's sliders use."""
-    from setiastro.saspro.wavescale_hdr_math import clamp_amount
+    from setiastro.saspro.wavescale_hdr_math import clamp_amount, clamp_dim_gamma
     p = dict(preset or {})
     return {
         "n_scales": max(2, min(10, int(p.get("n_scales", 5)))),
         "compression_factor": int(max(10, min(500, round(float(p.get("compression_factor", 1.5)) * 100)))) / 100.0,
         "mask_gamma": int(max(10, min(1000, round(float(p.get("mask_gamma", 5.0)) * 100)))) / 100.0,
+        "dim_gamma": clamp_dim_gamma(p.get("dim_gamma", 0.0)),      # 0 = Auto
         "amount": clamp_amount(p.get("amount", 1.0)),
     }
 
@@ -44,7 +45,8 @@ def core(image: np.ndarray, preset: dict, tc: ToolContext) -> np.ndarray:
     rgb = np.clip(rgb, 0.0, 1.0).astype(np.float32, copy=False)
 
     transformed, mask = compute_wavescale_hdr(
-        rgb, p["n_scales"], p["compression_factor"], p["mask_gamma"], _B3)
+        rgb, p["n_scales"], p["compression_factor"], p["mask_gamma"], _B3,
+        dim_gamma=(p["dim_gamma"] or None))
     m_doc = tc.settings.get("mask")
     if m_doc is not None:
         mask = np.clip(mask * m_doc, 0.0, 1.0)

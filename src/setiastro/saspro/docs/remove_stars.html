@@ -128,7 +128,9 @@ starless result.</p>
       the stars-only image is computed (&sect;2.2; additive is the subtract
       formula). The starless result is the same either way.</td></tr>
   <tr><td>Processing Path</td><td><b>Mono AI per channel</b>, <b>Hybrid Luma +
-      Color</b> (best balance), or <b>Color AI only</b>.</td></tr>
+      Color</b> (best balance; with AI5 the color model supplies the color only where
+      the mono model also found a star, so thin gas edges in SHO and other narrowband
+      palettes stay in the starless image), or <b>Color AI only</b>.</td></tr>
   <tr><td>Chunk Size / Overlap (%)</td><td>Tile size (power of two) and the overlap
       fraction between chunks. Chunk Size defaults to 1024 (512 with DirectML, which
       runs 256 px tiles at most); larger tiles leave fewer seams, and the batch shrinks

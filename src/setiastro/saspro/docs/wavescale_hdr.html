@@ -93,7 +93,7 @@ kilopixel-scale structure.</p>
 </ul>
 <p>Also drives the automatic dimming gamma applied at the end
 (&sect;&nbsp;6.7), so more scales means more highlight-taming after
-the amplification.</p>
+the amplification, unless <b>Dimming</b> is set by hand (below).</p>
 
 <h3>Coarse Compression</h3>
 <p>Slider, 0.10&ndash;5.00, default 1.50. The strength of the
@@ -146,6 +146,29 @@ is white &mdash; everything outside that will be left alone, which
 is exactly what you want for the background sky and the fainter
 outer arms.</div>
 
+<h3>Dimming</h3>
+<p>Slider, 1.00&ndash;4.00, with an <b>Auto</b> box that is ticked by
+default. The last step of the tool darkens the areas it worked on
+with a power curve (&sect;&nbsp;6.7), so the detail brought out in a
+bright core is not washed out by its glare.</p>
+<ul>
+  <li><b>Auto</b> &mdash; the exponent follows Number of Scales,
+      <code>1&nbsp;+&nbsp;0.2&nbsp;&times;&nbsp;scales</code> (2.00 at
+      5 scales, 3.00 at 10). The slider is locked and shows that
+      value. This is what the tool always did.</li>
+  <li><b>Auto unticked</b> &mdash; the slider sets the exponent, so
+      how much detail is added (Number of Scales, Coarse Compression)
+      and how much the bright areas are darkened can be chosen apart.
+      <b>1.00</b> applies no dimming, so the bright areas are not
+      darkened and only the detail is added; higher values darken them
+      more.</li>
+</ul>
+<p>Like Number of Scales and Coarse Compression, a change shows
+after the next <b>Preview</b>.</p>
+<div class="tip"><b>Tip:</b> when a bright nebula core comes out with
+the detail you want but too dark, untick Auto and bring Dimming down
+toward 1.00 rather than lowering Coarse Compression.</div>
+
 <h3>Amount</h3>
 <p>Slider, 0&ndash;100%, default 100%. How much of the finished
 result to keep: the result is blended with the original image,
@@ -191,7 +214,7 @@ press flips back. The side mask window is unaffected.</p>
 <h3>Apply to Document</h3>
 <p>Commits the current preview to the document as an undoable edit
 named &ldquo;WaveScale HDR&rdquo;, at the current Amount, with the
-four slider values (Amount included) stored as its preset, and then
+five settings (Dimming and Amount included) stored as its preset, and then
 closes the tool. To run the same settings on another image, drag the
 preset grip onto it (&sect;&nbsp;5) or use Replay Last Action.
 <b>Reset</b> returns all
@@ -199,19 +222,23 @@ sliders to their defaults and clears the preview; <b>Close</b>
 discards everything.</p>
 
 <h2>5. Preset grip</h2>
-<p>The handle at the bottom-left carries the current four slider
-values (Amount included) and can be dragged onto the canvas to make
+<p>The handle at the bottom-left carries the current five settings
+(Dimming and Amount included) and can be dragged onto the canvas to make
 a shortcut tile, or dropped onto an image to apply those settings
 headlessly. Double-clicking the tile reopens this dialog with the
-settings pre-filled; the tile's preset editor has the same four
-settings, Amount as a percentage.</p>
+settings pre-filled; the tile's preset editor has the same five
+settings, Amount as a percentage and Dimming with &ldquo;Auto&rdquo; as
+its lowest step.</p>
 <p>In scripts and on the command line the preset keys are
 <code>n_scales</code>, <code>compression_factor</code>,
-<code>mask_gamma</code> and <code>amount</code> (0&ndash;1, e.g.
-<code>{'amount': 0.6}</code> for 60%; <code>--amount 0.6</code> on
-the command line). A shortcut or preset saved before Amount existed
-has no <code>amount</code> and runs at full strength, exactly as it
-did before.</p>
+<code>mask_gamma</code>, <code>dim_gamma</code> and <code>amount</code>
+(0&ndash;1, e.g. <code>{'amount': 0.6}</code> for 60%;
+<code>--amount 0.6</code> on the command line).
+<code>dim_gamma</code> is the Dimming exponent, 1.00&ndash;4.00, and
+<code>0</code> means Auto (<code>--dim-gamma 1</code> on the command
+line for no dimming). A shortcut or preset saved before Amount or
+Dimming existed has neither key and runs at full strength with
+automatic dimming, exactly as it did before.</p>
 
 <h2>6. Technical details</h2>
 <p class="tech-lead">All processing on float32. Luminance channel is
@@ -339,7 +366,7 @@ exactly what it was without the limiter. On typical images it changes
 well under 10% of the pixels, around bright stars and the brightest
 knots.</p>
 
-<h3>6.7 Automatic dimming curve</h3>
+<h3>6.7 Dimming curve</h3>
 <p>Highlights that got boosted hard in the detail planes still sit
 high after midtone alignment. To pull them back down, SASpro applies
 a global gamma to the whole RGB output after converting back from
@@ -354,6 +381,12 @@ pulls highlights down harder on aggressive settings. A gamma cannot
 lower a pixel that is already at 1
 (<code>1<sup>g</sup>&nbsp;=&nbsp;1</code>); keeping pixels off 1 in
 the first place is the limiter's job (&sect;&nbsp;6.6).</p>
+<p>That is the <b>Auto</b> setting of the Dimming control. With Auto
+unticked, <code>g</code> is the slider's value instead:
+<code>g&nbsp;=&nbsp;1</code> applies no curve at all, so the result
+keeps the brightness the midtone alignment gave it. The curve acts on
+the tool's result before the mask blend (&sect;&nbsp;6.8), so it only
+reaches the image where the HDR mask is bright.</p>
 
 <h3>6.8 Mask-blended composite</h3>
 <p>The gamma-dimmed output of the pipeline (call it

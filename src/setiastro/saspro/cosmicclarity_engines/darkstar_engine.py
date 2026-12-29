@@ -724,6 +724,44 @@ def _hybrid_big_star_luma(luma: np.ndarray, color: np.ndarray, lum_src: np.ndarr
     return out[..., None] if L.ndim == 3 else out
 
 
+_EVIDENCE_LO, _EVIDENCE_HI = 1.5, 4.0    # _hybrid_color_source: light a mono net took, in units of the pixel grain
+_EVIDENCE_GROW, _EVIDENCE_FEATHER = 6, 3.0   # ... and how far around it (px) the colour net still supplies the colour
+
+
+def _hybrid_color_source(color: np.ndarray, stretched: np.ndarray, lum: np.ndarray, starless_lum: np.ndarray,
+                         lum_eq: np.ndarray, starless_eq: np.ndarray) -> np.ndarray:
+    """The image Hybrid takes its COLOUR from (all four in the stretch): the colour net's result where a mono net
+    took light, the image itself everywhere else. Writes into color and returns it.
+    2026-12-29 (Frank's yes), after a user's linear SHO crops: the colour net takes thin, sharp gas edges for stars.
+    The recombination hides that in the luminance only, and Rec.709 luminance is 72 % G, which is Ha in an SHO
+    image: a quarter of the SII at such an edge, and half of the OIII of a thin streak, went into the star layer.
+    A mono net on one plane does not take them, so its result is the evidence that something is a star. Two planes,
+    because one is not enough: the Rec.709 luminance (the pass Hybrid makes anyway) hardly sees a narrowband star
+    that is faint in G, and such a star would keep its colour as a faint magenta or blue dot; the equal-weight
+    luminance (mean of R, G, B; one more mono pass) sees it.
+    Took light = more than 1.5 .. 4 times the plane's own pixel grain, a little smoothed; grown by 6 px and
+    feathered, so the colour net still supplies the whole of a star's halo and of its hole. The luminance is not
+    touched: it is the mono net's, as before."""
+    import cv2
+
+    def took(y, s):
+        y = np.asarray(y, np.float32)
+        s = np.asarray(s, np.float32)
+        s = s[..., 0] if s.ndim == 3 else s
+        h = y - cv2.GaussianBlur(y, (0, 0), 2.0)
+        grain = 1.4826 * float(np.median(np.abs(h - np.median(h))))
+        return (y - s) / max(grain, 1e-9)
+
+    t = cv2.GaussianBlur(np.maximum(took(lum, starless_lum), took(lum_eq, starless_eq)), (0, 0), 1.0)
+    w = np.clip((t - _EVIDENCE_LO) / (_EVIDENCE_HI - _EVIDENCE_LO), 0.0, 1.0).astype(np.float32)
+    k = 2 * _EVIDENCE_GROW + 1
+    w = cv2.dilate(w, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    w = np.clip(cv2.GaussianBlur(w, (0, 0), _EVIDENCE_FEATHER), 0.0, 1.0)
+    for c in range(3):
+        color[..., c] = color[..., c] * w + stretched[..., c] * (1.0 - w)
+    return color
+
+
 def _hold_progress(progress_cb, done: int, total: int, stage: str):
     """The big-star tiles' progress: the count stays where the normal tiles left it (the total never had them),
     and a cancel still stops them."""
@@ -1182,6 +1220,10 @@ class DarkStarParams:
     # was made from; with AI5's rule starless <= input that showed as one
     # lighter grey disc per star. On for AI4 and AI5 since 2026-12-22.
     exact_unstretch: bool = True
+    # Hybrid only: the colour net supplies the colour only where a mono net took
+    # light (_hybrid_color_source; one more mono pass). On for AI5; AI4's nets
+    # were not tried with it, so AI4 runs as before.
+    color_evidence: bool = False
 
 def warm_up(image_hw, *, params: DarkStarParams, mono_input: bool = False,
             should_stop=lambda: False) -> int:
@@ -1478,7 +1520,8 @@ def _darkstar_impl(
     else:
         n_chunks_rgb = _chunk_count(stretched.shape[0], stretched.shape[1], chunk_size, overlap)
         n_chunks_l = n_chunks_rgb              # the luminance plane has the same size
-        total = n_chunks_l + n_chunks_rgb
+        evidence = bool(getattr(params, "color_evidence", False))
+        total = n_chunks_l * (2 if evidence else 1) + n_chunks_rgb
 
         # robust mono luminance
         lum = _compute_luminance_rec709(stretched)
@@ -1491,6 +1534,19 @@ def _darkstar_impl(
             progress_total=total,
             stage_name="Dark Star luminance",
         )
+
+        # the same net on the equal-weight luminance: only evidence of where stars are
+        if evidence:
+            lum_eq = np.ascontiguousarray(stretched.mean(axis=2, dtype=np.float32))
+            starless_eq, done = _run_channel_chunked(
+                lum_eq,
+                models=models,
+                params=params,
+                progress_cb=progress_cb,
+                progress_start=done,
+                progress_total=total,
+                stage_name="Dark Star luminance (equal weights)",
+            )
 
         # color model RGB
         starless_color, done = _run_rgb_chunked_with_model(
@@ -1507,6 +1563,8 @@ def _darkstar_impl(
         # recombine robust mono luminance into color-model chroma; in a CLIPPED big star's disc the luminance
         # net may leave the star whole where the colour net took it (_hybrid_big_star_luma)
         starless_lum = _hybrid_big_star_luma(starless_lum, starless_color, lum, img3, chunk_size)
+        if evidence:
+            starless_color = _hybrid_color_source(starless_color, stretched, lum, starless_lum, lum_eq, starless_eq)
         starless = _recombine_luminance_linear_scale(starless_color, starless_lum)
 
     if stretch_needed:
