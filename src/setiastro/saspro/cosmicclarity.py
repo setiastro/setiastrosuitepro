@@ -1228,6 +1228,10 @@ class CosmicClarityDialogPro(QDialog):
         for _lab, _key, _note in (
                 (self.tr("Normal"), "normal",
                  self.tr("Removes ordinary noise. Large-scale brightness is left exactly as it is.")),
+                # Frank 2026-12-29: Normal has one amount; the two amounts it had are this option (the same run)
+                (self.tr("Luminance / Color"), "lumcolor",
+                 self.tr("The same as Normal, with separate amounts for brightness (luminance) noise "
+                         "and color noise.")),
                 (self.tr("Banding"), "banding",
                  self.tr("Removes only banding that runs along whole rows or whole columns of the "
                          "image. The noise itself is left; run Normal for that.")),
@@ -1311,6 +1315,8 @@ class CosmicClarityDialogPro(QDialog):
             self.tr("How much of the brightness noise that was found is removed: 1 = all of it, 0 = none."),
             self.tr("How much of the color noise that was found is removed: 1 = all of it, 0 = none. "
                     "Not used on a mono image."))
+        self._tip_dn_one = self.tr("How much of the noise that was found is removed: 1 = all of it, 0 = none. "
+                                   "For separate brightness and color amounts choose Luminance / Color.")
  
         dn.setColumnStretch(1, 1)
         left_col.addWidget(grp_dn)
@@ -1743,7 +1749,7 @@ class CosmicClarityDialogPro(QDialog):
         self._psf_label()
         self._on_st_amt(self.sld_st_amt.value())
         self._on_nst_amt(self.sld_nst_amt.value())
-        self.lbl_dn_lum.setText(self.tr("Luminance Denoise (0–1): {0:.2f}").format(self.sld_dn_lum.value()/100))
+        self.lbl_dn_lum.setText(self._dn_lum_text(self.sld_dn_lum.value()))
         self.lbl_dn_col.setText(self.tr("Color Denoise (0–1): {0:.2f}").format(self.sld_dn_col.value()/100))
         tm = self.sld_target_median.value()
         self.lbl_target_median.setText(self.tr("Target Median (0.01–0.50): {0:.2f}").format(tm/100))
@@ -1783,7 +1789,7 @@ class CosmicClarityDialogPro(QDialog):
         self.sld_psf.valueChanged.connect(self._psf_label)
         self.sld_st_amt.valueChanged.connect(self._on_st_amt)
         self.sld_nst_amt.valueChanged.connect(self._on_nst_amt)
-        self.sld_dn_lum.valueChanged.connect(lambda v: self.lbl_dn_lum.setText(self.tr("Luminance Denoise (0–1): {0:.2f}").format(v/100)))
+        self.sld_dn_lum.valueChanged.connect(lambda v: self.lbl_dn_lum.setText(self._dn_lum_text(v)))
         self.sld_dn_col.valueChanged.connect(lambda v: self.lbl_dn_col.setText(self.tr("Color Denoise (0–1): {0:.2f}").format(v/100)))
         self.sld_target_median.valueChanged.connect(self._on_target_median)
         self.chk_temp_stretch.toggled.connect(self._temp_stretch_changed)
@@ -1970,6 +1976,13 @@ class CosmicClarityDialogPro(QDialog):
         self.lbl_target_median.setEnabled(bool(checked))
         self.sld_target_median.setEnabled(bool(checked))
         self._save_cc_ui_settings()
+
+    def _dn_lum_text(self, v: int) -> str:
+        """The first Denoise slider's label. Cosmic Clarity 5's Normal option has one amount for the whole image
+        (_apply_ai5_visibility sets _dn_one_amount); everywhere else the slider is the luminance amount."""
+        if getattr(self, "_dn_one_amount", False):
+            return self.tr("Denoise Strength (0–1): {0:.2f}").format(int(v) / 100)
+        return self.tr("Luminance Denoise (0–1): {0:.2f}").format(int(v) / 100)
 
     def _dn_link_follow(self, other: QSlider, v: int):
         """Link box ticked: the other Denoise amount takes the value just set."""
@@ -2252,8 +2265,16 @@ class CosmicClarityDialogPro(QDialog):
                     return default
 
             self.chk_ai5_spike.setChecked(s.value("cc/ai5_spike_rule", True, type=bool))
-            self.cmb_ai5_dn.setCurrentIndex(max(0, self.cmb_ai5_dn.findData(
-                str(s.value("cc/ai5_denoise_mode", "normal")))))
+            _opt = str(s.value("cc/ai5_denoise_mode", "normal"))
+            # Normal has one amount since 2026-12-29. Settings saved before that with two different amounts
+            # under Normal open as Luminance / Color: the same run, nothing a user set is lost.
+            try:
+                if (_opt == "normal" and not s.contains("cc/ai5_denoise_one_amount")
+                        and int(s.value("cc/denoise_luma", 50)) != int(s.value("cc/denoise_color", 50))):
+                    _opt = "lumcolor"
+            except Exception:
+                pass
+            self.cmb_ai5_dn.setCurrentIndex(max(0, self.cmb_ai5_dn.findData(_opt)))
             self.cmb_ai5_dn_model.setCurrentIndex(1 if s.value("cc/ai5_denoise_lite", False, type=bool) else 0)
             for key, sld in self._ai5_freq.items():
                 sld.setValue(int(round(_f("cc/ai5_dn_" + key, 1.0, 0.0, 1.0) * 100)))
@@ -2281,6 +2302,7 @@ class CosmicClarityDialogPro(QDialog):
         s = QSettings()
         s.setValue("cc/ai5_spike_rule", self.chk_ai5_spike.isChecked())
         s.setValue("cc/ai5_denoise_mode", str(self.cmb_ai5_dn.currentData()))
+        s.setValue("cc/ai5_denoise_one_amount", True)   # saved by a version whose Normal has one amount
         s.setValue("cc/ai5_denoise_lite", self.cmb_ai5_dn_model.currentData() == "lite")
         for key, sld in self._ai5_freq.items():
             s.setValue("cc/ai5_dn_" + key, sld.value() / 100.0)
@@ -2299,15 +2321,15 @@ class CosmicClarityDialogPro(QDialog):
         return bool(self.cmb_ai5_dn_model.currentData() == "lite" and _ai5_model_here("denoise_lite"))
 
     def _ai5_dn_only_normal(self, only: bool):
-        """The Lite model has the Normal option only (Frank 2026-12-28: "we disable banding/freq/walking if
-        they select LITE"): the other options are greyed out in the list, and Normal is chosen when one of
-        them was."""
+        """The Lite model has the Normal run only (Frank 2026-12-28: "we disable banding/freq/walking if
+        they select LITE"): those options are greyed out in the list, and Normal is chosen when one of
+        them was. Luminance / Color is the Normal run with its two amounts apart, so it stays."""
         model = self.cmb_ai5_dn.model()
         for i in range(self.cmb_ai5_dn.count()):
             item = model.item(i) if hasattr(model, "item") else None
             if item is not None:
-                item.setEnabled((not only) or self.cmb_ai5_dn.itemData(i) == "normal")
-        if only and self.cmb_ai5_dn.currentData() != "normal":
+                item.setEnabled((not only) or self.cmb_ai5_dn.itemData(i) in ("normal", "lumcolor"))
+        if only and self.cmb_ai5_dn.currentData() not in ("normal", "lumcolor"):
             self.cmb_ai5_dn.blockSignals(True)          # called inside _mode_changed: no second pass
             self.cmb_ai5_dn.setCurrentIndex(max(0, self.cmb_ai5_dn.findData("normal")))
             self.cmb_ai5_dn.blockSignals(False)
@@ -2348,19 +2370,23 @@ class CosmicClarityDialogPro(QDialog):
         lite = lite_here and self.cmb_ai5_dn_model.currentData() == "lite"
         self._ai5_dn_only_normal(lite)
         opt = str(self.cmb_ai5_dn.currentData())
+        one = bool(ai5_dn and opt == "normal")          # Normal: one amount for the whole image
+        self._dn_one_amount = one
         if ai5_dn:
             for w in (self.lbl_dn_mode, self.cmb_dn_mode, self.chk_dn_sep,
                       self.cmb_dn_model, self.lbl_dn_model):
                 w.setVisible(False)
-            for w in (self.lbl_dn_lum, self.sld_dn_lum, self.lbl_dn_col, self.sld_dn_col,
-                      self.chk_dn_link):
-                w.setVisible(opt in ("normal", "walking"))      # Banding has no amounts; Frequency has four
+            for w in (self.lbl_dn_lum, self.sld_dn_lum):        # Banding has no amounts; Frequency has four
+                w.setVisible(opt in ("normal", "lumcolor", "walking"))
+            for w in (self.lbl_dn_col, self.sld_dn_col, self.chk_dn_link):
+                w.setVisible(opt in ("lumcolor", "walking"))
             note = self._ai5_dn_notes.get(opt, "")
             if lite:
-                note += " " + self.tr("The Lite model has this option only.")
+                note += " " + self.tr("The Lite model has the Normal and Luminance / Color options only.")
             self.lbl_ai5_dn_note.setText(note)
+        self.lbl_dn_lum.setText(self._dn_lum_text(self.sld_dn_lum.value()))
         # (The color amount's tooltip is set in _update_denoise_dependent_ui.)
-        tip = self._tip_dn_ai5[0] if ai5_dn else self._tip_dn_lum_ai4
+        tip = (self._tip_dn_one if one else self._tip_dn_ai5[0]) if ai5_dn else self._tip_dn_lum_ai4
         for w in (self.lbl_dn_lum, self.sld_dn_lum):
             w.setToolTip(tip)
         for w in (self.lbl_ai5_dn, self.cmb_ai5_dn, self.lbl_ai5_dn_note):
@@ -3161,6 +3187,10 @@ class CosmicClarityDialogPro(QDialog):
         _dn_c = int(max(0, min(100, round(float(p.get("denoise_color",0.5))*100))))
         if _dn_l != _dn_c:
             self.chk_dn_link.setChecked(False)      # the preset's two amounts differ: keep both
+            # ... and under Cosmic Clarity 5's Normal (a preset saved before Normal had one amount) they are
+            # the Luminance / Color option: the same run
+            if str(p.get("ai5_denoise_mode", "")) == "normal":
+                self.cmb_ai5_dn.setCurrentIndex(max(0, self.cmb_ai5_dn.findData("lumcolor")))
         self.sld_dn_lum.setValue(_dn_l)
         self.sld_dn_col.setValue(_dn_c)
         # Denoise model variant
@@ -3252,9 +3282,11 @@ class CosmicClarityDialogPro(QDialog):
         # Denoise / Both block
         if mode in ("denoise", "both"):
             dn_model = self.cmb_dn_model.currentText()
+            # Cosmic Clarity 5, Normal: one amount for the whole image, so both keys carry it
+            _one = bool(self._ai5_active() and str(self.cmb_ai5_dn.currentData()) == "normal")
             preset.update({
                 "denoise_luma": self.sld_dn_lum.value() / 100.0,
-                "denoise_color": self.sld_dn_col.value() / 100.0,
+                "denoise_color": (self.sld_dn_lum if _one else self.sld_dn_col).value() / 100.0,
                 # Cosmic Clarity 5 Denoise: the option, and the Frequency option's own amounts
                 "ai5_denoise_mode": str(self.cmb_ai5_dn.currentData()),
                 "ai5_denoise_lite": self._ai5_lite_on(),

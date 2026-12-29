@@ -87,6 +87,24 @@ def released(kind: str) -> str:
     return "ai5:" + AI5_MODELS[kind]
 
 
+def _cpu_channels_last(torch, dev) -> bool:
+    """A net that runs on the CPU: lay its weights out N H W C ('channels last')? The convolution library PyTorch
+    uses on x86 processors (oneDNN) then skips its own re-layout at every layer. Measured 2026-12-28 on one 512 px
+    tile, 8 threads: Correct / Sharpen / Super-Resolution / Planetary 1.5 -> 0.9 s, both Denoise nets 4.5 -> 2.6 s,
+    Dark Star 1.8 -> 1.2 s. The tiles need no change: the net alone decides it (a tile laid out either way gives the
+    same values at the same speed). The values equal the plain layout's to float rounding (largest difference 4e-07
+    of full scale), not bit for bit. Only where it was measured: an x86 processor with that library, never a GPU.
+    SASPRO_AI5_CPU_LAYOUT=0 keeps the plain layout."""
+    try:
+        if getattr(dev, "type", None) != "cpu" or os.environ.get("SASPRO_AI5_CPU_LAYOUT", "1").strip() == "0":
+            return False
+        import platform
+        return (platform.machine().lower() in ("amd64", "x86_64", "x86", "i386", "i686")
+                and bool(torch.backends.mkldnn.is_available()))
+    except Exception:
+        return False
+
+
 def _amp(torch, dev):
     """bfloat16 autocast on a CUDA device that has it, else full precision."""
     if dev.type == "cuda":
@@ -270,11 +288,15 @@ def _ai5net_class(torch, n_ctrl=3):
             return out + (1.0 - m) * self.ending(y)
 
     class AI5Net(nn.Module):
-        def __init__(self, width=32, enc_blk_nums=(2, 4, 6, 8), dec_blk_nums=(2, 2, 2, 2), middle_blk_num=4):
+        def __init__(self, width=32, enc_blk_nums=(2, 4, 6, 8), dec_blk_nums=(2, 2, 2, 2), middle_blk_num=4, stem=1):
             super().__init__()
             self.refiner = None
+            # stem 2 (a Lite net): the picture goes in as 12 channels at half size (a pixel-unshuffle, nothing is
+            # lost), the trunk works there and both heads come back through a pixel-shuffle. 1 = the released layout.
+            self.stem = int(stem)
+            k = 3 * self.stem * self.stem
             self.embed = nn.Sequential(nn.Linear(n_ctrl, emb), nn.SiLU(), nn.Linear(emb, emb), nn.SiLU())
-            self.intro = nn.Conv2d(3, width, 3, padding=1)
+            self.intro = nn.Conv2d(k, width, 3, padding=1)
             self.encoders, self.downs = nn.ModuleList(), nn.ModuleList()
             self.decoders, self.ups = nn.ModuleList(), nn.ModuleList()
             ch = width
@@ -287,12 +309,12 @@ def _ai5net_class(torch, n_ctrl=3):
                 self.ups.append(nn.Sequential(nn.Conv2d(ch, ch * 2, 1), nn.PixelShuffle(2)))
                 ch //= 2
                 self.decoders.append(Stage([NAFBlock(ch) for _ in range(n)]))
-            self.ending = nn.Conv2d(width, 3, 3, padding=1)
-            self.ending_stars = nn.Conv2d(width, 3, 3, padding=1)
+            self.ending = nn.Conv2d(width, k, 3, padding=1)
+            self.ending_stars = nn.Conv2d(width, k, 3, padding=1)
 
         def forward(self, x, ctrl):
             e = self.embed(ctrl)
-            y = self.intro(x)
+            y = self.intro(x if self.stem == 1 else F.pixel_unshuffle(x, self.stem))
             skips = []
             for enc, down in zip(self.encoders, self.downs):
                 y = enc(y, e)
@@ -302,7 +324,11 @@ def _ai5net_class(torch, n_ctrl=3):
             for up, dec in zip(self.ups, self.decoders):
                 y = up(y) + skips.pop()
                 y = dec(y, e)
-            out, st = x + self.ending(y), self.ending_stars(y)
+            if self.stem == 1:
+                out, st = x + self.ending(y), self.ending_stars(y)
+            else:
+                out = x + F.pixel_shuffle(self.ending(y), self.stem)
+                st = F.pixel_shuffle(self.ending_stars(y), self.stem)
             if self.refiner is not None:
                 out = self.refiner(x, out, st, e, y)
             return out, st
@@ -318,6 +344,34 @@ def _ai5net_class(torch, n_ctrl=3):
             return super().load_state_dict(state_dict, *args, **kwargs)
 
     return AI5Net
+
+
+def _ai5_layout(sd):
+    """An AI5 net's layout as its checkpoint has it -> the keyword arguments of the net class. The released nets:
+    width 32 (Denoise 64), blocks (2, 4, 6, 8) / 4 / (2, 2, 2, 2), stem 1. A Lite net may be narrower, have other
+    block counts, and start at half resolution (stem 2: its first layer takes 12 channels)."""
+    def blocks(prefix):
+        n = {}
+        for k in sd:
+            if k.startswith(prefix):
+                i, j = k[len(prefix):].split(".")[:2]
+                n[int(i)] = max(n.get(int(i), 0), int(j) + 1)
+        return tuple(n[i] for i in sorted(n))
+
+    kw = {}
+    if "intro.weight" in sd:
+        kw["width"] = int(sd["intro.weight"].shape[0])
+        stem = int(round(math.sqrt(int(sd["intro.weight"].shape[1]) / 3.0)))
+        if stem > 1:
+            kw["stem"] = stem
+    enc, dec = blocks("encoders."), blocks("decoders.")
+    mid = max((int(k.split(".")[1]) + 1 for k in sd if k.startswith("middle.")), default=0)
+    if enc and dec and mid:
+        kw.update(enc_blk_nums=enc, dec_blk_nums=dec, middle_blk_num=mid)
+    if 16 % (int(kw.get("stem", 1)) * 2 ** len(enc or (0,) * 4)):
+        raise ValueError("this AI5 net needs tiles in multiples of %d px; the engine pads them to 16"
+                         % (int(kw.get("stem", 1)) * 2 ** len(enc)))
+    return kw
 
 
 def load_net(kind, path, ema, torch, dev):
@@ -344,8 +398,7 @@ def load_net(kind, path, ema, torch, dev):
     if kind in ("sharpen", "denoise") or any(k.startswith("embed.") for k in sd):
         # the control count and width as the checkpoint has them (Denoise: 7 controls, width 64)
         n_ctrl = int(sd["embed.0.weight"].shape[1]) if "embed.0.weight" in sd else 3
-        width = int(sd["intro.weight"].shape[0]) if "intro.weight" in sd else 32
-        net = _ai5net_class(torch, n_ctrl)(width=width)
+        net = _ai5net_class(torch, n_ctrl)(**_ai5_layout(sd))     # width, block counts, stem: as the file has them
         if kind == "darkstar":
             head = (ck.get("head") if isinstance(ck, dict) else None) or "star"
     else:
@@ -353,7 +406,10 @@ def load_net(kind, path, ema, torch, dev):
                                                   dec_blk_nums=(2, 2, 2, 2), middle_blk_num=4)
     net.load_state_dict(sd, strict=True)
     net = net.eval().to(dev)
-    set_tlc(net, TLC)
+    stem = int(getattr(net, "stem", 1))
+    set_tlc(net, TLC // stem)                           # a half-resolution trunk: the same window in picture pixels
+    if _cpu_channels_last(torch, dev):                  # an x86 processor: the same values, about 1.6x the speed
+        net = net.to(memory_format=torch.channels_last)
     net.ds_head = head
     # AI5 Denoise: which mode labels the net was trained with (train_dn.py writes it; None = n6 and earlier)
     net.dn_scheme = ck.get("scheme") if isinstance(ck, dict) else None
@@ -371,6 +427,7 @@ def load_net(kind, path, ema, torch, dev):
         label = f"{os.path.basename(os.path.dirname(path))}/{os.path.basename(path)}"
     return net, (label + (f", step {step}" if step is not None else "") + f", {which}"
                  + (f", AI5 head '{head}'" if head else "")
+                 + (f", half-resolution trunk (stem {stem})" if stem > 1 else "")
                  + (", one switch per mode" if (kind == "denoise" and net.dn_scheme == "plain") else ""))
 
 
@@ -1139,6 +1196,11 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             gate_note = (gate_note or "") + f", no change above {float(keep_above):g} px"
     desc = descs[-1] + (f"; after Correct {descs[0]}" if (len(descs) > 1 and not modes) else "")
 
+    bright_note = ""
+    if linear and kind == "denoise":                    # every mode, Lite too: where the stretch has flattened a
+        out, kept = de.keep_bright(s_in, out, meds, 0.25)   # bright pixel the net's change fades out (BRIGHT_Q_LO)
+        if kept:
+            bright_note = f", bright pixels kept as given ({100 * kept:.2f} % of the frame)"
     if linear:                                          # the engine's unstretch: the exact inverse, + min, clip
         step("unstretch")
         if kind == "sharpen":
@@ -1223,7 +1285,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             f"{len(chunks)} tiles" + (f" of {chunk} px at half-tile steps" if dn and len(chunks) > 1 else "")
             + f", {time.time() - t0:.0f} s"
             + (", modes (luma / colour share): " + " + ".join(f"{m} {blend[m][0]:.2f} / {blend[m][1]:.2f}" for m in modes)
-               if modes else "") + (gate_note or "") + band_note + spike_note + colour_note + round_note
+               if modes else "") + (gate_note or "") + bright_note + band_note + spike_note + colour_note + round_note
             + (f", {int(nodata.sum())} no-data pixels (0.0) kept out of the stretch" if nodata is not None else ""))
     return out, stars, info
 
@@ -1470,14 +1532,20 @@ def sharpen_ai5(img, stellar_amount=0.5, nonstellar_amount=0.5, correct_mode="co
     return out, info
 
 
-DN_OPTIONS = ("normal", "banding", "freq", "walking")
+# 2026-12-29 (Frank: "normal dropdown should be just a single pass on the image as is, then we need to add a
+# lum/color denoise option in the dropdown which is our current normal"): 'normal' = one amount for the whole image
+# (the window gives luma and color the same value), 'lumcolor' = the same run with the two amounts apart. Both are
+# ONE network pass: the amounts only weigh what that pass removed (_dn_mix), so neither costs more time.
+DN_OPTIONS = ("normal", "lumcolor", "banding", "freq", "walking")
 
 
 def denoise_plan(mode="normal", luma=1.0, color=1.0, fine_luma=1.0, coarse_luma=1.0, fine_color=1.0,
                  coarse_color=1.0, scale_px=DN_SCALE_DEFAULT, snr=3.0):
     """The four AI5 Denoise options as run_model's arguments -> dict(ctrl, blend, gate, keep_above, normal_trained,
     banding), or None when every amount is 0 (nothing to remove).
-      normal    the noise finer than DN_NORMAL_SCALE px; luma / color = the share removed of each
+      normal    the noise finer than DN_NORMAL_SCALE px; luma / color = the share removed of each (the window's
+                Normal option sends one amount as both)
+      lumcolor  the same run; the name says that luma and color are two amounts (the window's Luminance / Color)
       banding   whole rows and whole columns only; no amounts
       freq      fine_* = the share taken of what the High frequency mode removes, coarse_* of the Low frequency
                 mode's; scale_px = where fine ends and coarse begins; snr = the coarse part only where the signal is
@@ -1485,6 +1553,8 @@ def denoise_plan(mode="normal", luma=1.0, color=1.0, fine_luma=1.0, coarse_luma=
       walking   the walking-noise denoiser; luma / color as for normal"""
     if mode not in DN_OPTIONS:
         raise ValueError(f"AI5 Denoise: unknown option {mode!r}")
+    if mode == "lumcolor":                              # the Normal run with its two amounts apart
+        mode = "normal"
     luma, color = round(float(luma), 4), round(float(color), 4)
     scale_px = float(min(max(float(scale_px), DN_SCALE_LO), DN_SCALE_HI))
     gate = None
@@ -1549,18 +1619,19 @@ def denoise_ai5(img, mode="normal", luma=1.0, color=1.0, fine_luma=1.0, coarse_l
     """AI5 Denoise with the released models; the options are denoise_plan's. status: run_model's. Normal runs its
     own network as that network was trained, where it is installed (denoise_normal_model); no change above
     DN_KEEP_ABOVE px either way.
-    lite: the Lite network (DN_LITE_MODEL), which has the Normal option only: any other option raises ValueError.
+    lite: the Lite network (DN_LITE_MODEL), which has the Normal run only ('normal' and 'lumcolor'): any other
+    option raises ValueError.
     Where the Lite file is not on this computer the run is the standard Normal, and info says so.
     -> (result like img, the low-SNR mask (HW) when the Frequency option used one, else None, info)."""
-    if lite and mode != "normal":
-        raise ValueError("AI5 Denoise: the Lite model has the Normal option only "
+    if lite and mode not in ("normal", "lumcolor"):
+        raise ValueError("AI5 Denoise: the Lite model has the Normal and Luminance / Color options only "
                          f"(asked for {mode!r}). Choose the standard model for Banding, Frequency and Walking Noise.")
     plan = denoise_plan(mode, luma, color, fine_luma, coarse_luma, fine_color, coarse_color, scale_px, snr)
     if plan is None:
         return np.asarray(img, np.float32), None, "AI5 Denoise: every amount is 0, nothing removed"
     model, trained = released("denoise"), plan["normal_trained"]
     note = ""
-    if mode == "normal":                                # its own network where this computer has it
+    if mode in ("normal", "lumcolor"):                  # its own network where this computer has it
         own = denoise_lite_model() if lite else None
         if lite and own is None:
             note = " | the Lite model is not on this computer: the standard model ran"
@@ -1681,7 +1752,8 @@ def run_stage(stage, img, preset=None, use_gpu=True, progress=_NO_PROGRESS, canc
       sharpen    stellar_amount 0.5, nonstellar_amount 0.5, stellar_correct_mode 'correct_sharpen', ai5_spike_rule True
                  (ai5_star_colour True: not in the dialog, a script can turn the star colour rule off;
                  ai5_star_light False: not in the dialog, a script can turn the star light rule on)
-      denoise    ai5_denoise_mode 'normal' | 'banding' | 'freq' | 'walking'; denoise_luma 0.5, denoise_color 0.5
+      denoise    ai5_denoise_mode 'normal' | 'lumcolor' | 'banding' | 'freq' | 'walking'; denoise_luma 0.5,
+                 denoise_color 0.5 (the window's Normal writes one amount to both; 'lumcolor' keeps them apart)
                  (Normal, Walking); ai5_dn_fine_luma / ai5_dn_coarse_luma / ai5_dn_fine_color / ai5_dn_coarse_color 1.0,
                  ai5_dn_scale 6.0 px, ai5_dn_snr 3.0 (Frequency); ai5_denoise_lite False (the Lite model: 'normal' only)
       darkstar   processing_path 'hybrid_luma_color'

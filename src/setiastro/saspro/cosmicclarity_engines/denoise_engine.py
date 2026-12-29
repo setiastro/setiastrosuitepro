@@ -1074,6 +1074,66 @@ def unstretch_image_unlinked(image: np.ndarray, orig_meds, orig_min: float, targ
     return y
 
 
+# ---------------------------------------------------------------------------
+# Bright pixels are kept as given (2026-12-28)
+# ---------------------------------------------------------------------------
+# On a linear image the stretch above lifts a dark sky to the target, and with it every pixel brighter than about
+# 25 x the sky above 0.9: everything from half scale to saturation then sits inside the last 0.01 below 1.0. One
+# step of the network there (about 0.003; a half-precision step is 0.0005) is 0.1 - 0.5 in the image's own units
+# once unstretch_image_unlinked has undone the stretch, so bright star cores came back as coloured speckle. Any
+# display stretch clips those cores to white, which is why it went unseen. Measured on the bright stars of
+# Frank's IC 2169 master (light inside 6 px, sky from a ring): AI4 left 0.69 x of it with the colour moved,
+# AI5 Normal 1.06 x; on an NGC 2170 test crop AI5 Normal left 0.77 x (CUDA), AI5 Lite 0.79 x.
+# Such a pixel has no noise the network could remove: next to the sky's, its noise in the stretch is 1 / 6 at
+# 0.85, 1 / 30 at 0.95 and below the network's own step beyond that.
+#
+# The rule: the network's change fades out as the stretch flattens. q is the slope of the stretch at the pixel
+# over its slope at the median (1.0 at the sky), as a square root; it falls in a straight line with the stretched
+# value, so no pixel needs more than a multiply. From q = BRIGHT_Q_LO the change fades, at BRIGHT_Q_HI the pixel
+# is the given one. On a dark sky that is 0.85 and 0.95 of the stretched input; a weaker stretch reaches those
+# slopes later or never (q at saturation is median / target: a full-disc Moon held back by _stretch_guard ends at
+# 0.21, a darkening stretch above 1), so a lunar or solar disc is denoised everywhere as before.
+# With it: star light within 0.1 % of the given, no colour shift, the sky's noise reduction unchanged, and
+# 0.4 - 1.2 % of a frame touched. Pixels the rule does not reach keep their values bit for bit.
+BRIGHT_Q_LO, BRIGHT_Q_HI = 0.20, 1.0 / 15.0
+
+
+def keep_bright(s_in, s_out, meds, target_median: float = 0.25):
+    """The network's result s_out, in the stretch, with its change faded out where the stretch has flattened the
+    input s_in (see BRIGHT_Q_LO) -> (result, share of the pixels touched). meds: the medians the stretch used,
+    as stretch_image_unlinked returns them. A colour pixel goes by its most flattened channel."""
+    a = np.asarray(s_in, np.float32)
+    o = np.asarray(s_out, np.float32)
+    if a.shape != o.shape or a.ndim not in (2, 3):
+        return s_out, 0.0
+    t = float(target_median)
+    chans = [a] if a.ndim == 2 else [a[..., c] for c in range(min(3, a.shape[2]))]
+    used, hit = [], None
+    for c, ch in enumerate(chans):
+        m = float(meds[c]) if c < len(meds) else 0.0
+        if not (0.0 < m < t):                       # not stretched, or darkened: nothing is flattened
+            used.append(None)
+            continue
+        used.append(m)
+        h = ch > (t * (1.0 - m) - BRIGHT_Q_LO * t * (1.0 - t)) / (t - m)
+        hit = h if hit is None else (hit | h)
+    if hit is None or not hit.any():
+        return s_out, 0.0
+    v = a[hit]
+    if v.ndim == 1:
+        v = v[:, None]
+    q = np.full(v.shape[0], np.inf, np.float32)
+    for c, m in enumerate(used):
+        if m is not None:
+            q = np.minimum(q, (t * (1.0 - m) - v[:, c] * (t - m)) / (t * (1.0 - t)))
+    u = np.clip((BRIGHT_Q_LO - q) / (BRIGHT_Q_LO - BRIGHT_Q_HI), 0.0, 1.0)
+    w = (1.0 - u * u * (3.0 - 2.0 * u)).astype(np.float32)
+    out = np.array(o, np.float32, copy=True)
+    g, r = a[hit], out[hit]
+    out[hit] = g + (r - g) * (w if r.ndim == 1 else w[:, None])
+    return out, float(hit.mean())
+
+
 # Backwards-compatible names used by denoise_rgb01()
 def stretch_image(image: np.ndarray, *, target_median: float = 0.25):
     return stretch_image_unlinked(image, target_median=float(target_median))
@@ -1437,6 +1497,7 @@ def denoise_rgb01(
             mono_out = np.clip(mono_out, 0.0, 1.0)
 
             if stretch_needed:
+                mono_out, _ = keep_bright(mono_s, mono_out, original_meds, tm)      # see BRIGHT_Q_LO
                 mono_out = unstretch_image(mono_out, original_meds, original_min, target_median=tm)
 
             mono_out = remove_border(mono_out, border_size=16)
@@ -1540,6 +1601,7 @@ def denoise_rgb01(
 
         den = np.clip(den, 0.0, 1.0)
         if stretch_needed:
+            den, _ = keep_bright(stretched, den, original_medians, tm)             # see BRIGHT_Q_LO
             den = unstretch_image(den, original_medians, original_min, target_median=tm)
 
         den = remove_border(den, border_size=16)

@@ -77,11 +77,13 @@ _AI5_SHARPEN = [
 ]
 _AI5_DENOISE = [
     Param("ai5_denoise_mode", "choice", "normal",
-          "AI5 denoise option, one at a time: normal noise, banding along whole rows / columns, "
-          "freq (fine and coarse noise by separate amounts), or walking noise.",
-          choices=["normal", "banding", "freq", "walking"]),
+          "AI5 denoise option, one at a time: normal noise (one amount: give both denoise amounts the same "
+          "value), lumcolor (the same run, luminance and colour amounts apart), banding along whole rows / "
+          "columns, freq (fine and coarse noise by separate amounts), or walking noise.",
+          choices=["normal", "lumcolor", "banding", "freq", "walking"]),
     Param("ai5_denoise_lite", "bool", False,
-          "AI5: use the Lite denoise model (smaller and faster, for slower computers). Normal option only."),
+          "AI5: use the Lite denoise model (smaller and faster, for slower computers). "
+          "Normal and lumcolor options only."),
     Param("ai5_dn_fine_luma", "float", 1.0, "AI5 freq option: share of fine luminance noise removed, 0 to 1."),
     Param("ai5_dn_coarse_luma", "float", 1.0, "AI5 freq option: share of coarse luminance noise removed, 0 to 1."),
     Param("ai5_dn_fine_color", "float", 1.0, "AI5 freq option: share of fine colour noise removed, 0 to 1."),
