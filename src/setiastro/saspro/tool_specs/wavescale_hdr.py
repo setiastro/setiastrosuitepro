@@ -13,6 +13,8 @@ PARAMS = [
     Param("compression_factor", "float", 1.5, "Coarse-scale compression.", min=0.1, max=5.0),
     Param("mask_gamma", "float", 5.0, "Gamma on the luminance mask; higher confines the effect to the "
           "brightest areas.", min=0.1, max=10.0),
+    Param("dim_gamma", "float", 0.0, "Dimming: exponent of the final curve on the areas the tool worked on "
+          "(1 = no dimming, higher = darker). 0 = automatic, 1 + 0.2 x scales.", min=0.0, max=4.0),
     Param("amount", "float", 1.0, "Mix with the original (1 = full effect).", min=0.0, max=1.0),
 ]
 

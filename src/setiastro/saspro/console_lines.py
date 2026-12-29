@@ -553,7 +553,11 @@ def _describe_wavescale_hdr(info: dict | None, amount: float, was_mono: bool) ->
             nl, npx = int(info.get("n_limited", 0)), max(1, int(info.get("n_px", 1)))
             lines.append(f"headroom limiter, L' ← L + g·(L' − L) (g ≤ 1, 4 px gain map) where L' would "
                          f"leave the gamut: {nl:,} px re-converted ({100.0 * nl / npx:.2f} %)")
-            lines.append(f"rgb = Lab→RGB(L', a, b)^γd,  γd = 1 + 0.2·n = {info['dim_gamma']:.2f}")
+            if info.get("dim_auto", True):
+                lines.append(f"rgb = Lab→RGB(L', a, b)^γd,  γd = 1 + 0.2·n = {info['dim_gamma']:.2f}")
+            else:
+                lines.append(f"rgb = Lab→RGB(L', a, b)^γd,  γd = {info['dim_gamma']:.2f} (Dimming set by hand; "
+                             f"Auto would be {1.0 + 0.2 * n:.2f})")
         if info.get("has_doc_mask"):
             lines.append("out = x·(1 − M·m) + rgb·M·m   (m: active mask)")
         else:

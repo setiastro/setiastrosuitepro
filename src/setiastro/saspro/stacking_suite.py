@@ -38036,8 +38036,10 @@ class StackingSuiteDialog(QDialog):
             hdr_orig = self._ensure_wcs_matrix(
                 hdr_orig, label=f"'{group_key}' master", status_cb=log
             )
+            _full_solve = {}
             hdr_orig = self._maybe_plate_solve_master(
-                integrated_image, hdr_orig, label=f"'{group_key}' master", status_cb=log
+                integrated_image, hdr_orig, label=f"'{group_key}' master", status_cb=log,
+                outcome=_full_solve
             )
             maps = group_prepass.get("rej_maps") or getattr(self, "_rej_maps", {}).get(group_key)
             save_layers = self.settings.value("stacking/save_rejection_layers", True, type=bool)
@@ -38130,7 +38132,7 @@ class StackingSuiteDialog(QDialog):
                 cropped_img, hdr_crop = self._apply_autocrop(
                     integrated_image,
                     file_list,
-                    ref_header.copy(),
+                    hdr_orig.copy(),          # the full master's header (solved, upscale-corrected)
                     scale=1.0,
                     rect_override=group_rect if group_rect is not None else global_rect
                 )
@@ -38145,16 +38147,12 @@ class StackingSuiteDialog(QDialog):
                                            "Pre-rejection frame pool size (SetiAstro)")
                     hdr_crop["NREJECT"] = (int(n_frames_pool - n_frames_group),
                                            "Frames soft-rejected (weight=0) by score outlier pass")
-                hdr_crop = self._apply_upscale_fix_to_header(
-                    hdr_crop, file_list,
-                    label=f"'{group_key}' auto-cropped master", status_cb=log
-                )
                 is_mono_crop = (cropped_img.ndim == 2)
-                hdr_crop = self._ensure_wcs_matrix(
-                    hdr_crop, label=f"'{group_key}' auto-cropped master", status_cb=log
-                )
-                hdr_crop = self._maybe_plate_solve_master(
-                    cropped_img, hdr_crop, label=f"'{group_key}' auto-cropped master", status_cb=log
+                # hdr_crop comes from hdr_orig, which already carries the upscale
+                # correction and, when it solved, the plate solution
+                hdr_crop = self._solve_cropped_master(
+                    cropped_img, hdr_crop, _full_solve.get("solved", False),
+                    label=f"'{group_key}' auto-cropped master", status_cb=log
                 )
                 Hc, Wc = (cropped_img.shape[:2] if cropped_img.ndim >= 2 else (H, W))
                 display_group_crop = self._label_with_dims(group_key, Wc, Hc)
@@ -39824,12 +39822,47 @@ class StackingSuiteDialog(QDialog):
                 pass
         return out.astype(np.asarray(img_array).dtype, copy=False)
 
-    def _maybe_plate_solve_master(self, img_array, header, *, label="master", status_cb=None):
+    def _maybe_plate_solve_master(self, img_array, header, *, label="master", status_cb=None,
+                                  outcome=None):
+        """`outcome`: a dict that receives {"solved": bool} (False when the
+        setting is off or the solve failed), for _solve_cropped_master."""
         log = status_cb or self.update_status
+        if outcome is not None:
+            outcome["solved"] = False
         if not self.settings.value("stacking/platesolve_master_enabled", False, type=bool):
             return header
         ok, result = self._plate_solve_waterfall(img_array, header, label=label, status_cb=log)
+        if outcome is not None:
+            outcome["solved"] = bool(ok)
         return result if ok else header
+
+    # SASPRO_AUTOCROP_KEEPS_FULL_SOLUTION (2026-12-29). The auto-cropped master
+    # is the full master's own pixels, so its plate solution is the full
+    # master's with the reference pixel moved by the crop (_apply_autocrop
+    # shifts CRPIX; a distortion polynomial is measured from CRPIX, so it moves
+    # with it). That is exact, where a second blind solve of the cropped copy
+    # could fail on its own: one user's 1x crop never solved in five runs while
+    # the full master solved every time (NH Astro, Discord). Until this date the
+    # 1x crop also started from the REFERENCE FRAME's header, not the master's,
+    # so it lacked the master's cards (IMAGETYP, the date range) and shifted
+    # CRPIX before the upscale correction scaled it. The crop is solved on its
+    # own only when the full master was not solved in this run.
+    def _solve_cropped_master(self, cropped_img, hdr_crop, full_solved, *, label="auto-cropped master",
+                              status_cb=None):
+        log = status_cb or self.update_status
+        if full_solved:
+            # No _ensure_wcs_matrix here: a solved header needs no matrix made
+            # up, and that function must not see one. The solver hands the
+            # solution back the way astropy writes a CD matrix, as PC with
+            # CDELT = 1, and _ensure_wcs_matrix reads CDELT = 1 beside a
+            # PIXSCALE card as an empty WCS: it rebuilt the matrix from
+            # PIXSCALE + POSANGLE over the real solution (a real 5-frame run,
+            # 2026-12-29: the crop's sky positions came out 1.5 degrees off).
+            log(f"🔭 Plate solution for {label} taken from the full master "
+                "(same pixels; reference pixel moved by the crop).")
+            return hdr_crop
+        hdr_crop = self._ensure_wcs_matrix(hdr_crop, label=label, status_cb=log)
+        return self._maybe_plate_solve_master(cropped_img, hdr_crop, label=label, status_cb=log)
 
     # ──────────────────────────────────────────────────────────────────
     # WCS integrity helpers for master-light save paths.
@@ -40263,8 +40296,10 @@ class StackingSuiteDialog(QDialog):
             hdr_orig = self._ensure_wcs_matrix(
                 hdr_orig, label=f"'{group_key}' master", status_cb=log
             )
+            _full_solve = {}
             hdr_orig = self._maybe_plate_solve_master(
-                integrated_image, hdr_orig, label=f"'{group_key}' master", status_cb=log
+                integrated_image, hdr_orig, label=f"'{group_key}' master", status_cb=log,
+                outcome=_full_solve
             )
             # Try to attach rejection maps that were accumulated during integration
             maps = getattr(self, "_rej_maps", {}).get(group_key)
@@ -40366,7 +40401,7 @@ class StackingSuiteDialog(QDialog):
                 cropped_img, hdr_crop = self._apply_autocrop(
                     integrated_image,
                     file_list,
-                    ref_header.copy(),
+                    hdr_orig.copy(),          # the full master's header (solved, upscale-corrected)
                     scale=1.0,
                     rect_override=group_rect if group_rect is not None else global_rect
                 )
@@ -40377,17 +40412,11 @@ class StackingSuiteDialog(QDialog):
                                            "Pre-rejection frame pool size (SetiAstro)")
                     hdr_crop["NREJECT"] = (int(n_frames_pool - n_frames_group),
                                            "Frames soft-rejected (weight=0) by score outlier pass")
-                # ── NEW: upscale fix → ensure WCS CD matrix → plate solve
-                #        the cropped master separately (geometry/CRPIX differ) ──
-                hdr_crop = self._apply_upscale_fix_to_header(
-                    hdr_crop, file_list,
+                # hdr_crop comes from hdr_orig, which already carries the upscale
+                # correction and, when it solved, the plate solution
+                hdr_crop = self._solve_cropped_master(
+                    cropped_img, hdr_crop, _full_solve.get("solved", False),
                     label=f"'{group_key}' auto-cropped master", status_cb=log
-                )
-                hdr_crop = self._ensure_wcs_matrix(
-                    hdr_crop, label=f"'{group_key}' auto-cropped master", status_cb=log
-                )
-                hdr_crop = self._maybe_plate_solve_master(
-                    cropped_img, hdr_crop, label=f"'{group_key}' auto-cropped master", status_cb=log
                 )
                 is_mono_crop = (cropped_img.ndim == 2)
                 Hc, Wc = (cropped_img.shape[:2] if cropped_img.ndim >= 2 else (H, W))
@@ -45622,8 +45651,10 @@ class StackingSuiteDialog(QDialog):
         hdr_orig = self._ensure_wcs_matrix(
             hdr_orig, label=f"'{group_key}' drizzle master", status_cb=log
         )
+        _full_solve = {}
         hdr_orig = self._maybe_plate_solve_master(
-            final_drizzle, hdr_orig, label=f"'{group_key}' drizzle master", status_cb=log
+            final_drizzle, hdr_orig, label=f"'{group_key}' drizzle master", status_cb=log,
+            outcome=_full_solve
         )
         save_image(
             img_array=final_drizzle,
@@ -45670,15 +45701,10 @@ class StackingSuiteDialog(QDialog):
 
             cropped_drizzle = self._normalize_stack_01(cropped_drizzle)
             # hdr_crop was derived from hdr_orig (which already carries the
-            # upscale+drizzle correction), so only the WCS CD matrix guard
-            # is needed here before the solve.
-            hdr_crop = self._ensure_wcs_matrix(
-                hdr_crop,
-                label=f"'{group_key}' auto-cropped drizzle master",
-                status_cb=log,
-            )
-            hdr_crop = self._maybe_plate_solve_master(
-                cropped_drizzle, hdr_crop,
+            # upscale+drizzle correction and, when it solved, the plate
+            # solution), so the crop is solved only when the full one was not.
+            hdr_crop = self._solve_cropped_master(
+                cropped_drizzle, hdr_crop, _full_solve.get("solved", False),
                 label=f"'{group_key}' auto-cropped drizzle master",
                 status_cb=log
             )
