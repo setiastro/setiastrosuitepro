@@ -2564,55 +2564,41 @@ def _synth_mag_from_xp(flux_arr, wl_nm, filter_wl_ang, filter_tp,
  
  
 def _blackbody_teff_from_xp(flux_arr, wl_nm):
-    """
-    Estimate Teff by least-squares fitting a Planck function to the XP continuum.
-    Returns Teff in Kelvin, or None on failure.
-    Grid-searches 2500–50000 K then refines.
-    """
+    """Teff in K from an XP spectrum, or None: a free-scale Planck fit over
+    450-950 nm, calibrated onto the dwarf Teff scale with nearby Gaia stars
+    (wimi_hr_gaia.blackbody_teff). None outside the calibrated range (about
+    2,840-9,450 K) too; the H-R diagram then uses the colour Teff.
+
+    The fit before 2026-12-29 matched peak-normalised curves over 400-800 nm
+    with no calibration: 41 % cool at 3,000 K, 57 % hot at 9,500 K."""
+    from setiastro.saspro import wimi_hr_gaia as hrg
+    return hrg.blackbody_teff(flux_arr, wl_nm)
+ 
+# The XP library's wavelength grid (gaia_database.WL_GRID), in nm
+_XP_WL_NM = np.arange(336, 1022, 2, dtype=np.float64)
+
+
+def _hr_xp_lookup(lib, coords, want_flux=False):
+    """{index: {"source_id", "gmag", "B", "V", ...}} for the nearest XP library
+    star within 3" of each (ra, dec), with Landolt-calibrated synthetic B and V
+    (gaia_xp_photometry, ~0.01 mag), in one batched pass. With want_flux, each
+    hit also carries its spectrum ("flux", on _XP_WL_NM) for the blackbody fit."""
     try:
-        from scipy.optimize import minimize_scalar
- 
-        wl_ang = np.asarray(wl_nm, dtype=np.float64) * 10.0
-        flux   = np.asarray(flux_arr, dtype=np.float64)
-        if wl_ang[0] > wl_ang[-1]:
-            wl_ang = wl_ang[::-1]
-            flux   = flux[::-1]
- 
-        # Only use optical range 4000–8000 Å for the fit (avoids XP edge noise)
-        mask = (wl_ang >= 4000) & (wl_ang <= 8000)
-        wl_f = wl_ang[mask]
-        fl_f = flux[mask]
-        if len(wl_f) < 10:
-            return None
- 
-        fl_f = np.where(fl_f > 0, fl_f, 0.0)
-        if fl_f.max() <= 0:
-            return None
- 
-        # Normalise so the fit is scale-independent
-        fl_norm = fl_f / fl_f.max()
- 
-        h = 6.626e-34; c_ms = 3e8; k = 1.381e-23
- 
-        def planck(T):
-            lam = wl_f * 1e-10      # Å → m
-            B = (2 * h * c_ms**2 / lam**5) / (np.exp(h * c_ms / (lam * k * T)) - 1.0)
-            B_norm = B / B.max() if B.max() > 0 else B
-            resid = fl_norm - B_norm
-            return float(np.sum(resid**2))
- 
-        # Coarse grid
-        T_grid = np.arange(2500, 50001, 500)
-        losses = [planck(T) for T in T_grid]
-        T0 = float(T_grid[np.argmin(losses)])
- 
-        # Refine
-        result = minimize_scalar(planck, bounds=(max(1000, T0 - 2000), T0 + 2000),
-                                 method='bounded')
-        return float(result.x) if result.success else T0
-    except Exception:
-        return None
- 
+        from setiastro.saspro.gaia_xp_photometry import xp_jkc_near
+        hits = xp_jkc_near(coords, radius_arcsec=3.0, lib=lib)
+    except Exception as e:
+        print(f"[HR] XP lookup failed: {e}")
+        return {}
+    if want_flux and hits:
+        try:
+            fluxes = lib.get_spectra({h["source_id"] for h in hits.values()})
+        except Exception:
+            fluxes = {}
+        for h in hits.values():
+            h["flux"] = fluxes.get(h["source_id"])
+    return hits
+
+
 # ---------------------------------------------------------------------------
 # Colour → Teff relations
 #
@@ -2757,9 +2743,11 @@ class HRSettingsDialog(QDialog):
             "Ballesteros B-V formula (classic)",
         ])
         tip = self.tr(
-            "Blackbody fit directly fits a Planck function to the XP continuum.\n"
-            "More accurate especially for cool/red stars. Falls back to Ballesteros\n"
-            "if no XP spectrum is available.")
+            "Blackbody fit: a Planck curve fitted to the star's Gaia XP spectrum, then corrected "
+            "onto the true-temperature scale with 16,000 nearby Gaia stars (within about 1 % "
+            "from 2,800 to 9,500 K). Ballesteros: the colour formulas, Curtis et al. (2020) on "
+            "Gaia BP − RP where the star has it, else Ballesteros on B − V. A star with no XP "
+            "spectrum, or outside the fit's range, uses the colour formulas either way.")
         teff_lbl.setToolTip(tip)
         self.teff_mode_cb.setToolTip(tip)
         layout.addWidget(self.teff_mode_cb)
@@ -2792,24 +2780,48 @@ class HRSettingsDialog(QDialog):
  
         # ── 4) Outlier flagging ───────────────────────────────────────────
         self.flag_outliers_chk = QCheckBox(
-            self.tr("Flag spectral outliers (carbon stars, emission-line, peculiar)"))
+            self.tr("Flag spectral outliers (spectrum shape doesn't match the colour)"))
         self.flag_outliers_chk.setChecked(True)
         self.flag_outliers_chk.setToolTip(self.tr(
-            "Draw stars whose blackbody Teff and color Teff differ by more than 2× as open "
-            "triangles (carbon, emission-line and peculiar stars). Works only with Gaia XP and "
-            "the Blackbody Teff option."))
+            "Draw stars whose blackbody Teff and colour Teff differ by more than 2× as open "
+            "triangles. Normal stars agree within a few percent, so a flag means a spectrum "
+            "that doesn't look like its colour. It does not find carbon stars: most are too "
+            "red for the blackbody fit. Works only with Gaia XP and the Blackbody Teff option."))
         layout.addWidget(self.flag_outliers_chk)
  
         # ── 5) Background ─────────────────────────────────────────────────
         bg_lbl = QLabel(self.tr("Background:"))
         layout.addWidget(bg_lbl)
         self.bg_mode_cb = QComboBox()
-        self.bg_mode_cb.addItems(["HR Diagram Image", "Solid Black"])
-        tip = self.tr("HR Diagram Image: a reference H-R chart behind the stars, so the main "
-                      "sequence, giants and white dwarfs show. Solid Black: no background.")
+        self.bg_mode_cb.addItem(self.tr("Gaia stars within 100 pc"), "gaia")
+        self.bg_mode_cb.addItem(self.tr("H-R diagram picture"), "image")
+        self.bg_mode_cb.addItem(self.tr("Solid black"), "black")
+        tip = self.tr("Gaia stars within 100 pc: every Gaia DR4 star within 100 pc with a good "
+                      "parallax, drawn as a density map, and your stars placed on it in Gaia's own "
+                      "terms (absolute G against BP − RP colour). H-R diagram picture: a reference "
+                      "chart behind the stars on B − V axes. Solid black: no background, B − V axes.")
         bg_lbl.setToolTip(tip)
         self.bg_mode_cb.setToolTip(tip)
         layout.addWidget(self.bg_mode_cb)
+
+        self.plx_cut_chk = QCheckBox(self.tr("Leave out stars with an uncertain parallax (under 5σ)"))
+        self.plx_cut_chk.setChecked(True)
+        self.plx_cut_chk.setToolTip(self.tr(
+            "Leave out stars whose parallax is less than 5 times its error, where the catalog gives "
+            "the error (Gaia). A poor parallax scatters a star far up or down the diagram."))
+        layout.addWidget(self.plx_cut_chk)
+
+        out_lbl = QLabel(self.tr("Output:"))
+        layout.addWidget(out_lbl)
+        self.output_cb = QComboBox()
+        self.output_cb.addItem(self.tr("Interactive page (browser)"), "page")
+        self.output_cb.addItem(self.tr("Publication figure (PNG, PDF, SVG)"), "figure")
+        tip = self.tr("Interactive page: the diagram in your browser, with hover details and "
+                      "SIMBAD links. Publication figure: a white-background figure in a window, "
+                      "saved as a 300 dpi PNG or a vector PDF or SVG.")
+        out_lbl.setToolTip(tip)
+        self.output_cb.setToolTip(tip)
+        layout.addWidget(self.output_cb)
  
         # ── 6) Marker Size ────────────────────────────────────────────────
         msm_lbl = QLabel(self.tr("Marker Size:"))
@@ -2847,8 +2859,9 @@ class HRSettingsDialog(QDialog):
         range_lbl = QLabel(self.tr("Axis Range:"))
         layout.addWidget(range_lbl)
         self.range_mode_cb = QComboBox()
-        self.range_mode_cb.addItems(["Default (–0.3→2.25, –9→19)", "Custom"])
-        tip = self.tr("Default: B−V −0.3 to 2.25 and absolute V −9 to 19, widened when stars fall "
+        self.range_mode_cb.addItems(["Default", "Custom"])
+        tip = self.tr("Default: B−V −0.3 to 2.25 and absolute V −9 to 19 (with the Gaia background, "
+                      "BP − RP −0.6 to 4.6 and absolute G −4 to 17), widened when stars fall "
                       "outside. Custom: the X and Y limits you set, never widened.")
         range_lbl.setToolTip(tip)
         self.range_mode_cb.setToolTip(tip)
@@ -2856,7 +2869,8 @@ class HRSettingsDialog(QDialog):
  
         self.custom_range_widget = QWidget()
         cr_layout = QHBoxLayout(self.custom_range_widget)
-        tip = self.tr("Custom axis limits: X is the B−V color (mag), Y is the absolute V magnitude.")
+        tip = self.tr("Custom axis limits: X is the colour (B−V, or BP − RP with the Gaia background), "
+                      "Y the absolute magnitude (V, or G with the Gaia background).")
         for lbl, attr, val in [
             (self.tr("X Min:"), "xmin_spin", -0.3),
             (self.tr("X Max:"), "xmax_spin",  2.25),
@@ -2884,8 +2898,9 @@ class HRSettingsDialog(QDialog):
         # ── 8) Show Sun ───────────────────────────────────────────────────
         self.show_sun_cb = QCheckBox(self.tr("Include Sun on diagram"))
         self.show_sun_cb.setChecked(True)
-        self.show_sun_cb.setToolTip(self.tr("Mark the Sun (B−V 0.66, absolute V 4.8) with a gold "
-                                            "star for reference."))
+        self.show_sun_cb.setToolTip(self.tr("Mark the Sun with a gold star for reference (B−V 0.66, "
+                                            "absolute V 4.8; on the Gaia background BP − RP 0.82, "
+                                            "absolute G 4.67)."))
         layout.addWidget(self.show_sun_cb)
         # ── 3D CMD options ────────────────────────────────────────────────
         from PyQt6.QtWidgets import QFrame
@@ -2982,8 +2997,13 @@ class HRSettingsDialog(QDialog):
         idx = self.color_mode_cb.findText(s.value("HR/color_mode", ""))
         if idx >= 0: self.color_mode_cb.setCurrentIndex(idx)
         self.flag_outliers_chk.setChecked(s.value("HR/flag_outliers", True, type=bool))
-        idx = self.bg_mode_cb.findText(s.value("HR/bg_mode", ""))
+        # HR/background (a key) replaced HR/bg_mode (the old English item text),
+        # so everyone starts on the Gaia background once
+        idx = self.bg_mode_cb.findData(s.value("HR/background", "gaia"))
         if idx >= 0: self.bg_mode_cb.setCurrentIndex(idx)
+        self.plx_cut_chk.setChecked(s.value("HR/plx_cut", True, type=bool))
+        idx = self.output_cb.findData(s.value("HR/output", "page"))
+        if idx >= 0: self.output_cb.setCurrentIndex(idx)
         idx = self.marker_size_mode_cb.findText(s.value("HR/marker_size_mode", ""))
         if idx >= 0: self.marker_size_mode_cb.setCurrentIndex(idx)
         self.marker_size_spin.setValue(s.value("HR/marker_size", 8, type=int))
@@ -3010,7 +3030,9 @@ class HRSettingsDialog(QDialog):
         s.setValue("HR/teff_mode",         self.teff_mode_cb.currentText())
         s.setValue("HR/color_mode",        self.color_mode_cb.currentText())
         s.setValue("HR/flag_outliers",     self.flag_outliers_chk.isChecked())
-        s.setValue("HR/bg_mode",           self.bg_mode_cb.currentText())
+        s.setValue("HR/background",        self.bg_mode_cb.currentData())
+        s.setValue("HR/plx_cut",           self.plx_cut_chk.isChecked())
+        s.setValue("HR/output",            self.output_cb.currentData())
         s.setValue("HR/marker_size_mode",  self.marker_size_mode_cb.currentText())
         s.setValue("HR/marker_size",       self.marker_size_spin.value())
         s.setValue("HR/range_mode",        self.range_mode_cb.currentText())
@@ -3040,7 +3062,9 @@ class HRSettingsDialog(QDialog):
                 "color_mode":      self.color_mode_cb.currentText(),
                 "custom_color":    self.custom_color,
                 "flag_outliers":   self.flag_outliers_chk.isChecked(),
-                "bg_mode":         self.bg_mode_cb.currentText(),
+                "bg_mode":         self.bg_mode_cb.currentData(),     # "gaia" | "image" | "black"
+                "plx_cut":         self.plx_cut_chk.isChecked(),
+                "output":          self.output_cb.currentData(),      # "page" | "figure"
                 "marker_size_mode": self.marker_size_mode_cb.currentText(),
                 "marker_size":     self.marker_size_spin.value(),
                 "range_mode":      self.range_mode_cb.currentText(),
@@ -7474,7 +7498,8 @@ class WIMIDialog(QDialog):
         use_class_col = settings["color_mode"].startswith("Spectral class")
         solid_qcolor  = settings["custom_color"]
         flag_outliers = settings["flag_outliers"]
-        use_image_bg  = settings["bg_mode"].startswith("HR Diagram")
+        bg_mode       = settings["bg_mode"]          # "gaia" | "image" | "black"
+        use_image_bg  = bg_mode == "image"
         show_sun      = settings["show_sun"]
     
         # Native B−V / abs-mag domain that the background HR image actually spans.
@@ -7484,8 +7509,13 @@ class WIMIDialog(QDialog):
         IMG_Y0,  IMG_Y1  = -9.0, 19.0
 
         if settings["range_mode"].startswith("Default"):
-            x0, x1 = IMG_BV0, IMG_BV1
-            y0, y1 = IMG_Y0, IMG_Y1
+            if bg_mode == "gaia":
+                # Gaia axes (BP-RP, absolute G): the 100 pc background's
+                # populated span, A stars to late M dwarfs, giants to white dwarfs
+                x0, x1, y0, y1 = -0.6, 4.6, -4.0, 17.0
+            else:
+                x0, x1 = IMG_BV0, IMG_BV1
+                y0, y1 = IMG_Y0, IMG_Y1
             auto_extend = True
         else:
             x0 = settings["x_min"];  x1 = settings["x_max"]
@@ -7521,199 +7551,230 @@ class WIMIDialog(QDialog):
                     return
     
         # ── Build stellar data ────────────────────────────────────────────────
-        # We'll build from self.results (all objects from SIMBAD) so we can
-        # attempt XP lookup for every one, not just those that already had B/V.
-        # Parallax for absolute magnitude still comes from query_results.
-    
+        # Every result is tried, whichever catalog found it: a star with an XP
+        # spectrum takes its colour from it, a Gaia star its own G and BP-RP.
+        # Parallax for the absolute magnitude comes from the result, or from
+        # the Gaia star it matches.
+        from setiastro.saspro import wimi_hr_gaia as hrg
+        gaia_axes = bg_mode == "gaia"
+        plx_cut = settings.get("plx_cut", True)
+
         # Build a quick lookup from name → query_results entry (has parallax etc.)
         qr_by_name = {}
         for obj in getattr(self, "query_results", []):
             nm = obj.get("name")
             if nm:
                 qr_by_name[nm] = obj
-    
-        B_list, V_list, Mv_list = [], [], []
-        bv_list = []   # explicit per-star B-V color (real color, never a sentinel)
-        names_list, teff_list, spec_list = [], [], []
-        is_outlier = []
-        used_xp_list = []
-        # Stars rejected for unphysical colour (bluer than the stellar locus /
-        # past the Ballesteros pole). Kept aside so we can list them for the
-        # user to investigate rather than silently dropping them.
-        rejected_color = []   # list of dicts: name, bv, bp_rp
-    
-        # Pre-build filter arrays on the standard grid (done once)
-        _b_tp_grid = np.interp(_WL_GRID, _B_WL, _B_TP, left=0.0, right=0.0)
-        _v_tp_grid = np.interp(_WL_GRID, _V_WL, _V_TP, left=0.0, right=0.0)
-    
+
         source_objects = getattr(self, "results", [])
         if not source_objects:
             # Fall back to query_results if results isn't populated
             source_objects = getattr(self, "query_results", [])
-    
+
+        def _fv(v):
+            try:
+                v = float(v)
+            except (TypeError, ValueError):
+                return None
+            return v if math.isfinite(v) else None
+
+        stars_in = []       # (result, its query_results entry) for every result with a position
+        for obj in source_objects:
+            if _fv(obj.get("ra")) is not None and _fv(obj.get("dec")) is not None:
+                stars_in.append((obj, qr_by_name.get(obj.get("name", ""), obj)))
+
+        B_list, V_list, Mv_list = [], [], []
+        bv_list = []        # B-V per star (None when the star has only a Gaia colour)
+        x_list, y_list = [], []     # the plotted colour and absolute magnitude
+        bprp_list, g_list = [], []  # Gaia BP-RP and apparent G, for the hover text
+        col_src_list = []   # where the plotted colour came from: "gaia", "xp", "catalog"
+        names_list, teff_list, spec_list = [], [], []
+        is_outlier = []
+        used_xp_list = []
+        n_plx_cut = 0
+        # Stars rejected for unphysical colour (bluer than the stellar locus /
+        # past the Ballesteros pole). Kept aside so we can list them for the
+        # user to investigate rather than silently dropping them.
+        rejected_color = []   # list of dicts: name, bv, bp_rp
+
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
-            for obj in source_objects:
-                name = obj.get("name", "")
-                ra   = obj.get("ra")
-                dec  = obj.get("dec")
-    
-                # Parallax — from qr_by_name or obj itself
-                qr  = qr_by_name.get(name, obj)
+            # One batched XP lookup for every star (nearest library star within
+            # 3", with Landolt-calibrated synthetic B and V).
+            xp_hits = {}
+            if lib is not None and stars_in:
+                xp_hits = _hr_xp_lookup(
+                    lib, [(float(o["ra"]), float(o["dec"])) for o, _q in stars_in],
+                    want_flux="Blackbody" in teff_mode)
 
-                # Local Gaia astrometric augment carries no photometric colour:
-                # that catalog has G + parallax only (bp_rp is NULL), so the only
-                # available B−V is XP-synthesised. For the faint red dwarfs this
-                # population is made of, the synthesis is dominated by near-zero
-                # blue flux and lands them at implausible B−V ≈ 2.5–3, smeared
-                # against the right edge. Plotting a colour we don't trust is worse
-                # than leaving them off — they still appear in the 3D distance
-                # model, which only needs parallax.
-                if (obj.get("source") or qr.get("source")) == "GaiaLocal":
-                    continue
+            # Gaia axes: a star no Gaia search row matched takes G, BP-RP (DR4)
+            # and, lacking one, the parallax from the local astrometric library.
+            astro = None
+            if gaia_axes:
+                try:
+                    from setiastro.saspro.gaia_database import get_astro_library
+                    _astro = get_astro_library()
+                    astro = _astro if _astro.installed_bands() else None
+                except Exception:
+                    astro = None
+
+            for i, (obj, qr) in enumerate(stars_in):
+                name = obj.get("name", "")
+                ra, dec = float(obj["ra"]), float(obj["dec"])
+
+                def _get(k):
+                    v = _fv(obj.get(k))
+                    return v if v is not None else _fv(qr.get(k))
 
                 plx = None
                 for k in ("parallax_mas", "PLX_VALUE", "plx"):
-                    v = qr.get(k)
-                    if v is not None:
-                        try:
-                            plx = float(v)
-                            if plx > 0:
-                                break
-                        except Exception:
-                            plx = None
+                    v = _fv(qr.get(k))
+                    if v is not None and v > 0:
+                        plx = v
+                        break
+                plx_err = _get("plx_err")
+
+                # Catalog B and V. A star with Bmag or Vmag reported as exactly
+                # 0.000 is almost certainly a "no value returned" filler, not a
+                # real magnitude (a true V=0 star like Vega is a once-in-the-sky
+                # rarity and won't be in a typical field).
+                B_cat, V_cat = _fv(qr.get("Bmag")), _fv(qr.get("Vmag"))
+                if B_cat == 0.0 or V_cat == 0.0:
+                    B_cat = V_cat = None
+
+                # Gaia's own photometry, when a Gaia search row is part of this result
+                g_gaia = _get("gmag")
+                if g_gaia is None and obj.get("mag_band") == "G":
+                    g_gaia = _fv(obj.get("mag"))
+                bprp_gaia = _get("bp_rp")
+
+                if (astro is not None and g_gaia is None
+                        and _wimi_sources.match_class(str(obj.get("short_type") or "")) == "star"):
+                    try:
+                        near = astro.find_stars_near(ra, dec, radius_arcsec=2.0)
+                    except Exception:
+                        near = []
+                    if near:
+                        s = near[0][0]
+                        sg = _fv(s.gmag)
+                        # V - G runs from about 0 (A stars) to 3 (late M): anything
+                        # else is a neighbour, not this star
+                        if sg is not None and (V_cat is None or -0.5 <= V_cat - sg <= 3.5):
+                            g_gaia = sg
+                            bprp_gaia = _fv(getattr(s, "bp_rp", None))
+                            if plx is None and _fv(s.parallax) and s.parallax > 0:
+                                plx = float(s.parallax)
+                                plx_err = _fv(getattr(s, "parallax_error", None))
+
                 if plx is None or plx <= 0:
                     continue
-    
-                dist_pc = 1000.0 / plx
-    
-                # ── Try XP path ───────────────────────────────────────────────
-                xp_used  = False
-                B = V = Teff = None
-                bv = None       # explicit B-V color (catalog or XP synth)
-                bp_rp = None    # Gaia BP-RP color (XP synth, or catalog G+... if available)
-                outlier = False
-    
-                if lib is not None and ra is not None and dec is not None:
-                    try:
-                        match = lib.find_nearest(float(ra), float(dec), radius_arcsec=3.0)
-                        if match is not None:
-                            source_id, sep_arcsec = match
-                            spec = lib.get_spectrum(source_id)
-                            if spec is not None and spec.flux is not None:
-                                wl_nm  = np.asarray(spec.wavelengths, dtype=np.float64)
-                                fl_arr = np.asarray(spec.flux,        dtype=np.float64)
-                                if wl_nm[0] > wl_nm[-1]:
-                                    wl_nm  = wl_nm[::-1]
-                                    fl_arr = fl_arr[::-1]
-
-                                # Synthetic Gaia BP-RP color (preferred) and B-V.
-                                bp_rp_synth = _synth_bp_rp_from_xp(fl_arr, wl_nm)
-                                bv_synth    = _synth_bv_from_xp(fl_arr, wl_nm)
-                                if bp_rp_synth is not None and math.isfinite(bp_rp_synth):
-                                    bp_rp = float(bp_rp_synth)
-                                if bv_synth is not None and math.isfinite(bv_synth):
-                                    # Carry color explicitly; leave B and V None so the
-                                    # display never shows a fake V=0.000 for an XP star.
-                                    bv = float(bv_synth)
-                                if bp_rp is not None or bv is not None:
-                                    xp_used = True
-    
-                                # Teff from XP spectrum
-                                if "Blackbody" in teff_mode:
-                                    Teff = _blackbody_teff_from_xp(fl_arr, wl_nm)
-    
-                                # Outlier detection: compare B-V-derived Teff with
-                                # blackbody Teff — large divergence = peculiar star
-                                if flag_outliers and Teff is not None:
-                                    T_col, _ = _teff_from_color(bp_rp=bp_rp, bv=bv)
-                                    if T_col is not None:
-                                        ratio = Teff / T_col if T_col > 0 else 1.0
-                                        outlier = ratio < 0.5 or ratio > 2.0
-                    except Exception:
-                        pass  # fall through to catalog
-
-                # ── Catalog fallback ──────────────────────────────────────────
-                # Only if the XP path did not already give us a color.
-                if bv is None:
-                    try:
-                        B = float(qr.get("Bmag"))
-                        V = float(qr.get("Vmag"))
-                        if not (math.isfinite(B) and math.isfinite(V)):
-                            B = V = None
-                        # Guard against placeholder zeros: a catalog star with
-                        # Bmag or Vmag reported as exactly 0.000 is almost
-                        # certainly a "no value returned" filler, not a real
-                        # magnitude (a true V=0 star like Vega is a once-in-the-
-                        # sky rarity and won't be in a typical field). Reject so
-                        # it isn't plotted with a garbage B-V color.
-                        elif B == 0.0 or V == 0.0:
-                            B = V = None
-                        else:
-                            bv = B - V
-                    except Exception:
-                        B = V = None
-
-                # Need a color to place the star horizontally.
-                if bv is None:
+                if plx_cut and plx_err and plx / plx_err < 5.0:
+                    n_plx_cut += 1
                     continue
-    
-                # ── Teff from colour ──────────────────────────────────────────
-                # Prefer the Gaia-native Curtis 2020 BP-RP relation (XP path);
-                # fall back to Ballesteros B-V for catalog-only stars. Both are
-                # domain-clamped, so unphysical/blueward colours and pole cases
-                # return None and the star is dropped rather than plotted with a
-                # million-K or negative temperature.
+                dist_pc = 1000.0 / plx
+
+                # ── XP spectrum ───────────────────────────────────────────────
+                # The nearest library star within 3" is this star only if its
+                # brightness agrees: a star fainter than the library's limit
+                # otherwise picks up a brighter neighbour.
+                xp = xp_hits.get(i)
+                if xp is not None:
+                    xg = _fv(xp.get("gmag"))
+                    if g_gaia is not None and xg is not None:
+                        if abs(g_gaia - xg) > 0.3:
+                            xp = None
+                    elif V_cat is not None and abs(V_cat - xp["V"]) > 1.0:
+                        xp = None
+                xp_used = xp is not None
+                if xp_used and g_gaia is None:
+                    g_gaia = _fv(xp.get("gmag"))
+
+                # ── Colour ────────────────────────────────────────────────────
+                B = V = None          # catalog B and V, shown in the hover text
+                if xp_used:
+                    bv = float(xp["B"] - xp["V"])
+                elif B_cat is not None and V_cat is not None:
+                    B, V = B_cat, V_cat
+                    bv = B - V
+                else:
+                    bv = None
+                V_use = V_cat if V_cat is not None else (float(xp["V"]) if xp_used else None)
+                bprp_use = bprp_gaia if bprp_gaia is not None else hrg.bp_rp_from_bv(bv)
+                if V_use is None and g_gaia is not None:
+                    gv = hrg.g_minus_v(bprp_use)
+                    if gv is not None:
+                        V_use = g_gaia - gv
+                G_use = g_gaia
+                if G_use is None and V_use is not None:
+                    gv = hrg.g_minus_v(bprp_use)
+                    if gv is not None:
+                        G_use = V_use + gv
+
+                # Need a colour to place the star horizontally.
+                if gaia_axes:
+                    if bprp_use is None:
+                        continue
+                    col_src = "gaia" if bprp_gaia is not None else ("xp" if xp_used else "catalog")
+                else:
+                    if bv is None:
+                        continue
+                    col_src = "xp" if xp_used else "catalog"
+
+                # ── Teff ──────────────────────────────────────────────────────
+                # Gaia BP-RP through Curtis 2020 where it holds (0.55-3.2), else
+                # B-V through Ballesteros, else Pecaut & Mamajek's dwarf table on
+                # BP-RP. Colours outside every relation return None and the star
+                # is dropped rather than plotted with a million-K temperature.
+                bv_for_teff = bv if bv is not None else hrg.bv_from_bp_rp(bprp_gaia)
+                T_col, _teff_src = _teff_from_color(bp_rp=bprp_gaia, bv=bv_for_teff)
+                if T_col is None:
+                    T_col = hrg.teff_from_bp_rp_table(bprp_use)
+                Teff = None
+                outlier = False
+                if "Blackbody" in teff_mode and xp_used and xp.get("flux") is not None:
+                    Teff = _blackbody_teff_from_xp(np.asarray(xp["flux"], dtype=np.float64),
+                                                   _XP_WL_NM)
+                    # Outlier detection: a blackbody Teff far from the colour
+                    # Teff = peculiar star (carbon, emission-line ...)
+                    if flag_outliers and Teff is not None and T_col:
+                        ratio = Teff / T_col
+                        outlier = ratio < 0.5 or ratio > 2.0
                 if Teff is None:
-                    Teff, _teff_src = _teff_from_color(bp_rp=bp_rp, bv=bv)
+                    Teff = T_col
 
                 # No usable temperature → the colour is outside every relation's
                 # physical domain (bluer than the stellar locus, past the
                 # Ballesteros pole, etc.). Don't plot it, but record it so the
                 # user can see what was flagged and investigate it themselves.
                 if Teff is None:
-                    # Only log it as "unphysical colour" if we actually had a
-                    # colour to judge — a star with no colour at all was already
-                    # dropped earlier for missing photometry, not for being weird.
-                    if bp_rp is not None or bv is not None:
-                        rejected_color.append({
-                            "name":  name,
-                            "bv":    bv,
-                            "bp_rp": bp_rp,
-                        })
+                    rejected_color.append({"name": name, "bv": bv, "bp_rp": bprp_use})
                     continue
-    
+
                 # ── Absolute magnitude ────────────────────────────────────────
-                # Use catalog Vmag for absolute magnitude — always
-                # XP is only used for B-V color and Teff
-                Vmag_catalog = None
-                try:
-                    Vmag_catalog = float(qr.get("Vmag"))
-                    if not math.isfinite(Vmag_catalog):
-                        Vmag_catalog = None
-                except Exception:
-                    pass
+                dm = 5 * math.log10(dist_pc) - 5
+                absV = V_use - dm if V_use is not None else None
+                absG = G_use - dm if G_use is not None else None
+                if gaia_axes:
+                    if absG is None:
+                        continue
+                    x_list.append(bprp_use)
+                    y_list.append(absG)
+                else:
+                    if absV is None:
+                        continue   # can't place on diagram without an apparent magnitude
+                    x_list.append(bv)
+                    y_list.append(absV)
 
-                if Vmag_catalog is None:
-                    # Fall back to Gaia G mag as approximate V
-                    try:
-                        Vmag_catalog = float(qr.get("Gmag") or qr.get("gaia_gmag"))
-                    except Exception:
-                        pass
-
-                if Vmag_catalog is None:
-                    continue   # can't place on diagram without an apparent magnitude
-
-                absV = Vmag_catalog - (5 * math.log10(dist_pc) - 5)
-    
                 spec_class = _spectral_class_from_teff(Teff)
-    
+
                 B_list.append(B);  V_list.append(V);  Mv_list.append(absV)
                 bv_list.append(bv)
+                bprp_list.append(bprp_use);  g_list.append(G_use)
+                col_src_list.append(col_src)
                 teff_list.append(Teff);  names_list.append(name)
                 spec_list.append(spec_class);  is_outlier.append(outlier)
                 used_xp_list.append(xp_used)
-    
+
         finally:
             QApplication.restoreOverrideCursor()
     
@@ -7747,8 +7808,8 @@ class WIMIDialog(QDialog):
                 QMessageBox.warning(self, self.tr("Insufficient Data"), text)
             return
     
-        bv_arr   = np.array(bv_list, dtype=float)
-        Mv_arr   = np.array(Mv_list)
+        x_arr    = np.array(x_list, dtype=float)    # B-V, or BP-RP on the Gaia axes
+        y_arr    = np.array(y_list, dtype=float)    # absolute V, or absolute G
         teff_arr = np.array(teff_list)
         n_xp     = sum(used_xp_list)
         n_total  = len(B_list)
@@ -7756,10 +7817,10 @@ class WIMIDialog(QDialog):
         # ── Auto-extend axes so no star falls off the plot ────────────────────
         # Gaia XP classifies well past B−V = 2.25 (into brown-dwarf territory),
         # so widen the window when needed. The right edge never drops below 2.25.
-        if auto_extend and bv_arr.size:
+        if auto_extend and x_arr.size:
             pad_x, pad_y = 0.15, 0.5
-            bv_hi = float(np.nanmax(bv_arr)); bv_lo = float(np.nanmin(bv_arr))
-            mv_hi = float(np.nanmax(Mv_arr)); mv_lo = float(np.nanmin(Mv_arr))
+            bv_hi = float(np.nanmax(x_arr)); bv_lo = float(np.nanmin(x_arr))
+            mv_hi = float(np.nanmax(y_arr)); mv_lo = float(np.nanmin(y_arr))
             if bv_hi + pad_x > x1:
                 x1 = math.ceil((bv_hi + pad_x) * 4.0) / 4.0   # round up to 0.25
             if bv_lo - pad_x < x0:
@@ -7778,26 +7839,43 @@ class WIMIDialog(QDialog):
         else:
             hex_c  = solid_qcolor.name()
             colors = [hex_c] * n_total
-    
+
+        backdrop = hrg.load_backdrop() if gaia_axes else None
+
+        # ── Publication figure: a matplotlib window instead of the page ──────
+        if settings.get("output") == "figure":
+            dlg = hrg.show_publication_dialog(self, {
+                "axes": "gaia" if gaia_axes else "bv",
+                "x": x_arr, "y": y_arr, "names": names_list, "colors": colors,
+                "outlier": is_outlier, "backdrop": backdrop, "show_sun": show_sun,
+                "x_range": (x0, x1), "y_range": (y0, y1), "label_stars": True,
+            })
+            dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+            return
+
         # ── Hover text & URLs ─────────────────────────────────────────────────
         hover_texts, urls = [], []
-        for nm, b, v, bvc, m, T, sc, xp in zip(names_list, B_list, V_list, bv_arr,
-                                        Mv_arr, teff_arr, spec_list, used_xp_list):
-            src = "Gaia XP" if xp else "catalog"
+        _src_text = {"gaia": "Gaia", "xp": "Gaia XP", "catalog": "catalog"}
+        for k, nm in enumerate(names_list):
+            b, v, bvc, m = B_list[k], V_list[k], bv_list[k], y_arr[k]
+            T, sc = teff_arr[k], spec_list[k]
             # For XP stars we only have the B-V color (synthesized from the
             # spectrum), not separate B and V, so show the color alone rather
             # than a misleading V=0.000. Catalog stars show all three.
+            lines = [f"<b>{nm}</b>"]
             if b is not None and v is not None:
-                phot_line = f"B: {b:.3f}  V: {v:.3f}  B-V: {bvc:.3f}"
+                lines.append(f"B: {b:.3f}  V: {v:.3f}  B-V: {bvc:.3f}")
+            elif bvc is not None:
+                lines.append(f"B-V: {bvc:.3f}")
+            if gaia_axes:
+                g = g_list[k]
+                lines.append(f"BP-RP: {bprp_list[k]:.3f}" + (f"  G: {g:.3f}" if g is not None else ""))
+                lines.append(f"Abs G: {m:.2f}")
             else:
-                phot_line = f"B-V: {bvc:.3f}"
-            hover_texts.append(
-                f"<b>{nm}</b><br>"
-                f"{phot_line}<br>"
-                f"Abs V: {m:.2f}<br>"
-                f"Teff: {int(T):,} K  ({sc})<br>"
-                f"Source: {src}"
-            )
+                lines.append(f"Abs V: {m:.2f}")
+            lines.append(f"Teff: {int(T):,} K  ({sc})")
+            lines.append(f"Source: {_src_text.get(col_src_list[k], 'catalog')}")
+            hover_texts.append("<br>".join(lines))
             enc = urllib.parse.quote(nm)
             urls.append(
                 f"https://{cds_health.simbad_web_host()}/simbad/sim-basic?Ident={enc}&submit=SIMBAD+search"
@@ -7818,15 +7896,17 @@ class WIMIDialog(QDialog):
         def _subset(idx, symbol, name_legend, size_mult=1.0):
             if not idx:
                 return
-            bv_s  = bv_arr[idx];  mv_s = Mv_arr[idx]
+            bv_s  = x_arr[idx];  mv_s = y_arr[idx]
             col_s = [colors[i] for i in idx]
             ht_s  = [hover_texts[i] for i in idx]
             url_s = [urls[i] for i in idx]
             sz    = max(3, int(marker_size * size_mult))
             traces.append(go.Scatter(
                 x=bv_s, y=mv_s, mode="markers",
+                # a dark rim keeps pale stars readable on the bright Gaia background
                 marker=dict(color=col_s, size=sz, symbol=symbol,
-                            opacity=0.80, line=dict(width=0)),
+                            opacity=0.80 if not gaia_axes else 0.95,
+                            line=dict(width=0.8 if gaia_axes else 0, color="#101010")),
                 hovertext=ht_s, customdata=url_s,
                 name=name_legend,
             ))
@@ -7836,12 +7916,13 @@ class WIMIDialog(QDialog):
     
         fig = go.Figure(traces)
     
-        # ── Radius iso-lines ─────────────────────────────────────────────────
+        # ── Radius iso-lines (B-V axes; the Gaia background shows the sequences) ──
         bv_grid = np.linspace(x0, x1, 300)
         T_grid  = 4600.0 * (1/(0.92*bv_grid+1.7) + 1/(0.92*bv_grid+0.62))
         T_sun   = 5772.0
         gray_colors = ["#444","#666","#888","#aaa","#ccc","#eee"]
-        for R_rs, gc in zip([0.01, 0.1, 1.0, 10.0, 100.0, 1000.0], gray_colors):
+        for R_rs, gc in zip([0.01, 0.1, 1.0, 10.0, 100.0, 1000.0] if not gaia_axes else [],
+                            gray_colors):
             L = R_rs**2 * (T_grid / T_sun)**4
             MV_line = 4.83 - 2.5 * np.log10(np.maximum(L, 1e-30))
             fig.add_trace(go.Scatter(
@@ -7854,7 +7935,8 @@ class WIMIDialog(QDialog):
         if show_sun:
             sun_sz = max(18, marker_size + 10)
             fig.add_trace(go.Scatter(
-                x=[0.66], y=[4.8], mode="markers+text",
+                x=[hrg.SUN_BP_RP if gaia_axes else 0.66],
+                y=[hrg.SUN_M_G if gaia_axes else 4.8], mode="markers+text",
                 marker=dict(color="gold", size=sun_sz, symbol="star"),
                 name=self.tr("Sun"), hoverinfo="skip",
             ))
@@ -7873,6 +7955,56 @@ class WIMIDialog(QDialog):
                 + self.tr("Spectral class:") + f'&nbsp;{swatches}</div>'
             )
     
+        # ── Gaia axes: BP-RP against absolute G, over the 100 pc background ──
+        if gaia_axes:
+            fig.update_xaxes(
+                title_text=self.tr("BP − RP colour (mag)"),
+                tickfont_color="white", title_font=dict(color="white"),
+                gridcolor="#3a3a3a", zerolinecolor="#3a3a3a", range=[x0, x1], dtick=0.5,
+            )
+            fig.update_yaxes(
+                title_text=self.tr("Absolute G magnitude (mag)"),
+                range=[y1, y0], autorange=False, dtick=2,
+                tickfont_color="white", title_font=dict(color="white"),
+                gridcolor="#3a3a3a", zerolinecolor="#3a3a3a",
+            )
+            # spectral types along the top (Pecaut & Mamajek dwarf colours)
+            for sp, xv in hrg.SPECTRAL_TICKS:
+                if x0 <= xv <= x1:
+                    fig.add_annotation(x=xv, y=1.0, xref="x", yref="paper", text=sp,
+                                       showarrow=False, yanchor="bottom",
+                                       font=dict(color="#9fb6c8", size=12))
+                    fig.add_shape(type="line", x0=xv, x1=xv, y0=0.985, y1=1.0,
+                                  xref="x", yref="paper", line=dict(color="#9fb6c8", width=1))
+            if backdrop is not None:
+                bx0, bx1 = backdrop["x_range"]
+                by0, by1 = backdrop["y_range"]
+                fig.add_layout_image(dict(
+                    source=hrg.backdrop_image(backdrop), xref="x", yref="y",
+                    x=bx0, y=by0, sizex=bx1 - bx0, sizey=by1 - by0,
+                    xanchor="left", yanchor="top",
+                    sizing="stretch", opacity=1.0, layer="below",
+                ))
+                seq_text = {"Main sequence": self.tr("Main sequence"), "Giants": self.tr("Giants"),
+                            "White dwarfs": self.tr("White dwarfs")}
+                for key, lx, ly in hrg.SEQUENCE_LABELS:
+                    if x0 < lx < x1 and y0 < ly < y1:
+                        fig.add_annotation(x=lx, y=ly, xref="x", yref="y", text=seq_text[key],
+                                           showarrow=False, font=dict(color="#e8e8e8", size=13))
+                fig.add_annotation(x=0.005, y=0.005, xref="paper", yref="paper",
+                                   xanchor="left", yanchor="bottom", showarrow=False,
+                                   text=hrg.backdrop_caption(backdrop),
+                                   font=dict(color="#9a9a9a", size=11))
+            # reddening vector for A_V = 1 mag, in the empty upper right
+            tx, ty = x0 + 0.70 * (x1 - x0), y0 + 0.30 * (y1 - y0)
+            fig.add_annotation(x=tx + hrg.AV1_E_BP_RP, y=ty + hrg.AV1_A_G, ax=tx, ay=ty,
+                               xref="x", yref="y", axref="x", ayref="y", text="",
+                               showarrow=True, arrowhead=2, arrowsize=1.2, arrowwidth=1.5,
+                               arrowcolor="#cccccc")
+            fig.add_annotation(x=tx + hrg.AV1_E_BP_RP + 0.08, y=ty + hrg.AV1_A_G,
+                               xref="x", yref="y", text="A<sub>V</sub> = 1", showarrow=False,
+                               xanchor="left", font=dict(color="#cccccc", size=12))
+
         # ── Axis ticks ───────────────────────────────────────────────────────
         base_ticks = [-0.3, 0.0, 0.5, 1.0, 1.5, 2.0, 2.25]
         bv_ticks = [t for t in base_ticks if x0 - 1e-9 <= t <= x1 + 1e-9]
@@ -7888,18 +8020,19 @@ class WIMIDialog(QDialog):
         t_ticks  = [4600.0*(1/(0.92*x+1.7)+1/(0.92*x+0.62)) for x in bv_ticks]
         tick_lbl = [f"{x:.2f}<br>{int(t):,} K" for x, t in zip(bv_ticks, t_ticks)]
     
-        fig.update_xaxes(
-            title_text=self.tr("B−V color (mag) ↔ Teff"),
-            tickvals=bv_ticks, ticktext=tick_lbl,
-            tickfont_color="white", title_font=dict(color="white"),
-            gridcolor="gray", zerolinecolor="gray", range=[x0, x1],
-        )
-        fig.update_yaxes(
-            title_text=self.tr("Absolute V magnitude (mag)"),
-            range=[y1, y0], autorange=False,
-            tickfont_color="white", title_font=dict(color="white"),
-            gridcolor="gray", zerolinecolor="gray",
-        )
+        if not gaia_axes:
+            fig.update_xaxes(
+                title_text=self.tr("B−V color (mag) ↔ Teff"),
+                tickvals=bv_ticks, ticktext=tick_lbl,
+                tickfont_color="white", title_font=dict(color="white"),
+                gridcolor="gray", zerolinecolor="gray", range=[x0, x1],
+            )
+            fig.update_yaxes(
+                title_text=self.tr("Absolute V magnitude (mag)"),
+                range=[y1, y0], autorange=False,
+                tickfont_color="white", title_font=dict(color="white"),
+                gridcolor="gray", zerolinecolor="gray",
+            )
     
         if use_image_bg:
             from setiastro.saspro.resources import hrdiagram_path
@@ -7919,21 +8052,29 @@ class WIMIDialog(QDialog):
                 sizing="stretch", opacity=1.0, layer="below",
             ))
     
+        if gaia_axes:
+            title_text = self.tr(
+                "Hertzsprung–Russell Diagram (Gaia)  ·  {0} stars  ·  colour from Gaia {1} / "
+                "XP {2} / catalog {3}").format(
+                n_total, col_src_list.count("gaia"), col_src_list.count("xp"),
+                col_src_list.count("catalog"))
+        else:
+            title_text = self.tr(
+                "Hertzsprung–Russell Diagram  ·  {0} stars  ({1})  ·  {2} XP / {3} catalog").format(
+                n_total,
+                self.tr("Gaia XP synthetic + catalog") if n_xp > 0 else self.tr("catalog photometry"),
+                n_xp, n_total-n_xp)
+        if rejected_color:
+            title_text += self.tr("  ·  {0} rejected (unphysical colour)").format(len(rejected_color))
+        if n_plx_cut:
+            title_text += self.tr("  ·  {0} left out (parallax under 5σ)").format(n_plx_cut)
         fig.update_layout(
-            title=dict(
-                text=(
-                    self.tr("Hertzsprung–Russell Diagram  ·  {0} stars  ({1})  ·  {2} XP / {3} catalog").format(
-                        n_total,
-                        self.tr("Gaia XP synthetic + catalog") if n_xp > 0 else self.tr("catalog photometry"),
-                        n_xp, n_total-n_xp)
-                    + (self.tr("  ·  {0} rejected (unphysical colour)").format(len(rejected_color))
-                       if rejected_color else "")
-                ),
-                font_color="white",
-            ),
-            plot_bgcolor="rgba(0,0,0,0)" if use_image_bg else "black",
+            title=dict(text=title_text, font_color="white"),
+            plot_bgcolor=("rgba(0,0,0,0)" if (use_image_bg or (gaia_axes and backdrop is not None))
+                          else "black"),
             paper_bgcolor="black",
-            margin=dict(l=40, r=20, t=60, b=60),
+            margin=dict(l=40, r=20, t=80 if gaia_axes else 60, b=60),
+            legend=dict(font=dict(color="#dddddd")),
         )
     
         # ── Sidebar + click handler ───────────────────────────────────────────
@@ -8014,8 +8155,13 @@ class WIMIDialog(QDialog):
         cmd_3d_path = None
         if settings.get("show_3d_cmd"):
             self._cmd_3d_data = {
-                "bv":    bv_arr.tolist(),
-                "mv":    Mv_arr.tolist(),
+                "bv":    x_arr.tolist(),
+                "mv":    y_arr.tolist(),
+                "x_label": self.tr("BP − RP colour") if gaia_axes else self.tr("B-V color index"),
+                "y_label": (self.tr("Absolute G magnitude") if gaia_axes
+                            else self.tr("Absolute V magnitude")),
+                "x_short": "BP-RP" if gaia_axes else "B-V",
+                "y_short": "Abs G" if gaia_axes else "Abs V",
                 "names": names_list,
                 "urls":  urls,
                 "teff":  teff_arr.tolist(),
@@ -8082,6 +8228,8 @@ class WIMIDialog(QDialog):
         spec      = data["spec"]
         colors    = data["colors"]
         plx_list  = data["plx"]
+        x_short   = data.get("x_short", "B-V")
+        y_short   = data.get("y_short", "Abs V")
 
         use_ly     = settings["dist_units"] == "Light-years"
         use_log    = settings["dist_scale"] == "Logarithmic"
@@ -8137,8 +8285,8 @@ class WIMIDialog(QDialog):
         dist_label = "ly" if use_ly else "pc"
         hovers = [
             f"<b>{p['name']}</b><br>"
-            f"B-V: {p['bv']:.3f}<br>"
-            f"Abs V: {p['mv']:.2f}<br>"
+            f"{x_short}: {p['bv']:.3f}<br>"
+            f"{y_short}: {p['mv']:.2f}<br>"
             f"Distance: {p['dist']:.1f} {dist_label}<br>"
             f"Teff: {int(p['teff']):,} K  ({p['spec']})"
             for p in pts
@@ -8217,7 +8365,7 @@ class WIMIDialog(QDialog):
             paper_bgcolor="rgb(5,5,15)",
             scene=dict(
                 xaxis=dict(
-                    title=self.tr("B-V color index"),
+                    title=data.get("x_label") or self.tr("B-V color index"),
                     gridcolor="rgba(255,255,255,0.15)",
                     showbackground=True,
                     backgroundcolor="rgb(5,5,15)",
@@ -8225,7 +8373,7 @@ class WIMIDialog(QDialog):
                     title_font=dict(color="white"),
                 ),
                 yaxis=dict(
-                    title=self.tr("Absolute V magnitude"),
+                    title=data.get("y_label") or self.tr("Absolute V magnitude"),
                     autorange="reversed",
                     gridcolor="rgba(255,255,255,0.15)",
                     showbackground=True,

@@ -25409,6 +25409,32 @@ A mouse wheel always zooms.</source>
 Перемещение: прокрутка сдвигает изображение. Для масштабирования используйте жест щипка или прокручивайте, удерживая Ctrl.
 Колесо мыши всегда меняет масштаб.</translation>
     </message>
+    <message>
+      <source>Mouse wheel changes values:</source>
+      <translation>Колесо мыши меняет значения:</translation>
+    </message>
+    <message>
+      <source>After clicking the control</source>
+      <translation>После щелчка по элементу</translation>
+    </message>
+    <message>
+      <source>Whenever the pointer is over it</source>
+      <translation>Всегда, когда указатель над ним</translation>
+    </message>
+    <message>
+      <source>What the mouse wheel does over a number box, drop-down list or slider.
+After clicking the control: the wheel changes the value only once you have clicked
+the control (or reached it with Tab). Until then it scrolls the panel, so scrolling
+past a setting can't change it.
+Whenever the pointer is over it: the wheel changes any control under the pointer,
+as in earlier versions.</source>
+      <translation>Что делает колесо мыши над числовым полем, раскрывающимся списком или ползунком.
+После щелчка по элементу: колесо меняет значение только после того, как вы щёлкнули
+по элементу (или перешли к нему клавишей Tab). До этого оно прокручивает панель, поэтому
+прокрутка мимо настройки не может её изменить.
+Всегда, когда указатель над ним: колесо меняет любой элемент под указателем,
+как в прежних версиях.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -42576,6 +42602,42 @@ Minor-body search, the deep VizieR search and the local Gaia augment do not depe
       <source>— (no image loaded)</source>
       <translation>— (изображение не загружено)</translation>
     </message>
+    <message>
+      <source>  ·  {0} left out (parallax under 5σ)</source>
+      <translation>  ·  не показано: {0} (параллакс меньше 5σ)</translation>
+    </message>
+    <message>
+      <source>Absolute G magnitude</source>
+      <translation>Абсолютная величина G</translation>
+    </message>
+    <message>
+      <source>Absolute G magnitude (mag)</source>
+      <translation>Абсолютная величина G (зв. вел.)</translation>
+    </message>
+    <message>
+      <source>BP − RP colour</source>
+      <translation>Цвет BP − RP</translation>
+    </message>
+    <message>
+      <source>BP − RP colour (mag)</source>
+      <translation>Цвет BP − RP (зв. вел.)</translation>
+    </message>
+    <message>
+      <source>Giants</source>
+      <translation>Гиганты</translation>
+    </message>
+    <message>
+      <source>Hertzsprung–Russell Diagram (Gaia)  ·  {0} stars  ·  colour from Gaia {1} / XP {2} / catalog {3}</source>
+      <translation>Диаграмма Герцшпрунга–Рассела (Gaia)  ·  звезд: {0}  ·  цвет из Gaia {1} / XP {2} / каталог {3}</translation>
+    </message>
+    <message>
+      <source>Main sequence</source>
+      <translation>Главная последовательность</translation>
+    </message>
+    <message>
+      <source>White dwarfs</source>
+      <translation>Белые карлики</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -56331,6 +56393,70 @@ Requires the Gaia XP spectral library to be installed.</source>
       <source>Distance limits for Custom, in the distance axis units above.</source>
       <translation>Пределы расстояний для Custom в единицах оси расстояний, указанных выше.</translation>
     </message>
+    <message>
+      <source>Custom axis limits: X is the colour (B−V, or BP − RP with the Gaia background), Y the absolute magnitude (V, or G with the Gaia background).</source>
+      <translation>Свои пределы осей: X — цвет (B−V, или BP − RP с фоном Gaia), Y — абсолютная звездная величина (V, или G с фоном Gaia).</translation>
+    </message>
+    <message>
+      <source>Default: B−V −0.3 to 2.25 and absolute V −9 to 19 (with the Gaia background, BP − RP −0.6 to 4.6 and absolute G −4 to 17), widened when stars fall outside. Custom: the X and Y limits you set, never widened.</source>
+      <translation>Default: B−V от −0.3 до 2.25 и абсолютная V от −9 до 19 (с фоном Gaia BP − RP от −0.6 до 4.6 и абсолютная G от −4 до 17), расширяются, когда звезды выходят за пределы. Custom: заданные вами пределы X и Y, никогда не расширяются.</translation>
+    </message>
+    <message>
+      <source>Gaia stars within 100 pc</source>
+      <translation>Звезды Gaia в пределах 100 пк</translation>
+    </message>
+    <message>
+      <source>Gaia stars within 100 pc: every Gaia DR4 star within 100 pc with a good parallax, drawn as a density map, and your stars placed on it in Gaia's own terms (absolute G against BP − RP colour). H-R diagram picture: a reference chart behind the stars on B − V axes. Solid black: no background, B − V axes.</source>
+      <translation>Звезды Gaia в пределах 100 пк: все звезды Gaia DR4 в пределах 100 пк с хорошим параллаксом, показанные как карта плотности, а ваши звезды нанесены на нее в собственных величинах Gaia (абсолютная G против цвета BP − RP). Изображение диаграммы Г-Р: эталонная диаграмма позади звезд, оси B − V. Сплошной черный: без фона, оси B − V.</translation>
+    </message>
+    <message>
+      <source>H-R diagram picture</source>
+      <translation>Изображение диаграммы Г-Р</translation>
+    </message>
+    <message>
+      <source>Interactive page (browser)</source>
+      <translation>Интерактивная страница (браузер)</translation>
+    </message>
+    <message>
+      <source>Interactive page: the diagram in your browser, with hover details and SIMBAD links. Publication figure: a white-background figure in a window, saved as a 300 dpi PNG or a vector PDF or SVG.</source>
+      <translation>Интерактивная страница: диаграмма в вашем браузере, с подсказками при наведении и ссылками на SIMBAD. Рисунок для публикации: рисунок на белом фоне в окне, сохраняется как PNG 300 dpi или векторный PDF или SVG.</translation>
+    </message>
+    <message>
+      <source>Leave out stars whose parallax is less than 5 times its error, where the catalog gives the error (Gaia). A poor parallax scatters a star far up or down the diagram.</source>
+      <translation>Не показывать звезды, параллакс которых меньше 5 его ошибок, если каталог дает ошибку (Gaia). Плохой параллакс уводит звезду далеко вверх или вниз по диаграмме.</translation>
+    </message>
+    <message>
+      <source>Leave out stars with an uncertain parallax (under 5σ)</source>
+      <translation>Не показывать звезды с ненадежным параллаксом (меньше 5σ)</translation>
+    </message>
+    <message>
+      <source>Mark the Sun with a gold star for reference (B−V 0.66, absolute V 4.8; on the Gaia background BP − RP 0.82, absolute G 4.67).</source>
+      <translation>Отметить Солнце золотой звездой для ориентира (B−V 0.66, абсолютная V 4.8; на фоне Gaia BP − RP 0.82, абсолютная G 4.67).</translation>
+    </message>
+    <message>
+      <source>Output:</source>
+      <translation>Вывод:</translation>
+    </message>
+    <message>
+      <source>Publication figure (PNG, PDF, SVG)</source>
+      <translation>Рисунок для публикации (PNG, PDF, SVG)</translation>
+    </message>
+    <message>
+      <source>Solid black</source>
+      <translation>Сплошной черный</translation>
+    </message>
+    <message>
+      <source>Blackbody fit: a Planck curve fitted to the star's Gaia XP spectrum, then corrected onto the true-temperature scale with 16,000 nearby Gaia stars (within about 1 % from 2,800 to 9,500 K). Ballesteros: the colour formulas, Curtis et al. (2020) on Gaia BP − RP where the star has it, else Ballesteros on B − V. A star with no XP spectrum, or outside the fit's range, uses the colour formulas either way.</source>
+      <translation>Blackbody fit: кривая Планка, подогнанная к спектру Gaia XP звезды, затем пересчитанная на шкалу истинных температур по 16 000 близких звезд Gaia (с точностью около 1 % от 2 800 до 9 500 K). Ballesteros: цветовые формулы, Curtis et al. (2020) по Gaia BP − RP, если он у звезды есть, иначе Ballesteros по B − V. Звезда без спектра XP или вне диапазона подгонки в любом случае использует цветовые формулы.</translation>
+    </message>
+    <message>
+      <source>Draw stars whose blackbody Teff and colour Teff differ by more than 2× as open triangles. Normal stars agree within a few percent, so a flag means a spectrum that doesn't look like its colour. It does not find carbon stars: most are too red for the blackbody fit. Works only with Gaia XP and the Blackbody Teff option.</source>
+      <translation>Рисовать звезды, у которых Teff черного тела и цветовая Teff различаются больше чем в 2 раза, пустыми треугольниками. У обычных звезд они совпадают с точностью до нескольких процентов, так что треугольник означает спектр, не похожий на свой цвет. Углеродные звезды он не находит: большинство из них слишком красные для подгонки черным телом. Работает только с Gaia XP и параметром Blackbody Teff.</translation>
+    </message>
+    <message>
+      <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
+      <translation>Отмечать спектральные выбросы (форма спектра не соответствует цвету)</translation>
+    </message>
   </context>
   <context>
     <name>HaloBGonDialogPro</name>
@@ -56818,6 +56944,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Mosaic Master from the Command Line</source>
       <translation>Mosaic Master из командной строки</translation>
+    </message>
+    <message>
+      <source>Preferences</source>
+      <translation>Настройки</translation>
     </message>
   </context>
   <context>
@@ -85601,6 +85731,22 @@ Open the images first (File &gt; Open, or drag files onto SASpro), then click Fr
       <source>None of the {0} target(s) could be aligned to the reference, so nothing was written. Check that the reference shows the same part of the sky as the targets.</source>
       <translation>Ни одну из целей ({0}) не удалось совместить с опорным кадром, поэтому ничего не записано. Проверьте, что опорный кадр показывает тот же участок неба, что и цели.</translation>
     </message>
+    <message>
+      <source>Stall watchdog. If no frame finishes within this time, the
+unfinished frames are abandoned and marked as alignment
+failures so the run can finish. While frames are being
+matched they first get one more try with fresh workers.
+This is not a per-frame limit: a slow frame is fine as long
+as others keep completing. Raise for very large frames
+(6000+ px wide) or crowded fields.</source>
+      <translation>Сторожевой таймер зависания. Если ни один кадр не завершится за это время,
+незавершённые кадры бросаются и помечаются как сбои
+выравнивания, чтобы запуск мог завершиться. Пока кадры сопоставляются,
+они сначала получают ещё одну попытку в новых потоках.
+Это не предел на кадр: медленный кадр допустим, пока
+другие продолжают завершаться. Увеличьте для очень больших кадров
+(шире 6000 px) или плотных полей.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikes</name>
@@ -108879,6 +109025,39 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
       <translation>Сохраняет обе стороны края: отрицательные результаты становятся положительными, а не черными. Используйте с ядрами для краев (Собель, лапласиан), например чтобы построить маску краев.</translation>
+    </message>
+  </context>
+  <context>
+    <name>WIMIHRGaia</name>
+    <message>
+      <source>Background: Gaia {0}, {1:,} stars within 100 pc (parallax better than 10σ)</source>
+      <translation>Фон: Gaia {0}, {1:,} звезд в пределах 100 пк (параллакс лучше 10σ)</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Закрыть</translation>
+    </message>
+    <message>
+      <source>Could not save the figure:
+{0}</source>
+      <translation>Не удалось сохранить рисунок:
+{0}</translation>
+    </message>
+    <message>
+      <source>H-R Diagram: Publication Figure</source>
+      <translation>Диаграмма Г-Р: рисунок для публикации</translation>
+    </message>
+    <message>
+      <source>Save Figure</source>
+      <translation>Сохранить рисунок</translation>
+    </message>
+    <message>
+      <source>Save Figure…</source>
+      <translation>Сохранить рисунок…</translation>
+    </message>
+    <message>
+      <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
+      <translation>Сохранить рисунок как PNG 300 dpi или как векторный PDF или SVG.</translation>
     </message>
   </context>
 </TS>

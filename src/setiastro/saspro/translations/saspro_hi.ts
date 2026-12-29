@@ -27495,6 +27495,32 @@ A mouse wheel always zooms.</source>
 पैन: स्क्रॉल करने से इमेज खिसकती है। ज़ूम के लिए पिंच करें, या Ctrl दबाए रखकर स्क्रॉल करें।
 माउस व्हील हमेशा ज़ूम करता है।</translation>
     </message>
+    <message>
+      <source>Mouse wheel changes values:</source>
+      <translation>माउस व्हील मान बदलता है:</translation>
+    </message>
+    <message>
+      <source>After clicking the control</source>
+      <translation>कंट्रोल पर क्लिक करने के बाद</translation>
+    </message>
+    <message>
+      <source>Whenever the pointer is over it</source>
+      <translation>जब भी पॉइंटर उसके ऊपर हो</translation>
+    </message>
+    <message>
+      <source>What the mouse wheel does over a number box, drop-down list or slider.
+After clicking the control: the wheel changes the value only once you have clicked
+the control (or reached it with Tab). Until then it scrolls the panel, so scrolling
+past a setting can't change it.
+Whenever the pointer is over it: the wheel changes any control under the pointer,
+as in earlier versions.</source>
+      <translation>नंबर बॉक्स, ड्रॉप-डाउन सूची या स्लाइडर के ऊपर माउस व्हील क्या करता है।
+कंट्रोल पर क्लिक करने के बाद: व्हील मान तभी बदलता है जब आप कंट्रोल पर क्लिक कर चुके हों
+(या Tab से उस तक पहुँच चुके हों)। तब तक यह पैनल को स्क्रॉल करता है, इसलिए
+किसी सेटिंग के ऊपर से स्क्रॉल करते हुए गुज़रने पर वह नहीं बदलती।
+जब भी पॉइंटर उसके ऊपर हो: व्हील पॉइंटर के नीचे के किसी भी कंट्रोल को बदल देता है,
+जैसा पिछले संस्करणों में होता था।</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -45372,6 +45398,42 @@ CDS (Strasbourg) में निर्धारित और अनिर्ध
       <source>— (no image loaded)</source>
       <translation>— (कोई छवि लोड नहीं)</translation>
     </message>
+    <message>
+      <source>  ·  {0} left out (parallax under 5σ)</source>
+      <translation>  ·  {0} छोड़े गए (पैरालैक्स 5σ से कम)</translation>
+    </message>
+    <message>
+      <source>Absolute G magnitude</source>
+      <translation>निरपेक्ष G मैग्निट्यूड</translation>
+    </message>
+    <message>
+      <source>Absolute G magnitude (mag)</source>
+      <translation>निरपेक्ष G मैग्निट्यूड (mag)</translation>
+    </message>
+    <message>
+      <source>BP − RP colour</source>
+      <translation>BP − RP रंग</translation>
+    </message>
+    <message>
+      <source>BP − RP colour (mag)</source>
+      <translation>BP − RP रंग (mag)</translation>
+    </message>
+    <message>
+      <source>Giants</source>
+      <translation>दानव तारे</translation>
+    </message>
+    <message>
+      <source>Hertzsprung–Russell Diagram (Gaia)  ·  {0} stars  ·  colour from Gaia {1} / XP {2} / catalog {3}</source>
+      <translation>हर्ट्ज़स्प्रंग–रसेल आरेख (Gaia)  ·  {0} तारे  ·  रंग स्रोत Gaia {1} / XP {2} / कैटलॉग {3}</translation>
+    </message>
+    <message>
+      <source>Main sequence</source>
+      <translation>मुख्य अनुक्रम</translation>
+    </message>
+    <message>
+      <source>White dwarfs</source>
+      <translation>श्वेत वामन</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -57248,6 +57310,70 @@ Gaia XP स्पेक्ट्रल लाइब्रेरी इंस्�
       <source>Distance limits for Custom, in the distance axis units above.</source>
       <translation>Custom के लिए दूरी सीमाएँ, ऊपर की दूरी अक्ष इकाइयों में।</translation>
     </message>
+    <message>
+      <source>Custom axis limits: X is the colour (B−V, or BP − RP with the Gaia background), Y the absolute magnitude (V, or G with the Gaia background).</source>
+      <translation>कस्टम अक्ष सीमाएँ: X रंग है (B−V, या Gaia पृष्ठभूमि के साथ BP − RP), Y निरपेक्ष मैग्निट्यूड (V, या Gaia पृष्ठभूमि के साथ G)।</translation>
+    </message>
+    <message>
+      <source>Default: B−V −0.3 to 2.25 and absolute V −9 to 19 (with the Gaia background, BP − RP −0.6 to 4.6 and absolute G −4 to 17), widened when stars fall outside. Custom: the X and Y limits you set, never widened.</source>
+      <translation>Default: B−V −0.3 से 2.25 और निरपेक्ष V −9 से 19 (Gaia पृष्ठभूमि के साथ BP − RP −0.6 से 4.6 और निरपेक्ष G −4 से 17), तारे बाहर पड़ने पर बढ़ाई जाती हैं। Custom: आपकी तय की गई X और Y सीमाएँ, कभी नहीं बढ़ाई जातीं।</translation>
+    </message>
+    <message>
+      <source>Gaia stars within 100 pc</source>
+      <translation>100 pc के भीतर Gaia तारे</translation>
+    </message>
+    <message>
+      <source>Gaia stars within 100 pc: every Gaia DR4 star within 100 pc with a good parallax, drawn as a density map, and your stars placed on it in Gaia's own terms (absolute G against BP − RP colour). H-R diagram picture: a reference chart behind the stars on B − V axes. Solid black: no background, B − V axes.</source>
+      <translation>100 pc के भीतर Gaia तारे: अच्छे पैरालैक्स वाला 100 pc के भीतर का हर Gaia DR4 तारा, घनत्व मानचित्र के रूप में, और उस पर Gaia की अपनी राशियों (निरपेक्ष G बनाम BP − RP रंग) में आपके तारे। H-R आरेख चित्र: तारों के पीछे एक संदर्भ चार्ट, B − V अक्षों पर। सादा काला: कोई पृष्ठभूमि नहीं, B − V अक्ष।</translation>
+    </message>
+    <message>
+      <source>H-R diagram picture</source>
+      <translation>H-R आरेख चित्र</translation>
+    </message>
+    <message>
+      <source>Interactive page (browser)</source>
+      <translation>इंटरैक्टिव पेज (ब्राउज़र)</translation>
+    </message>
+    <message>
+      <source>Interactive page: the diagram in your browser, with hover details and SIMBAD links. Publication figure: a white-background figure in a window, saved as a 300 dpi PNG or a vector PDF or SVG.</source>
+      <translation>इंटरैक्टिव पेज: आपके ब्राउज़र में आरेख, होवर विवरण और SIMBAD लिंक के साथ। प्रकाशन चित्र: एक विंडो में सफ़ेद पृष्ठभूमि वाला चित्र, 300 dpi PNG या वेक्टर PDF या SVG के रूप में सहेजा जाता है।</translation>
+    </message>
+    <message>
+      <source>Leave out stars whose parallax is less than 5 times its error, where the catalog gives the error (Gaia). A poor parallax scatters a star far up or down the diagram.</source>
+      <translation>उन तारों को छोड़ दें जिनका पैरालैक्स उसकी त्रुटि के 5 गुना से कम है, जहाँ कैटलॉग त्रुटि देता है (Gaia)। ख़राब पैरालैक्स किसी तारे को आरेख में बहुत ऊपर या नीचे बिखेर देता है।</translation>
+    </message>
+    <message>
+      <source>Leave out stars with an uncertain parallax (under 5σ)</source>
+      <translation>अनिश्चित पैरालैक्स वाले तारे छोड़ दें (5σ से कम)</translation>
+    </message>
+    <message>
+      <source>Mark the Sun with a gold star for reference (B−V 0.66, absolute V 4.8; on the Gaia background BP − RP 0.82, absolute G 4.67).</source>
+      <translation>संदर्भ के लिए सूर्य को सुनहरे तारे से चिह्नित करें (B−V 0.66, निरपेक्ष V 4.8; Gaia पृष्ठभूमि पर BP − RP 0.82, निरपेक्ष G 4.67)।</translation>
+    </message>
+    <message>
+      <source>Output:</source>
+      <translation>आउटपुट:</translation>
+    </message>
+    <message>
+      <source>Publication figure (PNG, PDF, SVG)</source>
+      <translation>प्रकाशन चित्र (PNG, PDF, SVG)</translation>
+    </message>
+    <message>
+      <source>Solid black</source>
+      <translation>सादा काला</translation>
+    </message>
+    <message>
+      <source>Blackbody fit: a Planck curve fitted to the star's Gaia XP spectrum, then corrected onto the true-temperature scale with 16,000 nearby Gaia stars (within about 1 % from 2,800 to 9,500 K). Ballesteros: the colour formulas, Curtis et al. (2020) on Gaia BP − RP where the star has it, else Ballesteros on B − V. A star with no XP spectrum, or outside the fit's range, uses the colour formulas either way.</source>
+      <translation>Blackbody fit: तारे के Gaia XP स्पेक्ट्रम पर एक Planck वक्र फ़िट किया जाता है, फिर 16,000 निकटवर्ती Gaia तारों की मदद से वास्तविक तापमान पैमाने पर सुधारा जाता है (2,800 से 9,500 K तक लगभग 1 % के भीतर)। Ballesteros: रंग सूत्र, जहाँ तारे के पास Gaia BP − RP हो वहाँ Curtis et al. (2020), अन्यथा B − V पर Ballesteros। जिस तारे का XP स्पेक्ट्रम नहीं है, या जो फ़िट की सीमा से बाहर है, वह हर हाल में रंग सूत्रों का उपयोग करता है।</translation>
+    </message>
+    <message>
+      <source>Draw stars whose blackbody Teff and colour Teff differ by more than 2× as open triangles. Normal stars agree within a few percent, so a flag means a spectrum that doesn't look like its colour. It does not find carbon stars: most are too red for the blackbody fit. Works only with Gaia XP and the Blackbody Teff option.</source>
+      <translation>जिन तारों का ब्लैकबॉडी Teff और रंग Teff 2× से अधिक अलग हैं उन्हें खुले त्रिभुजों के रूप में बनाएं। सामान्य तारे कुछ प्रतिशत के भीतर मेल खाते हैं, इसलिए त्रिभुज का अर्थ है ऐसा स्पेक्ट्रम जो अपने रंग जैसा नहीं दिखता। यह कार्बन तारे नहीं ढूँढता: अधिकांश ब्लैकबॉडी फ़िट के लिए बहुत लाल हैं। केवल Gaia XP और Blackbody Teff विकल्प के साथ काम करता है।</translation>
+    </message>
+    <message>
+      <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
+      <translation>स्पेक्ट्रल आउटलायर चिह्नित करें (स्पेक्ट्रम का आकार रंग से मेल नहीं खाता)</translation>
+    </message>
   </context>
   <context>
     <name>HaloBGonDialogPro</name>
@@ -57735,6 +57861,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Mosaic Master from the Command Line</source>
       <translation>कमांड लाइन से Mosaic Master</translation>
+    </message>
+    <message>
+      <source>Preferences</source>
+      <translation>वरीयताएँ</translation>
     </message>
   </context>
   <context>
@@ -86201,6 +86331,22 @@ Open the images first (File &gt; Open, or drag files onto SASpro), then click Fr
       <source>None of the {0} target(s) could be aligned to the reference, so nothing was written. Check that the reference shows the same part of the sky as the targets.</source>
       <translation>{0} लक्ष्यों में से कोई भी संदर्भ से संरेखित नहीं हो सका, इसलिए कुछ भी नहीं लिखा गया। जाँचें कि संदर्भ में आकाश का वही भाग है जो लक्ष्यों में है।</translation>
     </message>
+    <message>
+      <source>Stall watchdog. If no frame finishes within this time, the
+unfinished frames are abandoned and marked as alignment
+failures so the run can finish. While frames are being
+matched they first get one more try with fresh workers.
+This is not a per-frame limit: a slow frame is fine as long
+as others keep completing. Raise for very large frames
+(6000+ px wide) or crowded fields.</source>
+      <translation>रुकावट वॉचडॉग। यदि इस समय के भीतर कोई फ़्रेम पूरा नहीं होता, तो
+अधूरे फ़्रेम छोड़ दिए जाते हैं और संरेखण विफलता के रूप में चिह्नित
+किए जाते हैं ताकि रन पूरा हो सके। जब फ़्रेम का मिलान हो रहा हो, तब
+उन्हें पहले नए वर्कर के साथ एक और प्रयास मिलता है।
+यह प्रति-फ़्रेम सीमा नहीं है: धीमा फ़्रेम ठीक है जब तक
+अन्य पूरे होते रहें। बहुत बड़े फ़्रेम
+(6000+ px चौड़े) या भीड़ वाले फ़ील्ड के लिए बढ़ाएँ।</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikes</name>
@@ -109451,6 +109597,39 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
       <translation>किनारे के दोनों पक्ष रखें: ऋणात्मक परिणाम काले होने के बजाय धनात्मक हो जाते हैं। इसे किनारों वाले कर्नेल (Sobel, लाप्लासियन) के साथ उपयोग करें, उदाहरण के लिए किनारों का मास्क बनाने के लिए।</translation>
+    </message>
+  </context>
+  <context>
+    <name>WIMIHRGaia</name>
+    <message>
+      <source>Background: Gaia {0}, {1:,} stars within 100 pc (parallax better than 10σ)</source>
+      <translation>पृष्ठभूमि: Gaia {0}, 100 pc के भीतर {1:,} तारे (पैरालैक्स 10σ से बेहतर)</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>बंद करें</translation>
+    </message>
+    <message>
+      <source>Could not save the figure:
+{0}</source>
+      <translation>चित्र सहेजा नहीं जा सका:
+{0}</translation>
+    </message>
+    <message>
+      <source>H-R Diagram: Publication Figure</source>
+      <translation>H-R आरेख: प्रकाशन चित्र</translation>
+    </message>
+    <message>
+      <source>Save Figure</source>
+      <translation>चित्र सहेजें</translation>
+    </message>
+    <message>
+      <source>Save Figure…</source>
+      <translation>चित्र सहेजें…</translation>
+    </message>
+    <message>
+      <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
+      <translation>चित्र को 300 dpi PNG, या वेक्टर PDF या SVG के रूप में सहेजें।</translation>
     </message>
   </context>
 </TS>

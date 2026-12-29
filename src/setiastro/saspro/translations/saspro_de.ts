@@ -27316,6 +27316,32 @@ Zoomen: Scrollen zoomt. Ziehen Sie das Bild, um es zu verschieben.
 Verschieben: Scrollen verschiebt das Bild. Zum Zoomen die Pinch-Geste verwenden oder beim Scrollen Strg gedrückt halten.
 Ein Mausrad zoomt immer.</translation>
     </message>
+    <message>
+      <source>Mouse wheel changes values:</source>
+      <translation>Mausrad ändert Werte:</translation>
+    </message>
+    <message>
+      <source>After clicking the control</source>
+      <translation>Nach einem Klick auf das Bedienelement</translation>
+    </message>
+    <message>
+      <source>Whenever the pointer is over it</source>
+      <translation>Immer, wenn der Zeiger darüber ist</translation>
+    </message>
+    <message>
+      <source>What the mouse wheel does over a number box, drop-down list or slider.
+After clicking the control: the wheel changes the value only once you have clicked
+the control (or reached it with Tab). Until then it scrolls the panel, so scrolling
+past a setting can't change it.
+Whenever the pointer is over it: the wheel changes any control under the pointer,
+as in earlier versions.</source>
+      <translation>Was das Mausrad über einem Zahlenfeld, einer Auswahlliste oder einem Schieberegler bewirkt.
+Nach einem Klick auf das Bedienelement: Das Mausrad ändert den Wert erst, wenn Sie das
+Bedienelement angeklickt (oder mit Tab erreicht) haben. Bis dahin scrollt es den Bereich,
+sodass Scrollen über eine Einstellung hinweg sie nicht ändern kann.
+Immer, wenn der Zeiger darüber ist: Das Mausrad ändert jedes Bedienelement unter dem Zeiger,
+wie in früheren Versionen.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -45491,6 +45517,42 @@ Die Kleinkörpersuche, die tiefe VizieR-Suche und die Ergänzung mit lokalem Gai
       <source>— (no image loaded)</source>
       <translation>— (kein Bild geladen)</translation>
     </message>
+    <message>
+      <source>  ·  {0} left out (parallax under 5σ)</source>
+      <translation>  ·  {0} ausgelassen (Parallaxe unter 5σ)</translation>
+    </message>
+    <message>
+      <source>Absolute G magnitude</source>
+      <translation>Absolute G-Helligkeit</translation>
+    </message>
+    <message>
+      <source>Absolute G magnitude (mag)</source>
+      <translation>Absolute G-Helligkeit (mag)</translation>
+    </message>
+    <message>
+      <source>BP − RP colour</source>
+      <translation>BP − RP-Farbe</translation>
+    </message>
+    <message>
+      <source>BP − RP colour (mag)</source>
+      <translation>BP − RP-Farbe (mag)</translation>
+    </message>
+    <message>
+      <source>Giants</source>
+      <translation>Riesen</translation>
+    </message>
+    <message>
+      <source>Hertzsprung–Russell Diagram (Gaia)  ·  {0} stars  ·  colour from Gaia {1} / XP {2} / catalog {3}</source>
+      <translation>Hertzsprung-Russell-Diagramm (Gaia)  ·  {0} Sterne  ·  Farbe aus Gaia {1} / XP {2} / Katalog {3}</translation>
+    </message>
+    <message>
+      <source>Main sequence</source>
+      <translation>Hauptreihe</translation>
+    </message>
+    <message>
+      <source>White dwarfs</source>
+      <translation>Weiße Zwerge</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -57445,6 +57507,70 @@ Erfordert eine installierte Gaia-XP-Spektralbibliothek.</translation>
       <source>Distance limits for Custom, in the distance axis units above.</source>
       <translation>Entfernungsgrenzen für Custom, in den oben gewählten Einheiten der Entfernungsachse.</translation>
     </message>
+    <message>
+      <source>Custom axis limits: X is the colour (B−V, or BP − RP with the Gaia background), Y the absolute magnitude (V, or G with the Gaia background).</source>
+      <translation>Benutzerdefinierte Achsengrenzen: X ist die Farbe (B−V, oder BP − RP mit dem Gaia-Hintergrund), Y die absolute Helligkeit (V, oder G mit dem Gaia-Hintergrund).</translation>
+    </message>
+    <message>
+      <source>Default: B−V −0.3 to 2.25 and absolute V −9 to 19 (with the Gaia background, BP − RP −0.6 to 4.6 and absolute G −4 to 17), widened when stars fall outside. Custom: the X and Y limits you set, never widened.</source>
+      <translation>Default: B−V −0.3 bis 2.25 und absolute V −9 bis 19 (mit dem Gaia-Hintergrund BP − RP −0.6 bis 4.6 und absolute G −4 bis 17), erweitert, wenn Sterne außerhalb liegen. Custom: die von Ihnen gesetzten X- und Y-Grenzen, nie erweitert.</translation>
+    </message>
+    <message>
+      <source>Gaia stars within 100 pc</source>
+      <translation>Gaia-Sterne innerhalb von 100 pc</translation>
+    </message>
+    <message>
+      <source>Gaia stars within 100 pc: every Gaia DR4 star within 100 pc with a good parallax, drawn as a density map, and your stars placed on it in Gaia's own terms (absolute G against BP − RP colour). H-R diagram picture: a reference chart behind the stars on B − V axes. Solid black: no background, B − V axes.</source>
+      <translation>Gaia-Sterne innerhalb von 100 pc: jeder Gaia-DR4-Stern innerhalb von 100 pc mit guter Parallaxe, als Dichtekarte gezeichnet, und Ihre Sterne darauf in Gaias eigenen Größen (absolute G-Helligkeit gegen BP − RP-Farbe). H-R-Diagrammbild: ein Referenzdiagramm hinter den Sternen, mit B − V-Achsen. Einfarbig schwarz: kein Hintergrund, B − V-Achsen.</translation>
+    </message>
+    <message>
+      <source>H-R diagram picture</source>
+      <translation>H-R-Diagrammbild</translation>
+    </message>
+    <message>
+      <source>Interactive page (browser)</source>
+      <translation>Interaktive Seite (Browser)</translation>
+    </message>
+    <message>
+      <source>Interactive page: the diagram in your browser, with hover details and SIMBAD links. Publication figure: a white-background figure in a window, saved as a 300 dpi PNG or a vector PDF or SVG.</source>
+      <translation>Interaktive Seite: das Diagramm in Ihrem Browser, mit Details beim Überfahren und SIMBAD-Links. Publikationsgrafik: eine Grafik mit weißem Hintergrund in einem Fenster, gespeichert als PNG mit 300 dpi oder als Vektor-PDF oder -SVG.</translation>
+    </message>
+    <message>
+      <source>Leave out stars whose parallax is less than 5 times its error, where the catalog gives the error (Gaia). A poor parallax scatters a star far up or down the diagram.</source>
+      <translation>Sterne auslassen, deren Parallaxe kleiner als das 5-Fache ihres Fehlers ist, sofern der Katalog den Fehler angibt (Gaia). Eine schlechte Parallaxe verschiebt einen Stern weit nach oben oder unten im Diagramm.</translation>
+    </message>
+    <message>
+      <source>Leave out stars with an uncertain parallax (under 5σ)</source>
+      <translation>Sterne mit unsicherer Parallaxe auslassen (unter 5σ)</translation>
+    </message>
+    <message>
+      <source>Mark the Sun with a gold star for reference (B−V 0.66, absolute V 4.8; on the Gaia background BP − RP 0.82, absolute G 4.67).</source>
+      <translation>Die Sonne zur Orientierung mit einem goldenen Stern markieren (B−V 0.66, absolute V 4.8; auf dem Gaia-Hintergrund BP − RP 0.82, absolute G 4.67).</translation>
+    </message>
+    <message>
+      <source>Output:</source>
+      <translation>Ausgabe:</translation>
+    </message>
+    <message>
+      <source>Publication figure (PNG, PDF, SVG)</source>
+      <translation>Publikationsgrafik (PNG, PDF, SVG)</translation>
+    </message>
+    <message>
+      <source>Solid black</source>
+      <translation>Einfarbig schwarz</translation>
+    </message>
+    <message>
+      <source>Blackbody fit: a Planck curve fitted to the star's Gaia XP spectrum, then corrected onto the true-temperature scale with 16,000 nearby Gaia stars (within about 1 % from 2,800 to 9,500 K). Ballesteros: the colour formulas, Curtis et al. (2020) on Gaia BP − RP where the star has it, else Ballesteros on B − V. A star with no XP spectrum, or outside the fit's range, uses the colour formulas either way.</source>
+      <translation>Blackbody fit: eine Planck-Kurve, an das Gaia-XP-Spektrum des Sterns angepasst und dann mit 16.000 nahen Gaia-Sternen auf die echte Temperaturskala korrigiert (auf etwa 1 % genau von 2.800 bis 9.500 K). Ballesteros: die Farbformeln, Curtis et al. (2020) auf Gaia BP − RP, wo der Stern es hat, sonst Ballesteros auf B − V. Ein Stern ohne XP-Spektrum oder außerhalb des Fit-Bereichs nutzt in jedem Fall die Farbformeln.</translation>
+    </message>
+    <message>
+      <source>Draw stars whose blackbody Teff and colour Teff differ by more than 2× as open triangles. Normal stars agree within a few percent, so a flag means a spectrum that doesn't look like its colour. It does not find carbon stars: most are too red for the blackbody fit. Works only with Gaia XP and the Blackbody Teff option.</source>
+      <translation>Sterne, deren Schwarzkörper-Teff und Farb-Teff sich um mehr als das 2-Fache unterscheiden, als offene Dreiecke zeichnen. Normale Sterne stimmen auf wenige Prozent überein, ein Dreieck bedeutet also ein Spektrum, das nicht zu seiner Farbe passt. Kohlenstoffsterne findet es nicht: Die meisten sind zu rot für den Schwarzkörper-Fit. Funktioniert nur mit Gaia XP und der Option Blackbody-Teff.</translation>
+    </message>
+    <message>
+      <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
+      <translation>Spektrale Ausreißer markieren (Spektrumform passt nicht zur Farbe)</translation>
+    </message>
   </context>
   <context>
     <name>HaloBGonDialogPro</name>
@@ -57932,6 +58058,10 @@ Direkt auf einem Bild ablegen, um sie ohne Dialog anzuwenden.</translation>
     <message>
       <source>Mosaic Master from the Command Line</source>
       <translation>Mosaic Master über die Kommandozeile</translation>
+    </message>
+    <message>
+      <source>Preferences</source>
+      <translation>Einstellungen</translation>
     </message>
   </context>
   <context>
@@ -86560,6 +86690,22 @@ Open the images first (File &gt; Open, or drag files onto SASpro), then click Fr
       <source>None of the {0} target(s) could be aligned to the reference, so nothing was written. Check that the reference shows the same part of the sky as the targets.</source>
       <translation>Keines der {0} Ziele konnte an der Referenz ausgerichtet werden, daher wurde nichts geschrieben. Prüfen Sie, ob die Referenz denselben Himmelsausschnitt zeigt wie die Ziele.</translation>
     </message>
+    <message>
+      <source>Stall watchdog. If no frame finishes within this time, the
+unfinished frames are abandoned and marked as alignment
+failures so the run can finish. While frames are being
+matched they first get one more try with fresh workers.
+This is not a per-frame limit: a slow frame is fine as long
+as others keep completing. Raise for very large frames
+(6000+ px wide) or crowded fields.</source>
+      <translation>Stillstandswächter. Wird innerhalb dieser Zeit kein Frame fertig, werden die
+unfertigen Frames aufgegeben und als Ausrichtungsfehler markiert,
+damit der Lauf enden kann. Während die Frames abgeglichen werden,
+erhalten sie zuvor einen weiteren Versuch mit frischen Workern.
+Dies ist kein Limit pro Frame: Ein langsamer Frame ist in Ordnung,
+solange andere fertig werden. Erhöhen für sehr große Frames
+(über 6000 px breit) oder dichte Felder.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikes</name>
@@ -109997,6 +110143,39 @@ Gleicher Linienfluss — gleicher Emissionslinienfluss durch jeden Filter ergibt
     <message>
       <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
       <translation>Beide Seiten einer Kante behalten: Negative Ergebnisse werden positiv statt schwarz. Verwenden Sie es mit Kanten-Kerneln (Sobel, Laplace), zum Beispiel um eine Kantenmaske zu erstellen.</translation>
+    </message>
+  </context>
+  <context>
+    <name>WIMIHRGaia</name>
+    <message>
+      <source>Background: Gaia {0}, {1:,} stars within 100 pc (parallax better than 10σ)</source>
+      <translation>Hintergrund: Gaia {0}, {1:,} Sterne innerhalb von 100 pc (Parallaxe besser als 10σ)</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Schließen</translation>
+    </message>
+    <message>
+      <source>Could not save the figure:
+{0}</source>
+      <translation>Die Grafik konnte nicht gespeichert werden:
+{0}</translation>
+    </message>
+    <message>
+      <source>H-R Diagram: Publication Figure</source>
+      <translation>H-R-Diagramm: Publikationsgrafik</translation>
+    </message>
+    <message>
+      <source>Save Figure</source>
+      <translation>Grafik speichern</translation>
+    </message>
+    <message>
+      <source>Save Figure…</source>
+      <translation>Grafik speichern…</translation>
+    </message>
+    <message>
+      <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
+      <translation>Die Grafik als PNG mit 300 dpi oder als Vektor-PDF oder -SVG speichern.</translation>
     </message>
   </context>
 </TS>

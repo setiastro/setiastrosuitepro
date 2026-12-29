@@ -1531,6 +1531,9 @@ class StarRecord:
     gmag: Optional[float]
     ruwe: Optional[float]
     astrometric_params_solved: Optional[int]
+    # DR4 tiers carry these; DR3 tiers have no such columns and leave them None
+    bp_rp: Optional[float] = None
+    parallax_error: Optional[float] = None
 
 
 class GaiaAstrometricLibrary(_ReleaseTracking):
@@ -1553,6 +1556,7 @@ class GaiaAstrometricLibrary(_ReleaseTracking):
         self._connections: Dict[str, sqlite3.Connection] = {}
         self._releases: Dict[str, str] = {}
         self._epochs: Dict[str, float] = {}      # fallback for a NULL ref_epoch
+        self._colour_cols: Dict[str, str] = {}   # per file: "bp_rp, parallax_error" or NULLs
         self._zone_height_deg = 1.0
         self._open_installed()
 
@@ -1574,6 +1578,12 @@ class GaiaAstrometricLibrary(_ReleaseTracking):
                     self._connections[fname] = conn
                     self._note_release(fname, conn)
                     self._epochs[fname] = fallback_epoch_of_connection(conn)
+                    try:
+                        cols = {r[1] for r in conn.execute("PRAGMA table_info(stars)")}
+                    except Exception:
+                        cols = set()
+                    self._colour_cols[fname] = ", ".join(
+                        c if c in cols else "NULL" for c in ("bp_rp", "parallax_error"))
                     try:
                         row = conn.execute(
                             "SELECT value FROM metadata WHERE key='zone_height_deg'"
@@ -1599,11 +1609,13 @@ class GaiaAstrometricLibrary(_ReleaseTracking):
         self._connections.clear()
         self._releases.clear()
         self._epochs.clear()
+        self._colour_cols.clear()
 
     def close_file(self, filename: str):
         conn = self._connections.pop(filename, None)
         self._releases.pop(filename, None)
         self._epochs.pop(filename, None)
+        self._colour_cols.pop(filename, None)
         if conn:
             try:
                 conn.close()
@@ -1658,13 +1670,14 @@ class GaiaAstrometricLibrary(_ReleaseTracking):
         # them, so the loop costs nothing next to what it saves.
         for fname, conn in self._connections.items():
             epoch = self._epochs.get(fname, 2016.0)
+            extra = self._colour_cols.get(fname, "NULL, NULL")
             for r_lo, r_hi in ra_ranges:
                 for zone in range(zone_lo, zone_hi + 1):
                     try:
                         sql = (
                             "SELECT source_id, ra, dec, pmra, pmdec, parallax, "
                             "COALESCE(ref_epoch, ?), phot_g_mean_mag, ruwe, "
-                            "astrometric_params_solved "
+                            "astrometric_params_solved, " + extra + " "
                             "FROM stars WHERE dec_zone = ? "
                             "AND ra BETWEEN ? AND ?" + mag_clause
                         )
@@ -1680,6 +1693,7 @@ class GaiaAstrometricLibrary(_ReleaseTracking):
                                 pmra=row[3], pmdec=row[4], parallax=row[5],
                                 ref_epoch=row[6], gmag=row[7], ruwe=row[8],
                                 astrometric_params_solved=row[9],
+                                bp_rp=row[10], parallax_error=row[11],
                             ))
                     except Exception:
                         continue

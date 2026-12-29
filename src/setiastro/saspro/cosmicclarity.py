@@ -1118,6 +1118,34 @@ class CosmicClarityDialogPro(QDialog):
             "spikes stay straight out to their tips. The bright part of a spike is sharpened as "
             "usual. For linear images; when no spikes are found, nothing changes."))
         sh.addWidget(self.chk_ai5_spike, 9, 0, 1, 2)
+        # Cosmic Clarity 5: Standard or Lite, for Correct and for Sharpen (Frank 2026-12-29: "we need the
+        # option for correct and sharpen obviously"). Each row takes an AI4 row's place in the grid (the
+        # Correction Model and Sharpening Mode rows, never shown with AI5), and is shown only where its Lite
+        # model is on this computer and the run uses that network (_apply_ai5_visibility).
+        self.lbl_ai5_correct_model = QLabel(self.tr("Correct Model:"))
+        self.cmb_ai5_correct_model = QComboBox()
+        self.lbl_ai5_sharpen_model = QLabel(self.tr("Sharpen Model:"))
+        self.cmb_ai5_sharpen_model = QComboBox()
+        for _cmb in (self.cmb_ai5_correct_model, self.cmb_ai5_sharpen_model):
+            _cmb.addItem(self.tr("Standard"), "standard")
+            _cmb.addItem(self.tr("Lite (faster)"), "lite")
+        tip = self.tr(
+            "Standard: the full Cosmic Clarity 5 Correct model.\n"
+            "Lite: a smaller, faster model for slower computers (the network takes under half the time "
+            "on a CPU). It corrects less than Standard: strongly stretched corner stars come out less "
+            "round, and bright stars a little dimmer at the centre.")
+        self.lbl_ai5_correct_model.setToolTip(tip)
+        self.cmb_ai5_correct_model.setToolTip(tip)
+        tip = self.tr(
+            "Standard: the full Cosmic Clarity 5 Sharpen model.\n"
+            "Lite: a smaller, faster model for slower computers (the network takes under half the time "
+            "on a CPU). Stars are sharpened as by Standard; nebula and galaxy detail a little less.")
+        self.lbl_ai5_sharpen_model.setToolTip(tip)
+        self.cmb_ai5_sharpen_model.setToolTip(tip)
+        sh.addWidget(self.lbl_ai5_correct_model, 1, 0)
+        sh.addWidget(self.cmb_ai5_correct_model, 1, 1)
+        sh.addWidget(self.lbl_ai5_sharpen_model, 2, 0)
+        sh.addWidget(self.cmb_ai5_sharpen_model, 2, 1)
         # The amount sliders' tooltips, per generation (_apply_ai5_visibility swaps them).
         self._tip_amt_ai4 = (self.sld_st_amt.toolTip(), self.sld_nst_amt.toolTip())
         self._tip_amt_ai5 = (
@@ -1208,7 +1236,7 @@ class CosmicClarityDialogPro(QDialog):
         tip = self.tr(
             "Standard: the full Cosmic Clarity 5 Denoise models, with every Denoise Option.\n"
             "Lite: a smaller, faster model for slower computers (about twice as fast on a CPU). "
-            "It has the Normal option only.")
+            "It has the Normal and Luminance / Color options only.")
         self.lbl_ai5_dn_model.setToolTip(tip)
         self.cmb_ai5_dn_model.setToolTip(tip)
         dn.addWidget(self.lbl_ai5_dn_model, 4, 0)
@@ -1838,6 +1866,8 @@ class CosmicClarityDialogPro(QDialog):
         self.cmb_ai5_dn_model.currentIndexChanged.connect(self._mode_changed)
         for _sig in ((self.chk_ai5_spike.toggled, self.cmb_ai5_dn.currentIndexChanged,
                       self.cmb_ai5_dn_model.currentIndexChanged,
+                      self.cmb_ai5_correct_model.currentIndexChanged,
+                      self.cmb_ai5_sharpen_model.currentIndexChanged,
                       self.sp_ai5_scale.valueChanged, self.sp_ai5_snr.valueChanged,
                       self.sld_dust_strength.valueChanged, self.cmb_dust_corr.currentIndexChanged,
                       self.chk_dust_map.toggled, self.sld_sr_grain.valueChanged,
@@ -2251,6 +2281,7 @@ class CosmicClarityDialogPro(QDialog):
         """The saved Cosmic Clarity 5 settings (signals blocked: nothing saves while loading)."""
         s = QSettings()
         widgets = [self.chk_ai5_spike, self.cmb_ai5_dn, self.cmb_ai5_dn_model, self.sp_ai5_scale, self.sp_ai5_snr,
+                   self.cmb_ai5_correct_model, self.cmb_ai5_sharpen_model,
                    self.sld_dust_strength, self.cmb_dust_corr, self.chk_dust_map, self.sld_sr_grain,
                    self.cmb_pl_blur, self.sp_pl_px, self.sld_pl_amount]
         for w in widgets:
@@ -2265,6 +2296,10 @@ class CosmicClarityDialogPro(QDialog):
                     return default
 
             self.chk_ai5_spike.setChecked(s.value("cc/ai5_spike_rule", True, type=bool))
+            self.cmb_ai5_correct_model.setCurrentIndex(
+                1 if s.value("cc/ai5_correct_lite", False, type=bool) else 0)
+            self.cmb_ai5_sharpen_model.setCurrentIndex(
+                1 if s.value("cc/ai5_sharpen_lite", False, type=bool) else 0)
             _opt = str(s.value("cc/ai5_denoise_mode", "normal"))
             # Normal has one amount since 2026-12-29. Settings saved before that with two different amounts
             # under Normal open as Luminance / Color: the same run, nothing a user set is lost.
@@ -2301,6 +2336,8 @@ class CosmicClarityDialogPro(QDialog):
             return          # a shortcut or script run never changes the user's saved settings
         s = QSettings()
         s.setValue("cc/ai5_spike_rule", self.chk_ai5_spike.isChecked())
+        s.setValue("cc/ai5_correct_lite", self.cmb_ai5_correct_model.currentData() == "lite")
+        s.setValue("cc/ai5_sharpen_lite", self.cmb_ai5_sharpen_model.currentData() == "lite")
         s.setValue("cc/ai5_denoise_mode", str(self.cmb_ai5_dn.currentData()))
         s.setValue("cc/ai5_denoise_one_amount", True)   # saved by a version whose Normal has one amount
         s.setValue("cc/ai5_denoise_lite", self.cmb_ai5_dn_model.currentData() == "lite")
@@ -2319,6 +2356,12 @@ class CosmicClarityDialogPro(QDialog):
     def _ai5_lite_on(self) -> bool:
         """Cosmic Clarity 5 Denoise runs its Lite model: it is chosen, and it is on this computer."""
         return bool(self.cmb_ai5_dn_model.currentData() == "lite" and _ai5_model_here("denoise_lite"))
+
+    def _ai5_sh_lite(self, kind: str) -> bool:
+        """Cosmic Clarity 5 runs its Lite Correct / Lite Sharpen model (kind 'correct' / 'sharpen'): it is
+        chosen, and it is on this computer."""
+        cmb = self.cmb_ai5_correct_model if kind == "correct" else self.cmb_ai5_sharpen_model
+        return bool(cmb.currentData() == "lite" and _ai5_model_here(kind + "_lite"))
 
     def _ai5_dn_only_normal(self, only: bool):
         """The Lite model has the Normal run only (Frank 2026-12-28: "we disable banding/freq/walking if
@@ -2357,6 +2400,13 @@ class CosmicClarityDialogPro(QDialog):
             for w in (self.lbl_st_amt, self.sld_st_amt, self.lbl_nst_amt, self.sld_nst_amt):
                 w.setVisible(not correct_only)
         self.chk_ai5_spike.setVisible(ai5_sh)   # Correct Only runs the far-spike rule too (12-19)
+        # Standard or Lite, for each network this run uses, where its Lite model is on this computer
+        c_lite = ai5_sh and not self.rb_sharpen_only.isChecked() and _ai5_model_here("correct_lite")
+        s_lite = ai5_sh and not correct_only and _ai5_model_here("sharpen_lite")
+        for w in (self.lbl_ai5_correct_model, self.cmb_ai5_correct_model):
+            w.setVisible(c_lite)
+        for w in (self.lbl_ai5_sharpen_model, self.cmb_ai5_sharpen_model):
+            w.setVisible(s_lite)
         tips = self._tip_amt_ai5 if ai5_sh else self._tip_amt_ai4
         for w in (self.lbl_st_amt, self.sld_st_amt):
             w.setToolTip(tips[0])
@@ -3118,6 +3168,10 @@ class CosmicClarityDialogPro(QDialog):
             self.ai_picker.set_ai5(str(p.get("ai_version") or "AI4").strip().upper() == "AI5")
         if _has("ai5_spike_rule"):
             self.chk_ai5_spike.setChecked(bool(p.get("ai5_spike_rule", True)))
+        if _has("ai5_correct_lite"):
+            self.cmb_ai5_correct_model.setCurrentIndex(1 if bool(p.get("ai5_correct_lite", False)) else 0)
+        if _has("ai5_sharpen_lite"):
+            self.cmb_ai5_sharpen_model.setCurrentIndex(1 if bool(p.get("ai5_sharpen_lite", False)) else 0)
         if _has("ai5_denoise_lite"):        # before the option: Lite holds the option at Normal
             self.cmb_ai5_dn_model.setCurrentIndex(1 if bool(p.get("ai5_denoise_lite", False)) else 0)
         if _has("ai5_denoise_mode"):
@@ -3273,6 +3327,8 @@ class CosmicClarityDialogPro(QDialog):
                     ) if (getattr(self, "_correct_available", False) or ai5) else "sharpen_only"
                 ),
                 "ai5_spike_rule": self.chk_ai5_spike.isChecked(),
+                "ai5_correct_lite": self._ai5_sh_lite("correct"),
+                "ai5_sharpen_lite": self._ai5_sh_lite("sharpen"),
 
                 # sharpen compatibility controls
                 "sharpen_execution_mode": "compatibility" if compat else "auto",

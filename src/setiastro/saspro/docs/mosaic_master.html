@@ -143,7 +143,7 @@ Drop your panel files on the <b>Panels</b> list (or use <b>+ Files</b> / <b>+ Vi
 <h2 id="s6">6. Brightness</h2>
 <p>How panel brightness is matched:</p>
 <ul>
-  <li><b>Standard</b> (default) &mdash; two stages. <b>Sky level match</b> (&sect;15.10): each panel's sky is measured by tiled sigma-clipping (darkest 15% of tiles, luminance-ranked so all channels sample the same sky) and shifted onto the reference panel's sky. <b>Overlap fit</b> (&sect;15.11): after reprojection, each panel is fitted to the mosaic built so far with a linear match pivoted on the sky level (the hero equation). A gain outside 0.5&ndash;2 is rejected as a failed fit, and an overlap under 5000 pixels keeps the sky match only.</li>
+  <li><b>Standard</b> (default) &mdash; two stages. <b>Sky level match</b> (&sect;15.10): each panel's sky is measured by tiled sigma-clipping (darkest 15% of tiles, luminance-ranked so all channels sample the same sky) and shifted onto the reference panel's sky. <b>Overlap fit</b> (&sect;15.11): after reprojection, each panel is fitted to the mosaic built so far with a linear match pivoted on the sky level (the hero equation). A gain outside 0.5&ndash;2 is rejected as a failed fit unless the overlap itself proves it (&sect;15.11), and an overlap under 5000 pixels keeps the sky match only.</li>
   <li><b>Advanced &mdash; all overlaps at once</b> &mdash; Standard fits each panel against the mosaic built so far, one after another, so a small error in one panel passes to the next and the result depends on the panel order. Advanced matches every panel from <i>all</i> of its overlaps at once: a gain about the sky level and a smooth background plane per panel and colour channel, solved jointly with the reference panel fixed (&sect;15.23). Errors don't chain, and panels from different nights or altitudes get their background tilts matched too. Worth it for grids of four or more panels and multi-night mosaics. The mosaic is built twice (the aligned panels are kept on disk in between, in the system temp folder, deleted when the build ends), so it takes longer and needs free disk space about the size of your panels. The log lists each overlap's brightness difference before and after and each panel's gain, offset and tilt.</li>
   <li><b>Off</b> &mdash; panels are blended as they are.</li>
 </ul>
@@ -318,9 +318,13 @@ CD2_2 = -s cos(&theta;)</div>
 <p>with <code>R</code> the running mosaic estimate at the overlap pixels, <code>S</code> the new panel's reprojected pixels, and <code>p</code> the common sky level (set to <code>&mu;_ref</code> because Stage 1 already shifted both to that pivot). Applied as:</p>
 <div class="matheq">\mathrm{out} = (\mathrm{src} - p) \cdot a + p + b</div>
 <p>Why pivot on sky: in a non-pivoted <code>R &asymp; a&middot;S + b</code> fit, <code>a</code> and <code>b</code> are correlated. A gain error attributed to <code>a</code> leaks into <code>b</code> and vice versa. Pivoting on the sky level separates them: <code>a</code> acts only on signal above sky (where it belongs &mdash; linear detector gain), <code>b</code> acts only on residual sky offset (where it belongs &mdash; any imperfection left from the Stage 1 pedestal match).</p>
-<p>The gain is clamped to prevent pathological fits:</p>
-<div class="matheq">a_{\mathrm{out}} = \mathrm{clip}(a,\;0.05,\;20)</div>
-<p>If the gain gets clamped, SASpro logs it. A clamped gain is almost always a sign of insufficient overlap or heavy contamination in the overlap region, and the clamp prevents a wildly wrong fit from catastrophically dimming or brightening the panel.</p>
+<p>A gain far from 1 is usually a failed fit (too little overlap, or heavy contamination in it), so it is not applied without proof:</p>
+<ul>
+  <li>A gain between 0.5 and 2 is applied.</li>
+  <li>A gain outside 0.5&ndash;2 is applied only when the overlap proves it: the blocks the fit kept lie on a straight line (squared correlation of at least 0.95), there are at least 64 of them, and they are at least half of all the blocks. The gain must also lie between 0.01 and 100.</li>
+  <li>Any other gain is rejected, not clamped: the panel keeps a gain of 1 and only the offset is applied. A clamped gain would still be a wrong number. SASpro logs the rejection.</li>
+</ul>
+<p>A gain far from 1 can be real. File &rarr; Open scales every image to its own 0&ndash;1 range, so panels in calibrated units, such as space-telescope images in MJy/sr, differ by the brightest star in each panel. On three Roman sky cells of NGC&nbsp;1433 the true ratios within one filter ran from 0.42 to 1.17, and the fit found every one of the 14 (7 filters) to within 1.3%.</p>
 
 <h3 id="s15_12">15.12 Block-mean reduction</h3>
 <p>The overlap gain fit is <i>not</i> done per-pixel. A sky-dominated overlap has pathologically low signal variance &mdash; most of the pixel-to-pixel variation is read noise and sky noise, not actual signal. An OLS slope on per-pixel data is attenuated by:</p>
@@ -342,7 +346,8 @@ CD2_2 = -s cos(&theta;)</div>
 <p>Linear astronomical panels and stretched (display-scaled) panels can look the same at first glance but have wildly different pixel distributions: a linear panel's MAD is pathologically tiny (order 1e-3) because almost all pixels sit near the sky floor; a stretched panel's MAD is 1&ndash;2 orders of magnitude higher. Normalization cannot blend across those scales &mdash; a gain fit between a linear source and a stretched reference would produce a huge <code>a</code> that distorts stars.</p>
 <p>SASpro computes per-panel MAD using the exact algorithm from the Histogram tool (median absolute deviation of finite-pixel values, subsampled to 5M pixels with a seeded RNG on very large panels, averaged across colour channels). If the max/min ratio across panels exceeds 8&times;:</p>
 <div class="matheq">\frac{\max_i(\mathrm{MAD}_i)}{\min_i(\mathrm{MAD}_i)} > 8</div>
-<p>SASpro prompts the user with a plain-language warning (&ldquo;Looks like you've mixed linear and stretched panels&rdquo;), lists the panels' MAD values with the names, and asks whether to continue. The 8&times; threshold is a judgement call &mdash; consistently-stretched panel sets tend to have MADs within 2&times; of each other, so 8&times; is firmly in &ldquo;something's off&rdquo; territory.</p>
+<p>SASpro then checks whether a stretch is the cause, because a wide gap alone does not prove one. Linear panels show the same gap when they are on different scales (&sect;15.11), and when one panel holds the object and the next mostly sky: three linear Roman sky cells of NGC&nbsp;1433 read 9.5&times; apart on one common scale. So each panel is put to SASpro's linear-or-stretched test, which reads the highlights: how far the brightest 1% of the panel sits above its median. A stretch lifts that far above what linear data shows. Only when a panel that reads linear sits beside one that does not does SASpro prompt.</p>
+<p>The prompt is a plain-language warning (&ldquo;Looks like you've mixed linear and stretched panels&rdquo;) that asks whether to continue; <b>Show details</b> lists each panel's MAD and how it reads (linear, stretched or unsure). The 8&times; threshold is a judgement call &mdash; consistently-stretched panel sets tend to have MADs within 2&times; of each other, so 8&times; is firmly in &ldquo;something's off&rdquo; territory.</p>
 
 <h3 id="s15_15">15.15 Seam feathering</h3>
 <p>Overlapping panels are blended by a <b>distance-transform feather</b>. For each panel's coverage mask:</p>
@@ -426,7 +431,7 @@ CD2_2 = -s cos(&theta;)</div>
   <li><b>Sky-only overlaps.</b> A pair informs a gain only if its blocks pin that gain to better than 2% (its standard error). An overlap of empty sky constrains offsets and planes only.</li>
   <li><b>Tilts need bracketing.</b> A plane slope is fitted only along an axis where the panel's overlaps lie on both sides of its centre. A panel with one overlap (the end of a strip) keeps no tilt along that axis: from one thin strip a slope can't be told apart from curvature, and it would be extrapolated across the whole panel.</li>
   <li><b>Priors.</b> Weak pulls of the gain toward 1 and the slopes toward 0 decide only what the overlaps leave open.</li>
-  <li><b>Gain limits.</b> A gain outside 0.5&ndash;2 is rejected (held at 1 and re-solved), never clamped.</li>
+  <li><b>Gain limits.</b> A gain outside 0.5&ndash;2 is rejected (held at 1 and re-solved), never clamped, unless the panel's own overlaps prove it by the rule of &sect;15.11.</li>
 </ul>
 <p>The second pass rebuilds the mosaic from the stored panels with the solved corrections and the same feather weights. In synthetic 3&times;3 tests with different gains, offsets and tilts per panel, the large-scale error against the true sky was about 4&times; smaller than with the one-by-one Stage&nbsp;2 match.</p>
 

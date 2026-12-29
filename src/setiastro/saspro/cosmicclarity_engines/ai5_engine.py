@@ -74,11 +74,22 @@ DN_NORMAL_MODEL = "deep_denoise_normal_AI5.pth"
 # caller asks for it and the file is on this computer (denoise_lite_model); a run without it is the standard Normal.
 DN_LITE_MODEL = "deep_denoise_lite_AI5.pth"
 
+# AI5 Lite Correct and Lite Sharpen: nets with a half-resolution trunk (stem 2, width 48: the picture goes in as 12
+# channels at half size, see _ai5_layout), taught by the released Correct (c52) and Sharpen (s20), for slower
+# computers: the net alone takes under half the time on a CPU. Frank 2026-12-29: "yes we need the option for correct
+# and sharpen obviously". Each is one more file, used when the caller asks for it and the file is on this computer
+# (lite_model); a run without it is the standard net. Lite Sharpen keeps s20's stars and about four fifths of its
+# nebula detail. Lite Correct is the weaker of the two: against c52 a bright star keeps about 8 % less of its light
+# inside 3 px, and strongly elongated corner stars are rounded less.
+CORRECT_LITE_MODEL = "deep_correct_lite_AI5.pth"
+SHARPEN_LITE_MODEL = "deep_sharpen_lite_AI5.pth"
+
 # The released models (ai5_license's manifest names)
 AI5_MODELS = {"sharpen": "deep_sharpen_AI5.pth", "correct": "deep_correct_AI5.pth",
               "denoise": "deep_denoise_AI5.pth", "darkstar_color": "darkstar_color_AI5.pth",
               "darkstar_mono": "darkstar_mono_AI5.pth", "dust": DUST_MODEL, "superres": SR_MODEL,
               "planetary": PL_MODEL, "denoise_normal": DN_NORMAL_MODEL, "denoise_lite": DN_LITE_MODEL,
+              "correct_lite": CORRECT_LITE_MODEL, "sharpen_lite": SHARPEN_LITE_MODEL,
               "satellite": "satellite_AI5.pth"}        # ai5_satellite.SAT_MODEL: its own engine, behind satellite_engine
 
 
@@ -1497,9 +1508,19 @@ _NO_PROGRESS = lambda i, n: None
 _NOT_CANCELLED = lambda: False
 
 
+def _std_or_lite(kind, lite):
+    """The model a Correct / Sharpen run loads -> (its name for run_model, a note for the run's info line): the Lite
+    net where it was asked for and is on this computer (lite_model), else the standard one."""
+    own = lite_model(kind) if lite else None
+    if own is not None:
+        return own, f" | Lite {kind} model"
+    return released(kind), (f" | the Lite {kind} model is not on this computer: the standard model ran"
+                            if lite else "")
+
+
 def sharpen_ai5(img, stellar_amount=0.5, nonstellar_amount=0.5, correct_mode="correct_sharpen", spike_rule=True,
                 use_gpu=True, progress=_NO_PROGRESS, cancelled=_NOT_CANCELLED, star_colour=True, star_light=False,
-                status=None, round_stars=True):
+                status=None, round_stars=True, correct_lite=False, sharpen_lite=False):
     """AI5 Sharpen with the released models. img: HW, HW1 or HWC float in 0..1.
     correct_mode: 'correct_sharpen' (the Correct net over the whole image, then Sharpen), 'sharpen_only', or
     'correct_only' (the Correct net alone; the amounts are not used). The spike rule, the star colour rule and
@@ -1514,22 +1535,27 @@ def sharpen_ai5(img, stellar_amount=0.5, nonstellar_amount=0.5, correct_mode="co
     round_stars: after the Correct net, three-pointed stars (a phone lens) are made round (see run_model and
     ai5_round). Decided for the whole image; an ordinary image is not changed by it. On by default; not used by
     'sharpen_only'.
+    correct_lite / sharpen_lite: the Lite Correct / Lite Sharpen network in place of the standard one (each only
+    where the mode runs that network). Everything after the network (the rules, the rounding) is the same. Where a
+    Lite file is not on this computer the standard net runs, and info says so.
     -> (result like img, info)."""
     if correct_mode not in ("correct_sharpen", "sharpen_only", "correct_only"):
         raise ValueError(f"AI5 Sharpen: unknown correction mode {correct_mode!r}")
     if correct_mode == "correct_only":
         only = None if status is None else (lambda k, d=None, t=None: status("correct" if k == "sharpen" else k, d, t))
-        out, _, info = run_model("sharpen", released("correct"), True, img, (0.0, 0.0, 1.0), use_gpu,
+        c_model, c_note = _std_or_lite("correct", correct_lite)
+        out, _, info = run_model("sharpen", c_model, True, img, (0.0, 0.0, 1.0), use_gpu,
                                  progress=progress, cancelled=cancelled, spike_rule=bool(spike_rule),
                                  star_colour=bool(star_colour), status=only, round_final=bool(round_stars))
-        return out, info
-    pre = released("correct") if correct_mode == "correct_sharpen" else None
+        return out, (str(info) + c_note if c_note else info)
+    pre, c_note = _std_or_lite("correct", correct_lite) if correct_mode == "correct_sharpen" else (None, "")
+    s_model, s_note = _std_or_lite("sharpen", sharpen_lite)
     ctrl = (round(float(stellar_amount), 4), round(float(nonstellar_amount), 4), 0.0)
-    out, _, info = run_model("sharpen", released("sharpen"), True, img, ctrl, use_gpu, progress=progress,
+    out, _, info = run_model("sharpen", s_model, True, img, ctrl, use_gpu, progress=progress,
                              cancelled=cancelled, pre=pre, spike_rule=bool(spike_rule),
                              star_colour=bool(star_colour), star_light=bool(star_light), status=status,
                              round_stars=bool(round_stars))
-    return out, info
+    return out, (str(info) + c_note + s_note if (c_note or s_note) else info)
 
 
 # 2026-12-29 (Frank: "normal dropdown should be just a single pass on the image as is, then we need to add a
@@ -1598,19 +1624,26 @@ def denoise_normal_model():
     return released("denoise_normal")
 
 
-def denoise_lite_model():
-    """"ai5:<name>" of the Lite Denoise network (DN_LITE_MODEL) when it is on this computer, else None. As for
-    denoise_normal_model, a computer that runs the ONNX twins needs the twin too."""
+def lite_model(kind):
+    """"ai5:<name>" of the Lite network of 'denoise', 'correct' or 'sharpen' when it is on this computer, else None.
+    As for denoise_normal_model, a computer that runs the ONNX twins needs the twin too (without it the Lite net
+    would run on the processor there, slower than the standard twin on the card)."""
+    name = AI5_MODELS[kind + "_lite"]
     try:
         from setiastro.saspro import ai5_license
         from setiastro.saspro.cosmicclarity_engines import ai5_onnx
-        if not ai5_license.has_model(DN_LITE_MODEL):
+        if not ai5_license.has_model(name):
             return None
-        if "onnx" in ai5_license.wanted_sets() and not ai5_license.has_model(ai5_onnx.onnx_name(DN_LITE_MODEL)):
+        if "onnx" in ai5_license.wanted_sets() and not ai5_license.has_model(ai5_onnx.onnx_name(name)):
             return None
     except Exception:
         return None
-    return released("denoise_lite")
+    return released(kind + "_lite")
+
+
+def denoise_lite_model():
+    """lite_model("denoise"): the Lite Denoise network (DN_LITE_MODEL) when it is on this computer, else None."""
+    return lite_model("denoise")
 
 
 def denoise_ai5(img, mode="normal", luma=1.0, color=1.0, fine_luma=1.0, coarse_luma=1.0, fine_color=1.0,
@@ -1751,7 +1784,9 @@ def run_stage(stage, img, preset=None, use_gpu=True, progress=_NO_PROGRESS, canc
     """One Cosmic Clarity stage with AI5, from the Cosmic Clarity preset's keys. The defaults are the dialog's.
       sharpen    stellar_amount 0.5, nonstellar_amount 0.5, stellar_correct_mode 'correct_sharpen', ai5_spike_rule True
                  (ai5_star_colour True: not in the dialog, a script can turn the star colour rule off;
-                 ai5_star_light False: not in the dialog, a script can turn the star light rule on)
+                 ai5_star_light False: not in the dialog, a script can turn the star light rule on;
+                 ai5_correct_lite False, ai5_sharpen_lite False: the Lite Correct / Lite Sharpen model, where it is
+                 on this computer)
       denoise    ai5_denoise_mode 'normal' | 'lumcolor' | 'banding' | 'freq' | 'walking'; denoise_luma 0.5,
                  denoise_color 0.5 (the window's Normal writes one amount to both; 'lumcolor' keeps them apart)
                  (Normal, Walking); ai5_dn_fine_luma / ai5_dn_coarse_luma / ai5_dn_fine_color / ai5_dn_coarse_color 1.0,
@@ -1779,7 +1814,9 @@ def run_stage(stage, img, preset=None, use_gpu=True, progress=_NO_PROGRESS, canc
                                 bool(p.get("ai5_spike_rule", True)), use_gpu, progress, cancelled,
                                 star_colour=bool(p.get("ai5_star_colour", True)),
                                 star_light=bool(p.get("ai5_star_light", False)), status=status,
-                                round_stars=bool(p.get("ai5_round_stars", True)))
+                                round_stars=bool(p.get("ai5_round_stars", True)),
+                                correct_lite=bool(p.get("ai5_correct_lite", False)),
+                                sharpen_lite=bool(p.get("ai5_sharpen_lite", False)))
         return out, None, info
     if stage == "denoise":
         out, _, info = denoise_ai5(img, str(p.get("ai5_denoise_mode", "normal")), float(p.get("denoise_luma", 0.5)),

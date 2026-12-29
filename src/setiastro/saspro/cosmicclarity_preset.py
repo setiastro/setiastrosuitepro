@@ -593,6 +593,20 @@ class _CosmicClarityPresetDialog(QDialog):
             "Cosmic Clarity 5: where a diffraction spike is too faint to sharpen, it keeps the width "
             "it had, so long spikes stay straight out to their tips."))
         f.addRow(self.ai5_spike)
+        # the Lite models: used where they are installed, else the standard models run
+        self.ai5_correct_lite = QCheckBox(self.tr("Lite correct model (smaller and faster)"))
+        self.ai5_correct_lite.setChecked(bool(p.get("ai5_correct_lite", False)))
+        self.ai5_correct_lite.setToolTip(self.tr(
+            "Cosmic Clarity 5's Lite correct model, for slower computers. It corrects less than the "
+            "standard model. Where the Lite model is not installed, the standard model runs."))
+        f.addRow(self.ai5_correct_lite)
+        self.ai5_sharpen_lite = QCheckBox(self.tr("Lite sharpen model (smaller and faster)"))
+        self.ai5_sharpen_lite.setChecked(bool(p.get("ai5_sharpen_lite", False)))
+        self.ai5_sharpen_lite.setToolTip(self.tr(
+            "Cosmic Clarity 5's Lite sharpen model, for slower computers. Stars as by the standard "
+            "model; nebula and galaxy detail a little less. Where the Lite model is not installed, "
+            "the standard model runs."))
+        f.addRow(self.ai5_sharpen_lite)
         self.correct_conservative = QCheckBox(self.tr("Conservative White Compression (reduces tiling on high-contrast images)"))
         self.correct_conservative.setChecked(bool(p.get("correct_conservative", False)))
         self.correct_conservative.setToolTip(self.tr(
@@ -916,6 +930,8 @@ class _CosmicClarityPresetDialog(QDialog):
             for w in (self._st_label, self.st_amt, self._nst_label, self.nst_amt):
                 w.setVisible(sharpen_active)
         self.ai5_spike.setVisible(ai5 and sharpen_active)
+        self.ai5_correct_lite.setVisible(ai5 and show_sh and not self.rb_sharpen_only.isChecked())
+        self.ai5_sharpen_lite.setVisible(ai5 and sharpen_active)
 
         for w in self._denoise_sub_widgets:
             w.setVisible(show_dn and not ai5)
@@ -981,6 +997,8 @@ class _CosmicClarityPresetDialog(QDialog):
             out.update({
                 "stellar_correct_mode": scm,
                 "ai5_spike_rule": bool(self.ai5_spike.isChecked()),
+                "ai5_correct_lite": bool(self.ai5_correct_lite.isChecked()),
+                "ai5_sharpen_lite": bool(self.ai5_sharpen_lite.isChecked()),
                 "sharpening_mode": self.sh_mode.currentText(),
                 "auto_psf": bool(self.auto_psf.isChecked()),
                 "nonstellar_psf": float(self.psf.value()),

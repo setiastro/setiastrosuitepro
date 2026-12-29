@@ -18,6 +18,9 @@ code { background:#2a2a2a; padding:1px 4px; border-radius:3px; }
 .keys { background:#1f2630; border-left:3px solid #4a9eff; padding:6px 10px; margin:8px 0; border-radius:3px; }
 .workflow { background:#1f2630; border-left:3px solid #4a9eff; padding:8px 12px; margin:10px 0; border-radius:3px; }
 .science { background:#2a1f2a; border-left:3px solid #c74ac7; padding:8px 12px; margin:10px 0; border-radius:3px; }
+table { border-collapse:collapse; margin:8px 0; }
+th, td { border:1px solid #333; padding:5px 10px; text-align:left; vertical-align:top; }
+th { background:#262626; color:#9bd; }
 ul { margin: 6px 0 10px 0; padding-left:22px; }
 li { margin: 3px 0; }
 p { margin: 6px 0; }
@@ -174,21 +177,27 @@ p { margin: 6px 0; }
 <h2>14. H-R Diagram</h2>
 <p>A real Hertzsprung-Russell diagram of the stars in your field. The settings dialog has the most options of any WIMI dialog because the diagram is sensitive to photometric and Teff choices:</p>
 <ul>
-<li><b>Use Gaia XP synthetic photometry</b> — when checked (default), B and V magnitudes are synthesized from Gaia XP spectra via Johnson B/V filter curves rather than taken from SIMBAD. Consistent photometry, typically 3× more stars on the diagram. Requires the Gaia XP library to be installed.</li>
-<li><b>Teff estimation</b> — Blackbody fit to XP spectrum (best, requires XP) or Ballesteros B-V formula (classic). The blackbody fit is a Planck curve least-squares against the XP continuum in 4000–8000 Å, which handles cool M dwarfs and reddened stars better than the color-only relations.</li>
+<li><b>Background</b> — <b>Gaia stars within 100 pc</b> (default): every Gaia DR4 star within 100 pc with a parallax better than 10σ, about 270,000 stars, drawn as a density map, so the main sequence, giants and white dwarfs show as the real sky draws them. Your stars are placed on it in Gaia's own terms: colour BP − RP across, absolute G down. It ships with SASpro and needs no download. <b>H-R diagram picture</b>: the reference chart used before, on B − V and absolute V axes. <b>Solid black</b>: no background, B − V axes.</li>
+<li><b>Use Gaia XP synthetic photometry</b> — when checked (default), a star the installed Gaia XP library holds takes its B and V from its XP spectrum, with the same Landolt-calibrated synthesis as the Magnitude tool (about 0.01 mag). On the Gaia background, Gaia's own BP − RP comes first where the star has one. Which source each star's colour came from is counted in the page title and shown in its hover text (22.9).</li>
+<li><b>Leave out stars with an uncertain parallax (under 5σ)</b> — on by default. A star whose parallax is less than 5 times its error is left off, where the catalog gives the error (Gaia does; SIMBAD rows don't, and are kept). A poor parallax throws a star far up or down the diagram. The page title says how many were left out.</li>
+<li><b>Teff estimation</b> — Blackbody fit to XP spectrum (requires XP) or Ballesteros B-V formula (classic). The blackbody fit matches a Planck curve to the star's XP spectrum and then corrects the result onto the true-temperature scale with 16,000 nearby Gaia stars, so it lands within about 1 % from 2,800 to 9,500 K (22.11). The "Ballesteros" choice uses the colour formulas: Curtis et al. (2020) on Gaia BP − RP where the star has it, else Ballesteros on B − V (22.10). Stars with no XP spectrum, or outside the fit's range, use the colour formulas either way.</li>
 <li><b>Star color mode</b> — Realistic (blackbody temperature → sRGB via the Tanner Helland approximation), Spectral class (O/B/A/F/G/K/M color coded), or Solid Custom. Realistic looks closest to what you'd see; spectral class makes the main sequence clearly structured.</li>
-<li><b>Flag spectral outliers</b> — stars where the XP blackbody Teff and the color-derived Teff disagree by more than a factor of 2 (carbon stars, emission-line stars, peculiar atmospheres) are drawn as open triangles instead of filled dots so they stand out.</li>
-<li><b>Background</b> — the standard HR diagram reference image (so the main sequence, giants, white dwarfs are visible as background structure) or solid black.</li>
-<li><b>Axis range</b> — Default (−0.3 to 2.25 in B-V, −9 to 19 in M_V, matching the reference image) or Custom. Auto-extend widens the window if your field has stars outside the default range (brown-dwarf territory).</li>
-<li><b>Include Sun</b> — adds a gold star at B-V = 0.66, M_V = 4.8 for reference.</li>
-<li><b>3D CMD options</b> — also open a 3D color-magnitude diagram (B-V, M_V, distance) in a second browser tab, and add an <b>Open 3D CMD</b> button to the H-R page that reopens it (the 3D page is written beside the H-R page as <code>&lt;name&gt;_cmd3d.html</code>). Distance axis in parsecs or light-years, linear or log, auto range or custom.</li>
+<li><b>Flag spectral outliers</b> — stars where the XP blackbody Teff and the color-derived Teff disagree by more than a factor of 2 are drawn as open triangles instead of filled dots so they stand out. Normal stars agree within a few percent, so a triangle is a spectrum that doesn't look like its colour. It does not find carbon stars (22.11).</li>
+<li><b>Axis range</b> — Default or Custom. Default is −0.6 to 4.6 in BP − RP and −4 to 17 in M_G on the Gaia background, or −0.3 to 2.25 in B-V and −9 to 19 in M_V on the others (matching the reference picture). Default widens the window if your field has stars outside it (brown-dwarf territory); Custom never does.</li>
+<li><b>Include Sun</b> — adds a gold star for reference: BP − RP = 0.82, M_G = 4.67 on the Gaia background (Casagrande &amp; VandenBerg 2018), B-V = 0.66, M_V = 4.8 on the others.</li>
+<li><b>Output</b> — <b>Interactive page (browser)</b>: the diagram in your web browser, with hover details and SIMBAD links, as before. <b>Publication figure (PNG, PDF, SVG)</b>: a white-background figure in a window, with the Gaia stars in grey, your stars on top, the Sun, spectral types along the top, a reddening arrow, and star names when there are 15 or fewer. <b>Save Figure…</b> writes a 300 dpi PNG or a vector PDF or SVG. The figure's own text stays English, as journals expect.</li>
+<li><b>3D CMD options</b> — also open a 3D color-magnitude diagram (colour, absolute magnitude and distance, on the same axes as the H-R page) in a second browser tab, and add an <b>Open 3D CMD</b> button to the H-R page that reopens it (the 3D page is written beside the H-R page as <code>&lt;name&gt;_cmd3d.html</code>). Distance axis in parsecs or light-years, linear or log, auto range or custom.</li>
 </ul>
 
 <div class="science">
 <b>What the H-R diagram tells you.</b> Every dot is a star in your field with usable photometry and parallax. The main sequence runs diagonally from top-left (hot blue stars) to bottom-right (cool red dwarfs). Giants branch up and to the right. White dwarfs sit alone in the bottom-left. For a globular cluster field, you'll see the main-sequence turnoff that encodes the cluster's age. For a nearby open cluster, you'll see tight sequences at the cluster distance. For a random extragalactic field, mostly foreground main-sequence stars with scatter. The <b>rejected sources</b> panel below the diagram lists stars dropped because their synthesized color was bluer than any real star — usually blends, bad photometry, or reddening errors you'd want to investigate before trusting them.
 </div>
 
-<p>The 3D CMD view adds the distance dimension. Faint reference planes at round distances help orient. Rotate it to see cluster membership — a true cluster shows as a tight 2D sheet in B-V/M_V at a single Z, while field stars scatter in distance.</p>
+<div class="science">
+<b>Reading your stars against the Gaia background.</b> The background is the solar neighbourhood: within 100 pc there is almost no dust, so its sequences are sharp. Your field stars can be 1–3 kpc away, and dust makes a distant star both redder and fainter. It moves along the <b>A<sub>V</sub> = 1</b> arrow, down and to the right, by up to a few magnitudes in the Milky Way plane. A main sequence sitting below and right of the grey one is usually dust, not a mistake. Stars with small parallaxes also scatter up and down; the parallax check removes the worst of them. Out of the plane, at high galactic latitude, your stars should sit right on the grey sequences.
+</div>
+
+<p>The 3D CMD view adds the distance dimension. Faint reference planes at round distances help orient. Rotate it to see cluster membership — a true cluster shows as a tight 2D sheet in colour/absolute magnitude at a single Z, while field stars scatter in distance. It uses the same axes as the H-R page: BP − RP and M_G on the Gaia background, B-V and M_V otherwise.</p>
 
 <h2>15. Star Spectra</h2>
 <p><b>Star Spectra</b> (toolbar, or <b>Export → Star Spectra Collage…</b>) puts each star's cutout from your image beside its Gaia XP spectrum, on a page in your web browser: how the star looks in your data, next to the light Gaia measured from it between 336 and 1020 nm. It needs a plate-solved image and an installed Gaia XP library band (see the Gaia Library docs); the stars brighter than G 4 that come with SASpro are included too. Where <b>View Gaia XP Spectrum</b> (section 10) shows one star, Star Spectra shows the whole field at once.</p>
@@ -252,7 +261,7 @@ p { margin: 6px 0; }
 </div>
 
 <div class="workflow">
-<b>Make a real H-R diagram.</b> Install at least the Gaia XP G ≤ 15 band in Settings. Load a cluster image. Shift+drag a tight circle around the cluster. Click Search with Augment search with local Gaia ticked. Click H-R Diagram. Pick "Blackbody fit to XP spectrum" for Teff, "Realistic" for colors. Open the HTML — the main sequence of your cluster appears as a tight band, usually offset vertically from the reference HR image by the cluster distance modulus. The 3D CMD view shows the cluster as a sheet in distance space.
+<b>Make a real H-R diagram.</b> Install at least the Gaia XP G ≤ 15 band in Settings. Load a cluster image. Shift+drag a tight circle around the cluster. Click Search with Augment search with local Gaia ticked. Click H-R Diagram. Pick "Blackbody fit to XP spectrum" for Teff, "Realistic" for colors. Open the HTML — the main sequence of your cluster appears as a tight band along the grey Gaia main sequence, shifted down and to the right by any dust in front of it (the A<sub>V</sub> = 1 arrow shows the direction). For a paper or a poster, set Output to "Publication figure" and save a PDF. The 3D CMD view shows the cluster as a sheet in distance space.
 </div>
 
 <div class="workflow">
@@ -284,13 +293,13 @@ Simbad astronomical database and VizieR catalogs operated by the Centre de Donn�
 
 <b>Minor bodies.</b> Orbital elements from the Minor Planet Center. Ephemeris propagation via <b>Skyfield</b> (B. Rhodes). Local SQLite catalog format and update pipeline developed for SASpro.<br><br>
 
-<b>Gaia synthetic photometry.</b> Johnson B/V filter curves after Bessell (1990), tabulated on a 1-Å grid. Gaia BP/RP effective passbands from the Gaia DR3 revised calibration. Color→Teff via Curtis et al. (2020) for Gaia BP-RP and Ballesteros (2012) for Johnson B-V. Blackbody fit uses standard Planck optics constants and a bounded scalar minimizer. Blackbody-color conversion follows the Tanner Helland sRGB approximation.<br><br>
+<b>Gaia synthetic photometry.</b> B and V synthesized from Gaia XP spectra with the Landolt-calibrated Johnson-Kron-Cousins synthesis shared with the Magnitude tool. Color→Teff via Curtis et al. (2020) for Gaia BP-RP, Ballesteros (2012) for Johnson B-V, and Pecaut &amp; Mamajek's mean dwarf sequence. Blackbody Teff: a Planck fit calibrated onto that sequence with Gaia DR3 stars within 100 pc (22.11). Blackbody-color conversion follows the Tanner Helland sRGB approximation.<br><br>
 
 <b>Star Spectra.</b> Spectra from ESA/Gaia/DPAC, Gaia XP sampled spectra (DR4, or DR3 in a library installed earlier). Spectrum colours from the CIE 1931 colour-matching functions. The page is plain HTML and canvas with no outside libraries.<br><br>
 
 <b>Image &amp; astronomy stack.</b> <b>astropy</b> (Astropy Collaboration et al.), <b>astroquery</b>, <b>reproject</b>, <b>SEP</b> (Barbary 2016, Bertin &amp; Arnouts 1996), <b>photutils</b>, <b>scikit-image</b>, <b>numpy</b>, <b>scipy</b>, <b>OpenCV</b>, <b>pandas</b>. 3D plots via <b>Plotly</b>. Collage rendering via <b>Pillow</b>. Qt rendering via <b>PyQt6</b> with a custom <code>MarkerLayer</code> graphics item for scalable marker rendering.<br><br>
 
-<b>Reference image.</b> The default H-R diagram background is the public-domain ESO ESA/Richard Powell schematic. The Seti Astro Community Atlas is maintained at <code>setiastro-atlas</code> on Backblaze B2.
+<b>H-R diagram backgrounds.</b> The Gaia background uses data from the European Space Agency (ESA) mission Gaia (<a href="https://www.cosmos.esa.int/gaia">cosmos.esa.int/gaia</a>), processed by the Gaia Data Processing and Analysis Consortium (DPAC); Gaia DR4, queried from the ESA Gaia archive. Spectral-type colours from Pecaut &amp; Mamajek (2013), table version 2022.04.16. G − V from Riello et al. (2021). Extinction coefficients from Wang &amp; Chen (2019). Solar colours from Casagrande &amp; VandenBerg (2018). The H-R diagram picture background is the public-domain ESO ESA/Richard Powell schematic. The Seti Astro Community Atlas is maintained at <code>setiastro-atlas</code> on Backblaze B2.
 </div>
 
 <h2 style="margin-top:28px;">Technical details</h2>
@@ -312,7 +321,7 @@ Simbad astronomical database and VizieR catalogs operated by the Centre de Donn�
 <div class="matheq-hero">d_{\mathrm{ly}} = d_{\mathrm{pc}} \cdot 3.2616</div>
 <p>Absolute magnitude from apparent magnitude m and distance:</p>
 <div class="matheq-hero">M = m - 5(\log_{10} d_{\mathrm{pc}} - 1)</div>
-<p>Used for the H-R diagram vertical axis. Vmag comes from the catalog where available (SIMBAD) or falls back to Gaia G as approximate V. WIMI never uses the Gaia G from an XP source as its V — only catalog V — because XP-synthesized B and V come from the spectrum consistently and mixing them with catalog G would introduce zero-point offsets.</p>
+<p>Used for the H-R diagram vertical axis. On the Gaia background the magnitude is Gaia G, giving M_G; a star with only a V gets G = V + (G − V), with G − V from its colour (22.18). On the other backgrounds it is V, giving M_V: the catalog V where there is one (SIMBAD), else the V synthesized from the star's XP spectrum, else Gaia G converted with G − V. No dust correction is made (see the A<sub>V</sub> = 1 arrow, 22.18).</p>
 
 <h3>22.3. WCS orientation and parity</h3>
 <p>Image rotation is extracted from the CD matrix:</p>
@@ -343,14 +352,15 @@ Simbad astronomical database and VizieR catalogs operated by the Centre de Donn�
 <h3>22.8. Minor-body ephemerides via Skyfield</h3>
 <p>The minor-body SQLite catalog contains orbital elements for ~1.4M asteroids and ~4,000 comets. For each candidate, WIMI's <code>MinorBodyCatalog.compute_positions_astropy</code> propagates its elements to the observation JD and returns topocentric RA/Dec. Then a cone test against the search center + radius keeps only those in the frame. The time offset from the UI is applied as a <code>timedelta</code> before conversion to JD, so a user-tweaked midpoint propagates to all computed positions. A background-threaded worker (<code>MinorBodySearchWorker</code>) runs the whole computation off the UI thread with a progress dialog.</p>
 
-<h3>22.9. Gaia XP synthetic photometry</h3>
-<p>Johnson B and V from an XP flux spectrum uses the ratio of filter integrals — the multiplicative zero-point cancels, so only an empirical constant anchors the color to the Johnson system:</p>
-<div class="matheq-hero">\langle f \rangle_T = \frac{\int f(\lambda) T(\lambda)\, d\lambda}{\int T(\lambda)\, d\lambda}</div>
-<div class="matheq-hero">B-V = -2.5 \log_{10}\left( \frac{\int f(\lambda) T_B(\lambda)\, d\lambda}{\int f(\lambda) T_V(\lambda)\, d\lambda} \right) + 0.09</div>
-<p>The filter curves are tabulated Bessell (1990) coarsely sampled, interpolated onto a 1-Å grid spanning 3000–11000 Å. The +0.09 mag Vega offset anchors B-V to the Johnson scale (a flat spectrum reads B-V ≈ 0.09 against Bessell's curves). Trapezoidal integration via <code>np.trapz</code>. XP flux below zero (edge noise) is clamped to zero before integration.</p>
-<p>Gaia BP-RP follows the same procedure with Gaia-native BP/RP effective passbands and a different anchoring offset:</p>
-<div class="matheq-hero">BP-RP = -2.5 \log_{10}(f_{BP}/f_{RP}) + 0.05</div>
-<p>BP-RP is preferred when available because Curtis 2020 is calibrated against it. B-V is kept as a fallback for catalog stars without XP.</p>
+<h3>22.9. Colours for the H-R diagram</h3>
+<p>Each star takes its colour from the best source it has, in this order:</p>
+<ol>
+<li><b>Gaia's own BP − RP</b> (Gaia background only), from the local astrometric library (its DR4 tiers carry the colour) or from the Gaia archive in Deep Search. A star SIMBAD or another catalog found gets it too: WIMI looks it up in the local library within 2″ and takes the Gaia star when the brightnesses agree, −0.5 ≤ V − G ≤ 3.5. That lookup also fills in a missing parallax and its error.</li>
+<li><b>Gaia XP synthesis</b>: B and V from the star's XP spectrum, with the same Landolt-calibrated Johnson-Kron-Cousins synthesis as the Magnitude tool (its section 9.5), good to about 0.01 mag in B − V. The XP source must lie within 3″ and agree in brightness, |G − G<sub>XP</sub>| ≤ 0.3, or |V − V<sub>XP</sub>| ≤ 1.0 for a star with no G, so a brighter neighbour can't lend its colour.</li>
+<li><b>The catalog's B − V</b> (SIMBAD).</li>
+</ol>
+<p>On the Gaia background a star with only B − V is placed by converting it to BP − RP (22.18). On the other backgrounds the axis is B − V, so only stars with an XP or catalog B − V are drawn; Gaia's BP − RP alone doesn't place a star there. The page title counts the stars by colour source, and each star's hover text names its own.</p>
+<p><b>Before 2026-12-29</b>, stars that only WIMI's local Gaia search found were left off the diagram, even when the XP library held their spectra, and the XP colours came from a rougher synthesis (Bessell 1990 filter curves with a fixed offset) that read 0.16–0.34 mag too blue on A to G stars and 0.1–0.2 mag too red on K and M stars.</p>
 
 <h3>22.10. Color-to-Teff relations</h3>
 <p>Two independent relations, each clamped to its calibrated domain so values outside return None:</p>
@@ -360,15 +370,27 @@ Simbad astronomical database and VizieR catalogs operated by the Centre de Donn�
 <p><b>Ballesteros (2012)</b> — Johnson B-V to Teff, used when no BP-RP is available:</p>
 <div class="matheq-hero">T_{\mathrm{eff}} = 4600 \left( \frac{1}{0.92(B-V) + 1.7} + \frac{1}{0.92(B-V) + 0.62} \right)</div>
 <p>Has a pole near B-V ≈ −0.674 that inflates Teff to garbage. Clamp: −0.50 ≤ B-V ≤ 2.00, and Teff ceiling 60,000 K (hotter than any real O/WR star). Outside those bounds the function returns None and the star is dropped rather than plotted with a nonsense temperature.</p>
+<p><b>Mean dwarf table</b> — where neither relation covers the colour (hot stars bluer than BP − RP 0.55, very red M dwarfs), Teff is interpolated in BP − RP from Pecaut &amp; Mamajek's mean dwarf sequence (table version 2022.04.16), valid −0.12 to 5.1. A star WIMI has only a B − V for uses Curtis on the converted BP − RP (22.18) where it applies.</p>
 
 <h3>22.11. Blackbody Planck fit</h3>
-<p>The best Teff estimator is a direct Planck fit to the XP continuum (restricted to 4000–8000 Å to avoid XP edge noise):</p>
+<p>A Planck curve with a free scale is fitted to the XP spectrum over 450–950 nm, by least squares in log flux, so the fit follows the spectrum's shape whatever its brightness:</p>
 <div class="matheq-hero">B_\lambda(T) = \frac{2hc^2}{\lambda^5} \cdot \frac{1}{\exp(hc/\lambda k T) - 1}</div>
-<p>Both the measured flux and the model Planck are normalized to their maximum before comparison (so the fit is scale-independent), then:</p>
-<div class="matheq-hero">T_{\mathrm{BB}} = \arg\min_T \sum_\lambda \left( f(\lambda) - B_\lambda(T) \right)^2</div>
-<p>First a coarse grid search over T ∈ [2500, 50000] K in 500 K steps finds the broad minimum, then <code>scipy.optimize.minimize_scalar</code> refines within ±2000 K of that. Handles cool M dwarfs much better than color relations because the Wien peak sits inside the fitted window.</p>
-<p><b>Outlier flagging</b>: if the blackbody Teff and the color Teff disagree by more than a factor of 2, the star is marked as an outlier. Carbon stars (with strong C₂ Swan bands pulling the Planck fit cooler than the color suggests), emission-line stars, and peculiar atmospheres all trigger this:</p>
-<div class="matheq-hero">\mathrm{outlier\ if}\ T_{\mathrm{BB}} / T_{B-V} < 0.5\ \mathrm{or}\ > 2.0</div>
+<div class="matheq-hero">T_c = \arg\min_T \min_a \sum_\lambda \left( \ln f(\lambda) - \ln B_\lambda(T) - a \right)^2</div>
+<p>T is searched on 1,200 log-spaced steps from 1,500 to 80,000 K, and a parabola through the three best steps gives the minimum. The result T<sub>c</sub> is a colour temperature, not Teff: real stars are not blackbodies. The Paschen slope and Balmer lines make an A0 star look about 50 % hotter than it is, and the TiO bands make an M dwarf look about 20 % cooler.</p>
+<p><b>Calibration.</b> T<sub>c</sub> is therefore mapped onto Pecaut &amp; Mamajek's Teff scale by a table built from 15,926 main-sequence stars within 100 pc (Gaia DR3, G &lt; 15, parallax better than 10σ, RUWE &lt; 1.4, DR3 XP spectra), each given the Teff of its BP − RP; so close, dust doesn't redden them. The table covers T<sub>c</sub> 2,020–14,700 K, Teff 2,840–9,450 K. Outside it the fit gives no answer and the star uses its colour Teff (22.10). Tested on the half of the stars not used to build the table:</p>
+<table>
+<tr><th>Teff</th><th>Fit before 2026-12-29</th><th>Calibrated fit</th></tr>
+<tr><td>2,800–3,300 K</td><td>41 % too cool</td><td>±0.2 %</td></tr>
+<tr><td>3,300–3,800 K</td><td>25 % too cool</td><td>±0.2 %</td></tr>
+<tr><td>4,500–5,200 K</td><td>4 % too cool</td><td>±0.2 %</td></tr>
+<tr><td>5,800–6,500 K</td><td>12 % too hot</td><td>±0.4 %</td></tr>
+<tr><td>7,500–8,800 K</td><td>32 % too hot</td><td>±0.8 %</td></tr>
+<tr><td>8,800–10,500 K</td><td>57 % too hot</td><td>±0.9 %</td></tr>
+</table>
+<p>Against Gaia's own GSP-Phot temperatures, an independent estimate, the calibrated fit agrees exactly as well as the colour scale does: within 4 % below 8,800 K, while GSP-Phot runs 7–9 % hotter than both above that. Giants, which the table never saw, land within 1–2 %. The fit takes about 3.5 ms a star. The table was built from DR3 spectra; a DR4 XP library may differ from it slightly.</p>
+<p><b>Outlier flagging</b>: if the blackbody Teff and the colour Teff (22.10) disagree by more than a factor of 2, the star is marked as an outlier:</p>
+<div class="matheq-hero">\mathrm{outlier\ if}\ T_{\mathrm{BB}} / T_{\mathrm{colour}} < 0.5\ \mathrm{or}\ > 2.0</div>
+<p>With the calibrated fit, normal stars agree within a few percent, so the flag now marks only a spectrum whose shape doesn't match its colour. It does not find carbon stars. Tested on 4,000 Gaia DR3 long-period variables flagged carbon and 4,000 flagged oxygen-rich: most of both are redder than the calibration reaches (BP − RP around 4–5), and even the uncalibrated fit can't tell them apart (its temperature is 0.57–0.84 of the colour Teff for carbon stars, 0.64–0.83 for oxygen-rich ones). Of the stars it could compare, the fit used before 2026-12-29 flagged 6 % of the carbon stars and 48 % of the oxygen-rich ones, so its flags were mostly false alarms.</p>
 
 <h3>22.12. HR radius iso-lines</h3>
 <p>The gray dashed curves on the H-R diagram at R = 0.01, 0.1, 1, 10, 100, 1000 R_⊙ come from Stefan-Boltzmann:</p>
@@ -409,9 +431,20 @@ Simbad astronomical database and VizieR catalogs operated by the Centre de Donn�
 <h3>22.17. Star Spectra: matching and the numbers</h3>
 <p><b>Which stars.</b> WIMI reads every XP library source in boxes covering the frame and keeps those whose position falls inside the image through the WCS, brightest first by G.</p>
 <p><b>Names.</b> Each search result names the library star nearest to it (one KD-tree query on unit vectors), so two stars 2″ apart cannot both take the same SIMBAD name. The match must lie within 3″ for a star, because SIMBAD's J2000 positions and Gaia's 2016 epoch differ by the star's proper motion, or within 1″ for anything else (a galaxy nucleus or quasar that Gaia measured itself). A star result whose catalog V differs from the V synthesized from the XP spectrum by more than 1.5 mag is dropped: it is a fainter neighbour that the library lacks, not this star. Names from SIMBAD and the catalogs come before WIMI's own local-Gaia rows; a star nothing named is shown by its Gaia source ID.</p>
-<p><b>Photometry and temperature.</b> B, V and R come from the same Landolt-calibrated Johnson-Kron-Cousins synthesis as the Magnitude tool (its section 9.5), with the colour terms of the library's Gaia release. That is not the Bessell-curve B−V the H-R diagram uses (22.9). Teff is Ballesteros (22.10) on that B−V, shown as "≈". It is printed as "&gt; 12,000 K" above 12,000 K, where B−V barely changes with temperature, and the class follows 22.13.</p>
+<p><b>Photometry and temperature.</b> B, V and R come from the same Landolt-calibrated Johnson-Kron-Cousins synthesis as the Magnitude tool (its section 9.5), with the colour terms of the library's Gaia release. The H-R diagram uses the same synthesis (22.9). Teff is Ballesteros (22.10) on that B−V, shown as "≈". It is printed as "&gt; 12,000 K" above 12,000 K, where B−V barely changes with temperature, and the class follows 22.13.</p>
 <p><b>Colour swatch.</b> The XP spectrum is integrated against the CIE 1931 colour-matching functions to XYZ, divided by Y so only the chromaticity is left, converted to linear sRGB, scaled so its largest channel is 1, then gamma-encoded.</p>
 <p><b>The page.</b> One HTML file holding everything: each star's 128×128 cutout as a JPEG, the spectra at 2 nm from 336 to 1020 nm scaled to integers, and a map of the image at most 1600 px on its long side. Save JPG and Save PNG draw the collage onto one canvas; browsers cap a canvas, so a collage larger than 30,000 px on a side or 150 megapixels is scaled down to fit.</p>
+
+<h3>22.18. The Gaia H-R background</h3>
+<p><b>The stars.</b> Gaia DR4 sources with parallax ≥ 10 mas (within 100 pc), parallax over error &gt; 10, astrometry not flagged unreliable, and a G and BP − RP: 269,422 stars, queried once from the ESA Gaia archive. Anonymous archive jobs stop at 50,000 rows, so the build script splits the query into source_id ranges (HEALPix level-12 bits) and splits again any range that hits the cap. The stars are binned in absolute G (−5 to 20, 0.025 mag) and BP − RP (−0.75 to 5.25, 0.0125 mag) and shipped as a 49 KB count grid, <code>data/gaia/hr_backdrop_100pc.npz</code>; the 100 pc main sequence matches Pecaut &amp; Mamajek's mean dwarf colours to ±0.04 mag from G to K.</p>
+<p><b>Drawing.</b> The interactive page smooths the counts a little (a Gaussian of 1.6 × 0.6 bins, wider across in colour) so a lone star doesn't draw as a dash, and colours the density on a log scale. The publication figure draws the raw bins in grey, which print as a crisp scatter.</p>
+<p><b>B − V to BP − RP.</b> A quartic fitted to 27,500 stars that have both a Gaia DR4 BP − RP and an XP-synthesized B − V from the DR3 library (matched by position, 18,000 of them away from the Galactic plane):</p>
+<div class="matheq-hero">BP-RP = 0.01539 + 1.44418\,x + 0.00789\,x^2 - 0.58874\,x^3 + 0.3451\,x^4,\quad x = B-V</div>
+<p>valid for −0.3 ≤ B − V ≤ 1.4, scatter 0.02–0.06 mag. It runs about 0.05 mag redder than the mean dwarf table at A0, F0 and K0 (0.01 at G0), probably from the giants and metal-rich stars in the sample. The reverse, for the 3D CMD and Teff, is a quartic in BP − RP, valid −0.3 to 1.8, scatter 0.024 mag:</p>
+<div class="matheq-hero">B-V = -0.00461 + 0.62637\,c + 0.10862\,c^2 + 0.13482\,c^3 - 0.07991\,c^4,\quad c = BP-RP</div>
+<p><b>G − V.</b> From Riello et al. (2021), valid −0.5 ≤ BP − RP ≤ 2.75:</p>
+<div class="matheq-hero">G-V = -0.02704 + 0.01424\,c - 0.2156\,c^2 + 0.01426\,c^3</div>
+<p><b>Marks.</b> The Sun at BP − RP 0.82, M_G 4.67 (Casagrande &amp; VandenBerg 2018). The spectral types along the top are Pecaut &amp; Mamajek's dwarf colours: A0 −0.04, F0 0.38, G0 0.78, K0 0.98, M0 1.84, M5 3.35. The reddening arrow is A<sub>V</sub> = 1: E(BP − RP) = 0.413 across and A<sub>G</sub> = 0.789 down (Wang &amp; Chen 2019). These coefficients shift a little with a star's colour; the arrow shows the direction, not an exact correction.</p>
 
 </body>
 </html>

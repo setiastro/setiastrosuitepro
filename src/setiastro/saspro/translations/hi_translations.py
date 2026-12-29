@@ -28243,3 +28243,87 @@ _ADDITIONS_2026_12_29_TOUCHPAD_SCROLL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_29_TOUCHPAD_SCROLL.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-29: WIMI H-R diagram: Gaia background, publication figure, parallax check.
+_ADDITIONS_2026_12_29_HR_GAIA = {
+    'HRSettingsDialog': {
+        'Custom axis limits: X is the colour (B−V, or BP − RP with the Gaia background), Y the absolute magnitude (V, or G with the Gaia background).': 'कस्टम अक्ष सीमाएँ: X रंग है (B−V, या Gaia पृष्ठभूमि के साथ BP − RP), Y निरपेक्ष मैग्निट्यूड (V, या Gaia पृष्ठभूमि के साथ G)।',
+        'Default: B−V −0.3 to 2.25 and absolute V −9 to 19 (with the Gaia background, BP − RP −0.6 to 4.6 and absolute G −4 to 17), widened when stars fall outside. Custom: the X and Y limits you set, never widened.': 'Default: B−V −0.3 से 2.25 और निरपेक्ष V −9 से 19 (Gaia पृष्ठभूमि के साथ BP − RP −0.6 से 4.6 और निरपेक्ष G −4 से 17), तारे बाहर पड़ने पर बढ़ाई जाती हैं। Custom: आपकी तय की गई X और Y सीमाएँ, कभी नहीं बढ़ाई जातीं।',
+        'Gaia stars within 100 pc': '100 pc के भीतर Gaia तारे',
+        "Gaia stars within 100 pc: every Gaia DR4 star within 100 pc with a good parallax, drawn as a density map, and your stars placed on it in Gaia's own terms (absolute G against BP − RP colour). H-R diagram picture: a reference chart behind the stars on B − V axes. Solid black: no background, B − V axes.": '100 pc के भीतर Gaia तारे: अच्छे पैरालैक्स वाला 100 pc के भीतर का हर Gaia DR4 तारा, घनत्व मानचित्र के रूप में, और उस पर Gaia की अपनी राशियों (निरपेक्ष G बनाम BP − RP रंग) में आपके तारे। H-R आरेख चित्र: तारों के पीछे एक संदर्भ चार्ट, B − V अक्षों पर। सादा काला: कोई पृष्ठभूमि नहीं, B − V अक्ष।',
+        'H-R diagram picture': 'H-R आरेख चित्र',
+        'Interactive page (browser)': 'इंटरैक्टिव पेज (ब्राउज़र)',
+        'Interactive page: the diagram in your browser, with hover details and SIMBAD links. Publication figure: a white-background figure in a window, saved as a 300 dpi PNG or a vector PDF or SVG.': 'इंटरैक्टिव पेज: आपके ब्राउज़र में आरेख, होवर विवरण और SIMBAD लिंक के साथ। प्रकाशन चित्र: एक विंडो में सफ़ेद पृष्ठभूमि वाला चित्र, 300 dpi PNG या वेक्टर PDF या SVG के रूप में सहेजा जाता है।',
+        'Leave out stars whose parallax is less than 5 times its error, where the catalog gives the error (Gaia). A poor parallax scatters a star far up or down the diagram.': 'उन तारों को छोड़ दें जिनका पैरालैक्स उसकी त्रुटि के 5 गुना से कम है, जहाँ कैटलॉग त्रुटि देता है (Gaia)। ख़राब पैरालैक्स किसी तारे को आरेख में बहुत ऊपर या नीचे बिखेर देता है।',
+        'Leave out stars with an uncertain parallax (under 5σ)': 'अनिश्चित पैरालैक्स वाले तारे छोड़ दें (5σ से कम)',
+        'Mark the Sun with a gold star for reference (B−V 0.66, absolute V 4.8; on the Gaia background BP − RP 0.82, absolute G 4.67).': 'संदर्भ के लिए सूर्य को सुनहरे तारे से चिह्नित करें (B−V 0.66, निरपेक्ष V 4.8; Gaia पृष्ठभूमि पर BP − RP 0.82, निरपेक्ष G 4.67)।',
+        'Output:': 'आउटपुट:',
+        'Publication figure (PNG, PDF, SVG)': 'प्रकाशन चित्र (PNG, PDF, SVG)',
+        'Solid black': 'सादा काला',
+    },
+    'WIMIDialog': {
+        '  ·  {0} left out (parallax under 5σ)': '  ·  {0} छोड़े गए (पैरालैक्स 5σ से कम)',
+        'Absolute G magnitude': 'निरपेक्ष G मैग्निट्यूड',
+        'Absolute G magnitude (mag)': 'निरपेक्ष G मैग्निट्यूड (mag)',
+        'BP − RP colour': 'BP − RP रंग',
+        'BP − RP colour (mag)': 'BP − RP रंग (mag)',
+        'Giants': 'दानव तारे',
+        'Hertzsprung–Russell Diagram (Gaia)  ·  {0} stars  ·  colour from Gaia {1} / XP {2} / catalog {3}': 'हर्ट्ज़स्प्रंग–रसेल आरेख (Gaia)  ·  {0} तारे  ·  रंग स्रोत Gaia {1} / XP {2} / कैटलॉग {3}',
+        'Main sequence': 'मुख्य अनुक्रम',
+        'White dwarfs': 'श्वेत वामन',
+    },
+    'WIMIHRGaia': {
+        'Background: Gaia {0}, {1:,} stars within 100 pc (parallax better than 10σ)': 'पृष्ठभूमि: Gaia {0}, 100 pc के भीतर {1:,} तारे (पैरालैक्स 10σ से बेहतर)',
+        'Close': 'बंद करें',
+        'Could not save the figure:\n{0}': 'चित्र सहेजा नहीं जा सका:\n{0}',
+        'H-R Diagram: Publication Figure': 'H-R आरेख: प्रकाशन चित्र',
+        'Save Figure': 'चित्र सहेजें',
+        'Save Figure…': 'चित्र सहेजें…',
+        'Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.': 'चित्र को 300 dpi PNG, या वेक्टर PDF या SVG के रूप में सहेजें।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_HR_GAIA.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-29: Preferences > Mouse wheel changes values, and the Preferences help page title.
+_ADDITIONS_2026_12_29_WHEEL_GUARD = {
+    'SettingsDialog': {
+        'Mouse wheel changes values:': 'माउस व्हील मान बदलता है:',
+        'After clicking the control': 'कंट्रोल पर क्लिक करने के बाद',
+        'Whenever the pointer is over it': 'जब भी पॉइंटर उसके ऊपर हो',
+        "What the mouse wheel does over a number box, drop-down list or slider.\nAfter clicking the control: the wheel changes the value only once you have clicked\nthe control (or reached it with Tab). Until then it scrolls the panel, so scrolling\npast a setting can't change it.\nWhenever the pointer is over it: the wheel changes any control under the pointer,\nas in earlier versions.": 'नंबर बॉक्स, ड्रॉप-डाउन सूची या स्लाइडर के ऊपर माउस व्हील क्या करता है।\nकंट्रोल पर क्लिक करने के बाद: व्हील मान तभी बदलता है जब आप कंट्रोल पर क्लिक कर चुके हों\n(या Tab से उस तक पहुँच चुके हों)। तब तक यह पैनल को स्क्रॉल करता है, इसलिए\nकिसी सेटिंग के ऊपर से स्क्रॉल करते हुए गुज़रने पर वह नहीं बदलती।\nजब भी पॉइंटर उसके ऊपर हो: व्हील पॉइंटर के नीचे के किसी भी कंट्रोल को बदल देता है,\nजैसा पिछले संस्करणों में होता था।',
+    },
+    'HelpSupport': {
+        'Preferences': 'वरीयताएँ',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_WHEEL_GUARD.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-29: WIMI H-R diagram: calibrated blackbody Teff, outlier flag wording.
+_ADDITIONS_2026_12_29_HR_BLACKBODY = {
+    'HRSettingsDialog': {
+        "Blackbody fit: a Planck curve fitted to the star's Gaia XP spectrum, then corrected onto the true-temperature scale with 16,000 nearby Gaia stars (within about 1 % from 2,800 to 9,500 K). Ballesteros: the colour formulas, Curtis et al. (2020) on Gaia BP − RP where the star has it, else Ballesteros on B − V. A star with no XP spectrum, or outside the fit's range, uses the colour formulas either way.": 'Blackbody fit: तारे के Gaia XP स्पेक्ट्रम पर एक Planck वक्र फ़िट किया जाता है, फिर 16,000 निकटवर्ती Gaia तारों की मदद से वास्तविक तापमान पैमाने पर सुधारा जाता है (2,800 से 9,500 K तक लगभग 1 % के भीतर)। Ballesteros: रंग सूत्र, जहाँ तारे के पास Gaia BP − RP हो वहाँ Curtis et al. (2020), अन्यथा B − V पर Ballesteros। जिस तारे का XP स्पेक्ट्रम नहीं है, या जो फ़िट की सीमा से बाहर है, वह हर हाल में रंग सूत्रों का उपयोग करता है।',
+        "Draw stars whose blackbody Teff and colour Teff differ by more than 2× as open triangles. Normal stars agree within a few percent, so a flag means a spectrum that doesn't look like its colour. It does not find carbon stars: most are too red for the blackbody fit. Works only with Gaia XP and the Blackbody Teff option.": 'जिन तारों का ब्लैकबॉडी Teff और रंग Teff 2× से अधिक अलग हैं उन्हें खुले त्रिभुजों के रूप में बनाएं। सामान्य तारे कुछ प्रतिशत के भीतर मेल खाते हैं, इसलिए त्रिभुज का अर्थ है ऐसा स्पेक्ट्रम जो अपने रंग जैसा नहीं दिखता। यह कार्बन तारे नहीं ढूँढता: अधिकांश ब्लैकबॉडी फ़िट के लिए बहुत लाल हैं। केवल Gaia XP और Blackbody Teff विकल्प के साथ काम करता है।',
+        "Flag spectral outliers (spectrum shape doesn't match the colour)": 'स्पेक्ट्रल आउटलायर चिह्नित करें (स्पेक्ट्रम का आकार रंग से मेल नहीं खाता)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_HR_BLACKBODY.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-29: Star Alignment > Stall timeout tooltip (one more try with fresh workers).
+_ADDITIONS_2026_12_29_STALL_RETRY = {
+    'StarRegistrationWindow': {
+        'Stall watchdog. If no frame finishes within this time, the\nunfinished frames are abandoned and marked as alignment\nfailures so the run can finish. While frames are being\nmatched they first get one more try with fresh workers.\nThis is not a per-frame limit: a slow frame is fine as long\nas others keep completing. Raise for very large frames\n(6000+ px wide) or crowded fields.': 'रुकावट वॉचडॉग। यदि इस समय के भीतर कोई फ़्रेम पूरा नहीं होता, तो\nअधूरे फ़्रेम छोड़ दिए जाते हैं और संरेखण विफलता के रूप में चिह्नित\nकिए जाते हैं ताकि रन पूरा हो सके। जब फ़्रेम का मिलान हो रहा हो, तब\nउन्हें पहले नए वर्कर के साथ एक और प्रयास मिलता है।\nयह प्रति-फ़्रेम सीमा नहीं है: धीमा फ़्रेम ठीक है जब तक\nअन्य पूरे होते रहें। बहुत बड़े फ़्रेम\n(6000+ px चौड़े) या भीड़ वाले फ़ील्ड के लिए बढ़ाएँ।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_STALL_RETRY.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

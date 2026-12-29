@@ -28275,3 +28275,87 @@ _ADDITIONS_2026_12_29_TOUCHPAD_SCROLL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_29_TOUCHPAD_SCROLL.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-29: WIMI H-R diagram: Gaia background, publication figure, parallax check.
+_ADDITIONS_2026_12_29_HR_GAIA = {
+    'HRSettingsDialog': {
+        'Custom axis limits: X is the colour (B−V, or BP − RP with the Gaia background), Y the absolute magnitude (V, or G with the Gaia background).': 'カスタムの軸範囲: X は色 (B−V、Gaia 背景では BP − RP)、Y は絶対等級 (V、Gaia 背景では G) です。',
+        'Default: B−V −0.3 to 2.25 and absolute V −9 to 19 (with the Gaia background, BP − RP −0.6 to 4.6 and absolute G −4 to 17), widened when stars fall outside. Custom: the X and Y limits you set, never widened.': 'Default: B−V −0.3〜2.25、絶対 V −9〜19 (Gaia 背景では BP − RP −0.6〜4.6、絶対 G −4〜17)。範囲外の星があれば広げます。Custom: 設定した X と Y の範囲で、広げません。',
+        'Gaia stars within 100 pc': '100 pc 以内の Gaia の星',
+        "Gaia stars within 100 pc: every Gaia DR4 star within 100 pc with a good parallax, drawn as a density map, and your stars placed on it in Gaia's own terms (absolute G against BP − RP colour). H-R diagram picture: a reference chart behind the stars on B − V axes. Solid black: no background, B − V axes.": '100 pc 以内の Gaia の星: 視差が良好な 100 pc 以内のすべての Gaia DR4 の星を密度マップとして描き、その上に Gaia 自身の量 (絶対 G 等級と BP − RP 色) であなたの星を配置します。H-R 図の画像: 星の背後に参照図を表示し、軸は B − V です。黒一色: 背景なし、軸は B − V です。',
+        'H-R diagram picture': 'H-R 図の画像',
+        'Interactive page (browser)': 'インタラクティブページ (ブラウザ)',
+        'Interactive page: the diagram in your browser, with hover details and SIMBAD links. Publication figure: a white-background figure in a window, saved as a 300 dpi PNG or a vector PDF or SVG.': 'インタラクティブページ: ブラウザで図を表示し、ホバーで詳細、SIMBAD へのリンク付き。論文用の図: 白背景の図をウィンドウに表示し、300 dpi の PNG、またはベクター形式の PDF や SVG で保存します。',
+        'Leave out stars whose parallax is less than 5 times its error, where the catalog gives the error (Gaia). A poor parallax scatters a star far up or down the diagram.': '視差がその誤差の 5 倍未満の星を除外します (カタログが誤差を持つ場合、Gaia など)。視差が悪いと、星は図の上下に大きくずれます。',
+        'Leave out stars with an uncertain parallax (under 5σ)': '視差が不確かな星を除外 (5σ 未満)',
+        'Mark the Sun with a gold star for reference (B−V 0.66, absolute V 4.8; on the Gaia background BP − RP 0.82, absolute G 4.67).': '参照用に太陽を金色の星で表示します (B−V 0.66、絶対 V 4.8。Gaia 背景では BP − RP 0.82、絶対 G 4.67)。',
+        'Output:': '出力:',
+        'Publication figure (PNG, PDF, SVG)': '論文用の図 (PNG、PDF、SVG)',
+        'Solid black': '黒一色',
+    },
+    'WIMIDialog': {
+        '  ·  {0} left out (parallax under 5σ)': '  ·  {0} 個を除外 (視差 5σ 未満)',
+        'Absolute G magnitude': '絶対 G 等級',
+        'Absolute G magnitude (mag)': '絶対 G 等級 (mag)',
+        'BP − RP colour': 'BP − RP 色',
+        'BP − RP colour (mag)': 'BP − RP 色 (mag)',
+        'Giants': '巨星',
+        'Hertzsprung–Russell Diagram (Gaia)  ·  {0} stars  ·  colour from Gaia {1} / XP {2} / catalog {3}': 'ヘルツシュプルング・ラッセル図 (Gaia)  ·  {0} 個の星  ·  色の出典 Gaia {1} / XP {2} / カタログ {3}',
+        'Main sequence': '主系列',
+        'White dwarfs': '白色矮星',
+    },
+    'WIMIHRGaia': {
+        'Background: Gaia {0}, {1:,} stars within 100 pc (parallax better than 10σ)': '背景: Gaia {0}、100 pc 以内の {1:,} 個の星 (視差が 10σ より良好)',
+        'Close': '閉じる',
+        'Could not save the figure:\n{0}': '図を保存できませんでした:\n{0}',
+        'H-R Diagram: Publication Figure': 'H-R 図: 論文用の図',
+        'Save Figure': '図を保存',
+        'Save Figure…': '図を保存…',
+        'Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.': '図を 300 dpi の PNG、またはベクター形式の PDF や SVG で保存します。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_HR_GAIA.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-29: Preferences > Mouse wheel changes values, and the Preferences help page title.
+_ADDITIONS_2026_12_29_WHEEL_GUARD = {
+    'SettingsDialog': {
+        'Mouse wheel changes values:': 'マウスホイールで値を変更:',
+        'After clicking the control': 'コントロールをクリックした後',
+        'Whenever the pointer is over it': 'ポインターが上にあるときは常に',
+        "What the mouse wheel does over a number box, drop-down list or slider.\nAfter clicking the control: the wheel changes the value only once you have clicked\nthe control (or reached it with Tab). Until then it scrolls the panel, so scrolling\npast a setting can't change it.\nWhenever the pointer is over it: the wheel changes any control under the pointer,\nas in earlier versions.": '数値ボックス、ドロップダウンリスト、スライダーの上でマウスホイールが行う操作です。\nコントロールをクリックした後: コントロールをクリックする（または Tab で移動する）までは、\nホイールで値は変わりません。それまではパネルがスクロールするため、\nスクロール中に設定の上を通過しても値は変わりません。\nポインターが上にあるときは常に: ポインターの下にあるコントロールの値をホイールで変更します\n（以前のバージョンと同じ動作）。',
+    },
+    'HelpSupport': {
+        'Preferences': '環境設定',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_WHEEL_GUARD.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-29: WIMI H-R diagram: calibrated blackbody Teff, outlier flag wording.
+_ADDITIONS_2026_12_29_HR_BLACKBODY = {
+    'HRSettingsDialog': {
+        "Blackbody fit: a Planck curve fitted to the star's Gaia XP spectrum, then corrected onto the true-temperature scale with 16,000 nearby Gaia stars (within about 1 % from 2,800 to 9,500 K). Ballesteros: the colour formulas, Curtis et al. (2020) on Gaia BP − RP where the star has it, else Ballesteros on B − V. A star with no XP spectrum, or outside the fit's range, uses the colour formulas either way.": 'Blackbody fit: 星の Gaia XP スペクトルにプランク曲線をフィットし、近傍の Gaia の星 16,000 個で真の温度スケールに補正します (2,800〜9,500 K で誤差約 1 %)。Ballesteros: 色の式を使います。星に Gaia BP − RP があれば Curtis et al. (2020)、なければ B − V に Ballesteros。XP スペクトルがない星やフィットの範囲外の星は、どちらを選んでも色の式を使います。',
+        "Draw stars whose blackbody Teff and colour Teff differ by more than 2× as open triangles. Normal stars agree within a few percent, so a flag means a spectrum that doesn't look like its colour. It does not find carbon stars: most are too red for the blackbody fit. Works only with Gaia XP and the Blackbody Teff option.": '黒体 Teff と色 Teff が 2 倍以上異なる星を白抜きの三角形で描きます。通常の星は数パーセント以内で一致するので、三角形は色と合わない形のスペクトルを意味します。炭素星は見つけられません: ほとんどが黒体フィットには赤すぎます。Gaia XP と Blackbody Teff オプションの場合のみ機能します。',
+        "Flag spectral outliers (spectrum shape doesn't match the colour)": 'スペクトルの外れ値にフラグを付ける (スペクトルの形が色と合わない)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_HR_BLACKBODY.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-29: Star Alignment > Stall timeout tooltip (one more try with fresh workers).
+_ADDITIONS_2026_12_29_STALL_RETRY = {
+    'StarRegistrationWindow': {
+        'Stall watchdog. If no frame finishes within this time, the\nunfinished frames are abandoned and marked as alignment\nfailures so the run can finish. While frames are being\nmatched they first get one more try with fresh workers.\nThis is not a per-frame limit: a slow frame is fine as long\nas others keep completing. Raise for very large frames\n(6000+ px wide) or crowded fields.': '停止監視。この時間内にどのフレームも完了しない場合、\n未完了のフレームは中止されて整列失敗として扱われ、\n実行を完了できるようにします。フレームのマッチング中は、\nその前に新しいワーカーでもう一度だけ試行されます。\nこれはフレームごとの制限ではありません: 他のフレームが完了し続けていれば\n遅いフレームがあっても問題ありません。非常に大きなフレーム\n(幅 6000 px 以上) や密集した星野では値を上げてください。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_STALL_RETRY.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

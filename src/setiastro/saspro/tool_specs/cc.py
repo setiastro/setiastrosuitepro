@@ -74,6 +74,12 @@ _AI = Param("ai_version", "choice", "AI4",
 _AI5_SHARPEN = [
     Param("ai5_spike_rule", "bool", True,
           "AI5: keep the faint far ends of diffraction spikes as they are.", negatable=True),
+    Param("ai5_correct_lite", "bool", False,
+          "AI5: use the Lite correct model (smaller and faster, for slower computers; it corrects less). "
+          "Where it is not installed, the standard model runs."),
+    Param("ai5_sharpen_lite", "bool", False,
+          "AI5: use the Lite sharpen model (smaller and faster, for slower computers). "
+          "Where it is not installed, the standard model runs."),
 ]
 _AI5_DENOISE = [
     Param("ai5_denoise_mode", "choice", "normal",

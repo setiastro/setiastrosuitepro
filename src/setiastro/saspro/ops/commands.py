@@ -1971,6 +1971,12 @@ register(CommandSpec(
         # --- Cosmic Clarity 5 (AI5) presets; the defaults are the dialog's ---
         PresetSpec("ai5_spike_rule", "bool", default=True,
                    desc="AI5 sharpen: keep the faint far ends of diffraction spikes as they are."),
+        PresetSpec("ai5_correct_lite", "bool", default=False,
+                   desc="AI5 sharpen: the Lite correct model (smaller and faster, for slower computers; it "
+                        "corrects less). Where it is not installed, the standard model runs."),
+        PresetSpec("ai5_sharpen_lite", "bool", default=False,
+                   desc="AI5 sharpen: the Lite sharpen model (smaller and faster, for slower computers). "
+                        "Where it is not installed, the standard model runs."),
         PresetSpec("ai5_denoise_mode", "enum", default="normal",
                    enum=["normal", "lumcolor", "banding", "freq", "walking"],
                    desc="AI5 denoise option: normal noise (one amount: give denoise_luma and denoise_color the "

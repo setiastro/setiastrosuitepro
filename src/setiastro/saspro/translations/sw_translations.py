@@ -28410,3 +28410,87 @@ _ADDITIONS_2026_12_29_TOUCHPAD_SCROLL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_29_TOUCHPAD_SCROLL.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-29: WIMI H-R diagram: Gaia background, publication figure, parallax check.
+_ADDITIONS_2026_12_29_HR_GAIA = {
+    'HRSettingsDialog': {
+        'Custom axis limits: X is the colour (B−V, or BP − RP with the Gaia background), Y the absolute magnitude (V, or G with the Gaia background).': 'Mipaka maalum ya mihimili: X ni rangi (B−V, au BP − RP ukiwa na mandharinyuma ya Gaia), Y ni ukubwa kamili (V, au G ukiwa na mandharinyuma ya Gaia).',
+        'Default: B−V −0.3 to 2.25 and absolute V −9 to 19 (with the Gaia background, BP − RP −0.6 to 4.6 and absolute G −4 to 17), widened when stars fall outside. Custom: the X and Y limits you set, never widened.': 'Default: B−V −0.3 hadi 2.25 na V kamili −9 hadi 19 (ukiwa na mandharinyuma ya Gaia, BP − RP −0.6 hadi 4.6 na G kamili −4 hadi 17), hupanuliwa nyota zikiangukia nje. Custom: mipaka ya X na Y unayoweka, haipanuliwi kamwe.',
+        'Gaia stars within 100 pc': 'Nyota za Gaia ndani ya pc 100',
+        "Gaia stars within 100 pc: every Gaia DR4 star within 100 pc with a good parallax, drawn as a density map, and your stars placed on it in Gaia's own terms (absolute G against BP − RP colour). H-R diagram picture: a reference chart behind the stars on B − V axes. Solid black: no background, B − V axes.": 'Nyota za Gaia ndani ya pc 100: kila nyota ya Gaia DR4 ndani ya pc 100 yenye parallax nzuri, imechorwa kama ramani ya msongamano, na nyota zako zimewekwa juu yake kwa vipimo vya Gaia yenyewe (G kamili dhidi ya rangi BP − RP). Picha ya mchoro wa H-R: chati ya marejeo nyuma ya nyota, mihimili ya B − V. Nyeusi tupu: hakuna mandharinyuma, mihimili ya B − V.',
+        'H-R diagram picture': 'Picha ya mchoro wa H-R',
+        'Interactive page (browser)': 'Ukurasa shirikishi (kivinjari)',
+        'Interactive page: the diagram in your browser, with hover details and SIMBAD links. Publication figure: a white-background figure in a window, saved as a 300 dpi PNG or a vector PDF or SVG.': 'Ukurasa shirikishi: mchoro kwenye kivinjari chako, wenye maelezo ukipitisha kipanya na viungo vya SIMBAD. Mchoro wa uchapishaji: mchoro wenye mandharinyuma nyeupe kwenye dirisha, unaohifadhiwa kama PNG ya dpi 300 au PDF au SVG ya vekta.',
+        'Leave out stars whose parallax is less than 5 times its error, where the catalog gives the error (Gaia). A poor parallax scatters a star far up or down the diagram.': 'Acha nje nyota ambazo parallax yake ni chini ya mara 5 ya hitilafu yake, pale katalogi inapotoa hitilafu (Gaia). Parallax mbaya hutawanya nyota mbali juu au chini kwenye mchoro.',
+        'Leave out stars with an uncertain parallax (under 5σ)': 'Acha nje nyota zenye parallax isiyo na uhakika (chini ya 5σ)',
+        'Mark the Sun with a gold star for reference (B−V 0.66, absolute V 4.8; on the Gaia background BP − RP 0.82, absolute G 4.67).': 'Weka alama ya Jua kwa nyota ya dhahabu kama marejeo (B−V 0.66, V kamili 4.8; kwenye mandharinyuma ya Gaia BP − RP 0.82, G kamili 4.67).',
+        'Output:': 'Matokeo:',
+        'Publication figure (PNG, PDF, SVG)': 'Mchoro wa uchapishaji (PNG, PDF, SVG)',
+        'Solid black': 'Nyeusi tupu',
+    },
+    'WIMIDialog': {
+        '  ·  {0} left out (parallax under 5σ)': '  ·  {0} zimeachwa nje (parallax chini ya 5σ)',
+        'Absolute G magnitude': 'Ukubwa kamili wa G',
+        'Absolute G magnitude (mag)': 'Ukubwa kamili wa G (mag)',
+        'BP − RP colour': 'Rangi BP − RP',
+        'BP − RP colour (mag)': 'Rangi BP − RP (mag)',
+        'Giants': 'Majitu',
+        'Hertzsprung–Russell Diagram (Gaia)  ·  {0} stars  ·  colour from Gaia {1} / XP {2} / catalog {3}': 'Mchoro wa Hertzsprung–Russell (Gaia)  ·  nyota {0}  ·  rangi kutoka Gaia {1} / XP {2} / katalogi {3}',
+        'Main sequence': 'Mfuatano mkuu',
+        'White dwarfs': 'Vibete weupe',
+    },
+    'WIMIHRGaia': {
+        'Background: Gaia {0}, {1:,} stars within 100 pc (parallax better than 10σ)': 'Mandharinyuma: Gaia {0}, nyota {1:,} ndani ya pc 100 (parallax bora kuliko 10σ)',
+        'Close': 'Funga',
+        'Could not save the figure:\n{0}': 'Mchoro haukuweza kuhifadhiwa:\n{0}',
+        'H-R Diagram: Publication Figure': 'Mchoro wa H-R: Mchoro wa Uchapishaji',
+        'Save Figure': 'Hifadhi Mchoro',
+        'Save Figure…': 'Hifadhi Mchoro…',
+        'Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.': 'Hifadhi mchoro kama PNG ya dpi 300, au kama PDF au SVG ya vekta.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_HR_GAIA.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-29: Preferences > Mouse wheel changes values, and the Preferences help page title.
+_ADDITIONS_2026_12_29_WHEEL_GUARD = {
+    'SettingsDialog': {
+        'Mouse wheel changes values:': 'Gurudumu la kipanya hubadilisha thamani:',
+        'After clicking the control': 'Baada ya kubofya kidhibiti',
+        'Whenever the pointer is over it': 'Wakati wowote kiashiria kiko juu yake',
+        "What the mouse wheel does over a number box, drop-down list or slider.\nAfter clicking the control: the wheel changes the value only once you have clicked\nthe control (or reached it with Tab). Until then it scrolls the panel, so scrolling\npast a setting can't change it.\nWhenever the pointer is over it: the wheel changes any control under the pointer,\nas in earlier versions.": 'Kile ambacho gurudumu la kipanya hufanya juu ya kisanduku cha nambari, orodha kunjuzi au kitelezi.\nBaada ya kubofya kidhibiti: gurudumu hubadilisha thamani tu baada ya kubofya\nkidhibiti (au kukifikia kwa Tab). Hadi hapo hutembeza paneli, kwa hivyo\nkutembeza kupita mpangilio hakuwezi kuubadilisha.\nWakati wowote kiashiria kiko juu yake: gurudumu hubadilisha kidhibiti chochote chini ya kiashiria,\nkama katika matoleo ya awali.',
+    },
+    'HelpSupport': {
+        'Preferences': 'Mapendeleo',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_WHEEL_GUARD.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-29: WIMI H-R diagram: calibrated blackbody Teff, outlier flag wording.
+_ADDITIONS_2026_12_29_HR_BLACKBODY = {
+    'HRSettingsDialog': {
+        "Blackbody fit: a Planck curve fitted to the star's Gaia XP spectrum, then corrected onto the true-temperature scale with 16,000 nearby Gaia stars (within about 1 % from 2,800 to 9,500 K). Ballesteros: the colour formulas, Curtis et al. (2020) on Gaia BP − RP where the star has it, else Ballesteros on B − V. A star with no XP spectrum, or outside the fit's range, uses the colour formulas either way.": 'Blackbody fit: mkunjo wa Planck unaolinganishwa na XP spectrum ya Gaia ya nyota, kisha kusahihishwa kwenye kipimo cha joto halisi kwa nyota 16,000 za Gaia zilizo karibu (ndani ya takriban 1 % kutoka 2,800 hadi 9,500 K). Ballesteros: fomula za rangi, Curtis et al. (2020) kwenye Gaia BP − RP pale nyota inapokuwa nayo, vinginevyo Ballesteros kwenye B − V. Nyota isiyo na XP spectrum, au iliyo nje ya masafa ya fit, hutumia fomula za rangi kwa vyovyote vile.',
+        "Draw stars whose blackbody Teff and colour Teff differ by more than 2× as open triangles. Normal stars agree within a few percent, so a flag means a spectrum that doesn't look like its colour. It does not find carbon stars: most are too red for the blackbody fit. Works only with Gaia XP and the Blackbody Teff option.": 'Chora nyota ambazo Teff ya blackbody na Teff ya rangi zinatofautiana kwa zaidi ya 2× kama pembetatu wazi. Nyota za kawaida hukubaliana ndani ya asilimia chache, kwa hivyo pembetatu inamaanisha spectrum isiyofanana na rangi yake. Haipati nyota za carbon: nyingi ni nyekundu mno kwa blackbody fit. Hufanya kazi tu na Gaia XP na chaguo la Blackbody Teff.',
+        "Flag spectral outliers (spectrum shape doesn't match the colour)": 'Weka alama kwa spectral outliers (umbo la spectrum halilingani na rangi)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_HR_BLACKBODY.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-29: Star Alignment > Stall timeout tooltip (one more try with fresh workers).
+_ADDITIONS_2026_12_29_STALL_RETRY = {
+    'StarRegistrationWindow': {
+        'Stall watchdog. If no frame finishes within this time, the\nunfinished frames are abandoned and marked as alignment\nfailures so the run can finish. While frames are being\nmatched they first get one more try with fresh workers.\nThis is not a per-frame limit: a slow frame is fine as long\nas others keep completing. Raise for very large frames\n(6000+ px wide) or crowded fields.': 'Mlinzi wa kukwama. Ikiwa hakuna fremu inayokamilika ndani ya muda huu,\nfremu ambazo hazijakamilika huachwa na kuwekwa alama kama upangiliaji\nulioshindwa ili uendeshaji uweze kukamilika. Wakati fremu zinalinganishwa,\nkwanza hupewa jaribio moja zaidi kwa wafanyakazi wapya.\nHiki si kikomo cha kila fremu: fremu ya polepole ni sawa mradi\nnyingine zinaendelea kukamilika. Ongeza kwa fremu kubwa sana\n(upana wa 6000+ px) au uga wenye nyota nyingi.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_STALL_RETRY.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
