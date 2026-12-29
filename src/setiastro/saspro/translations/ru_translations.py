@@ -28105,3 +28105,19 @@ _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-29: Preferences row for touchpad / Magic Mouse scrolling (zoom or pan).
+_ADDITIONS_2026_12_29_TOUCHPAD_SCROLL = {
+    'SettingsDialog': {
+        'Zoom': 'Масштаб',
+        'Pan (pinch to zoom)': 'Перемещение (масштаб жестом щипка)',
+        'Trackpad / Magic Mouse scrolling:': 'Прокрутка трекпадом / Magic Mouse:',
+        'Touchpad scrolling:': 'Прокрутка тачпадом:',
+        'What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does\nin image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.\nA mouse wheel always zooms.': 'Что делает прокрутка двумя пальцами на трекпаде или прокрутка на Magic Mouse\nв окнах изображений и предпросмотрах инструментов.\nМасштаб: прокрутка меняет масштаб. Чтобы сдвинуть изображение, перетащите его.\nПеремещение: прокрутка сдвигает изображение. Для масштабирования используйте жест щипка или прокручивайте, удерживая Cmd.\nКолесо мыши всегда меняет масштаб.',
+        'What two-finger scrolling on a touchpad does in image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.\nA mouse wheel always zooms.': 'Что делает прокрутка двумя пальцами на тачпаде в окнах изображений и предпросмотрах инструментов.\nМасштаб: прокрутка меняет масштаб. Чтобы сдвинуть изображение, перетащите его.\nПеремещение: прокрутка сдвигает изображение. Для масштабирования используйте жест щипка или прокручивайте, удерживая Ctrl.\nКолесо мыши всегда меняет масштаб.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_TOUCHPAD_SCROLL.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

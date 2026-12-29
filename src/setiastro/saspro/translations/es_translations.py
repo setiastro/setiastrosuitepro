@@ -28638,3 +28638,19 @@ _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-29: Preferences row for touchpad / Magic Mouse scrolling (zoom or pan).
+_ADDITIONS_2026_12_29_TOUCHPAD_SCROLL = {
+    'SettingsDialog': {
+        'Zoom': 'Zoom',
+        'Pan (pinch to zoom)': 'Mover (pellizcar para hacer zoom)',
+        'Trackpad / Magic Mouse scrolling:': 'Desplazamiento con trackpad / Magic Mouse:',
+        'Touchpad scrolling:': 'Desplazamiento con el panel táctil:',
+        'What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does\nin image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.\nA mouse wheel always zooms.': 'Qué hace el desplazamiento con dos dedos en un trackpad, o el desplazamiento con una Magic Mouse,\nen las ventanas de imagen y las vistas previas de las herramientas.\nZoom: el desplazamiento hace zoom. Arrastre la imagen para moverla.\nMover: el desplazamiento mueve la imagen. Pellizque, o mantenga pulsado Cmd mientras se desplaza, para hacer zoom.\nLa rueda del ratón siempre hace zoom.',
+        'What two-finger scrolling on a touchpad does in image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.\nA mouse wheel always zooms.': 'Qué hace el desplazamiento con dos dedos en un panel táctil en las ventanas de imagen y las vistas previas de las herramientas.\nZoom: el desplazamiento hace zoom. Arrastre la imagen para moverla.\nMover: el desplazamiento mueve la imagen. Pellizque, o mantenga pulsado Ctrl mientras se desplaza, para hacer zoom.\nLa rueda del ratón siempre hace zoom.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_TOUCHPAD_SCROLL.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

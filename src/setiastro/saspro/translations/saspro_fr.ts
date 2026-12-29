@@ -30141,6 +30141,44 @@ séparateur entre les éléments.</translation>
       <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
       <translation>SASpro dispose de la version CPU de PyTorch, qui ne peut pas utiliser votre carte graphique. Elle est remplacée au redémarrage de SASpro : la version CPU est supprimée au démarrage de SASpro, puis la version GPU (environ 2,5 Go) s'installe en arrière-plan. Redémarrez SASpro une fois de plus quand c'est terminé.</translation>
     </message>
+    <message>
+      <source>Zoom</source>
+      <translation>Zoom</translation>
+    </message>
+    <message>
+      <source>Pan (pinch to zoom)</source>
+      <translation>Déplacer (pincer pour zoomer)</translation>
+    </message>
+    <message>
+      <source>Trackpad / Magic Mouse scrolling:</source>
+      <translation>Défilement du trackpad / de la Magic Mouse:</translation>
+    </message>
+    <message>
+      <source>Touchpad scrolling:</source>
+      <translation>Défilement du pavé tactile:</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does
+in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>Effet du défilement à deux doigts sur un trackpad, ou du défilement sur une Magic Mouse,
+dans les fenêtres d'image et les aperçus des outils.
+Zoom : le défilement zoome. Faites glisser l'image pour la déplacer.
+Déplacer : le défilement déplace l'image. Pincez, ou maintenez Cmd en faisant défiler, pour zoomer.
+Une molette de souris zoome toujours.</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a touchpad does in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>Effet du défilement à deux doigts sur un pavé tactile dans les fenêtres d'image et les aperçus des outils.
+Zoom : le défilement zoome. Faites glisser l'image pour la déplacer.
+Déplacer : le défilement déplace l'image. Pincez, ou maintenez Ctrl en faisant défiler, pour zoomer.
+Une molette de souris zoome toujours.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

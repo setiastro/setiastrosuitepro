@@ -28580,3 +28580,19 @@ _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-29: Preferences row for touchpad / Magic Mouse scrolling (zoom or pan).
+_ADDITIONS_2026_12_29_TOUCHPAD_SCROLL = {
+    'SettingsDialog': {
+        'Zoom': 'تكبير/تصغير',
+        'Pan (pinch to zoom)': 'تحريك (القرص للتكبير)',
+        'Trackpad / Magic Mouse scrolling:': 'التمرير بلوحة التتبع / Magic Mouse:',
+        'Touchpad scrolling:': 'التمرير بلوحة اللمس:',
+        'What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does\nin image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.\nA mouse wheel always zooms.': 'ما يفعله التمرير بإصبعين على لوحة التتبع، أو التمرير على Magic Mouse،\nفي نوافذ الصور ومعاينات الأدوات.\nتكبير/تصغير: التمرير يكبّر ويصغّر. اسحب الصورة لتحريكها.\nتحريك: التمرير يحرّك الصورة. للتكبير استخدم إيماءة القرص، أو اضغط مع الاستمرار على Cmd أثناء التمرير.\nعجلة الفأرة تكبّر وتصغّر دائمًا.',
+        'What two-finger scrolling on a touchpad does in image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.\nA mouse wheel always zooms.': 'ما يفعله التمرير بإصبعين على لوحة اللمس في نوافذ الصور ومعاينات الأدوات.\nتكبير/تصغير: التمرير يكبّر ويصغّر. اسحب الصورة لتحريكها.\nتحريك: التمرير يحرّك الصورة. للتكبير استخدم إيماءة القرص، أو اضغط مع الاستمرار على Ctrl أثناء التمرير.\nعجلة الفأرة تكبّر وتصغّر دائمًا.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_TOUCHPAD_SCROLL.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

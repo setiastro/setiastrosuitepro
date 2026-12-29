@@ -27438,6 +27438,44 @@ kitenganishi kati yao.</translation>
       <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
       <translation>SASpro ina toleo la CPU la PyTorch, ambalo haliwezi kutumia kadi yako ya michoro. Linabadilishwa SASpro inapoanzishwa upya: toleo la CPU linaondolewa SASpro inapoanza, kisha toleo la GPU (takriban GB 2.5) linasakinishwa chinichini. Anzisha upya SASpro mara moja zaidi hilo likikamilika.</translation>
     </message>
+    <message>
+      <source>Zoom</source>
+      <translation>Kuza</translation>
+    </message>
+    <message>
+      <source>Pan (pinch to zoom)</source>
+      <translation>Sogeza (bana ili kukuza)</translation>
+    </message>
+    <message>
+      <source>Trackpad / Magic Mouse scrolling:</source>
+      <translation>Kutembeza kwa trackpad / Magic Mouse:</translation>
+    </message>
+    <message>
+      <source>Touchpad scrolling:</source>
+      <translation>Kutembeza kwa touchpad:</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does
+in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>Kile ambacho kutembeza kwa vidole viwili kwenye trackpad, au kutembeza kwenye Magic Mouse, hufanya
+katika madirisha ya picha na muhtasari wa zana.
+Kuza: kutembeza hukuza. Buruta picha ili kuisogeza.
+Sogeza: kutembeza husogeza picha. Bana, au shikilia Cmd unapotembeza, ili kukuza.
+Gurudumu la kipanya hukuza kila wakati.</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a touchpad does in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>Kile ambacho kutembeza kwa vidole viwili kwenye touchpad hufanya katika madirisha ya picha na muhtasari wa zana.
+Kuza: kutembeza hukuza. Buruta picha ili kuisogeza.
+Sogeza: kutembeza husogeza picha. Bana, au shikilia Ctrl unapotembeza, ili kukuza.
+Gurudumu la kipanya hukuza kila wakati.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

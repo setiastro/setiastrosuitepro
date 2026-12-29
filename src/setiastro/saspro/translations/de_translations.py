@@ -28309,3 +28309,19 @@ _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-29: Preferences row for touchpad / Magic Mouse scrolling (zoom or pan).
+_ADDITIONS_2026_12_29_TOUCHPAD_SCROLL = {
+    'SettingsDialog': {
+        'Zoom': 'Zoomen',
+        'Pan (pinch to zoom)': 'Verschieben (Zoomen per Pinch-Geste)',
+        'Trackpad / Magic Mouse scrolling:': 'Scrollen mit Trackpad / Magic Mouse:',
+        'Touchpad scrolling:': 'Scrollen mit dem Touchpad:',
+        'What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does\nin image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.\nA mouse wheel always zooms.': 'Was das Scrollen mit zwei Fingern auf einem Trackpad oder das Scrollen mit einer Magic Mouse\nin Bildfenstern und Werkzeugvorschauen bewirkt.\nZoomen: Scrollen zoomt. Ziehen Sie das Bild, um es zu verschieben.\nVerschieben: Scrollen verschiebt das Bild. Zum Zoomen die Pinch-Geste verwenden oder beim Scrollen Cmd gedrückt halten.\nEin Mausrad zoomt immer.',
+        'What two-finger scrolling on a touchpad does in image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.\nA mouse wheel always zooms.': 'Was das Scrollen mit zwei Fingern auf einem Touchpad in Bildfenstern und Werkzeugvorschauen bewirkt.\nZoomen: Scrollen zoomt. Ziehen Sie das Bild, um es zu verschieben.\nVerschieben: Scrollen verschiebt das Bild. Zum Zoomen die Pinch-Geste verwenden oder beim Scrollen Strg gedrückt halten.\nEin Mausrad zoomt immer.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_TOUCHPAD_SCROLL.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

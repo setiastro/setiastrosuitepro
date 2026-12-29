@@ -27469,6 +27469,44 @@ separator between them.</source>
       <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
       <translation>SASpro 当前使用的是 PyTorch 的 CPU 版本，无法使用您的显卡。它将在 SASpro 重启时被替换：SASpro 启动时会移除 CPU 版本，然后在后台安装 GPU 版本（约 2.5 GB）。安装完成后，请再重启一次 SASpro。</translation>
     </message>
+    <message>
+      <source>Zoom</source>
+      <translation>缩放</translation>
+    </message>
+    <message>
+      <source>Pan (pinch to zoom)</source>
+      <translation>平移（捏合缩放）</translation>
+    </message>
+    <message>
+      <source>Trackpad / Magic Mouse scrolling:</source>
+      <translation>触控板 / Magic Mouse 滚动：</translation>
+    </message>
+    <message>
+      <source>Touchpad scrolling:</source>
+      <translation>触控板滚动：</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does
+in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>触控板上的双指滚动或 Magic Mouse 的滚动
+在图像窗口和工具预览中的作用。
+缩放：滚动即缩放。拖动图像可移动它。
+平移：滚动会移动图像。捏合，或按住 Cmd 滚动，即可缩放。
+鼠标滚轮始终缩放。</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a touchpad does in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>触控板上的双指滚动在图像窗口和工具预览中的作用。
+缩放：滚动即缩放。拖动图像可移动它。
+平移：滚动会移动图像。捏合，或按住 Ctrl 滚动，即可缩放。
+鼠标滚轮始终缩放。</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

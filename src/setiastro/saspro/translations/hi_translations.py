@@ -28227,3 +28227,19 @@ _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-29: Preferences row for touchpad / Magic Mouse scrolling (zoom or pan).
+_ADDITIONS_2026_12_29_TOUCHPAD_SCROLL = {
+    'SettingsDialog': {
+        'Zoom': 'ज़ूम',
+        'Pan (pinch to zoom)': 'पैन (ज़ूम के लिए पिंच करें)',
+        'Trackpad / Magic Mouse scrolling:': 'ट्रैकपैड / Magic Mouse स्क्रॉलिंग:',
+        'Touchpad scrolling:': 'टचपैड स्क्रॉलिंग:',
+        'What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does\nin image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.\nA mouse wheel always zooms.': 'इमेज विंडो और टूल पूर्वावलोकन में ट्रैकपैड पर दो उंगलियों से स्क्रॉल करना, या Magic Mouse पर स्क्रॉल करना,\nक्या करता है।\nज़ूम: स्क्रॉल करने से ज़ूम होता है। इमेज को खिसकाने के लिए उसे ड्रैग करें।\nपैन: स्क्रॉल करने से इमेज खिसकती है। ज़ूम के लिए पिंच करें, या Cmd दबाए रखकर स्क्रॉल करें।\nमाउस व्हील हमेशा ज़ूम करता है।',
+        'What two-finger scrolling on a touchpad does in image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.\nA mouse wheel always zooms.': 'इमेज विंडो और टूल पूर्वावलोकन में टचपैड पर दो उंगलियों से स्क्रॉल करना क्या करता है।\nज़ूम: स्क्रॉल करने से ज़ूम होता है। इमेज को खिसकाने के लिए उसे ड्रैग करें।\nपैन: स्क्रॉल करने से इमेज खिसकती है। ज़ूम के लिए पिंच करें, या Ctrl दबाए रखकर स्क्रॉल करें।\nमाउस व्हील हमेशा ज़ूम करता है।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_TOUCHPAD_SCROLL.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -28597,3 +28597,19 @@ _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-29: Preferences row for touchpad / Magic Mouse scrolling (zoom or pan).
+_ADDITIONS_2026_12_29_TOUCHPAD_SCROLL = {
+    'SettingsDialog': {
+        'Zoom': 'Zoom',
+        'Pan (pinch to zoom)': 'Déplacer (pincer pour zoomer)',
+        'Trackpad / Magic Mouse scrolling:': 'Défilement du trackpad / de la Magic Mouse:',
+        'Touchpad scrolling:': 'Défilement du pavé tactile:',
+        'What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does\nin image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.\nA mouse wheel always zooms.': "Effet du défilement à deux doigts sur un trackpad, ou du défilement sur une Magic Mouse,\ndans les fenêtres d'image et les aperçus des outils.\nZoom : le défilement zoome. Faites glisser l'image pour la déplacer.\nDéplacer : le défilement déplace l'image. Pincez, ou maintenez Cmd en faisant défiler, pour zoomer.\nUne molette de souris zoome toujours.",
+        'What two-finger scrolling on a touchpad does in image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.\nA mouse wheel always zooms.': "Effet du défilement à deux doigts sur un pavé tactile dans les fenêtres d'image et les aperçus des outils.\nZoom : le défilement zoome. Faites glisser l'image pour la déplacer.\nDéplacer : le défilement déplace l'image. Pincez, ou maintenez Ctrl en faisant défiler, pour zoomer.\nUne molette de souris zoome toujours.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_TOUCHPAD_SCROLL.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

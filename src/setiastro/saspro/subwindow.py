@@ -5470,7 +5470,7 @@ class ImageSubWindow(QWidget):
 
         if ev.type() == QEvent.Type.Wheel:
             from setiastro.saspro.widgets.preview_gestures import pan_touchpad, wheel_pixel_delta
-            if pan_touchpad(self.scroll.viewport(), ev):
+            if pan_touchpad(self.scroll.viewport(), ev, smooth_zoom=True):
                 return True
             dy = wheel_pixel_delta(ev).y()
 

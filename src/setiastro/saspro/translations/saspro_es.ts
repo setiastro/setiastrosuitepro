@@ -30261,6 +30261,44 @@ separador entre las partes.</translation>
       <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
       <translation>SASpro tiene la versión CPU de PyTorch, que no puede usar su tarjeta gráfica. Se sustituye cuando SASpro se reinicia: la versión CPU se elimina al iniciarse SASpro y luego la versión GPU (unos 2.5 GB) se instala en segundo plano. Reinicie SASpro una vez más cuando termine.</translation>
     </message>
+    <message>
+      <source>Zoom</source>
+      <translation>Zoom</translation>
+    </message>
+    <message>
+      <source>Pan (pinch to zoom)</source>
+      <translation>Mover (pellizcar para hacer zoom)</translation>
+    </message>
+    <message>
+      <source>Trackpad / Magic Mouse scrolling:</source>
+      <translation>Desplazamiento con trackpad / Magic Mouse:</translation>
+    </message>
+    <message>
+      <source>Touchpad scrolling:</source>
+      <translation>Desplazamiento con el panel táctil:</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does
+in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>Qué hace el desplazamiento con dos dedos en un trackpad, o el desplazamiento con una Magic Mouse,
+en las ventanas de imagen y las vistas previas de las herramientas.
+Zoom: el desplazamiento hace zoom. Arrastre la imagen para moverla.
+Mover: el desplazamiento mueve la imagen. Pellizque, o mantenga pulsado Cmd mientras se desplaza, para hacer zoom.
+La rueda del ratón siempre hace zoom.</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a touchpad does in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>Qué hace el desplazamiento con dos dedos en un panel táctil en las ventanas de imagen y las vistas previas de las herramientas.
+Zoom: el desplazamiento hace zoom. Arrastre la imagen para moverla.
+Mover: el desplazamiento mueve la imagen. Pellizque, o mantenga pulsado Ctrl mientras se desplaza, para hacer zoom.
+La rueda del ratón siempre hace zoom.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

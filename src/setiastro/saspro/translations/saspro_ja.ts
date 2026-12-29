@@ -27289,6 +27289,44 @@ separator between them.</source>
       <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
       <translation>SASpro には PyTorch の CPU 版が入っており、グラフィックカードを使用できません。SASpro の再起動時に置き換えられます。SASpro の起動時に CPU 版が削除され、続いて GPU 版 (約 2.5 GB) がバックグラウンドでインストールされます。完了したら、もう一度 SASpro を再起動してください。</translation>
     </message>
+    <message>
+      <source>Zoom</source>
+      <translation>ズーム</translation>
+    </message>
+    <message>
+      <source>Pan (pinch to zoom)</source>
+      <translation>パン（ピンチでズーム）</translation>
+    </message>
+    <message>
+      <source>Trackpad / Magic Mouse scrolling:</source>
+      <translation>トラックパッド / Magic Mouse のスクロール:</translation>
+    </message>
+    <message>
+      <source>Touchpad scrolling:</source>
+      <translation>タッチパッドのスクロール:</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does
+in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>トラックパッドの2本指スクロール、または Magic Mouse のスクロールが、
+画像ウィンドウとツールのプレビューで行う操作です。
+ズーム: スクロールでズームします。画像をドラッグすると移動できます。
+パン: スクロールで画像を移動します。ズームするにはピンチするか、Cmd を押しながらスクロールします。
+マウスホイールは常にズームします。</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a touchpad does in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>タッチパッドの2本指スクロールが、画像ウィンドウとツールのプレビューで行う操作です。
+ズーム: スクロールでズームします。画像をドラッグすると移動できます。
+パン: スクロールで画像を移動します。ズームするにはピンチするか、Ctrl を押しながらスクロールします。
+マウスホイールは常にズームします。</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

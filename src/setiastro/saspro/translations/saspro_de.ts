@@ -27278,6 +27278,44 @@ Trennzeichen dazwischen.</translation>
       <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
       <translation>SASpro hat die CPU-Version von PyTorch, die Ihre Grafikkarte nicht nutzen kann. Sie wird beim Neustart von SASpro ersetzt: Die CPU-Version wird beim Start von SASpro entfernt, dann wird die GPU-Version (etwa 2.5 GB) im Hintergrund installiert. Starten Sie SASpro danach noch einmal neu.</translation>
     </message>
+    <message>
+      <source>Zoom</source>
+      <translation>Zoomen</translation>
+    </message>
+    <message>
+      <source>Pan (pinch to zoom)</source>
+      <translation>Verschieben (Zoomen per Pinch-Geste)</translation>
+    </message>
+    <message>
+      <source>Trackpad / Magic Mouse scrolling:</source>
+      <translation>Scrollen mit Trackpad / Magic Mouse:</translation>
+    </message>
+    <message>
+      <source>Touchpad scrolling:</source>
+      <translation>Scrollen mit dem Touchpad:</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does
+in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>Was das Scrollen mit zwei Fingern auf einem Trackpad oder das Scrollen mit einer Magic Mouse
+in Bildfenstern und Werkzeugvorschauen bewirkt.
+Zoomen: Scrollen zoomt. Ziehen Sie das Bild, um es zu verschieben.
+Verschieben: Scrollen verschiebt das Bild. Zum Zoomen die Pinch-Geste verwenden oder beim Scrollen Cmd gedrückt halten.
+Ein Mausrad zoomt immer.</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a touchpad does in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>Was das Scrollen mit zwei Fingern auf einem Touchpad in Bildfenstern und Werkzeugvorschauen bewirkt.
+Zoomen: Scrollen zoomt. Ziehen Sie das Bild, um es zu verschieben.
+Verschieben: Scrollen verschiebt das Bild. Zum Zoomen die Pinch-Geste verwenden oder beim Scrollen Strg gedrückt halten.
+Ein Mausrad zoomt immer.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

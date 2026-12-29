@@ -29166,3 +29166,19 @@ _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP.items():
     TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-29: Preferences row for touchpad / Magic Mouse scrolling (zoom or pan).
+_ADDITIONS_2026_12_29_TOUCHPAD_SCROLL = {
+    'SettingsDialog': {
+        'Zoom': 'Zoom',
+        'Pan (pinch to zoom)': 'Sposta (pizzica per lo zoom)',
+        'Trackpad / Magic Mouse scrolling:': 'Scorrimento trackpad / Magic Mouse:',
+        'Touchpad scrolling:': 'Scorrimento touchpad:',
+        'What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does\nin image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.\nA mouse wheel always zooms.': "Cosa fa lo scorrimento con due dita su un trackpad, o lo scorrimento su una Magic Mouse,\nnelle finestre delle immagini e nelle anteprime degli strumenti.\nZoom: lo scorrimento esegue lo zoom. Trascina l'immagine per spostarla.\nSposta: lo scorrimento sposta l'immagine. Pizzica, o tieni premuto Cmd mentre scorri, per lo zoom.\nLa rotellina del mouse esegue sempre lo zoom.",
+        'What two-finger scrolling on a touchpad does in image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.\nA mouse wheel always zooms.': "Cosa fa lo scorrimento con due dita su un touchpad nelle finestre delle immagini e nelle anteprime degli strumenti.\nZoom: lo scorrimento esegue lo zoom. Trascina l'immagine per spostarla.\nSposta: lo scorrimento sposta l'immagine. Pizzica, o tieni premuto Ctrl mentre scorri, per lo zoom.\nLa rotellina del mouse esegue sempre lo zoom.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_TOUCHPAD_SCROLL.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

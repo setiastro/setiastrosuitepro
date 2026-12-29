@@ -27393,6 +27393,44 @@ separator between them.</source>
       <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
       <translation>لدى SASpro إصدار CPU من PyTorch، وهو لا يستطيع استخدام بطاقة الرسومات. سيُستبدل عند إعادة تشغيل SASpro: يُزال إصدار CPU عند بدء SASpro، ثم يُثبَّت إصدار GPU (نحو 2.5 GB) في الخلفية. أعد تشغيل SASpro مرة أخرى عند انتهاء ذلك.</translation>
     </message>
+    <message>
+      <source>Zoom</source>
+      <translation>تكبير/تصغير</translation>
+    </message>
+    <message>
+      <source>Pan (pinch to zoom)</source>
+      <translation>تحريك (القرص للتكبير)</translation>
+    </message>
+    <message>
+      <source>Trackpad / Magic Mouse scrolling:</source>
+      <translation>التمرير بلوحة التتبع / Magic Mouse:</translation>
+    </message>
+    <message>
+      <source>Touchpad scrolling:</source>
+      <translation>التمرير بلوحة اللمس:</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does
+in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>ما يفعله التمرير بإصبعين على لوحة التتبع، أو التمرير على Magic Mouse،
+في نوافذ الصور ومعاينات الأدوات.
+تكبير/تصغير: التمرير يكبّر ويصغّر. اسحب الصورة لتحريكها.
+تحريك: التمرير يحرّك الصورة. للتكبير استخدم إيماءة القرص، أو اضغط مع الاستمرار على Cmd أثناء التمرير.
+عجلة الفأرة تكبّر وتصغّر دائمًا.</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a touchpad does in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>ما يفعله التمرير بإصبعين على لوحة اللمس في نوافذ الصور ومعاينات الأدوات.
+تكبير/تصغير: التمرير يكبّر ويصغّر. اسحب الصورة لتحريكها.
+تحريك: التمرير يحرّك الصورة. للتكبير استخدم إيماءة القرص، أو اضغط مع الاستمرار على Ctrl أثناء التمرير.
+عجلة الفأرة تكبّر وتصغّر دائمًا.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

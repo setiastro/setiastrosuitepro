@@ -27457,6 +27457,44 @@ separator between them.</source>
       <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
       <translation>SASpro में PyTorch का CPU संस्करण है, जो आपके ग्राफ़िक्स कार्ड का उपयोग नहीं कर सकता। SASpro रीस्टार्ट होने पर इसे बदला जाता है: SASpro शुरू होते समय CPU संस्करण हटाया जाता है, फिर GPU संस्करण (लगभग 2.5 GB) पृष्ठभूमि में इंस्टॉल होता है। यह पूरा होने पर SASpro एक बार और रीस्टार्ट करें।</translation>
     </message>
+    <message>
+      <source>Zoom</source>
+      <translation>ज़ूम</translation>
+    </message>
+    <message>
+      <source>Pan (pinch to zoom)</source>
+      <translation>पैन (ज़ूम के लिए पिंच करें)</translation>
+    </message>
+    <message>
+      <source>Trackpad / Magic Mouse scrolling:</source>
+      <translation>ट्रैकपैड / Magic Mouse स्क्रॉलिंग:</translation>
+    </message>
+    <message>
+      <source>Touchpad scrolling:</source>
+      <translation>टचपैड स्क्रॉलिंग:</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does
+in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>इमेज विंडो और टूल पूर्वावलोकन में ट्रैकपैड पर दो उंगलियों से स्क्रॉल करना, या Magic Mouse पर स्क्रॉल करना,
+क्या करता है।
+ज़ूम: स्क्रॉल करने से ज़ूम होता है। इमेज को खिसकाने के लिए उसे ड्रैग करें।
+पैन: स्क्रॉल करने से इमेज खिसकती है। ज़ूम के लिए पिंच करें, या Cmd दबाए रखकर स्क्रॉल करें।
+माउस व्हील हमेशा ज़ूम करता है।</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a touchpad does in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>इमेज विंडो और टूल पूर्वावलोकन में टचपैड पर दो उंगलियों से स्क्रॉल करना क्या करता है।
+ज़ूम: स्क्रॉल करने से ज़ूम होता है। इमेज को खिसकाने के लिए उसे ड्रैग करें।
+पैन: स्क्रॉल करने से इमेज खिसकती है। ज़ूम के लिए पिंच करें, या Ctrl दबाए रखकर स्क्रॉल करें।
+माउस व्हील हमेशा ज़ूम करता है।</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

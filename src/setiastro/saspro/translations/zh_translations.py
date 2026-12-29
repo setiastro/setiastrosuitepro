@@ -28331,3 +28331,19 @@ _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-29: Preferences row for touchpad / Magic Mouse scrolling (zoom or pan).
+_ADDITIONS_2026_12_29_TOUCHPAD_SCROLL = {
+    'SettingsDialog': {
+        'Zoom': '缩放',
+        'Pan (pinch to zoom)': '平移（捏合缩放）',
+        'Trackpad / Magic Mouse scrolling:': '触控板 / Magic Mouse 滚动：',
+        'Touchpad scrolling:': '触控板滚动：',
+        'What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does\nin image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.\nA mouse wheel always zooms.': '触控板上的双指滚动或 Magic Mouse 的滚动\n在图像窗口和工具预览中的作用。\n缩放：滚动即缩放。拖动图像可移动它。\n平移：滚动会移动图像。捏合，或按住 Cmd 滚动，即可缩放。\n鼠标滚轮始终缩放。',
+        'What two-finger scrolling on a touchpad does in image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.\nA mouse wheel always zooms.': '触控板上的双指滚动在图像窗口和工具预览中的作用。\n缩放：滚动即缩放。拖动图像可移动它。\n平移：滚动会移动图像。捏合，或按住 Ctrl 滚动，即可缩放。\n鼠标滚轮始终缩放。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_TOUCHPAD_SCROLL.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

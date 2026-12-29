@@ -25371,6 +25371,44 @@ separator between them.</source>
       <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
       <translation>У SASpro установлена CPU-версия PyTorch, которая не может использовать вашу видеокарту. Она будет заменена при перезапуске SASpro: CPU-версия удаляется при запуске SASpro, затем GPU-версия (около 2.5 GB) устанавливается в фоновом режиме. Когда установка завершится, перезапустите SASpro ещё раз.</translation>
     </message>
+    <message>
+      <source>Zoom</source>
+      <translation>Масштаб</translation>
+    </message>
+    <message>
+      <source>Pan (pinch to zoom)</source>
+      <translation>Перемещение (масштаб жестом щипка)</translation>
+    </message>
+    <message>
+      <source>Trackpad / Magic Mouse scrolling:</source>
+      <translation>Прокрутка трекпадом / Magic Mouse:</translation>
+    </message>
+    <message>
+      <source>Touchpad scrolling:</source>
+      <translation>Прокрутка тачпадом:</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does
+in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>Что делает прокрутка двумя пальцами на трекпаде или прокрутка на Magic Mouse
+в окнах изображений и предпросмотрах инструментов.
+Масштаб: прокрутка меняет масштаб. Чтобы сдвинуть изображение, перетащите его.
+Перемещение: прокрутка сдвигает изображение. Для масштабирования используйте жест щипка или прокручивайте, удерживая Cmd.
+Колесо мыши всегда меняет масштаб.</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a touchpad does in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>Что делает прокрутка двумя пальцами на тачпаде в окнах изображений и предпросмотрах инструментов.
+Масштаб: прокрутка меняет масштаб. Чтобы сдвинуть изображение, перетащите его.
+Перемещение: прокрутка сдвигает изображение. Для масштабирования используйте жест щипка или прокручивайте, удерживая Ctrl.
+Колесо мыши всегда меняет масштаб.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

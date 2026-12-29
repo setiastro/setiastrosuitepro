@@ -28394,3 +28394,19 @@ _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-29: Preferences row for touchpad / Magic Mouse scrolling (zoom or pan).
+_ADDITIONS_2026_12_29_TOUCHPAD_SCROLL = {
+    'SettingsDialog': {
+        'Zoom': 'Kuza',
+        'Pan (pinch to zoom)': 'Sogeza (bana ili kukuza)',
+        'Trackpad / Magic Mouse scrolling:': 'Kutembeza kwa trackpad / Magic Mouse:',
+        'Touchpad scrolling:': 'Kutembeza kwa touchpad:',
+        'What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does\nin image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.\nA mouse wheel always zooms.': 'Kile ambacho kutembeza kwa vidole viwili kwenye trackpad, au kutembeza kwenye Magic Mouse, hufanya\nkatika madirisha ya picha na muhtasari wa zana.\nKuza: kutembeza hukuza. Buruta picha ili kuisogeza.\nSogeza: kutembeza husogeza picha. Bana, au shikilia Cmd unapotembeza, ili kukuza.\nGurudumu la kipanya hukuza kila wakati.',
+        'What two-finger scrolling on a touchpad does in image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.\nA mouse wheel always zooms.': 'Kile ambacho kutembeza kwa vidole viwili kwenye touchpad hufanya katika madirisha ya picha na muhtasari wa zana.\nKuza: kutembeza hukuza. Buruta picha ili kuisogeza.\nSogeza: kutembeza husogeza picha. Bana, au shikilia Ctrl unapotembeza, ili kukuza.\nGurudumu la kipanya hukuza kila wakati.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_TOUCHPAD_SCROLL.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

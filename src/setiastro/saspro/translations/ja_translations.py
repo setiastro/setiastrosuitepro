@@ -28259,3 +28259,19 @@ _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-29: Preferences row for touchpad / Magic Mouse scrolling (zoom or pan).
+_ADDITIONS_2026_12_29_TOUCHPAD_SCROLL = {
+    'SettingsDialog': {
+        'Zoom': 'ズーム',
+        'Pan (pinch to zoom)': 'パン（ピンチでズーム）',
+        'Trackpad / Magic Mouse scrolling:': 'トラックパッド / Magic Mouse のスクロール:',
+        'Touchpad scrolling:': 'タッチパッドのスクロール:',
+        'What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does\nin image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.\nA mouse wheel always zooms.': 'トラックパッドの2本指スクロール、または Magic Mouse のスクロールが、\n画像ウィンドウとツールのプレビューで行う操作です。\nズーム: スクロールでズームします。画像をドラッグすると移動できます。\nパン: スクロールで画像を移動します。ズームするにはピンチするか、Cmd を押しながらスクロールします。\nマウスホイールは常にズームします。',
+        'What two-finger scrolling on a touchpad does in image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.\nA mouse wheel always zooms.': 'タッチパッドの2本指スクロールが、画像ウィンドウとツールのプレビューで行う操作です。\nズーム: スクロールでズームします。画像をドラッグすると移動できます。\nパン: スクロールで画像を移動します。ズームするにはピンチするか、Ctrl を押しながらスクロールします。\nマウスホイールは常にズームします。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_TOUCHPAD_SCROLL.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

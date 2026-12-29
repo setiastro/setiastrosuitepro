@@ -29116,6 +29116,44 @@ separatore tra le parti.</translation>
       <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
       <translation>SASpro ha la versione CPU di PyTorch, che non può usare la scheda grafica. Viene sostituita al riavvio di SASpro: la versione CPU viene rimossa all'avvio di SASpro, poi la versione GPU (circa 2.5 GB) si installa in background. Riavvia SASpro ancora una volta quando ha finito.</translation>
     </message>
+    <message>
+      <source>Zoom</source>
+      <translation>Zoom</translation>
+    </message>
+    <message>
+      <source>Pan (pinch to zoom)</source>
+      <translation>Sposta (pizzica per lo zoom)</translation>
+    </message>
+    <message>
+      <source>Trackpad / Magic Mouse scrolling:</source>
+      <translation>Scorrimento trackpad / Magic Mouse:</translation>
+    </message>
+    <message>
+      <source>Touchpad scrolling:</source>
+      <translation>Scorrimento touchpad:</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does
+in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>Cosa fa lo scorrimento con due dita su un trackpad, o lo scorrimento su una Magic Mouse,
+nelle finestre delle immagini e nelle anteprime degli strumenti.
+Zoom: lo scorrimento esegue lo zoom. Trascina l'immagine per spostarla.
+Sposta: lo scorrimento sposta l'immagine. Pizzica, o tieni premuto Cmd mentre scorri, per lo zoom.
+La rotellina del mouse esegue sempre lo zoom.</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a touchpad does in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>Cosa fa lo scorrimento con due dita su un touchpad nelle finestre delle immagini e nelle anteprime degli strumenti.
+Zoom: lo scorrimento esegue lo zoom. Trascina l'immagine per spostarla.
+Sposta: lo scorrimento sposta l'immagine. Pizzica, o tieni premuto Ctrl mentre scorri, per lo zoom.
+La rotellina del mouse esegue sempre lo zoom.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

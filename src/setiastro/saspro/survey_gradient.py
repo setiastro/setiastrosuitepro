@@ -4784,7 +4784,7 @@ class _PreviewPane(QScrollArea):
         et = ev.type()
         if self._pm is not None:
             if et == ev.Type.Wheel:
-                if pan_touchpad(self, ev):
+                if pan_touchpad(self, ev, receiver=obj):
                     return True
                 delta = ev.angleDelta().y()
                 if delta:

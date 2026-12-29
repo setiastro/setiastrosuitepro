@@ -28324,3 +28324,19 @@ _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP.items():
     TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-29: Preferences row for touchpad / Magic Mouse scrolling (zoom or pan).
+_ADDITIONS_2026_12_29_TOUCHPAD_SCROLL = {
+    'SettingsDialog': {
+        'Zoom': 'Zoom',
+        'Pan (pinch to zoom)': 'Mover (pinçar para zoom)',
+        'Trackpad / Magic Mouse scrolling:': 'Rolagem do trackpad / Magic Mouse:',
+        'Touchpad scrolling:': 'Rolagem do touchpad:',
+        'What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does\nin image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.\nA mouse wheel always zooms.': 'O que a rolagem com dois dedos num trackpad, ou a rolagem numa Magic Mouse, faz\nnas janelas de imagem e nas visualizações das ferramentas.\nZoom: a rolagem aplica zoom. Arraste a imagem para movê-la.\nMover: a rolagem move a imagem. Faça o gesto de pinça, ou mantenha Cmd pressionado ao rolar, para aplicar zoom.\nA roda do mouse sempre aplica zoom.',
+        'What two-finger scrolling on a touchpad does in image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.\nA mouse wheel always zooms.': 'O que a rolagem com dois dedos num touchpad faz nas janelas de imagem e nas visualizações das ferramentas.\nZoom: a rolagem aplica zoom. Arraste a imagem para movê-la.\nMover: a rolagem move a imagem. Faça o gesto de pinça, ou mantenha Ctrl pressionado ao rolar, para aplicar zoom.\nA roda do mouse sempre aplica zoom.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_TOUCHPAD_SCROLL.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

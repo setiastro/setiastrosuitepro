@@ -27304,6 +27304,44 @@ separador entre as partes.</translation>
       <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
       <translation>O SASpro tem a versão CPU do PyTorch, que não consegue usar sua placa de vídeo. Ela é substituída quando o SASpro reinicia: a versão CPU é removida quando o SASpro inicia e depois a versão GPU (cerca de 2.5 GB) é instalada em segundo plano. Reinicie o SASpro mais uma vez quando isso terminar.</translation>
     </message>
+    <message>
+      <source>Zoom</source>
+      <translation>Zoom</translation>
+    </message>
+    <message>
+      <source>Pan (pinch to zoom)</source>
+      <translation>Mover (pinçar para zoom)</translation>
+    </message>
+    <message>
+      <source>Trackpad / Magic Mouse scrolling:</source>
+      <translation>Rolagem do trackpad / Magic Mouse:</translation>
+    </message>
+    <message>
+      <source>Touchpad scrolling:</source>
+      <translation>Rolagem do touchpad:</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does
+in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>O que a rolagem com dois dedos num trackpad, ou a rolagem numa Magic Mouse, faz
+nas janelas de imagem e nas visualizações das ferramentas.
+Zoom: a rolagem aplica zoom. Arraste a imagem para movê-la.
+Mover: a rolagem move a imagem. Faça o gesto de pinça, ou mantenha Cmd pressionado ao rolar, para aplicar zoom.
+A roda do mouse sempre aplica zoom.</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a touchpad does in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>O que a rolagem com dois dedos num touchpad faz nas janelas de imagem e nas visualizações das ferramentas.
+Zoom: a rolagem aplica zoom. Arraste a imagem para movê-la.
+Mover: a rolagem move a imagem. Faça o gesto de pinça, ou mantenha Ctrl pressionado ao rolar, para aplicar zoom.
+A roda do mouse sempre aplica zoom.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
