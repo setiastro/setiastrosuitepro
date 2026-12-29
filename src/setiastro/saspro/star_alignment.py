@@ -5415,6 +5415,23 @@ def _median_mad_sampled(ref, stride=None):
 # sigma-only rule back. gpu_warp carries the same number.
 _ANTIRING_SAT_FRAC = 0.5
 
+# SASPRO_ANTIRING_FLOOR_ONLY_V1
+# The envelope clamp's upper limit, off by default since 2026-12-28. It held
+# every pixel under the brightest bilinear value of its 3x3 neighbourhood,
+# and the bilinear warp draws a star's peak lower than it is, by an amount
+# that follows the sub-pixel shift. While the 3 sigma disk covered every
+# star that never showed: the stars were bilinear anyway. With the disk only
+# at stars near saturation (above), the limit cut the top off every other
+# star. Measured on one real frame (3.75 px stars, 12 sub-pixel shifts, 7 px
+# aperture): a registered star lost 2.1-2.9 % of its light, with 1.2 %
+# scatter from shift to shift, against 0.0 % and 0.1-0.6 % for plain Lanczos;
+# NH Astro saw the same in his stacks. The lower limit is the half that stops
+# pits and dark rings, and it stays on. `ceiling=True` gives the full clamp
+# back for a caller that keeps the 3 sigma disk (RGB Align, and the Variable
+# Star tool's alignment, where the stars are measured). gpu_warp carries the
+# same switch.
+_ANTIRING_CEILING = False
+
 
 def _antiring_core_level(ref2d, eroded=None) -> float:
     """The frame's saturation level as the warp can see it: the brightest
@@ -5466,18 +5483,22 @@ def _warp_antiring(warp_hi, warp_lo, star_sigma: float = 3.0,
                    envelope: bool = True,
                    envelope_pad_px: int = 1,
                    ref_mask: np.ndarray | None = None,
-                   sat_frac: float | None = None):
+                   sat_frac: float | None = None,
+                   ceiling: bool | None = None):
     """
     Selective anti-ring resampling for HDR point sources (saturated stars).
 
     Three layers of defence against Lanczos ringing, applied in this order:
 
       1. ENVELOPE CLAMP (always on by default). For every pixel, compute the
-         per-channel min/max of the bilinear warp over a (2*envelope_pad_px+1)
-         neighbourhood and clip the Lanczos result into that envelope. This
-         kills every undershoot/overshoot the kernel's negative lobes can
-         produce, EVERYWHERE in the frame — not just near flagged stars.
-         Cheap: two cv2 min/max filters on an array we already have.
+         per-channel minimum of the bilinear warp over a (2*envelope_pad_px+1)
+         neighbourhood and hold the Lanczos result at or above it. This
+         stops every undershoot the kernel's negative lobes can produce,
+         EVERYWHERE in the frame — not just near flagged stars. With
+         `ceiling` the result is held under the neighbourhood's maximum as
+         well (the full envelope; see _ANTIRING_CEILING for why that is no
+         longer the default). Cheap: a cv2 min filter on an array we
+         already have.
 
       2. STAR-DISK BLEND (on when stars are present). Lanczos everywhere
          EXCEPT a grown, feathered disk around the stars that are clipped
@@ -5512,7 +5533,9 @@ def _warp_antiring(warp_hi, warp_lo, star_sigma: float = 3.0,
                       0 = the sigma threshold alone
     grow_px         : dilate the star mask this many px to cover the ring zone
     feather_px      : Gaussian feather so the Lanczos↔bilinear seam is invisible
-    envelope        : enable the per-pixel bilinear min/max clamp (recommended on)
+    envelope        : enable the per-pixel bilinear clamp (recommended on)
+    ceiling         : also hold the result under the bilinear maximum.
+                      None = _ANTIRING_CEILING (off)
     envelope_pad_px : neighbourhood radius for the envelope filter (1 = 3x3)
     ref_mask        : if given, use this 2D float32 mask [0..1] instead of
                       computing one from `lo`. Lets per-channel callers inject
@@ -5528,13 +5551,16 @@ def _warp_antiring(warp_hi, warp_lo, star_sigma: float = 3.0,
     # Clip the Lanczos result to the local min/max of the bilinear warp.
     # cv2.erode = per-pixel minimum, cv2.dilate = per-pixel maximum over the
     # structuring element. Works on 2D or HWC (cv2 broadcasts per channel).
+    # outside the `try`: a missing constant must be an error, not a silently
+    # skipped clamp
+    _ceil = _ANTIRING_CEILING if ceiling is None else bool(ceiling)
     lo_min = None
     if envelope and envelope_pad_px > 0:
         try:
             ksz = int(2 * envelope_pad_px + 1)
             kern = cv2.getStructuringElement(cv2.MORPH_RECT, (ksz, ksz))
             lo_min = cv2.erode(lo,  kern)
-            lo_max = cv2.dilate(lo, kern)
+            lo_max = cv2.dilate(lo, kern) if _ceil else None
             # One ufunc, in place. Bit-identical to
             # np.minimum(np.maximum(hi, lo_min), lo_max) and 1.26x faster,
             # because that form allocated two 178 MB temporaries to build a
@@ -5548,7 +5574,12 @@ def _warp_antiring(warp_hi, warp_lo, star_sigma: float = 3.0,
             # before anything is written, so the `except` below can never see
             # a half-clamped frame.
             hi = np.asarray(hi, dtype=np.float32)
-            np.clip(hi, lo_min, lo_max, out=hi)
+            if _ceil:
+                np.clip(hi, lo_min, lo_max, out=hi)
+            else:
+                # the lower limit alone (SASPRO_ANTIRING_FLOOR_ONLY_V1). A NaN
+                # in `hi` stays NaN, as it did under np.clip.
+                np.maximum(hi, lo_min, out=hi)
         except Exception:
             # Envelope clamp is best-effort — on failure fall through to the
             # blend-only path (never worse than the pre-envelope behaviour).
@@ -5647,7 +5678,8 @@ def _warp_hwc_antiring(nch: int,
                       feather_px: float = 2.0,
                       envelope: bool = True,
                       envelope_pad_px: int = 1,
-                      sat_frac: float | None = None) -> np.ndarray:
+                      sat_frac: float | None = None,
+                      ceiling: bool | None = None) -> np.ndarray:
     """
     Per-channel anti-ring warp with a CROSS-CHANNEL star mask.
 
@@ -5692,6 +5724,7 @@ def _warp_hwc_antiring(nch: int,
             envelope=envelope,
             envelope_pad_px=envelope_pad_px,
             ref_mask=mask,
+            ceiling=ceiling,
         )
         out_planes.append(out)
     return np.stack(out_planes, axis=2)
@@ -7947,19 +7980,29 @@ class StarRegistrationThread(QThread):
         return (0.9 <= scale_x <= 1.1) and (0.9 <= scale_y <= 1.1)
 
     @staticmethod
-    def apply_affine_transform_static(image, transform_matrix):
+    def apply_affine_transform_static(image, transform_matrix, photometric: bool = False):
+        """Warp `image` by a 2x3 affine with the anti-ring guard.
+
+        photometric: for a caller that MEASURES the stars in the aligned frame
+        (the Variable Star tool). The guard is then the one released up to
+        2.3.6: the star disk from 3 sigma, so every star is drawn by the
+        bilinear warp, which keeps a star's light whatever the sub-pixel
+        shift (measured 2026-12-28: 0.05-0.14 % lost, the same scatter as
+        plain Lanczos), and the full envelope clamp around it."""
         T = np.array(transform_matrix, dtype=np.float32).reshape(2, 3)
         h, w = image.shape[:2]
+        _kw = {"sat_frac": 0.0, "ceiling": True} if photometric else {}
         def _wa(ch, flags):
             return cv2.warpAffine(ch, T, (w, h), flags=flags,
                                   borderMode=cv2.BORDER_CONSTANT, borderValue=0)
         if image.ndim == 2:
             aligned = _warp_antiring(lambda: _wa(image, cv2.INTER_LANCZOS4),
-                                     lambda: _wa(image, cv2.INTER_LINEAR))
+                                     lambda: _wa(image, cv2.INTER_LINEAR), **_kw)
         else:
             aligned = np.stack([
                 _warp_antiring(lambda i=i: _wa(np.ascontiguousarray(image[:, :, i]), cv2.INTER_LANCZOS4),
-                               lambda i=i: _wa(np.ascontiguousarray(image[:, :, i]), cv2.INTER_LINEAR))
+                               lambda i=i: _wa(np.ascontiguousarray(image[:, :, i]), cv2.INTER_LINEAR),
+                               **_kw)
                 for i in range(image.shape[2])], axis=2)
         return aligned
 

@@ -315,7 +315,7 @@
 
 <p>For Homography and Polynomial, this finalize solve also checks for a leftover 180° rotation and applies an exact one if it finds it.</p>
 
-<p>The full-resolution resample uses the anti-ring warp: the Warp interpolation kernel's result is clipped to the local minimum and maximum of a bilinear warp, blended toward the bilinear warp around bright stars (a mask grown about 6 px and feathered), and floored at 0. Colour frames are warped in one call, so the star mask comes from the brightest channel. When the GPU warp setting is on (off by default; <b>Optimize…</b> can turn it on), a mono frame on the Affine or Homography path with the Lanczos4 kernel can be warped on the GPU; its line then reads <code>💾 Wrote … [affine +gpu]</code>.</p>
+<p>The full-resolution resample uses the anti-ring warp: the Warp interpolation kernel's result is held at or above the local minimum of a bilinear warp, blended toward the bilinear warp around stars at or near saturation (a mask grown about 6 px and feathered), and floored at 0. Colour frames are warped in one call, so the star mask comes from the brightest channel. When the GPU warp setting is on (off by default; <b>Optimize…</b> can turn it on), a mono frame on the Affine or Homography path with the Lanczos4 kernel can be warped on the GPU; its line then reads <code>💾 Wrote … [affine +gpu]</code>.</p>
 
 <h3>12.5 Workers and executors</h3>
 

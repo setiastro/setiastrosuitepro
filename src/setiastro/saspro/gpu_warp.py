@@ -264,6 +264,15 @@ def _dilate_rect(torch, F, x, r):
 # number, kept here so this module still imports on its own.
 _ANTIRING_SAT_FRAC = 0.5
 
+# star_alignment._ANTIRING_CEILING (SASPRO_ANTIRING_FLOOR_ONLY_V1): the
+# envelope clamp's upper limit is off by default, the lower limit stays.
+_ANTIRING_CEILING = False
+
+# star_alignment._ANTIRING_MEDIAN_STRIDE / _ANTIRING_MEDIAN_MIN_SAMPLES: the
+# star threshold's median and MAD come from 1 pixel in 9, as on the CPU.
+_MEDIAN_STRIDE = 3
+_MEDIAN_MIN_SAMPLES = 1024
+
 
 def _core_level(torch, F, lo4, has_nan, rows: int = 1024):
     """star_alignment._antiring_core_level on the device: the maximum over the
@@ -741,6 +750,7 @@ def _warp_antiring_once(img, M, out_wh, *,
                       envelope: bool = True,
                       envelope_pad_px: int = 1,
                       sat_frac: float | None = None,
+                      ceiling: bool | None = None,
                       band_rows: int | None = None,
                       allow_cpu: bool = False,
                       status_cb=None):
@@ -852,9 +862,20 @@ def _warp_antiring_once(img, M, out_wh, *,
             lo4 = lo.view(1, 1, out_h, out_w)
 
             # ── the star threshold: the one genuinely frame-wide step ────
-            n_finite = (out_h * out_w if not has_nan
-                        else int(torch.isfinite(lo).sum()))
-            med, mad = _median_mad(torch, lo, n_finite)
+            # From the subsample the CPU path takes
+            # (star_alignment._median_mad_sampled): this used the whole
+            # frame, which put the threshold about 1e-6 off the CPU one,
+            # enough to flip a seed pixel of the star disk now and then.
+            sub = lo[::_MEDIAN_STRIDE, ::_MEDIAN_STRIDE]
+            n_sub = (sub.numel() if not has_nan
+                     else int(torch.isfinite(sub).sum()))
+            if n_sub >= _MEDIAN_MIN_SAMPLES:
+                med, mad = _median_mad(torch, sub, n_sub)
+            else:
+                n_finite = (out_h * out_w if not has_nan
+                            else int(torch.isfinite(lo).sum()))
+                med, mad = _median_mad(torch, lo, n_finite)
+            del sub
             thr = med + float(star_sigma) * 1.4826 * mad
             # the disk starts at a fraction of the saturation level, never
             # below the sigma threshold (star_alignment._antiring_star_threshold)
@@ -872,6 +893,7 @@ def _warp_antiring_once(img, M, out_wh, *,
             # it cost 3.8 GB peak — fine alone, fatal with several finalize
             # workers sharing one card.
             r_env = int(envelope_pad_px) if (envelope and envelope_pad_px > 0) else 0
+            _ceil = _ANTIRING_CEILING if ceiling is None else bool(ceiling)
             r_fea = (int(round(feather_px)) if (blend and feather_px
                                                 and feather_px > 0) else 0)
             r_grow = int(grow_px) if (blend and grow_px > 0) else 0
@@ -906,19 +928,21 @@ def _warp_antiring_once(img, M, out_wh, *,
                 ext = lo4[:, :, y_a:y_b]
                 off = y0 - y_a
 
-                # 1. envelope clamp — Lanczos held inside the bilinear range
+                # 1. envelope clamp — Lanczos held at or above the bilinear
+                #    minimum; under its maximum too only with `ceiling`
                 if r_env:
                     # cv2.erode/dilate ignore NaN (they are min/max over the
                     # element); max_pool2d would propagate it, so substitute
                     # the identity for each direction.
                     lo_min = _erode_rect(
                         torch, F, torch.nan_to_num(ext, nan=big), r_env)
-                    lo_max = _dilate_rect(
-                        torch, F, torch.nan_to_num(ext, nan=-big), r_env)
-                    hi4 = torch.minimum(
-                        torch.maximum(hi4, lo_min[:, :, off:off + n]),
-                        lo_max[:, :, off:off + n])
-                    del lo_min, lo_max
+                    hi4 = torch.maximum(hi4, lo_min[:, :, off:off + n])
+                    del lo_min
+                    if _ceil:
+                        lo_max = _dilate_rect(
+                            torch, F, torch.nan_to_num(ext, nan=-big), r_env)
+                        hi4 = torch.minimum(hi4, lo_max[:, :, off:off + n])
+                        del lo_max
 
                 # 2. star-disc blend
                 if blend:

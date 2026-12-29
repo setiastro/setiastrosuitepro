@@ -33965,6 +33965,10 @@ class StackingSuiteDialog(QDialog):
                     "if that's not what you want."
                 )
 
+            # SASPRO_WEIGHTS_LOG_LINES_V1: which line of `dbg` is which frame's.
+            # The values added at the end were put on lines 1, 2, 3..., which is
+            # one line early as soon as an "Exposure scaling" line stands first.
+            _dbg_line = {}
             raw_scores = {}
             for fp in measured_frames:
                 info = star_counts.get(fp, {"count": 0, "eccentricity": 1.0})
@@ -33981,6 +33985,7 @@ class StackingSuiteDialog(QDialog):
                 exp_f = float(_exp_factors.get(fp, 1.0))
                 scaled_w = raw_w * exp_f
                 raw_scores[fp] = scaled_w
+                _dbg_line[fp] = len(dbg)
                 dbg.append(
                     f"📂 {os.path.basename(fp)} → StarCount={int(c)}, Ecc={ecc:.4f}, "
                     f"Bg={bg:.4f}, FWHM~{fwhm:.2f}, "
@@ -34007,9 +34012,8 @@ class StackingSuiteDialog(QDialog):
 
             # Append the final (normalized) weight to each debug line so the log
             # shows both the raw score and what actually feeds integration.
-            for i, fp in enumerate(measured_frames, start=1):
-                if i < len(dbg):
-                    dbg[i] += f"  →  Normalized={self.frame_weights.get(fp, 0.0):.4f}"
+            for fp, i in _dbg_line.items():
+                dbg[i] += f"  →  Normalized={self.frame_weights.get(fp, 0.0):.4f}"
             self.update_status(self.tr("\n".join(dbg)))
 
             self.update_status((f"⚖️ Frame weights computed: "
@@ -44289,6 +44293,7 @@ class StackingSuiteDialog(QDialog):
                     "the shorter-exposure subs."
                 )
 
+            _dbg_line = {}          # SASPRO_WEIGHTS_LOG_LINES_V1 (see the Register path)
             for fp in measured_frames:
                 c   = star_counts[fp]["count"]
                 ecc = star_counts[fp]["eccentricity"]
@@ -44309,6 +44314,7 @@ class StackingSuiteDialog(QDialog):
                 scaled_w = raw_w * exp_f
 
                 self.frame_weights[fp] = scaled_w
+                _dbg_line[fp] = len(dbg)
                 dbg.append(
                     f"📂 {os.path.basename(fp)} → StarCount={c}, Ecc={ecc:.4f}, "
                     f"Bg={bg:.4f}, FWHM~{fwhm:.2f}, "
@@ -44348,9 +44354,8 @@ class StackingSuiteDialog(QDialog):
             # Append the final (normalized) weight to each debug line so the
             # log shows both the raw score and what actually feeds integration
             # — identical field layout to the Register-and-Integrate path.
-            for i, fp in enumerate(measured_frames, start=1):
-                if i < len(dbg):
-                    dbg[i] += f"  →  Normalized={self.frame_weights.get(fp, 0.0):.4f}"
+            for fp, i in _dbg_line.items():
+                dbg[i] += f"  →  Normalized={self.frame_weights.get(fp, 0.0):.4f}"
             self.update_status(self.tr("\n".join(dbg)))
 
             self.update_status("✅ Frame weights computed!")
