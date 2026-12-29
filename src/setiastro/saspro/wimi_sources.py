@@ -682,9 +682,16 @@ def _run_gaia_local(src, q):
         plx = _num(s.parallax)
         gm = _num(s.gmag)
         rel = _gaia_release_of_epoch(getattr(s, "ref_epoch", None), default_rel)
+        # Gaia's own G, and BP-RP / parallax error where the tier has them
+        # (DR4; DR3 tiers have neither): the H-R diagram places stars by them
+        extra = {"gmag": gm}
+        for key, val in (("bp_rp", getattr(s, "bp_rp", None)),
+                         ("plx_err", getattr(s, "parallax_error", None))):
+            if _num(val) is not None:
+                extra[key] = _num(val)
         h = make_hit(src, ra=s.ra, dec=s.dec, name=f"Gaia {rel} {int(s.source_id)}", otype="*",
                      long_type=f"Star (Gaia {rel})", mag=gm, band="G", vmag=None,
-                     plx=plx if (plx is not None and plx > 0.1) else None)
+                     plx=plx if (plx is not None and plx > 0.1) else None, extra=extra)
         if plx is not None and plx > 0.1 and gm is not None:
             h["absolute_mag"] = gm - 5.0 * (math.log10(1000.0 / plx) - 1.0)
         h["source"] = "GaiaLocal"
@@ -1203,7 +1210,8 @@ def _run_gaia_esa(src, q):
     from astroquery.gaia import Gaia
     last = None
     for rel in ("DR4", "DR3"):
-        adql = (f"SELECT TOP {int(q.max_rows)} source_id, ra, dec, phot_g_mean_mag, parallax, bp_rp "
+        adql = (f"SELECT TOP {int(q.max_rows)} source_id, ra, dec, phot_g_mean_mag, parallax, "
+                f"parallax_error, bp_rp "
                 f"FROM gaia{rel.lower()}.gaia_source WHERE CONTAINS(POINT('ICRS', ra, dec), "
                 f"CIRCLE('ICRS', {q.ra:.8f}, {q.dec:.8f}, {q.radius_deg:.8f})) = 1 "
                 f"ORDER BY phot_g_mean_mag ASC")
@@ -1233,7 +1241,8 @@ def _run_gaia_esa(src, q):
             out.append(make_hit(src, ra=ra, dec=dec, name=f"Gaia {rel} {_txt(r['source_id'])}", otype="*",
                                 long_type=f"Star (Gaia {rel})", mag=_num(r["phot_g_mean_mag"]), band="G",
                                 vmag=None, plx=plx if (plx is not None and plx > 0.1) else None,
-                                extra={"bp_rp": _num(r["bp_rp"])}))
+                                extra={"bp_rp": _num(r["bp_rp"]), "gmag": _num(r["phot_g_mean_mag"]),
+                                       "plx_err": _num(r["parallax_error"])}))
         return out
     raise RuntimeError(f"ESA Gaia archive: {last}")
 
@@ -2056,6 +2065,7 @@ def _chord(arcsec):
 
 _MERGE_FIELDS = ("diameter", "minor_arcmin", "pa_deg", "redshift", "parallax_mas", "Bmag", "Vmag",
                  "spectral_type", "absolute_mag", "common_name", "mag", "Teff", "bp_rp", "bv",
+                 "gmag", "plx_err",
                  "planets", "xray_flux", "double_sep", "double_mag2", "discovered")
 
 

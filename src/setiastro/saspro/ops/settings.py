@@ -422,6 +422,40 @@ class SettingsDialog(QDialog):
             "Disable if you prefer maximum responsiveness or older GPUs/CPUs."
         ))
 
+        # Windows sends touchpad scrolling as a mouse wheel, so the row is
+        # shown on macOS and Linux only (widgets/preview_gestures.py).
+        self.cb_touchpad_scroll = QComboBox()
+        self.cb_touchpad_scroll.addItem(self.tr("Zoom"), "zoom")
+        self.cb_touchpad_scroll.addItem(self.tr("Pan (pinch to zoom)"), "pan")
+        if sys.platform == "darwin":
+            self._touchpad_scroll_label = self.tr("Trackpad / Magic Mouse scrolling:")
+            self.cb_touchpad_scroll.setToolTip(self.tr(
+                "What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does\n"
+                "in image windows and tool previews.\n"
+                "Zoom: scrolling zooms. Drag the image to move it.\n"
+                "Pan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.\n"
+                "A mouse wheel always zooms."))
+        else:
+            self._touchpad_scroll_label = self.tr("Touchpad scrolling:")
+            self.cb_touchpad_scroll.setToolTip(self.tr(
+                "What two-finger scrolling on a touchpad does in image windows and tool previews.\n"
+                "Zoom: scrolling zooms. Drag the image to move it.\n"
+                "Pan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.\n"
+                "A mouse wheel always zooms."))
+
+        # App-wide wheel rule for spin boxes, drop-downs and sliders
+        # (widgets/wheel_guard.py).
+        self.cb_wheel_edits = QComboBox()
+        self.cb_wheel_edits.addItem(self.tr("After clicking the control"), "click")
+        self.cb_wheel_edits.addItem(self.tr("Whenever the pointer is over it"), "hover")
+        self.cb_wheel_edits.setToolTip(self.tr(
+            "What the mouse wheel does over a number box, drop-down list or slider.\n"
+            "After clicking the control: the wheel changes the value only once you have clicked\n"
+            "the control (or reached it with Tab). Until then it scrolls the panel, so scrolling\n"
+            "past a setting can't change it.\n"
+            "Whenever the pointer is over it: the wheel changes any control under the pointer,\n"
+            "as in earlier versions."))
+
         self.slider_bg_opacity = QSlider(Qt.Orientation.Horizontal)
         self.slider_bg_opacity.setRange(0, 100)
         self.slider_bg_opacity.setToolTip(self.tr(
@@ -587,6 +621,8 @@ class SettingsDialog(QDialog):
         left_col.addRow(self.tr("Language:"), self.cb_language)
         if sys.platform == "darwin":
             left_col.addRow(self.chk_native_menu_bar)
+        left_col.addRow(self.tr("Mouse wheel changes values:"), self.cb_wheel_edits)
+        left_col.labelForField(self.cb_wheel_edits).setToolTip(self.cb_wheel_edits.toolTip())
 
         # ---- Display ----
         left_col.addRow(QLabel(self.tr("<b>Display</b>")))
@@ -598,6 +634,10 @@ class SettingsDialog(QDialog):
         )
         left_col.addRow(self.chk_follow_linear)
         left_col.addRow(self.chk_smooth_zoom_settle)
+        if sys.platform != "win32":
+            left_col.addRow(self._touchpad_scroll_label, self.cb_touchpad_scroll)
+            left_col.labelForField(self.cb_touchpad_scroll).setToolTip(
+                self.cb_touchpad_scroll.toolTip())
         left_col.addRow(self.chk_start_panel)
         left_col.addRow(self.chk_auto_expand_workspace)
         left_col.addRow(self.tr("Background Opacity:"), w_bg_opacity)
@@ -1070,7 +1110,17 @@ class SettingsDialog(QDialog):
         )
         btns.accepted.connect(self._save_and_accept)
         btns.rejected.connect(self.reject)
-        root.addWidget(btns)
+        # Help page at the far right of the one bottom row (the Crop layout).
+        row_btns = QHBoxLayout()
+        row_btns.setContentsMargins(0, 0, 0, 0)
+        row_btns.addWidget(btns, 1)
+        try:
+            from setiastro.saspro.help_support import make_help_button
+            row_btns.addWidget(make_help_button("preferences", self), 0,
+                               Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        except Exception:
+            pass
+        root.addLayout(row_btns)
 
         # Connect accel install button after widget exists
         self.install_accel_btn.clicked.connect(self._install_or_update_accel)
@@ -2880,6 +2930,10 @@ class SettingsDialog(QDialog):
         self.chk_smooth_zoom_settle.setChecked(
             self.settings.value("display/smooth_zoom_settle", False, type=bool)
         )
+        _scroll = str(self.settings.value("view/touchpad_scroll", "zoom", type=str) or "")
+        self.cb_touchpad_scroll.setCurrentIndex(1 if _scroll.strip().lower() == "pan" else 0)
+        _wheel = str(self.settings.value("ui/wheel_edits_values", "click", type=str) or "")
+        self.cb_wheel_edits.setCurrentIndex(1 if _wheel.strip().lower() == "hover" else 0)
         self.chk_follow_linear.setChecked(
             self.settings.value("display/follow_linear", True, type=bool)
         )
@@ -3179,6 +3233,13 @@ class SettingsDialog(QDialog):
         self.settings.setValue("updates/url", self.le_updates_url.text().strip())
         self.settings.setValue("display/autostretch_24bit", self.chk_autostretch_24bit.isChecked())
         self.settings.setValue("display/smooth_zoom_settle", self.chk_smooth_zoom_settle.isChecked())
+        self.settings.setValue("view/touchpad_scroll", self.cb_touchpad_scroll.currentData() or "zoom")
+        self.settings.setValue("ui/wheel_edits_values", self.cb_wheel_edits.currentData() or "click")
+        try:
+            from setiastro.saspro.widgets import wheel_guard
+            wheel_guard.refresh()   # applies at once, no restart
+        except Exception:
+            pass
         self.settings.setValue("display/follow_linear", self.chk_follow_linear.isChecked())
         self.settings.setValue("ui/auto_expand_workspace", self.chk_auto_expand_workspace.isChecked())
 

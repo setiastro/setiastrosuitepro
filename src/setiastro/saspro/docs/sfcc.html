@@ -223,7 +223,8 @@ fewer than 20 stars.</p>
       predicts the star too blue (on ngc1333, measured/expected R/G had an IQR of
       1.21&ndash;1.79 for templates against 1.02&ndash;1.05 for XP).</li>
   <li><b>Photometry</b> of the <b>brightest 500</b> matched stars that have a
-      spectrum: annulus-background-subtracted aperture sums per channel.
+      spectrum: annulus-background-subtracted aperture sums per channel,
+      corrected for the star size in each channel (&sect;2.4).
       Saturated and nearly saturated stars are left out first (&sect;2.4).</li>
   <li><b>The model</b> (&sect;2.4) is fitted and <b>applied</b> (&sect;2.5).</li>
 </ul>
@@ -524,6 +525,25 @@ with the SEP semi-major axis <code>a</code>:</p>
 <p>Each channel's background-subtracted flux comes from an annulus-estimated
 pedestal:</p>
 <div class="matheq">F_c=\sum_{\mathrm{ap}}I_c-\mu^{c}_{\mathrm{bg}}\cdot A_{\mathrm{ap}}\,,\qquad \mu^{c}_{\mathrm{bg}}=\frac{\sum_{\mathrm{ann}}I_c}{A_{\mathrm{ann}}}</div>
+<p><b>Aperture correction.</b> One aperture measures a star in all three
+channels, and it holds only part of the star's light (about 85&nbsp;% is
+typical). When the stars are not the same size in each channel (focus per
+filter, seeing, a lens's colour error) it holds a different share in each, so
+every star's colour is off by the same few percent and the whole image would be
+tinted by that much: 2.4&nbsp;% in R/G and 4.2&nbsp;% in B/G on an
+NGC&nbsp;1333 RGB master. So the colour of the brightest unsaturated, isolated
+stars is measured twice, inside each aperture radius and inside a wide aperture
+that holds the whole star (2.5 times a bright star's own aperture, with its own
+sky ring):</p>
+<div class="matheq">q_R(r)=\left\langle \frac{F_R(r)/F_G(r)}{F_R(r_{\mathrm{wide}})/F_G(r_{\mathrm{wide}})} \right\rangle\,,\qquad F_R \leftarrow \frac{F_R}{q_R(r)}\,,\quad F_B \leftarrow \frac{F_B}{q_B(r)}</div>
+<p>The average is over those stars, clipped at 3 sigma and weighted by their
+light, and each star's R and B sums are divided by it at the star's own
+radius. G stays as measured, because only R/G and B/G are used. The log line
+&ldquo;Aperture correction for star size per channel&rdquo; gives the size and
+its uncertainty (0.13&nbsp;% on that master, from 185 stars). With fewer than 20
+usable bright stars, or a ratio known worse than 0.5&nbsp;%, nothing is applied
+and the log says so. When the stars are the same size in every channel the
+ratio is 1 and nothing changes. SSSC uses the same step.</p>
 <p>Photometry runs for all stars in one pass; stars with any
 non-positive channel are dropped. The result is the two measured ratios per
 star compared against the predicted ratios from &sect;2.2:</p>

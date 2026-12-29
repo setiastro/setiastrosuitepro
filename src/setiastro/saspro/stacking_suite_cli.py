@@ -289,15 +289,16 @@ class _SettingsCopy:
     QSettings() then opens in this process and in the worker processes
     (star_alignment._settings_identity). Deleted afterwards."""
 
-    def __init__(self):
+    def __init__(self, prefix: str = "saspro-stack-"):
         self.folder = None
+        self.prefix = prefix
 
     def enter(self) -> int:
         from PyQt6.QtCore import QSettings
         from setiastro.saspro import settings_sandbox as SB
         real = SB._store(QSettings.Format.NativeFormat)
         values = {k: real.value(k) for k in real.allKeys() if not _SECRET_RE.search(k)}
-        self.folder = tempfile.mkdtemp(prefix="saspro-stack-")
+        self.folder = tempfile.mkdtemp(prefix=self.prefix)
         QSettings.setDefaultFormat(QSettings.Format.IniFormat)
         QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, self.folder)
         os.environ["SASPRO_SETTINGS_SANDBOX"] = self.folder
@@ -462,6 +463,22 @@ class _Prompts:
         elif not self.out.quiet:
             self.out.say(f"[{level}] {item['title']}: {item['text']}")
 
+    def _choose(self, title, text, actions, cancel_label):
+        """The answer to one ask_action: its recommended action, run here."""
+        rec = next((a for a in actions if getattr(a, "role", "") == "recommended"), None)
+        if rec is not None and rec.key == "change":
+            self._answer(title, text, "stop the run (a stacking folder with more free space "
+                                      "is needed; give another -o)")
+            self._cancel_run()
+            return None
+        if rec is None:
+            self._answer(title, text, str(cancel_label or "cancel"))
+            return None
+        self._answer(title, text, str(rec.label))
+        if rec.run is not None:
+            rec.run()
+        return rec.key
+
     # -- the patches --
     def install(self, SS) -> None:
         from PyQt6.QtWidgets import (QDialog, QFileDialog, QInputDialog, QMessageBox)
@@ -479,19 +496,7 @@ class _Prompts:
             if P.strict:
                 P._strict_stop(title, text)
                 return None
-            rec = next((a for a in actions if getattr(a, "role", "") == "recommended"), None)
-            if rec is not None and rec.key == "change":
-                P._answer(title, text, "stop the run (a stacking folder with more free space "
-                                       "is needed; give another -o)")
-                P._cancel_run()
-                return None
-            if rec is None:
-                P._answer(title, text, str(cancel_label or "cancel"))
-                return None
-            P._answer(title, text, str(rec.label))
-            if rec.run is not None:
-                rec.run()
-            return rec.key
+            return P._choose(title, text, actions, cancel_label)
 
         for mod in list(sys.modules.values()):
             try:

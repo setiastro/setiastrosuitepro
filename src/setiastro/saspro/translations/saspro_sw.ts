@@ -27438,6 +27438,70 @@ kitenganishi kati yao.</translation>
       <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
       <translation>SASpro ina toleo la CPU la PyTorch, ambalo haliwezi kutumia kadi yako ya michoro. Linabadilishwa SASpro inapoanzishwa upya: toleo la CPU linaondolewa SASpro inapoanza, kisha toleo la GPU (takriban GB 2.5) linasakinishwa chinichini. Anzisha upya SASpro mara moja zaidi hilo likikamilika.</translation>
     </message>
+    <message>
+      <source>Zoom</source>
+      <translation>Kuza</translation>
+    </message>
+    <message>
+      <source>Pan (pinch to zoom)</source>
+      <translation>Sogeza (bana ili kukuza)</translation>
+    </message>
+    <message>
+      <source>Trackpad / Magic Mouse scrolling:</source>
+      <translation>Kutembeza kwa trackpad / Magic Mouse:</translation>
+    </message>
+    <message>
+      <source>Touchpad scrolling:</source>
+      <translation>Kutembeza kwa touchpad:</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does
+in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>Kile ambacho kutembeza kwa vidole viwili kwenye trackpad, au kutembeza kwenye Magic Mouse, hufanya
+katika madirisha ya picha na muhtasari wa zana.
+Kuza: kutembeza hukuza. Buruta picha ili kuisogeza.
+Sogeza: kutembeza husogeza picha. Bana, au shikilia Cmd unapotembeza, ili kukuza.
+Gurudumu la kipanya hukuza kila wakati.</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a touchpad does in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>Kile ambacho kutembeza kwa vidole viwili kwenye touchpad hufanya katika madirisha ya picha na muhtasari wa zana.
+Kuza: kutembeza hukuza. Buruta picha ili kuisogeza.
+Sogeza: kutembeza husogeza picha. Bana, au shikilia Ctrl unapotembeza, ili kukuza.
+Gurudumu la kipanya hukuza kila wakati.</translation>
+    </message>
+    <message>
+      <source>Mouse wheel changes values:</source>
+      <translation>Gurudumu la kipanya hubadilisha thamani:</translation>
+    </message>
+    <message>
+      <source>After clicking the control</source>
+      <translation>Baada ya kubofya kidhibiti</translation>
+    </message>
+    <message>
+      <source>Whenever the pointer is over it</source>
+      <translation>Wakati wowote kiashiria kiko juu yake</translation>
+    </message>
+    <message>
+      <source>What the mouse wheel does over a number box, drop-down list or slider.
+After clicking the control: the wheel changes the value only once you have clicked
+the control (or reached it with Tab). Until then it scrolls the panel, so scrolling
+past a setting can't change it.
+Whenever the pointer is over it: the wheel changes any control under the pointer,
+as in earlier versions.</source>
+      <translation>Kile ambacho gurudumu la kipanya hufanya juu ya kisanduku cha nambari, orodha kunjuzi au kitelezi.
+Baada ya kubofya kidhibiti: gurudumu hubadilisha thamani tu baada ya kubofya
+kidhibiti (au kukifikia kwa Tab). Hadi hapo hutembeza paneli, kwa hivyo
+kutembeza kupita mpangilio hakuwezi kuubadilisha.
+Wakati wowote kiashiria kiko juu yake: gurudumu hubadilisha kidhibiti chochote chini ya kiashiria,
+kama katika matoleo ya awali.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -45638,6 +45702,42 @@ Utafutaji wa minor-body, utafutaji wa kina wa VizieR na uongezaji wa Gaia ya nda
       <source>— (no image loaded)</source>
       <translation>— (hakuna picha iliyopakiwa)</translation>
     </message>
+    <message>
+      <source>  ·  {0} left out (parallax under 5σ)</source>
+      <translation>  ·  {0} zimeachwa nje (parallax chini ya 5σ)</translation>
+    </message>
+    <message>
+      <source>Absolute G magnitude</source>
+      <translation>Ukubwa kamili wa G</translation>
+    </message>
+    <message>
+      <source>Absolute G magnitude (mag)</source>
+      <translation>Ukubwa kamili wa G (mag)</translation>
+    </message>
+    <message>
+      <source>BP − RP colour</source>
+      <translation>Rangi BP − RP</translation>
+    </message>
+    <message>
+      <source>BP − RP colour (mag)</source>
+      <translation>Rangi BP − RP (mag)</translation>
+    </message>
+    <message>
+      <source>Giants</source>
+      <translation>Majitu</translation>
+    </message>
+    <message>
+      <source>Hertzsprung–Russell Diagram (Gaia)  ·  {0} stars  ·  colour from Gaia {1} / XP {2} / catalog {3}</source>
+      <translation>Mchoro wa Hertzsprung–Russell (Gaia)  ·  nyota {0}  ·  rangi kutoka Gaia {1} / XP {2} / katalogi {3}</translation>
+    </message>
+    <message>
+      <source>Main sequence</source>
+      <translation>Mfuatano mkuu</translation>
+    </message>
+    <message>
+      <source>White dwarfs</source>
+      <translation>Vibete weupe</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -57588,6 +57688,70 @@ Inahitaji maktaba ya spectra ya Gaia XP iwe imesakinishwa.</translation>
       <source>Distance limits for Custom, in the distance axis units above.</source>
       <translation>Mipaka ya umbali kwa Custom, kwa vipimo vya mhimili wa umbali ulio hapo juu.</translation>
     </message>
+    <message>
+      <source>Custom axis limits: X is the colour (B−V, or BP − RP with the Gaia background), Y the absolute magnitude (V, or G with the Gaia background).</source>
+      <translation>Mipaka maalum ya mihimili: X ni rangi (B−V, au BP − RP ukiwa na mandharinyuma ya Gaia), Y ni ukubwa kamili (V, au G ukiwa na mandharinyuma ya Gaia).</translation>
+    </message>
+    <message>
+      <source>Default: B−V −0.3 to 2.25 and absolute V −9 to 19 (with the Gaia background, BP − RP −0.6 to 4.6 and absolute G −4 to 17), widened when stars fall outside. Custom: the X and Y limits you set, never widened.</source>
+      <translation>Default: B−V −0.3 hadi 2.25 na V kamili −9 hadi 19 (ukiwa na mandharinyuma ya Gaia, BP − RP −0.6 hadi 4.6 na G kamili −4 hadi 17), hupanuliwa nyota zikiangukia nje. Custom: mipaka ya X na Y unayoweka, haipanuliwi kamwe.</translation>
+    </message>
+    <message>
+      <source>Gaia stars within 100 pc</source>
+      <translation>Nyota za Gaia ndani ya pc 100</translation>
+    </message>
+    <message>
+      <source>Gaia stars within 100 pc: every Gaia DR4 star within 100 pc with a good parallax, drawn as a density map, and your stars placed on it in Gaia's own terms (absolute G against BP − RP colour). H-R diagram picture: a reference chart behind the stars on B − V axes. Solid black: no background, B − V axes.</source>
+      <translation>Nyota za Gaia ndani ya pc 100: kila nyota ya Gaia DR4 ndani ya pc 100 yenye parallax nzuri, imechorwa kama ramani ya msongamano, na nyota zako zimewekwa juu yake kwa vipimo vya Gaia yenyewe (G kamili dhidi ya rangi BP − RP). Picha ya mchoro wa H-R: chati ya marejeo nyuma ya nyota, mihimili ya B − V. Nyeusi tupu: hakuna mandharinyuma, mihimili ya B − V.</translation>
+    </message>
+    <message>
+      <source>H-R diagram picture</source>
+      <translation>Picha ya mchoro wa H-R</translation>
+    </message>
+    <message>
+      <source>Interactive page (browser)</source>
+      <translation>Ukurasa shirikishi (kivinjari)</translation>
+    </message>
+    <message>
+      <source>Interactive page: the diagram in your browser, with hover details and SIMBAD links. Publication figure: a white-background figure in a window, saved as a 300 dpi PNG or a vector PDF or SVG.</source>
+      <translation>Ukurasa shirikishi: mchoro kwenye kivinjari chako, wenye maelezo ukipitisha kipanya na viungo vya SIMBAD. Mchoro wa uchapishaji: mchoro wenye mandharinyuma nyeupe kwenye dirisha, unaohifadhiwa kama PNG ya dpi 300 au PDF au SVG ya vekta.</translation>
+    </message>
+    <message>
+      <source>Leave out stars whose parallax is less than 5 times its error, where the catalog gives the error (Gaia). A poor parallax scatters a star far up or down the diagram.</source>
+      <translation>Acha nje nyota ambazo parallax yake ni chini ya mara 5 ya hitilafu yake, pale katalogi inapotoa hitilafu (Gaia). Parallax mbaya hutawanya nyota mbali juu au chini kwenye mchoro.</translation>
+    </message>
+    <message>
+      <source>Leave out stars with an uncertain parallax (under 5σ)</source>
+      <translation>Acha nje nyota zenye parallax isiyo na uhakika (chini ya 5σ)</translation>
+    </message>
+    <message>
+      <source>Mark the Sun with a gold star for reference (B−V 0.66, absolute V 4.8; on the Gaia background BP − RP 0.82, absolute G 4.67).</source>
+      <translation>Weka alama ya Jua kwa nyota ya dhahabu kama marejeo (B−V 0.66, V kamili 4.8; kwenye mandharinyuma ya Gaia BP − RP 0.82, G kamili 4.67).</translation>
+    </message>
+    <message>
+      <source>Output:</source>
+      <translation>Matokeo:</translation>
+    </message>
+    <message>
+      <source>Publication figure (PNG, PDF, SVG)</source>
+      <translation>Mchoro wa uchapishaji (PNG, PDF, SVG)</translation>
+    </message>
+    <message>
+      <source>Solid black</source>
+      <translation>Nyeusi tupu</translation>
+    </message>
+    <message>
+      <source>Blackbody fit: a Planck curve fitted to the star's Gaia XP spectrum, then corrected onto the true-temperature scale with 16,000 nearby Gaia stars (within about 1 % from 2,800 to 9,500 K). Ballesteros: the colour formulas, Curtis et al. (2020) on Gaia BP − RP where the star has it, else Ballesteros on B − V. A star with no XP spectrum, or outside the fit's range, uses the colour formulas either way.</source>
+      <translation>Blackbody fit: mkunjo wa Planck unaolinganishwa na XP spectrum ya Gaia ya nyota, kisha kusahihishwa kwenye kipimo cha joto halisi kwa nyota 16,000 za Gaia zilizo karibu (ndani ya takriban 1 % kutoka 2,800 hadi 9,500 K). Ballesteros: fomula za rangi, Curtis et al. (2020) kwenye Gaia BP − RP pale nyota inapokuwa nayo, vinginevyo Ballesteros kwenye B − V. Nyota isiyo na XP spectrum, au iliyo nje ya masafa ya fit, hutumia fomula za rangi kwa vyovyote vile.</translation>
+    </message>
+    <message>
+      <source>Draw stars whose blackbody Teff and colour Teff differ by more than 2× as open triangles. Normal stars agree within a few percent, so a flag means a spectrum that doesn't look like its colour. It does not find carbon stars: most are too red for the blackbody fit. Works only with Gaia XP and the Blackbody Teff option.</source>
+      <translation>Chora nyota ambazo Teff ya blackbody na Teff ya rangi zinatofautiana kwa zaidi ya 2× kama pembetatu wazi. Nyota za kawaida hukubaliana ndani ya asilimia chache, kwa hivyo pembetatu inamaanisha spectrum isiyofanana na rangi yake. Haipati nyota za carbon: nyingi ni nyekundu mno kwa blackbody fit. Hufanya kazi tu na Gaia XP na chaguo la Blackbody Teff.</translation>
+    </message>
+    <message>
+      <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
+      <translation>Weka alama kwa spectral outliers (umbo la spectrum halilingani na rangi)</translation>
+    </message>
   </context>
   <context>
     <name>HaloBGonDialogPro</name>
@@ -58071,6 +58235,14 @@ Idondoshe moja kwa moja kwenye picha kuitumia bila dirisha.</translation>
     <message>
       <source>Stacking Suite from the Command Line</source>
       <translation>Stacking Suite kutoka mstari wa amri</translation>
+    </message>
+    <message>
+      <source>Mosaic Master from the Command Line</source>
+      <translation>Mosaic Master kutoka mstari wa amri</translation>
+    </message>
+    <message>
+      <source>Preferences</source>
+      <translation>Mapendeleo</translation>
     </message>
   </context>
   <context>
@@ -86699,6 +86871,22 @@ Fungua picha kwanza (Faili &gt; Fungua, au buruta faili kwenye SASpro), kisha bo
       <source>None of the {0} target(s) could be aligned to the reference, so nothing was written. Check that the reference shows the same part of the sky as the targets.</source>
       <translation>Hakuna hata kimoja kati ya malengo {0} kilichoweza kupangwa na rejeleo, kwa hivyo hakuna kilichoandikwa. Hakikisha rejeleo linaonyesha sehemu ileile ya anga kama malengo.</translation>
     </message>
+    <message>
+      <source>Stall watchdog. If no frame finishes within this time, the
+unfinished frames are abandoned and marked as alignment
+failures so the run can finish. While frames are being
+matched they first get one more try with fresh workers.
+This is not a per-frame limit: a slow frame is fine as long
+as others keep completing. Raise for very large frames
+(6000+ px wide) or crowded fields.</source>
+      <translation>Mlinzi wa kukwama. Ikiwa hakuna fremu inayokamilika ndani ya muda huu,
+fremu ambazo hazijakamilika huachwa na kuwekwa alama kama upangiliaji
+ulioshindwa ili uendeshaji uweze kukamilika. Wakati fremu zinalinganishwa,
+kwanza hupewa jaribio moja zaidi kwa wafanyakazi wapya.
+Hiki si kikomo cha kila fremu: fremu ya polepole ni sawa mradi
+nyingine zinaendelea kukamilika. Ongeza kwa fremu kubwa sana
+(upana wa 6000+ px) au uga wenye nyota nyingi.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikes</name>
@@ -110136,6 +110324,39 @@ Flux sawa kwa kila mstari — flux sawa ya mstari wa utoaji kupitia kila kichuji
     <message>
       <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
       <translation>Hifadhi pande zote mbili za ukingo: matokeo hasi huwa chanya badala ya meusi. Itumie pamoja na kernel za kingo (Sobel, Laplacian), kwa mfano kutengeneza mask ya kingo.</translation>
+    </message>
+  </context>
+  <context>
+    <name>WIMIHRGaia</name>
+    <message>
+      <source>Background: Gaia {0}, {1:,} stars within 100 pc (parallax better than 10σ)</source>
+      <translation>Mandharinyuma: Gaia {0}, nyota {1:,} ndani ya pc 100 (parallax bora kuliko 10σ)</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Funga</translation>
+    </message>
+    <message>
+      <source>Could not save the figure:
+{0}</source>
+      <translation>Mchoro haukuweza kuhifadhiwa:
+{0}</translation>
+    </message>
+    <message>
+      <source>H-R Diagram: Publication Figure</source>
+      <translation>Mchoro wa H-R: Mchoro wa Uchapishaji</translation>
+    </message>
+    <message>
+      <source>Save Figure</source>
+      <translation>Hifadhi Mchoro</translation>
+    </message>
+    <message>
+      <source>Save Figure…</source>
+      <translation>Hifadhi Mchoro…</translation>
+    </message>
+    <message>
+      <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
+      <translation>Hifadhi mchoro kama PNG ya dpi 300, au kama PDF au SVG ya vekta.</translation>
     </message>
   </context>
 </TS>

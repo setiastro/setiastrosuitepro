@@ -53,6 +53,7 @@ from setiastro.saspro.cosmicclarity_engines._backend_guard import (EngineCancell
 from setiastro.saspro.cosmicclarity_engines.ai5_dust import DUST_MODEL, DUST_WIDTH, DUST_WIDTH_WIDE, run_dust
 from setiastro.saspro.cosmicclarity_engines.ai5_superres import SR_MODEL, SR_SCALES, run_superres
 from setiastro.saspro.cosmicclarity_engines.ai5_planetary import PL_MODEL, run_planetary
+from setiastro.saspro.cosmicclarity_engines._gpu_thread import gpu_thread_entry
 from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np
 
 Cancelled = EngineCancelled            # raised when the cancelled() callback says so
@@ -66,17 +67,53 @@ Cancelled = EngineCancelled            # raised when the cancelled() callback sa
 # Walking, Frequency and Banding. See denoise_normal_model.
 DN_NORMAL_MODEL = "deep_denoise_normal_AI5.pth"
 
+# AI5 Lite Denoise: a width-32 network (the two above are width 64) taught by the Normal network, for slower
+# computers: about twice as fast on a CPU, and a tile takes about a third of the memory. Frank 2026-12-28, on the
+# candidate's sheets: "ai5 lite denoise looks perfect ... we disable banding/freq/walking if they select LITE. it
+# is just "normal" denoising for LITE". So it is a third Denoise file with the Normal option only, used when the
+# caller asks for it and the file is on this computer (denoise_lite_model); a run without it is the standard Normal.
+DN_LITE_MODEL = "deep_denoise_lite_AI5.pth"
+
+# AI5 Lite Correct and Lite Sharpen: nets with a half-resolution trunk (stem 2, width 48: the picture goes in as 12
+# channels at half size, see _ai5_layout), taught by the released Correct (c52) and Sharpen (s20), for slower
+# computers: the net alone takes under half the time on a CPU. Frank 2026-12-29: "yes we need the option for correct
+# and sharpen obviously". Each is one more file, used when the caller asks for it and the file is on this computer
+# (lite_model); a run without it is the standard net. Lite Sharpen keeps s20's stars and about four fifths of its
+# nebula detail. Lite Correct is the weaker of the two: against c52 a bright star keeps about 8 % less of its light
+# inside 3 px, and strongly elongated corner stars are rounded less.
+CORRECT_LITE_MODEL = "deep_correct_lite_AI5.pth"
+SHARPEN_LITE_MODEL = "deep_sharpen_lite_AI5.pth"
+
 # The released models (ai5_license's manifest names)
 AI5_MODELS = {"sharpen": "deep_sharpen_AI5.pth", "correct": "deep_correct_AI5.pth",
               "denoise": "deep_denoise_AI5.pth", "darkstar_color": "darkstar_color_AI5.pth",
               "darkstar_mono": "darkstar_mono_AI5.pth", "dust": DUST_MODEL, "superres": SR_MODEL,
-              "planetary": PL_MODEL, "denoise_normal": DN_NORMAL_MODEL,
+              "planetary": PL_MODEL, "denoise_normal": DN_NORMAL_MODEL, "denoise_lite": DN_LITE_MODEL,
+              "correct_lite": CORRECT_LITE_MODEL, "sharpen_lite": SHARPEN_LITE_MODEL,
               "satellite": "satellite_AI5.pth"}        # ai5_satellite.SAT_MODEL: its own engine, behind satellite_engine
 
 
 def released(kind: str) -> str:
     """The name run_model / run_darkstar_engine / run_dust take for a released model."""
     return "ai5:" + AI5_MODELS[kind]
+
+
+def _cpu_channels_last(torch, dev) -> bool:
+    """A net that runs on the CPU: lay its weights out N H W C ('channels last')? The convolution library PyTorch
+    uses on x86 processors (oneDNN) then skips its own re-layout at every layer. Measured 2026-12-28 on one 512 px
+    tile, 8 threads: Correct / Sharpen / Super-Resolution / Planetary 1.5 -> 0.9 s, both Denoise nets 4.5 -> 2.6 s,
+    Dark Star 1.8 -> 1.2 s. The tiles need no change: the net alone decides it (a tile laid out either way gives the
+    same values at the same speed). The values equal the plain layout's to float rounding (largest difference 4e-07
+    of full scale), not bit for bit. Only where it was measured: an x86 processor with that library, never a GPU.
+    SASPRO_AI5_CPU_LAYOUT=0 keeps the plain layout."""
+    try:
+        if getattr(dev, "type", None) != "cpu" or os.environ.get("SASPRO_AI5_CPU_LAYOUT", "1").strip() == "0":
+            return False
+        import platform
+        return (platform.machine().lower() in ("amd64", "x86_64", "x86", "i386", "i686")
+                and bool(torch.backends.mkldnn.is_available()))
+    except Exception:
+        return False
 
 
 def _amp(torch, dev):
@@ -262,11 +299,15 @@ def _ai5net_class(torch, n_ctrl=3):
             return out + (1.0 - m) * self.ending(y)
 
     class AI5Net(nn.Module):
-        def __init__(self, width=32, enc_blk_nums=(2, 4, 6, 8), dec_blk_nums=(2, 2, 2, 2), middle_blk_num=4):
+        def __init__(self, width=32, enc_blk_nums=(2, 4, 6, 8), dec_blk_nums=(2, 2, 2, 2), middle_blk_num=4, stem=1):
             super().__init__()
             self.refiner = None
+            # stem 2 (a Lite net): the picture goes in as 12 channels at half size (a pixel-unshuffle, nothing is
+            # lost), the trunk works there and both heads come back through a pixel-shuffle. 1 = the released layout.
+            self.stem = int(stem)
+            k = 3 * self.stem * self.stem
             self.embed = nn.Sequential(nn.Linear(n_ctrl, emb), nn.SiLU(), nn.Linear(emb, emb), nn.SiLU())
-            self.intro = nn.Conv2d(3, width, 3, padding=1)
+            self.intro = nn.Conv2d(k, width, 3, padding=1)
             self.encoders, self.downs = nn.ModuleList(), nn.ModuleList()
             self.decoders, self.ups = nn.ModuleList(), nn.ModuleList()
             ch = width
@@ -279,12 +320,12 @@ def _ai5net_class(torch, n_ctrl=3):
                 self.ups.append(nn.Sequential(nn.Conv2d(ch, ch * 2, 1), nn.PixelShuffle(2)))
                 ch //= 2
                 self.decoders.append(Stage([NAFBlock(ch) for _ in range(n)]))
-            self.ending = nn.Conv2d(width, 3, 3, padding=1)
-            self.ending_stars = nn.Conv2d(width, 3, 3, padding=1)
+            self.ending = nn.Conv2d(width, k, 3, padding=1)
+            self.ending_stars = nn.Conv2d(width, k, 3, padding=1)
 
         def forward(self, x, ctrl):
             e = self.embed(ctrl)
-            y = self.intro(x)
+            y = self.intro(x if self.stem == 1 else F.pixel_unshuffle(x, self.stem))
             skips = []
             for enc, down in zip(self.encoders, self.downs):
                 y = enc(y, e)
@@ -294,7 +335,11 @@ def _ai5net_class(torch, n_ctrl=3):
             for up, dec in zip(self.ups, self.decoders):
                 y = up(y) + skips.pop()
                 y = dec(y, e)
-            out, st = x + self.ending(y), self.ending_stars(y)
+            if self.stem == 1:
+                out, st = x + self.ending(y), self.ending_stars(y)
+            else:
+                out = x + F.pixel_shuffle(self.ending(y), self.stem)
+                st = F.pixel_shuffle(self.ending_stars(y), self.stem)
             if self.refiner is not None:
                 out = self.refiner(x, out, st, e, y)
             return out, st
@@ -310,6 +355,34 @@ def _ai5net_class(torch, n_ctrl=3):
             return super().load_state_dict(state_dict, *args, **kwargs)
 
     return AI5Net
+
+
+def _ai5_layout(sd):
+    """An AI5 net's layout as its checkpoint has it -> the keyword arguments of the net class. The released nets:
+    width 32 (Denoise 64), blocks (2, 4, 6, 8) / 4 / (2, 2, 2, 2), stem 1. A Lite net may be narrower, have other
+    block counts, and start at half resolution (stem 2: its first layer takes 12 channels)."""
+    def blocks(prefix):
+        n = {}
+        for k in sd:
+            if k.startswith(prefix):
+                i, j = k[len(prefix):].split(".")[:2]
+                n[int(i)] = max(n.get(int(i), 0), int(j) + 1)
+        return tuple(n[i] for i in sorted(n))
+
+    kw = {}
+    if "intro.weight" in sd:
+        kw["width"] = int(sd["intro.weight"].shape[0])
+        stem = int(round(math.sqrt(int(sd["intro.weight"].shape[1]) / 3.0)))
+        if stem > 1:
+            kw["stem"] = stem
+    enc, dec = blocks("encoders."), blocks("decoders.")
+    mid = max((int(k.split(".")[1]) + 1 for k in sd if k.startswith("middle.")), default=0)
+    if enc and dec and mid:
+        kw.update(enc_blk_nums=enc, dec_blk_nums=dec, middle_blk_num=mid)
+    if 16 % (int(kw.get("stem", 1)) * 2 ** len(enc or (0,) * 4)):
+        raise ValueError("this AI5 net needs tiles in multiples of %d px; the engine pads them to 16"
+                         % (int(kw.get("stem", 1)) * 2 ** len(enc)))
+    return kw
 
 
 def load_net(kind, path, ema, torch, dev):
@@ -336,8 +409,7 @@ def load_net(kind, path, ema, torch, dev):
     if kind in ("sharpen", "denoise") or any(k.startswith("embed.") for k in sd):
         # the control count and width as the checkpoint has them (Denoise: 7 controls, width 64)
         n_ctrl = int(sd["embed.0.weight"].shape[1]) if "embed.0.weight" in sd else 3
-        width = int(sd["intro.weight"].shape[0]) if "intro.weight" in sd else 32
-        net = _ai5net_class(torch, n_ctrl)(width=width)
+        net = _ai5net_class(torch, n_ctrl)(**_ai5_layout(sd))     # width, block counts, stem: as the file has them
         if kind == "darkstar":
             head = (ck.get("head") if isinstance(ck, dict) else None) or "star"
     else:
@@ -345,7 +417,10 @@ def load_net(kind, path, ema, torch, dev):
                                                   dec_blk_nums=(2, 2, 2, 2), middle_blk_num=4)
     net.load_state_dict(sd, strict=True)
     net = net.eval().to(dev)
-    set_tlc(net, TLC)
+    stem = int(getattr(net, "stem", 1))
+    set_tlc(net, TLC // stem)                           # a half-resolution trunk: the same window in picture pixels
+    if _cpu_channels_last(torch, dev):                  # an x86 processor: the same values, about 1.6x the speed
+        net = net.to(memory_format=torch.channels_last)
     net.ds_head = head
     # AI5 Denoise: which mode labels the net was trained with (train_dn.py writes it; None = n6 and earlier)
     net.dn_scheme = ck.get("scheme") if isinstance(ck, dict) else None
@@ -363,6 +438,7 @@ def load_net(kind, path, ema, torch, dev):
         label = f"{os.path.basename(os.path.dirname(path))}/{os.path.basename(path)}"
     return net, (label + (f", step {step}" if step is not None else "") + f", {which}"
                  + (f", AI5 head '{head}'" if head else "")
+                 + (f", half-resolution trunk (stem {stem})" if stem > 1 else "")
                  + (", one switch per mode" if (kind == "denoise" and net.dn_scheme == "plain") else ""))
 
 
@@ -426,6 +502,94 @@ def _onnx_window(b, i, j, th, tw, T):
     return b[i0:i0 + T, j0:j0 + T], i - i0, j - j0
 
 
+# Sharpen and Correct tiles on an NVIDIA card, as CUDA graphs. Frank 2026-12-27: Sharpen runs the card at "about half
+# the wattage" of Denoise or Dark Star. One 512 px Sharpen tile is several thousand small kernels, and the one Python
+# thread that launches them is the limit, not the card (12-15: ~35 us a launch on Windows; more feeder threads only
+# queue behind the GIL, and several tiles per call changed the pixels). A CUDA graph is that same one-tile forward
+# recorded once and launched as ONE call: the same kernels on the same shapes, so the same values (36 tiles of his
+# IC 2169 master: 66 ms a tile against 144 ms, every value equal). One graph per padded tile shape, only for a shape
+# that enough tiles share to pay for the recording, and kept only when its replay gives, value for value, what the
+# plain call gives on that shape's first tile. Everything else (another device, an ONNX twin, a torch without CUDA
+# graphs, a refusal, a difference) takes the plain loop of run_model, as before. SASPRO_AI5_TILE_GRAPH=0 turns it off.
+GRAPH_MIN_TILES = 12
+
+
+class _TileGraphs:
+    """run(padded tile) -> (image H W C, star layer H W or None) exactly as the plain call makes them, or None when
+    this tile is to take the plain call."""
+
+    def __init__(self, torch, dev, net, c, chunks, want_head):
+        self.torch, self.dev, self.net, self.c, self.want_head = torch, dev, net, c, bool(want_head)
+        self.g, self.count, self.used = {}, {}, 0
+        for tile, _, _ in chunks:
+            h, w = tile.shape[:2]
+            key = (h + (-h) % 16, w + (-w) % 16)        # as _pad16
+            self.count[key] = self.count.get(key, 0) + 1
+
+    def _record(self, tp):
+        torch, dev, net, c = self.torch, self.dev, self.net, self.c
+        t = np_to_torch(tp.transpose(2, 0, 1), torch=torch)[None].to(dev)
+        with torch.no_grad(), _amp(torch, dev):         # the plain call on this tile: what the replay must equal
+            y, st = net(t, c)
+            ref_y = y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).contiguous()
+            ref_h = st.float().amax(1)[0]
+        g = torch.cuda.CUDAGraph()
+        with torch.cuda.graph(g):
+            with torch.no_grad(), _amp(torch, dev):
+                y, st = net(t, c)
+                oy = y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).contiguous()
+                oh = st.float().amax(1)[0]
+        g.replay()
+        if not (torch.equal(oy, ref_y) and torch.equal(oh, ref_h)):
+            raise ValueError("its replay differs from the plain call")
+        return g, t, oy, oh
+
+    def run(self, tp):
+        key = tp.shape[:2]
+        if self.count.get(key, 0) < GRAPH_MIN_TILES:
+            return None
+        fresh = key not in self.g
+        if fresh:
+            try:
+                self.g[key] = self._record(tp)
+            except Exception as e:
+                self.g[key] = None
+                print(f"Cosmic Clarity 5: no tile graph for {key[0]} x {key[1]} px tiles ({type(e).__name__}: "
+                      f"{str(e)[:120]}); they run one call at a time.")
+        got = self.g[key]
+        if got is None:
+            return None
+        g, t, oy, oh = got
+        try:
+            if not fresh:                               # (the recording left this tile's own result in oy / oh)
+                t.copy_(np_to_torch(tp.transpose(2, 0, 1), torch=self.torch)[None])
+                g.replay()
+            out = torch_to_np(oy), (torch_to_np(oh) if self.want_head else None)
+        except Exception:
+            self.g[key] = None
+            return None
+        self.used += 1
+        return out
+
+    def close(self):
+        self.g.clear()
+        self.net = self.c = None
+
+
+def _tile_graphs(torch, dev, net, c, pkind, ort_T, chunks, want_head):
+    """The _TileGraphs of one pass over the tiles, or None where it does not apply."""
+    try:
+        if (pkind != "sharpen" or c is None or ort_T or dev.type != "cuda"
+                or os.environ.get("SASPRO_AI5_TILE_GRAPH", "1").strip() == "0"
+                or not getattr(torch.version, "cuda", None)             # an NVIDIA build (ROCm is 'cuda' too)
+                or not (hasattr(torch.cuda, "CUDAGraph") and hasattr(torch.cuda, "graph"))):
+            return None
+        tg = _TileGraphs(torch, dev, net, c, chunks, want_head)
+        return tg if max(tg.count.values(), default=0) >= GRAPH_MIN_TILES else None
+    except Exception:
+        return None
+
+
 # AI5 Denoise, mode nets (n6 on): the trained modes as (luma fine, luma coarse, colour fine, colour coarse, walking)
 _DN_MODES = {"high": (1.0, 0.0, 1.0, 0.0, 0.0), "low": (0.0, 1.0, 0.0, 1.0, 0.0),
              "normal": (1.0, 1.0, 1.0, 1.0, 0.0), "walking": (1.0, 1.0, 1.0, 1.0, 1.0)}
@@ -459,9 +623,10 @@ def _dn_mode_ctrl(mode, ctrl, scheme, trained=False):
 
 def _dn_scheme(net, path):
     """The mode labels an AI5 Denoise net was trained with: its checkpoint's note (load_net), or the same note in
-    its ONNX twin (ai5_onnx.OrtNet). Where neither is there, the Normal net is known by its released name."""
+    its ONNX twin (ai5_onnx.OrtNet). Where neither is there, the Normal net and the Lite net are known by their
+    released names."""
     scheme = getattr(net, "dn_scheme", None)
-    if scheme is None and str(path) == "ai5:" + DN_NORMAL_MODEL:
+    if scheme is None and str(path) in ("ai5:" + DN_NORMAL_MODEL, "ai5:" + DN_LITE_MODEL):
         scheme = "plain"
     return scheme
 
@@ -873,11 +1038,22 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             given_cache.append(np.ascontiguousarray(g, np.float32))
         return given_cache[0]
 
+    spike_pre = []                                      # the far-spike rule's reading of that picture, made ahead
+
     def given_early():                                  # an error here is raised again where the rules ask
         try:
-            sharpen_given()
+            g = sharpen_given()
         except Exception:
-            pass
+            return
+        # (12-27) What the far-spike rule reads from the given picture alone (stars, arm angles, each star's arms
+        # laid flat) took 15 s of the wait after the last tile on a 47 MP frame, on one core. It is read here, while
+        # the GPU runs the pass; guard_any gives the same values with or without it.
+        if spike_rule and kind == "sharpen":
+            try:
+                from setiastro.saspro.cosmicclarity_engines import ai5_spikes as sg_
+                spike_pre.append(sg_.measure_ahead(g, linear=linear, cancelled=cancelled))
+            except Exception:
+                pass
 
     def given_windows(wins):                            # the same, for a few equal windows of a large frame only
         g = np.concatenate([np.array(s_last_in[y0:y1, x0:x1], np.float32) for (y0, y1, x0, x1) in wins], 0)
@@ -930,7 +1106,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                         want_heads = (bool(star_colour) and not mono) or want_light
                     del r, g
                 round_note = ", round-stars step: " + ar.note(round_k, r_n, r_med)
-            if kind == "sharpen" and len(passes) > 1 and (spike_rule or want_heads):
+            if kind == "sharpen" and (spike_rule or (want_heads and len(passes) > 1)):
                 given_job = threading.Thread(target=given_early, name="ai5-given", daemon=True)
                 given_job.start()
         step("correct" if (p == 0 and len(passes) > 1 and not modes) else pkind, p + 1, len(passes))
@@ -938,6 +1114,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         descs.append(desc)
         head = getattr(net, "ds_head", None)
         ort_T = _onnx_tile(net)                         # an ONNX twin: one tile size only, see _onnx_window
+        graphs = None
         if modes:                                       # the labels this net was trained with (n6 / 'plain')
             pctrl = _dn_mode_ctrl(modes[p], ctrl, _dn_scheme(net, ppath), normal_trained)
         try:
@@ -955,32 +1132,39 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                 chunks = split_image_into_chunks_with_overlap(b, chunk, OVERLAP)
             outs = []
             hd_tiles = [] if (want_heads and pkind == "sharpen") else None
+            graphs = _tile_graphs(torch, dev, net, c, pkind, ort_T, chunks, hd_tiles is not None)
             for k, (tile, i, j) in enumerate(chunks):
                 if cancelled():
                     raise Cancelled("Cancelled.")
                 th, tw = tile.shape[:2]
                 src, oy, ox = _onnx_window(b, i, j, th, tw, ort_T) if ort_T else (tile, 0, 0)
                 tp, h, w = _pad16(src)
-                t = np_to_torch(tp.transpose(2, 0, 1), torch=torch)[None].to(dev)     # DLPack: see runtime_torch
-                amp = _amp(torch, dev)
-                if k == 0 and dev.type == "mps":        # once per model and session: this tile's corner on the CPU too
-                    tv = t[..., :256, :256]
-                    mps_verify(torch, net, (tv,) if c is None else (tv, c), (pkind, str(ppath)))
-                with torch.no_grad(), amp:
-                    if c is None:
-                        y = net(t)                      # AI4-layout Dark Star
-                    else:
-                        y, st = net(t, c)
-                        if hd_tiles is not None:        # the star layer, for the star colour rule
-                            hd_tiles.append((torch_to_np(st.float().amax(1)[0])[:h, :w][oy:oy + th, ox:ox + tw],
-                                             i, j))
-                        if head == "star":              # DS5: starless = input - star head
-                            y = t.float() - st.float()
-                # laid out as H, W, C on the device, not after the copy: on the CPU that re-layout wakes torch's
-                # thread pool at every tile and its threads then spin (measured on CUDA, 512 px Sharpen tiles:
-                # 12.7 cores busy and 165 ms a tile, against 1.0 core and 148 ms; the same values)
-                y = torch_to_np(y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).contiguous())[:h, :w][oy:oy + th,
-                                                                                                    ox:ox + tw]
+                gy = graphs.run(tp) if graphs is not None else None     # an NVIDIA card: see _TileGraphs
+                if gy is not None:                      # the plain call's own values, in one launch
+                    y = gy[0][:h, :w][oy:oy + th, ox:ox + tw]
+                    if hd_tiles is not None:
+                        hd_tiles.append((gy[1][:h, :w][oy:oy + th, ox:ox + tw], i, j))
+                else:
+                    t = np_to_torch(tp.transpose(2, 0, 1), torch=torch)[None].to(dev)     # DLPack: see runtime_torch
+                    amp = _amp(torch, dev)
+                    if k == 0 and dev.type == "mps":    # once per model and session: this tile's corner on the CPU too
+                        tv = t[..., :256, :256]
+                        mps_verify(torch, net, (tv,) if c is None else (tv, c), (pkind, str(ppath)))
+                    with torch.no_grad(), amp:
+                        if c is None:
+                            y = net(t)                  # AI4-layout Dark Star
+                        else:
+                            y, st = net(t, c)
+                            if hd_tiles is not None:    # the star layer, for the star colour rule
+                                hd_tiles.append((torch_to_np(st.float().amax(1)[0])[:h, :w][oy:oy + th,
+                                                                                            ox:ox + tw], i, j))
+                            if head == "star":          # DS5: starless = input - star head
+                                y = t.float() - st.float()
+                    # laid out as H, W, C on the device, not after the copy: on the CPU that re-layout wakes torch's
+                    # thread pool at every tile and its threads then spin (measured on CUDA, 512 px Sharpen tiles:
+                    # 12.7 cores busy and 165 ms a tile, against 1.0 core and 148 ms; the same values)
+                    y = torch_to_np(y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).contiguous())[:h, :w][
+                        oy:oy + th, ox:ox + tw]
                 if not np.isfinite(y).all():
                     raise RuntimeError("Cosmic Clarity 5: this device returned values that are not finite. "
                                        "Run it again with Use GPU set to No.")
@@ -1000,7 +1184,9 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             if modes:
                 mode_out[modes[p]] = s
         finally:
-            ran.append(_ran_on((net,), dev))
+            ran.append(_ran_on((net,), dev) + (" (tile graphs)" if (graphs is not None and graphs.used) else ""))
+            if graphs is not None:
+                graphs.close()
             del net
             if dev.type == "cuda":
                 torch.cuda.empty_cache()
@@ -1021,6 +1207,11 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             gate_note = (gate_note or "") + f", no change above {float(keep_above):g} px"
     desc = descs[-1] + (f"; after Correct {descs[0]}" if (len(descs) > 1 and not modes) else "")
 
+    bright_note = ""
+    if linear and kind == "denoise":                    # every mode, Lite too: where the stretch has flattened a
+        out, kept = de.keep_bright(s_in, out, meds, 0.25)   # bright pixel the net's change fades out (BRIGHT_Q_LO)
+        if kept:
+            bright_note = f", bright pixels kept as given ({100 * kept:.2f} % of the frame)"
     if linear:                                          # the engine's unstretch: the exact inverse, + min, clip
         step("unstretch")
         if kind == "sharpen":
@@ -1039,7 +1230,9 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     if spike_rule and kind == "sharpen":                # in the image's own units, where a spike's SNR is what it is
         from setiastro.saspro.cosmicclarity_engines import ai5_spikes as sg
         step("spikes")
-        out, _, notes = sg.guard_any(sharpen_given(), np.ascontiguousarray(out, np.float32), linear=linear)
+        out, _, notes = sg.guard_any(sharpen_given(), np.ascontiguousarray(out, np.float32), linear=linear,
+                                     pre=(spike_pre[0] if spike_pre else None))
+        spike_pre.clear()
         spike_note = ", far-spike rule: " + "; ".join(notes)
     colour_note = ""
     if want_heads and star_heads:                       # after the far-spike rule: what that put back is 'unchanged'
@@ -1103,7 +1296,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             f"{len(chunks)} tiles" + (f" of {chunk} px at half-tile steps" if dn and len(chunks) > 1 else "")
             + f", {time.time() - t0:.0f} s"
             + (", modes (luma / colour share): " + " + ".join(f"{m} {blend[m][0]:.2f} / {blend[m][1]:.2f}" for m in modes)
-               if modes else "") + (gate_note or "") + band_note + spike_note + colour_note + round_note
+               if modes else "") + (gate_note or "") + bright_note + band_note + spike_note + colour_note + round_note
             + (f", {int(nodata.sum())} no-data pixels (0.0) kept out of the stretch" if nodata is not None else ""))
     return out, stars, info
 
@@ -1315,9 +1508,19 @@ _NO_PROGRESS = lambda i, n: None
 _NOT_CANCELLED = lambda: False
 
 
+def _std_or_lite(kind, lite):
+    """The model a Correct / Sharpen run loads -> (its name for run_model, a note for the run's info line): the Lite
+    net where it was asked for and is on this computer (lite_model), else the standard one."""
+    own = lite_model(kind) if lite else None
+    if own is not None:
+        return own, f" | Lite {kind} model"
+    return released(kind), (f" | the Lite {kind} model is not on this computer: the standard model ran"
+                            if lite else "")
+
+
 def sharpen_ai5(img, stellar_amount=0.5, nonstellar_amount=0.5, correct_mode="correct_sharpen", spike_rule=True,
                 use_gpu=True, progress=_NO_PROGRESS, cancelled=_NOT_CANCELLED, star_colour=True, star_light=False,
-                status=None, round_stars=True):
+                status=None, round_stars=True, correct_lite=False, sharpen_lite=False):
     """AI5 Sharpen with the released models. img: HW, HW1 or HWC float in 0..1.
     correct_mode: 'correct_sharpen' (the Correct net over the whole image, then Sharpen), 'sharpen_only', or
     'correct_only' (the Correct net alone; the amounts are not used). The spike rule, the star colour rule and
@@ -1332,32 +1535,43 @@ def sharpen_ai5(img, stellar_amount=0.5, nonstellar_amount=0.5, correct_mode="co
     round_stars: after the Correct net, three-pointed stars (a phone lens) are made round (see run_model and
     ai5_round). Decided for the whole image; an ordinary image is not changed by it. On by default; not used by
     'sharpen_only'.
+    correct_lite / sharpen_lite: the Lite Correct / Lite Sharpen network in place of the standard one (each only
+    where the mode runs that network). Everything after the network (the rules, the rounding) is the same. Where a
+    Lite file is not on this computer the standard net runs, and info says so.
     -> (result like img, info)."""
     if correct_mode not in ("correct_sharpen", "sharpen_only", "correct_only"):
         raise ValueError(f"AI5 Sharpen: unknown correction mode {correct_mode!r}")
     if correct_mode == "correct_only":
         only = None if status is None else (lambda k, d=None, t=None: status("correct" if k == "sharpen" else k, d, t))
-        out, _, info = run_model("sharpen", released("correct"), True, img, (0.0, 0.0, 1.0), use_gpu,
+        c_model, c_note = _std_or_lite("correct", correct_lite)
+        out, _, info = run_model("sharpen", c_model, True, img, (0.0, 0.0, 1.0), use_gpu,
                                  progress=progress, cancelled=cancelled, spike_rule=bool(spike_rule),
                                  star_colour=bool(star_colour), status=only, round_final=bool(round_stars))
-        return out, info
-    pre = released("correct") if correct_mode == "correct_sharpen" else None
+        return out, (str(info) + c_note if c_note else info)
+    pre, c_note = _std_or_lite("correct", correct_lite) if correct_mode == "correct_sharpen" else (None, "")
+    s_model, s_note = _std_or_lite("sharpen", sharpen_lite)
     ctrl = (round(float(stellar_amount), 4), round(float(nonstellar_amount), 4), 0.0)
-    out, _, info = run_model("sharpen", released("sharpen"), True, img, ctrl, use_gpu, progress=progress,
+    out, _, info = run_model("sharpen", s_model, True, img, ctrl, use_gpu, progress=progress,
                              cancelled=cancelled, pre=pre, spike_rule=bool(spike_rule),
                              star_colour=bool(star_colour), star_light=bool(star_light), status=status,
                              round_stars=bool(round_stars))
-    return out, info
+    return out, (str(info) + c_note + s_note if (c_note or s_note) else info)
 
 
-DN_OPTIONS = ("normal", "banding", "freq", "walking")
+# 2026-12-29 (Frank: "normal dropdown should be just a single pass on the image as is, then we need to add a
+# lum/color denoise option in the dropdown which is our current normal"): 'normal' = one amount for the whole image
+# (the window gives luma and color the same value), 'lumcolor' = the same run with the two amounts apart. Both are
+# ONE network pass: the amounts only weigh what that pass removed (_dn_mix), so neither costs more time.
+DN_OPTIONS = ("normal", "lumcolor", "banding", "freq", "walking")
 
 
 def denoise_plan(mode="normal", luma=1.0, color=1.0, fine_luma=1.0, coarse_luma=1.0, fine_color=1.0,
                  coarse_color=1.0, scale_px=DN_SCALE_DEFAULT, snr=3.0):
     """The four AI5 Denoise options as run_model's arguments -> dict(ctrl, blend, gate, keep_above, normal_trained,
     banding), or None when every amount is 0 (nothing to remove).
-      normal    the noise finer than DN_NORMAL_SCALE px; luma / color = the share removed of each
+      normal    the noise finer than DN_NORMAL_SCALE px; luma / color = the share removed of each (the window's
+                Normal option sends one amount as both)
+      lumcolor  the same run; the name says that luma and color are two amounts (the window's Luminance / Color)
       banding   whole rows and whole columns only; no amounts
       freq      fine_* = the share taken of what the High frequency mode removes, coarse_* of the Low frequency
                 mode's; scale_px = where fine ends and coarse begins; snr = the coarse part only where the signal is
@@ -1365,6 +1579,8 @@ def denoise_plan(mode="normal", luma=1.0, color=1.0, fine_luma=1.0, coarse_luma=
       walking   the walking-noise denoiser; luma / color as for normal"""
     if mode not in DN_OPTIONS:
         raise ValueError(f"AI5 Denoise: unknown option {mode!r}")
+    if mode == "lumcolor":                              # the Normal run with its two amounts apart
+        mode = "normal"
     luma, color = round(float(luma), 4), round(float(color), 4)
     scale_px = float(min(max(float(scale_px), DN_SCALE_LO), DN_SCALE_HI))
     gate = None
@@ -1408,26 +1624,59 @@ def denoise_normal_model():
     return released("denoise_normal")
 
 
+def lite_model(kind):
+    """"ai5:<name>" of the Lite network of 'denoise', 'correct' or 'sharpen' when it is on this computer, else None.
+    As for denoise_normal_model, a computer that runs the ONNX twins needs the twin too (without it the Lite net
+    would run on the processor there, slower than the standard twin on the card)."""
+    name = AI5_MODELS[kind + "_lite"]
+    try:
+        from setiastro.saspro import ai5_license
+        from setiastro.saspro.cosmicclarity_engines import ai5_onnx
+        if not ai5_license.has_model(name):
+            return None
+        if "onnx" in ai5_license.wanted_sets() and not ai5_license.has_model(ai5_onnx.onnx_name(name)):
+            return None
+    except Exception:
+        return None
+    return released(kind + "_lite")
+
+
+def denoise_lite_model():
+    """lite_model("denoise"): the Lite Denoise network (DN_LITE_MODEL) when it is on this computer, else None."""
+    return lite_model("denoise")
+
+
 def denoise_ai5(img, mode="normal", luma=1.0, color=1.0, fine_luma=1.0, coarse_luma=1.0, fine_color=1.0,
                 coarse_color=1.0, scale_px=DN_SCALE_DEFAULT, snr=3.0, use_gpu=True, progress=_NO_PROGRESS,
-                cancelled=_NOT_CANCELLED, status=None):
+                cancelled=_NOT_CANCELLED, status=None, lite=False):
     """AI5 Denoise with the released models; the options are denoise_plan's. status: run_model's. Normal runs its
     own network as that network was trained, where it is installed (denoise_normal_model); no change above
     DN_KEEP_ABOVE px either way.
+    lite: the Lite network (DN_LITE_MODEL), which has the Normal run only ('normal' and 'lumcolor'): any other
+    option raises ValueError.
+    Where the Lite file is not on this computer the run is the standard Normal, and info says so.
     -> (result like img, the low-SNR mask (HW) when the Frequency option used one, else None, info)."""
+    if lite and mode not in ("normal", "lumcolor"):
+        raise ValueError("AI5 Denoise: the Lite model has the Normal and Luminance / Color options only "
+                         f"(asked for {mode!r}). Choose the standard model for Banding, Frequency and Walking Noise.")
     plan = denoise_plan(mode, luma, color, fine_luma, coarse_luma, fine_color, coarse_color, scale_px, snr)
     if plan is None:
         return np.asarray(img, np.float32), None, "AI5 Denoise: every amount is 0, nothing removed"
     model, trained = released("denoise"), plan["normal_trained"]
-    if mode == "normal":                                # its own network where this computer has it
-        own = denoise_normal_model()
+    note = ""
+    if mode in ("normal", "lumcolor"):                  # its own network where this computer has it
+        own = denoise_lite_model() if lite else None
+        if lite and own is None:
+            note = " | the Lite model is not on this computer: the standard model ran"
+        if own is None:
+            own = denoise_normal_model()
         if own is not None:
             model, trained = own, True
     out, mask, info = run_model("denoise", model, True, img, plan["ctrl"], use_gpu, progress=progress,
                                 cancelled=cancelled, blend=plan["blend"], gate=plan["gate"],
                                 keep_above=plan["keep_above"], normal_trained=trained,
                                 banding=plan["banding"], status=status)
-    return out, mask, info
+    return out, mask, str(info) + note
 
 
 def darkstar_ai5(img, processing_path="hybrid_luma_color", spike_clean=True, use_gpu=True, progress=_NO_PROGRESS,
@@ -1526,14 +1775,22 @@ def ready(names=()) -> tuple:
     return True, ""
 
 
+# On the one long-lived GPU thread, as the AI4 engines' entry points (_gpu_thread): PyTorch keeps the card's set-up for
+# a tile shape per THREAD, about 2.3 s a shape for these nets. The Cosmic Clarity window runs every Execute on a new
+# worker thread, so every AI5 run paid it again (2026-12-27, a 9 MP Sharpen: 19.5 s on a new thread each time,
+# 11.0 s from the second run on this thread; the same values). The caller still blocks until the result is back.
+@gpu_thread_entry
 def run_stage(stage, img, preset=None, use_gpu=True, progress=_NO_PROGRESS, cancelled=_NOT_CANCELLED, status=None):
     """One Cosmic Clarity stage with AI5, from the Cosmic Clarity preset's keys. The defaults are the dialog's.
       sharpen    stellar_amount 0.5, nonstellar_amount 0.5, stellar_correct_mode 'correct_sharpen', ai5_spike_rule True
                  (ai5_star_colour True: not in the dialog, a script can turn the star colour rule off;
-                 ai5_star_light False: not in the dialog, a script can turn the star light rule on)
-      denoise    ai5_denoise_mode 'normal' | 'banding' | 'freq' | 'walking'; denoise_luma 0.5, denoise_color 0.5
+                 ai5_star_light False: not in the dialog, a script can turn the star light rule on;
+                 ai5_correct_lite False, ai5_sharpen_lite False: the Lite Correct / Lite Sharpen model, where it is
+                 on this computer)
+      denoise    ai5_denoise_mode 'normal' | 'lumcolor' | 'banding' | 'freq' | 'walking'; denoise_luma 0.5,
+                 denoise_color 0.5 (the window's Normal writes one amount to both; 'lumcolor' keeps them apart)
                  (Normal, Walking); ai5_dn_fine_luma / ai5_dn_coarse_luma / ai5_dn_fine_color / ai5_dn_coarse_color 1.0,
-                 ai5_dn_scale 6.0 px, ai5_dn_snr 3.0 (Frequency)
+                 ai5_dn_scale 6.0 px, ai5_dn_snr 3.0 (Frequency); ai5_denoise_lite False (the Lite model: 'normal' only)
       darkstar   processing_path 'hybrid_luma_color'
       dust       dust_strength 1.0, dust_correction 'divide'
       superres   scale 2 (2, 3 or 4), ai5_sr_grain 0.0 (0 - 1)
@@ -1557,7 +1814,9 @@ def run_stage(stage, img, preset=None, use_gpu=True, progress=_NO_PROGRESS, canc
                                 bool(p.get("ai5_spike_rule", True)), use_gpu, progress, cancelled,
                                 star_colour=bool(p.get("ai5_star_colour", True)),
                                 star_light=bool(p.get("ai5_star_light", False)), status=status,
-                                round_stars=bool(p.get("ai5_round_stars", True)))
+                                round_stars=bool(p.get("ai5_round_stars", True)),
+                                correct_lite=bool(p.get("ai5_correct_lite", False)),
+                                sharpen_lite=bool(p.get("ai5_sharpen_lite", False)))
         return out, None, info
     if stage == "denoise":
         out, _, info = denoise_ai5(img, str(p.get("ai5_denoise_mode", "normal")), float(p.get("denoise_luma", 0.5)),
@@ -1565,7 +1824,8 @@ def run_stage(stage, img, preset=None, use_gpu=True, progress=_NO_PROGRESS, canc
                                    float(p.get("ai5_dn_coarse_luma", 1.0)), float(p.get("ai5_dn_fine_color", 1.0)),
                                    float(p.get("ai5_dn_coarse_color", 1.0)),
                                    float(p.get("ai5_dn_scale", DN_SCALE_DEFAULT)), float(p.get("ai5_dn_snr", 3.0)),
-                                   use_gpu, progress, cancelled, status=status)
+                                   use_gpu, progress, cancelled, status=status,
+                                   lite=bool(p.get("ai5_denoise_lite", False)))
         return out, None, info
     if stage == "darkstar":
         return darkstar_ai5(img, str(p.get("processing_path", "hybrid_luma_color")), True, use_gpu, progress,

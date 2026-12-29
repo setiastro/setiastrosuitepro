@@ -28298,3 +28298,114 @@ _ADDITIONS_2026_12_26_CUSTOM_KERNEL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_CUSTOM_KERNEL.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-28: help page title for the Mosaic Master command line (setiastrosuitepro mosaic).
+_ADDITIONS_2026_12_28_MOSAIC_CLI_HELP = {
+    'HelpSupport': {
+        'Mosaic Master from the Command Line': 'Mosaic Master über die Kommandozeile',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-29: Preferences row for touchpad / Magic Mouse scrolling (zoom or pan).
+_ADDITIONS_2026_12_29_TOUCHPAD_SCROLL = {
+    'SettingsDialog': {
+        'Zoom': 'Zoomen',
+        'Pan (pinch to zoom)': 'Verschieben (Zoomen per Pinch-Geste)',
+        'Trackpad / Magic Mouse scrolling:': 'Scrollen mit Trackpad / Magic Mouse:',
+        'Touchpad scrolling:': 'Scrollen mit dem Touchpad:',
+        'What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does\nin image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.\nA mouse wheel always zooms.': 'Was das Scrollen mit zwei Fingern auf einem Trackpad oder das Scrollen mit einer Magic Mouse\nin Bildfenstern und Werkzeugvorschauen bewirkt.\nZoomen: Scrollen zoomt. Ziehen Sie das Bild, um es zu verschieben.\nVerschieben: Scrollen verschiebt das Bild. Zum Zoomen die Pinch-Geste verwenden oder beim Scrollen Cmd gedrückt halten.\nEin Mausrad zoomt immer.',
+        'What two-finger scrolling on a touchpad does in image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.\nA mouse wheel always zooms.': 'Was das Scrollen mit zwei Fingern auf einem Touchpad in Bildfenstern und Werkzeugvorschauen bewirkt.\nZoomen: Scrollen zoomt. Ziehen Sie das Bild, um es zu verschieben.\nVerschieben: Scrollen verschiebt das Bild. Zum Zoomen die Pinch-Geste verwenden oder beim Scrollen Strg gedrückt halten.\nEin Mausrad zoomt immer.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_TOUCHPAD_SCROLL.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-29: WIMI H-R diagram: Gaia background, publication figure, parallax check.
+_ADDITIONS_2026_12_29_HR_GAIA = {
+    'HRSettingsDialog': {
+        'Custom axis limits: X is the colour (B−V, or BP − RP with the Gaia background), Y the absolute magnitude (V, or G with the Gaia background).': 'Benutzerdefinierte Achsengrenzen: X ist die Farbe (B−V, oder BP − RP mit dem Gaia-Hintergrund), Y die absolute Helligkeit (V, oder G mit dem Gaia-Hintergrund).',
+        'Default: B−V −0.3 to 2.25 and absolute V −9 to 19 (with the Gaia background, BP − RP −0.6 to 4.6 and absolute G −4 to 17), widened when stars fall outside. Custom: the X and Y limits you set, never widened.': 'Default: B−V −0.3 bis 2.25 und absolute V −9 bis 19 (mit dem Gaia-Hintergrund BP − RP −0.6 bis 4.6 und absolute G −4 bis 17), erweitert, wenn Sterne außerhalb liegen. Custom: die von Ihnen gesetzten X- und Y-Grenzen, nie erweitert.',
+        'Gaia stars within 100 pc': 'Gaia-Sterne innerhalb von 100 pc',
+        "Gaia stars within 100 pc: every Gaia DR4 star within 100 pc with a good parallax, drawn as a density map, and your stars placed on it in Gaia's own terms (absolute G against BP − RP colour). H-R diagram picture: a reference chart behind the stars on B − V axes. Solid black: no background, B − V axes.": 'Gaia-Sterne innerhalb von 100 pc: jeder Gaia-DR4-Stern innerhalb von 100 pc mit guter Parallaxe, als Dichtekarte gezeichnet, und Ihre Sterne darauf in Gaias eigenen Größen (absolute G-Helligkeit gegen BP − RP-Farbe). H-R-Diagrammbild: ein Referenzdiagramm hinter den Sternen, mit B − V-Achsen. Einfarbig schwarz: kein Hintergrund, B − V-Achsen.',
+        'H-R diagram picture': 'H-R-Diagrammbild',
+        'Interactive page (browser)': 'Interaktive Seite (Browser)',
+        'Interactive page: the diagram in your browser, with hover details and SIMBAD links. Publication figure: a white-background figure in a window, saved as a 300 dpi PNG or a vector PDF or SVG.': 'Interaktive Seite: das Diagramm in Ihrem Browser, mit Details beim Überfahren und SIMBAD-Links. Publikationsgrafik: eine Grafik mit weißem Hintergrund in einem Fenster, gespeichert als PNG mit 300 dpi oder als Vektor-PDF oder -SVG.',
+        'Leave out stars whose parallax is less than 5 times its error, where the catalog gives the error (Gaia). A poor parallax scatters a star far up or down the diagram.': 'Sterne auslassen, deren Parallaxe kleiner als das 5-Fache ihres Fehlers ist, sofern der Katalog den Fehler angibt (Gaia). Eine schlechte Parallaxe verschiebt einen Stern weit nach oben oder unten im Diagramm.',
+        'Leave out stars with an uncertain parallax (under 5σ)': 'Sterne mit unsicherer Parallaxe auslassen (unter 5σ)',
+        'Mark the Sun with a gold star for reference (B−V 0.66, absolute V 4.8; on the Gaia background BP − RP 0.82, absolute G 4.67).': 'Die Sonne zur Orientierung mit einem goldenen Stern markieren (B−V 0.66, absolute V 4.8; auf dem Gaia-Hintergrund BP − RP 0.82, absolute G 4.67).',
+        'Output:': 'Ausgabe:',
+        'Publication figure (PNG, PDF, SVG)': 'Publikationsgrafik (PNG, PDF, SVG)',
+        'Solid black': 'Einfarbig schwarz',
+    },
+    'WIMIDialog': {
+        '  ·  {0} left out (parallax under 5σ)': '  ·  {0} ausgelassen (Parallaxe unter 5σ)',
+        'Absolute G magnitude': 'Absolute G-Helligkeit',
+        'Absolute G magnitude (mag)': 'Absolute G-Helligkeit (mag)',
+        'BP − RP colour': 'BP − RP-Farbe',
+        'BP − RP colour (mag)': 'BP − RP-Farbe (mag)',
+        'Giants': 'Riesen',
+        'Hertzsprung–Russell Diagram (Gaia)  ·  {0} stars  ·  colour from Gaia {1} / XP {2} / catalog {3}': 'Hertzsprung-Russell-Diagramm (Gaia)  ·  {0} Sterne  ·  Farbe aus Gaia {1} / XP {2} / Katalog {3}',
+        'Main sequence': 'Hauptreihe',
+        'White dwarfs': 'Weiße Zwerge',
+    },
+    'WIMIHRGaia': {
+        'Background: Gaia {0}, {1:,} stars within 100 pc (parallax better than 10σ)': 'Hintergrund: Gaia {0}, {1:,} Sterne innerhalb von 100 pc (Parallaxe besser als 10σ)',
+        'Close': 'Schließen',
+        'Could not save the figure:\n{0}': 'Die Grafik konnte nicht gespeichert werden:\n{0}',
+        'H-R Diagram: Publication Figure': 'H-R-Diagramm: Publikationsgrafik',
+        'Save Figure': 'Grafik speichern',
+        'Save Figure…': 'Grafik speichern…',
+        'Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.': 'Die Grafik als PNG mit 300 dpi oder als Vektor-PDF oder -SVG speichern.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_HR_GAIA.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-29: Preferences > Mouse wheel changes values, and the Preferences help page title.
+_ADDITIONS_2026_12_29_WHEEL_GUARD = {
+    'SettingsDialog': {
+        'Mouse wheel changes values:': 'Mausrad ändert Werte:',
+        'After clicking the control': 'Nach einem Klick auf das Bedienelement',
+        'Whenever the pointer is over it': 'Immer, wenn der Zeiger darüber ist',
+        "What the mouse wheel does over a number box, drop-down list or slider.\nAfter clicking the control: the wheel changes the value only once you have clicked\nthe control (or reached it with Tab). Until then it scrolls the panel, so scrolling\npast a setting can't change it.\nWhenever the pointer is over it: the wheel changes any control under the pointer,\nas in earlier versions.": 'Was das Mausrad über einem Zahlenfeld, einer Auswahlliste oder einem Schieberegler bewirkt.\nNach einem Klick auf das Bedienelement: Das Mausrad ändert den Wert erst, wenn Sie das\nBedienelement angeklickt (oder mit Tab erreicht) haben. Bis dahin scrollt es den Bereich,\nsodass Scrollen über eine Einstellung hinweg sie nicht ändern kann.\nImmer, wenn der Zeiger darüber ist: Das Mausrad ändert jedes Bedienelement unter dem Zeiger,\nwie in früheren Versionen.',
+    },
+    'HelpSupport': {
+        'Preferences': 'Einstellungen',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_WHEEL_GUARD.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-29: WIMI H-R diagram: calibrated blackbody Teff, outlier flag wording.
+_ADDITIONS_2026_12_29_HR_BLACKBODY = {
+    'HRSettingsDialog': {
+        "Blackbody fit: a Planck curve fitted to the star's Gaia XP spectrum, then corrected onto the true-temperature scale with 16,000 nearby Gaia stars (within about 1 % from 2,800 to 9,500 K). Ballesteros: the colour formulas, Curtis et al. (2020) on Gaia BP − RP where the star has it, else Ballesteros on B − V. A star with no XP spectrum, or outside the fit's range, uses the colour formulas either way.": 'Blackbody fit: eine Planck-Kurve, an das Gaia-XP-Spektrum des Sterns angepasst und dann mit 16.000 nahen Gaia-Sternen auf die echte Temperaturskala korrigiert (auf etwa 1 % genau von 2.800 bis 9.500 K). Ballesteros: die Farbformeln, Curtis et al. (2020) auf Gaia BP − RP, wo der Stern es hat, sonst Ballesteros auf B − V. Ein Stern ohne XP-Spektrum oder außerhalb des Fit-Bereichs nutzt in jedem Fall die Farbformeln.',
+        "Draw stars whose blackbody Teff and colour Teff differ by more than 2× as open triangles. Normal stars agree within a few percent, so a flag means a spectrum that doesn't look like its colour. It does not find carbon stars: most are too red for the blackbody fit. Works only with Gaia XP and the Blackbody Teff option.": 'Sterne, deren Schwarzkörper-Teff und Farb-Teff sich um mehr als das 2-Fache unterscheiden, als offene Dreiecke zeichnen. Normale Sterne stimmen auf wenige Prozent überein, ein Dreieck bedeutet also ein Spektrum, das nicht zu seiner Farbe passt. Kohlenstoffsterne findet es nicht: Die meisten sind zu rot für den Schwarzkörper-Fit. Funktioniert nur mit Gaia XP und der Option Blackbody-Teff.',
+        "Flag spectral outliers (spectrum shape doesn't match the colour)": 'Spektrale Ausreißer markieren (Spektrumform passt nicht zur Farbe)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_HR_BLACKBODY.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-29: Star Alignment > Stall timeout tooltip (one more try with fresh workers).
+_ADDITIONS_2026_12_29_STALL_RETRY = {
+    'StarRegistrationWindow': {
+        'Stall watchdog. If no frame finishes within this time, the\nunfinished frames are abandoned and marked as alignment\nfailures so the run can finish. While frames are being\nmatched they first get one more try with fresh workers.\nThis is not a per-frame limit: a slow frame is fine as long\nas others keep completing. Raise for very large frames\n(6000+ px wide) or crowded fields.': 'Stillstandswächter. Wird innerhalb dieser Zeit kein Frame fertig, werden die\nunfertigen Frames aufgegeben und als Ausrichtungsfehler markiert,\ndamit der Lauf enden kann. Während die Frames abgeglichen werden,\nerhalten sie zuvor einen weiteren Versuch mit frischen Workern.\nDies ist kein Limit pro Frame: Ein langsamer Frame ist in Ordnung,\nsolange andere fertig werden. Erhöhen für sehr große Frames\n(über 6000 px breit) oder dichte Felder.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_STALL_RETRY.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

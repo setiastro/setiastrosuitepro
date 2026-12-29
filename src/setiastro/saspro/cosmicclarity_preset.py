@@ -593,6 +593,20 @@ class _CosmicClarityPresetDialog(QDialog):
             "Cosmic Clarity 5: where a diffraction spike is too faint to sharpen, it keeps the width "
             "it had, so long spikes stay straight out to their tips."))
         f.addRow(self.ai5_spike)
+        # the Lite models: used where they are installed, else the standard models run
+        self.ai5_correct_lite = QCheckBox(self.tr("Lite correct model (smaller and faster)"))
+        self.ai5_correct_lite.setChecked(bool(p.get("ai5_correct_lite", False)))
+        self.ai5_correct_lite.setToolTip(self.tr(
+            "Cosmic Clarity 5's Lite correct model, for slower computers. It corrects less than the "
+            "standard model. Where the Lite model is not installed, the standard model runs."))
+        f.addRow(self.ai5_correct_lite)
+        self.ai5_sharpen_lite = QCheckBox(self.tr("Lite sharpen model (smaller and faster)"))
+        self.ai5_sharpen_lite.setChecked(bool(p.get("ai5_sharpen_lite", False)))
+        self.ai5_sharpen_lite.setToolTip(self.tr(
+            "Cosmic Clarity 5's Lite sharpen model, for slower computers. Stars as by the standard "
+            "model; nebula and galaxy detail a little less. Where the Lite model is not installed, "
+            "the standard model runs."))
+        f.addRow(self.ai5_sharpen_lite)
         self.correct_conservative = QCheckBox(self.tr("Conservative White Compression (reduces tiling on high-contrast images)"))
         self.correct_conservative.setChecked(bool(p.get("correct_conservative", False)))
         self.correct_conservative.setToolTip(self.tr(
@@ -727,16 +741,31 @@ class _CosmicClarityPresetDialog(QDialog):
 
         # --- Cosmic Clarity 5 Denoise: one option at a time ---
         self.ai5_dn = QComboBox()
-        self.ai5_dn.addItems(["normal", "banding", "freq", "walking"])
+        self.ai5_dn.addItems(["normal", "lumcolor", "banding", "freq", "walking"])
         _opt = str(p.get("ai5_denoise_mode", "normal"))
+        try:        # saved before normal had one amount (2026-12-29): two different amounts = lumcolor, the same run
+            if _opt == "normal" and abs(float(p.get("denoise_luma", 0.5)) - float(p.get("denoise_color", 0.5))) > 1e-6:
+                _opt = "lumcolor"
+        except Exception:
+            pass
         self.ai5_dn.setCurrentText(_opt if self.ai5_dn.findText(_opt) >= 0 else "normal")
         self.ai5_dn.currentTextChanged.connect(self._mode_changed)
         self._ai5_dn_label = QLabel(self.tr("Denoise Option:"))
-        tip = self.tr("normal: ordinary noise. banding: only banding along whole rows or columns. "
+        tip = self.tr("normal: ordinary noise, one amount. lumcolor: the same, with separate brightness "
+                      "and color amounts. banding: only banding along whole rows or columns. "
                       "freq: fine and coarse noise by separate amounts. walking: walking noise, "
                       "and ordinary noise too. One option runs at a time.")
         self._ai5_dn_label.setToolTip(tip)
         self.ai5_dn.setToolTip(tip)
+        # the Lite model: the normal option only (_mode_changed holds the option at normal while it is ticked)
+        self.ai5_dn_lite = QCheckBox(self.tr("Lite denoise model (smaller and faster; normal and lumcolor only)"))
+        self.ai5_dn_lite.setChecked(bool(p.get("ai5_denoise_lite", False)))
+        self.ai5_dn_lite.setToolTip(self.tr(
+            "Cosmic Clarity 5's Lite denoise model, for slower computers. It has the normal and lumcolor "
+            "options only. "
+            "Where the Lite model is not installed, the standard model runs."))
+        self.ai5_dn_lite.toggled.connect(self._mode_changed)
+        f.addRow(self.ai5_dn_lite)
         f.addRow(self._ai5_dn_label, self.ai5_dn)
         self._ai5_freq = {}
         self._ai5_freq_widgets = []
@@ -901,14 +930,24 @@ class _CosmicClarityPresetDialog(QDialog):
             for w in (self._st_label, self.st_amt, self._nst_label, self.nst_amt):
                 w.setVisible(sharpen_active)
         self.ai5_spike.setVisible(ai5 and sharpen_active)
+        self.ai5_correct_lite.setVisible(ai5 and show_sh and not self.rb_sharpen_only.isChecked())
+        self.ai5_sharpen_lite.setVisible(ai5 and sharpen_active)
 
         for w in self._denoise_sub_widgets:
             w.setVisible(show_dn and not ai5)
         ai5_dn = ai5 and show_dn
+        self.ai5_dn_lite.setVisible(ai5_dn)
+        lite = ai5_dn and self.ai5_dn_lite.isChecked()
+        if lite and self.ai5_dn.currentText() not in ("normal", "lumcolor"):    # the Lite model: the Normal run only
+            self.ai5_dn.blockSignals(True)
+            self.ai5_dn.setCurrentText("normal")
+            self.ai5_dn.blockSignals(False)
         opt = self.ai5_dn.currentText()
         if ai5_dn:
-            for w in (self._dn_lum_label, self.dn_lum, self._dn_col_label, self.dn_col):
-                w.setVisible(opt in ("normal", "walking"))
+            for w in (self._dn_lum_label, self.dn_lum):
+                w.setVisible(opt in ("normal", "lumcolor", "walking"))
+            for w in (self._dn_col_label, self.dn_col):         # normal: one amount (the first box)
+                w.setVisible(opt in ("lumcolor", "walking"))
         self._ai5_dn_label.setVisible(ai5_dn)
         self.ai5_dn.setVisible(ai5_dn)
         for w in self._ai5_freq_widgets:
@@ -958,6 +997,8 @@ class _CosmicClarityPresetDialog(QDialog):
             out.update({
                 "stellar_correct_mode": scm,
                 "ai5_spike_rule": bool(self.ai5_spike.isChecked()),
+                "ai5_correct_lite": bool(self.ai5_correct_lite.isChecked()),
+                "ai5_sharpen_lite": bool(self.ai5_sharpen_lite.isChecked()),
                 "sharpening_mode": self.sh_mode.currentText(),
                 "auto_psf": bool(self.auto_psf.isChecked()),
                 "nonstellar_psf": float(self.psf.value()),
@@ -977,10 +1018,12 @@ class _CosmicClarityPresetDialog(QDialog):
             })
         if m in ("denoise", "both"):
             dn_model = self.dn_model.currentText()
+            _one = bool(self._ai5() and self.ai5_dn.currentText() == "normal")      # one amount for the whole image
             out.update({
                 "denoise_luma": float(self.dn_lum.value()),
-                "denoise_color": float(self.dn_col.value()),
+                "denoise_color": float((self.dn_lum if _one else self.dn_col).value()),
                 "ai5_denoise_mode": self.ai5_dn.currentText(),
+                "ai5_denoise_lite": bool(self.ai5_dn_lite.isChecked()),
                 **{k: float(sp.value()) for k, sp in self._ai5_freq.items()},
                 "denoise_mode": self.dn_mode.currentText(),
                 "separate_channels": bool(self.dn_sep.isChecked()),

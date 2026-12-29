@@ -407,11 +407,15 @@ def _ai5net_class(torch, n_ctrl=3):
             return out + (1.0 - m) * self.ending(y)
 
     class AI5Net(nn.Module):
-        def __init__(self, width=32, enc_blk_nums=(2, 4, 6, 8), dec_blk_nums=(2, 2, 2, 2), middle_blk_num=4):
+        def __init__(self, width=32, enc_blk_nums=(2, 4, 6, 8), dec_blk_nums=(2, 2, 2, 2), middle_blk_num=4, stem=1):
             super().__init__()
             self.refiner = None
+            # stem 2 (a Lite net): the picture goes in as 12 channels at half size (a pixel-unshuffle, nothing is
+            # lost), the trunk works there and both heads come back through a pixel-shuffle. 1 = the released layout.
+            self.stem = int(stem)
+            k = 3 * self.stem * self.stem
             self.embed = nn.Sequential(nn.Linear(n_ctrl, emb), nn.SiLU(), nn.Linear(emb, emb), nn.SiLU())
-            self.intro = nn.Conv2d(3, width, 3, padding=1)
+            self.intro = nn.Conv2d(k, width, 3, padding=1)
             self.encoders, self.downs = nn.ModuleList(), nn.ModuleList()
             self.decoders, self.ups = nn.ModuleList(), nn.ModuleList()
             ch = width
@@ -424,12 +428,12 @@ def _ai5net_class(torch, n_ctrl=3):
                 self.ups.append(nn.Sequential(nn.Conv2d(ch, ch * 2, 1), nn.PixelShuffle(2)))
                 ch //= 2
                 self.decoders.append(Stage([NAFBlock(ch) for _ in range(n)]))
-            self.ending = nn.Conv2d(width, 3, 3, padding=1)
-            self.ending_stars = nn.Conv2d(width, 3, 3, padding=1)
+            self.ending = nn.Conv2d(width, k, 3, padding=1)
+            self.ending_stars = nn.Conv2d(width, k, 3, padding=1)
 
         def forward(self, x, ctrl):
             e = self.embed(ctrl)
-            y = self.intro(x)
+            y = self.intro(x if self.stem == 1 else F.pixel_unshuffle(x, self.stem))
             skips = []
             for enc, down in zip(self.encoders, self.downs):
                 y = enc(y, e)
@@ -439,7 +443,11 @@ def _ai5net_class(torch, n_ctrl=3):
             for up, dec in zip(self.ups, self.decoders):
                 y = up(y) + skips.pop()
                 y = dec(y, e)
-            out, st = x + self.ending(y), self.ending_stars(y)
+            if self.stem == 1:
+                out, st = x + self.ending(y), self.ending_stars(y)
+            else:
+                out = x + F.pixel_shuffle(self.ending(y), self.stem)
+                st = F.pixel_shuffle(self.ending_stars(y), self.stem)
             if self.refiner is not None:
                 out = self.refiner(x, out, st, e, y)
             return out, st
@@ -475,8 +483,8 @@ def load_net(kind, path, ema, torch, dev):
     if kind in ("sharpen", "denoise") or any(k.startswith("embed.") for k in sd):
         # the control count and width as the checkpoint has them (Denoise: 7 controls, width 64)
         n_ctrl = int(sd["embed.0.weight"].shape[1]) if "embed.0.weight" in sd else 3
-        width = int(sd["intro.weight"].shape[0]) if "intro.weight" in sd else 32
-        net = _ai5net_class(torch, n_ctrl)(width=width)
+        from setiastro.saspro.cosmicclarity_engines.ai5_engine import _ai5_layout
+        net = _ai5net_class(torch, n_ctrl)(**_ai5_layout(sd))     # width, block counts, stem: as the file has them
         if kind == "darkstar":
             head = (ck.get("head") if isinstance(ck, dict) else None) or "star"
     else:
@@ -484,7 +492,8 @@ def load_net(kind, path, ema, torch, dev):
                                                   dec_blk_nums=(2, 2, 2, 2), middle_blk_num=4)
     net.load_state_dict(sd, strict=True)
     net = net.eval().to(dev)
-    set_tlc(net, TLC)
+    stem = int(getattr(net, "stem", 1))
+    set_tlc(net, TLC // stem)                           # a half-resolution trunk: the same window in picture pixels
     net.ds_head = head
     # AI5 Denoise: which mode labels the net was trained with (train_dn.py writes it; None = n6 and earlier)
     net.dn_scheme = ck.get("scheme") if isinstance(ck, dict) else None
@@ -495,6 +504,7 @@ def load_net(kind, path, ema, torch, dev):
     run = os.path.basename(os.path.dirname(path))
     return net, (f"{run}/{os.path.basename(path)}" + (f", step {step}" if step is not None else "") + f", {which}"
                  + (f", AI5 head '{head}'" if head else "")
+                 + (f", half-resolution trunk (stem {stem})" if stem > 1 else "")
                  + (", one switch per mode" if (kind == "denoise" and net.dn_scheme == "plain") else ""))
 
 

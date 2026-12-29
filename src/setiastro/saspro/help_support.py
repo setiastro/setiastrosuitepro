@@ -106,6 +106,7 @@ _DOC_TITLES: dict[str, str] = {
     "star_alignment": QT_TRANSLATE_NOOP("HelpSupport", "Stellar Alignment"),
     "star_registration": QT_TRANSLATE_NOOP("HelpSupport", "Star Registration"),
     "mosaic_master": QT_TRANSLATE_NOOP("HelpSupport", "Mosaic Master"),
+    "mosaic_master_cli": QT_TRANSLATE_NOOP("HelpSupport", "Mosaic Master from the Command Line"),
     "rgb_align": QT_TRANSLATE_NOOP("HelpSupport", "RGB Align"),
     "surface_mosaic": QT_TRANSLATE_NOOP("HelpSupport", "Surface Mosaic"),
     "exoplanet": QT_TRANSLATE_NOOP("HelpSupport", "Variable Stars & Exoplanets"),
@@ -126,6 +127,7 @@ _DOC_TITLES: dict[str, str] = {
     "cosmic_clarity": "Cosmic Clarity",
     "cosmic_clarity_satellite": QT_TRANSLATE_NOOP("HelpSupport", "Cosmic Clarity — Satellite Removal"),
     "image_view": QT_TRANSLATE_NOOP("HelpSupport", "The Image View"),
+    "preferences": QT_TRANSLATE_NOOP("HelpSupport", "Preferences"),
 }
 
 

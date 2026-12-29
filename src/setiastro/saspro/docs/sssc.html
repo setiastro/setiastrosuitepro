@@ -216,7 +216,12 @@ reddened star too blue. Saturated and nearly saturated stars are left out
 before the <b>Max stars</b> count is filled, with the same test as SPCC's (see
 the SPCC doc, &sect;2.4): a clipped core gives the star a wrong colour, and a
 few of them tilt the fit. The log line &ldquo;Left out N saturated or nearly
-saturated stars&rdquo; gives the count. Then the calibrators are measured, the
+saturated stars&rdquo; gives the count. Then the calibrators are measured.
+Their R and B sums are corrected for the star size in each channel, as in SPCC
+(see the SPCC doc, &sect;2.4): one aperture holds a different share of each
+channel's light when the stars are not the same size in each, and that would
+tint the whole image by a few percent. The log line &ldquo;Aperture correction
+for star size per channel&rdquo; gives the size. Then the
 response is solved at the highest bootstrap stage the field supports
 (&sect;2.2), the correction is applied, and the solution is saved to the
 session history.</p>

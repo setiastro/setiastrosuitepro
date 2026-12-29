@@ -27469,6 +27469,70 @@ separator between them.</source>
       <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
       <translation>SASpro 当前使用的是 PyTorch 的 CPU 版本，无法使用您的显卡。它将在 SASpro 重启时被替换：SASpro 启动时会移除 CPU 版本，然后在后台安装 GPU 版本（约 2.5 GB）。安装完成后，请再重启一次 SASpro。</translation>
     </message>
+    <message>
+      <source>Zoom</source>
+      <translation>缩放</translation>
+    </message>
+    <message>
+      <source>Pan (pinch to zoom)</source>
+      <translation>平移（捏合缩放）</translation>
+    </message>
+    <message>
+      <source>Trackpad / Magic Mouse scrolling:</source>
+      <translation>触控板 / Magic Mouse 滚动：</translation>
+    </message>
+    <message>
+      <source>Touchpad scrolling:</source>
+      <translation>触控板滚动：</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does
+in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>触控板上的双指滚动或 Magic Mouse 的滚动
+在图像窗口和工具预览中的作用。
+缩放：滚动即缩放。拖动图像可移动它。
+平移：滚动会移动图像。捏合，或按住 Cmd 滚动，即可缩放。
+鼠标滚轮始终缩放。</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a touchpad does in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>触控板上的双指滚动在图像窗口和工具预览中的作用。
+缩放：滚动即缩放。拖动图像可移动它。
+平移：滚动会移动图像。捏合，或按住 Ctrl 滚动，即可缩放。
+鼠标滚轮始终缩放。</translation>
+    </message>
+    <message>
+      <source>Mouse wheel changes values:</source>
+      <translation>鼠标滚轮更改数值：</translation>
+    </message>
+    <message>
+      <source>After clicking the control</source>
+      <translation>单击控件之后</translation>
+    </message>
+    <message>
+      <source>Whenever the pointer is over it</source>
+      <translation>只要指针位于其上</translation>
+    </message>
+    <message>
+      <source>What the mouse wheel does over a number box, drop-down list or slider.
+After clicking the control: the wheel changes the value only once you have clicked
+the control (or reached it with Tab). Until then it scrolls the panel, so scrolling
+past a setting can't change it.
+Whenever the pointer is over it: the wheel changes any control under the pointer,
+as in earlier versions.</source>
+      <translation>鼠标滚轮在数字框、下拉列表或滑块上的作用。
+单击控件之后：只有在您单击该控件（或用 Tab 键移到该控件）之后，
+滚轮才会更改其值。在此之前滚轮会滚动面板，因此
+滚动经过某个设置时不会更改它。
+只要指针位于其上：滚轮会更改指针下方的任何控件，
+与早期版本相同。</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -45604,6 +45668,42 @@ CDS（斯特拉斯堡）有计划内和计划外的停机；请查看 https://cd
       <source>— (no image loaded)</source>
       <translation>—（未加载图像）</translation>
     </message>
+    <message>
+      <source>  ·  {0} left out (parallax under 5σ)</source>
+      <translation>  ·  已排除 {0} 颗（视差低于 5σ）</translation>
+    </message>
+    <message>
+      <source>Absolute G magnitude</source>
+      <translation>绝对 G 星等</translation>
+    </message>
+    <message>
+      <source>Absolute G magnitude (mag)</source>
+      <translation>绝对 G 星等 (mag)</translation>
+    </message>
+    <message>
+      <source>BP − RP colour</source>
+      <translation>BP − RP 颜色</translation>
+    </message>
+    <message>
+      <source>BP − RP colour (mag)</source>
+      <translation>BP − RP 颜色 (mag)</translation>
+    </message>
+    <message>
+      <source>Giants</source>
+      <translation>巨星</translation>
+    </message>
+    <message>
+      <source>Hertzsprung–Russell Diagram (Gaia)  ·  {0} stars  ·  colour from Gaia {1} / XP {2} / catalog {3}</source>
+      <translation>赫罗图 (Gaia)  ·  {0} 颗星  ·  颜色来源 Gaia {1} / XP {2} / 星表 {3}</translation>
+    </message>
+    <message>
+      <source>Main sequence</source>
+      <translation>主序</translation>
+    </message>
+    <message>
+      <source>White dwarfs</source>
+      <translation>白矮星</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -57480,6 +57580,70 @@ Requires the Gaia XP spectral library to be installed.</source>
       <source>Distance limits for Custom, in the distance axis units above.</source>
       <translation>Custom 的距离范围，单位与上方的距离轴单位相同。</translation>
     </message>
+    <message>
+      <source>Custom axis limits: X is the colour (B−V, or BP − RP with the Gaia background), Y the absolute magnitude (V, or G with the Gaia background).</source>
+      <translation>自定义坐标轴范围：X 为颜色（B−V；使用 Gaia 背景时为 BP − RP），Y 为绝对星等（V；使用 Gaia 背景时为 G）。</translation>
+    </message>
+    <message>
+      <source>Default: B−V −0.3 to 2.25 and absolute V −9 to 19 (with the Gaia background, BP − RP −0.6 to 4.6 and absolute G −4 to 17), widened when stars fall outside. Custom: the X and Y limits you set, never widened.</source>
+      <translation>Default：B−V −0.3 至 2.25，绝对 V −9 至 19（使用 Gaia 背景时为 BP − RP −0.6 至 4.6，绝对 G −4 至 17），有恒星落在范围外时自动放宽。Custom：使用您设置的 X 和 Y 范围，从不放宽。</translation>
+    </message>
+    <message>
+      <source>Gaia stars within 100 pc</source>
+      <translation>100 pc 以内的 Gaia 恒星</translation>
+    </message>
+    <message>
+      <source>Gaia stars within 100 pc: every Gaia DR4 star within 100 pc with a good parallax, drawn as a density map, and your stars placed on it in Gaia's own terms (absolute G against BP − RP colour). H-R diagram picture: a reference chart behind the stars on B − V axes. Solid black: no background, B − V axes.</source>
+      <translation>100 pc 以内的 Gaia 恒星：100 pc 以内视差良好的每一颗 Gaia DR4 恒星，绘制为密度图，您的恒星按 Gaia 自身的量（绝对 G 星等对 BP − RP 颜色）叠加在上面。赫罗图图片：恒星后面的一张参考图，使用 B − V 坐标轴。纯黑：无背景，使用 B − V 坐标轴。</translation>
+    </message>
+    <message>
+      <source>H-R diagram picture</source>
+      <translation>赫罗图图片</translation>
+    </message>
+    <message>
+      <source>Interactive page (browser)</source>
+      <translation>交互式页面（浏览器）</translation>
+    </message>
+    <message>
+      <source>Interactive page: the diagram in your browser, with hover details and SIMBAD links. Publication figure: a white-background figure in a window, saved as a 300 dpi PNG or a vector PDF or SVG.</source>
+      <translation>交互式页面：在浏览器中显示图表，带悬停详情和 SIMBAD 链接。出版图表：在窗口中显示的白色背景图表，可保存为 300 dpi 的 PNG，或矢量 PDF 或 SVG。</translation>
+    </message>
+    <message>
+      <source>Leave out stars whose parallax is less than 5 times its error, where the catalog gives the error (Gaia). A poor parallax scatters a star far up or down the diagram.</source>
+      <translation>排除视差小于其误差 5 倍的恒星（仅限星表给出误差时，如 Gaia）。视差不佳会让恒星在图中大幅偏上或偏下。</translation>
+    </message>
+    <message>
+      <source>Leave out stars with an uncertain parallax (under 5σ)</source>
+      <translation>排除视差不确定的恒星（低于 5σ）</translation>
+    </message>
+    <message>
+      <source>Mark the Sun with a gold star for reference (B−V 0.66, absolute V 4.8; on the Gaia background BP − RP 0.82, absolute G 4.67).</source>
+      <translation>用金色星标标出太阳作为参考（B−V 0.66，绝对 V 4.8；在 Gaia 背景上为 BP − RP 0.82，绝对 G 4.67）。</translation>
+    </message>
+    <message>
+      <source>Output:</source>
+      <translation>输出：</translation>
+    </message>
+    <message>
+      <source>Publication figure (PNG, PDF, SVG)</source>
+      <translation>出版图表（PNG、PDF、SVG）</translation>
+    </message>
+    <message>
+      <source>Solid black</source>
+      <translation>纯黑</translation>
+    </message>
+    <message>
+      <source>Blackbody fit: a Planck curve fitted to the star's Gaia XP spectrum, then corrected onto the true-temperature scale with 16,000 nearby Gaia stars (within about 1 % from 2,800 to 9,500 K). Ballesteros: the colour formulas, Curtis et al. (2020) on Gaia BP − RP where the star has it, else Ballesteros on B − V. A star with no XP spectrum, or outside the fit's range, uses the colour formulas either way.</source>
+      <translation>Blackbody fit：将普朗克曲线拟合到恒星的 Gaia XP 光谱，再用 16,000 颗邻近的 Gaia 恒星校正到真实温度标尺（在 2,800 至 9,500 K 范围内误差约 1%）。Ballesteros：使用颜色公式，恒星有 Gaia BP − RP 时用 Curtis et al. (2020)，否则对 B − V 用 Ballesteros。没有 XP 光谱或超出拟合范围的恒星，无论选哪项都使用颜色公式。</translation>
+    </message>
+    <message>
+      <source>Draw stars whose blackbody Teff and colour Teff differ by more than 2× as open triangles. Normal stars agree within a few percent, so a flag means a spectrum that doesn't look like its colour. It does not find carbon stars: most are too red for the blackbody fit. Works only with Gaia XP and the Blackbody Teff option.</source>
+      <translation>将黑体 Teff 与颜色 Teff 相差超过 2× 的恒星绘制为空心三角形。正常恒星的两者仅相差几个百分点，因此三角形表示光谱形状与其颜色不符。它找不到碳星：大多数碳星太红，超出黑体拟合的范围。仅适用于 Gaia XP 和 Blackbody Teff 选项。</translation>
+    </message>
+    <message>
+      <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
+      <translation>标记光谱异常源（光谱形状与颜色不符）</translation>
+    </message>
   </context>
   <context>
     <name>HaloBGonDialogPro</name>
@@ -57963,6 +58127,14 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Stacking Suite from the Command Line</source>
       <translation>从命令行使用 Stacking Suite</translation>
+    </message>
+    <message>
+      <source>Mosaic Master from the Command Line</source>
+      <translation>从命令行使用 Mosaic Master</translation>
+    </message>
+    <message>
+      <source>Preferences</source>
+      <translation>首选项</translation>
     </message>
   </context>
   <context>
@@ -86428,6 +86600,22 @@ Open the images first (File &gt; Open, or drag files onto SASpro), then click Fr
       <source>None of the {0} target(s) could be aligned to the reference, so nothing was written. Check that the reference shows the same part of the sky as the targets.</source>
       <translation>{0} 个目标都无法与参考图像对齐，因此未写入任何内容。请检查参考图像与目标是否拍摄的是同一片天区。</translation>
     </message>
+    <message>
+      <source>Stall watchdog. If no frame finishes within this time, the
+unfinished frames are abandoned and marked as alignment
+failures so the run can finish. While frames are being
+matched they first get one more try with fresh workers.
+This is not a per-frame limit: a slow frame is fine as long
+as others keep completing. Raise for very large frames
+(6000+ px wide) or crowded fields.</source>
+      <translation>停滞看门狗。如果在此时间内没有任何帧完成，
+未完成的帧将被放弃并标记为对齐
+失败，以便运行能够结束。在帧匹配阶段，
+这些帧会先用新的工作线程再试一次。
+这不是每帧的时限：只要其他帧持续完成，
+慢帧也没问题。对于非常大的帧
+（宽 6000+ px）或密集星场请调高。</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikes</name>
@@ -109678,6 +109866,39 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
       <translation>保留边缘的两侧：负值结果变为正值，而不是黑色。与边缘内核（Sobel、拉普拉斯）一起使用，例如用于创建边缘蒙版。</translation>
+    </message>
+  </context>
+  <context>
+    <name>WIMIHRGaia</name>
+    <message>
+      <source>Background: Gaia {0}, {1:,} stars within 100 pc (parallax better than 10σ)</source>
+      <translation>背景：Gaia {0}，100 pc 以内 {1:,} 颗恒星（视差优于 10σ）</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>关闭</translation>
+    </message>
+    <message>
+      <source>Could not save the figure:
+{0}</source>
+      <translation>无法保存图表：
+{0}</translation>
+    </message>
+    <message>
+      <source>H-R Diagram: Publication Figure</source>
+      <translation>赫罗图：出版图表</translation>
+    </message>
+    <message>
+      <source>Save Figure</source>
+      <translation>保存图表</translation>
+    </message>
+    <message>
+      <source>Save Figure…</source>
+      <translation>保存图表…</translation>
+    </message>
+    <message>
+      <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
+      <translation>将图表保存为 300 dpi 的 PNG，或矢量 PDF 或 SVG。</translation>
     </message>
   </context>
 </TS>

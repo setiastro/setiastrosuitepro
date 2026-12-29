@@ -154,6 +154,14 @@ COMMANDS
                answered as the pipeline leans and printed (--strict stops).
                Aliases: stacking-suite
 
+  mosaic       Mosaic Master's Build: plate-solve, place, brightness-match
+               and blend panels, one mosaic per filter on one canvas, or
+               stack Seestar / smart-telescope frames into one (--robotic),
+               with your Mosaic Master settings (a copy; this run's options
+               change the copy only). Questions are answered as the window
+               recommends and printed (--strict stops).
+               Aliases: mosaic-master
+
   report       Write a diagnostics report (versions, paths, GPU, libraries).
                Attach its output to bug reports.
 
@@ -216,6 +224,9 @@ EXAMPLES
 
   The Stacking Suite's Full Pipeline on a night's frames, into a stacking folder:
     setiastrosuitepro stack -i ./M42 -o ./M42/stacking
+
+  A mosaic from a folder of panels (one file per filter):
+    setiastrosuitepro mosaic -i ./panels -o ./mosaic
 
   One tool's options and examples:
     setiastrosuitepro process wavescale_hdr --help
@@ -469,6 +480,15 @@ def _run_stack(argv: list[str]) -> int:
     return int(stack_main(argv))
 
 
+MOSAIC_NAMES = ("mosaic", "mosaic-master")
+
+
+def _run_mosaic(argv: list[str]) -> int:
+    _numba_bootstrap()
+    from setiastro.saspro.mosaic_cli import main as mosaic_main
+    return int(mosaic_main(argv))
+
+
 def build_report_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="setiastrosuitepro report",
@@ -510,6 +530,8 @@ def _help_for(rest: list[str]) -> int:
         return _run_quickstack(["--help"])
     if target in STACK_NAMES:
         return _run_stack(["--help"])
+    if target in MOSAIC_NAMES:
+        return _run_mosaic(["--help"])
     if target == "report":
         return _run_report(["--help"])
     if target in ("cc", "cosmicclarity"):
@@ -579,7 +601,7 @@ def main(argv: list[str] | None = None) -> int:
     # argument. ("help" stays literal there: it could be an option's value.
     # process handles its own.)
     if head in {"solve", "platesolve", "report", "cc", "cosmicclarity", *QUICKSTACK_NAMES,
-                *STACK_NAMES} \
+                *STACK_NAMES, *MOSAIC_NAMES} \
             | set(_cc_subcommands()):
         argv = [argv[0], *("--help" if a in HELP_TOKENS - {"help"} else a for a in argv[1:])]
         if len(argv) == 2 and argv[1] == "help":     # "solve help": nothing else it could mean
@@ -606,6 +628,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if head in STACK_NAMES:
         return _run_stack(argv[1:] or ["--help"])
+
+    if head in MOSAIC_NAMES:
+        return _run_mosaic(argv[1:] or ["--help"])
 
     # "benchmark" is reserved in __main__.CLI_SUBCOMMANDS but has no headless
     # implementation (the benchmark runs from the GUI's Benchmark dialog).

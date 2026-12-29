@@ -28094,3 +28094,114 @@ _ADDITIONS_2026_12_26_CUSTOM_KERNEL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_CUSTOM_KERNEL.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-28: help page title for the Mosaic Master command line (setiastrosuitepro mosaic).
+_ADDITIONS_2026_12_28_MOSAIC_CLI_HELP = {
+    'HelpSupport': {
+        'Mosaic Master from the Command Line': 'Mosaic Master из командной строки',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-29: Preferences row for touchpad / Magic Mouse scrolling (zoom or pan).
+_ADDITIONS_2026_12_29_TOUCHPAD_SCROLL = {
+    'SettingsDialog': {
+        'Zoom': 'Масштаб',
+        'Pan (pinch to zoom)': 'Перемещение (масштаб жестом щипка)',
+        'Trackpad / Magic Mouse scrolling:': 'Прокрутка трекпадом / Magic Mouse:',
+        'Touchpad scrolling:': 'Прокрутка тачпадом:',
+        'What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does\nin image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.\nA mouse wheel always zooms.': 'Что делает прокрутка двумя пальцами на трекпаде или прокрутка на Magic Mouse\nв окнах изображений и предпросмотрах инструментов.\nМасштаб: прокрутка меняет масштаб. Чтобы сдвинуть изображение, перетащите его.\nПеремещение: прокрутка сдвигает изображение. Для масштабирования используйте жест щипка или прокручивайте, удерживая Cmd.\nКолесо мыши всегда меняет масштаб.',
+        'What two-finger scrolling on a touchpad does in image windows and tool previews.\nZoom: scrolling zooms. Drag the image to move it.\nPan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.\nA mouse wheel always zooms.': 'Что делает прокрутка двумя пальцами на тачпаде в окнах изображений и предпросмотрах инструментов.\nМасштаб: прокрутка меняет масштаб. Чтобы сдвинуть изображение, перетащите его.\nПеремещение: прокрутка сдвигает изображение. Для масштабирования используйте жест щипка или прокручивайте, удерживая Ctrl.\nКолесо мыши всегда меняет масштаб.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_TOUCHPAD_SCROLL.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-29: WIMI H-R diagram: Gaia background, publication figure, parallax check.
+_ADDITIONS_2026_12_29_HR_GAIA = {
+    'HRSettingsDialog': {
+        'Custom axis limits: X is the colour (B−V, or BP − RP with the Gaia background), Y the absolute magnitude (V, or G with the Gaia background).': 'Свои пределы осей: X — цвет (B−V, или BP − RP с фоном Gaia), Y — абсолютная звездная величина (V, или G с фоном Gaia).',
+        'Default: B−V −0.3 to 2.25 and absolute V −9 to 19 (with the Gaia background, BP − RP −0.6 to 4.6 and absolute G −4 to 17), widened when stars fall outside. Custom: the X and Y limits you set, never widened.': 'Default: B−V от −0.3 до 2.25 и абсолютная V от −9 до 19 (с фоном Gaia BP − RP от −0.6 до 4.6 и абсолютная G от −4 до 17), расширяются, когда звезды выходят за пределы. Custom: заданные вами пределы X и Y, никогда не расширяются.',
+        'Gaia stars within 100 pc': 'Звезды Gaia в пределах 100 пк',
+        "Gaia stars within 100 pc: every Gaia DR4 star within 100 pc with a good parallax, drawn as a density map, and your stars placed on it in Gaia's own terms (absolute G against BP − RP colour). H-R diagram picture: a reference chart behind the stars on B − V axes. Solid black: no background, B − V axes.": 'Звезды Gaia в пределах 100 пк: все звезды Gaia DR4 в пределах 100 пк с хорошим параллаксом, показанные как карта плотности, а ваши звезды нанесены на нее в собственных величинах Gaia (абсолютная G против цвета BP − RP). Изображение диаграммы Г-Р: эталонная диаграмма позади звезд, оси B − V. Сплошной черный: без фона, оси B − V.',
+        'H-R diagram picture': 'Изображение диаграммы Г-Р',
+        'Interactive page (browser)': 'Интерактивная страница (браузер)',
+        'Interactive page: the diagram in your browser, with hover details and SIMBAD links. Publication figure: a white-background figure in a window, saved as a 300 dpi PNG or a vector PDF or SVG.': 'Интерактивная страница: диаграмма в вашем браузере, с подсказками при наведении и ссылками на SIMBAD. Рисунок для публикации: рисунок на белом фоне в окне, сохраняется как PNG 300 dpi или векторный PDF или SVG.',
+        'Leave out stars whose parallax is less than 5 times its error, where the catalog gives the error (Gaia). A poor parallax scatters a star far up or down the diagram.': 'Не показывать звезды, параллакс которых меньше 5 его ошибок, если каталог дает ошибку (Gaia). Плохой параллакс уводит звезду далеко вверх или вниз по диаграмме.',
+        'Leave out stars with an uncertain parallax (under 5σ)': 'Не показывать звезды с ненадежным параллаксом (меньше 5σ)',
+        'Mark the Sun with a gold star for reference (B−V 0.66, absolute V 4.8; on the Gaia background BP − RP 0.82, absolute G 4.67).': 'Отметить Солнце золотой звездой для ориентира (B−V 0.66, абсолютная V 4.8; на фоне Gaia BP − RP 0.82, абсолютная G 4.67).',
+        'Output:': 'Вывод:',
+        'Publication figure (PNG, PDF, SVG)': 'Рисунок для публикации (PNG, PDF, SVG)',
+        'Solid black': 'Сплошной черный',
+    },
+    'WIMIDialog': {
+        '  ·  {0} left out (parallax under 5σ)': '  ·  не показано: {0} (параллакс меньше 5σ)',
+        'Absolute G magnitude': 'Абсолютная величина G',
+        'Absolute G magnitude (mag)': 'Абсолютная величина G (зв. вел.)',
+        'BP − RP colour': 'Цвет BP − RP',
+        'BP − RP colour (mag)': 'Цвет BP − RP (зв. вел.)',
+        'Giants': 'Гиганты',
+        'Hertzsprung–Russell Diagram (Gaia)  ·  {0} stars  ·  colour from Gaia {1} / XP {2} / catalog {3}': 'Диаграмма Герцшпрунга–Рассела (Gaia)  ·  звезд: {0}  ·  цвет из Gaia {1} / XP {2} / каталог {3}',
+        'Main sequence': 'Главная последовательность',
+        'White dwarfs': 'Белые карлики',
+    },
+    'WIMIHRGaia': {
+        'Background: Gaia {0}, {1:,} stars within 100 pc (parallax better than 10σ)': 'Фон: Gaia {0}, {1:,} звезд в пределах 100 пк (параллакс лучше 10σ)',
+        'Close': 'Закрыть',
+        'Could not save the figure:\n{0}': 'Не удалось сохранить рисунок:\n{0}',
+        'H-R Diagram: Publication Figure': 'Диаграмма Г-Р: рисунок для публикации',
+        'Save Figure': 'Сохранить рисунок',
+        'Save Figure…': 'Сохранить рисунок…',
+        'Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.': 'Сохранить рисунок как PNG 300 dpi или как векторный PDF или SVG.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_HR_GAIA.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-29: Preferences > Mouse wheel changes values, and the Preferences help page title.
+_ADDITIONS_2026_12_29_WHEEL_GUARD = {
+    'SettingsDialog': {
+        'Mouse wheel changes values:': 'Колесо мыши меняет значения:',
+        'After clicking the control': 'После щелчка по элементу',
+        'Whenever the pointer is over it': 'Всегда, когда указатель над ним',
+        "What the mouse wheel does over a number box, drop-down list or slider.\nAfter clicking the control: the wheel changes the value only once you have clicked\nthe control (or reached it with Tab). Until then it scrolls the panel, so scrolling\npast a setting can't change it.\nWhenever the pointer is over it: the wheel changes any control under the pointer,\nas in earlier versions.": 'Что делает колесо мыши над числовым полем, раскрывающимся списком или ползунком.\nПосле щелчка по элементу: колесо меняет значение только после того, как вы щёлкнули\nпо элементу (или перешли к нему клавишей Tab). До этого оно прокручивает панель, поэтому\nпрокрутка мимо настройки не может её изменить.\nВсегда, когда указатель над ним: колесо меняет любой элемент под указателем,\nкак в прежних версиях.',
+    },
+    'HelpSupport': {
+        'Preferences': 'Настройки',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_WHEEL_GUARD.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-29: WIMI H-R diagram: calibrated blackbody Teff, outlier flag wording.
+_ADDITIONS_2026_12_29_HR_BLACKBODY = {
+    'HRSettingsDialog': {
+        "Blackbody fit: a Planck curve fitted to the star's Gaia XP spectrum, then corrected onto the true-temperature scale with 16,000 nearby Gaia stars (within about 1 % from 2,800 to 9,500 K). Ballesteros: the colour formulas, Curtis et al. (2020) on Gaia BP − RP where the star has it, else Ballesteros on B − V. A star with no XP spectrum, or outside the fit's range, uses the colour formulas either way.": 'Blackbody fit: кривая Планка, подогнанная к спектру Gaia XP звезды, затем пересчитанная на шкалу истинных температур по 16 000 близких звезд Gaia (с точностью около 1 % от 2 800 до 9 500 K). Ballesteros: цветовые формулы, Curtis et al. (2020) по Gaia BP − RP, если он у звезды есть, иначе Ballesteros по B − V. Звезда без спектра XP или вне диапазона подгонки в любом случае использует цветовые формулы.',
+        "Draw stars whose blackbody Teff and colour Teff differ by more than 2× as open triangles. Normal stars agree within a few percent, so a flag means a spectrum that doesn't look like its colour. It does not find carbon stars: most are too red for the blackbody fit. Works only with Gaia XP and the Blackbody Teff option.": 'Рисовать звезды, у которых Teff черного тела и цветовая Teff различаются больше чем в 2 раза, пустыми треугольниками. У обычных звезд они совпадают с точностью до нескольких процентов, так что треугольник означает спектр, не похожий на свой цвет. Углеродные звезды он не находит: большинство из них слишком красные для подгонки черным телом. Работает только с Gaia XP и параметром Blackbody Teff.',
+        "Flag spectral outliers (spectrum shape doesn't match the colour)": 'Отмечать спектральные выбросы (форма спектра не соответствует цвету)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_HR_BLACKBODY.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-29: Star Alignment > Stall timeout tooltip (one more try with fresh workers).
+_ADDITIONS_2026_12_29_STALL_RETRY = {
+    'StarRegistrationWindow': {
+        'Stall watchdog. If no frame finishes within this time, the\nunfinished frames are abandoned and marked as alignment\nfailures so the run can finish. While frames are being\nmatched they first get one more try with fresh workers.\nThis is not a per-frame limit: a slow frame is fine as long\nas others keep completing. Raise for very large frames\n(6000+ px wide) or crowded fields.': 'Сторожевой таймер зависания. Если ни один кадр не завершится за это время,\nнезавершённые кадры бросаются и помечаются как сбои\nвыравнивания, чтобы запуск мог завершиться. Пока кадры сопоставляются,\nони сначала получают ещё одну попытку в новых потоках.\nЭто не предел на кадр: медленный кадр допустим, пока\nдругие продолжают завершаться. Увеличьте для очень больших кадров\n(шире 6000 px) или плотных полей.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_29_STALL_RETRY.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

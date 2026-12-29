@@ -3460,7 +3460,10 @@ class ExoPlanetWindow(QDialog):
             if delta is None:
                 delta = IDENTITY_2x3
 
-            img_aligned = StarRegistrationThread.apply_affine_transform_static(img, delta)
+            # photometric: the stars are measured in these frames, so the warp
+            # must keep each star's light at every sub-pixel shift.
+            img_aligned = StarRegistrationThread.apply_affine_transform_static(
+                img, delta, photometric=True)
             self._put_frame(i - 1, img_aligned)
             # Saturated pixels were located on the raw frame; carry them through
             # the same warp (delta maps source -> reference, cv2 convention).

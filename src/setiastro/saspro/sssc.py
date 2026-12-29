@@ -200,6 +200,8 @@ from setiastro.saspro.sfcc import (
     _MAX_STAR_HFR_PX,
     sep_detect_auto_sigma,
     measure_stars_rgb_photometry,
+    correct_star_colours_for_aperture,
+    star_aperture_radii,
     drop_saturated_matches,
     _count_spectrum_stars,
     _spectrum_stars_saturated,
@@ -4330,11 +4332,8 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
 
         # All stars in one pass (the same SEP sums the per-star version made).
         def _apertures(m):
-            a    = float(m.get("a", 1.5))
-            r    = float(np.clip(2.5 * a, 2.0, 12.0))
-            rin  = float(np.clip(3.0 * r, 6.0, 40.0))
-            rout = float(np.clip(5.0 * r, rin + 2.0, 60.0))
-            return r, rin, rout
+            r, rin, rout = star_aperture_radii(float(m.get("a", 1.5)))
+            return float(r), float(rin), float(rout)
 
         apertures = [_apertures(m) for m in raw_matches_with_spectrum]
         phots = measure_stars_rgb_photometry(
@@ -4343,6 +4342,10 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
             [float(m["y"]) for m in raw_matches_with_spectrum],
             [ap[0] for ap in apertures], [ap[1] for ap in apertures],
             [ap[2] for ap in apertures])
+        # Star sizes differ between channels: one aperture holds a different
+        # share of each channel's light (sfcc, SASPRO_APERTURE_COLOUR_GROWTH_V1).
+        _sfcc_status(self, correct_star_colours_for_aperture(
+            base_ro, sources, phots, [ap[0] for ap in apertures], sat_img=sat_src))
 
         def _measure_one(m, phot):
             si   = int(m["sim_index"])

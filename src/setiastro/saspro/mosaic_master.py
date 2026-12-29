@@ -1416,6 +1416,26 @@ def _masked_median(img, valid=None):
     return np.median(sel, axis=0).astype(np.float32)
 
 
+def _panel_stretch_state(img) -> str:
+    """"linear", "stretched" or "unsure" for one panel: the app's one test
+    (first_steps_tour.stretch_state, read from the highlights and not from the
+    background noise), on the panel scaled to 0-1 the way File > Open scales
+    it."""
+    try:
+        from setiastro.saspro.first_steps_tour import stretch_state
+        a = np.asarray(img)
+        if a.size == 0:
+            return "unsure"
+        step = max(1, int(max(a.shape[:2]) // 512))     # stretch_state's own sampling
+        s = np.asarray(a[::step, ::step], dtype=np.float32)
+        mx = float(np.nanmax(s)) if s.size else 0.0
+        if np.isfinite(mx) and mx > 1.0:
+            s = s / np.float32(mx)
+        return stretch_state(s)
+    except Exception:
+        return "unsure"
+
+
 def _panel_mad(img, *, mono=None, valid=None) -> float:
     """Raw median absolute deviation of a panel, computed identically to the
     Histogram statistics dialog so the two surfaces report the same number.
@@ -1600,6 +1620,51 @@ def _overlap_blocks(src, ref, mask, block=16, min_frac=0.9):
         R[:, c] = rb[ok] / cnt[ok]
     return S, R
 
+# SASPRO_MOSAIC_GAIN_BY_FIT_V1 (2026-12-29). When may a gain outside the usual
+# 0.5-2 limits be believed? When the overlap itself proves it: a straight-line
+# relation between the two panels over most of its blocks. The limits assume
+# panels off one rig at one scale, and that is not always so: File > Open
+# scales every image to its own 0-1 range, so calibrated space-telescope panels
+# (MJy/sr, a few thousand at a star's rim) differ by their brightest star. On
+# the three Roman sky cells of NGC 1433 the true scale ratios ran from 0.42 to
+# 1.17 in one filter; the overlap fit found 0.425 with r^2 = 1.000 over 2986 of
+# 3732 blocks and threw it away, and the panel went into the mosaic 2.4x too
+# contrasty. In all 14 overlaps of that set (7 filters) the fit was within
+# 1.3 % of the true ratio, with r^2 >= 0.998.
+# A broken fit cannot give that line: an overlap with no signal or panels that
+# do not line up leave r^2 low, and a fit that had to drop most of the blocks
+# to find a line is not trusted either.
+_GAIN_TRUST_R2 = 0.95          # squared correlation of the blocks the fit kept
+_GAIN_TRUST_BLOCKS = 64        # at least this many kept blocks ...
+_GAIN_TRUST_KEPT = 0.5         # ... and at least this share of all of them
+_GAIN_TRUST_LIMITS = (0.01, 100.0)   # beyond this the panels are not one kind of data
+
+
+def _fit_r2(x, y) -> float:
+    """Squared correlation of two block samples; 0.0 where it has no meaning
+    (too few blocks, no spread, or a falling relation)."""
+    x = np.asarray(x, np.float64).ravel()
+    y = np.asarray(y, np.float64).ravel()
+    if x.size < 3 or x.size != y.size:
+        return 0.0
+    dx = x - x.mean()
+    dy = y - y.mean()
+    den = float(np.sum(dx * dx)) * float(np.sum(dy * dy))
+    if not (np.isfinite(den) and den > 0.0):
+        return 0.0
+    r = float(np.sum(dx * dy)) / math.sqrt(den)
+    return r * r if (np.isfinite(r) and r > 0.0) else 0.0
+
+
+def _gain_proven(gain, r2, n_kept, n_all) -> bool:
+    """True when an out-of-limits gain is backed by its overlap (see above)."""
+    lo, hi = _GAIN_TRUST_LIMITS
+    return bool(np.isfinite(gain) and lo <= gain <= hi
+                and n_kept >= _GAIN_TRUST_BLOCKS
+                and n_kept >= _GAIN_TRUST_KEPT * max(int(n_all), 1)
+                and r2 >= _GAIN_TRUST_R2)
+
+
 def solve_linear_match(src, ref, mask, *, fit_scale=True, pivot=None,
                        block=16, iters=4, clip=2.5, gain_limits=(0.5, 2.0),
                        verbose=True):
@@ -1621,6 +1686,9 @@ def solve_linear_match(src, ref, mask, *, fit_scale=True, pivot=None,
       a broken fit, and clamping it to the limit still applies a wrong number.
       (The old behaviour clamped 0.005 -> 0.05 and then multiplied an entire
       mosaic by it, crushing the whole frame onto the sky level.)
+      One exception: a gain past the limits is kept when the overlap proves it
+      (_gain_proven: a straight line over most of the blocks). Panels scaled
+      each to its own 0-1 range differ by more than 2x and still fit exactly.
 
     Returns (a, b, n_used) with a, b shape (C,). Apply as:
         out = (src - p) * a + p + b
@@ -1694,12 +1762,21 @@ def solve_linear_match(src, ref, mask, *, fit_scale=True, pivot=None,
         # which is still well determined, instead of applying a clamped value.
         lo, hi = gain_limits
         if fit_c and not (lo <= aa <= hi):
-            if verbose:
-                print(f"[match] ch{c}: gain {aa:.3f} outside [{lo:g}, {hi:g}] "
-                      f"-- fit rejected, offset only")
-            aa = 1.0
-            bb = (float(np.median(y[good] - x[good]))
-                  if int(good.sum()) >= 16 else 0.0)
+            n_fit = int(good.sum())
+            r2 = _fit_r2(x[good], y[good])
+            if _gain_proven(aa, r2, n_fit, x.size):
+                if verbose:
+                    print(f"[match] ch{c}: gain {aa:.3f} outside [{lo:g}, {hi:g}] but the "
+                          f"overlap is a straight line (r^2 {r2:.4f} over {n_fit} of "
+                          f"{x.size} blocks) -- kept: the panels are on different scales")
+            else:
+                if verbose:
+                    print(f"[match] ch{c}: gain {aa:.3f} outside [{lo:g}, {hi:g}] "
+                          f"(r^2 {r2:.3f} over {n_fit} of {x.size} blocks) "
+                          f"-- fit rejected, offset only")
+                aa = 1.0
+                bb = (float(np.median(y[good] - x[good]))
+                      if n_fit >= 16 else 0.0)
 
         a_out[c] = float(aa)
         b_out[c] = float(bb)
@@ -1736,7 +1813,8 @@ def solve_linear_match(src, ref, mask, *, fit_scale=True, pivot=None,
 #   * weak priors (gain toward 1, slopes toward 0) for what the overlaps
 #     leave undetermined
 #   * iterative per-pair MAD clipping of the residuals
-#   * a gain outside 0.5-2 is REJECTED (held at 1 and re-solved), not clamped
+#   * a gain outside 0.5-2 is REJECTED (held at 1 and re-solved), not clamped,
+#     unless the panel's own overlaps prove it (_adv_gain_proven)
 # ─────────────────────────────────────────────────────────────────────────────
 _ADV_BLOCK = 16
 _ADV_MAX_BLOCKS = 20000
@@ -1818,6 +1896,29 @@ def _adv_mad(v):
     if v.size == 0:
         return 0.0
     return 1.4826 * float(np.median(np.abs(v - np.median(v))))
+
+
+def _adv_gain_proven(rows, k, gain) -> bool:
+    """SASPRO_MOSAIC_GAIN_BY_FIT_V1 for the joint solve: is panel k's gain,
+    outside the usual limits, proven by its own overlaps? Asked of the pairs
+    that inform a gain: the blocks the solve kept in them must lie on a
+    straight line (see _gain_proven)."""
+    n_kept = n_all = 0
+    acc = 0.0
+    for rw in rows:
+        pr = rw["pr"]
+        if not rw["inf"] or k not in (pr["i"], pr["j"]):
+            continue
+        kk = rw["keep"]
+        nk = int(kk.sum())
+        n_all += int(kk.size)
+        if nk < 16:
+            continue
+        acc += nk * _fit_r2(rw["xi"][kk], rw["xj"][kk])
+        n_kept += nk
+    if n_kept == 0:
+        return False
+    return _gain_proven(gain, acc / n_kept, n_kept, n_all)
 
 
 def _adv_solve_channel(pairs, c, pc, n, ref, iters=4, clip=3.0, gain_limits=(0.5, 2.0)):
@@ -1918,7 +2019,16 @@ def _adv_solve_channel(pairs, c, pc, n, ref, iters=4, clip=3.0, gain_limits=(0.5
                     rhs[g0] += 1.0
                     continue
                 mw = sw / nr
-                lam_g = max(_ADV_GAIN_PRIOR * swx2 / nr, 1e-6 * mw)
+                # The gain prior: worth _ADV_GAIN_PRIOR blocks of this panel's own
+                # signal. Its floor used to be 1e-6 * mw, which lacks the signal
+                # squared and so grows as the data get dimmer: with sky noise near
+                # 1e-6 (space-telescope panels scaled by a bright star) it was 100x
+                # the prior itself, held the gain near 1 and pushed the difference
+                # into the tilt -- 1.03 where the truth was 1.17, and 1.15 for the
+                # same blocks times 100. (SASPRO_MOSAIC_GAIN_BY_FIT_V1)
+                lam_g = _ADV_GAIN_PRIOR * swx2 / nr
+                if not (lam_g > 0.0):                      # no signal at all here
+                    lam_g = 1e-6 * mw
                 if k in fixed_gain:
                     lam_g = 1e9 * (lam_g + mw)
                 A[g0, g0] += lam_g; rhs[g0] += lam_g * 1.0
@@ -1955,7 +2065,8 @@ def _adv_solve_channel(pairs, c, pc, n, ref, iters=4, clip=3.0, gain_limits=(0.5
 
         lo, hi = gain_limits
         bad = [k for k in free if k not in fixed_gain
-               and not (lo <= float(theta[col[k]]) <= hi)]
+               and not (lo <= float(theta[col[k]]) <= hi)
+               and not _adv_gain_proven(rows, k, float(theta[col[k]]))]
         if not bad:
             break
         fixed_gain |= set(bad)
@@ -1999,6 +2110,11 @@ def solve_global_panel_match(records, pivot, *, ref=0, log=print):
         if fixed:
             log(f"[Mosaic+] ch{c}: gain of panel(s) {fixed} outside 0.5-2 -- "
                 f"rejected, held at 1")
+        wide = [k for k in range(n) if k != ref and k not in fixed
+                and not (0.5 <= float(res[k, 0]) <= 2.0)]
+        if wide:
+            log(f"[Mosaic+] ch{c}: gain of panel(s) {wide} outside 0.5-2 but their "
+                f"overlaps are a straight line -- kept: the panels are on different scales")
 
     # report: overlap mismatch before / after, in the data's units
     seams = []
@@ -6368,6 +6484,15 @@ class MosaicMasterDialog(QDialog):
         # (MAD is scale-dependent) — instead we flag when panels DISAGREE, i.e.
         # the spread of MADs across panels is large. A consistent set (all linear
         # or all similarly stretched) has MADs within a small factor of each other.
+        #
+        # SASPRO_MOSAIC_MIXED_SCALES_V2 (2026-12-29): the MAD gap only raises the
+        # question; it does not answer it. Linear panels show the same gap when
+        # they are on different scales (each image scaled to its own 0-1 range),
+        # and when one panel holds the object and the next mostly sky: Roman's
+        # NGC 1433 sky cells read 9-14x apart as saved and still 9.5x on one
+        # common scale, all of them linear. So the app's one linear/stretched
+        # test (read from the highlights) decides: ask only when a panel that
+        # reads linear sits beside one that does not.
         if did_normalize and len(wcs_items) > 1:
             mads = []
             for itm in wcs_items:
@@ -6381,11 +6506,21 @@ class MosaicMasterDialog(QDialog):
                 mad_ratio = float(np.max(vals) / max(np.min(vals), 1e-9))
                 # Ratio > ~8x means at least one panel is on a very different tone
                 # scale from the others (the caliha1/caliha2 case is ~130x).
+                states = []
+                mixed = False
                 if mad_ratio > 8.0:
+                    states = [_panel_stretch_state(itm["image"]) for itm in wcs_items]
+                    mixed = ("linear" in states) and any(st != "linear" for st in states)
+                    if not mixed:
+                        print(f"[Mosaic] panels differ {mad_ratio:.1f}x in pixel spread, but all "
+                              f"read {' / '.join(sorted(set(states)))}: a difference in scale or "
+                              f"in what they show, not a stretch. Building.")
+                if mixed:
                     med_mad = float(np.median(vals))
                     lo_names = [nm for nm, mv in mads if mv > 0 and mv < med_mad / 3.0]
                     hi_names = [nm for nm, mv in mads if mv > med_mad * 3.0]
-                    detail = "\n".join(f"    {nm}: MAD={mv:.4g}" for nm, mv in mads)
+                    detail = "\n".join(f"    {nm}: MAD={mv:.4g}  ({st})"
+                                       for (nm, mv), st in zip(mads, states))
                     msg = self.tr(
                         "Looks like you've mixed linear and stretched panels.\n\n"
                         "These panels are on very different tone scales "
@@ -6908,7 +7043,7 @@ class MosaicMasterDialog(QDialog):
         # the module this one was split out of, so a top-level import here
         # would close a cycle at interpreter start.
         try:
-            from setiastro.saspro.plate_solver import _solve_with_GAIA_threaded
+            from setiastro.saspro.plate_solver import _solve_with_GAIA_threaded, SolveCancelled
         except Exception as e:
             _say(f"Gaia solve unavailable ({type(e).__name__}: {e}); "
                  f"keeping the geometric WCS.")
@@ -6956,6 +7091,9 @@ class MosaicMasterDialog(QDialog):
                                                     force_blind=True)
             if ok and isinstance(res, Header):
                 solved = res
+        except SolveCancelled:
+            _say("Gaia solve cancelled; keeping the geometric WCS.")
+            return False
         except Exception as e:
             import traceback
             traceback.print_exc()
@@ -8681,7 +8819,7 @@ class MosaicMasterDialog(QDialog):
         try:
             from setiastro.saspro.plate_solver import (
                 _solve_with_GAIA_threaded, _status_popup_close,
-                _wcs_from_header_2d)
+                _wcs_from_header_2d, SolveCancelled)
         except Exception as e:
             print(f"[Mosaic] in-house blind solver unavailable: {e}")
             return None
@@ -8696,6 +8834,11 @@ class MosaicMasterDialog(QDialog):
                 status_cb=self._set_solve_status,
                 cancel_event=self._solve_cancel_event(),
             )
+        except SolveCancelled:
+            # a BaseException (the solver's own except Exception lets it
+            # through): it ended the whole build with a traceback
+            print(f"[Mosaic] in-house blind solve cancelled for {label}.")
+            return _SOLVE_CANCELLED
         except Exception as e:
             traceback.print_exc()
             print(f"[Mosaic] in-house blind solve raised {type(e).__name__}: {e}")

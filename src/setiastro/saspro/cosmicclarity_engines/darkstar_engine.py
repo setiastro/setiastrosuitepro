@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace as _dc_replace
 from typing import Any, Callable, Optional
 
 import os
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 from setiastro.saspro.cosmicclarity_engines._backend_guard import (
@@ -482,6 +483,9 @@ def _edge_fade_1d(length: int, lo: bool, hi: bool, n: int) -> np.ndarray:
     return w
 
 
+_STITCH_THREADS = 16        # stitch_chunks_soft_blend: at most this many bands of rows at once
+
+
 def stitch_chunks_soft_blend(
     chunks,
     out_shape,
@@ -508,6 +512,7 @@ def stitch_chunks_soft_blend(
     out = np.zeros((H, W, C), np.float32)
     wsum = np.zeros((H, W, 1), np.float32)
     bw_full = _blend_weights(chunk_size, overlap)
+    plan = []                                # per tile: what it lays, its weights, and where
     n_fade = max(1, int(overlap) - 2 * int(border_size))
 
     for tile, i, j in chunks:
@@ -539,10 +544,26 @@ def stitch_chunks_soft_blend(
         else:
             bw = bw_full[top:th-bottom, left:tw-right, None]
 
-        out[rr0:rr1, cc0:cc1, :] += inner * bw
-        wsum[rr0:rr1, cc0:cc1, :] += bw
+        plan.append((inner, bw, rr0, rr1, cc0, cc1))
 
-    out = out / np.maximum(wsum, 1e-8)
+    # (2026-12-27, speed: the same values) A pixel's sum is built from its tiles in the tiles' own order, whatever
+    # the other pixels do. So the image's rows are shared out over threads, and each thread lays every tile, in
+    # that order, on its own band of rows, then divides its band. One thread took 2.3 s for a 47 MP colour frame.
+    def lay(r0, r1):
+        for inner, bw, rr0, rr1, cc0, cc1 in plan:
+            a, b = max(rr0, r0), min(rr1, r1)
+            if a < b:
+                out[a:b, cc0:cc1, :] += inner[a - rr0:b - rr0] * bw[a - rr0:b - rr0]
+                wsum[a:b, cc0:cc1, :] += bw[a - rr0:b - rr0]
+        np.divide(out[r0:r1], np.maximum(wsum[r0:r1], 1e-8), out=out[r0:r1])
+
+    n = min(_STITCH_THREADS, os.cpu_count() or 1, H // 256) if (len(plan) >= 4 and H * W >= 2_000_000) else 1
+    if n <= 1:
+        lay(0, H)
+    else:
+        cuts = [int(round(q * H / n)) for q in range(n + 1)]
+        with ThreadPoolExecutor(n) as pool:
+            list(pool.map(lambda q: lay(cuts[q], cuts[q + 1]), range(n)))
 
     if is_mono:
         return out[..., 0]

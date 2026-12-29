@@ -27393,6 +27393,70 @@ separator between them.</source>
       <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
       <translation>لدى SASpro إصدار CPU من PyTorch، وهو لا يستطيع استخدام بطاقة الرسومات. سيُستبدل عند إعادة تشغيل SASpro: يُزال إصدار CPU عند بدء SASpro، ثم يُثبَّت إصدار GPU (نحو 2.5 GB) في الخلفية. أعد تشغيل SASpro مرة أخرى عند انتهاء ذلك.</translation>
     </message>
+    <message>
+      <source>Zoom</source>
+      <translation>تكبير/تصغير</translation>
+    </message>
+    <message>
+      <source>Pan (pinch to zoom)</source>
+      <translation>تحريك (القرص للتكبير)</translation>
+    </message>
+    <message>
+      <source>Trackpad / Magic Mouse scrolling:</source>
+      <translation>التمرير بلوحة التتبع / Magic Mouse:</translation>
+    </message>
+    <message>
+      <source>Touchpad scrolling:</source>
+      <translation>التمرير بلوحة اللمس:</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does
+in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>ما يفعله التمرير بإصبعين على لوحة التتبع، أو التمرير على Magic Mouse،
+في نوافذ الصور ومعاينات الأدوات.
+تكبير/تصغير: التمرير يكبّر ويصغّر. اسحب الصورة لتحريكها.
+تحريك: التمرير يحرّك الصورة. للتكبير استخدم إيماءة القرص، أو اضغط مع الاستمرار على Cmd أثناء التمرير.
+عجلة الفأرة تكبّر وتصغّر دائمًا.</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a touchpad does in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>ما يفعله التمرير بإصبعين على لوحة اللمس في نوافذ الصور ومعاينات الأدوات.
+تكبير/تصغير: التمرير يكبّر ويصغّر. اسحب الصورة لتحريكها.
+تحريك: التمرير يحرّك الصورة. للتكبير استخدم إيماءة القرص، أو اضغط مع الاستمرار على Ctrl أثناء التمرير.
+عجلة الفأرة تكبّر وتصغّر دائمًا.</translation>
+    </message>
+    <message>
+      <source>Mouse wheel changes values:</source>
+      <translation>عجلة الفأرة تغيّر القيم:</translation>
+    </message>
+    <message>
+      <source>After clicking the control</source>
+      <translation>بعد النقر على عنصر التحكم</translation>
+    </message>
+    <message>
+      <source>Whenever the pointer is over it</source>
+      <translation>كلما كان المؤشر فوقه</translation>
+    </message>
+    <message>
+      <source>What the mouse wheel does over a number box, drop-down list or slider.
+After clicking the control: the wheel changes the value only once you have clicked
+the control (or reached it with Tab). Until then it scrolls the panel, so scrolling
+past a setting can't change it.
+Whenever the pointer is over it: the wheel changes any control under the pointer,
+as in earlier versions.</source>
+      <translation>ما تفعله عجلة الفأرة فوق مربع رقمي أو قائمة منسدلة أو منزلق.
+بعد النقر على عنصر التحكم: لا تغيّر العجلة القيمة إلا بعد أن تنقر على عنصر التحكم
+(أو تصل إليه بمفتاح Tab). وحتى ذلك الحين تمرّر اللوحة، لذلك
+لا يتغيّر أي إعداد عند التمرير مرورًا فوقه.
+كلما كان المؤشر فوقه: تغيّر العجلة أي عنصر تحكم تحت المؤشر،
+كما في الإصدارات السابقة.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -46544,6 +46608,42 @@ Minor-body search, the deep VizieR search and the local Gaia augment do not depe
       <source>— (no image loaded)</source>
       <translation>— (لم تُحمَّل صورة)</translation>
     </message>
+    <message>
+      <source>  ·  {0} left out (parallax under 5σ)</source>
+      <translation>  ·  استُبعد {0} (اختلاف منظر أقل من 5σ)</translation>
+    </message>
+    <message>
+      <source>Absolute G magnitude</source>
+      <translation>القدر المطلق G</translation>
+    </message>
+    <message>
+      <source>Absolute G magnitude (mag)</source>
+      <translation>القدر المطلق G (قدر)</translation>
+    </message>
+    <message>
+      <source>BP − RP colour</source>
+      <translation>لون BP − RP</translation>
+    </message>
+    <message>
+      <source>BP − RP colour (mag)</source>
+      <translation>لون BP − RP (قدر)</translation>
+    </message>
+    <message>
+      <source>Giants</source>
+      <translation>العمالقة</translation>
+    </message>
+    <message>
+      <source>Hertzsprung–Russell Diagram (Gaia)  ·  {0} stars  ·  colour from Gaia {1} / XP {2} / catalog {3}</source>
+      <translation>مخطط هرتزسبرونغ–راسل (Gaia)  ·  {0} نجم  ·  اللون من Gaia {1} / XP {2} / الكتالوج {3}</translation>
+    </message>
+    <message>
+      <source>Main sequence</source>
+      <translation>النسق الرئيسي</translation>
+    </message>
+    <message>
+      <source>White dwarfs</source>
+      <translation>الأقزام البيضاء</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -58382,6 +58482,70 @@ Requires the Gaia XP spectral library to be installed.</source>
       <source>Distance limits for Custom, in the distance axis units above.</source>
       <translation>حدود المسافة لـ Custom، بوحدات محور المسافة أعلاه.</translation>
     </message>
+    <message>
+      <source>Custom axis limits: X is the colour (B−V, or BP − RP with the Gaia background), Y the absolute magnitude (V, or G with the Gaia background).</source>
+      <translation>حدود مخصصة للمحاور: X هو اللون (B−V، أو BP − RP مع خلفية Gaia)، وY هو القدر المطلق (V، أو G مع خلفية Gaia).</translation>
+    </message>
+    <message>
+      <source>Default: B−V −0.3 to 2.25 and absolute V −9 to 19 (with the Gaia background, BP − RP −0.6 to 4.6 and absolute G −4 to 17), widened when stars fall outside. Custom: the X and Y limits you set, never widened.</source>
+      <translation>Default: B−V من −0.3 إلى 2.25 والقدر المطلق V من −9 إلى 19 (مع خلفية Gaia: BP − RP من −0.6 إلى 4.6 والقدر المطلق G من −4 إلى 17)، وتتسع عندما تقع نجوم خارجها. Custom: حدود X وY التي تحددها، ولا تتسع أبدًا.</translation>
+    </message>
+    <message>
+      <source>Gaia stars within 100 pc</source>
+      <translation>نجوم Gaia ضمن 100 pc</translation>
+    </message>
+    <message>
+      <source>Gaia stars within 100 pc: every Gaia DR4 star within 100 pc with a good parallax, drawn as a density map, and your stars placed on it in Gaia's own terms (absolute G against BP − RP colour). H-R diagram picture: a reference chart behind the stars on B − V axes. Solid black: no background, B − V axes.</source>
+      <translation>نجوم Gaia ضمن 100 pc: كل نجم من Gaia DR4 ضمن 100 pc ذو اختلاف منظر جيد، مرسومًا كخريطة كثافة، ونجومك موضوعة عليها بمقادير Gaia نفسها (القدر المطلق G مقابل لون BP − RP). صورة مخطط H-R: مخطط مرجعي خلف النجوم على محاور B − V. أسود خالص: بلا خلفية، محاور B − V.</translation>
+    </message>
+    <message>
+      <source>H-R diagram picture</source>
+      <translation>صورة مخطط H-R</translation>
+    </message>
+    <message>
+      <source>Interactive page (browser)</source>
+      <translation>صفحة تفاعلية (المتصفح)</translation>
+    </message>
+    <message>
+      <source>Interactive page: the diagram in your browser, with hover details and SIMBAD links. Publication figure: a white-background figure in a window, saved as a 300 dpi PNG or a vector PDF or SVG.</source>
+      <translation>صفحة تفاعلية: المخطط في متصفحك، مع تفاصيل عند المرور بالمؤشر وروابط SIMBAD. شكل للنشر: شكل بخلفية بيضاء في نافذة، يُحفظ بصيغة PNG بدقة 300 dpi أو PDF أو SVG متجهي.</translation>
+    </message>
+    <message>
+      <source>Leave out stars whose parallax is less than 5 times its error, where the catalog gives the error (Gaia). A poor parallax scatters a star far up or down the diagram.</source>
+      <translation>استبعاد النجوم التي يقل اختلاف منظرها عن 5 أضعاف خطئه، حيث يذكر الكتالوج الخطأ (Gaia). اختلاف المنظر الضعيف يبعثر النجم بعيدًا إلى أعلى المخطط أو أسفله.</translation>
+    </message>
+    <message>
+      <source>Leave out stars with an uncertain parallax (under 5σ)</source>
+      <translation>استبعاد النجوم ذات اختلاف المنظر غير المؤكد (أقل من 5σ)</translation>
+    </message>
+    <message>
+      <source>Mark the Sun with a gold star for reference (B−V 0.66, absolute V 4.8; on the Gaia background BP − RP 0.82, absolute G 4.67).</source>
+      <translation>تمييز الشمس بنجمة ذهبية كمرجع (B−V 0.66، القدر المطلق V 4.8؛ على خلفية Gaia: BP − RP 0.82، القدر المطلق G 4.67).</translation>
+    </message>
+    <message>
+      <source>Output:</source>
+      <translation>المخرجات:</translation>
+    </message>
+    <message>
+      <source>Publication figure (PNG, PDF, SVG)</source>
+      <translation>شكل للنشر (PNG، PDF، SVG)</translation>
+    </message>
+    <message>
+      <source>Solid black</source>
+      <translation>أسود خالص</translation>
+    </message>
+    <message>
+      <source>Blackbody fit: a Planck curve fitted to the star's Gaia XP spectrum, then corrected onto the true-temperature scale with 16,000 nearby Gaia stars (within about 1 % from 2,800 to 9,500 K). Ballesteros: the colour formulas, Curtis et al. (2020) on Gaia BP − RP where the star has it, else Ballesteros on B − V. A star with no XP spectrum, or outside the fit's range, uses the colour formulas either way.</source>
+      <translation>Blackbody fit: منحنى Planck يُلاءَم مع طيف Gaia XP للنجم، ثم يُصحَّح إلى مقياس درجات الحرارة الحقيقية باستخدام 16,000 نجم قريب من Gaia (بدقة نحو 1 % من 2,800 إلى 9,500 K). Ballesteros: صيغ اللون، Curtis et al. (2020) على Gaia BP − RP حين يتوفر للنجم، وإلا Ballesteros على B − V. النجم الذي لا طيف XP له، أو الواقع خارج نطاق الملاءمة، يستخدم صيغ اللون في كل الأحوال.</translation>
+    </message>
+    <message>
+      <source>Draw stars whose blackbody Teff and colour Teff differ by more than 2× as open triangles. Normal stars agree within a few percent, so a flag means a spectrum that doesn't look like its colour. It does not find carbon stars: most are too red for the blackbody fit. Works only with Gaia XP and the Blackbody Teff option.</source>
+      <translation>رسم النجوم التي تختلف قيمتا Teff للجسم الأسود وTeff اللونية لها بأكثر من 2× كمثلثات مفرغة. تتفق النجوم العادية في حدود نسب مئوية قليلة، لذا يعني المثلث طيفًا لا يشبه لونه. لا يعثر على النجوم الكربونية: معظمها أشد احمرارًا من أن تلائمه ملاءمة الجسم الأسود. يعمل فقط مع Gaia XP وخيار Blackbody Teff.</translation>
+    </message>
+    <message>
+      <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
+      <translation>تعليم الشواذ الطيفية (شكل الطيف لا يطابق اللون)</translation>
+    </message>
   </context>
   <context>
     <name>HaloBGonDialogPro</name>
@@ -58865,6 +59029,14 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Stacking Suite from the Command Line</source>
       <translation>Stacking Suite من سطر الأوامر</translation>
+    </message>
+    <message>
+      <source>Mosaic Master from the Command Line</source>
+      <translation>Mosaic Master من سطر الأوامر</translation>
+    </message>
+    <message>
+      <source>Preferences</source>
+      <translation>التفضيلات</translation>
     </message>
   </context>
   <context>
@@ -87277,6 +87449,22 @@ Open the images first (File &gt; Open, or drag files onto SASpro), then click Fr
       <source>None of the {0} target(s) could be aligned to the reference, so nothing was written. Check that the reference shows the same part of the sky as the targets.</source>
       <translation>تعذرت محاذاة أيٍّ من الأهداف الـ {0} مع المرجع، لذا لم يُكتب شيء. تحقق من أن المرجع يُظهر الجزء نفسه من السماء الذي تُظهره الأهداف.</translation>
     </message>
+    <message>
+      <source>Stall watchdog. If no frame finishes within this time, the
+unfinished frames are abandoned and marked as alignment
+failures so the run can finish. While frames are being
+matched they first get one more try with fresh workers.
+This is not a per-frame limit: a slow frame is fine as long
+as others keep completing. Raise for very large frames
+(6000+ px wide) or crowded fields.</source>
+      <translation>مراقب التوقف. إذا لم ينتهِ أي إطار خلال هذا الوقت،
+يُتخلى عن الإطارات غير المكتملة وتُعلَّم كإخفاقات
+محاذاة حتى يتمكن التشغيل من الانتهاء. أثناء مطابقة الإطارات
+تحصل أولًا على محاولة أخرى مع عمّال جدد.
+هذا ليس حدًا لكل إطار: الإطار البطيء لا بأس به طالما
+يستمر غيره في الاكتمال. ارفعه للإطارات الكبيرة جدًا
+(عرض 6000+ بكسل) أو الحقول المزدحمة.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikes</name>
@@ -110527,6 +110715,39 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
       <translation>الإبقاء على جانبي الحافة: النتائج السالبة تصبح موجبة بدل أن تصير سوداء. استخدمه مع نوى الحواف (Sobel، لابلاس)، مثلًا لإنشاء قناع حواف.</translation>
+    </message>
+  </context>
+  <context>
+    <name>WIMIHRGaia</name>
+    <message>
+      <source>Background: Gaia {0}, {1:,} stars within 100 pc (parallax better than 10σ)</source>
+      <translation>الخلفية: Gaia {0}، {1:,} نجم ضمن 100 pc (اختلاف منظر أفضل من 10σ)</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>إغلاق</translation>
+    </message>
+    <message>
+      <source>Could not save the figure:
+{0}</source>
+      <translation>تعذّر حفظ الشكل:
+{0}</translation>
+    </message>
+    <message>
+      <source>H-R Diagram: Publication Figure</source>
+      <translation>مخطط H-R: شكل للنشر</translation>
+    </message>
+    <message>
+      <source>Save Figure</source>
+      <translation>حفظ الشكل</translation>
+    </message>
+    <message>
+      <source>Save Figure…</source>
+      <translation>حفظ الشكل…</translation>
+    </message>
+    <message>
+      <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
+      <translation>حفظ الشكل بصيغة PNG بدقة 300 dpi، أو PDF أو SVG متجهي.</translation>
     </message>
   </context>
 </TS>

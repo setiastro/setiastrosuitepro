@@ -3,9 +3,18 @@ import math
 import sys
 
 from PyQt6 import sip
-from PyQt6.QtCore import QEvent, QObject, QPoint, Qt
-from PyQt6.QtGui import QGuiApplication, QInputDevice
-from PyQt6.QtWidgets import QAbstractScrollArea, QGraphicsView
+from PyQt6.QtCore import QEvent, QObject, QPoint, QSettings, Qt
+from PyQt6.QtGui import QGuiApplication, QInputDevice, QWheelEvent
+from PyQt6.QtWidgets import QAbstractScrollArea, QApplication, QGraphicsView
+
+# Settings > Preferences: what touchpad / Magic Mouse scrolling does.
+# "zoom" (default, as before 2.3.0) or "pan" (pinch or Cmd/Ctrl + scroll zooms).
+TOUCHPAD_SCROLL_KEY = "view/touchpad_scroll"
+
+# Depth of _deliver_wheel_steps: wheel events seen meanwhile are its own ticks.
+_delivering = 0
+# [receiver address, angle units carried toward the next zoom step]
+_step_rest = [None, 0]
 
 def platform_is_wayland():
     return  QGuiApplication.platformName().startswith('wayland')
@@ -149,19 +158,101 @@ class MiddleButtonPan(QObject):
         return True
 
 
-def pan_touchpad(widget, event):
-    """Handle two-finger scrolling without invoking any zoom handlers."""
+def touchpad_scroll_pans():
+    """Whether the user chose Pan for touchpad / Magic Mouse scrolling."""
+    try:
+        value = QSettings().value(TOUCHPAD_SCROLL_KEY, "zoom", type=str)
+    except Exception:
+        return False
+    return str(value or "").strip().lower() == "pan"
+
+
+def _scroll_pans(event):
+    """Pan mode, without Cmd/Ctrl held (Cmd/Ctrl + scroll always zooms)."""
+    return (touchpad_scroll_pans()
+            and not event.modifiers() & Qt.KeyboardModifier.ControlModifier)
+
+
+def is_touchpad_scroll(event):
+    """Whether a wheel event is touchpad (or Magic Mouse) scrolling."""
+    if _delivering:
+        return False
     device = event.pointingDevice()
     phased = event.phase() != Qt.ScrollPhase.NoScrollPhase
     pixels = not wheel_pixel_delta(event).isNull()
     if pixels and (sys.platform == 'darwin' or platform_is_wayland()):
         # Cocoa also supplies pixel deltas for discrete wheels. Use scroll
         # phases to distinguish a continuous gesture from those wheel ticks.
-        touchpad = phased or event.angleDelta().isNull()
-    else:
-        touchpad = phased or pixels or _device_is_touchpad(device)
-    if not touchpad:
+        # A Magic Mouse scrolls with phases too (Qt: "trackpad or magic mouse").
+        return phased or event.angleDelta().isNull()
+    return phased or pixels or _device_is_touchpad(device)
+
+
+def _zoom_steps(receiver, event):
+    """Whole 120-unit wheel notches this scroll completes for receiver.
+
+    A touchpad sends a stream of small deltas; zooming one full step per
+    event would slam a preview to its zoom limit in one swipe.
+    """
+    key = sip.unwrapinstance(receiver)
+    dy = event.angleDelta().y()
+    if _step_rest[0] != key or event.phase() == Qt.ScrollPhase.ScrollBegin:
+        _step_rest[0], _step_rest[1] = key, 0
+    rest = _step_rest[1]
+    if rest and dy and (rest > 0) != (dy > 0):
+        rest = 0  # direction reversed: start a fresh notch
+    rest += dy
+    steps = int(rest / 120)
+    _step_rest[1] = rest - steps * 120
+    return max(-3, min(3, steps))
+
+
+def _deliver_wheel_steps(receiver, event, steps):
+    """Send receiver `steps` ordinary wheel notches, as a mouse wheel would."""
+    global _delivering
+    notch = QPoint(0, 120 if steps > 0 else -120)
+    for _ in range(abs(steps)):
+        if sip.isdeleted(receiver):
+            return
+        tick = QWheelEvent(event.position(), event.globalPosition(), QPoint(), notch,
+                           event.buttons(), event.modifiers(),
+                           Qt.ScrollPhase.NoScrollPhase, event.inverted())
+        _delivering += 1
+        try:
+            QApplication.sendEvent(receiver, tick)
+        finally:
+            _delivering -= 1
+
+
+def pan_touchpad(widget, event, *, receiver=None, smooth_zoom=False):
+    """Route touchpad / Magic Mouse scrolling; True when it was handled here.
+
+    Zoom (the default; Settings > Preferences) and Cmd/Ctrl + scroll in Pan
+    mode: the scroll is summed into 120-unit notches and each whole notch
+    reaches `receiver` as an ordinary wheel tick, so every preview zooms as
+    it does for a mouse wheel. `smooth_zoom` callers (the image window) size
+    their zoom from each event themselves and get the event back (False).
+    macOS momentum after the fingers lift never zooms.
+    Pan: two-finger scrolling moves the image.
+
+    receiver: the widget the event was delivered to, when that isn't
+    `widget` (or `widget`'s viewport for a scroll area).
+    """
+    if not is_touchpad_scroll(event):
         return False
+    if not _scroll_pans(event):
+        if event.phase() == Qt.ScrollPhase.ScrollMomentum:
+            event.accept()
+            return True
+        if smooth_zoom:
+            return False
+        if receiver is None:
+            receiver = widget.viewport() if isinstance(widget, QAbstractScrollArea) else widget
+        steps = _zoom_steps(receiver, event)
+        if steps:
+            _deliver_wheel_steps(receiver, event, steps)
+        event.accept()
+        return True
     pan = _pan_target(widget)
     if pan is not None:
         delta = event.pixelDelta()
@@ -217,7 +308,9 @@ def handle_preview_gesture(bar, obj, event):
     if event.type() == QEvent.Type.Wheel:
         if pan_touchpad(obj, event):
             bar._activate()
-            if callable(getattr(obj, 'pan_by', None)) and not event.pixelDelta().isNull():
+            # Zoom mode already left Fit through the wheel ticks it sent.
+            if (callable(getattr(obj, 'pan_by', None)) and not event.pixelDelta().isNull()
+                    and _scroll_pans(event)):
                 bar._fit_mode = False
             return True
 

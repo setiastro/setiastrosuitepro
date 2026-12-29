@@ -48,94 +48,9 @@ from PyQt6.QtWidgets import (QDialog, QWidget, QLabel, QPushButton, QVBoxLayout,
                              QSizePolicy, QGraphicsView, QGraphicsScene, QGraphicsPixmapItem, QApplication, QScrollArea, QTextEdit, QMenu, QPlainTextEdit, QGraphicsEllipseItem,
                              QMessageBox, QSlider, QCheckBox, QInputDialog, QComboBox, QFrame, QSplitter, QInputDialog)
 
-# --- SASPRO_CLICK_TO_WHEEL : begin -----------------------------------------------------
-# The wheel must not edit a control the cursor merely passes over. Qt gives
-# QAbstractSpinBox and QComboBox Qt::WheelFocus, and their wheelEvent does not
-# check focus at all, so scrolling the Stacking Settings scroll area used to
-# silently step whatever spin box or combo happened to be under the pointer.
-#
-# These subclasses shadow the plain Qt names for the rest of this module, so
-# every control built below is focus-gated: the wheel reaches it only once it
-# has keyboard focus (click or Tab). Unfocused, the tick goes to the nearest
-# scrolling ancestor so the dialog keeps scrolling.
-#
-# Opt-out for a single control: widget.setProperty("sasWheelFree", True)
-from PyQt6.QtWidgets import (
-    QAbstractScrollArea,
-    QComboBox as _QtComboBox,
-    QDoubleSpinBox as _QtDoubleSpinBox,
-    QSlider as _QtSlider,
-    QSpinBox as _QtSpinBox,
-)
-
-
-class _ClickToWheelMixin:
-    """Mouse wheel adjusts this control only after you click or Tab into it."""
-
-    # Focus the user asked for. Qt hands focus to the first control in the tab
-    # order when a dialog opens (ActiveWindow/Other reason); that is not a click,
-    # so it must not arm the wheel.
-    _WHEEL_ARMING_REASONS = frozenset((
-        Qt.FocusReason.MouseFocusReason,
-        Qt.FocusReason.TabFocusReason,
-        Qt.FocusReason.BacktabFocusReason,
-        Qt.FocusReason.ShortcutFocusReason,
-    ))
-
-    def __init__(self, *args, **kwargs):
-        self._sas_wheel_armed = False
-        super().__init__(*args, **kwargs)
-        # WheelFocus would let one tick grant focus and the next tick edit.
-        try:
-            self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        except Exception:
-            pass
-
-    def focusInEvent(self, ev):
-        try:
-            self._sas_wheel_armed = ev.reason() in self._WHEEL_ARMING_REASONS
-        except Exception:
-            self._sas_wheel_armed = True
-        super().focusInEvent(ev)
-
-    def focusOutEvent(self, ev):
-        self._sas_wheel_armed = False
-        super().focusOutEvent(ev)
-
-    def wheelEvent(self, ev):
-        try:
-            armed = self.hasFocus() and getattr(self, "_sas_wheel_armed", False)
-            if armed or self.property("sasWheelFree"):
-                super().wheelEvent(ev)
-                return
-            # Not focused: scroll the enclosing view instead of editing.
-            parent = self.parentWidget()
-            while parent is not None:
-                if isinstance(parent, QAbstractScrollArea):
-                    ev.accept()
-                    QApplication.sendEvent(parent.viewport(), ev)
-                    return
-                parent = parent.parentWidget()
-            ev.ignore()
-        except Exception:
-            super().wheelEvent(ev)
-
-
-class QSpinBox(_ClickToWheelMixin, _QtSpinBox):
-    pass
-
-
-class QDoubleSpinBox(_ClickToWheelMixin, _QtDoubleSpinBox):
-    pass
-
-
-class QComboBox(_ClickToWheelMixin, _QtComboBox):
-    pass
-
-
-class QSlider(_ClickToWheelMixin, _QtSlider):
-    pass
-# --- SASPRO_CLICK_TO_WHEEL : end -------------------------------------------------------
+# Spin boxes, drop-downs and sliders take the mouse wheel only after a click.
+# That rule is app-wide now: widgets/wheel_guard.py (it replaced the focus-gated
+# QSpinBox / QComboBox / QSlider subclasses this module used to define).
 
 
 
@@ -199,7 +114,7 @@ from setiastro.saspro.legacy.image_manager import load_image, save_image, get_va
 # (load_image is wrapped for camera raws and TIFFs further down, and
 # get_valid_header is this module's own; see _FRAME_EXTS.)
 from setiastro.saspro.calibration_io import write_calibrated_fast, MasterCache, StageTimer
-from setiastro.saspro.star_alignment import StarRegistrationWorker, StarRegistrationThread, IDENTITY_2x3
+from setiastro.saspro.star_alignment import StarRegistrationWorker, StarRegistrationThread, IDENTITY_2x3, _stall_timeout_sec
 from setiastro.saspro.log_bus import LogBus
 from setiastro.saspro.nb_filter_names import (
     DUAL_CLASS_PRESETS, classify_filter_name, filter_name_from_header, filter_name_recognized,
@@ -3532,7 +3447,7 @@ _RECOMMENDED_STACKING = {
     "align/min_fwhm": 1.5,
     "align/max_ellipticity": 0.6,
     "align/limit_stars": 1000,
-    "align/timeout_per_job_sec": 99,
+    "align/timeout_per_job_sec": 300,
     # SASPRO_SETTINGS_WORKERS_PROFILE_V1
     # 0 = Auto. Here so the choice travels with a profile like every
     # other alignment pref rather than being left behind on Export.
@@ -6348,10 +6263,43 @@ def _load_fits_u16_fast(path: str):
     return hdr, a.reshape(shape)
 
 
+def _xisf_int_divisor(dtype):
+    """What an XISF integer sample divides by to reach the 0..1 scale that
+    load_image gives the same file and _MMImage gives an integer FITS; None
+    for float samples, which stay in their own units."""
+    try:
+        dt = np.dtype(dtype)
+    except Exception:
+        return None
+    if dt.kind != "u":
+        return None
+    return {1: 255.0, 2: 65535.0, 4: 4294967295.0}.get(dt.itemsize)
+
+
+def _frames_hold_adu(src, H: int, W: int) -> bool:
+    """True when an open _MMImage hands out counts and not the 0..1 scale: the
+    median of its centre patch is over 10. Only a file that stores FLOAT counts
+    can do that; integer FITS and XISF are scaled as they are read."""
+    try:
+        H = int(H); W = int(W)
+        cy, cx = H // 2, W // 2
+        patch = src.read_tile(max(0, cy - 128), min(H, cy + 128),
+                              max(0, cx - 128), min(W, cx + 128))
+        fin = patch[np.isfinite(patch)]
+        return bool(fin.size) and float(np.median(fin)) > 10.0
+    except Exception:
+        return False
+
+
 class _MMImage:
     """
     Unified memory-friendly reader for FITS (memmap) and XISF.
     Exposes: .shape, .ndim, .read_tile(y0,y1,x0,x1), .read_full(), .close()
+
+    For XISF: integer samples (UInt8/16/32) get the same fixed normalization
+    as the FITS ones below, so a 16-bit XISF and a 16-bit FITS of one frame
+    read the same numbers (SASPRO_FLAT_DARK_UNITS_V1). Float XISF is passed
+    through, like float FITS.
 
     For FITS:
       - Try memmap=True first, mapped read-only (see _open_fits).
@@ -6380,6 +6328,8 @@ class _MMImage:
         self._xisf_color_axis = None
         self._xisf_spat_axes = (0, 1)
         self._xisf_dtype = None
+        # Divisor for tiles read off an integer XISF memmap (None: no scaling).
+        self._xisf_mm_div = None
 
         p = path.lower()
         if p.endswith((".fit", ".fits", ".fz")):
@@ -6519,11 +6469,17 @@ class _MMImage:
                 path, mode="r", dtype=dt, offset=pos, shape=shp_on_disk
             )
             self._xisf_arr = None
+            # Integer samples: scaled tile by tile as they are read.
+            self._xisf_mm_div = _xisf_int_divisor(self._xisf_dtype)
         else:
             # Compressed / inline / embedded → must decompress whole image once
             arr = x.read_image(0)  # HWC float/uint per metadata
             self._xisf_arr = np.array(arr, dtype=np.float32, copy=True, order="C")
             self._xisf_memmap = None
+            # Integer samples: scaled once, here (the array is ours).
+            _div = _xisf_int_divisor(getattr(arr, "dtype", self._xisf_dtype))
+            if _div is not None:
+                np.divide(self._xisf_arr, np.float32(_div), out=self._xisf_arr)
 
     # ---------------- camera raw / TIFF ----------------
     def _open_decoded(self, path: str):
@@ -6595,6 +6551,8 @@ class _MMImage:
                        32: 4294967295.0}.get(self._bitpix)
             if divisor is not None:
                 np.divide(dst, np.float32(divisor), out=dst)
+        elif self._xisf_mm_div is not None:
+            np.divide(dst, np.float32(self._xisf_mm_div), out=dst)
 
     def read_tile(self, y0, y1, x0, x1) -> np.ndarray:
         import os
@@ -6629,6 +6587,8 @@ class _MMImage:
         # ---- APPLY FIXED SCALE (your real suspect) ----
         if self._kind == "fits":
             out = self._apply_fixed_fits_scale(out)
+        elif self._xisf_mm_div is not None:
+            np.divide(out, np.float32(self._xisf_mm_div), out=out)
 
         # ensure (h,w,3) or (h,w)
         if out.ndim == 3 and out.shape[-1] not in (1, 3):
@@ -6663,6 +6623,8 @@ class _MMImage:
 
         if self._kind == "fits":
             out = self._apply_fixed_fits_scale(out)
+        elif self._xisf_mm_div is not None:
+            np.divide(out, np.float32(self._xisf_mm_div), out=out)
 
         if out.ndim == 3 and out.shape[-1] not in (1, 3):
             if out.shape[0] == 3 and out.shape[-1] != 3:
@@ -7494,6 +7456,25 @@ def _warn_if_units_mismatch(light: np.ndarray, dark: np.ndarray | None, flat: np
         print("🚨 UNITS MISMATCH: light looks ~0–1, but dark looks like ADU (tens/hundreds/thousands). Expect huge negatives after subtraction.")
     if lr and fr and _is_01(lr) and _is_aduish(fr):
         print("🚨 UNITS MISMATCH: light looks ~0–1, but flat looks like ADU. Flat division will be wrong unless normalized to ~1 first.")
+
+def _header_exposure_s(path: str) -> float:
+    """A frame's exposure in seconds from its header (EXPTIME, else EXPOSURE);
+    0.0 when the header cannot be read or names none."""
+    try:
+        hdr = get_valid_header(path)
+        if isinstance(hdr, tuple):
+            hdr = hdr[0]
+        for k in ("EXPTIME", "EXPOSURE"):
+            v = hdr.get(k) if hdr is not None else None
+            if v is None:
+                continue
+            v = float(v)
+            if math.isfinite(v) and v > 0.0:
+                return v
+    except Exception:
+        pass
+    return 0.0
+
 
 def _maybe_normalize_16bit_float(a: np.ndarray, *, name: str = "") -> np.ndarray:
     """
@@ -12736,8 +12717,6 @@ class StackingSuiteDialog(QDialog):
 
     def open_stacking_settings(self, origin: str = "stacking"):
         """Opens a 2-column Stacking Settings dialog."""
-        # SASPRO_CLICK_TO_WHEEL: QComboBox / QSpinBox / QDoubleSpinBox are deliberately NOT
-        # re-imported here -- the module-level focus-gated subclasses are used.
         from PyQt6.QtWidgets import (
             QDialog, QVBoxLayout, QHBoxLayout, QGridLayout, QGroupBox, QFormLayout,
             QLabel, QLineEdit, QPushButton,
@@ -13425,9 +13404,13 @@ class StackingSuiteDialog(QDialog):
 
         # Timeout spinbox kept for QSettings back-compat but hidden from UI
         self.align_timeout_spin = QSpinBox()
-        self.align_timeout_spin.setValue(
+        # SASPRO_STALL_TIMEOUT_CAP_V1: the range comes first. Without one Qt
+        # caps a spin box at 99, so this held 99 for a saved 300 and every OK
+        # wrote the 99 back. The range is the Star Alignment tool's.
+        self.align_timeout_spin.setRange(30, 3600)
+        self.align_timeout_spin.setValue(_stall_timeout_sec(
             self.settings.value("stacking/align/timeout_per_job_sec", 300, type=int)
-        )
+        ))
         self.align_timeout_spin.hide()
 
         left_col.addWidget(gb_align)
@@ -22397,6 +22380,12 @@ class StackingSuiteDialog(QDialog):
         # One filter under two names is one group, as on the Lights tab
         # (_grouped_filter_name: Ha / H-alpha, or what the user answered).
         filter_names = []
+        # SASPRO_EXPWEIGHT_OWN_EXPOSURE_V1: each frame's own exposure, from its
+        # header. With an Exposure Tolerance the row a frame is listed under is
+        # named after the first exposure that opened it, so 180 s and 360 s subs
+        # share one "360.0s" row; "Scale weights by exposure time" reads these,
+        # not the row's name (_exposure_factors_for_frames).
+        own_exp: dict[str, float] = {}
 
         for fp in files:
             meta = metas.get(fp) or self._probe_calibrated_meta(fp)
@@ -22412,6 +22401,12 @@ class StackingSuiteDialog(QDialog):
             grouped.setdefault(key, []).append(
                 {"path": fp, "exp": meta.exp, "size": meta.size, "gain": meta.gain}
             )
+            try:
+                if meta.exp and float(meta.exp) > 0.0:
+                    own_exp[MP.path_key(fp)] = float(meta.exp)
+            except Exception:
+                pass
+        self._frame_exposure_s = own_exp
 
         # current global drizzle defaults
         global_enabled, global_scale, global_drop = drizzle_seed or self._current_drizzle_defaults()
@@ -25692,6 +25687,14 @@ class StackingSuiteDialog(QDialog):
                     if master_bias.ndim == 3 and master_bias.shape[0] in (1, 3):
                         master_bias = master_bias.transpose(1, 2, 0)[:, :, 0]
                     master_bias = master_bias.astype(np.float32, copy=False)
+                    # SASPRO_FLAT_DARK_UNITS_V1: same units guard as the dark below.
+                    _b01 = _maybe_normalize_16bit_float(
+                        master_bias, name=os.path.basename(bias_path))
+                    if _b01 is not master_bias:
+                        master_bias = _b01
+                        self.update_status(
+                            f"🛡️ Master Bias {os.path.basename(bias_path)} holds 16-bit counts "
+                            f"(ADU); scaled to 0-1 for the flats.")
                     self.update_status(f"Using Master Bias (for flats when needed): {os.path.basename(bias_path)}")
             except Exception as e:
                 self.update_status(f"⚠️ Could not load Master Bias: {e}")
@@ -25734,6 +25737,19 @@ class StackingSuiteDialog(QDialog):
                 if arr.shape[-1] == 1:               # HWC with 1 channel → 2D
                     arr = arr[..., 0]
             arr = np.ascontiguousarray(arr, dtype=np.float32)
+            # SASPRO_FLAT_DARK_UNITS_V1 -- the lights' units guard, for the
+            # flats' dark too. _MMImage hands out integer flats on the 0..1
+            # scale; a master dark that holds 16-bit counts as floats (one this
+            # suite built from 16-bit XISF darks before integer XISF was scaled,
+            # or one from a program that keeps ADU) subtracted a number tens of
+            # thousands of times too large and the master flat came out empty
+            # (NH Astro, 2026-12-28).
+            a01 = _maybe_normalize_16bit_float(arr, name=os.path.basename(path))
+            if a01 is not arr:
+                arr = np.ascontiguousarray(a01, dtype=np.float32)
+                self.update_status(
+                    f"  🛡️ {os.path.basename(path)} holds 16-bit counts (ADU); "
+                    f"scaled to 0-1 for the flats.")
             is_color = (arr.ndim == 3 and arr.shape[-1] == 3)
             return arr, is_color
 
@@ -26147,11 +26163,7 @@ class StackingSuiteDialog(QDialog):
             file_list = plan["file_list"]
             dark_entry = dark_cache.get(plan["dark_path"]) if plan["dark_path"] else None
             dark_arr = dark_entry[0] if dark_entry else None
-
-            # Scale subtractor: prefer dark; for mono/bayer, fall back to bias
-            scale_sub = dark_arr
-            if scale_sub is None and plan["is_bayer"] and master_bias is not None:
-                scale_sub = master_bias
+            bias_arr = master_bias
 
             try:
                 sources = _open_mmimages_parallel(file_list, open_workers)
@@ -26161,6 +26173,25 @@ class StackingSuiteDialog(QDialog):
                 sources, file_list, plan["H"], plan["W"], plan["C"])
             if not sources:
                 return {"sources": [], "files": file_list, "odd": odd}
+
+            # SASPRO_FLAT_DARK_UNITS_V1 -- the dark and bias are on the 0..1
+            # scale (the units guard where they are loaded), and so is every
+            # integer flat. Flats stored as FLOAT counts are the one case left
+            # in ADU: take the subtractors to them, never the other way round.
+            units_note = None
+            if (dark_arr is not None or bias_arr is not None) and _frames_hold_adu(
+                    sources[0], plan["H"], plan["W"]):
+                if dark_arr is not None:
+                    dark_arr = dark_arr * np.float32(65535.0)
+                if bias_arr is not None:
+                    bias_arr = bias_arr * np.float32(65535.0)
+                units_note = ("ℹ️ These flats are stored as floating-point counts (ADU); "
+                              "the master dark / bias is scaled ×65535 to match them.")
+
+            # Scale subtractor: prefer dark; for mono/bayer, fall back to bias
+            scale_sub = dark_arr
+            if scale_sub is None and plan["is_bayer"] and bias_arr is not None:
+                scale_sub = bias_arr
 
             try:
                 if plan["is_bayer"]:
@@ -26178,6 +26209,7 @@ class StackingSuiteDialog(QDialog):
                 return {"error": f"scale estimation failed: {e}"}
 
             return {"scales": scales, "sources": sources, "dark_arr": dark_arr,
+                    "bias_arr": bias_arr, "units_note": units_note,
                     "files": file_list, "odd": odd}
 
         def _submit_prep(idx: int):
@@ -26275,6 +26307,9 @@ class StackingSuiteDialog(QDialog):
                 N         = len(file_list)
                 scales   = prep["scales"]
                 dark_arr = prep["dark_arr"]
+                bias_arr = prep.get("bias_arr", master_bias)
+                if prep.get("units_note"):
+                    self.update_status(prep["units_note"])
                 live_sources[:] = sources
                 if pd.cancelled:
                     self.update_status("⛔ Master Flat creation cancelled.")
@@ -26311,8 +26346,8 @@ class StackingSuiteDialog(QDialog):
                 # Choose tile-time subtractor (same precedence as before:
                 # dark preferred, bias fallback for mono/bayer).
                 tile_subtractor = dark_arr
-                if tile_subtractor is None and is_bayer_group and master_bias is not None:
-                    tile_subtractor = master_bias
+                if tile_subtractor is None and is_bayer_group and bias_arr is not None:
+                    tile_subtractor = bias_arr
 
                 # Reducer selection
                 algo_name, params, cpu_label = _select_reducer("flat", N)
@@ -30173,6 +30208,10 @@ class StackingSuiteDialog(QDialog):
         except Exception:
             exp_tol  = int(self.settings.value("stacking/exposure_tolerance", 0))
             gain_tol = int(self.settings.value("stacking/gain_tolerance",     10))
+        # SASPRO_EXPWEIGHT_OWN_EXPOSURE_V1: with an Exposure Tolerance one group
+        # can hold several exposures, so its key no longer says what a frame's
+        # own exposure is (_exposure_factors_for_frames).
+        self._exposure_tolerance_on = exp_tol > 0
 
         if exp_tol > 0 or gain_tol > 0:
             # stacking_master_plan.merge_groups: the merge the Image Integration
@@ -32094,12 +32133,16 @@ class StackingSuiteDialog(QDialog):
     def _exposure_factors_for_frames(self, frames: list[str]) -> tuple[dict[str, float], float]:
         """Compute per-frame linear exposure weighting factors over a group.
 
-        Pulls each frame's exposure from the group key it already sits under
-        in ``self.light_files`` (keys look like
-        ``("Ha - 300s (4144x2822)", session)``) — no FITS header re-reads,
-        because that information was already parsed and used to group these
-        frames in the first place. Returns ``(factors, max_exp)`` where
-        ``factors[fp] = exp(fp) / max_exp`` clamped to ``(1e-4, 1.0]``.
+        Each frame's exposure is its own: the value the Image Integration
+        list read from its header (``self._frame_exposure_s``, filled by
+        ``populate_calibrated_lights``). A frame the list does not know (the
+        run swapped its path for a prepared copy) has its header read once
+        when an Exposure Tolerance is set; otherwise, and as the last resort,
+        the exposure comes from the group key it sits under in
+        ``self.light_files`` (``("Ha - 300s (4144x2822)", session)``), which
+        is exact when no tolerance joined exposures. Returns
+        ``(factors, max_exp)`` where ``factors[fp] = exp(fp) / max_exp``
+        clamped to ``(1e-4, 1.0]``.
 
         A frame that can't be matched back to a group — or whose group key
         has a non-numeric exposure token like ``"Unknown"`` — maps to a
@@ -32157,11 +32200,32 @@ class StackingSuiteDialog(QDialog):
             os.path.normcase(os.path.normpath(p)): e for p, e in path_exp.items()
         }
 
+        # SASPRO_EXPWEIGHT_OWN_EXPOSURE_V1 -- a group key is the wrong place to
+        # read a frame's exposure once an Exposure Tolerance is set: the list
+        # names a row after the first exposure that opened it and files every
+        # frame within the tolerance under it, so 180 s and 360 s subs stacked
+        # together all read 360 s and every factor came out 1.0 -- in the one
+        # case this weighting exists for (NH Astro, 2026-12-28). So a frame's
+        # own exposure comes first: the one the list read from its header
+        # (populate_calibrated_lights); for a path the list does not know,
+        # while a tolerance is set, its header. The key is the last resort.
+        _own = getattr(self, "_frame_exposure_s", None)
+        if not isinstance(_own, dict):
+            _own = {}
+        _keys_can_lie = bool(getattr(self, "_exposure_tolerance_on", False))
+
         exps: dict[str, float] = {}
         for fp in frames:
-            e = path_exp.get(fp)
-            if e is None:
-                e = path_exp_nc.get(os.path.normcase(os.path.normpath(fp)), 0.0)
+            nc = MP.path_key(fp)
+            e = _own.get(nc)
+            if not e and _keys_can_lie:
+                e = _header_exposure_s(fp)
+                if e:
+                    _own[nc] = e
+            if not e:
+                e = path_exp.get(fp)
+                if e is None:
+                    e = path_exp_nc.get(nc, 0.0)
             exps[fp] = float(e) if e and e > 0.0 else 0.0
 
         valid = [e for e in exps.values() if e > 0.0]
@@ -33818,6 +33882,10 @@ class StackingSuiteDialog(QDialog):
                     "if that's not what you want."
                 )
 
+            # SASPRO_WEIGHTS_LOG_LINES_V1: which line of `dbg` is which frame's.
+            # The values added at the end were put on lines 1, 2, 3..., which is
+            # one line early as soon as an "Exposure scaling" line stands first.
+            _dbg_line = {}
             raw_scores = {}
             for fp in measured_frames:
                 info = star_counts.get(fp, {"count": 0, "eccentricity": 1.0})
@@ -33834,6 +33902,7 @@ class StackingSuiteDialog(QDialog):
                 exp_f = float(_exp_factors.get(fp, 1.0))
                 scaled_w = raw_w * exp_f
                 raw_scores[fp] = scaled_w
+                _dbg_line[fp] = len(dbg)
                 dbg.append(
                     f"📂 {os.path.basename(fp)} → StarCount={int(c)}, Ecc={ecc:.4f}, "
                     f"Bg={bg:.4f}, FWHM~{fwhm:.2f}, "
@@ -33860,9 +33929,8 @@ class StackingSuiteDialog(QDialog):
 
             # Append the final (normalized) weight to each debug line so the log
             # shows both the raw score and what actually feeds integration.
-            for i, fp in enumerate(measured_frames, start=1):
-                if i < len(dbg):
-                    dbg[i] += f"  →  Normalized={self.frame_weights.get(fp, 0.0):.4f}"
+            for fp, i in _dbg_line.items():
+                dbg[i] += f"  →  Normalized={self.frame_weights.get(fp, 0.0):.4f}"
             self.update_status(self.tr("\n".join(dbg)))
 
             self.update_status((f"⚖️ Frame weights computed: "
@@ -44142,6 +44210,7 @@ class StackingSuiteDialog(QDialog):
                     "the shorter-exposure subs."
                 )
 
+            _dbg_line = {}          # SASPRO_WEIGHTS_LOG_LINES_V1 (see the Register path)
             for fp in measured_frames:
                 c   = star_counts[fp]["count"]
                 ecc = star_counts[fp]["eccentricity"]
@@ -44162,6 +44231,7 @@ class StackingSuiteDialog(QDialog):
                 scaled_w = raw_w * exp_f
 
                 self.frame_weights[fp] = scaled_w
+                _dbg_line[fp] = len(dbg)
                 dbg.append(
                     f"📂 {os.path.basename(fp)} → StarCount={c}, Ecc={ecc:.4f}, "
                     f"Bg={bg:.4f}, FWHM~{fwhm:.2f}, "
@@ -44201,9 +44271,8 @@ class StackingSuiteDialog(QDialog):
             # Append the final (normalized) weight to each debug line so the
             # log shows both the raw score and what actually feeds integration
             # — identical field layout to the Register-and-Integrate path.
-            for i, fp in enumerate(measured_frames, start=1):
-                if i < len(dbg):
-                    dbg[i] += f"  →  Normalized={self.frame_weights.get(fp, 0.0):.4f}"
+            for fp, i in _dbg_line.items():
+                dbg[i] += f"  →  Normalized={self.frame_weights.get(fp, 0.0):.4f}"
             self.update_status(self.tr("\n".join(dbg)))
 
             self.update_status("✅ Frame weights computed!")

@@ -1118,6 +1118,34 @@ class CosmicClarityDialogPro(QDialog):
             "spikes stay straight out to their tips. The bright part of a spike is sharpened as "
             "usual. For linear images; when no spikes are found, nothing changes."))
         sh.addWidget(self.chk_ai5_spike, 9, 0, 1, 2)
+        # Cosmic Clarity 5: Standard or Lite, for Correct and for Sharpen (Frank 2026-12-29: "we need the
+        # option for correct and sharpen obviously"). Each row takes an AI4 row's place in the grid (the
+        # Correction Model and Sharpening Mode rows, never shown with AI5), and is shown only where its Lite
+        # model is on this computer and the run uses that network (_apply_ai5_visibility).
+        self.lbl_ai5_correct_model = QLabel(self.tr("Correct Model:"))
+        self.cmb_ai5_correct_model = QComboBox()
+        self.lbl_ai5_sharpen_model = QLabel(self.tr("Sharpen Model:"))
+        self.cmb_ai5_sharpen_model = QComboBox()
+        for _cmb in (self.cmb_ai5_correct_model, self.cmb_ai5_sharpen_model):
+            _cmb.addItem(self.tr("Standard"), "standard")
+            _cmb.addItem(self.tr("Lite (faster)"), "lite")
+        tip = self.tr(
+            "Standard: the full Cosmic Clarity 5 Correct model.\n"
+            "Lite: a smaller, faster model for slower computers (the network takes under half the time "
+            "on a CPU). It corrects less than Standard: strongly stretched corner stars come out less "
+            "round, and bright stars a little dimmer at the centre.")
+        self.lbl_ai5_correct_model.setToolTip(tip)
+        self.cmb_ai5_correct_model.setToolTip(tip)
+        tip = self.tr(
+            "Standard: the full Cosmic Clarity 5 Sharpen model.\n"
+            "Lite: a smaller, faster model for slower computers (the network takes under half the time "
+            "on a CPU). Stars are sharpened as by Standard; nebula and galaxy detail a little less.")
+        self.lbl_ai5_sharpen_model.setToolTip(tip)
+        self.cmb_ai5_sharpen_model.setToolTip(tip)
+        sh.addWidget(self.lbl_ai5_correct_model, 1, 0)
+        sh.addWidget(self.cmb_ai5_correct_model, 1, 1)
+        sh.addWidget(self.lbl_ai5_sharpen_model, 2, 0)
+        sh.addWidget(self.cmb_ai5_sharpen_model, 2, 1)
         # The amount sliders' tooltips, per generation (_apply_ai5_visibility swaps them).
         self._tip_amt_ai4 = (self.sld_st_amt.toolTip(), self.sld_nst_amt.toolTip())
         self._tip_amt_ai5 = (
@@ -1199,6 +1227,21 @@ class CosmicClarityDialogPro(QDialog):
         dn.addWidget(self.lbl_dn_model, 4, 0)
         dn.addWidget(self.cmb_dn_model, 4, 1, 1, 2)
 
+        # Cosmic Clarity 5: Standard or Lite. The row takes the AI4 row's place (never both shown), and only
+        # where the Lite model is on this computer (_apply_ai5_visibility). Lite has the Normal option only.
+        self.lbl_ai5_dn_model = QLabel(self.tr("Denoise Model:"))
+        self.cmb_ai5_dn_model = QComboBox()
+        self.cmb_ai5_dn_model.addItem(self.tr("Standard"), "standard")
+        self.cmb_ai5_dn_model.addItem(self.tr("Lite (faster)"), "lite")
+        tip = self.tr(
+            "Standard: the full Cosmic Clarity 5 Denoise models, with every Denoise Option.\n"
+            "Lite: a smaller, faster model for slower computers (about twice as fast on a CPU). "
+            "It has the Normal and Luminance / Color options only.")
+        self.lbl_ai5_dn_model.setToolTip(tip)
+        self.cmb_ai5_dn_model.setToolTip(tip)
+        dn.addWidget(self.lbl_ai5_dn_model, 4, 0)
+        dn.addWidget(self.cmb_ai5_dn_model, 4, 1, 1, 2)
+
         self.chk_dn_compat = QCheckBox(self.tr("GPU Compatibility Mode (slower, safer)"))
         self.chk_dn_compat.setToolTip(self.tr(
             "Uses safer inference settings for Cosmic Clarity processing.\n"
@@ -1213,6 +1256,10 @@ class CosmicClarityDialogPro(QDialog):
         for _lab, _key, _note in (
                 (self.tr("Normal"), "normal",
                  self.tr("Removes ordinary noise. Large-scale brightness is left exactly as it is.")),
+                # Frank 2026-12-29: Normal has one amount; the two amounts it had are this option (the same run)
+                (self.tr("Luminance / Color"), "lumcolor",
+                 self.tr("The same as Normal, with separate amounts for brightness (luminance) noise "
+                         "and color noise.")),
                 (self.tr("Banding"), "banding",
                  self.tr("Removes only banding that runs along whole rows or whole columns of the "
                          "image. The noise itself is left; run Normal for that.")),
@@ -1296,6 +1343,8 @@ class CosmicClarityDialogPro(QDialog):
             self.tr("How much of the brightness noise that was found is removed: 1 = all of it, 0 = none."),
             self.tr("How much of the color noise that was found is removed: 1 = all of it, 0 = none. "
                     "Not used on a mono image."))
+        self._tip_dn_one = self.tr("How much of the noise that was found is removed: 1 = all of it, 0 = none. "
+                                   "For separate brightness and color amounts choose Luminance / Color.")
  
         dn.setColumnStretch(1, 1)
         left_col.addWidget(grp_dn)
@@ -1728,7 +1777,7 @@ class CosmicClarityDialogPro(QDialog):
         self._psf_label()
         self._on_st_amt(self.sld_st_amt.value())
         self._on_nst_amt(self.sld_nst_amt.value())
-        self.lbl_dn_lum.setText(self.tr("Luminance Denoise (0–1): {0:.2f}").format(self.sld_dn_lum.value()/100))
+        self.lbl_dn_lum.setText(self._dn_lum_text(self.sld_dn_lum.value()))
         self.lbl_dn_col.setText(self.tr("Color Denoise (0–1): {0:.2f}").format(self.sld_dn_col.value()/100))
         tm = self.sld_target_median.value()
         self.lbl_target_median.setText(self.tr("Target Median (0.01–0.50): {0:.2f}").format(tm/100))
@@ -1768,7 +1817,7 @@ class CosmicClarityDialogPro(QDialog):
         self.sld_psf.valueChanged.connect(self._psf_label)
         self.sld_st_amt.valueChanged.connect(self._on_st_amt)
         self.sld_nst_amt.valueChanged.connect(self._on_nst_amt)
-        self.sld_dn_lum.valueChanged.connect(lambda v: self.lbl_dn_lum.setText(self.tr("Luminance Denoise (0–1): {0:.2f}").format(v/100)))
+        self.sld_dn_lum.valueChanged.connect(lambda v: self.lbl_dn_lum.setText(self._dn_lum_text(v)))
         self.sld_dn_col.valueChanged.connect(lambda v: self.lbl_dn_col.setText(self.tr("Color Denoise (0–1): {0:.2f}").format(v/100)))
         self.sld_target_median.valueChanged.connect(self._on_target_median)
         self.chk_temp_stretch.toggled.connect(self._temp_stretch_changed)
@@ -1814,7 +1863,11 @@ class CosmicClarityDialogPro(QDialog):
         self.ai_picker.set_saving(not self._headless)
         self.ai_picker.changed.connect(self._ai_version_changed)
         self.cmb_ai5_dn.currentIndexChanged.connect(self._mode_changed)
+        self.cmb_ai5_dn_model.currentIndexChanged.connect(self._mode_changed)
         for _sig in ((self.chk_ai5_spike.toggled, self.cmb_ai5_dn.currentIndexChanged,
+                      self.cmb_ai5_dn_model.currentIndexChanged,
+                      self.cmb_ai5_correct_model.currentIndexChanged,
+                      self.cmb_ai5_sharpen_model.currentIndexChanged,
                       self.sp_ai5_scale.valueChanged, self.sp_ai5_snr.valueChanged,
                       self.sld_dust_strength.valueChanged, self.cmb_dust_corr.currentIndexChanged,
                       self.chk_dust_map.toggled, self.sld_sr_grain.valueChanged,
@@ -1953,6 +2006,13 @@ class CosmicClarityDialogPro(QDialog):
         self.lbl_target_median.setEnabled(bool(checked))
         self.sld_target_median.setEnabled(bool(checked))
         self._save_cc_ui_settings()
+
+    def _dn_lum_text(self, v: int) -> str:
+        """The first Denoise slider's label. Cosmic Clarity 5's Normal option has one amount for the whole image
+        (_apply_ai5_visibility sets _dn_one_amount); everywhere else the slider is the luminance amount."""
+        if getattr(self, "_dn_one_amount", False):
+            return self.tr("Denoise Strength (0–1): {0:.2f}").format(int(v) / 100)
+        return self.tr("Luminance Denoise (0–1): {0:.2f}").format(int(v) / 100)
 
     def _dn_link_follow(self, other: QSlider, v: int):
         """Link box ticked: the other Denoise amount takes the value just set."""
@@ -2220,7 +2280,8 @@ class CosmicClarityDialogPro(QDialog):
     def _load_ai5_settings(self):
         """The saved Cosmic Clarity 5 settings (signals blocked: nothing saves while loading)."""
         s = QSettings()
-        widgets = [self.chk_ai5_spike, self.cmb_ai5_dn, self.sp_ai5_scale, self.sp_ai5_snr,
+        widgets = [self.chk_ai5_spike, self.cmb_ai5_dn, self.cmb_ai5_dn_model, self.sp_ai5_scale, self.sp_ai5_snr,
+                   self.cmb_ai5_correct_model, self.cmb_ai5_sharpen_model,
                    self.sld_dust_strength, self.cmb_dust_corr, self.chk_dust_map, self.sld_sr_grain,
                    self.cmb_pl_blur, self.sp_pl_px, self.sld_pl_amount]
         for w in widgets:
@@ -2235,8 +2296,21 @@ class CosmicClarityDialogPro(QDialog):
                     return default
 
             self.chk_ai5_spike.setChecked(s.value("cc/ai5_spike_rule", True, type=bool))
-            self.cmb_ai5_dn.setCurrentIndex(max(0, self.cmb_ai5_dn.findData(
-                str(s.value("cc/ai5_denoise_mode", "normal")))))
+            self.cmb_ai5_correct_model.setCurrentIndex(
+                1 if s.value("cc/ai5_correct_lite", False, type=bool) else 0)
+            self.cmb_ai5_sharpen_model.setCurrentIndex(
+                1 if s.value("cc/ai5_sharpen_lite", False, type=bool) else 0)
+            _opt = str(s.value("cc/ai5_denoise_mode", "normal"))
+            # Normal has one amount since 2026-12-29. Settings saved before that with two different amounts
+            # under Normal open as Luminance / Color: the same run, nothing a user set is lost.
+            try:
+                if (_opt == "normal" and not s.contains("cc/ai5_denoise_one_amount")
+                        and int(s.value("cc/denoise_luma", 50)) != int(s.value("cc/denoise_color", 50))):
+                    _opt = "lumcolor"
+            except Exception:
+                pass
+            self.cmb_ai5_dn.setCurrentIndex(max(0, self.cmb_ai5_dn.findData(_opt)))
+            self.cmb_ai5_dn_model.setCurrentIndex(1 if s.value("cc/ai5_denoise_lite", False, type=bool) else 0)
             for key, sld in self._ai5_freq.items():
                 sld.setValue(int(round(_f("cc/ai5_dn_" + key, 1.0, 0.0, 1.0) * 100)))
             self.sp_ai5_scale.setValue(_f("cc/ai5_dn_scale", 6.0, 1.5, 32.0))
@@ -2262,7 +2336,11 @@ class CosmicClarityDialogPro(QDialog):
             return          # a shortcut or script run never changes the user's saved settings
         s = QSettings()
         s.setValue("cc/ai5_spike_rule", self.chk_ai5_spike.isChecked())
+        s.setValue("cc/ai5_correct_lite", self.cmb_ai5_correct_model.currentData() == "lite")
+        s.setValue("cc/ai5_sharpen_lite", self.cmb_ai5_sharpen_model.currentData() == "lite")
         s.setValue("cc/ai5_denoise_mode", str(self.cmb_ai5_dn.currentData()))
+        s.setValue("cc/ai5_denoise_one_amount", True)   # saved by a version whose Normal has one amount
+        s.setValue("cc/ai5_denoise_lite", self.cmb_ai5_dn_model.currentData() == "lite")
         for key, sld in self._ai5_freq.items():
             s.setValue("cc/ai5_dn_" + key, sld.value() / 100.0)
         s.setValue("cc/ai5_dn_scale", float(self.sp_ai5_scale.value()))
@@ -2274,6 +2352,30 @@ class CosmicClarityDialogPro(QDialog):
         s.setValue("cc/ai5_pl_blur", str(self.cmb_pl_blur.currentData()))
         s.setValue("cc/ai5_pl_px", float(self.sp_pl_px.value()))
         s.setValue("cc/ai5_pl_amount", self.sld_pl_amount.value() / 100.0)
+
+    def _ai5_lite_on(self) -> bool:
+        """Cosmic Clarity 5 Denoise runs its Lite model: it is chosen, and it is on this computer."""
+        return bool(self.cmb_ai5_dn_model.currentData() == "lite" and _ai5_model_here("denoise_lite"))
+
+    def _ai5_sh_lite(self, kind: str) -> bool:
+        """Cosmic Clarity 5 runs its Lite Correct / Lite Sharpen model (kind 'correct' / 'sharpen'): it is
+        chosen, and it is on this computer."""
+        cmb = self.cmb_ai5_correct_model if kind == "correct" else self.cmb_ai5_sharpen_model
+        return bool(cmb.currentData() == "lite" and _ai5_model_here(kind + "_lite"))
+
+    def _ai5_dn_only_normal(self, only: bool):
+        """The Lite model has the Normal run only (Frank 2026-12-28: "we disable banding/freq/walking if
+        they select LITE"): those options are greyed out in the list, and Normal is chosen when one of
+        them was. Luminance / Color is the Normal run with its two amounts apart, so it stays."""
+        model = self.cmb_ai5_dn.model()
+        for i in range(self.cmb_ai5_dn.count()):
+            item = model.item(i) if hasattr(model, "item") else None
+            if item is not None:
+                item.setEnabled((not only) or self.cmb_ai5_dn.itemData(i) in ("normal", "lumcolor"))
+        if only and self.cmb_ai5_dn.currentData() not in ("normal", "lumcolor"):
+            self.cmb_ai5_dn.blockSignals(True)          # called inside _mode_changed: no second pass
+            self.cmb_ai5_dn.setCurrentIndex(max(0, self.cmb_ai5_dn.findData("normal")))
+            self.cmb_ai5_dn.blockSignals(False)
 
     def _apply_ai5_visibility(self, idx: int):
         """After _mode_changed's AI4 layout: what Cosmic Clarity 5 shows in its place. AI5 takes
@@ -2298,23 +2400,43 @@ class CosmicClarityDialogPro(QDialog):
             for w in (self.lbl_st_amt, self.sld_st_amt, self.lbl_nst_amt, self.sld_nst_amt):
                 w.setVisible(not correct_only)
         self.chk_ai5_spike.setVisible(ai5_sh)   # Correct Only runs the far-spike rule too (12-19)
+        # Standard or Lite, for each network this run uses, where its Lite model is on this computer
+        c_lite = ai5_sh and not self.rb_sharpen_only.isChecked() and _ai5_model_here("correct_lite")
+        s_lite = ai5_sh and not correct_only and _ai5_model_here("sharpen_lite")
+        for w in (self.lbl_ai5_correct_model, self.cmb_ai5_correct_model):
+            w.setVisible(c_lite)
+        for w in (self.lbl_ai5_sharpen_model, self.cmb_ai5_sharpen_model):
+            w.setVisible(s_lite)
         tips = self._tip_amt_ai5 if ai5_sh else self._tip_amt_ai4
         for w in (self.lbl_st_amt, self.sld_st_amt):
             w.setToolTip(tips[0])
         for w in (self.lbl_nst_amt, self.sld_nst_amt):
             w.setToolTip(tips[1])
 
+        # Standard or Lite: offered where the Lite model is on this computer; Lite leaves Normal only
+        lite_here = ai5_dn and _ai5_model_here("denoise_lite")
+        for w in (self.lbl_ai5_dn_model, self.cmb_ai5_dn_model):
+            w.setVisible(lite_here)
+        lite = lite_here and self.cmb_ai5_dn_model.currentData() == "lite"
+        self._ai5_dn_only_normal(lite)
         opt = str(self.cmb_ai5_dn.currentData())
+        one = bool(ai5_dn and opt == "normal")          # Normal: one amount for the whole image
+        self._dn_one_amount = one
         if ai5_dn:
             for w in (self.lbl_dn_mode, self.cmb_dn_mode, self.chk_dn_sep,
                       self.cmb_dn_model, self.lbl_dn_model):
                 w.setVisible(False)
-            for w in (self.lbl_dn_lum, self.sld_dn_lum, self.lbl_dn_col, self.sld_dn_col,
-                      self.chk_dn_link):
-                w.setVisible(opt in ("normal", "walking"))      # Banding has no amounts; Frequency has four
-            self.lbl_ai5_dn_note.setText(self._ai5_dn_notes.get(opt, ""))
+            for w in (self.lbl_dn_lum, self.sld_dn_lum):        # Banding has no amounts; Frequency has four
+                w.setVisible(opt in ("normal", "lumcolor", "walking"))
+            for w in (self.lbl_dn_col, self.sld_dn_col, self.chk_dn_link):
+                w.setVisible(opt in ("lumcolor", "walking"))
+            note = self._ai5_dn_notes.get(opt, "")
+            if lite:
+                note += " " + self.tr("The Lite model has the Normal and Luminance / Color options only.")
+            self.lbl_ai5_dn_note.setText(note)
+        self.lbl_dn_lum.setText(self._dn_lum_text(self.sld_dn_lum.value()))
         # (The color amount's tooltip is set in _update_denoise_dependent_ui.)
-        tip = self._tip_dn_ai5[0] if ai5_dn else self._tip_dn_lum_ai4
+        tip = (self._tip_dn_one if one else self._tip_dn_ai5[0]) if ai5_dn else self._tip_dn_lum_ai4
         for w in (self.lbl_dn_lum, self.sld_dn_lum):
             w.setToolTip(tip)
         for w in (self.lbl_ai5_dn, self.cmb_ai5_dn, self.lbl_ai5_dn_note):
@@ -3046,6 +3168,12 @@ class CosmicClarityDialogPro(QDialog):
             self.ai_picker.set_ai5(str(p.get("ai_version") or "AI4").strip().upper() == "AI5")
         if _has("ai5_spike_rule"):
             self.chk_ai5_spike.setChecked(bool(p.get("ai5_spike_rule", True)))
+        if _has("ai5_correct_lite"):
+            self.cmb_ai5_correct_model.setCurrentIndex(1 if bool(p.get("ai5_correct_lite", False)) else 0)
+        if _has("ai5_sharpen_lite"):
+            self.cmb_ai5_sharpen_model.setCurrentIndex(1 if bool(p.get("ai5_sharpen_lite", False)) else 0)
+        if _has("ai5_denoise_lite"):        # before the option: Lite holds the option at Normal
+            self.cmb_ai5_dn_model.setCurrentIndex(1 if bool(p.get("ai5_denoise_lite", False)) else 0)
         if _has("ai5_denoise_mode"):
             self.cmb_ai5_dn.setCurrentIndex(max(0, self.cmb_ai5_dn.findData(
                 str(p.get("ai5_denoise_mode", "normal")))))
@@ -3113,6 +3241,10 @@ class CosmicClarityDialogPro(QDialog):
         _dn_c = int(max(0, min(100, round(float(p.get("denoise_color",0.5))*100))))
         if _dn_l != _dn_c:
             self.chk_dn_link.setChecked(False)      # the preset's two amounts differ: keep both
+            # ... and under Cosmic Clarity 5's Normal (a preset saved before Normal had one amount) they are
+            # the Luminance / Color option: the same run
+            if str(p.get("ai5_denoise_mode", "")) == "normal":
+                self.cmb_ai5_dn.setCurrentIndex(max(0, self.cmb_ai5_dn.findData("lumcolor")))
         self.sld_dn_lum.setValue(_dn_l)
         self.sld_dn_col.setValue(_dn_c)
         # Denoise model variant
@@ -3195,6 +3327,8 @@ class CosmicClarityDialogPro(QDialog):
                     ) if (getattr(self, "_correct_available", False) or ai5) else "sharpen_only"
                 ),
                 "ai5_spike_rule": self.chk_ai5_spike.isChecked(),
+                "ai5_correct_lite": self._ai5_sh_lite("correct"),
+                "ai5_sharpen_lite": self._ai5_sh_lite("sharpen"),
 
                 # sharpen compatibility controls
                 "sharpen_execution_mode": "compatibility" if compat else "auto",
@@ -3204,11 +3338,14 @@ class CosmicClarityDialogPro(QDialog):
         # Denoise / Both block
         if mode in ("denoise", "both"):
             dn_model = self.cmb_dn_model.currentText()
+            # Cosmic Clarity 5, Normal: one amount for the whole image, so both keys carry it
+            _one = bool(self._ai5_active() and str(self.cmb_ai5_dn.currentData()) == "normal")
             preset.update({
                 "denoise_luma": self.sld_dn_lum.value() / 100.0,
-                "denoise_color": self.sld_dn_col.value() / 100.0,
+                "denoise_color": (self.sld_dn_lum if _one else self.sld_dn_col).value() / 100.0,
                 # Cosmic Clarity 5 Denoise: the option, and the Frequency option's own amounts
                 "ai5_denoise_mode": str(self.cmb_ai5_dn.currentData()),
+                "ai5_denoise_lite": self._ai5_lite_on(),
                 "ai5_dn_fine_luma": self._ai5_freq["fine_luma"].value() / 100.0,
                 "ai5_dn_coarse_luma": self._ai5_freq["coarse_luma"].value() / 100.0,
                 "ai5_dn_fine_color": self._ai5_freq["fine_color"].value() / 100.0,

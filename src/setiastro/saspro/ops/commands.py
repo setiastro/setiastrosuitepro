@@ -1971,10 +1971,20 @@ register(CommandSpec(
         # --- Cosmic Clarity 5 (AI5) presets; the defaults are the dialog's ---
         PresetSpec("ai5_spike_rule", "bool", default=True,
                    desc="AI5 sharpen: keep the faint far ends of diffraction spikes as they are."),
+        PresetSpec("ai5_correct_lite", "bool", default=False,
+                   desc="AI5 sharpen: the Lite correct model (smaller and faster, for slower computers; it "
+                        "corrects less). Where it is not installed, the standard model runs."),
+        PresetSpec("ai5_sharpen_lite", "bool", default=False,
+                   desc="AI5 sharpen: the Lite sharpen model (smaller and faster, for slower computers). "
+                        "Where it is not installed, the standard model runs."),
         PresetSpec("ai5_denoise_mode", "enum", default="normal",
-                   enum=["normal", "banding", "freq", "walking"],
-                   desc="AI5 denoise option: normal noise, whole-row / whole-column banding, "
-                        "fine / coarse by separate amounts, or walking noise."),
+                   enum=["normal", "lumcolor", "banding", "freq", "walking"],
+                   desc="AI5 denoise option: normal noise (one amount: give denoise_luma and denoise_color the "
+                        "same value), lumcolor (the same with the two amounts apart), whole-row / whole-column "
+                        "banding, fine / coarse by separate amounts, or walking noise."),
+        PresetSpec("ai5_denoise_lite", "bool", default=False,
+                   desc="AI5 denoise: the Lite model (smaller and faster, for slower computers). "
+                        "It has the normal and lumcolor options only."),
         PresetSpec("ai5_dn_fine_luma", "float", default=1.0, min=0.0, max=1.0,
                    desc="AI5 denoise, freq option: share of fine luminance noise removed."),
         PresetSpec("ai5_dn_coarse_luma", "float", default=1.0, min=0.0, max=1.0,

@@ -30261,6 +30261,70 @@ separador entre las partes.</translation>
       <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
       <translation>SASpro tiene la versión CPU de PyTorch, que no puede usar su tarjeta gráfica. Se sustituye cuando SASpro se reinicia: la versión CPU se elimina al iniciarse SASpro y luego la versión GPU (unos 2.5 GB) se instala en segundo plano. Reinicie SASpro una vez más cuando termine.</translation>
     </message>
+    <message>
+      <source>Zoom</source>
+      <translation>Zoom</translation>
+    </message>
+    <message>
+      <source>Pan (pinch to zoom)</source>
+      <translation>Mover (pellizcar para hacer zoom)</translation>
+    </message>
+    <message>
+      <source>Trackpad / Magic Mouse scrolling:</source>
+      <translation>Desplazamiento con trackpad / Magic Mouse:</translation>
+    </message>
+    <message>
+      <source>Touchpad scrolling:</source>
+      <translation>Desplazamiento con el panel táctil:</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a trackpad, or scrolling on a Magic Mouse, does
+in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Cmd while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>Qué hace el desplazamiento con dos dedos en un trackpad, o el desplazamiento con una Magic Mouse,
+en las ventanas de imagen y las vistas previas de las herramientas.
+Zoom: el desplazamiento hace zoom. Arrastre la imagen para moverla.
+Mover: el desplazamiento mueve la imagen. Pellizque, o mantenga pulsado Cmd mientras se desplaza, para hacer zoom.
+La rueda del ratón siempre hace zoom.</translation>
+    </message>
+    <message>
+      <source>What two-finger scrolling on a touchpad does in image windows and tool previews.
+Zoom: scrolling zooms. Drag the image to move it.
+Pan: scrolling moves the image. Pinch, or hold Ctrl while scrolling, to zoom.
+A mouse wheel always zooms.</source>
+      <translation>Qué hace el desplazamiento con dos dedos en un panel táctil en las ventanas de imagen y las vistas previas de las herramientas.
+Zoom: el desplazamiento hace zoom. Arrastre la imagen para moverla.
+Mover: el desplazamiento mueve la imagen. Pellizque, o mantenga pulsado Ctrl mientras se desplaza, para hacer zoom.
+La rueda del ratón siempre hace zoom.</translation>
+    </message>
+    <message>
+      <source>Mouse wheel changes values:</source>
+      <translation>La rueda del ratón cambia valores:</translation>
+    </message>
+    <message>
+      <source>After clicking the control</source>
+      <translation>Después de hacer clic en el control</translation>
+    </message>
+    <message>
+      <source>Whenever the pointer is over it</source>
+      <translation>Siempre que el puntero esté encima</translation>
+    </message>
+    <message>
+      <source>What the mouse wheel does over a number box, drop-down list or slider.
+After clicking the control: the wheel changes the value only once you have clicked
+the control (or reached it with Tab). Until then it scrolls the panel, so scrolling
+past a setting can't change it.
+Whenever the pointer is over it: the wheel changes any control under the pointer,
+as in earlier versions.</source>
+      <translation>Qué hace la rueda del ratón sobre un campo numérico, una lista desplegable o un control deslizante.
+Después de hacer clic en el control: la rueda cambia el valor solo cuando usted ha hecho clic
+en el control (o ha llegado a él con Tab). Hasta entonces desplaza el panel, de modo que
+desplazarse por encima de un ajuste no puede cambiarlo.
+Siempre que el puntero esté encima: la rueda cambia cualquier control que esté bajo el puntero,
+como en versiones anteriores.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -46461,6 +46525,42 @@ La búsqueda de cuerpos menores, la búsqueda profunda en VizieR y la ampliació
       <source>— (no image loaded)</source>
       <translation>— (ninguna imagen cargada)</translation>
     </message>
+    <message>
+      <source>  ·  {0} left out (parallax under 5σ)</source>
+      <translation>  ·  {0} omitidas (paralaje menor de 5σ)</translation>
+    </message>
+    <message>
+      <source>Absolute G magnitude</source>
+      <translation>Magnitud absoluta G</translation>
+    </message>
+    <message>
+      <source>Absolute G magnitude (mag)</source>
+      <translation>Magnitud absoluta G (mag)</translation>
+    </message>
+    <message>
+      <source>BP − RP colour</source>
+      <translation>Color BP − RP</translation>
+    </message>
+    <message>
+      <source>BP − RP colour (mag)</source>
+      <translation>Color BP − RP (mag)</translation>
+    </message>
+    <message>
+      <source>Giants</source>
+      <translation>Gigantes</translation>
+    </message>
+    <message>
+      <source>Hertzsprung–Russell Diagram (Gaia)  ·  {0} stars  ·  colour from Gaia {1} / XP {2} / catalog {3}</source>
+      <translation>Diagrama de Hertzsprung–Russell (Gaia)  ·  {0} estrellas  ·  color de Gaia {1} / XP {2} / catálogo {3}</translation>
+    </message>
+    <message>
+      <source>Main sequence</source>
+      <translation>Secuencia principal</translation>
+    </message>
+    <message>
+      <source>White dwarfs</source>
+      <translation>Enanas blancas</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -58411,6 +58511,70 @@ Requiere que la biblioteca espectral Gaia XP esté instalada.</translation>
       <source>Distance limits for Custom, in the distance axis units above.</source>
       <translation>Límites de distancia para Custom, en las unidades del eje de distancia de arriba.</translation>
     </message>
+    <message>
+      <source>Custom axis limits: X is the colour (B−V, or BP − RP with the Gaia background), Y the absolute magnitude (V, or G with the Gaia background).</source>
+      <translation>Límites de ejes personalizados: X es el color (B−V, o BP − RP con el fondo Gaia), Y la magnitud absoluta (V, o G con el fondo Gaia).</translation>
+    </message>
+    <message>
+      <source>Default: B−V −0.3 to 2.25 and absolute V −9 to 19 (with the Gaia background, BP − RP −0.6 to 4.6 and absolute G −4 to 17), widened when stars fall outside. Custom: the X and Y limits you set, never widened.</source>
+      <translation>Default: B−V de −0.3 a 2.25 y V absoluta de −9 a 19 (con el fondo Gaia, BP − RP de −0.6 a 4.6 y G absoluta de −4 a 17), ampliados cuando hay estrellas fuera. Custom: los límites X e Y que usted fije, nunca ampliados.</translation>
+    </message>
+    <message>
+      <source>Gaia stars within 100 pc</source>
+      <translation>Estrellas de Gaia a menos de 100 pc</translation>
+    </message>
+    <message>
+      <source>Gaia stars within 100 pc: every Gaia DR4 star within 100 pc with a good parallax, drawn as a density map, and your stars placed on it in Gaia's own terms (absolute G against BP − RP colour). H-R diagram picture: a reference chart behind the stars on B − V axes. Solid black: no background, B − V axes.</source>
+      <translation>Estrellas de Gaia a menos de 100 pc: todas las estrellas de Gaia DR4 a menos de 100 pc con un buen paralaje, dibujadas como mapa de densidad, y sus estrellas colocadas encima en las magnitudes propias de Gaia (G absoluta frente al color BP − RP). Imagen de diagrama H-R: un diagrama de referencia detrás de las estrellas, ejes B − V. Negro liso: sin fondo, ejes B − V.</translation>
+    </message>
+    <message>
+      <source>H-R diagram picture</source>
+      <translation>Imagen de diagrama H-R</translation>
+    </message>
+    <message>
+      <source>Interactive page (browser)</source>
+      <translation>Página interactiva (navegador)</translation>
+    </message>
+    <message>
+      <source>Interactive page: the diagram in your browser, with hover details and SIMBAD links. Publication figure: a white-background figure in a window, saved as a 300 dpi PNG or a vector PDF or SVG.</source>
+      <translation>Página interactiva: el diagrama en su navegador, con detalles al pasar el ratón y enlaces a SIMBAD. Figura para publicación: una figura con fondo blanco en una ventana, guardada como PNG a 300 dpi o como PDF o SVG vectorial.</translation>
+    </message>
+    <message>
+      <source>Leave out stars whose parallax is less than 5 times its error, where the catalog gives the error (Gaia). A poor parallax scatters a star far up or down the diagram.</source>
+      <translation>Omitir las estrellas cuyo paralaje sea menor que 5 veces su error, cuando el catálogo da el error (Gaia). Un paralaje deficiente desplaza una estrella muy arriba o abajo en el diagrama.</translation>
+    </message>
+    <message>
+      <source>Leave out stars with an uncertain parallax (under 5σ)</source>
+      <translation>Omitir estrellas con paralaje incierto (menos de 5σ)</translation>
+    </message>
+    <message>
+      <source>Mark the Sun with a gold star for reference (B−V 0.66, absolute V 4.8; on the Gaia background BP − RP 0.82, absolute G 4.67).</source>
+      <translation>Marcar el Sol con una estrella dorada como referencia (B−V 0.66, V absoluta 4.8; sobre el fondo Gaia BP − RP 0.82, G absoluta 4.67).</translation>
+    </message>
+    <message>
+      <source>Output:</source>
+      <translation>Salida:</translation>
+    </message>
+    <message>
+      <source>Publication figure (PNG, PDF, SVG)</source>
+      <translation>Figura para publicación (PNG, PDF, SVG)</translation>
+    </message>
+    <message>
+      <source>Solid black</source>
+      <translation>Negro liso</translation>
+    </message>
+    <message>
+      <source>Blackbody fit: a Planck curve fitted to the star's Gaia XP spectrum, then corrected onto the true-temperature scale with 16,000 nearby Gaia stars (within about 1 % from 2,800 to 9,500 K). Ballesteros: the colour formulas, Curtis et al. (2020) on Gaia BP − RP where the star has it, else Ballesteros on B − V. A star with no XP spectrum, or outside the fit's range, uses the colour formulas either way.</source>
+      <translation>Blackbody fit: una curva de Planck ajustada al espectro Gaia XP de la estrella y luego corregida a la escala de temperaturas reales con 16 000 estrellas Gaia cercanas (con un margen de alrededor del 1 % de 2800 a 9500 K). Ballesteros: las fórmulas de color, Curtis et al. (2020) sobre Gaia BP − RP cuando la estrella lo tiene, si no Ballesteros sobre B − V. Una estrella sin espectro XP, o fuera del rango del ajuste, usa las fórmulas de color en cualquier caso.</translation>
+    </message>
+    <message>
+      <source>Draw stars whose blackbody Teff and colour Teff differ by more than 2× as open triangles. Normal stars agree within a few percent, so a flag means a spectrum that doesn't look like its colour. It does not find carbon stars: most are too red for the blackbody fit. Works only with Gaia XP and the Blackbody Teff option.</source>
+      <translation>Dibuja como triángulos huecos las estrellas cuya Teff de cuerpo negro y Teff de color difieren en más de 2×. Las estrellas normales coinciden con un margen de pocos puntos porcentuales, así que un triángulo indica un espectro que no se parece a su color. No encuentra estrellas de carbono: la mayoría son demasiado rojas para el ajuste de cuerpo negro. Solo funciona con Gaia XP y la opción Blackbody Teff.</translation>
+    </message>
+    <message>
+      <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
+      <translation>Marcar valores atípicos espectrales (la forma del espectro no coincide con el color)</translation>
+    </message>
   </context>
   <context>
     <name>HaloBGonDialogPro</name>
@@ -58894,6 +59058,14 @@ Suéltelo directamente sobre una imagen para aplicarla sin interfaz.</translatio
     <message>
       <source>Stacking Suite from the Command Line</source>
       <translation>Stacking Suite desde la línea de comandos</translation>
+    </message>
+    <message>
+      <source>Mosaic Master from the Command Line</source>
+      <translation>Mosaic Master desde la línea de comandos</translation>
+    </message>
+    <message>
+      <source>Preferences</source>
+      <translation>Preferencias</translation>
     </message>
   </context>
   <context>
@@ -87522,6 +87694,22 @@ Abra primero las imágenes (Archivo &gt; Abrir, o arrastre archivos sobre SASpro
       <source>None of the {0} target(s) could be aligned to the reference, so nothing was written. Check that the reference shows the same part of the sky as the targets.</source>
       <translation>Ninguno de los {0} objetivos pudo alinearse con la referencia, así que no se escribió nada. Compruebe que la referencia muestra la misma zona del cielo que los objetivos.</translation>
     </message>
+    <message>
+      <source>Stall watchdog. If no frame finishes within this time, the
+unfinished frames are abandoned and marked as alignment
+failures so the run can finish. While frames are being
+matched they first get one more try with fresh workers.
+This is not a per-frame limit: a slow frame is fine as long
+as others keep completing. Raise for very large frames
+(6000+ px wide) or crowded fields.</source>
+      <translation>Vigilante de bloqueos. Si ningún cuadro termina en este tiempo, los
+cuadros sin terminar se abandonan y se marcan como fallos de
+alineación para que la ejecución pueda terminar. Mientras se emparejan
+los cuadros, antes reciben un intento más con procesos nuevos.
+No es un límite por cuadro: un cuadro lento no es problema mientras
+otros sigan terminando. Súbalo para cuadros muy grandes
+(más de 6000 px de ancho) o campos poblados.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikes</name>
@@ -110959,6 +111147,39 @@ Igual flujo de línea — el mismo flujo de línea de emisión a través de cada
     <message>
       <source>Keep both sides of an edge: negative results become positive instead of black. Use it with edge kernels (Sobel, Laplacian), for example to build an edge mask.</source>
       <translation>Conserva ambos lados de un borde: los resultados negativos pasan a ser positivos en lugar de negros. Úselo con núcleos de bordes (Sobel, laplaciano), por ejemplo para crear una máscara de bordes.</translation>
+    </message>
+  </context>
+  <context>
+    <name>WIMIHRGaia</name>
+    <message>
+      <source>Background: Gaia {0}, {1:,} stars within 100 pc (parallax better than 10σ)</source>
+      <translation>Fondo: Gaia {0}, {1:,} estrellas a menos de 100 pc (paralaje mejor que 10σ)</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Cerrar</translation>
+    </message>
+    <message>
+      <source>Could not save the figure:
+{0}</source>
+      <translation>No se pudo guardar la figura:
+{0}</translation>
+    </message>
+    <message>
+      <source>H-R Diagram: Publication Figure</source>
+      <translation>Diagrama H-R: figura para publicación</translation>
+    </message>
+    <message>
+      <source>Save Figure</source>
+      <translation>Guardar figura</translation>
+    </message>
+    <message>
+      <source>Save Figure…</source>
+      <translation>Guardar figura…</translation>
+    </message>
+    <message>
+      <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
+      <translation>Guardar la figura como PNG a 300 dpi, o como PDF o SVG vectorial.</translation>
     </message>
   </context>
 </TS>
