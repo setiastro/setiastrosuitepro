@@ -28320,3 +28320,14 @@ _ADDITIONS_2026_12_26_CUSTOM_KERNEL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_26_CUSTOM_KERNEL.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-28: help page title for the Mosaic Master command line (setiastrosuitepro mosaic).
+_ADDITIONS_2026_12_28_MOSAIC_CLI_HELP = {
+    'HelpSupport': {
+        'Mosaic Master from the Command Line': '从命令行使用 Mosaic Master',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_28_MOSAIC_CLI_HELP.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

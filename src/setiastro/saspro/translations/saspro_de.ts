@@ -57891,6 +57891,10 @@ Direkt auf einem Bild ablegen, um sie ohne Dialog anzuwenden.</translation>
       <source>Stacking Suite from the Command Line</source>
       <translation>Stacking Suite über die Kommandozeile</translation>
     </message>
+    <message>
+      <source>Mosaic Master from the Command Line</source>
+      <translation>Mosaic Master über die Kommandozeile</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>

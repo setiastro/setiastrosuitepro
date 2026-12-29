@@ -31,6 +31,9 @@ CLI_SUBCOMMANDS = {
     # The Stacking Suite's Full Pipeline, headless
     "stack", "stacking-suite",
 
+    # Mosaic Master's Build, headless
+    "mosaic", "mosaic-master",
+
     # other CLI tools you may add
     "benchmark",
     "report",

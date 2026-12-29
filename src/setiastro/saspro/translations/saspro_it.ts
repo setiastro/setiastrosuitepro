@@ -61701,6 +61701,10 @@ Rilascia direttamente su un'immagine per applicarle senza interfaccia.</translat
       <source>Stacking Suite from the Command Line</source>
       <translation>Stacking Suite da riga di comando</translation>
     </message>
+    <message>
+      <source>Mosaic Master from the Command Line</source>
+      <translation>Mosaic Master da riga di comando</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>

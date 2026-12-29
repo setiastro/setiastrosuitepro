@@ -59,6 +59,8 @@
 Drop your panel files on the <b>Panels</b> list (or use <b>+ Files</b> / <b>+ Views</b>) &mdash; check the <b>Sky map</b>: every plate-solved panel appears where it will land, the reference panel outlined in gold &mdash; choose <b>Brightness</b> (<i>Standard</i>, or <i>Advanced</i> for big grids and multi-night mosaics) &mdash; press <b>Build Mosaic</b> &mdash; the finished mosaic replaces the sky map, with every panel's outline and every seam coloured by how well it matched &mdash; <b>Push to New View</b>.
 </div>
 
+<div class="tip"><b>From the command line.</b> Build Mosaic also runs with no window, for scripts and imaging software: <code>setiastrosuitepro mosaic -i ./panels -o ./mosaic</code>. See <a href="mosaic_master_cli.html">Mosaic Master from the Command Line</a>.</div>
+
 <div class="hero">
 <p>The core of the normalization pipeline: once two panels have been placed on the common frame, their overlap pixels are modelled as a linear match on the common sky level <code>p</code>:</p>
 <div class="matheq-hero">\mathbf{R} \approx a \cdot (\mathbf{S} - p) + p + b</div>

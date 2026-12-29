@@ -58072,6 +58072,10 @@ Idondoshe moja kwa moja kwenye picha kuitumia bila dirisha.</translation>
       <source>Stacking Suite from the Command Line</source>
       <translation>Stacking Suite kutoka mstari wa amri</translation>
     </message>
+    <message>
+      <source>Mosaic Master from the Command Line</source>
+      <translation>Mosaic Master kutoka mstari wa amri</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>

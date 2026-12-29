@@ -57779,6 +57779,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Stacking Suite from the Command Line</source>
       <translation>コマンドラインからの Stacking Suite</translation>
     </message>
+    <message>
+      <source>Mosaic Master from the Command Line</source>
+      <translation>コマンドラインからの Mosaic Master</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>

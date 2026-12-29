@@ -57909,6 +57909,10 @@ Solte diretamente sobre uma imagem para aplicá-las sem abrir a janela.</transla
       <source>Stacking Suite from the Command Line</source>
       <translation>Stacking Suite pela linha de comando</translation>
     </message>
+    <message>
+      <source>Mosaic Master from the Command Line</source>
+      <translation>Mosaic Master pela linha de comando</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>

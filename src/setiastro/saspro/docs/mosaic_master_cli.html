@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { background:#1b1b1b; color:#dcdcdc; font-family:"Segoe UI",sans-serif;
+         font-size:13px; line-height:1.55; margin:18px; }
+  h1 { color:#3dbf9f; font-size:21px; margin:0 0 4px 0; }
+  h2 { color:#3dbf9f; font-size:16px; margin:22px 0 6px 0;
+       border-bottom:1px solid #333; padding-bottom:3px; }
+  h3 { color:#8fd7c6; font-size:14px; margin:14px 0 4px 0; }
+  p, li, td, th { color:#dcdcdc; }
+  b, strong { color:#ffffff; }
+  code { background:#2a2a2a; color:#9fe0cf; padding:1px 4px; border-radius:3px;
+         font-family:Consolas,"DejaVu Sans Mono",monospace; }
+  .eq { background:#141414; border:1px solid #333; border-left:3px solid #3dbf9f;
+        padding:9px 13px; margin:9px 0; color:#e6e6e6;
+        font-family:Consolas,"DejaVu Sans Mono",monospace; font-size:13px;
+        white-space:pre-wrap; }
+  ul { margin:4px 0; } li { margin:3px 0; }
+  table { border-collapse:collapse; margin:8px 0; }
+  th, td { border:1px solid #333; padding:5px 10px; text-align:left; vertical-align:top; }
+  th { background:#262626; color:#3dbf9f; }
+  .sub { color:#9a9a9a; font-size:12px; margin-top:0; }
+  .tip { background:#20302c; border-left:3px solid #3dbf9f; padding:8px 12px;
+         margin:10px 0; color:#cfe8e0; }
+  .warn { background:#302820; border-left:3px solid #d4a037; padding:8px 12px;
+          margin:10px 0; color:#e8d9b8; }
+  .workflow { background:#17202a; border:1px solid #2c4860; border-left:3px solid #4aa0d4;
+              padding:8px 12px; margin:10px 0; color:#cde3f0; }
+</style>
+</head>
+<body>
+
+<h1>Mosaic Master from the Command Line</h1>
+<p class="sub">Run Mosaic Master's <b>Build Mosaic</b> with no window: plate-solve the panels that need it, place them on the sky, match their brightness and blend the seams, one mosaic per filter, or average a Seestar's frames into one mosaic. Your own Mosaic Master settings are used. For scripts, scheduled jobs and imaging software that hands off a night's panels.</p>
+
+<div class="workflow"><b>In one line</b><br>
+<code>setiastrosuitepro mosaic -i ./panels -o ./mosaic</code> &rarr; <code>./mosaic/Mosaic_Ha.fit</code>, <code>Mosaic_OIII.fit</code>&hellip;, one file per filter.<br>
+The command runs the window's own build, so the panels are placed, matched and blended exactly as <b>Build Mosaic</b> does it. Only the window itself is missing.</div>
+
+<h2>Examples</h2>
+<div class="eq"># A folder of panels (plate-solved or not): one mosaic per filter
+setiastrosuitepro mosaic -i ./panels -o ./mosaic
+
+# Named panels, the mosaic as one file
+setiastrosuitepro mosaic -i p1.fit p2.fit p3.fit p4.fit -o M31_mosaic.fit
+
+# Seestar or other smart-telescope frames: the sub folder
+setiastrosuitepro mosaic --robotic -i ./seestar/lights -o ./mosaic
+
+# Advanced brightness match, polynomial star refine, survey gradient correction
+setiastrosuitepro mosaic -i ./panels -o ./mosaic --brightness advanced --star-refine polynomial --srgc --srgc-survey "NSNS SHO"
+
+# The panels, their filters and plate solutions, without building
+setiastrosuitepro mosaic -i ./panels --list</div>
+
+<h2>The panels</h2>
+<ul>
+  <li><b>-i</b> takes files and folders. A folder gives the image files directly in it (FITS, XISF and TIFF), as <b>+ Folder&hellip;</b> adds them; subfolders are not searched. A file named twice goes in once.</li>
+  <li>A panel without a plate solution is solved when the build starts, as in the window: the in-house Gaia solver first, then Astrometry.net if you have saved a key in SASpro. <b>--resolve-all</b> solves every panel again and ignores the solutions they carry (the window's <i>Re-solve every panel</i>).</li>
+  <li>Panels are grouped by their <code>FILTER</code> card. Each filter makes its own mosaic, and all of them share one canvas, so they line up pixel for pixel. The reference panel of each filter is the one with the most real data, as the window picks it when no panel is pinned.</li>
+  <li><b>--robotic</b> (or <b>--seestar</b>) is the <b>Robotic Mosaic</b> card: many short frames from a Seestar or another smart telescope. Every frame is plate-solved against your Gaia catalogue in worker processes, placed by its own solution, and the frames are averaged. Solutions are cached, so a second run over the same frames doesn't solve them again.</li>
+  <li>A file that can't be read is named and left out. When the output folder is also a panel folder, this command's own earlier mosaics there (<code>Mosaic*.fit</code>&hellip;) are left out.</li>
+</ul>
+
+<h2>The output (-o)</h2>
+<p><b>-o</b> is a folder, created if needed, for one file per mosaic: <code>Mosaic_&lt;filter&gt;.fit</code>, or <code>Mosaic.fit</code> when the panels have no filter. It can also be a file name (<code>.fit</code>, <code>.fits</code>, <code>.xisf</code>, <code>.tif</code>); when several filters make several mosaics, the filter is added to that name (<code>M31_mosaic_Ha.fit</code>). Each file carries the mosaic's plate solution and its <code>FILTER</code> card, as <b>Push to New View</b> gives them. The files are 32-bit float unless <b>--bit-depth</b> asks for <code>16</code> or <code>32u</code>. <b>--format</b> picks <code>fits</code>, <code>xisf</code> or <code>tif</code> for a folder, and <b>--row-order</b> sets the FITS row order. An existing file is never replaced without <b>--overwrite</b>: the new one is written as <code>NAME_2</code>, <code>NAME_3</code>&hellip;</p>
+
+<h2>Settings</h2>
+<p>The run uses a <b>copy</b> of your settings, made when it starts and deleted when it ends, so nothing it does is written back to SASpro. It starts from what Mosaic Master shows when it opens. These change the copy:</p>
+<table>
+  <tr><th>Option</th><th>What it does</th></tr>
+  <tr><td><code>--brightness MODE</code></td><td><code>off</code>, <code>standard</code>, or <code>advanced</code> (all overlaps solved at once, for big grids and multi-night mosaics).</td></tr>
+  <tr><td><code>--placement exact|fast</code></td><td>Exact: SIP-aware per-pixel remap. Fast: one homography per panel.</td></tr>
+  <tr><td><code>--star-refine MODE</code></td><td><code>affine</code>, <code>off</code>, <code>partial-affine</code>, <code>homography</code> or <code>polynomial</code>. Without it the window's own rule decides: <i>Off</i> when most panels carry SIP distortion, else <i>Affine</i>. Panels with SIP are always placed by their plate solution alone.</td></tr>
+  <tr><td><code>--seam-sharpness X</code></td><td>The seam blend, 1.0 (soft) to 6.0 (sharp).</td></tr>
+  <tr><td><code>--crop L R T B</code><br><code>--no-crop</code></td><td>Crop every panel by that many pixels on each side before it is placed, or don't.</td></tr>
+  <tr><td><code>--srgc</code><br><code>--no-srgc</code></td><td>Survey gradient correction on every panel (or frame) after it is plate-solved, or not. Needs a network connection; much slower.</td></tr>
+  <tr><td><code>--srgc-survey NAME</code></td><td>The survey SRGC uses: the name as the window lists it, or enough of its start, e.g. <code>"NSNS SHO"</code> or <code>SHASSA</code>. A name that fits more than one survey is refused with the list.</td></tr>
+  <tr><td><code>--solve-final</code><br><code>--no-solve-final</code></td><td>Plate-solve the finished mosaic against your Gaia catalogue, or keep the geometric solution it was built on.</td></tr>
+  <tr><td><code>--reject</code><br><code>--no-reject</code></td><td><b>--robotic</b>: reject satellites and other outliers while averaging, or not.</td></tr>
+  <tr><td><code>--set KEY=VALUE</code></td><td>Any other setting by its key (<code>mosaic/</code> may be left off), for example <code>--set star_target=400</code>. May be given more than once.</td></tr>
+</table>
+<p><i>Watch it build</i> and the plate solver's <i>Watch it solve</i> window are always off for a command line run. Your saved Astrometry.net key is used where it is saved and is never copied.</p>
+
+<h2>Questions the window would ask</h2>
+<p>Where the window stops and asks, the command takes the answer the window recommends and prints both the question and the answer (lines starting <code>-&gt;</code>), so the log shows every decision made for you:</p>
+<ul>
+  <li><b>A panel with a broken plate solution</b> (a SIP fit that can't place it) is solved again from its own stars.</li>
+  <li><b>Panels that all report one sky position</b> are all solved again (<i>Re-solve Every Panel and Build</i>). If they still agree, they really are one field and no mosaic is made.</li>
+  <li><b>A survey reference that can't be fetched</b> is tried once more; then the mosaic is built without SRGC.</li>
+  <li><b>Mixed panel scales</b> (linear and stretched panels together) <b>stop</b> the run, the window's recommended answer: make every panel linear, or stretch them all alike, and run again.</li>
+  <li><b>Opening the Gaia Library</b> and <b>typing an Astrometry.net key</b> can't be done from here, so those offers are declined and the panel goes unsolved. Install the catalog and the Blind Solve Index in the app's <a href="gaia_database.html">Gaia Local Library</a>, and save an Astrometry.net key in SASpro, before a run that needs them.</li>
+</ul>
+<p><b>--strict</b> stops at the first question instead, and prints it; nothing is written (exit code 3).</p>
+
+<h2>Checking before you run: --list</h2>
+<p><b>--list</b> reads the panels, then prints each one's size, filter and plate solution (in its header, cached, or solved when building), and the mosaics they make: one per filter for panels, one for <b>--robotic</b> frames. Nothing is built or written, and <b>-o</b> is not needed.</p>
+
+<h2>Output, stopping and exit codes</h2>
+<ul>
+  <li>Mosaic Master's progress goes to the error stream, so the output stream carries only the <b>--json</b> result: the mosaics written (file, filter, size, panel count, bit depth), the panels, every question and its answer, errors and the run time. <b>-q</b> shows only errors; <b>--verbose</b> also shows Mosaic Master's debug lines.</li>
+  <li><b>Ctrl+C</b> stops the build as its Cancel button does, and nothing is written; a second Ctrl+C quits at once.</li>
+  <li>Exit codes: <b>0</b> the mosaic(s) were written, <b>1</b> the build failed or was stopped (no panel could be solved, mixed panel scales&hellip;), <b>2</b> a usage or file problem (no image files, a file that can't be read&hellip;), <b>3</b> <b>--strict</b> stopped at a question.</li>
+</ul>
+<p><code>setiastrosuitepro mosaic --help</code> lists every option.</p>
+
+<h2>What it leaves out</h2>
+<p>Images open in SASpro (<b>+ Views</b>), a pinned reference panel, a filter changed by hand in the panel list, <b>View reference&hellip;</b>, <b>Full Preview</b> and <b>Push to New View</b> stay in the <a href="mosaic_master.html">window</a>: the command builds from files and writes files. The Stacking Suite has its own command, <a href="stacking_suite_cli.html"><code>setiastrosuitepro stack</code></a>, for stacking each panel first.</p>
+
+</body>
+</html>

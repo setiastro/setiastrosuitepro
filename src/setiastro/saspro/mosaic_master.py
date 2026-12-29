@@ -6908,7 +6908,7 @@ class MosaicMasterDialog(QDialog):
         # the module this one was split out of, so a top-level import here
         # would close a cycle at interpreter start.
         try:
-            from setiastro.saspro.plate_solver import _solve_with_GAIA_threaded
+            from setiastro.saspro.plate_solver import _solve_with_GAIA_threaded, SolveCancelled
         except Exception as e:
             _say(f"Gaia solve unavailable ({type(e).__name__}: {e}); "
                  f"keeping the geometric WCS.")
@@ -6956,6 +6956,9 @@ class MosaicMasterDialog(QDialog):
                                                     force_blind=True)
             if ok and isinstance(res, Header):
                 solved = res
+        except SolveCancelled:
+            _say("Gaia solve cancelled; keeping the geometric WCS.")
+            return False
         except Exception as e:
             import traceback
             traceback.print_exc()
@@ -8681,7 +8684,7 @@ class MosaicMasterDialog(QDialog):
         try:
             from setiastro.saspro.plate_solver import (
                 _solve_with_GAIA_threaded, _status_popup_close,
-                _wcs_from_header_2d)
+                _wcs_from_header_2d, SolveCancelled)
         except Exception as e:
             print(f"[Mosaic] in-house blind solver unavailable: {e}")
             return None
@@ -8696,6 +8699,11 @@ class MosaicMasterDialog(QDialog):
                 status_cb=self._set_solve_status,
                 cancel_event=self._solve_cancel_event(),
             )
+        except SolveCancelled:
+            # a BaseException (the solver's own except Exception lets it
+            # through): it ended the whole build with a traceback
+            print(f"[Mosaic] in-house blind solve cancelled for {label}.")
+            return _SOLVE_CANCELLED
         except Exception as e:
             traceback.print_exc()
             print(f"[Mosaic] in-house blind solve raised {type(e).__name__}: {e}")
