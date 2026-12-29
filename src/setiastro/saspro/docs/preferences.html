@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { background:#1b1b1b; color:#dcdcdc; font-family:"Segoe UI",sans-serif;
+         font-size:13px; line-height:1.55; margin:18px; }
+  h1 { color:#3dbf9f; font-size:21px; margin:0 0 4px 0; }
+  h2 { color:#3dbf9f; font-size:16px; margin:22px 0 6px 0;
+       border-bottom:1px solid #333; padding-bottom:3px; }
+  h3 { color:#8fd7c6; font-size:14px; margin:14px 0 4px 0; }
+  h4 { color:#b8e3d4; font-size:13px; margin:10px 0 3px 0; }
+  p, li, td, th { color:#dcdcdc; }
+  b, strong { color:#ffffff; }
+  code { background:#2a2a2a; color:#9fe0cf; padding:1px 4px; border-radius:3px;
+         font-family:Consolas,"DejaVu Sans Mono",monospace; }
+  .hero { background:#15211e; border:1px solid #2c5a4e; border-left:3px solid #3dbf9f;
+          padding:11px 14px; margin:10px 0; }
+  ul { margin:4px 0; } li { margin:3px 0; }
+  table { border-collapse:collapse; margin:8px 0; }
+  th, td { border:1px solid #333; padding:5px 10px; text-align:left; vertical-align:top; }
+  th { background:#262626; color:#3dbf9f; }
+  .sub { color:#9a9a9a; font-size:12px; margin-top:0; }
+  .tech-lead { color:#9a9a9a; font-size:12px; font-style:italic; margin:4px 0 0 0; }
+  .tip { background:#20302c; border-left:3px solid #3dbf9f; padding:8px 12px;
+         margin:10px 0; color:#cfe8e0; }
+  .warn { background:#302820; border-left:3px solid #d4a037; padding:8px 12px;
+          margin:10px 0; color:#e8d9b8; }
+  .workflow { background:#17202a; border:1px solid #2c4860; border-left:3px solid #4aa0d4;
+              padding:8px 12px; margin:10px 0; color:#cde3f0; }
+  .toc { background:#1a1a1a; border:1px solid #333; padding:10px 14px; margin:10px 0;
+         font-size:12px; column-count:2; column-gap:28px; }
+  .toc a { color:#8fd7c6; text-decoration:none; }
+  .toc a:hover { color:#3dbf9f; text-decoration:underline; }
+</style>
+</head>
+<body>
+
+<h1>Preferences</h1>
+<p class="sub">Settings &rarr; Preferences&hellip; (on macOS, with the menus in the menu bar, it is in the SASpro application menu). The settings that apply to all of SASpro rather than to one tool: where your helper programs are installed, how the program looks and behaves, the mouse wheel, image display, the pixel readout, hardware acceleration, the AI models and data libraries, the RA/Dec grid and chart overlay, and update checks.</p>
+
+<div class="workflow"><b>Workflow</b><br>
+Hover over any row, its label or its control, for a short explanation. Change what you need and click <b>OK</b>: everything is saved at once and most changes apply straight away. If a change only takes effect on the next start (language, icon pack, the macOS menu bar, the undo folder), SASpro asks once whether to restart now or later. <b>Cancel</b> throws away the changes, including the background you were trying out.
+</div>
+
+<div class="toc">
+<b>Contents</b><br>
+<a href="#s1">1. Using the dialog</a><br>
+<a href="#s2">2. Paths &amp; Integrations</a><br>
+<a href="#s3">3. Files, views and exiting</a><br>
+<a href="#s4">4. Theme, language and the mouse wheel</a><br>
+<a href="#s5">5. Display</a><br>
+<a href="#s6">6. Pixel Readout (Loupe)</a><br>
+<a href="#s7">7. Acceleration</a><br>
+<a href="#s8">8. AI Models</a><br>
+<a href="#s9">9. Gaia XP Spectral Library</a><br>
+<a href="#s10">10. Minor-Body Catalog</a><br>
+<a href="#s11">11. WCS + Chart Overlay</a><br>
+<a href="#s12">12. Updates</a><br>
+<a href="#s13">13. Technical details</a><br>
+</div>
+
+<h2 id="s1">1. Using the dialog</h2>
+<p>The settings sit in two columns. On a narrow window the columns stack and the whole page scrolls; <b>OK</b> and <b>Cancel</b> stay at the bottom. The document button at the bottom right opens this page.</p>
+<ul>
+<li><b>OK</b> saves every setting on the page, and most of them take effect immediately.</li>
+<li><b>Restart required.</b> A few changes only apply when SASpro starts: <b>Language</b>, <b>Icon Pack</b>, <b>Show menus in the macOS menu bar</b> and the <b>Undo / history swap folder</b>. After OK, SASpro lists the ones you changed and offers <b>Restart Now</b> (it asks first if images are open) or <b>Later</b>.</li>
+<li><b>Cancel</b> discards your changes. Background Opacity and Built-in Background preview on the workspace while you change them; Cancel puts back what you had.</li>
+<li>The buttons that install or download something (hardware acceleration, AI models, the minor-body catalog) act when you click them. They don't wait for OK, and Cancel doesn't undo them.</li>
+</ul>
+
+<h2 id="s2">2. Paths &amp; Integrations</h2>
+<p>Where SASpro finds the outside programs and services some tools use. Each one is needed only if you use that tool.</p>
+<table>
+<tr><th>Setting</th><th>What it does</th></tr>
+<tr><td><b>GraXpert executable</b></td><td>Where the GraXpert program is installed. SASpro runs it when you use the GraXpert tool. Type the path or use <b>Browse&hellip;</b>. Quotes around a pasted path (as Windows' <i>Copy as path</i> adds them) are removed for you.</td></tr>
+<tr><td><b>StarNet executable</b></td><td>Where StarNet++ is installed. Remove Stars uses it when you choose StarNet.</td></tr>
+<tr><td><b>ASTAP executable</b></td><td>Where the ASTAP plate solver is installed. The plate solver tries ASTAP when this is set; without it, the other solvers are used.</td></tr>
+<tr><td><b>Undo / history swap folder</b></td><td>The folder for undo and history files. Empty means the default, <code>SetiAstroSuitePro_Swap</code> in the system temp folder. <b>Default</b> clears your choice. On Linux, <code>/tmp</code> is often held in memory (tmpfs), so for large projects pick a folder on a real disk; SASpro warns you if you choose one under the temp folder. Takes effect after a restart.</td></tr>
+<tr><td><b>Astrometry.net API key</b></td><td>Your key from a free account at nova.astrometry.net, for plate solving through the online astrometry.net service. The field hides what you type. Leave it empty if you solve offline.</td></tr>
+</table>
+
+<h2 id="s3">3. Files, views and exiting</h2>
+<table>
+<tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+<tr><td><b>Save desktop shortcuts on exit</b></td><td>On</td><td>Saves the tool shortcuts on the workspace when SASpro closes, so they are there next time. Off, each session starts from the last saved set.</td></tr>
+<tr><td><b>Always ask before exiting</b></td><td>On</td><td>On, SASpro always asks before it closes. Off, it only asks when an image has unsaved edits or was never saved, or an install or download is still running.</td></tr>
+<tr><td><b>Open All detected HDUs</b></td><td>On</td><td>Opening a FITS or XISF file also opens its extra HDUs: weights, rejection maps, other image layers and tables. Off, only the primary image opens.</td></tr>
+<tr><td><b>Fill empty star cores in ASDF (Roman) images</b></td><td>On</td><td>Roman Space Telescope mosaics have no data in the middle of saturated stars and at dead pixels, so each shows as a black dot. On, opening an ASDF file fills every empty patch that image data closes in, from the pixels around it (the PixelClip method), and adds a HISTORY line to the header. The empty area around the mosaic stays empty. Stacking always reads the file as it is.</td></tr>
+<tr><td><b>Smart view naming</b></td><td>On</td><td>Names newly opened views from the FITS header, for example <code>ngc660galaxy_G</code> from OBJECT and FILTER, instead of the whole file name such as <code>MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked</code>. Views already open keep their titles. Off, the view title is the file name.</td></tr>
+</table>
+<p><b>Customize&hellip;</b> (next to Smart view naming) chooses what goes into a name, in what order, and the separator between the parts. The parts are Object, Filter, Exposure, Frames stacked, Total integration, Date, Telescope, Camera, Gain, Sensor temperature, Binning, and Processing tags from the file name (such as <i>starless</i> or <i>crop</i>). The default is Object, Filter and Processing tags, joined with <code>_</code>. The dialog shows an example name as you change it, and <b>Restore Defaults</b> puts the default back.</p>
+
+<h2 id="s4">4. Theme, language and the mouse wheel</h2>
+<h3>Theme</h3>
+<p>The colours of the whole program: <b>Dark</b>, <b>Gray</b>, <b>Light</b>, <b>System</b> (follows your operating system; the default) or <b>Custom</b>. Choose Custom to enable <b>Customize&hellip;</b>, where you set the Custom theme's colours and its font. The theme changes when you click OK.</p>
+<h3>Language</h3>
+<p>The language of SASpro's menus and windows. Takes effect after a restart. Tool names such as Cosmic Clarity, Stacking Suite or Blink Comparator stay in English in every language, and so do log messages.</p>
+<h3>Show menus in the macOS menu bar <span class="sub">(macOS only)</span></h3>
+<p>On (the default), SASpro's menus sit in the macOS menu bar at the top of the screen and Help gets the macOS search field. Off, the menus sit inside the SASpro window as on Windows and Linux. Turn it off on a MacBook with a notch, where the menu bar has no room for all of SASpro's menus and cuts their names short. Takes effect after a restart.</p>
+<h3>Mouse wheel changes values</h3>
+<p>What the mouse wheel does over a number box, a drop-down list or a slider, in every SASpro window: tool panels, the Stacking Suite and its settings, docks, and this dialog.</p>
+<table>
+<tr><th>Choice</th><th>What the wheel does</th></tr>
+<tr><td><b>After clicking the control</b> (default)</td><td>A control takes the wheel only after you click it or reach it with <b>Tab</b>. Until then the wheel scrolls the panel or list behind it, so scrolling down a tool's settings can't change a value on the way past. Clicking somewhere else ends it. Focus a dialog puts on its first control by itself doesn't count as a click.</td></tr>
+<tr><td><b>Whenever the pointer is over it</b></td><td>The wheel changes any control under the pointer, clicked or not, as in earlier versions.</td></tr>
+</table>
+<p>The choice applies as soon as you click OK. Scroll bars, image windows and tool previews are not affected: the wheel always scrolls a scroll bar and always zooms an image.</p>
+<div class="tip"><b>Tip:</b> a click on a drop-down opens its list. After you choose an item or click away, the drop-down still counts as clicked: the wheel over it steps through its items until you click somewhere else.</div>
+
+<h2 id="s5">5. Display</h2>
+<table>
+<tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+<tr><td><b>High-quality autostretch (24-bit; slower)</b></td><td>On</td><td>Computes the autostretch on a 24-bit histogram, for the smoothest gradients. Off uses 12 bits: faster and still high quality.</td></tr>
+<tr><td><b>Brighten the view of linear images when they open</b></td><td>On</td><td>A newly opened image or finished stack that is still linear (unstretched) opens with Display-Stretch on, so it isn't near-black. Only the view is brightened, never the pixels, and Display-Stretch turns itself off once the image is stretched.</td></tr>
+<tr><td><b>Smooth zoom final redraw</b></td><td>Off</td><td>Zooming stays fast while you scroll, then one high-quality redraw happens when you stop. Leave it off for the most responsive zoom, or on older graphics cards and processors.</td></tr>
+<tr><td><b>Trackpad / Magic Mouse scrolling</b> (macOS)<br><b>Touchpad scrolling</b> (Linux)</td><td>Zoom</td><td>What two-finger scrolling does in image windows and tool previews. <b>Zoom</b>: scrolling zooms and you drag the image to move it. <b>Pan (pinch to zoom)</b>: scrolling moves the image; pinch, or hold Cmd (Ctrl on Linux) while scrolling, to zoom. A mouse wheel always zooms. Windows reports touchpad scrolling as a mouse wheel, so the row isn't shown there.</td></tr>
+<tr><td><b>Show start panel on startup</b></td><td>On</td><td>The panel of things to do that an empty workspace shows. Off, it only comes up from View &rarr; Start Panel.</td></tr>
+<tr><td><b>Auto Expandable Workspace</b></td><td>On</td><td>On, the workspace grows past the window when a view or desktop shortcut is pushed toward an edge, and scroll bars, the wheel or a middle-button drag move around it. Off, the workspace is the window: it never grows or scrolls, and views and shortcuts stay within reach inside it.</td></tr>
+<tr><td><b>Background Opacity</b></td><td>&nbsp;</td><td>How strongly the background picture shows on the empty workspace; 0% hides it. The workspace updates as you drag.</td></tr>
+<tr><td><b>Built-in Background</b></td><td>SetiAstro signature</td><td>The workspace background when no picture of your own is set: <b>SetiAstro signature</b> or <b>Galaxy (classic)</b>. Choosing one clears a custom picture.</td></tr>
+<tr><td><b>Background Image</b></td><td>&nbsp;</td><td>Your own PNG or JPG for the empty workspace, chosen with <b>Choose Background&hellip;</b>. <b>Clear</b> goes back to the built-in background.</td></tr>
+<tr><td><b>Toolbar Icon Size</b></td><td>20 px</td><td>Size of the toolbar icons, 16 to 64 pixels. Larger icons are easier to see on a high-resolution screen.</td></tr>
+<tr><td><b>Icon Pack</b></td><td>Default</td><td>Alternate artwork for the program's icons. Icons a pack doesn't include keep their default look. <b>Open Folder&hellip;</b> opens the folder where you add a pack (one folder per pack). Takes effect after a restart.</td></tr>
+<tr><td><b>Working Color Space</b></td><td>Display P3</td><td>The colour space SASpro assumes your images are in: sRGB, Display P3, Adobe RGB (1998) or ProPhoto RGB. Views are tagged with it and the save options offer it by default. Change it only if your work needs another one.</td></tr>
+<tr><td><b>Viewport Color Management</b></td><td>Unmanaged (Legacy)</td><td>How image windows convert colours for your screen. <b>Unmanaged</b> shows the values as they are. Choose a colour space to have each view converted from the working colour space to that one before it is shown; if colours look off on a wide-gamut monitor, pick the space that matches it. If the needed ICC profile isn't installed, SASpro says so and lists the folders it searched.</td></tr>
+</table>
+
+<h2 id="s6">6. Pixel Readout (Loupe)</h2>
+<p>Hold <b>Space</b> and click or drag in an image to probe its pixels with a zoom preview (see <b>The Image View</b> help page). These settings shape that preview. They apply to image views opened afterward.</p>
+<table>
+<tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+<tr><td><b>Show RGB / coordinates in zoom preview</b></td><td>On</td><td>Shows the probed RGB (or K for mono) value inside the preview and, when the image has a WCS, its RA/Dec.</td></tr>
+<tr><td><b>Zoom Preview Size</b></td><td>161 px</td><td>Size of the preview window, 121 to 601 pixels. Raise it on 4K or 8K screens. Rounded to an odd number so the crosshair sits on a pixel.</td></tr>
+<tr><td><b>Zoom Sample Window</b></td><td>17 px</td><td>How many image pixels the preview shows across, 9 to 41. Smaller magnifies more; larger shows a wider field. Odd numbers only.</td></tr>
+<tr><td><b>Readout Font Size</b></td><td>10 pt</td><td>Largest font size for the readout text, 7 to 24 points. The text shrinks to fit the preview's width.</td></tr>
+</table>
+
+<h2 id="s7">7. Acceleration</h2>
+<p>Graphics-card (GPU) support for the AI tools and other heavy work, through PyTorch.</p>
+<ul>
+<li><b>Backend</b> shows what SASpro is using now, and the list under it shows the acceleration packages installed.</li>
+<li><b>Preference</b> chooses which support <b>Install/Repair</b> sets up. <b>Auto (recommended)</b> detects your hardware. The other choices depend on your system: <b>CUDA (NVIDIA)</b>; <b>ROCm (AMD on Linux)</b>; <b>Intel XPU (Arc/Xe)</b> on Windows and Linux; <b>DirectML (Windows AMD/Intel)</b> on Windows; <b>Apple Silicon GPU (MPS)</b> on Apple Silicon Macs; and <b>CPU only</b>. Pick another one only if Auto chose wrong.</li>
+<li><b>Install/Repair Hardware Acceleration&hellip;</b> downloads and installs the PyTorch package for the chosen preference, or repairs a broken install. It is about 2.5 GB. Restart SASpro afterward.</li>
+<li><b>?</b> lists fix steps for when acceleration still isn't used: run Install/Repair and restart; on NVIDIA check the driver and that <code>nvidia-smi</code> works; on Apple Silicon use Auto or MPS; on Linux AMD choose ROCm with ROCm-ready drivers; on Intel Arc/Xe choose Intel XPU; on Windows without NVIDIA, DirectML may be used.</li>
+<li><b>Change Folder&hellip;</b> moves the acceleration runtime (several GB) to another folder, for example on a drive with more space. <b>Use Default Folder</b> moves it back to SASpro's own data folder. The line above the buttons shows where it is now.</li>
+</ul>
+
+<h2 id="s8">8. AI Models</h2>
+<p>The Cosmic Clarity AI models that sharpening, denoise, Dark Star and the other AI tools need. The status line shows the models you have installed.</p>
+<ul>
+<li><b>Download/Update Models&hellip;</b> downloads the models (about 2.8 GB) or updates them to the latest set.</li>
+<li><b>Open Drive&hellip;</b> opens a download page for the models zip in your web browser: Google Drive (main or backup) or the GitHub release. Use it when the automatic download is blocked, then install the zip with <b>Install from ZIP&hellip;</b>.</li>
+<li><b>Install from ZIP&hellip;</b> installs the models from a zip file you downloaded yourself.</li>
+<li><b>Change Folder&hellip;</b> keeps the models in another folder, for example on a drive with more space, or uses a folder that already holds them. Models already installed can move there too. <b>Use Default Folder</b> goes back to SASpro's own data folder.</li>
+</ul>
+
+<h2 id="s9">9. Gaia XP Spectral Library</h2>
+<p>The status line shows the state of your local Gaia library. <b>Open Gaia Database&hellip;</b> opens the Gaia Local Library window, where you add or remove groups; see the <b>Gaia Local Library</b> help page.</p>
+
+<h2 id="s10">10. Minor-Body Catalog</h2>
+<p>Orbital elements for asteroids and comets, used by the tools that mark solar-system objects in your images. The catalog is refreshed about once a month, so updating it is a recurring job. When Preferences opens it checks in the background for a newer catalog and adds <b>Update available</b> to this heading if there is one.</p>
+<ul>
+<li><b>Download / Update Catalog</b> fetches the latest catalog (about 350 MB). It only downloads when the published version is newer than yours.</li>
+<li>The <b>&#9662;</b> menu has <b>Force Re-download&hellip;</b>, <b>Install from Local File&hellip;</b> (a catalog you downloaded yourself), <b>Open Releases Page&hellip;</b> and <b>Open Catalog Folder&hellip;</b>.</li>
+</ul>
+
+<h2 id="s11">11. WCS + Chart Overlay</h2>
+<p>What a view's <b>WCS</b> button draws on a plate-solved image.</p>
+<table>
+<tr><th>Setting</th><th>What it does</th></tr>
+<tr><td><b>Show RA/Dec grid</b></td><td>Draws RA/Dec grid lines when a view's WCS button is on. Off, the button shows only the chart layers below.</td></tr>
+<tr><td><b>Mode</b></td><td><b>Auto</b> picks a round grid spacing that gives up to about 8 lines across the image. <b>Fixed spacing</b> uses the Step instead.</td></tr>
+<tr><td><b>Step</b></td><td>Spacing between grid lines in Fixed spacing mode, for both RA and Dec, in degrees or arcminutes: for example 1&deg; for a wide field, 10 arcmin for a small galaxy.</td></tr>
+<tr><td><b>Chart layers</b></td><td>The sky-chart layers drawn with the grid, summarised on the row. <b>Layers&hellip;</b> chooses them: constellations, each deep-sky catalogue, star names, Bayer / Flamsteed designations, variable and double stars, the ecliptic and the galactic equator, plus the faintest deep-sky object shown, the label size and the line weight.</td></tr>
+</table>
+
+<h2 id="s12">12. Updates</h2>
+<table>
+<tr><th>Setting</th><th>What it does</th></tr>
+<tr><td><b>Check for updates on startup</b></td><td>On (the default), SASpro checks online for a newer version when it starts and tells you if there is one.</td></tr>
+<tr><td><b>Updates JSON URL</b></td><td>Where SASpro looks for update information. Leave the default unless you were asked to change it; <b>Reset</b> restores it. <b>Check Now&hellip;</b> runs a check straight away, the same as Help &rarr; Check for Updates&hellip;.</td></tr>
+</table>
+
+<h2 id="s13">13. Technical details</h2>
+<p class="tech-lead">For support questions and scripting: where the settings are kept.</p>
+<p>Preferences are stored per user account, in the registry on Windows (<code>HKEY_CURRENT_USER\Software\SetiAstro\Seti Astro Suite Pro</code>), in a .plist file under <code>~/Library/Preferences</code> on macOS, and in <code>~/.config/SetiAstro/Seti Astro Suite Pro.conf</code> on Linux. Some of the keys:</p>
+<table>
+<tr><th>Setting</th><th>Key</th></tr>
+<tr><td>GraXpert / StarNet / ASTAP executable</td><td><code>paths/graxpert</code>, <code>paths/starnet</code>, <code>paths/astap</code></td></tr>
+<tr><td>Undo / history swap folder</td><td><code>paths/swap_workdir</code> (absent = default)</td></tr>
+<tr><td>Astrometry.net API key</td><td><code>api/astrometry_key</code></td></tr>
+<tr><td>Save desktop shortcuts / Always ask before exiting</td><td><code>shortcuts/save_on_exit</code>, <code>ui/confirm_exit</code></td></tr>
+<tr><td>Open All detected HDUs / Fill ASDF star cores</td><td><code>files/open_auxiliary_images</code>, <code>files/asdf_fill_nodata</code></td></tr>
+<tr><td>Smart view naming</td><td><code>files/smart_view_naming</code>, <code>files/smart_naming_parts</code>, <code>files/smart_naming_separator</code></td></tr>
+<tr><td>Theme</td><td><code>ui/theme</code> = dark, gray, light, system or custom</td></tr>
+<tr><td>Show menus in the macOS menu bar</td><td><code>ui/native_menu_bar</code></td></tr>
+<tr><td>Mouse wheel changes values</td><td><code>ui/wheel_edits_values</code> = click or hover</td></tr>
+<tr><td>Touchpad / trackpad scrolling</td><td><code>view/touchpad_scroll</code> = zoom or pan</td></tr>
+<tr><td>Autostretch 24-bit / Brighten linear / Smooth zoom redraw</td><td><code>display/autostretch_24bit</code>, <code>display/follow_linear</code>, <code>display/smooth_zoom_settle</code></td></tr>
+<tr><td>Start panel / Auto Expandable Workspace</td><td><code>ui/start_panel</code>, <code>ui/auto_expand_workspace</code></td></tr>
+<tr><td>Background</td><td><code>display/bg_opacity</code>, <code>ui/builtin_background</code>, <code>ui/custom_background</code></td></tr>
+<tr><td>Toolbar Icon Size</td><td><code>toolbar/icon_size</code></td></tr>
+<tr><td>Pixel readout</td><td><code>loupe/show_info</code>, <code>loupe/size</code>, <code>loupe/patch</code>, <code>loupe/info_font_pt</code></td></tr>
+<tr><td>Acceleration preference</td><td><code>accel/preferred_backend</code></td></tr>
+<tr><td>RA/Dec grid</td><td><code>wcs_grid/enabled</code>, <code>wcs_grid/mode</code>, <code>wcs_grid/step_unit</code>, <code>wcs_grid/step_value</code></td></tr>
+<tr><td>Updates</td><td><code>updates/check_on_startup</code>, <code>updates/url</code></td></tr>
+</table>
+<div class="warn"><b>Careful:</b> edit these by hand only while SASpro is closed. A running SASpro keeps its own copy of the settings and can write over your change.</div>
+
+</body>
+</html>

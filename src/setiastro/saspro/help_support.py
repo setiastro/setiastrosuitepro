@@ -127,6 +127,7 @@ _DOC_TITLES: dict[str, str] = {
     "cosmic_clarity": "Cosmic Clarity",
     "cosmic_clarity_satellite": QT_TRANSLATE_NOOP("HelpSupport", "Cosmic Clarity — Satellite Removal"),
     "image_view": QT_TRANSLATE_NOOP("HelpSupport", "The Image View"),
+    "preferences": QT_TRANSLATE_NOOP("HelpSupport", "Preferences"),
 }
 
 

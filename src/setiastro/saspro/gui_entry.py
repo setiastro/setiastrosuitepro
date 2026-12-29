@@ -1788,6 +1788,11 @@ def main(argv: list[str] | None = None, *, _skip_handoff: bool = False) -> int:
             _wb.install()    # tool dialogs get minimize / maximize
         except Exception:
             pass
+        try:
+            from setiastro.saspro.widgets import wheel_guard as _wg
+            _wg.install()    # the wheel edits a control only after a click
+        except Exception:
+            pass
     except Exception as e:
         print(f"Warning: could not initialize file logging at {log_file_path}: {e}")
 

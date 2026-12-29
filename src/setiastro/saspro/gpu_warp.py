@@ -268,6 +268,43 @@ _ANTIRING_SAT_FRAC = 0.5
 # envelope clamp's upper limit is off by default, the lower limit stays.
 _ANTIRING_CEILING = False
 
+# star_alignment._ANTIRING_FLOOR_SIGMA (SASPRO_ANTIRING_FLOOR_SIGMA_V1): the
+# lower limit sits this many sigma of the frame's sky noise under the bilinear
+# minimum, so it never meets the noise itself. The noise is measured as on
+# the CPU: the same pixel pairs, copied off the card (a quarter of a million
+# samples) and put through the same numpy lines, so the two paths agree on
+# the number to the last bit.
+_ANTIRING_FLOOR_SIGMA = 3.0
+_NOISE_LAG = 4
+_NOISE_SAMPLES = 250_000
+_NOISE_MIN_PAIRS = 1024
+
+
+def _noise_from_pairs(a, b) -> float:
+    """star_alignment._antiring_noise_from_pairs, line for line."""
+    a = np.asarray(a, dtype=np.float32).ravel()
+    b = np.asarray(b, dtype=np.float32).ravel()
+    ok = np.isfinite(a) & np.isfinite(b) & (a != 0) & (b != 0)
+    if int(np.count_nonzero(ok)) < _NOISE_MIN_PAIRS:
+        return 0.0
+    d = a[ok] - b[ok]
+    mad = float(np.median(np.abs(d - np.median(d))))
+    s = 1.4826 * mad / (2.0 ** 0.5)
+    return s if np.isfinite(s) else 0.0
+
+
+def _sky_noise(lo) -> float:
+    """Sigma of the sky noise of the bilinear plane `lo` (a 2-D tensor), as
+    star_alignment._antiring_sky_noise gives it for the same plane."""
+    h, w = int(lo.shape[-2]), int(lo.shape[-1])
+    lag = int(_NOISE_LAG)
+    if h <= lag or w <= lag:
+        return 0.0
+    s = max(1, int(round((float(h) * float(w) / _NOISE_SAMPLES) ** 0.5)))
+    a = lo[:h - lag:s, :w - lag:s].detach().to("cpu").numpy()
+    b = lo[lag::s, lag::s].detach().to("cpu").numpy()
+    return _noise_from_pairs(a, b)
+
 # star_alignment._ANTIRING_MEDIAN_STRIDE / _ANTIRING_MEDIAN_MIN_SAMPLES: the
 # star threshold's median and MAD come from 1 pixel in 9, as on the CPU.
 _MEDIAN_STRIDE = 3
@@ -751,6 +788,7 @@ def _warp_antiring_once(img, M, out_wh, *,
                       envelope_pad_px: int = 1,
                       sat_frac: float | None = None,
                       ceiling: bool | None = None,
+                      floor_sigma: float | None = None,
                       band_rows: int | None = None,
                       allow_cpu: bool = False,
                       status_cb=None):
@@ -894,6 +932,16 @@ def _warp_antiring_once(img, M, out_wh, *,
             # workers sharing one card.
             r_env = int(envelope_pad_px) if (envelope and envelope_pad_px > 0) else 0
             _ceil = _ANTIRING_CEILING if ceiling is None else bool(ceiling)
+            # the lower limit sits `floor_sigma` sigma of the sky noise under
+            # the bilinear minimum; at the minimum itself with `ceiling`
+            _fs = ((0.0 if _ceil else _ANTIRING_FLOOR_SIGMA)
+                   if floor_sigma is None else float(floor_sigma))
+            floor_off = 0.0
+            if r_env and _fs > 0.0:
+                try:
+                    floor_off = float(np.float32(_fs * _sky_noise(lo)))
+                except Exception:
+                    floor_off = 0.0     # no noise figure: the minimum itself
             r_fea = (int(round(feather_px)) if (blend and feather_px
                                                 and feather_px > 0) else 0)
             r_grow = int(grow_px) if (blend and grow_px > 0) else 0
@@ -936,7 +984,10 @@ def _warp_antiring_once(img, M, out_wh, *,
                     # the identity for each direction.
                     lo_min = _erode_rect(
                         torch, F, torch.nan_to_num(ext, nan=big), r_env)
-                    hi4 = torch.maximum(hi4, lo_min[:, :, off:off + n])
+                    lo_min = lo_min[:, :, off:off + n]
+                    if floor_off > 0.0:
+                        lo_min = lo_min - floor_off
+                    hi4 = torch.maximum(hi4, lo_min)
                     del lo_min
                     if _ceil:
                         lo_max = _dilate_rect(

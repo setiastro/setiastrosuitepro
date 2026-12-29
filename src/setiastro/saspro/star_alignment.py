@@ -391,6 +391,26 @@ def _apply_affine_to_pts(A_2x3: np.ndarray, pts_xy: np.ndarray) -> np.ndarray:
     return (A_2x3.astype(np.float32) @ P.T).T  # (N,2)
 
 
+# SASPRO_STALL_TIMEOUT_CAP_V1
+# The Stacking Suite's hidden copy of the stall timeout sat in a spin box with
+# no range, which Qt caps at 99: it read 300, held 99, and every OK in
+# Stacking Settings wrote the 99 back; the Recommended profile carried the
+# same 99. A run then gave up after 99 s without a finished frame (NH Astro,
+# 2026-12-29, on a busy PC). A saved 99 is that cap and not a choice (the
+# control steps by 30), so it reads as the default.
+_STALL_TIMEOUT_DEFAULT = 300
+_STALL_TIMEOUT_CAPPED = 99
+
+
+def _stall_timeout_sec(value, default: int = _STALL_TIMEOUT_DEFAULT) -> int:
+    """The stall timeout in seconds from a saved value."""
+    try:
+        v = int(value)
+    except Exception:
+        return int(default)
+    return int(default) if v == _STALL_TIMEOUT_CAPPED else v
+
+
 def _align_prefs(settings: QSettings | None = None) -> dict:
     """
     Read alignment prefs with sane defaults, supporting:
@@ -445,7 +465,7 @@ def _align_prefs(settings: QSettings | None = None) -> dict:
         "det_sigma":   _get("det_sigma", 12.0, float),
         "limit_stars": _get("limit_stars", 500, int),
         "minarea":     _get("minarea", 10, int),
-        "timeout_per_job_sec": _get("timeout_per_job_sec", 300, int),
+        "timeout_per_job_sec": _stall_timeout_sec(_get("timeout_per_job_sec", 300, int)),
         # Hot pixel rejection
         "min_fwhm":        _get("min_fwhm", 1.2, float),
         "max_ellipticity": _get("max_ellipticity", 0.6, float),
@@ -5432,6 +5452,66 @@ _ANTIRING_SAT_FRAC = 0.5
 # same switch.
 _ANTIRING_CEILING = False
 
+# SASPRO_ANTIRING_FLOOR_SIGMA_V1
+# How far under the bilinear minimum the lower limit sits, in sigma of the
+# frame's sky noise. At the minimum itself (0, the rule until 2026-12-29) the
+# limit also cut the sky's own negative noise: the Lanczos result is noisier
+# than the bilinear minimum it was held above. That lifted the sky by a fixed
+# amount per frame (16 real frames with 3.75 px stars: +2.8 ADU, 0.22 sigma
+# of the stack, and in stack sigma it grows with the square root of the frame
+# count), left a faint dark halo at every star disk, which is bilinear and so
+# not lifted, and moved faint stars against bright ones by 0.4 % (NH Astro
+# found it in his stacks, 0.7 % there, and proposed this rule). Three sigma
+# under the minimum the limit never meets the noise: sky, noise and star
+# light equal plain Lanczos to two decimals on the same frames, as they do at
+# 2 sigma. It still stops what it is there for, the pit beside a hot pixel or
+# a cosmic ray: about -4 sigma of the frame beside a 10,000 ADU hit (-2 at
+# the minimum), against -27, down to zero and so to no-data, with no limit.
+# Only for the lower limit alone: with `ceiling` the minimum itself stays,
+# as released. gpu_warp carries the same numbers.
+_ANTIRING_FLOOR_SIGMA = 3.0
+# The noise is measured on pairs of pixels this many pixels apart on both
+# axes, about this many of them. A difference drops nebulosity and gradients,
+# which a spread about the frame's median would count as noise.
+_ANTIRING_NOISE_LAG = 4
+_ANTIRING_NOISE_SAMPLES = 250_000
+_ANTIRING_NOISE_MIN_PAIRS = 1024
+
+
+def _antiring_noise_stride(h: int, w: int) -> int:
+    """Step between the sampled pixels. Fixed by the frame size, so the same
+    frame always gives the same number."""
+    return max(1, int(round((float(h) * float(w) / _ANTIRING_NOISE_SAMPLES) ** 0.5)))
+
+
+def _antiring_noise_from_pairs(a, b) -> float:
+    """Sigma of the sky noise of one plane, from two samples of it taken
+    `_ANTIRING_NOISE_LAG` pixels apart: 1.4826 * MAD of the differences, over
+    sqrt(2). A pair with a NaN or a 0.0 (no-data) in it is left out. 0.0 when
+    too few pairs are left, which puts the limit back at the minimum."""
+    import numpy as np
+
+    a = np.asarray(a, dtype=np.float32).ravel()
+    b = np.asarray(b, dtype=np.float32).ravel()
+    ok = np.isfinite(a) & np.isfinite(b) & (a != 0) & (b != 0)
+    if int(np.count_nonzero(ok)) < _ANTIRING_NOISE_MIN_PAIRS:
+        return 0.0
+    d = a[ok] - b[ok]
+    mad = float(np.median(np.abs(d - np.median(d))))
+    s = 1.4826 * mad / (2.0 ** 0.5)
+    return s if np.isfinite(s) else 0.0
+
+
+def _antiring_sky_noise(plane2d) -> float:
+    """Sigma of the sky noise of a 2D plane (see _antiring_noise_from_pairs)."""
+    h, w = plane2d.shape[:2]
+    lag = int(_ANTIRING_NOISE_LAG)
+    if h <= lag or w <= lag:
+        return 0.0
+    s = _antiring_noise_stride(h, w)
+    return _antiring_noise_from_pairs(plane2d[:h - lag:s, :w - lag:s],
+                                      plane2d[lag::s, lag::s])
+
 
 def _antiring_core_level(ref2d, eroded=None) -> float:
     """The frame's saturation level as the warp can see it: the brightest
@@ -5484,7 +5564,8 @@ def _warp_antiring(warp_hi, warp_lo, star_sigma: float = 3.0,
                    envelope_pad_px: int = 1,
                    ref_mask: np.ndarray | None = None,
                    sat_frac: float | None = None,
-                   ceiling: bool | None = None):
+                   ceiling: bool | None = None,
+                   floor_sigma: float | None = None):
     """
     Selective anti-ring resampling for HDR point sources (saturated stars).
 
@@ -5492,13 +5573,15 @@ def _warp_antiring(warp_hi, warp_lo, star_sigma: float = 3.0,
 
       1. ENVELOPE CLAMP (always on by default). For every pixel, compute the
          per-channel minimum of the bilinear warp over a (2*envelope_pad_px+1)
-         neighbourhood and hold the Lanczos result at or above it. This
-         stops every undershoot the kernel's negative lobes can produce,
+         neighbourhood and hold the Lanczos result at or above it, less
+         `floor_sigma` sigma of the frame's sky noise so that the limit
+         never meets the noise itself (see _ANTIRING_FLOOR_SIGMA). This
+         stops the pits the kernel's negative lobes dig beside anything sharp,
          EVERYWHERE in the frame — not just near flagged stars. With
          `ceiling` the result is held under the neighbourhood's maximum as
-         well (the full envelope; see _ANTIRING_CEILING for why that is no
-         longer the default). Cheap: a cv2 min filter on an array we
-         already have.
+         well, and at the minimum itself (the full envelope; see
+         _ANTIRING_CEILING for why that is no longer the default). Cheap: a
+         cv2 min filter on an array we already have.
 
       2. STAR-DISK BLEND (on when stars are present). Lanczos everywhere
          EXCEPT a grown, feathered disk around the stars that are clipped
@@ -5536,6 +5619,10 @@ def _warp_antiring(warp_hi, warp_lo, star_sigma: float = 3.0,
     envelope        : enable the per-pixel bilinear clamp (recommended on)
     ceiling         : also hold the result under the bilinear maximum.
                       None = _ANTIRING_CEILING (off)
+    floor_sigma     : how far under the bilinear minimum the lower limit
+                      sits, in sigma of the frame's sky noise. None =
+                      _ANTIRING_FLOOR_SIGMA, or 0 (the minimum itself) with
+                      `ceiling`
     envelope_pad_px : neighbourhood radius for the envelope filter (1 = 3x3)
     ref_mask        : if given, use this 2D float32 mask [0..1] instead of
                       computing one from `lo`. Lets per-channel callers inject
@@ -5554,6 +5641,27 @@ def _warp_antiring(warp_hi, warp_lo, star_sigma: float = 3.0,
     # outside the `try`: a missing constant must be an error, not a silently
     # skipped clamp
     _ceil = _ANTIRING_CEILING if ceiling is None else bool(ceiling)
+    _sf = _ANTIRING_SAT_FRAC if sat_frac is None else sat_frac
+    # How far under the bilinear minimum the lower limit sits
+    # (SASPRO_ANTIRING_FLOOR_SIGMA_V1): one number for a mono frame, one per
+    # channel for colour. None = at the minimum itself.
+    _fs = ((0.0 if _ceil else _ANTIRING_FLOOR_SIGMA) if floor_sigma is None
+           else float(floor_sigma))
+    _off = None
+    if envelope and envelope_pad_px > 0 and _fs > 0.0:
+        try:
+            if lo.ndim == 2:
+                _sig = _antiring_sky_noise(lo)
+                if _sig > 0.0:
+                    _off = np.float32(_fs * _sig)
+            else:
+                _sig = np.asarray([_antiring_sky_noise(lo[..., c])
+                                   for c in range(lo.shape[2])], dtype=np.float32)
+                if float(_sig.max()) > 0.0:
+                    _off = _sig * np.float32(_fs)
+        except Exception:
+            _off = None      # no noise figure: the minimum itself, as before
+    _core_pre, _have_core, _lo_min_lowered = None, False, False
     lo_min = None
     if envelope and envelope_pad_px > 0:
         try:
@@ -5574,6 +5682,19 @@ def _warp_antiring(warp_hi, warp_lo, star_sigma: float = 3.0,
             # before anything is written, so the `except` below can never see
             # a half-clamped frame.
             hi = np.asarray(hi, dtype=np.float32)
+            if _off is not None:
+                # The star disk's core level wants the minimum itself, so it
+                # is read before the plane is lowered.
+                if (ref_mask is None and _sf and _sf > 0 and lo.ndim == 2
+                        and int(envelope_pad_px) == 1):
+                    _core_pre, _have_core = _antiring_core_level(None, lo_min), True
+                _lo_min_lowered = True
+                if lo_min.dtype.kind == "f":
+                    # `lo_min` is ours (cv2.erode made it): lowered in place,
+                    # no third full-size plane
+                    np.subtract(lo_min, _off, out=lo_min)
+                else:
+                    lo_min = lo_min.astype(np.float32) - _off
             if _ceil:
                 np.clip(hi, lo_min, lo_max, out=hi)
             else:
@@ -5599,13 +5720,15 @@ def _warp_antiring(warp_hi, warp_lo, star_sigma: float = 3.0,
         # np.median calls -- 50% of the anti-ring cost -- to produce the one
         # scalar on the next line. See SASPRO_ANTIRING_NUMPY_V1.
         med, mad = _median_mad_sampled(ref)
-        _sf = _ANTIRING_SAT_FRAC if sat_frac is None else sat_frac
         core = None
-        if _sf and _sf > 0:
+        if _have_core:
+            core = _core_pre      # read before the clamp lowered `lo_min`
+        elif _sf and _sf > 0:
             # the clamp's own 3x3 minimum is the plane this needs (mono only:
             # for colour `ref` is the max over channels, a different plane)
             core = _antiring_core_level(
-                ref, lo_min if (lo.ndim == 2 and int(envelope_pad_px) == 1) else None)
+                ref, lo_min if (lo.ndim == 2 and int(envelope_pad_px) == 1
+                                and not _lo_min_lowered) else None)
         thr = _antiring_star_threshold(med, mad, star_sigma, core, _sf)
         mask = (ref > thr).astype(np.float32)
 
@@ -5679,7 +5802,8 @@ def _warp_hwc_antiring(nch: int,
                       envelope: bool = True,
                       envelope_pad_px: int = 1,
                       sat_frac: float | None = None,
-                      ceiling: bool | None = None) -> np.ndarray:
+                      ceiling: bool | None = None,
+                      floor_sigma: float | None = None) -> np.ndarray:
     """
     Per-channel anti-ring warp with a CROSS-CHANNEL star mask.
 
@@ -5725,6 +5849,7 @@ def _warp_hwc_antiring(nch: int,
             envelope_pad_px=envelope_pad_px,
             ref_mask=mask,
             ceiling=ceiling,
+            floor_sigma=floor_sigma,
         )
         out_planes.append(out)
     return np.stack(out_planes, axis=2)
@@ -7707,7 +7832,7 @@ class StarRegistrationThread(QThread):
             pass
         self.progress_update.emit(f"Using {procs} processes for stellar alignment (refine={refine_model}).")
 
-        timeout_sec = int(self.align_prefs.get("timeout_per_job_sec", 300))
+        timeout_sec = _stall_timeout_sec(self.align_prefs.get("timeout_per_job_sec", 300))
 
         jobs = []
         for orig_key in work_list:
@@ -7741,13 +7866,15 @@ class StarRegistrationThread(QThread):
         _pool_suspect = False
         _n_from_proxy = 0
         try:
-            fut_info, pending = {}, set()
+            fut_info, fut_job, pending = {}, {}, set()
             for j in jobs:
                 f = executor.submit(_solve_delta_job, j)
                 fut_info[f] = j[0]
+                fut_job[f] = j
                 pending.add(f)
 
             last_completion = time.monotonic()
+            _stall_retried = False
             while pending:
                 if self._is_cancelled():
                     self.progress_update.emit("⏹ Cancelling alignment — stopping at next frame boundary…")
@@ -7761,10 +7888,36 @@ class StarRegistrationThread(QThread):
                     # job span forever too. Treat "nothing completed at all" as
                     # the stall it is.
                     if timeout_sec > 0 and (time.monotonic() - last_completion) > timeout_sec:
+                        if not _stall_retried:
+                            # SASPRO_STALL_RETRY_V1
+                            # One more go before any frame is given up (NH
+                            # Astro, 2026-12-29: a busy PC held every worker
+                            # past the limit and the run ended with nothing to
+                            # stack). On fresh workers, with the old ones
+                            # stopped: a wedged one must not take a retried
+                            # frame, or sit on its memory beside the new pool.
+                            _stall_retried = True
+                            redo = [fut_job[f] for f in pending if f in fut_job]
+                            self.progress_update.emit(
+                                f"⏱️ Alignment stalled: nothing completed in {timeout_sec}s. "
+                                f"Trying the {len(redo)} unfinished frame(s) once more with fresh workers…"
+                            )
+                            for f in pending:
+                                f.cancel()
+                            self._drop_solve_pool(kill=True)
+                            executor = self._solve_pool(procs)
+                            fut_info, fut_job, pending = {}, {}, set()
+                            for j in redo:
+                                f = executor.submit(_solve_delta_job, j)
+                                fut_info[f] = j[0]
+                                fut_job[f] = j
+                                pending.add(f)
+                            last_completion = time.monotonic()
+                            continue
                         stuck = [os.path.basename(str(fut_info.get(f, "?"))) for f in list(pending)[:5]]
                         more = f" (+{len(pending) - 5} more)" if len(pending) > 5 else ""
                         self.progress_update.emit(
-                            f"⏱️ Alignment stalled: nothing completed in {timeout_sec}s. "
+                            f"⏱️ Alignment stalled: nothing completed in {timeout_sec}s on the second try either. "
                             f"Abandoning {len(pending)} frame(s): {', '.join(stuck)}{more}"
                         )
                         _pool_suspect = True      # a wedged worker must not serve the next pass
@@ -7784,6 +7937,7 @@ class StarRegistrationThread(QThread):
                 last_completion = time.monotonic()
                 for fut in done:
                     returned_path = fut_info.pop(fut, "<unknown>")
+                    fut_job.pop(fut, None)
                     try:
                         _res = fut.result()
                         curr_path_r, T_new, err = _res[:3]
@@ -7878,16 +8032,28 @@ class StarRegistrationThread(QThread):
         self._solve_executor, self._solve_executor_n = ex, int(procs)
         return ex
 
-    def _drop_solve_pool(self):
+    def _drop_solve_pool(self, kill: bool = False):
         """Shut the refinement passes' pool down without waiting (a wedged
-        worker must not block the thread). Safe to call any number of times."""
+        worker must not block the thread). Safe to call any number of times.
+
+        `kill` also stops its worker processes, for the retry after a stall:
+        left alone they would run on beside the fresh pool, each holding its
+        frame in memory (and the GPU, if one is wedged in a driver call)."""
         ex = getattr(self, "_solve_executor", None)
         self._solve_executor = None
         if ex is not None:
+            # read before shutdown(), which forgets them; a thread pool has none
+            workers = (list((getattr(ex, "_processes", None) or {}).values())
+                       if kill else [])
             try:
                 ex.shutdown(wait=False, cancel_futures=True)
             except Exception:
                 pass
+            for p in workers:
+                try:
+                    p.terminate()
+                except Exception:
+                    pass
 
     def on_worker_result_transform(self, persistent_key, new_transform):
         k = os.path.normpath(persistent_key)
@@ -8109,7 +8275,7 @@ class StarRegistrationThread(QThread):
         # Mirror the solve pass: poll with a timeout, honour cancellation, and
         # give up on frames that stop making progress.
         import time as _time
-        stall_timeout = int(self.align_prefs.get("timeout_per_job_sec", 300))
+        stall_timeout = _stall_timeout_sec(self.align_prefs.get("timeout_per_job_sec", 300))
         ex = _make_executor(finalize_workers)
         try:
             fut_info, pending = {}, set()
@@ -8992,10 +9158,12 @@ class StarRegistrationWindow(QWidget):
         self.sp_adv_timeout.setSuffix(" s")
         self.sp_adv_timeout.setToolTip(self.tr(
             "Stall watchdog. If no frame finishes within this time, the\n"
-            "remaining frames are abandoned and marked as alignment\n"
-            "failures so the run can finish. This is not a per-frame limit:\n"
-            "a slow frame is fine as long as others keep completing. Raise\n"
-            "for very large frames (6000+ px wide) or crowded fields."
+            "unfinished frames are abandoned and marked as alignment\n"
+            "failures so the run can finish. While frames are being\n"
+            "matched they first get one more try with fresh workers.\n"
+            "This is not a per-frame limit: a slow frame is fine as long\n"
+            "as others keep completing. Raise for very large frames\n"
+            "(6000+ px wide) or crowded fields."
         ))
         _adv.addRow(self.tr("Stall timeout:"), self.sp_adv_timeout)
 

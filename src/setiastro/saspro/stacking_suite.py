@@ -48,94 +48,9 @@ from PyQt6.QtWidgets import (QDialog, QWidget, QLabel, QPushButton, QVBoxLayout,
                              QSizePolicy, QGraphicsView, QGraphicsScene, QGraphicsPixmapItem, QApplication, QScrollArea, QTextEdit, QMenu, QPlainTextEdit, QGraphicsEllipseItem,
                              QMessageBox, QSlider, QCheckBox, QInputDialog, QComboBox, QFrame, QSplitter, QInputDialog)
 
-# --- SASPRO_CLICK_TO_WHEEL : begin -----------------------------------------------------
-# The wheel must not edit a control the cursor merely passes over. Qt gives
-# QAbstractSpinBox and QComboBox Qt::WheelFocus, and their wheelEvent does not
-# check focus at all, so scrolling the Stacking Settings scroll area used to
-# silently step whatever spin box or combo happened to be under the pointer.
-#
-# These subclasses shadow the plain Qt names for the rest of this module, so
-# every control built below is focus-gated: the wheel reaches it only once it
-# has keyboard focus (click or Tab). Unfocused, the tick goes to the nearest
-# scrolling ancestor so the dialog keeps scrolling.
-#
-# Opt-out for a single control: widget.setProperty("sasWheelFree", True)
-from PyQt6.QtWidgets import (
-    QAbstractScrollArea,
-    QComboBox as _QtComboBox,
-    QDoubleSpinBox as _QtDoubleSpinBox,
-    QSlider as _QtSlider,
-    QSpinBox as _QtSpinBox,
-)
-
-
-class _ClickToWheelMixin:
-    """Mouse wheel adjusts this control only after you click or Tab into it."""
-
-    # Focus the user asked for. Qt hands focus to the first control in the tab
-    # order when a dialog opens (ActiveWindow/Other reason); that is not a click,
-    # so it must not arm the wheel.
-    _WHEEL_ARMING_REASONS = frozenset((
-        Qt.FocusReason.MouseFocusReason,
-        Qt.FocusReason.TabFocusReason,
-        Qt.FocusReason.BacktabFocusReason,
-        Qt.FocusReason.ShortcutFocusReason,
-    ))
-
-    def __init__(self, *args, **kwargs):
-        self._sas_wheel_armed = False
-        super().__init__(*args, **kwargs)
-        # WheelFocus would let one tick grant focus and the next tick edit.
-        try:
-            self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        except Exception:
-            pass
-
-    def focusInEvent(self, ev):
-        try:
-            self._sas_wheel_armed = ev.reason() in self._WHEEL_ARMING_REASONS
-        except Exception:
-            self._sas_wheel_armed = True
-        super().focusInEvent(ev)
-
-    def focusOutEvent(self, ev):
-        self._sas_wheel_armed = False
-        super().focusOutEvent(ev)
-
-    def wheelEvent(self, ev):
-        try:
-            armed = self.hasFocus() and getattr(self, "_sas_wheel_armed", False)
-            if armed or self.property("sasWheelFree"):
-                super().wheelEvent(ev)
-                return
-            # Not focused: scroll the enclosing view instead of editing.
-            parent = self.parentWidget()
-            while parent is not None:
-                if isinstance(parent, QAbstractScrollArea):
-                    ev.accept()
-                    QApplication.sendEvent(parent.viewport(), ev)
-                    return
-                parent = parent.parentWidget()
-            ev.ignore()
-        except Exception:
-            super().wheelEvent(ev)
-
-
-class QSpinBox(_ClickToWheelMixin, _QtSpinBox):
-    pass
-
-
-class QDoubleSpinBox(_ClickToWheelMixin, _QtDoubleSpinBox):
-    pass
-
-
-class QComboBox(_ClickToWheelMixin, _QtComboBox):
-    pass
-
-
-class QSlider(_ClickToWheelMixin, _QtSlider):
-    pass
-# --- SASPRO_CLICK_TO_WHEEL : end -------------------------------------------------------
+# Spin boxes, drop-downs and sliders take the mouse wheel only after a click.
+# That rule is app-wide now: widgets/wheel_guard.py (it replaced the focus-gated
+# QSpinBox / QComboBox / QSlider subclasses this module used to define).
 
 
 
@@ -199,7 +114,7 @@ from setiastro.saspro.legacy.image_manager import load_image, save_image, get_va
 # (load_image is wrapped for camera raws and TIFFs further down, and
 # get_valid_header is this module's own; see _FRAME_EXTS.)
 from setiastro.saspro.calibration_io import write_calibrated_fast, MasterCache, StageTimer
-from setiastro.saspro.star_alignment import StarRegistrationWorker, StarRegistrationThread, IDENTITY_2x3
+from setiastro.saspro.star_alignment import StarRegistrationWorker, StarRegistrationThread, IDENTITY_2x3, _stall_timeout_sec
 from setiastro.saspro.log_bus import LogBus
 from setiastro.saspro.nb_filter_names import (
     DUAL_CLASS_PRESETS, classify_filter_name, filter_name_from_header, filter_name_recognized,
@@ -3532,7 +3447,7 @@ _RECOMMENDED_STACKING = {
     "align/min_fwhm": 1.5,
     "align/max_ellipticity": 0.6,
     "align/limit_stars": 1000,
-    "align/timeout_per_job_sec": 99,
+    "align/timeout_per_job_sec": 300,
     # SASPRO_SETTINGS_WORKERS_PROFILE_V1
     # 0 = Auto. Here so the choice travels with a profile like every
     # other alignment pref rather than being left behind on Export.
@@ -12802,8 +12717,6 @@ class StackingSuiteDialog(QDialog):
 
     def open_stacking_settings(self, origin: str = "stacking"):
         """Opens a 2-column Stacking Settings dialog."""
-        # SASPRO_CLICK_TO_WHEEL: QComboBox / QSpinBox / QDoubleSpinBox are deliberately NOT
-        # re-imported here -- the module-level focus-gated subclasses are used.
         from PyQt6.QtWidgets import (
             QDialog, QVBoxLayout, QHBoxLayout, QGridLayout, QGroupBox, QFormLayout,
             QLabel, QLineEdit, QPushButton,
@@ -13491,9 +13404,13 @@ class StackingSuiteDialog(QDialog):
 
         # Timeout spinbox kept for QSettings back-compat but hidden from UI
         self.align_timeout_spin = QSpinBox()
-        self.align_timeout_spin.setValue(
+        # SASPRO_STALL_TIMEOUT_CAP_V1: the range comes first. Without one Qt
+        # caps a spin box at 99, so this held 99 for a saved 300 and every OK
+        # wrote the 99 back. The range is the Star Alignment tool's.
+        self.align_timeout_spin.setRange(30, 3600)
+        self.align_timeout_spin.setValue(_stall_timeout_sec(
             self.settings.value("stacking/align/timeout_per_job_sec", 300, type=int)
-        )
+        ))
         self.align_timeout_spin.hide()
 
         left_col.addWidget(gb_align)
