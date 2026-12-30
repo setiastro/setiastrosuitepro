@@ -1911,9 +1911,16 @@ def load_image(filename, max_retries=3, wait_seconds=3, return_metadata: bool = 
 
             # --- Unified FITS handling ---
             if filename.lower().endswith(('.fits', '.fit', '.fts', '.fits.gz', '.fit.gz', '.fts.gz', '.fz')):
+                # Unpack a gzip file once: header and pixels come from the same bytes.
+                file_content = None
+                if filename.lower().endswith(('.fits.gz', '.fit.gz', '.fts.gz')):
+                    print(f"Loading compressed FITS file: {filename}")
+                    with gzip.open(filename, 'rb') as f:
+                        file_content = f.read()
+
                 # Use get_valid_header to retrieve the header and extension index.
                 try:
-                    original_header, ext_index = get_valid_header(filename)
+                    original_header, ext_index = get_valid_header(filename, content=file_content)
                 except ValueError as e:
                     if "No image HDU found" in str(e):
                         # Not an image FITS; let DocManager enumerate tables instead
@@ -1929,11 +1936,9 @@ def load_image(filename, max_retries=3, wait_seconds=3, return_metadata: bool = 
                 # that is equal-or-faster (one big read vs thousands of page faults),
                 # and it removes the mmap page-cache that is not safe to fault
                 # concurrently from multiple loader threads (heap corruption -> Abort).
-                if filename.lower().endswith(('.fits.gz', '.fit.gz', '.fts.gz')):
-                    print(f"Loading compressed FITS file: {filename}")
-                    with gzip.open(filename, 'rb') as f:
-                        file_content = f.read()
+                if file_content is not None:
                     hdul = fits.open(BytesIO(file_content), memmap=False)
+                    file_content = None
                 else:
                     if filename.lower().endswith(('.fz', '.fz')):
                         print(f"Loading Rice-compressed FITS file: {filename}")
@@ -3406,15 +3411,19 @@ def load_image(filename, max_retries=3, wait_seconds=3, return_metadata: bool = 
                 return None, None, None, None, {}
             return None, None, None, None
 
-def get_valid_header(file_path):
+def get_valid_header(file_path, *, content=None):
     """
     Opens the FITS file (handling compressed files as needed), finds the first IMAGE HDU
     (not a table), and then searches through all HDUs for additional keywords (e.g. BAYERPAT).
     Returns a composite header and the extension index of the image data.
     Raises ValueError if no image HDU exists.
+
+    content: the unpacked bytes of a gzip file, when the caller has them already.
     """
     with _FITS_IO_LOCK:
-        if file_path.lower().endswith(('.fits.gz', '.fit.gz', '.fts.gz')):
+        if content is not None:
+            hdul = fits.open(BytesIO(content), memmap=False)
+        elif file_path.lower().endswith(('.fits.gz', '.fit.gz', '.fts.gz')):
             with gzip.open(file_path, 'rb') as f:
                 file_content = f.read()
             hdul = fits.open(BytesIO(file_content), memmap=False)

@@ -131,7 +131,7 @@ DN_SCALE_LO, DN_SCALE_HI, DN_SCALE_DEFAULT = 1.5, 32.0, 6.0   # px; dn_generator
 CHUNK, OVERLAP, BORDER, TLC = 512, 64, 5, 256
 # AI5 Denoise has its own tiling, whatever CHUNK becomes: full-size tiles at steps of half a tile, blended with
 # weights that fall to 0 at a tile's edges over half the tile, so the image is built from tile centres (_dn_starts,
-# _dn_window, _dn_stitch); an image that fits one tile is one pass. Frank 2026-12-12, n6 at the engines' tiling
+# _dn_window, _DnBlend); an image that fits one tile is one pass. Frank 2026-12-12, n6 at the engines' tiling
 # (512 px tiles, 64 px overlap): "look at the tiling pattern you can see here ... it is very apparent". Measured on
 # n6 30k (CPU, Polaris, a 1024 px tile against a 2048 px pass; large-scale difference x1000, pixel noise 12): a tile
 # edge moves the net's answer by 3 - 8 within 256 px of it, ~1 at 256 - 384 px, 0.5 beyond. A 512 px tile has no
@@ -854,17 +854,26 @@ def _dn_tiles(img, t):
     return [(img[i:i + t, j:j + t], i, j) for i in _dn_starts(img.shape[0], t) for j in _dn_starts(img.shape[1], t)]
 
 
-def _dn_stitch(outs, shape):
-    """AI5 Denoise tiling: the tiles' results [(result, row, column)] blended into one image of shape (H, W, C)."""
-    H, W = shape[:2]
-    acc = np.zeros((H, W, shape[2]), np.float32)
-    wt = np.zeros((H, W, 1), np.float32)
-    for y, i, j in outs:
+class _DnBlend:
+    """AI5 Denoise tiling: the tiles' results blended into one image of shape (H, W, C), each added as soon as it is
+    there. Keeping them all until the end took 2.7 GB for a 61 MP colour image (half-overlapped tiles hold every
+    pixel four times), 4.4 GB with the blend itself; now 1.0 GB, bit for bit the same values."""
+
+    def __init__(self, shape):
+        self.H, self.W = shape[:2]
+        self.acc = np.zeros((self.H, self.W, shape[2]), np.float32)
+        self.wt = np.zeros((self.H, self.W, 1), np.float32)
+
+    def add(self, y, i, j):
         th, tw = y.shape[:2]
-        w2 = (_dn_window(th, i == 0, i + th >= H)[:, None] * _dn_window(tw, j == 0, j + tw >= W)[None, :])[..., None]
-        acc[i:i + th, j:j + tw] += y * w2
-        wt[i:i + th, j:j + tw] += w2
-    return acc / wt
+        w2 = (_dn_window(th, i == 0, i + th >= self.H)[:, None]
+              * _dn_window(tw, j == 0, j + tw >= self.W)[None, :])[..., None]
+        self.acc[i:i + th, j:j + tw] += y * w2
+        self.wt[i:i + th, j:j + tw] += w2
+
+    def result(self):
+        """The blended image. Once: it is the sum's own memory."""
+        return np.divide(self.acc, self.wt, out=self.acc)
 
 
 # Colour, linear data: the Sharpen engine stretches each channel by its own median above ONE global minimum, so
@@ -1139,6 +1148,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                 chunks = split_image_into_chunks_with_overlap(b, chunk, OVERLAP)
             s_given = s                                 # what this pass is given (s becomes its result)
             outs = []
+            dn_sum = _DnBlend(b.shape) if dn else None
             hd_tiles = [] if (want_heads and pkind == "sharpen") else None
             graphs = _tile_graphs(torch, dev, net, c, pkind, ort_T, chunks, hd_tiles is not None)
             for k, (tile, i, j) in enumerate(chunks):
@@ -1178,11 +1188,15 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                                        "Run it again with Use GPU set to No.")
                 if pkind == "darkstar" and head != "out":
                     y = np.minimum(y, tile)             # the AI5 rule: the star layer is never below 0
-                outs.append((y, i, j))
+                if dn:
+                    dn_sum.add(y, i, j)
+                else:
+                    outs.append((y, i, j))
                 progress(p * n_tiles + k + 1, len(passes) * n_tiles)
             step("stitch")
             if dn:
-                s = _dn_stitch(outs, b.shape)
+                s = dn_sum.result()
+                del dn_sum
             else:
                 s = remove_border(stitch_chunks_soft_blend(outs, b.shape, chunk_size=chunk, overlap=OVERLAP,
                                                            border_size=BORDER), BORDER)

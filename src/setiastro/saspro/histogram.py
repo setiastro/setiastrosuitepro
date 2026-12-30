@@ -16,6 +16,128 @@ from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 
+# ---------------------------------------------------------------------------
+# The numbers of the dialog, in small blocks on a few threads. Every edit of a
+# 24 MP colour image used to hold the window for 5 s (SASPRO_HISTOGRAM_BLOCKS_V1).
+# The counts, minimum, maximum, median and MAD are exactly numpy's.
+# ---------------------------------------------------------------------------
+def _channel_planes(img: np.ndarray) -> list[np.ndarray]:
+    """2-D views of the channels the dialog shows: R, G, B, or the one plane."""
+    if img.ndim == 3 and img.shape[2] == 3:
+        return [img[..., i] for i in range(3)]
+    if img.ndim == 3:
+        return [img[..., 0]]
+    return [np.atleast_2d(img)]
+
+
+def _each_block(planes, fn) -> list[list]:
+    """fn(channel number, contiguous 1-D copy of one block of its rows) for every
+    block; per channel the results in order. fn may change its copy."""
+    import os
+    from concurrent.futures import ThreadPoolExecutor
+    jobs = []
+    for c, p in enumerate(planes):
+        rows = max(1, (1 << 17) // max(1, p.shape[1]))
+        jobs += [(c, r) for r in range(0, p.shape[0], rows)]
+
+    def _one(job):
+        c, r = job
+        p = planes[c]
+        rows = max(1, (1 << 17) // max(1, p.shape[1]))
+        return c, fn(c, np.array(p[r:r + rows], order="C", copy=True).ravel())
+
+    out: list[list] = [[] for _ in planes]
+    workers = max(1, min(8, os.cpu_count() or 1))
+    if len(jobs) < 4 or workers == 1:
+        done = map(_one, jobs)
+        for c, v in done:
+            out[c].append(v)
+        return out
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        for c, v in ex.map(_one, jobs):
+            out[c].append(v)
+    return out
+
+
+def _histograms(planes, edge_sets) -> list[list[np.ndarray]]:
+    """np.histogram(plane, bins=edges)[0] for every edge set and plane: one sort
+    of each block serves all edge sets."""
+    def _cum(_c, x):
+        x.sort()                                        # NaN goes last, past every edge
+        return [np.concatenate((x.searchsorted(e[:-1], "left"), x.searchsorted(e[-1:], "right")))
+                for e in edge_sets]
+
+    parts = _each_block(planes, _cum)
+    return [[np.diff(sum(p[k] for p in ch)) for ch in parts] for k in range(len(edge_sets))]
+
+
+def _smallest_positive(planes) -> float | None:
+    """The smallest value above 0, or None."""
+    def _one(_c, x):
+        x = x[x > 0]
+        return float(x.min()) if x.size else None
+
+    v = [m for ch in _each_block(planes, _one) for m in ch if m is not None]
+    return min(v) if v else None
+
+
+def _medians(planes, around=None) -> list:
+    """np.median of every plane; with `around` (one value per plane), of the
+    distances from it. A sample brackets the middle, and only the values inside the
+    bracket are sorted; if the sample was misleading, numpy does the whole plane."""
+    def _values(c, x):
+        return x if around is None else np.abs(x - around[c])
+
+    brackets = []
+    for c, p in enumerate(planes):
+        step = max(1, int((p.size / 65536.0) ** 0.5))
+        s = np.sort(_values(c, np.array(p[::step, ::step], order="C", copy=True).ravel()))
+        d = int(3.0 * s.size ** 0.5) + 1                # 6 sigma of the middle's rank in the sample
+        m = s.size // 2
+        brackets.append((s[max(0, m - d)], s[min(s.size - 1, m + d)]))
+
+    def _one(c, x):
+        x = _values(c, x)
+        lo, hi = brackets[c]
+        return int(np.count_nonzero(x < lo)), x[(x >= lo) & (x <= hi)], bool(np.isnan(x).any())
+
+    out = []
+    for c, ch in enumerate(_each_block(planes, _one)):
+        n = planes[c].size
+        below = sum(b for b, _, _ in ch)
+        mid = np.concatenate([v for _, v, _ in ch])
+        a, b = (n - 1) // 2 - below, n // 2 - below
+        if any(bad for _, _, bad in ch):
+            out.append(np.float32(np.nan))
+        elif a < 0 or b >= mid.size:
+            out.append(np.median(_values(c, np.array(planes[c], order="C", copy=True).ravel())))
+        else:
+            mid.partition((a, b))
+            out.append(np.mean(mid[[a, b]]))
+    return out
+
+
+def _channel_stats(planes, high_threshold: float, eps: float) -> list[dict]:
+    """min, max, median, std, mad and the two clipping counts of every plane."""
+    def _one(_c, x):
+        d = x.astype(np.float64)
+        return (x.min(), x.max(), d.sum(), np.square(d).sum(),
+                int(np.count_nonzero(x <= eps)), int(np.count_nonzero(x >= high_threshold)))
+
+    med = _medians(planes)
+    mad = _medians(planes, around=med)
+    out = []
+    for c, ch in enumerate(_each_block(planes, _one)):
+        n = max(1, planes[c].size)
+        mean = sum(v[2] for v in ch) / n
+        out.append(dict(
+            n=n, min=float(np.min([v[0] for v in ch])), max=float(np.max([v[1] for v in ch])),
+            median=float(med[c]), mad=float(mad[c]),
+            std=float(np.sqrt(np.maximum(sum(v[3] for v in ch) / n - mean * mean, 0.0))),
+            low=sum(v[4] for v in ch), high=sum(v[5] for v in ch)))
+    return out
+
+
 def _to_float_preserve(img):
     if img is None: return None
     a = np.asarray(img)
@@ -541,40 +663,28 @@ class HistogramDialog(QDialog):
         if img is None:
             return
 
-        a = img
-        if a.ndim == 3 and a.shape[2] == 1:
-            a = a[..., 0]
-
-        if a.ndim == 3 and a.shape[2] == 3:
-            chans = [a[..., i] for i in range(3)]
-            self._is_color = True
-        else:
-            chan = a if a.ndim == 2 else a[..., 0]
-            chans = [chan]
-            self._is_color = False
+        if img.size == 0:
+            return
+        planes = _channel_planes(img)
+        self._is_color = len(planes) == 3
 
         bin_count = self._bin_count
 
         # --- linear X bins ---
         bin_edges_lin = np.linspace(0.0, 1.0, bin_count + 1).astype(np.float32)
-        counts_lin: list[np.ndarray] = []
-        for c in chans:
-            counts, _ = np.histogram(c.ravel(), bins=bin_edges_lin)
-            counts_lin.append(counts.astype(np.float32))
 
         # --- log X bins ---
-        pos = a[a > 0]
-        eps = max(1e-6, float(pos.min())) if pos.size else 1e-6
+        pos_min = _smallest_positive(planes)
+        eps = max(1e-6, pos_min) if pos_min is not None else 1e-6
         log_min, log_max = np.log10(eps), 0.0
         if abs(log_max - log_min) < 1e-12:
             bin_edges_log = np.linspace(eps, 1.0, bin_count + 1).astype(np.float32)
         else:
             bin_edges_log = np.logspace(log_min, log_max, bin_count + 1).astype(np.float32)
 
-        counts_log: list[np.ndarray] = []
-        for c in chans:
-            counts, _ = np.histogram(c.ravel(), bins=bin_edges_log)
-            counts_log.append(counts.astype(np.float32))
+        counts_lin, counts_log = (
+            [n.astype(np.float32) for n in per_channel]
+            for per_channel in _histograms(planes, (bin_edges_lin, bin_edges_log)))
 
         self._bin_edges_lin = bin_edges_lin
         self._bin_edges_log = bin_edges_log
@@ -636,39 +746,32 @@ class HistogramDialog(QDialog):
             return
 
         img = self.image
+        if img.size == 0:
+            return
         # determine channels
-        if img.ndim == 3 and img.shape[2] == 3:
-            chans = [img[..., i] for i in range(3)]
+        planes = _channel_planes(img)
+        if len(planes) == 3:
             self.stats_table.setColumnCount(3)
             self.stats_table.setHorizontalHeaderLabels(["R", "G", "B"])
         else:
-            chan = img if img.ndim == 2 else img[..., 0]
-            chans = [chan]
             self.stats_table.setColumnCount(1)
             self.stats_table.setHorizontalHeaderLabels([self.tr("Gray")])
 
         eps = 1e-6  # tolerance for "exactly 0/1" after float ops
+        stats = _channel_stats(planes, max(eps, self.sensor_max01 - eps), eps)
+
+        def _clip_fmt(s, key):
+            return f"{s[key]} ({100.0 * s[key] / s['n']:.3f}%)"
 
         row_defs = [
-            (self.tr("Min"),          lambda c: float(np.min(c)),                "{:.4f}"),
-            (self.tr("Max"),          lambda c: float(np.max(c)),                "{:.4f}"),
-            (self.tr("Median"),       lambda c: float(np.median(c)),             "{:.4f}"),
-            (self.tr("StdDev"),       lambda c: float(np.std(c)),                "{:.4f}"),
-            (self.tr("MAD"),          lambda c: float(np.median(np.abs(c - np.median(c)))), "{:.4f}"),
-            (self.tr("Low Clipped"),  lambda c: _clip_fmt(c, low=True,  eps=eps), "{}"),
-            (self.tr("High Clipped"), lambda c: _clip_fmt(c, low=False, eps=eps), "{}"),
+            (self.tr("Min"),          lambda s: s["min"],                "{:.4f}"),
+            (self.tr("Max"),          lambda s: s["max"],                "{:.4f}"),
+            (self.tr("Median"),       lambda s: s["median"],             "{:.4f}"),
+            (self.tr("StdDev"),       lambda s: s["std"],                "{:.4f}"),
+            (self.tr("MAD"),          lambda s: s["mad"],                "{:.4f}"),
+            (self.tr("Low Clipped"),  lambda s: _clip_fmt(s, "low"),     "{}"),
+            (self.tr("High Clipped"), lambda s: _clip_fmt(s, "high"),    "{}"),
         ]
-
-        def _clip_fmt(c, low: bool, eps: float):
-            flat = np.ravel(c)
-            n = flat.size if flat.size else 1
-            if low:
-                k = int(np.count_nonzero(flat <= eps))
-            else:
-                hi_thr = max(eps, self.sensor_max01 - eps)
-                k = int(np.count_nonzero(flat >= hi_thr))
-            pct = 100.0 * k / n
-            return f"{k} ({pct:.3f}%)"
 
         # apply labels + sizes
         self.stats_table.setRowCount(len(row_defs))
@@ -676,8 +779,8 @@ class HistogramDialog(QDialog):
 
         # fill cells
         for r, (lab, fn, fmt) in enumerate(row_defs):
-            for c_idx, c_arr in enumerate(chans):
-                val = fn(c_arr)
+            for c_idx, c_stats in enumerate(stats):
+                val = fn(c_stats)
                 text = fmt.format(val)
                 it = QTableWidgetItem(text)
                 it.setTextAlignment(Qt.AlignmentFlag.AlignCenter)

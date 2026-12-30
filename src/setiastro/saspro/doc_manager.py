@@ -1913,7 +1913,6 @@ class ImageDocument(QObject):
                     else:
                         _meta_snap.pop("_replay", None)
                     parent._undo.append((sid, _meta_snap, step_name))
-                    sm.pin_state(sid)
                     parent._pin_last_undos(keep=5)
 
                 # Clear redo stack and delete files (unpin first)
@@ -1980,7 +1979,6 @@ class ImageDocument(QObject):
                     else:
                         _meta_snap.pop("_replay", None)
                     self._undo.append((sid, _meta_snap, step_name))
-                    sm.pin_state(sid)
                     self._pin_last_undos(keep=5)
             except Exception as e:
                 print(f"[ImageDocument] apply_edit: failed to snapshot current image for undo: {e}")
@@ -2086,7 +2084,7 @@ class ImageDocument(QObject):
 
         # Consume previous image from swap (exactly once). Delete it only once
         # it has loaded: on a failed load the step goes back on the stack.
-        sm.unpin_state(prev_sid)
+        # (delete_state drops its pin; until then it keeps it.)
         prev_img = sm.load_state(prev_sid)
         if prev_img is None:
             self._undo.append((prev_sid, prev_meta, name))
@@ -2246,7 +2244,6 @@ class ImageDocument(QObject):
                 sid = sm.save_state(curr_arr)
                 if sid:
                     self._undo.append((sid, dict(curr_meta), name))
-                    sm.pin_state(sid)
             else:
                 pass
         except Exception as e:
@@ -2294,18 +2291,20 @@ class ImageDocument(QObject):
         return name
 
     def _pin_last_undos(self, keep: int = 5):
-        sm = get_swap_manager()
+        """Keep the images of the last `keep` undo steps in RAM.
 
-        # Pin the last `keep` undo swap_ids (most recent)
-        undo = list(getattr(self, "_undo", []))
-        for i, item in enumerate(undo):
-            sid = item[0] if item else None
-            if not sid:
-                continue
-            if i >= len(undo) - keep:
-                sm.pin_state(sid)
-            else:
-                sm.unpin_state(sid)
+        One pin per state, and only the differences to the last call are
+        applied. Pinning every recent state again on each edit added up, so ten
+        steps stayed pinned instead of five (SASPRO_UNDO_PIN_ONCE_V1)."""
+        sm = get_swap_manager()
+        undo = list(getattr(self, "_undo", None) or [])
+        want = {item[0] for item in undo[-keep:] if item and item[0]}
+        have = getattr(self, "_pinned_undo_ids", None) or set()
+        for sid in want - have:
+            sm.pin_state(sid)
+        for sid in have - want:
+            sm.unpin_state(sid)
+        self._pinned_undo_ids = want
 
     # existing methods unchanged below...
     def set_image(self, img: np.ndarray, metadata: dict | None = None, step_name: str = "Edit"):

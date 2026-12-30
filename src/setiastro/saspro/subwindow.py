@@ -39,6 +39,8 @@ from PyQt6.QtGui import (
     QGuiApplication,
     QImage,
     QKeySequence,
+    QPainter,
+    QPicture,
     QPixmap,
     QShortcut,
     QWheelEvent,
@@ -142,7 +144,7 @@ from setiastro.saspro.widgets.image_utils import ensure_contiguous
 from setiastro.saspro.widgets.theme_colors import MASK_ACTIVE
 from setiastro.saspro.imageops.viewport_render import resize_for_display, to_uint8_rgb
 from setiastro.saspro.imageops.viewport_canvas import ViewportImageCanvas
-from setiastro.saspro.imageops.tiled_canvas import TiledImageCanvas
+from setiastro.saspro.imageops.tiled_canvas import PROXY_MAX as CANVAS_PROXY_MAX, TiledImageCanvas
 
 
 __all__ = ["ImageSubWindow", "TableSubWindow"]
@@ -1109,7 +1111,7 @@ class ImageSubWindow(QWidget):
             bar.actionTriggered.connect(lambda _=None: self._schedule_emit_view_transform())
 
         # Mask/title adornments
-        self._mask_dot_enabled = self._active_mask_array() is not None
+        self._mask_dot_enabled = self._active_mask_source()[1] is not None
 
         self._rebuild_title()
 
@@ -2714,7 +2716,8 @@ class ImageSubWindow(QWidget):
         connected to a full redraw elsewhere. Calling _render() here can
         duplicate rebuild work on every document change.
         """
-        has_mask = self._active_mask_array() is not None
+        # the view only: _active_mask_array() copies and clips the whole mask
+        has_mask = self._active_mask_source()[1] is not None
         self._set_mask_highlight(has_mask)
 
     def set_autostretch_continuous(self, on: bool):
@@ -4129,7 +4132,11 @@ class ImageSubWindow(QWidget):
         # src * self.scale (via Qt upsampling) and every consumer of self.scale
         # (zoom % readout, loupe coord math, view-state drops, linked views)
         # stays in sync with what is actually on screen.
-        _max_side = 8192
+        #
+        # The tiled canvas draws its own pixels and uses this picture only as the
+        # backdrop under them and for drag thumbnails, at most PROXY_MAX a side.
+        # Building it at 8192 and shrinking it took 0.25 s per edit at 100 %.
+        _max_side = CANVAS_PROXY_MAX if isinstance(self.label, TiledImageCanvas) else 8192
         effective_scale = float(build_scale)
         if out_w > _max_side or out_h > _max_side:
             k = min(_max_side / out_w, _max_side / out_h)
@@ -4206,16 +4213,19 @@ class ImageSubWindow(QWidget):
         # 5) Optional mask overlay (baked into buf8)
         # ---------------------------------------
         if getattr(self, "show_mask_overlay", False):
-            m = self._active_mask_array()
+            _mk, m = self._active_mask_source()
             if m is not None:
-                if getattr(self, "_mask_overlay_invert", True):
-                    m = 1.0 - m
+                # to display size first: the whole mask used to be converted,
+                # clipped and inverted (four full-size arrays), same values
                 th, tw = buf8.shape[:2]
                 sh, sw = m.shape[:2]
                 if (sh, sw) != (th, tw):
                     yi = (np.linspace(0, sh - 1, th)).astype(np.int32)
                     xi = (np.linspace(0, sw - 1, tw)).astype(np.int32)
                     m = m[yi][:, xi]
+                m = np.clip(m.astype(np.float32, copy=False), 0.0, 1.0)
+                if getattr(self, "_mask_overlay_invert", True):
+                    m = 1.0 - m
                 a = m.astype(np.float32, copy=False) * float(getattr(self, "_mask_overlay_alpha", 0.35))
                 bf = buf8.astype(np.float32, copy=False)
                 bf[..., 0] = np.clip(bf[..., 0] + (255.0 - bf[..., 0]) * a, 0.0, 255.0)
@@ -4279,6 +4289,7 @@ class ImageSubWindow(QWidget):
 
         # Invalidate any cached "WCS baked" pixmap on rebuild
         self._pm_src_wcs = None
+        self._wcs_overlay_rec = None
 
         # Present final-quality after rebuild — but only if the user wants smoothing
         # on the final settle. Otherwise stay on the fast (nearest-neighbour) present
@@ -4645,26 +4656,9 @@ class ImageSubWindow(QWidget):
         - Smooth scaling
         - Optionally draw WCS overlay once
         """
-        # Viewport-crop path: size the canvas and let paintEvent rasterize only
-        # what's visible.
-        #
-        # Exception: the WCS grid. Its painter bakes onto a whole scaled pixmap
-        # and has not been ported to paint per-exposed-rect, so while the grid
-        # is switched ON we fall through to the whole-pixmap path below and
-        # hand the canvas the finished pixmap as a direct override. That gives
-        # up the memory win for as long as the grid is on -- it is the old
-        # behaviour exactly -- but losing the overlay silently would be worse.
-        # Porting the painter removes this branch.
-        if (isinstance(self.label, ViewportImageCanvas)
-                and not getattr(self, "_show_wcs_grid", False)):
-            # Drop anything the whole-pixmap path left behind. Those caches are
-            # normally replaced on the next present, but the viewport path
-            # returns before that -- so switching the grid off at high zoom
-            # would otherwise strand the last bake (measured 599 MB at 300%)
-            # for the life of the view.
-            self._present_scaled_cache = None
-            self._pm_src_wcs = None
-            self._pm_src_wcs_key = None
+        # Viewport path: size the canvas and let paintEvent draw only what is
+        # visible, the WCS grid included (_paint_wcs_overlay).
+        if isinstance(self.label, ViewportImageCanvas):
             self._present_viewport_canvas()
             return
 
@@ -4713,20 +4707,6 @@ class ImageSubWindow(QWidget):
                 self._pm_src_wcs_key = cache_key
             else:
                 pm_scaled = self._pm_src_wcs
-
-        if isinstance(self.label, ViewportImageCanvas):
-            # Grid-on fallback (see the note at the top of this method). The
-            # canvas is sized through request_full_size() -- that is what drives
-            # the scroll range -- and it MUST come first, because it clears any
-            # standing override. Then the baked pixmap goes in as the override.
-            _sc = max(float(self.scale), 1e-9)
-            self.label.request_full_size(
-                pm_scaled.width(), pm_scaled.height(),
-                max(1, int(round(pm_scaled.width() / _sc))),
-                max(1, int(round(pm_scaled.height() / _sc))),
-            )
-            self.label.setPixmap(pm_scaled)
-            return
 
         self.label.setPixmap(pm_scaled)
         self.label.resize(pm_scaled.size())
@@ -4796,8 +4776,79 @@ class ImageSubWindow(QWidget):
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RuntimeWarning)
             warnings.simplefilter("ignore", UserWarning)
-            pm = self._draw_wcs_grid_on_pixmap_impl(pm_scaled)
-            return self._draw_chart_overlay_on_pixmap(pm, pm_scaled)
+            pm = QPixmap(pm_scaled)      # never paint on the cached scaled pixmap
+            p = QPainter(pm)
+            try:
+                self._paint_wcs_grid(p, pm.width(), pm.height())
+                self._paint_wcs_chart(p, pm.width())
+            finally:
+                p.end()
+            return pm
+
+    def _wcs_frame_size(self) -> tuple[int, int] | None:
+        """(width, height) of the frame the view's WCS belongs to: the preview's
+        crop on a Preview tab, the document's image otherwise."""
+        src = self._current_display_source() if self.has_active_preview() else None
+        if src is None:
+            src = getattr(self.document, "image", None)
+        if src is None:
+            return None
+        shape = np.asarray(src).shape
+        return int(shape[1]), int(shape[0])
+
+    def _paint_wcs_overlay(self, painter: QPainter, rect) -> None:
+        """Grid and chart layers over the tiles of the viewport canvas, inside
+        `rect` (canvas pixels).
+
+        They are recorded once per zoom level as drawing commands and replayed
+        at every repaint. Before, the whole image was enlarged to the zoomed
+        size and painted on: 5 GB and 2.3 s per zoom step for 24 MP at 500 %
+        (SASPRO_WCS_OVERLAY_ON_TILES_V1)."""
+        if not getattr(self, "_show_wcs_grid", False):
+            return
+        rec = self._wcs_overlay_recording()
+        if rec is None:
+            return
+        size, picture = rec
+        painter.save()
+        try:
+            painter.setClipRect(rect)
+            k = float(self.label.full_size()[0]) / float(max(1, size[0]))
+            if k != 1.0:
+                painter.scale(k, k)
+            painter.drawPicture(0, 0, picture)
+        finally:
+            painter.restore()
+
+    def _wcs_overlay_recording(self):
+        """((width, height) it was made for, QPicture) for the zoom on screen, or None."""
+        w, h = self.label.full_size()
+        what = (getattr(self, "_active_preview_id", None) if self.has_active_preview() else None,
+                self._wcs_frame_size(), self._wcs_overlay_settings_sig())
+        have = getattr(self, "_wcs_overlay_rec", None)
+        if have is not None and have[0] == what:
+            if have[1] == (w, h):
+                return have[1], have[2]
+            # many labels take a while to place: while the wheel is turning, the
+            # last recording is enlarged, and the final repaint makes a new one
+            if have[3] > 0.03 and getattr(self.label, "_interacting", False):
+                return have[1], have[2]
+        import warnings
+        t0 = time.perf_counter()
+        picture = QPicture()
+        with warnings.catch_warnings():         # see _draw_wcs_grid_on_pixmap
+            warnings.simplefilter("ignore", RuntimeWarning)
+            warnings.simplefilter("ignore", UserWarning)
+            p = QPainter(picture)
+            try:
+                self._paint_wcs_grid(p, w, h)
+                self._paint_wcs_chart(p, w)
+            except Exception as e:
+                print(f"[WCS overlay] not drawn: {type(e).__name__}: {e}")
+            finally:
+                p.end()
+        self._wcs_overlay_rec = (what, (w, h), picture, time.perf_counter() - t0)
+        return (w, h), picture
 
     @staticmethod
     def _wcs_overlay_settings_sig() -> tuple:
@@ -4808,57 +4859,47 @@ class ImageSubWindow(QWidget):
                 "wcs_chart/graphics_scale")
         return tuple(str(s.value(k, "")) for k in keys)
 
-    def _draw_chart_overlay_on_pixmap(self, pm: QPixmap, pm_scaled: QPixmap) -> QPixmap:
+    def _paint_wcs_chart(self, p: QPainter, out_w: int) -> None:
         """
         Constellations, deep-sky objects and star names from the sky chart engine,
-        painted after the RA/Dec grid onto the same pixmap. Positions come from
-        the image's full WCS (distortion included) through the grid's own
-        pixel-to-pixmap mapping, so the two agree; label sizes stay fixed on
-        screen while the image zooms.
+        painted after the RA/Dec grid with the same painter, the image being
+        `out_w` pixels wide. Positions come from the image's full WCS (distortion
+        included) through the grid's own mapping, so the two agree; label sizes
+        stay fixed on screen while the image zooms.
         """
         try:
             from setiastro.saspro import skychart_engine as _sce
             cfg = _sce.wcs_overlay_config(QSettings())   # Settings > ... > Layers…
         except Exception as e:
             print(f"[WCS overlay] chart layers not drawn: {type(e).__name__}: {e}")
-            return pm
+            return
         if not any(cfg["layers"].values()):
-            return pm
+            return
         wcs2 = self._get_celestial_wcs()
-        src = getattr(self.document, "image", None)
-        if wcs2 is None or src is None:
-            return pm
-        H_full, W_full = int(np.asarray(src).shape[0]), int(np.asarray(src).shape[1])
-        if pm is pm_scaled:
-            pm = QPixmap(pm_scaled)      # never paint on the cached scaled pixmap
+        frame = self._wcs_frame_size()
+        if wcs2 is None or frame is None:
+            return
+        W_full, H_full = frame
         dso_mag = float(cfg["dso_mag"])
         try:
-            from PyQt6.QtGui import QPainter
             data = _sce.get_data(log=lambda _m: None)
-            p = QPainter(pm)
-            try:
-                _sce.paint_wcs_overlay(
-                    p, wcs2, W_full, H_full, float(pm.width()) / float(max(1, W_full)), data,
-                    layers=cfg["layers"],
-                    dso_mag=(dso_mag if dso_mag > 0 else None),
-                    text_scale=float(cfg["text_scale"]),
-                    graphics_scale=float(cfg["graphics_scale"]), log=lambda _m: None)
-            finally:
-                p.end()
+            _sce.paint_wcs_overlay(
+                p, wcs2, W_full, H_full, float(out_w) / float(max(1, W_full)), data,
+                layers=cfg["layers"],
+                dso_mag=(dso_mag if dso_mag > 0 else None),
+                text_scale=float(cfg["text_scale"]),
+                graphics_scale=float(cfg["graphics_scale"]), log=lambda _m: None)
         except Exception as e:
             print(f"[WCS overlay] chart layers not drawn: {type(e).__name__}: {e}")
-        return pm
 
-    def _draw_wcs_grid_on_pixmap_impl(self, pm_scaled: QPixmap) -> QPixmap:
-        """
-        Your existing WCS painter logic, moved to operate on a QPixmap (already scaled).
-        Runs ONLY on non-interactive redraw.
-        """
+    def _paint_wcs_grid(self, p: QPainter, out_w: int, out_h: int) -> None:
+        """The RA/Dec grid and its labels with painter `p`, the image being
+        out_w x out_h pixels."""
         wcs2 = self._get_celestial_wcs()
         if wcs2 is None:
-            return pm_scaled
+            return
 
-        from PyQt6.QtGui import QPainter, QPen, QColor, QFont, QBrush
+        from PyQt6.QtGui import QPen, QColor, QFont, QBrush
         from PyQt6.QtCore import QSettings, QRect
         from astropy.wcs.utils import proj_plane_pixel_scales
         import numpy as _np
@@ -4870,14 +4911,13 @@ class ImageSubWindow(QWidget):
         pref_step_val  = _settings.value("wcs_grid/step_value", 1.0, type=float)
 
         if not pref_enabled:
-            return pm_scaled
+            return
 
-        # Determine full image geometry from the science array (display pixmap is scaled)
-        src = getattr(self.document, "image", None)
-        if src is None:
-            return pm_scaled
-        H_full = int(np.asarray(src).shape[0])
-        W_full = int(np.asarray(src).shape[1])
+        # Full image geometry from the science array (what is on screen is scaled)
+        frame = self._wcs_frame_size()
+        if frame is None:
+            return
+        W_full, H_full = frame
 
         # Pixel scales/FOV
         px_scales_deg = proj_plane_pixel_scales(wcs2)
@@ -5012,14 +5052,12 @@ class ImageSubWindow(QWidget):
                 break
             ra_step = _smaller[-1]
 
-        pm = QPixmap(pm_scaled)  # copy so we don’t mutate caller
-        p = QPainter(pm)
         pen = QPen(QColor(255, 255, 255, 140))
         pen.setWidth(1)
         p.setPen(pen)
 
-        # Scale factor between full-res image and pm_scaled
-        s = float(pm.width()) / float(max(1, W_full))
+        # Scale factor between full-res image and what is painted
+        s = float(out_w) / float(max(1, W_full))
 
         Wf, Hf = float(W_full), float(H_full)
 
@@ -5099,8 +5137,8 @@ class ImageSubWindow(QWidget):
         box_brush = QBrush(QColor(0, 0, 0, 140))
         p.setPen(text_pen)
 
-        img_w = pm.width()
-        img_h = pm.height()
+        img_w = int(out_w)
+        img_h = int(out_h)
 
         def _draw_label(x, y, txt, anchor="lt"):
             if not _np.isfinite([x, y]).all():
@@ -5171,9 +5209,6 @@ class ImageSubWindow(QWidget):
                 _draw_label(x_pix * s, y_pix * s, self._deg_to_hms(ra_wrapped), anchor="ct")
             except Exception:
                 pass
-
-        p.end()
-        return pm
 
 
     # ---------- interaction ----------

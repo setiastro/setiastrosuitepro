@@ -307,6 +307,8 @@ class SwapManager:
                 self._pins.pop(swap_id, None)
             else:
                 self._pins[swap_id] = n - 1
+        if 0 < n <= 1:
+            self._trim_cache()      # it may leave RAM now
 
     def _is_pinned(self, swap_id: str) -> bool:
         with self._pins_lock:
@@ -340,41 +342,33 @@ class SwapManager:
             self._cache[swap_id] = arr  # MRU
             return arr
 
+    def _trim_cache(self):
+        with self._cache_lock:
+            self._evict_if_needed_locked()
+
     def _evict_if_needed_locked(self):
         """
-        Evict LRU until under budget, BUT skip pinned items and skip items
-        currently pending write (we want to keep those in RAM until the write lands).
+        Evict LRU until under budget. Only a state whose file is complete may
+        leave RAM: a state that is in neither place cannot be undone, and a
+        project saved at that moment lost it. Pinned states stay too.
+
+        A state without a file is queued for writing and stays; the writer
+        calls _trim_cache() once the file is there. (SASPRO_UNDO_HOT_UNTIL_WRITTEN_V1)
         """
-        # quick exit
         if self._cache_used <= self._cache_bytes:
             return
-
-        # We may need multiple passes because pinned items might be at front.
-        # We'll iterate through LRU order and evict the first evictable items.
-        while self._cache_used > self._cache_bytes and self._cache:
-            evicted_any = False
-
-            for k in list(self._cache.keys()):  # LRU -> MRU
-                if self._is_pinned(k):
-                    continue
-                if k in self._pending_write:
-                    continue
-
-                v = self._cache.pop(k, None)
-                if v is None:
-                    continue
-                self._cache_used -= self._arr_nbytes(v)
-                evicted_any = True
-
-                # If we aren't sure it's on disk yet, ensure it gets written.
-                if (k not in self._on_disk) and (k not in self._tombstone):
-                    self._enqueue_write(k, v)
-
-                if self._cache_used <= self._cache_bytes:
-                    return
-
-            if not evicted_any:
-                # Everything is pinned or pending; can't evict further safely.
+        for k in list(self._cache.keys()):  # LRU -> MRU
+            if self._is_pinned(k) or k in self._pending_write:
+                continue
+            v = self._cache.get(k)
+            if v is None:       # deleted meanwhile (a document's __del__ on this thread)
+                continue
+            if k not in self._on_disk and k not in self._tombstone:
+                self._enqueue_write(k, v)
+                continue
+            self._cache.pop(k, None)
+            self._cache_used -= self._arr_nbytes(v)
+            if self._cache_used <= self._cache_bytes:
                 return
 
     # ---------------- async I/O ----------------
@@ -405,14 +399,21 @@ class SwapManager:
                     return
 
                 if kind == "write":
+                    written = False
                     try:
                         if swap_id in self._tombstone:
                             continue
                         path = self.get_swap_path(swap_id)
                         if _save_npy_interruptible(path, payload, self._stop):
                             self._on_disk.add(swap_id)
+                            written = True
                     finally:
                         self._pending_write.discard(swap_id)
+                        payload = None
+                    # Only after a write that worked: a failed one keeps its
+                    # state in RAM, and trimming here would queue it again at once.
+                    if written:
+                        self._trim_cache()
 
                 elif kind == "delete":
                     # even if a write races, tombstone prevents future loads
@@ -450,12 +451,13 @@ class SwapManager:
             # Make sure the cached version is contiguous & stable
             arr = np.ascontiguousarray(arr)
 
-            # Put in RAM first (instant)
-            self._cache_put(swap_id, arr)
-
-            # Schedule disk write (non-blocking)
+            # Schedule disk write (non-blocking). Before the cache: a full cache
+            # evicts what is not waiting to be written, which was this state itself.
             if self._write_immediately:
                 self._enqueue_write(swap_id, arr)
+
+            # In RAM at once
+            self._cache_put(swap_id, arr)
 
             return swap_id
         except Exception as e:

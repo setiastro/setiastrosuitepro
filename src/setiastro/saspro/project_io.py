@@ -1004,7 +1004,6 @@ class ProjectReader:
                     try:
                         sid = sm.save_state(arr)
                         if sid:
-                            sm.pin_state(sid)
                             doc._undo.append((sid, _decode_meta_objects(entry.get("meta") or {}),
                                               entry.get("name") or "Edit"))
                     except Exception:
