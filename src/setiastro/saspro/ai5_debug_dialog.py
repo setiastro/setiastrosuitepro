@@ -772,16 +772,27 @@ def _dn_tiles(img, t):
     return [(img[i:i + t, j:j + t], i, j) for i in _dn_starts(img.shape[0], t) for j in _dn_starts(img.shape[1], t)]
 
 
+def _dn_accum_start(shape):
+    """AI5 Denoise tiling: empty accumulators for one image of shape (H, W, C)."""
+    H, W = shape[:2]
+    C = shape[2] if len(shape) > 2 else 1
+    return np.zeros((H, W, C), np.float32), np.zeros((H, W, 1), np.float32)
+
+
+def _dn_accum_tile(acc, wt, y, i, j):
+    """AI5 Denoise tiling: blend one tile into the accumulators, same weights as _dn_stitch."""
+    H, W = acc.shape[:2]
+    th, tw = y.shape[:2]
+    w2 = (_dn_window(th, i == 0, i + th >= H)[:, None] * _dn_window(tw, j == 0, j + tw >= W)[None, :])[..., None]
+    acc[i:i + th, j:j + tw] += y * w2
+    wt[i:i + th, j:j + tw] += w2
+
+
 def _dn_stitch(outs, shape):
     """AI5 Denoise tiling: the tiles' results [(result, row, column)] blended into one image of shape (H, W, C)."""
-    H, W = shape[:2]
-    acc = np.zeros((H, W, shape[2]), np.float32)
-    wt = np.zeros((H, W, 1), np.float32)
+    acc, wt = _dn_accum_start(shape)
     for y, i, j in outs:
-        th, tw = y.shape[:2]
-        w2 = (_dn_window(th, i == 0, i + th >= H)[:, None] * _dn_window(tw, j == 0, j + tw >= W)[None, :])[..., None]
-        acc[i:i + th, j:j + tw] += y * w2
-        wt[i:i + th, j:j + tw] += w2
+        _dn_accum_tile(acc, wt, y, i, j)
     return acc / wt
 
 
@@ -901,7 +912,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     from setiastro.saspro.cosmicclarity_engines import denoise_engine as de
     from setiastro.saspro.cosmicclarity_engines.darkstar_engine import (add_border, remove_border,
                                                                          split_image_into_chunks_with_overlap,
-                                                                         stitch_chunks_soft_blend)
+                                                                         SoftBlendAccum)
     t0 = time.time()
     torch = import_torch(prefer_cuda=bool(use_gpu), prefer_xpu=False, prefer_dml=False, status_cb=print)
     dev = torch.device("cuda" if use_gpu and torch.cuda.is_available() else "cpu")
@@ -1038,37 +1049,51 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             else:
                 b = add_border(s_in if modes else s, BORDER)
                 chunks = split_image_into_chunks_with_overlap(b, chunk, OVERLAP)
-            outs = []
-            hd_tiles = [] if (want_heads and pkind == "sharpen") else None
+            want_heads_now = bool(want_heads and pkind == "sharpen")
+            if dn:
+                dn_acc, dn_wt = _dn_accum_start(b.shape)
+                tile_accum = head_blend = None
+            else:
+                dn_acc = dn_wt = None
+                tile_accum = SoftBlendAccum(b.shape, chunk_size=chunk, overlap=OVERLAP, border_size=BORDER)
+                head_blend = (SoftBlendAccum(b.shape[:2], chunk_size=chunk, overlap=OVERLAP, border_size=BORDER)
+                              if want_heads_now else None)
             for k, (tile, i, j) in enumerate(chunks):
                 if cancelled():
                     raise Cancelled()
                 tp, h, w = _pad16(tile)
                 t = torch.from_numpy(np.ascontiguousarray(tp.transpose(2, 0, 1)))[None].to(dev)
                 amp = torch.autocast("cuda", dtype=torch.bfloat16) if dev.type == "cuda" else contextlib.nullcontext()
+                head_tile = None
                 with torch.no_grad(), amp:
                     if c is None:
                         y = net(t)                      # AI4-layout Dark Star
                     else:
                         y, st = net(t, c)
-                        if hd_tiles is not None:        # the star layer, for the star colour rule
-                            hd_tiles.append((st.float().amax(1)[0].cpu().numpy()[:h, :w], i, j))
+                        if want_heads_now:              # the star layer, for the star colour rule
+                            head_tile = st.float().amax(1)[0].cpu().numpy()[:h, :w]
                         if head == "star":              # DS5: starless = input - star head
                             y = t.float() - st.float()
                 y = y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).cpu().numpy()[:h, :w]
                 if pkind == "darkstar" and head != "out":
                     y = np.minimum(y, tile)             # the AI5 rule: the star layer is never below 0
-                outs.append((y, i, j))
+                if dn:
+                    _dn_accum_tile(dn_acc, dn_wt, y, i, j)
+                else:
+                    tile_accum.add(y, i, j)
+                    if head_blend is not None:
+                        head_blend.add(head_tile, i, j)
                 progress(p * n_tiles + k + 1, len(passes) * n_tiles)
             status("joining the tiles")                  # status: what runs while the bar stands still
             if dn:
-                s = _dn_stitch(outs, b.shape)
+                s = dn_acc / dn_wt
+                del dn_acc, dn_wt
             else:
-                s = remove_border(stitch_chunks_soft_blend(outs, b.shape, chunk_size=chunk, overlap=OVERLAP,
-                                                           border_size=BORDER), BORDER)
-                if hd_tiles is not None:
-                    star_heads.append(remove_border(stitch_chunks_soft_blend(
-                        hd_tiles, b.shape[:2], chunk_size=chunk, overlap=OVERLAP, border_size=BORDER), BORDER))
+                s = remove_border(tile_accum.finish(), BORDER)
+                del tile_accum
+                if head_blend is not None:
+                    star_heads.append(remove_border(head_blend.finish(), BORDER))
+                    del head_blend
             if modes:
                 mode_out[modes[p]] = s
         finally:
@@ -1542,7 +1567,7 @@ def run_superres(path, ema, img, scale, use_gpu, progress=lambda i, n: None, can
     from setiastro.saspro.cosmicclarity_engines import sharpen_engine as se
     from setiastro.saspro.cosmicclarity_engines.darkstar_engine import (add_border, remove_border,
                                                                          split_image_into_chunks_with_overlap,
-                                                                         stitch_chunks_soft_blend)
+                                                                         SoftBlendAccum)
     scale = int(scale)
     if scale not in SR_SCALES:
         raise ValueError(f"scale must be one of {SR_SCALES}")
@@ -1573,7 +1598,7 @@ def run_superres(path, ema, img, scale, use_gpu, progress=lambda i, n: None, can
         b = add_border(up, SR_PAD)                      # on the s x s block grid and the net's 16 px grid
         del up
         chunks = split_image_into_chunks_with_overlap(b, CHUNK, SR_OVERLAP)
-        outs = []
+        blend = SoftBlendAccum(b.shape, chunk_size=CHUNK, overlap=SR_OVERLAP, border_size=BORDER)
         for k, (tile, i, j) in enumerate(chunks):
             if cancelled():
                 raise Cancelled()
@@ -1582,11 +1607,10 @@ def run_superres(path, ema, img, scale, use_gpu, progress=lambda i, n: None, can
             amp = torch.autocast("cuda", dtype=torch.bfloat16) if dev.type == "cuda" else contextlib.nullcontext()
             with torch.no_grad(), amp:
                 y, _ = net(t, c)
-            outs.append((y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).cpu().numpy()[:h, :w], i, j))
+            blend.add(y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).cpu().numpy()[:h, :w], i, j)
             progress(k + 1, len(chunks))
-        out = remove_border(stitch_chunks_soft_blend(outs, b.shape, chunk_size=CHUNK, overlap=SR_OVERLAP,
-                                                     border_size=BORDER), SR_PAD)      # BORDER here = the tile-edge trim
-        del outs, b
+        out = remove_border(blend.finish(), SR_PAD)      # BORDER here = the tile-edge trim
+        del blend, b
     finally:
         del net
         if dev.type == "cuda":

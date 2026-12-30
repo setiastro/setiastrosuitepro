@@ -876,6 +876,30 @@ class _DnBlend:
         return np.divide(self.acc, self.wt, out=self.acc)
 
 
+def _dn_accum_start(shape):
+    """AI5 Denoise tiling: empty accumulators for one image of shape (H, W, C)."""
+    H, W = shape[:2]
+    C = shape[2] if len(shape) > 2 else 1
+    return np.zeros((H, W, C), np.float32), np.zeros((H, W, 1), np.float32)
+
+
+def _dn_accum_tile(acc, wt, y, i, j):
+    """AI5 Denoise tiling: blend one tile into the accumulators, same weights as _dn_stitch."""
+    H, W = acc.shape[:2]
+    th, tw = y.shape[:2]
+    w2 = (_dn_window(th, i == 0, i + th >= H)[:, None] * _dn_window(tw, j == 0, j + tw >= W)[None, :])[..., None]
+    acc[i:i + th, j:j + tw] += y * w2
+    wt[i:i + th, j:j + tw] += w2
+
+
+def _dn_stitch(outs, shape):
+    """AI5 Denoise tiling: the tiles' results [(result, row, column)] blended into one image of shape (H, W, C)."""
+    acc, wt = _dn_accum_start(shape)
+    for y, i, j in outs:
+        _dn_accum_tile(acc, wt, y, i, j)
+    return acc / wt
+
+
 # Colour, linear data: the Sharpen engine stretches each channel by its own median above ONE global minimum, so
 # channels whose backgrounds differ get different curves and a star's profile differs per channel in the stretched
 # image the net sees. Sharpen then turns stars magenta and digs holes round them, and Dark Star cannot repair that
@@ -985,7 +1009,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     from setiastro.saspro.cosmicclarity_engines import denoise_engine as de
     from setiastro.saspro.cosmicclarity_engines.darkstar_engine import (add_border, remove_border,
                                                                          split_image_into_chunks_with_overlap,
-                                                                         stitch_chunks_soft_blend)
+                                                                         SoftBlendAccum)
     t0 = time.time()
     torch = import_torch(prefer_cuda=bool(use_gpu), prefer_xpu=False, prefer_dml=False, status_cb=print)
     dev = ai5_device(torch, use_gpu)                    # CUDA, Apple's GPU (MPS) or the CPU
@@ -1147,10 +1171,16 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                 b = add_border(s_in if modes else s, BORDER)
                 chunks = split_image_into_chunks_with_overlap(b, chunk, OVERLAP)
             s_given = s                                 # what this pass is given (s becomes its result)
-            outs = []
-            dn_sum = _DnBlend(b.shape) if dn else None
-            hd_tiles = [] if (want_heads and pkind == "sharpen") else None
-            graphs = _tile_graphs(torch, dev, net, c, pkind, ort_T, chunks, hd_tiles is not None)
+            want_heads_now = bool(want_heads and pkind == "sharpen")
+            graphs = _tile_graphs(torch, dev, net, c, pkind, ort_T, chunks, want_heads_now)
+            if dn:
+                dn_acc, dn_wt = _dn_accum_start(b.shape)
+                tile_accum = head_blend = None
+            else:
+                dn_acc = dn_wt = None
+                tile_accum = SoftBlendAccum(b.shape, chunk_size=chunk, overlap=OVERLAP, border_size=BORDER)
+                head_blend = (SoftBlendAccum(b.shape[:2], chunk_size=chunk, overlap=OVERLAP, border_size=BORDER)
+                              if want_heads_now else None)
             for k, (tile, i, j) in enumerate(chunks):
                 if cancelled():
                     raise Cancelled("Cancelled.")
@@ -1158,10 +1188,11 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                 src, oy, ox = _onnx_window(b, i, j, th, tw, ort_T) if ort_T else (tile, 0, 0)
                 tp, h, w = _pad16(src)
                 gy = graphs.run(tp) if graphs is not None else None     # an NVIDIA card: see _TileGraphs
+                head_tile = None
                 if gy is not None:                      # the plain call's own values, in one launch
                     y = gy[0][:h, :w][oy:oy + th, ox:ox + tw]
-                    if hd_tiles is not None:
-                        hd_tiles.append((gy[1][:h, :w][oy:oy + th, ox:ox + tw], i, j))
+                    if want_heads_now:
+                        head_tile = gy[1][:h, :w][oy:oy + th, ox:ox + tw]
                 else:
                     t = np_to_torch(tp.transpose(2, 0, 1), torch=torch)[None].to(dev)     # DLPack: see runtime_torch
                     amp = _amp(torch, dev)
@@ -1173,9 +1204,8 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                             y = net(t)                  # AI4-layout Dark Star
                         else:
                             y, st = net(t, c)
-                            if hd_tiles is not None:    # the star layer, for the star colour rule
-                                hd_tiles.append((torch_to_np(st.float().amax(1)[0])[:h, :w][oy:oy + th,
-                                                                                            ox:ox + tw], i, j))
+                            if want_heads_now:          # the star layer, for the star colour rule
+                                head_tile = torch_to_np(st.float().amax(1)[0])[:h, :w][oy:oy + th, ox:ox + tw]
                             if head == "star":          # DS5: starless = input - star head
                                 y = t.float() - st.float()
                     # laid out as H, W, C on the device, not after the copy: on the CPU that re-layout wakes torch's
@@ -1189,20 +1219,22 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                 if pkind == "darkstar" and head != "out":
                     y = np.minimum(y, tile)             # the AI5 rule: the star layer is never below 0
                 if dn:
-                    dn_sum.add(y, i, j)
+                    _dn_accum_tile(dn_acc, dn_wt, y, i, j)
                 else:
-                    outs.append((y, i, j))
+                    tile_accum.add(y, i, j)
+                    if head_blend is not None:
+                        head_blend.add(head_tile, i, j)
                 progress(p * n_tiles + k + 1, len(passes) * n_tiles)
             step("stitch")
             if dn:
-                s = dn_sum.result()
-                del dn_sum
+                s = dn_acc / dn_wt
+                del dn_acc, dn_wt
             else:
-                s = remove_border(stitch_chunks_soft_blend(outs, b.shape, chunk_size=chunk, overlap=OVERLAP,
-                                                           border_size=BORDER), BORDER)
-                if hd_tiles is not None:
-                    star_heads.append(remove_border(stitch_chunks_soft_blend(
-                        hd_tiles, b.shape[:2], chunk_size=chunk, overlap=OVERLAP, border_size=BORDER), BORDER))
+                s = remove_border(tile_accum.finish(), BORDER)
+                del tile_accum
+                if head_blend is not None:
+                    star_heads.append(remove_border(head_blend.finish(), BORDER))
+                    del head_blend
             if modes:
                 mode_out[modes[p]] = s
             elif bright_cores and linear and pkind == "sharpen":

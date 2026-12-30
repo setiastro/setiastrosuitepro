@@ -486,6 +486,72 @@ def _edge_fade_1d(length: int, lo: bool, hi: bool, n: int) -> np.ndarray:
 _STITCH_THREADS = 16        # stitch_chunks_soft_blend: at most this many bands of rows at once
 
 
+class SoftBlendAccum:
+    """Blend tiles into one image as they come out of the net, then drop each tile.
+
+    Same crop, weights and tile order as stitch_chunks_soft_blend: a pixel's sum is
+    built from its tiles in that order, so the values match. Peak memory is the two
+    full-frame buffers (image + weights), not every overlapping tile at once.
+    """
+
+    def __init__(
+        self,
+        out_shape,
+        *,
+        chunk_size: int,
+        overlap: int,
+        border_size: int = 5,
+        edge_fade: bool = False,
+    ):
+        if len(out_shape) == 2:
+            H, W = out_shape
+            C = 1
+            self.is_mono = True
+        else:
+            H, W, C = out_shape
+            self.is_mono = False
+        self.H, self.W = int(H), int(W)
+        self.chunk_size = int(chunk_size)
+        self.overlap = int(overlap)
+        self.border_size = int(border_size)
+        self.edge_fade = bool(edge_fade)
+        self.out = np.zeros((self.H, self.W, C), np.float32)
+        self.wsum = np.zeros((self.H, self.W, 1), np.float32)
+        self.bw_full = _blend_weights(self.chunk_size, self.overlap)
+        self.n_fade = max(1, int(self.overlap) - 2 * int(self.border_size))
+
+    def add(self, tile, i, j):
+        tile3 = tile[..., None] if tile.ndim == 2 else tile
+        th, tw = tile3.shape[:2]
+        H, W = self.H, self.W
+        border_size = self.border_size
+
+        top = 0 if i == 0 else min(border_size, th // 2)
+        left = 0 if j == 0 else min(border_size, tw // 2)
+        bottom = 0 if (i + th) >= H else min(border_size, th // 2)
+        right = 0 if (j + tw) >= W else min(border_size, tw // 2)
+
+        inner = tile3[top:th - bottom, left:tw - right, :]
+        ih, iw = inner.shape[:2]
+        rr0 = i + top
+        cc0 = j + left
+
+        if self.edge_fade:
+            bw = (_edge_fade_1d(ih, i > 0, (i + th) < H, self.n_fade)[:, None]
+                  * _edge_fade_1d(iw, j > 0, (j + tw) < W, self.n_fade)[None, :])[..., None]
+        else:
+            bw = self.bw_full[top:th - bottom, left:tw - right, None]
+
+        self.out[rr0:rr0 + ih, cc0:cc0 + iw, :] += inner * bw
+        self.wsum[rr0:rr0 + ih, cc0:cc0 + iw, :] += bw
+
+    def finish(self):
+        np.divide(self.out, np.maximum(self.wsum, 1e-8), out=self.out)
+        if self.is_mono:
+            return self.out[..., 0]
+        return self.out
+
+
 def stitch_chunks_soft_blend(
     chunks,
     out_shape,
@@ -1017,8 +1083,25 @@ def _darkstar_batch_size(models: DarkStarModels, params) -> int:
     return _batch_for_tile(2 if compat else 8, cs)
 
 
+class _ChunkTiles:
+    """Tiles of a split image, RGB as views. Built on demand: the mosaic is not copied tile by tile."""
+
+    def __init__(self, chunks, *, mono: bool = False):
+        self._chunks = chunks
+        self._mono = bool(mono)
+
+    def __len__(self):
+        return len(self._chunks)
+
+    def __getitem__(self, idx):
+        tile = np.asarray(self._chunks[idx][0], np.float32)
+        if self._mono or tile.ndim == 2:
+            return np.stack([tile, tile, tile], axis=-1)
+        return tile
+
+
 def _infer_tiles_rgb_batched(
-    tiles_rgb: list[np.ndarray],
+    tiles_rgb,
     *,
     model,
     models: DarkStarModels,
@@ -1029,31 +1112,33 @@ def _infer_tiles_rgb_batched(
     progress_start: int = 0,
     progress_total: int = 0,
     stage_name: str = "",
+    on_pred=None,
+    on_retry=None,
 ) -> tuple[list[np.ndarray], int]:
     torch = models.torch
     device = models.device
-
-    padded_tiles = []
-    orig_shapes = []
-
-    for tile in tiles_rgb:
-        padded, h, w = _pad_tile_to_shape_rgb(tile, padded_h, padded_w)
-        padded_tiles.append(padded)
-        orig_shapes.append((h, w))
+    n_tiles = len(tiles_rgb)
 
     last_err = None
 
     for bs in _iter_batch_sizes(batch_size):
         try:
+            if on_retry is not None:
+                on_retry()
             outs: list[np.ndarray] = []
             done = int(progress_start)
 
-            for i in range(0, len(padded_tiles), bs):
-                batch_tiles = padded_tiles[i:i + bs]
+            for i in range(0, n_tiles, bs):
+                batch_tiles = []
+                orig_shapes = []
+                for j in range(i, min(i + bs, n_tiles)):
+                    padded, h, w = _pad_tile_to_shape_rgb(tiles_rgb[j], padded_h, padded_w)
+                    batch_tiles.append(padded)
+                    orig_shapes.append((h, w))
                 n_real = len(batch_tiles)
                 # Short last batch filled to bs: one input shape per run (fill_batch).
                 batch_np = fill_batch(np.stack(batch_tiles, axis=0),
-                                      bs, len(padded_tiles))            # NHWC
+                                      bs, n_tiles)                      # NHWC
                 batch_np = np.transpose(batch_np, (0, 3, 1, 2))         # NCHW
                 batch_np = batch_np.astype(np.float32, copy=False)
 
@@ -1070,10 +1155,14 @@ def _infer_tiles_rgb_batched(
                 y = np.transpose(y, (0, 2, 3, 1))                       # NHWC
 
                 for j, out in enumerate(y):
-                    h, w = orig_shapes[i + j]
-                    outs.append(out[:h, :w, :].astype(np.float32, copy=False))
+                    h, w = orig_shapes[j]
+                    pred = out[:h, :w, :].astype(np.float32, copy=False)
+                    if on_pred is not None:
+                        on_pred(i + j, pred)
+                    else:
+                        outs.append(pred)
 
-                done += len(batch_tiles)
+                done += n_real
                 _tick(progress_cb, done, progress_total, stage_name)
 
             return outs, done
@@ -1129,12 +1218,21 @@ def _run_rgb_chunked_with_model(
     overlap = int(round(float(params.overlap_frac) * chunk_size))
     chunks = split_image_into_chunks_with_overlap(bordered, chunk_size=chunk_size, overlap=overlap)
 
-    tiles_only = [np.asarray(tile, np.float32) for (tile, _, _) in chunks]
-
     infer_bs = _darkstar_batch_size(models, params)
+    accum = None
 
-    pred_tiles, done = _infer_tiles_rgb_batched(
-        tiles_rgb=tiles_only,
+    def _reset_accum():
+        nonlocal accum
+        accum = SoftBlendAccum(
+            bordered.shape, chunk_size=chunk_size, overlap=overlap,
+            border_size=5, edge_fade=True)
+
+    def _blend_pred(idx, pred):
+        _, i, j = chunks[idx]
+        accum.add(pred, i, j)
+
+    _, done = _infer_tiles_rgb_batched(
+        tiles_rgb=_ChunkTiles(chunks),
         model=model,
         models=models,
         padded_h=chunk_size,
@@ -1144,22 +1242,12 @@ def _run_rgb_chunked_with_model(
         progress_start=progress_start,
         progress_total=progress_total,
         stage_name=stage_name,
+        on_pred=_blend_pred,
+        on_retry=_reset_accum,
     )
-
-    out_tiles = []
-    for pred, (_, i, j) in zip(pred_tiles, chunks):
-        out_tiles.append((pred, i, j))
 
     _tick(progress_cb, done, progress_total, f"{stage_name} — stitching")
-
-    starless_b = stitch_chunks_soft_blend(
-        out_tiles,
-        bordered.shape,
-        chunk_size=chunk_size,
-        overlap=overlap,
-        border_size=5,
-        edge_fade=True,
-    )
+    starless_b = accum.finish()
 
     starless = remove_border(starless_b, border_size=5)
     starless = np.clip(starless, 0.0, 1.0).astype(np.float32, copy=False)
@@ -1212,20 +1300,26 @@ def _run_channel_chunked(
         overlap=overlap,
     )
 
-    tiles_rgb = []
-    for tile, _, _ in chunks:
-        tile = np.asarray(tile, np.float32)
-        tile_rgb = np.stack([tile, tile, tile], axis=-1)
-        tiles_rgb.append(tile_rgb)
-
     if bool(getattr(params, "compatibility_mode", False)):
         infer_bs = 2
     else:
         infer_bs = 8
     infer_bs = _batch_for_tile(infer_bs, chunk_size)
 
-    pred_tiles_rgb, done = _infer_tiles_rgb_batched(
-        tiles_rgb=tiles_rgb,
+    accum = None
+
+    def _reset_accum():
+        nonlocal accum
+        accum = SoftBlendAccum(
+            bordered.shape, chunk_size=chunk_size, overlap=overlap,
+            border_size=5, edge_fade=True)
+
+    def _blend_pred(idx, pred_rgb):
+        _, i, j = chunks[idx]
+        accum.add(pred_rgb[..., 0], i, j)
+
+    _, done = _infer_tiles_rgb_batched(
+        tiles_rgb=_ChunkTiles(chunks, mono=True),
         model=models.mono_model,
         models=models,
         padded_h=chunk_size,
@@ -1235,12 +1329,9 @@ def _run_channel_chunked(
         progress_start=progress_start,
         progress_total=progress_total,
         stage_name=stage_name,
+        on_pred=_blend_pred,
+        on_retry=_reset_accum,
     )
-
-    out_tiles = []
-    for pred_rgb, (_, i, j) in zip(pred_tiles_rgb, chunks):
-        pred_mono = pred_rgb[..., 0].astype(np.float32, copy=False)
-        out_tiles.append((pred_mono, i, j))
 
     if callable(progress_cb):
         try:
@@ -1248,14 +1339,7 @@ def _run_channel_chunked(
         except Exception:
             pass
 
-    starless_b = stitch_chunks_soft_blend(
-        out_tiles,
-        bordered.shape,
-        chunk_size=chunk_size,
-        overlap=overlap,
-        border_size=5,
-        edge_fade=True,
-    )
+    starless_b = accum.finish()
 
     starless = remove_border(starless_b, border_size=5)
     starless = np.clip(starless, 0.0, 1.0).astype(np.float32, copy=False)
