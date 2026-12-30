@@ -1124,6 +1124,9 @@ class NarrowbandIntegrationDialog(QDialog):
 
         def score_nb(t, label):
             t = t.lower(); s = 0
+            # The line's name standing on its own, also beside an underscore,
+            # which \b counts as part of the word: Ha_ContSub, OIII_ContSub.
+            if re.search(rf'(?<![a-z0-9]){label}(?![a-z0-9])', t): s += 10
             if label == 'ha':
                 if re.search(r'\bha\b|hα|h.alpha|halpha', t): s += 10
                 if re.search(r'[_\-\.]ha[_\-\.\s]|[_\-\.]ha$', t): s += 8
@@ -1133,6 +1136,9 @@ class NarrowbandIntegrationDialog(QDialog):
             elif label == 'oiii':
                 if re.search(r'\boiii\b|o3\b|oxygen', t): s += 10
                 if re.search(r'[_\-\.]oiii[_\-\.\s]|[_\-\.]oiii$|[_\-\.]o3[_\-\.]', t): s += 8
+            # Continuum Subtract's result is what belongs here, ahead of the
+            # line's own master, which is often still open beside it.
+            if s and 'contsub' in t: s += 50
             return s
 
         if not titles:

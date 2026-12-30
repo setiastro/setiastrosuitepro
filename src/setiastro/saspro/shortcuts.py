@@ -7495,7 +7495,7 @@ class _RGBAlignPresetDialog(QDialog):
         for _i, _tip in enumerate((
             self.tr("EDGE: detect stars in the outer ring of the frame, try a homography for "
                     "corner color fringing, then affine, then fall back to astroalign."),
-            self.tr("Standard homography using astroalign matches (good general-purpose choice)."),
+            self.tr("Standard homography from stars across the whole frame (good general-purpose choice)."),
             self.tr("Affine (shift + scale + rotate + shear). Good when channels are mostly parallel."),
             self.tr("Polynomial (order 3). Use when you have mild field distortion."),
             self.tr("Polynomial (order 4). Use for stronger distortion, but needs more/better matches."),
@@ -7514,8 +7514,9 @@ class _RGBAlignPresetDialog(QDialog):
         self.sb_sigma.setRange(1, 10)
         self.sb_sigma.setValue(int(init.get("sep_sigma", 3)))
         self.sb_sigma.setToolTip(self.tr(
-            "EDGE only: stars are detected at σ = 100, 50, 20, 10, 5, 3 in turn until enough "
-            "are found. This is the lowest σ it may go to; below 3 adds one last step."))
+            "EDGE only, and only when a frame has too few clean stars: they are then searched "
+            "for at σ = 100, 50, 20, 10, 5, 3 in turn. This is the lowest σ it may go to; "
+            "below 3 adds one last step."))
         sep_row.addWidget(self.sb_sigma)
         v.addLayout(sep_row)
 

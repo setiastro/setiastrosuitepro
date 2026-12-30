@@ -62,8 +62,8 @@
 <tr><th>Mode</th><th>What it fits</th><th>Use for</th></tr>
 <tr><td><b>Planet Centroid (ADC)</b></td><td>Rigid translation (shift only) based on planet disc centroid matching.</td><td>Planetary imaging with atmospheric dispersion. Jupiter / Saturn / Mars from any ground-based rig where you weren't using (or your ADC wasn't perfectly tuned for) atmospheric dispersion correction.</td></tr>
 <tr><td><b>EDGE</b></td><td>Homography (or affine fallback) fit to outer-ring stars only — center stars are deliberately excluded.</td><td>Corner-dominant lens chromatic aberration. Fast astrographs (f/2-f/4), camera lenses, or any optical system where CA is strongly radial and worst at the edges.</td></tr>
-<tr><td><b>Homography</b></td><td>Standard 8-DOF projective fit across all detected stars via astroalign.</td><td>General-purpose. Works well for mild uniform CA across the whole frame.</td></tr>
-<tr><td><b>Affine</b></td><td>6-DOF affine fit (shift + scale + rotate + shear) across all detected stars.</td><td>When channels are mostly parallel with minor shift/scale differences. Simpler, more constrained than homography.</td></tr>
+<tr><td><b>Homography</b></td><td>Standard 8-DOF projective fit to stars across the whole frame.</td><td>General-purpose. Works well for mild uniform CA across the whole frame.</td></tr>
+<tr><td><b>Affine</b></td><td>6-DOF affine fit (shift + scale + rotate + shear) to stars across the whole frame.</td><td>When channels are mostly parallel with minor shift/scale differences. Simpler, more constrained than homography.</td></tr>
 <tr><td><b>Poly 3 / Poly 4</b></td><td>Polynomial residual (order 3 or 4) on top of a base fit.</td><td>Strong nonlinear distortion. Order 4 only when 3 isn't enough; needs plenty of matched stars to avoid over-fitting.</td></tr>
 </table>
 
@@ -78,11 +78,11 @@
 <p>EDGE flips this on its head: throw out the central stars entirely and solve only on outer-ring stars where the CA actually lives. Specifically:</p>
 
 <ol>
-  <li>Run SEP star detection on both the source channel (R or B) and the reference channel (G), stepping the threshold down from σ = 100 until there are enough stars (section 6).</li>
+  <li>Find the stars in both the source channel (R or B) and the reference channel (G), and take the brightest clean ones from each part of the frame (section 6).</li>
   <li>Compute each star's distance from frame center.</li>
   <li>Keep only stars where r ≥ 0.38 × R<sub>max</sub> (the outer 62% of the radial range). The inner 38% is thrown out — those stars have little or no CA to measure.</li>
-  <li>Require at least 6 stars in the outer 55-100% ring (the "very edge" region). If this isn't met, EDGE declines and falls back to astroalign.</li>
-  <li>Match outer-ring source stars to outer-ring reference stars via nearest-neighbour with a 10-px tolerance (generous enough for ordinary CA but tight enough to avoid false matches).</li>
+  <li>Require the pairs to reach round the frame: at least 6 of them in the outer 55-100% ring (the "very edge" region) and some in at least three of its four quarters. If this isn't met, EDGE uses the slower SEP search (section 6), and astroalign after that.</li>
+  <li>Match outer-ring source stars to outer-ring reference stars via nearest-neighbour with a 10-px tolerance (generous enough for ordinary CA but tight enough to avoid false matches). If the pairs do not agree on one move, the channels sit further apart than that; a rough fit from the brightest stars then brings them together first.</li>
   <li>Fit a homography (RANSAC, 2.5-px reprojection threshold) — homography is used because it can capture the radial trapezoidal distortion typical of lens CA. If homography fails, fall back to affine. If affine also fails, fall back to standard whole-field astroalign.</li>
 </ol>
 
@@ -108,7 +108,7 @@
 
 <h2>5. Standard modes — Homography, Affine, Poly 3/4</h2>
 
-<p>These use astroalign (triangle-invariant matching + RANSAC) on all detected stars, then re-fit the transform in the chosen model's degrees of freedom:</p>
+<p>These use the same star pairs as EDGE (section 6), but from the whole frame: usually one to three thousand of them. The transform is then fitted in the chosen model's degrees of freedom:</p>
 
 <ul>
   <li><b>Homography</b> — 8 DOF projective. The default for general-purpose CA. Captures translation, rotation, scale, shear, and keystone perspective.</li>
@@ -116,23 +116,24 @@
   <li><b>Poly 3 / Poly 4</b> — Polynomial residual on top of a base homography. Order 3 fits mild residual nonlinear distortion; order 4 fits stronger. Both need lots of well-distributed matched stars.</li>
 </ul>
 
-<p>All three run a "hungry" fallback pass if the first solve returns stars too clustered in the center: lower sigma (3.0 instead of 5.0), smaller min_area (3 instead of 5), higher max control points (120 instead of 50). This usually fixes the "central cluster" bias on the standard-mode solvers (the EDGE mode addresses it structurally instead).</p>
+<p>A frame with fewer than 40 such pairs goes to astroalign (triangle-invariant matching + RANSAC) instead. If its first solve returns stars too clustered in the center, it runs a "hungry" pass: lower sigma (3.0 instead of 5.0), smaller min_area (3 instead of 5), higher max control points (120 instead of 50).</p>
 
-<p><b>How the stars are found.</b> With hardware acceleration on and a GPU runtime installed, SASpro's GPU star detector finds the stars and a solve takes about a second. Without it (no GPU runtime, acceleration switched off, or a GPU match that fails), SEP detects them with a sigma waterfall: it starts at sigma 100 and steps down (50, 25, 12, 7, 5, and on the hungry pass 4 and 3), stopping at the first sigma that finds twice as many stars as the solve uses (100 on the first pass, 240 on the hungry one). The solve only ever uses the brightest stars, and a fixed sigma 5 on a deep nebula master found tens of thousands of sources and kept SASpro busy for minutes. The summary after Align says which detector was used and at what sigma.</p>
+<p><b>How astroalign gets its stars.</b> With hardware acceleration on and a GPU runtime installed, SASpro's GPU star detector finds them. Without it, SEP detects them with a sigma waterfall: it starts at sigma 100 and steps down (50, 25, 12, 7, 5, and on the hungry pass 4 and 3), stopping at the first sigma that finds twice as many stars as the solve uses. The summary after Align says how the stars were found.</p>
 
-<h2>6. Star detection: the sigma waterfall and Trial Detect</h2>
+<h2>6. Star detection and Trial Detect</h2>
 
-<p>EDGE finds its stars with SEP, brightest first. It runs detection at σ = 100, 50, 20, 10, 5 and 3 in turn, on both the channel being aligned and green, and stops at the first threshold that finds <b>500 stars in green</b> or <b>100 matched edge-ring pairs</b> (with at least the 6 pairs a fit needs). Most frames stop at σ = 100 or 50: a few hundred bright stars are plenty to fit corner CA, and bright stars have the best centroids. Red and blue each run their own waterfall.</p>
+<p>A color fit needs a few hundred good stars, not all of them. So SASpro finds the bright peaks in each channel, skips stars whose tops are clipped, and takes the brightest ones left in each part of the frame, up to about 3,000. A cluster core does not use up the whole list that way. Each star's center is then measured the same way in both channels. This takes about a second on a 26-megapixel image, however many stars are in it. On a stretched image the stars are measured on a temporary un-stretched copy, because a stretch flattens star cores; your image itself is not changed by that.</p>
+<p>If that gives fewer than 40 pairs that agree with each other, EDGE searches with SEP instead: at σ = 100, 50, 20, 10, 5 and 3 in turn, on both the channel being aligned and green, stopping at the first threshold that finds <b>500 stars in green</b> or <b>100 matched edge-ring pairs</b>. This is slower, and mostly happens on sparse or very noisy frames.</p>
 
 <div class="keys">
-<b>Lowest SEP sigma</b> — the lowest threshold the waterfall may reach. Default 3. Raise it to stop sooner on frames where faint detections are mostly noise; a value below 3 (1 or 2) adds one last step for very sparse fields.
-<br><b>Trial detect stars</b> — runs the same detection without aligning and lists, for each σ tried, the green stars, the stars in the channel being aligned and the edge matches, marking the σ that Align would use.
+<b>Lowest SEP sigma</b> — only used by the SEP search above: the lowest threshold it may reach. Default 3. Raise it to stop sooner on frames where faint detections are mostly noise; a value below 3 (1 or 2) adds one last step for very sparse fields.
+<br><b>Trial detect stars</b> — finds the star pairs without aligning and reports how many there are and how well one fit explains them. If the SEP search was needed, it lists each σ tried, with the stars found and the edge matches, and marks the σ that Align would use.
 <br><b>Cancel</b> — stops an alignment or trial detect; nothing is applied. Closing the window while one runs cancels it too.
 </div>
 
 <p>If even the lowest sigma gives fewer than 6 edge matches, EDGE declines and falls back to astroalign, as before.</p>
 
-<p>SEP blocks the rest of SASpro while each call runs, so a single call over a whole deep frame used to freeze the window for as long as it took (over a minute at σ = 1 on a 9-megapixel frame). A threshold that catches a lot of the frame (a deep threshold, or bright nebulosity) is now detected tile by tile, which keeps the window responsive and lets Cancel take effect within a tile.</p>
+<p>A SEP threshold that catches a lot of the frame (a deep threshold, or bright nebulosity) is detected tile by tile, which keeps the window responsive and lets Cancel take effect within a tile.</p>
 
 <h2>7. Signal floor (Planet Centroid mode)</h2>
 
@@ -179,7 +180,7 @@ Blue → Green:
 <h2>10. Workflow recipes</h2>
 
 <div class="workflow">
-<b>Lens CA on wide-field stacks.</b> You've stacked a wide-field frame from a fast astrograph and the corner stars have visible cyan/red fringing. Model: <b>EDGE</b>. Leave Lowest SEP sigma at 3; Trial Detect shows which σ it settles on and how many edge matches it finds. Run Align with Create new document checked, so you can inspect corners side-by-side. If the corner fringes are gone, apply.
+<b>Lens CA on wide-field stacks.</b> You've stacked a wide-field frame from a fast astrograph and the corner stars have visible cyan/red fringing. Model: <b>EDGE</b>. Trial Detect shows how many star pairs it finds and how well they agree. Run Align with Create new document checked, so you can inspect corners side-by-side. If the corner fringes are gone, apply.
 </div>
 
 <div class="workflow">
@@ -195,7 +196,7 @@ Blue → Green:
 </div>
 
 <div class="workflow">
-<b>Camera lens shots of the Milky Way.</b> DSLR or mirrorless camera-lens shots almost always have strong radial CA, worst at the corners. Model: <b>EDGE</b>. The lens-corner CA is exactly what this mode was built for. Camera lens frames usually have thousands of stars, so the waterfall normally stops at σ = 100 or 50 with the brightest few hundred, which is plenty.
+<b>Camera lens shots of the Milky Way.</b> DSLR or mirrorless camera-lens shots almost always have strong radial CA, worst at the corners. Model: <b>EDGE</b>. The lens-corner CA is exactly what this mode was built for. Camera lens frames usually have thousands of stars; only the brightest clean ones of each part of the frame are used, so a rich field takes no longer than a sparse one.
 </div>
 
 <h2>11. Headless use</h2>
@@ -277,7 +278,7 @@ Blue → Green:
 
 <div class="matheq">n_{\mathrm{edge}} = |\{i : r_i > 0.55 \cdot R_{\max}\}| \geq 6</div>
 
-<p>If fewer than 6 stars pass the outer threshold, EDGE declines (there's not enough edge signal to fit a reliable transform) and the pipeline falls back to standard astroalign on all stars. These two thresholds — 0.38 inner, 0.55 outer — are tunable constants (<code>EDGE_INNER_FRAC</code> and <code>EDGE_FRAC</code> in the worker class) chosen empirically to balance "throw away the useless center" against "keep enough stars to fit".</p>
+<p>If fewer than 6 stars pass the outer threshold, EDGE declines (there's not enough edge signal to fit a reliable transform): first to the SEP search of section 6, then to standard astroalign on all stars. These two thresholds — 0.38 inner, 0.55 outer — are tunable constants (<code>EDGE_INNER_FRAC</code> and <code>EDGE_FRAC</code> in the worker class) chosen empirically to balance "throw away the useless center" against "keep enough stars to fit".</p>
 
 <h3>12.5 Nearest-neighbor matching</h3>
 
@@ -291,11 +292,11 @@ Blue → Green:
 
 <p>The 10-px tolerance is generous enough to accommodate ordinary chromatic aberration (typically 1-5 px) but tight enough to reject false matches between distinct stars. Setting τ too low (3-4 px) would reject legitimate CA-shifted matches; setting it too high (30+ px) would introduce bad pairs that would then poison the RANSAC fit.</p>
 
-<p>Matched pairs feed into <code>cv2.findHomography</code> (RANSAC, 2.5-px inlier threshold, 2000 iterations, 0.999 confidence). If homography fails to solve or returns a degenerate matrix, fall back to <code>cv2.estimateAffine2D</code> with the same settings. If both fail, fall through to standard astroalign on the full star set.</p>
+<p>Matched pairs feed into <code>cv2.findHomography</code> (RANSAC, 2.5-px inlier threshold, 2000 iterations, 0.999 confidence), then a least-squares fit to the pairs that agree with it. If homography fails to solve or returns a degenerate matrix, fall back to <code>cv2.estimateAffine2D</code>. If both fail, fall through to standard astroalign on the full star set.</p>
 
 <h3>12.6 Astroalign hungry fallback</h3>
 
-<p>Standard-mode solves (Homography / Affine / Poly) start with astroalign at sigma 5.0, min_area 5, max_control_points 50 (with SEP detecting, sigma 5.0 is the floor of the waterfall described in section 5) — tuned for typical fields. If the resulting matched points are too clustered in the center (checked via the same radial geometry as EDGE: fewer than 6 points at &gt; 0.55 × R<sub>max</sub>), astroalign re-runs with "hungry" settings: sigma 3.0 (the waterfall's floor), min_area 3, max_control_points 120. The hungry pass catches dimmer stars at the edges that the tighter default missed. If the hungry pass improves coverage, its results are used; otherwise the first pass's results stand.</p>
+<p>Standard-mode solves (Homography / Affine / Poly) fit the star pairs of the whole frame by least squares, dropping pairs that do not agree. Only a frame with fewer than 40 pairs uses astroalign: at sigma 5.0, min_area 5, max_control_points 50 (with SEP detecting, sigma 5.0 is the floor of the waterfall described in section 5). If the resulting matched points are too clustered in the center (checked via the same radial geometry as EDGE: fewer than 6 points at &gt; 0.55 × R<sub>max</sub>), astroalign re-runs with "hungry" settings: sigma 3.0 (the waterfall's floor), min_area 3, max_control_points 120. If the hungry pass improves coverage, its results are used; otherwise the first pass's results stand.</p>
 
 <p>This two-stage approach keeps the common case fast (default settings succeed on most frames) while automatically recovering on sparse or center-dominated fields.</p>
 
