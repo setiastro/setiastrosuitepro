@@ -5470,6 +5470,19 @@ _ANTIRING_CEILING = False
 # Only for the lower limit alone: with `ceiling` the minimum itself stays,
 # as released. gpu_warp carries the same numbers.
 _ANTIRING_FLOOR_SIGMA = 3.0
+
+# SASPRO_ANTIRING_REAL_FLOOR_V1
+# 0.0 means no-data everywhere in SASpro. With the lower limit sitting under
+# the sky noise, a real sky pixel of a frame whose sky is only 2-3 sigma above
+# zero can come out of the warp below 0, and flooring it at exactly 0.0 made it
+# no-data: integration left it out (the sky of a stack came out up to 0.3 sigma
+# high) and AFN dropped every star with one such pixel in its outer ring (NH
+# Astro, 2026-12-30: 34 of 270 OIII frames had too few stars left; on Frank's
+# IC 410 OIII crop 83 of 800 stars were kept, 800 with this). A pixel whose
+# whole 3x3 bilinear neighbourhood holds data is real and is floored here
+# instead, the value AFN's own floor uses; beside a border or a gap 0.0 stays
+# 0.0, so the edge of a frame does not turn into near-black "sky".
+_ANTIRING_REAL_FLOOR = 1e-7
 # The noise is measured on pairs of pixels this many pixels apart on both
 # axes, about this many of them. A difference drops nebulosity and gradients,
 # which a spread about the frame's median would count as noise.
@@ -5751,7 +5764,15 @@ def _warp_antiring(warp_hi, warp_lo, star_sigma: float = 3.0,
 
     # ─── 3. FINAL ZERO FLOOR ──────────────────────────────────────────────
     out = np.asarray(out, np.float32)
+    low = out <= 0.0          # a NaN is not
     np.maximum(out, 0.0, out=out)
+    if low.any():
+        # real sky never becomes 0.0 (SASPRO_ANTIRING_REAL_FLOOR_V1)
+        try:
+            low &= (cv2.erode(lo, np.ones((3, 3), np.uint8)) > 0.0).reshape(low.shape)
+            out[low] = _ANTIRING_REAL_FLOOR
+        except Exception:
+            pass
     return out
 
 

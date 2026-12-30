@@ -4489,6 +4489,8 @@ class _StatStretchPresetDialog(QDialog):
       luma_only: bool
       luma_mode: str                 # e.g. "rec709"
       luma_blend: float              #0..1 (0=normal linked, 1=pure luma-only)
+      match_mode: str                # "off" | "background" | "statistics" (absent = off)
+      match_reference: str           # the reference view's name, or an image file
     """
     def __init__(self, parent=None, initial: dict | None = None):
         super().__init__(parent)
@@ -4625,9 +4627,32 @@ class _StatStretchPresetDialog(QDialog):
         _set_luma_enabled(self.chk_luma_only.isChecked())
         self.chk_luma_only.toggled.connect(_set_luma_enabled)
 
+        # --- Match to reference ---
+        self.cmb_match = QComboBox()
+        self.cmb_match.addItem(self.tr("Off"), "off")
+        self.cmb_match.addItem(self.tr("Match background"), "background")
+        self.cmb_match.addItem(self.tr("Match statistics"), "statistics")
+        self.cmb_match.setCurrentIndex(max(0, self.cmb_match.findData(
+            str(init.get("match_mode") or "off").strip().lower())))
+        self.cmb_match.setToolTip(self.tr(
+            "Match background: the sky lands on the reference's sky; the settings here still decide how "
+            "strong the stretch is. Match statistics: brightness and contrast come from the reference; "
+            "only Linked and Luma-only still apply."))
+        self.edit_match_ref = QLineEdit(str(init.get("match_reference") or ""))
+        self.edit_match_ref.setPlaceholderText(self.tr("name of the view, e.g. Ha"))
+        self.edit_match_ref.setToolTip(self.tr(
+            "The name of the already stretched view to match (as in its title bar), or the path of an "
+            "image file. If that view is not open when the shortcut runs, nothing is stretched and a "
+            "message says so."))
+        self.edit_match_ref.setEnabled(self.cmb_match.currentData() != "off")
+        self.cmb_match.currentIndexChanged.connect(
+            lambda _i: self.edit_match_ref.setEnabled(self.cmb_match.currentData() != "off"))
+
         # --- Layout ---
         form = QFormLayout()
 
+        form.addRow(self.tr("Match to reference:"), self.cmb_match)
+        form.addRow(self.tr("Reference view:"), self.edit_match_ref)
         form.addRow(self.tr("Target median:"), self.spin_target)
         form.addRow("", self.chk_linked)
         form.addRow("", self.chk_normalize)
@@ -4675,6 +4700,11 @@ class _StatStretchPresetDialog(QDialog):
             "hdr_compress": hdr_on,
             "luma_only": luma_on,
         })
+        match = self.cmb_match.currentData()
+        out.pop("match_mode", None)
+        out.pop("match_reference", None)
+        if match != "off":
+            out.update(match_mode=match, match_reference=self.edit_match_ref.text().strip())
 
         # An option's values are saved even while it is off (they were saved as
         # 0, so reopening showed a 0.10 knee, a 0 boost...). A key the preset

@@ -66,11 +66,68 @@ stats</b> reports how many pixels sit at or below the black point.</p>
   <tr><td>Curves boost (Strength)</td><td>An optional gentle S-curve for extra
       contrast, pinned at black/median/white.</td></tr>
   <tr><td>Normalize to [0..1]</td><td>Rescale so the brightest pixel is 1.0.</td></tr>
+  <tr><td>Match to reference (Reference)</td><td>Stretch this image so it sits next to
+      another open view that is already stretched. <b>Match background</b> puts the
+      sky on the reference's sky. <b>Match statistics</b> takes the brightness and
+      contrast from the reference as well. Off by default. See
+      &sect;1.1.</td></tr>
   <tr><td>Store / Recall 1&ndash;3</td><td>Snapshot and restore full control
       sets for quick A/B comparison.</td></tr>
   <tr><td>Grip (bottom-left)</td><td>Drag to the canvas to mint a shortcut with
       these settings, or drop on an image to apply headlessly.</td></tr>
 </table>
+
+<h3>1.1 Matching another image</h3>
+<p>For narrowband work: you stretch S, H and O one at a time, and their backgrounds
+have to agree before you combine them. Let the tool do that part:</p>
+<ol>
+  <li>Stretch the first image the way you like it, usually Ha, and leave it open.</li>
+  <li>Click the next image (still linear) and open Statistical Stretch.</li>
+  <li>Set <b>Match to reference</b> to <b>Match background</b> or <b>Match
+      statistics</b> and check the <b>Reference</b>: the first open view that is
+      stretched is filled in, so choose the Ha view if it is a different one.</li>
+  <li>Preview, adjust if you like, Apply. Open the tool on the next image and the same
+      match is already set.</li>
+  <li>Combine them, for example in Perfect Palette Picker with <b>Linear data</b>
+      unchecked.</li>
+</ol>
+<table>
+  <tr><th></th><th>Match background</th><th>Match statistics</th></tr>
+  <tr><td>What is matched</td><td>The sky level, exactly.</td><td>Dark, middle and
+      bright areas together, as closely as one smooth stretch can.</td></tr>
+  <tr><td>What you still set</td><td>Everything except Normalize. Raise <b>Target
+      median</b> or lower <b>Black point &sigma;</b> to bring a faint signal up; the
+      sky stays where it is.</td><td><b>Linked channels</b> and
+      <b>Luminance-only</b>.</td></tr>
+  <tr><td>Use it when</td><td>You want equal backgrounds and will decide the strength
+      yourself.</td><td>You want a weak channel to come out about as bright as the
+      strong one.</td></tr>
+</table>
+<p>The line under the reference shows the sky that was reached, the reference's sky and
+the median of the result.</p>
+<div class="tip"><b>Noisy images have a limit.</b> Bringing the sky down and the signal
+up at the same time means more contrast, and more contrast turns the sky's noise black.
+Both modes stop before that. So with a noisy O III, <b>Match statistics</b> can leave the
+sky brighter than the reference's, and <b>Match background</b> can come out darker overall
+than you want; the line under the reference says when that is the case. Remove the noise
+first, or lower <b>Black point &sigma;</b> with Match background to allow more black
+pixels.</div>
+<ul>
+  <li>The reference must be stretched. If it looks linear, the tool says so, and Apply
+      asks first.</li>
+  <li>The reference is only read, never changed. It can be a different size, mono or
+      colour.</li>
+  <li>Remove gradients first. One sky level cannot fit a sky that is brighter on one
+      side.</li>
+  <li>If the reference is closed while the tool is open, choose another one. Preview and
+      Apply wait until you do.</li>
+  <li>Shortcuts and presets store the match and the <i>name</i> of the reference view. If
+      no open view has that name, the shortcut stops with a message and changes
+      nothing.</li>
+  <li>On the command line the reference is a file:
+      <code>process stat_stretch -i OIII.fits -o OIII_str.fits --match-mode background
+      --reference Ha_str.fits</code></li>
+</ul>
 
 <h2>2. Technical details</h2>
 <p class="tech-lead">Per channel the data is black-point subtracted, rescaled to
@@ -155,7 +212,48 @@ S(M) = T            (the measured median lands on your target, exactly)</div>
   <li><b>Normalize</b> &mdash; divide by the maximum so the brightest pixel is 1.0.</li>
 </ul>
 
-<h3>2.7 Notes</h3>
+<h3>2.7 Match to reference</h3>
+<p>Before curves and highlight compression the stretch of &sect;2.4 is a straight line in
+odds, with two numbers: the black point <code>b</code> and the strength
+<code>k</code>.</p>
+<div class="eq">out / (1 - out) = k &middot; (x - b) / (1 - x)</div>
+<p>Target median and Black point &sigma; are one way to choose <code>b</code> and
+<code>k</code>. Matching chooses them from the reference instead. The curve stays the
+same kind of curve: smooth, always rising, no steps.</p>
+<ul>
+  <li><b>Where the sky is.</b> Background Neutralization's automatic sample box finds the
+      darkest patch. When both images have the same size they are taken to be registered,
+      and the patch must be dark in both, so a faint glow in one of them does not count as
+      sky. Otherwise each image gets its own patch. If nebula fills the whole frame, the
+      "sky" is the darkest part of it.</li>
+  <li><b>Match background.</b> The sky patch has to land on the reference's sky, which
+      leaves one number free: the strength. It is set half way (geometric mean) between
+      the contrast your settings give without a match and the strength that keeps your
+      black point's distance from the sky. The level is then solved through the real
+      stretch, with curves, highlight compression and luminance-only included.</li>
+  <li><b>Match statistics.</b> <code>b</code> and <code>k</code> are fitted to nine
+      percentiles (0.1, 1, 5, 25, 50, 75, 95, 99, 99.9) plus the sky patch, which counts as
+      four of them. The fit is robust: a bright core that only one image has cannot pull
+      the rest along.</li>
+  <li><b>Stars and noise do not count.</b> The percentiles come from local medians, not
+      from single pixels, so a starless image can be matched to one with stars.</li>
+  <li><b>Noise limit.</b> The black point stays at least 2&sigma; of the sky's pixel noise
+      below the sky. With Match background, a Black point &sigma; below about 3.4 lowers
+      that limit.</li>
+  <li><b>Why not a free curve</b> through all nine percentiles (histogram matching)? On
+      real narrowband masters it raised local contrast 3 to 14 times in one place, which is
+      noise, and flattened a bright glow to grey in another.</li>
+  <li><b>Colour.</b> Linked and Luminance-only: one curve from the average of the channels,
+      so the colour is not changed. Unlinked: each channel follows the same channel of the
+      reference; with a mono reference all three follow it, which makes the sky neutral. A
+      linked match of raw narrowband colour is limited by its darkest channel: neutralize
+      the background first.</li>
+  <li><b>No data.</b> Pixels at 0.0 are left out of every measurement and stay 0.0. A real
+      pixel at or below the black point becomes the darkest 16-bit step (1/65535), not
+      0.0.</li>
+</ul>
+
+<h3>2.8 Notes</h3>
 <ul>
   <li>Runs per channel on float data in [0,1] (integer input is scaled by
       255/65535; float with max &gt; 5 is divided by its max first).</li>

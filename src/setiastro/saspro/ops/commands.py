@@ -451,9 +451,25 @@ register(CommandSpec(
             min=0.0, max=1.0,
             help="Curves boost strength in [0,1]. Only used if apply_curves=True."
         ),
+        PresetSpec(
+            key="match_mode",
+            type="enum",
+            default="off",
+            enum=["off", "background", "statistics"],
+            help="Match the result to match_reference: 'background' puts its sky on the reference's sky "
+                 "(the other settings still set the strength), 'statistics' solves the whole stretch from "
+                 "the reference's brightness percentiles."
+        ),
+        PresetSpec(
+            key="match_reference",
+            type="str",
+            default="",
+            help="The already stretched picture to match: the name of an open view, or an image file."
+        ),
     ],
     examples=[
         "ctx.run_command('stat_stretch', {'target_median': 0.25, 'linked': True})",
+        "ctx.run_command('stat_stretch', {'match_mode': 'background', 'match_reference': 'Ha'})",
         "ctx.run_command('stat_stretch', {'target_median': 0.22, 'linked': False, "
         "'normalize': False, 'apply_curves': True, 'curves_boost': 0.15})",
     ],

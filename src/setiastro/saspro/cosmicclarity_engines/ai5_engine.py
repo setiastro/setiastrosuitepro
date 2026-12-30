@@ -915,7 +915,7 @@ def _fill_nodata(x):
 def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, pre=None,
               blend=None, gate=None, keep_above=DN_KEEP_ABOVE, normal_trained=False, banding=False, equalize=None,
               spike_rule=False, star_colour=False, star_light=False, status=None, round_stars=False,
-              round_final=False):
+              round_final=False, bright_cores=False):
     """img: the view's image (HW, HW1 or HWC float). -> (result like img, star layer or None, info).
     status: called as status(key, done, total) when the run starts a step, so a progress window can say what the
     run is doing (Frank 12-15: after the last Sharpen tile of a 62-megapixel colour frame the bar stood full for
@@ -953,7 +953,10 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     single stars in step with it are made round; the Sharpen pass then runs on that
     image as a run of its own would (its own stretch), and at the end the pits beside those stars are lifted
     (ai5_round.hole_floor against the image as it came in). Any other frame: nothing changes, bit for bit.
-    round_final (a single pass = Correct only): the same rounding on the finished result."""
+    round_final (a single pass = Correct only): the same rounding on the finished result.
+    bright_cores (Correct and Sharpen passes, linear images): stars whose bright core the stretch had flattened and the net
+    returned with holes or hot pixels are run again in small windows at a darker stretch (ai5_cores). An image
+    without such a star is not changed, bit for bit. run_model's own default is off; sharpen_ai5 turns it on."""
     def say(key, done=None, total=None):                # what the run is doing now, for a progress window
         if status is not None:
             try:
@@ -1025,6 +1028,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     want_light = bool(star_light) and kind == "sharpen" and linear and not modes    # star light: linear images only
     want_heads = kind == "sharpen" and not modes and ((bool(star_colour) and not mono) or want_light)
     star_heads = []                                     # per pass: the net's star layer, stitched like the image
+    core_note = ""
     ran = []                                            # per pass: what its net ran on
     given_cache = []
 
@@ -1133,6 +1137,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             else:
                 b = add_border(s_in if modes else s, BORDER)
                 chunks = split_image_into_chunks_with_overlap(b, chunk, OVERLAP)
+            s_given = s                                 # what this pass is given (s becomes its result)
             outs = []
             hd_tiles = [] if (want_heads and pkind == "sharpen") else None
             graphs = _tile_graphs(torch, dev, net, c, pkind, ort_T, chunks, hd_tiles is not None)
@@ -1186,6 +1191,27 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                         hd_tiles, b.shape[:2], chunk_size=chunk, overlap=OVERLAP, border_size=BORDER), BORDER))
             if modes:
                 mode_out[modes[p]] = s
+            elif bright_cores and linear and pkind == "sharpen":
+                from setiastro.saspro.cosmicclarity_engines import ai5_cores as co
+
+                def run_windows(ws, net=net):           # several windows a call: nothing here is compared by value
+                    t = np_to_torch(np.stack(ws).transpose(0, 3, 1, 2).copy(), torch=torch).to(dev)
+                    with torch.no_grad(), _amp(torch, dev):
+                        y, _ = net(t, c.expand(len(ws), -1) if len(ws) > 1 else c)
+                    y = torch_to_np(y.float().clamp(0.0, 1.0).permute(0, 2, 3, 1).contiguous())
+                    if not np.isfinite(y).all():
+                        raise RuntimeError("Cosmic Clarity 5: this device returned values that are not finite. "
+                                           "Run it again with Use GPU set to No.")
+                    return list(y)
+                step("round")
+                s, said = co.mend(s_given, s, lambda q: xs[..., q] - mn, meds, used, run_windows, tile=ort_T,
+                                  batch=8 if dev.type == "cuda" else 1, mono=mono, cancelled=cancelled,
+                                  sharpen=tuple(pctrl[:2]) != (0.0, 0.0))      # 0 / 0 / 1 = the Correct net
+                del run_windows, s_given                # (it holds the net)
+                if said:
+                    core_note += ", " + said + (" (Correct)" if tuple(pctrl[:2]) == (0.0, 0.0) else " (Sharpen)")
+                if cancelled():
+                    raise Cancelled("Cancelled.")
         finally:
             ran.append(_ran_on((net,), dev) + (" (tile graphs)" if (graphs is not None and graphs.used) else ""))
             if graphs is not None:
@@ -1244,7 +1270,8 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         step(rule)
         out, note = sc.keep_colour(sharpen_given(), np.ascontiguousarray(out, np.float32), star_heads[-1],
                                    star_heads[-2] if len(star_heads) > 1 else None, cancelled,
-                                   light=want_light, mono=mono, progress=lambda d, t: say(rule, d, t))
+                                   light=want_light, mono=mono, progress=lambda d, t: say(rule, d, t),
+                                   top=x[..., 0] if mono else x.max(2))
         if cancelled():
             raise Cancelled("Cancelled.")
         colour_note = (", star light rule: " if mono else ", star colour rule: ") + note
@@ -1299,7 +1326,8 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             f"{len(chunks)} tiles" + (f" of {chunk} px at half-tile steps" if dn and len(chunks) > 1 else "")
             + f", {time.time() - t0:.0f} s"
             + (", modes (luma / colour share): " + " + ".join(f"{m} {blend[m][0]:.2f} / {blend[m][1]:.2f}" for m in modes)
-               if modes else "") + (gate_note or "") + bright_note + band_note + spike_note + colour_note + round_note
+               if modes else "") + (gate_note or "") + bright_note + band_note + core_note + spike_note + colour_note
+              + round_note
             + (f", {int(nodata.sum())} no-data pixels (0.0) kept out of the stretch" if nodata is not None else ""))
     return out, stars, info
 
@@ -1524,7 +1552,7 @@ def _std_or_lite(kind, lite):
 
 def sharpen_ai5(img, stellar_amount=0.5, nonstellar_amount=0.5, correct_mode="correct_sharpen", spike_rule=True,
                 use_gpu=True, progress=_NO_PROGRESS, cancelled=_NOT_CANCELLED, star_colour=True, star_light=True,
-                status=None, round_stars=True, correct_lite=False, sharpen_lite=False):
+                status=None, round_stars=True, correct_lite=False, sharpen_lite=False, bright_cores=True):
     """AI5 Sharpen with the released models. img: HW, HW1 or HWC float in 0..1.
     correct_mode: 'correct_sharpen' (the Correct net over the whole image, then Sharpen), 'sharpen_only', or
     'correct_only' (the Correct net alone; the amounts are not used). The spike rule, the star colour rule and
@@ -1541,6 +1569,8 @@ def sharpen_ai5(img, stellar_amount=0.5, nonstellar_amount=0.5, correct_mode="co
     round_stars: after the Correct net, three-pointed stars (a phone lens) are made round (see run_model and
     ai5_round). Decided for the whole image; an ordinary image is not changed by it. On by default; not used by
     'sharpen_only'.
+    bright_cores: linear images: bright stars that a pass returned with holes, hot pixels or a swollen white core
+    are run again at a darker stretch (see run_model and ai5_cores). On by default.
     correct_lite / sharpen_lite: the Lite Correct / Lite Sharpen network in place of the standard one (each only
     where the mode runs that network). Everything after the network (the rules, the rounding) is the same. Where a
     Lite file is not on this computer the standard net runs, and info says so.
@@ -1552,7 +1582,8 @@ def sharpen_ai5(img, stellar_amount=0.5, nonstellar_amount=0.5, correct_mode="co
         c_model, c_note = _std_or_lite("correct", correct_lite)
         out, _, info = run_model("sharpen", c_model, True, img, (0.0, 0.0, 1.0), use_gpu,
                                  progress=progress, cancelled=cancelled, spike_rule=bool(spike_rule),
-                                 star_colour=bool(star_colour), status=only, round_final=bool(round_stars))
+                                 star_colour=bool(star_colour), status=only, round_final=bool(round_stars),
+                                 bright_cores=bool(bright_cores))
         return out, (str(info) + c_note if c_note else info)
     pre, c_note = _std_or_lite("correct", correct_lite) if correct_mode == "correct_sharpen" else (None, "")
     s_model, s_note = _std_or_lite("sharpen", sharpen_lite)
@@ -1560,7 +1591,7 @@ def sharpen_ai5(img, stellar_amount=0.5, nonstellar_amount=0.5, correct_mode="co
     out, _, info = run_model("sharpen", s_model, True, img, ctrl, use_gpu, progress=progress,
                              cancelled=cancelled, pre=pre, spike_rule=bool(spike_rule),
                              star_colour=bool(star_colour), star_light=bool(star_light), status=status,
-                             round_stars=bool(round_stars))
+                             round_stars=bool(round_stars), bright_cores=bool(bright_cores))
     return out, (str(info) + c_note + s_note if (c_note or s_note) else info)
 
 
@@ -1791,6 +1822,7 @@ def run_stage(stage, img, preset=None, use_gpu=True, progress=_NO_PROGRESS, canc
       sharpen    stellar_amount 0.5, nonstellar_amount 0.5, stellar_correct_mode 'correct_sharpen', ai5_spike_rule True
                  (ai5_star_colour True: not in the dialog, a script can turn the star colour rule off;
                  ai5_star_light True: not in the dialog, a script can turn the star light rule off;
+                 ai5_bright_cores True: not in the dialog, a script can turn the second run of uneven cores off;
                  ai5_correct_lite False, ai5_sharpen_lite False: the Lite Correct / Lite Sharpen model, where it is
                  on this computer)
       denoise    ai5_denoise_mode 'normal' | 'lumcolor' | 'banding' | 'freq' | 'walking'; denoise_luma 0.5,
@@ -1822,7 +1854,8 @@ def run_stage(stage, img, preset=None, use_gpu=True, progress=_NO_PROGRESS, canc
                                 star_light=bool(p.get("ai5_star_light", True)), status=status,
                                 round_stars=bool(p.get("ai5_round_stars", True)),
                                 correct_lite=bool(p.get("ai5_correct_lite", False)),
-                                sharpen_lite=bool(p.get("ai5_sharpen_lite", False)))
+                                sharpen_lite=bool(p.get("ai5_sharpen_lite", False)),
+                                bright_cores=bool(p.get("ai5_bright_cores", True)))
         return out, None, info
     if stage == "denoise":
         out, _, info = denoise_ai5(img, str(p.get("ai5_denoise_mode", "normal")), float(p.get("denoise_luma", 0.5)),

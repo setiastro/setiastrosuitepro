@@ -275,6 +275,11 @@ _ANTIRING_CEILING = False
 # samples) and put through the same numpy lines, so the two paths agree on
 # the number to the last bit.
 _ANTIRING_FLOOR_SIGMA = 3.0
+
+# star_alignment._ANTIRING_REAL_FLOOR (SASPRO_ANTIRING_REAL_FLOOR_V1): a sky
+# pixel whose 3x3 bilinear neighbourhood holds data is floored here, not at
+# 0.0, which means no-data.
+_ANTIRING_REAL_FLOOR = 1e-7
 _NOISE_LAG = 4
 _NOISE_SAMPLES = 250_000
 _NOISE_MIN_PAIRS = 1024
@@ -945,7 +950,7 @@ def _warp_antiring_once(img, M, out_wh, *,
             r_fea = (int(round(feather_px)) if (blend and feather_px
                                                 and feather_px > 0) else 0)
             r_grow = int(grow_px) if (blend and grow_px > 0) else 0
-            halo = max(r_env, r_grow + r_fea)
+            halo = max(r_env, r_grow + r_fea, 1)      # 1: the zero floor's 3x3
             big = torch.finfo(lo4.dtype).max
 
             # ── pass 2: the Lanczos plane, band by band ──────────────────
@@ -1010,7 +1015,18 @@ def _warp_antiring_once(img, M, out_wh, *,
                     out_b = hi4
 
                 # 3. zero floor
-                out_b = torch.clamp(out_b, min=0.0).view(n, out_w)
+                low = out_b <= 0.0
+                out_b = torch.clamp(out_b, min=0.0)
+                if bool(low.any()):
+                    # real sky never becomes 0.0 (SASPRO_ANTIRING_REAL_FLOOR_V1)
+                    real = _erode_rect(torch, F, torch.nan_to_num(ext, nan=big),
+                                       1)[:, :, off:off + n] > 0.0
+                    out_b = torch.where(
+                        low & real,
+                        torch.full_like(out_b, _ANTIRING_REAL_FLOOR), out_b)
+                    del real
+                del low
+                out_b = out_b.view(n, out_w)
                 if has_nan:
                     out_b = torch.where(bloom,
                                         torch.full_like(out_b, float("nan")),

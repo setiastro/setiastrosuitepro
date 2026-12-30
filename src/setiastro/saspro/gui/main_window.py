@@ -9836,6 +9836,8 @@ class AstroSuiteProMainWindow(
                 dlg.chk_curves.setChecked(bool(preset["apply_curves"]))
             if "curves_boost" in preset:
                 dlg.sld_curves.setValue(int(round(float(preset["curves_boost"]) * 100)))
+            if "match_mode" in preset:
+                dlg._set_match(preset["match_mode"], preset.get("match_reference") or "")
         except Exception:
             pass  # never block the dialog if a value is off-type
 

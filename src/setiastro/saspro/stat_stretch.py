@@ -1,6 +1,7 @@
 #saspro/stat_stretch.py
 from __future__ import annotations
-from PyQt6.QtCore import Qt, QSize, QEvent
+import weakref
+from PyQt6.QtCore import QCoreApplication, Qt, QSize, QEvent
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLabel, QDoubleSpinBox,
     QCheckBox, QPushButton, QScrollArea, QWidget, QMessageBox, QSlider, QToolBar, QToolButton, QComboBox, QProgressBar, QApplication
@@ -58,6 +59,92 @@ def _source_float(src) -> np.ndarray | None:
     is made of a float32 image already in range."""
     from setiastro.saspro.ops.apply_result import source_float
     return source_float(src)
+
+
+# ── Match to reference: which open views can be one ─────────────────────────
+
+def _base_doc(doc):
+    """The full-frame document behind a view's proxy or a preview tab."""
+    from setiastro.saspro.headless_utils import unwrap_docproxy
+    return unwrap_docproxy(doc)
+
+
+def open_reference_views(main, target=None) -> list:
+    """[(view title, document)] of the open images `target` can be matched to: every other
+    one, each document once, always the whole image (never another view's preview tab)."""
+    from setiastro.saspro.subwindow import _strip_ui_decorations
+    docs = getattr(main, "_subwindow_docs", None)
+    try:
+        views = docs() if callable(docs) else []
+    except Exception:
+        views = []
+    own = _base_doc(target)
+    out, seen = [], set()
+    for title, d in views:
+        d = _base_doc(d)
+        img = getattr(d, "image", None)
+        if img is None or d is own or id(d) in seen:
+            continue
+        if img.ndim == 2 or (img.ndim == 3 and img.shape[2] in (1, 3)):
+            seen.add(id(d))
+            out.append((_strip_ui_decorations(title) or str(title), d))
+    return out
+
+
+def reference_pixels(target, ref_doc):
+    """The reference's image, or the same part of it when `target` is a preview tab of an
+    image of the same size."""
+    img = ref_doc.image
+    roi = getattr(target, "_roi_info", None)
+    if roi:
+        parent = getattr(roi.get("parent_doc"), "image", None)
+        if parent is not None and parent.shape[:2] == img.shape[:2]:
+            x, y, w, h = (int(v) for v in roi["roi"])
+            return img[y:y + h, x:x + w]
+    return img
+
+
+def _reference_for_preset(main, target, name: str):
+    """
+    The pixels of the open view a preset's match_reference names, or None when the name is an
+    image file (the core reads it). Anything else stops with the reason: a preset that says
+    "match" must never run as a plain stretch.
+    """
+    import os
+    from setiastro.saspro.luminancerecombine import _source_titles_of
+    from setiastro.saspro.ops.tool_registry import ToolFailed
+    want = str(name or "").strip()
+    if not want:
+        raise ToolFailed(QCoreApplication.translate("StatisticalStretchDialog",
+            "Statistical Stretch: these settings match a reference, but name no reference view. Nothing was stretched."))
+    named = [d for title, d in open_reference_views(main)
+             if want.lower() in {title.strip().lower()} | _source_titles_of(d)]
+    others = [d for d in named if d is not _base_doc(target)]
+    if len(others) == 1:
+        return reference_pixels(target, others[0])
+    if others:
+        raise ToolFailed(QCoreApplication.translate("StatisticalStretchDialog",
+            "Statistical Stretch: {0} open views are called '{1}', so the reference to match is not clear. "
+            "Rename one of them. Nothing was stretched.").format(len(others), want))
+    if named:
+        raise ToolFailed(QCoreApplication.translate("StatisticalStretchDialog",
+            "Statistical Stretch: '{0}' is the reference to match, so it cannot be stretched to match itself. "
+            "Nothing was stretched.").format(want))
+    if os.path.isfile(want):
+        return None
+    raise ToolFailed(QCoreApplication.translate("StatisticalStretchDialog",
+        "Statistical Stretch: the reference view '{0}' is not open. Open it, or choose another reference. "
+        "Nothing was stretched.").format(want))
+
+
+class _ReferenceCombo(QComboBox):
+    """The reference list: asks for a fresh list each time it opens, so a view renamed or
+    opened meanwhile is there."""
+    about_to_open = pyqtSignal()
+
+    def showPopup(self):
+        self.about_to_open.emit()
+        super().showPopup()
 
 
 # ── Process console ──────────────────────────────────────────────────────────
@@ -151,6 +238,11 @@ class StatisticalStretchDialog(QDialog):
     # Maximum longest-side dimension used for the fast-preview downsample
     _FAST_PREVIEW_MAX_DIM = 512
 
+    # The match last applied in this session, as (mode, weak reference to the document):
+    # the next filter's dialog opens with it while that view is still open. Not a saved
+    # setting: a new session starts with matching off.
+    _last_match = None
+
     def __init__(self, parent, document: ImageDocument):
         super().__init__(parent)
         self.setWindowTitle(self.tr("Statistical Stretch"))
@@ -208,6 +300,16 @@ class StatisticalStretchDialog(QDialog):
 
         # (fast preview removed — single debounced full-res pipeline only)
 
+        # Match to reference
+        self._match_pick = None        # weak reference to the chosen document
+        self._match_docs = []          # weak references, one per row of the list
+        self._match_missing = ""       # a name some settings asked for that is not open
+        self._match_info = None        # the solved numbers of the last matched preview
+        self._match_dm = None          # the DocManager whose signals are connected
+        self._job_match = None         # the reference a running job is pinned to
+        self._ran_params = None        # the settings the finished job ran with
+        self._looks = []               # [(image, its statistics, linear / stretched)]
+
         if hasattr(self._main, "currentDocumentChanged"):
             try:
                 self._main.currentDocumentChanged.connect(self._on_active_doc_changed)
@@ -243,6 +345,52 @@ class StatisticalStretchDialog(QDialog):
         self.spin_target.setFixedWidth(72)
         self.spin_target.setToolTip(target_tip)
         tr_lay.addWidget(self.spin_target)
+
+        # ── Match to reference ────────────────────────────────────────────
+        self.cmb_match = QComboBox()
+        self.cmb_match.addItem(self.tr("Off"), "off")
+        self.cmb_match.addItem(self.tr("Match background"), "background")
+        self.cmb_match.addItem(self.tr("Match statistics"), "statistics")
+        match_tip = self.tr(
+            "Stretches this image to sit next to another open view that is already stretched, for "
+            "example O III next to Ha.\n"
+            "Match background: the sky lands exactly on the reference's sky; your settings still "
+            "decide how strong the stretch is.\n"
+            "Match statistics: the whole stretch is worked out so that dark, middle and bright "
+            "areas come out like the reference's."
+        )
+        self.cmb_match.setToolTip(match_tip)
+
+        self.match_box = QWidget()
+        mb_lay = QVBoxLayout(self.match_box)
+        mb_lay.setContentsMargins(0, 0, 0, 0)
+        mb_lay.setSpacing(4)
+        ref_lay = QHBoxLayout()
+        ref_lay.setSpacing(6)
+        ref_tip = self.tr("The view to match. It should be stretched already; this tool never changes it.")
+        lbl_ref = QLabel(self.tr("Reference:"))
+        lbl_ref.setToolTip(ref_tip)
+        ref_lay.addWidget(lbl_ref)
+        self.cmb_match_ref = _ReferenceCombo()
+        self.cmb_match_ref.setToolTip(ref_tip)
+        self.cmb_match_ref.setPlaceholderText(self.tr("Choose a view"))
+        self.cmb_match_ref.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.cmb_match_ref.setMinimumContentsLength(14)
+        ref_lay.addWidget(self.cmb_match_ref, 1)
+        mb_lay.addLayout(ref_lay)
+        self.lbl_match_hint = QLabel("")
+        self.lbl_match_hint.setWordWrap(True)
+        self.lbl_match_hint.setStyleSheet("color:#888;")
+        mb_lay.addWidget(self.lbl_match_hint)
+        self.lbl_match = QLabel("")
+        self.lbl_match.setWordWrap(True)
+        self.lbl_match.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+        self.lbl_match.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        # room for three lines, so the controls below hardly move when the text changes
+        self.lbl_match.setMinimumHeight(self.lbl_match.fontMetrics().lineSpacing() * 3 + 2)
+        mb_lay.addWidget(self.lbl_match)
+        self.match_box.setVisible(False)
 
         # ── Auto-refresh toggle ───────────────────────────────────────────
         self.chk_auto_refresh = QCheckBox(self.tr("Auto-refresh preview"))
@@ -505,6 +653,11 @@ class StatisticalStretchDialog(QDialog):
         # Layout
         # ──────────────────────────────────────────────────────────────────
         form = QFormLayout()
+        form.addRow(self.tr("Match to reference:"), self.cmb_match)
+        _lbl_match = form.labelForField(self.cmb_match)
+        if _lbl_match is not None:
+            _lbl_match.setToolTip(match_tip)
+        form.addRow("", self.match_box)
         form.addRow(self.tr("Target median:"), self.target_row)
         _lbl_target = form.labelForField(self.target_row)
         if _lbl_target is not None:
@@ -758,6 +911,21 @@ class StatisticalStretchDialog(QDialog):
         self.btn_clear_slots.clicked.connect(self._clear_all_param_slots)
         self._load_param_slots()
 
+        # Match to reference: the list follows the open views
+        self.cmb_match.currentIndexChanged.connect(self._on_match_mode_changed)
+        self.cmb_match_ref.currentIndexChanged.connect(self._on_match_ref_changed)
+        self.cmb_match_ref.about_to_open.connect(self._refresh_match_refs)
+        dm = getattr(self._main, "docman", None) or getattr(self._main, "doc_manager", None)
+        if hasattr(dm, "documentAdded") and hasattr(dm, "documentRemoved"):
+            try:
+                dm.documentAdded.connect(self._on_open_docs_changed)
+                dm.documentRemoved.connect(self._on_open_docs_changed)
+                self._match_dm = dm
+            except Exception:
+                self._match_dm = None
+        self.finished.connect(self._match_shutdown)     # Esc ends here without a closeEvent
+        self._restore_last_match()
+
         self._suggest_hdr_knee_from_target()
         self._populate_initial_preview()
         # If auto-refresh was saved as enabled, kick off an immediate preview
@@ -771,6 +939,235 @@ class StatisticalStretchDialog(QDialog):
         """When auto-refresh is enabled, immediately kick off a preview."""
         if on:
             self._full_timer.start()
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # Match to reference
+    # ──────────────────────────────────────────────────────────────────────────
+    def _match_mode(self) -> str:
+        return str(self.cmb_match.currentData() or "off")
+
+    def _match_ref_doc(self):
+        """The chosen reference while it is an open view other than the target, else None."""
+        i = self.cmb_match_ref.currentIndex()
+        return self._match_docs[i]() if 0 <= i < len(self._match_docs) else None
+
+    def _match_request(self):
+        """What a job needs to know about the match: None when matching is off, or when there
+        is no reference to match (`_match_mode()` tells the two apart). GUI thread."""
+        mode = self._match_mode()
+        doc = self._match_ref_doc() if mode != "off" else None
+        if doc is None or getattr(doc, "image", None) is None:
+            return None
+        return dict(mode=mode, name=self.cmb_match_ref.currentText(), doc=weakref.ref(doc),
+                    image=reference_pixels(self.doc, doc))
+
+    def _on_match_mode_changed(self, *_):
+        self._match_info = None
+        if self._match_mode() != "off":
+            self._refresh_match_refs()
+            if self._match_pick is None and not self._match_missing:
+                self._pick_default_reference()
+        self._sync_match_controls()
+        self._schedule_clip_stats()
+        self._on_any_control_changed()
+
+    def _on_match_ref_changed(self, *_):
+        doc = self._match_ref_doc()
+        if doc is not None:
+            self._match_pick = weakref.ref(doc)
+            self._match_missing = ""
+        self._match_info = None
+        self._sync_match_controls()
+        self._on_any_control_changed()
+
+    def _pick_default_reference(self):
+        """The first other view that is stretched, or the only one there is."""
+        from setiastro.saspro.first_steps_tour import stretch_state
+        docs = [r() for r in self._match_docs]
+        for i, d in enumerate(docs):
+            if d is not None and stretch_state(d.image) == "stretched":
+                self.cmb_match_ref.setCurrentIndex(i)
+                return
+        if len(docs) == 1:
+            self.cmb_match_ref.setCurrentIndex(0)
+
+    def _refresh_match_refs(self):
+        """Fill the reference list from the open views, keeping the choice. A choice that is
+        the active view itself is only set aside (click the image to stretch and it is back);
+        one that was closed is forgotten."""
+        if sip.isdeleted(self):
+            return
+        views = open_reference_views(self._main, self.doc)
+        pick = self._match_pick() if self._match_pick is not None else None
+        rows = [d for _t, d in views]
+        if pick is not None and not any(d is pick for d in rows) and pick is not _base_doc(self.doc):
+            pick = None
+        if pick is None:
+            self._match_pick = None
+        combo = self.cmb_match_ref
+        before = self._match_ref_doc()
+        combo.blockSignals(True)
+        try:
+            combo.clear()
+            combo.addItems([t for t, _d in views])
+            self._match_docs = [weakref.ref(d) for d in rows]
+            combo.setCurrentIndex(next((i for i, d in enumerate(rows) if d is pick), -1))
+        finally:
+            combo.blockSignals(False)
+        if self._match_ref_doc() is not before:
+            self._match_info = None
+        self._sync_match_controls()
+
+    def _on_open_docs_changed(self, _doc=None):
+        # The main window opens / closes the view in its own slot of the same signal
+        self._looks = []
+        QTimer.singleShot(0, self._refresh_after_docs_changed)
+
+    def _refresh_after_docs_changed(self):
+        if sip.isdeleted(self) or self._match_dm is None or self._match_mode() == "off":
+            return
+        had = self._match_ref_doc()
+        self._refresh_match_refs()
+        if self._match_ref_doc() is not had:
+            self._on_any_control_changed()
+
+    def _set_match(self, mode, name: str = ""):
+        """Set mode and reference from settings that name the view (a preset, a slot)."""
+        from setiastro.saspro.luminancerecombine import _source_titles_of
+        from setiastro.saspro.imageops.stretch_match import normalize_mode
+        try:
+            mode = normalize_mode(mode)
+        except Exception:
+            mode = "off"
+        self.cmb_match.blockSignals(True)
+        self.cmb_match.setCurrentIndex(max(0, self.cmb_match.findData(mode)))
+        self.cmb_match.blockSignals(False)
+        self._match_info, self._match_missing = None, ""
+        if mode != "off":
+            want = str(name or "").strip().lower()
+            hits = [d for t, d in open_reference_views(self._main)
+                    if want and want in {t.strip().lower()} | _source_titles_of(d)]
+            self._match_pick = weakref.ref(hits[0]) if len(hits) == 1 else None
+            if self._match_pick is None:
+                self._match_missing = str(name or "").strip()
+            self._refresh_match_refs()
+        self._sync_match_controls()
+
+    def _restore_last_match(self):
+        """Carry the match on from the image stretched before this one (S, then O, both to
+        Ha), if its reference is still open."""
+        last = StatisticalStretchDialog._last_match
+        doc = last[1]() if last else None
+        if doc is not None and any(d is doc for _t, d in open_reference_views(self._main, self.doc)):
+            self._match_pick = last[1]
+            self.cmb_match.blockSignals(True)
+            self.cmb_match.setCurrentIndex(self.cmb_match.findData(last[0]))
+            self.cmb_match.blockSignals(False)
+            self._refresh_match_refs()
+        self._sync_match_controls()
+
+    def _sync_match_controls(self):
+        """Grey out what the chosen match does not use, and say what it does use."""
+        mode = self._match_mode()
+        free = mode != "statistics"      # Match statistics works these out itself
+        self.match_box.setVisible(mode != "off")
+        self.target_row.setEnabled(free)
+        self.chk_no_black_clip.setEnabled(free)
+        self.row_bp.setEnabled(free and not self.chk_no_black_clip.isChecked())
+        self.chk_hdr.setEnabled(free)
+        self.hdr_row.setEnabled(free and self.chk_hdr.isChecked())
+        self.chk_curves.setEnabled(free)
+        self.curves_row.setEnabled(free and self.chk_curves.isChecked())
+        self.chk_normalize.setEnabled(mode == "off")
+        if not getattr(self, "_job_running", False):
+            ready = mode == "off" or self._match_ref_doc() is not None
+            self.btn_preview.setEnabled(ready)
+            self.btn_apply.setEnabled(ready)
+        if mode == "background":
+            self.lbl_match_hint.setText(self.tr(
+                "All settings apply except Normalize. Target median and Black point σ set how strong "
+                "the stretch is; the sky level comes from the reference."))
+        elif mode == "statistics":
+            self.lbl_match_hint.setText(self.tr(
+                "Brightness and contrast come from the reference. Only Linked channels and "
+                "Luminance-only still apply."))
+        self._update_match_status()
+
+    def _update_match_status(self):
+        """The line under the reference: what is missing, or what the last preview reached."""
+        text, warn = "", False
+        m = self._match_info
+        if self._match_mode() == "off":
+            pass
+        elif self._match_ref_doc() is None:
+            warn = True
+            pick = self._match_pick() if self._match_pick is not None else None
+            if self._match_missing:
+                text = self.tr("The view '{0}' is not open. Open it, or choose another one.").format(self._match_missing)
+            elif pick is not None:
+                text = self.tr("The active view is the reference itself. Click the image you want to stretch.")
+            elif not self._match_docs:
+                text = self.tr("No other view is open. Open the image to match, already stretched, "
+                               "then choose it here.")
+            else:
+                text = self.tr("Choose the view to match.")
+        elif m is not None and m.get("state") == "linear":
+            warn = True
+            text = self.tr("'{0}' looks linear (not stretched yet), so the result comes out almost black. "
+                           "Stretch the reference first.").format(m["reference"])
+        elif m is not None:
+            num = lambda v: " / ".join(f"{x:.3f}" for x in (v if m["planes"][0] == "R" else v[:1]))   # noqa: E731
+            text = self.tr("Sky: {0}, reference: {1}. Median: {2:.3f}.").format(
+                num(m["result_sky"]), num(m["reference_sky"]), m["result_median"])
+            if m["mode"] == "statistics" and max(
+                    a - b for a, b in zip(m["result_sky"], m["reference_sky"])) > 0.01:
+                text += " " + self.tr("The sky stays brighter than the reference's: any darker and its noise "
+                                      "would turn black. Match background puts it on the reference exactly.")
+            elif m.get("at_noise_limit"):
+                text += " " + self.tr("This is as strong as it gets without turning the sky's noise black; "
+                                      "a lower Black point σ goes further.")
+            elif not m["same_place"]:
+                text += " " + self.tr("The sky was measured in a different place in each image.")
+        self.lbl_match.setStyleSheet("color:#e0a030;" if warn else "")
+        self.lbl_match.setText(text)
+
+    def _look(self, image, imgf=None):
+        """(statistics, "linear" / "stretched" / "unsure") of an image, kept between previews."""
+        for img, look, state in self._looks:
+            if same_pixels(img, image):
+                return look, state
+        from setiastro.saspro.first_steps_tour import stretch_state
+        from setiastro.saspro.imageops.stretch_match import Look
+        look = Look(imgf if imgf is not None else _source_float(image))
+        got = (look, stretch_state(look.samples))
+        self._looks = self._looks[-1:] + [(image,) + got]
+        return got
+
+    def _reference_looks_linear(self) -> bool:
+        m = self._match_request()
+        return m is not None and self._look(m["image"])[1] == "linear"
+
+    def _run_match(self, imgf: np.ndarray, p: dict, match: dict, info: dict) -> np.ndarray:
+        """The stretch solved to the reference (the shared core). Worker thread."""
+        from setiastro.saspro.tool_cores.stat_stretch import resolve_params
+        from setiastro.saspro.imageops.stretch_match import match_stretch
+        ref, state = self._look(match["image"])
+        own, _ = self._look(self._target_doc().image, imgf)
+        out = match_stretch(imgf, None, resolve_params(p), match["mode"], info=info,
+                            target_look=own, reference_look=ref)
+        info["match"].update(reference=match["name"], state=state)
+        return out
+
+    def _match_shutdown(self, *_):
+        """Once, however the window goes: unhook from the DocManager, drop the statistics."""
+        dm, self._match_dm = self._match_dm, None
+        self._looks = []
+        if dm is not None:
+            for sig in (dm.documentAdded, dm.documentRemoved):
+                try:
+                    sig.disconnect(self._on_open_docs_changed)
+                except Exception:
+                    pass
 
     # ── Parameter slots ───────────────────────────────────────────────────────
 
@@ -896,6 +1293,8 @@ class StatisticalStretchDialog(QDialog):
                 except Exception:
                     pass
 
+        self._set_match(p.get("match_mode"), p.get("match_reference") or "")
+
         # Re-apply dependent enable/disable states (same as _recall_param_slot tail)
         try:
             self.row_bp.setEnabled(not self.chk_no_black_clip.isChecked())
@@ -916,6 +1315,7 @@ class StatisticalStretchDialog(QDialog):
             self.chk_linked.setEnabled(not luma_on)
         except Exception:
             pass
+        self._sync_match_controls()
 
         self._schedule_clip_stats()
 
@@ -987,6 +1387,8 @@ class StatisticalStretchDialog(QDialog):
                 except Exception:
                     pass
 
+        self._set_match(p.get("match_mode"), p.get("match_reference") or "")
+
         # Re-apply dependent enable/disable states
         try:
             self.row_bp.setEnabled(not self.chk_no_black_clip.isChecked())
@@ -1007,6 +1409,7 @@ class StatisticalStretchDialog(QDialog):
             self.chk_linked.setEnabled(not luma_on)
         except Exception:
             pass
+        self._sync_match_controls()
 
         self._schedule_clip_stats()
 
@@ -1166,6 +1569,9 @@ class StatisticalStretchDialog(QDialog):
                 self.btn_reset.setEnabled(enabled)
             if getattr(self, "btn_clipstats", None) is not None:
                 self.btn_clipstats.setEnabled(enabled)
+            if enabled and self._match_mode() != "off" and self._match_ref_doc() is None:
+                self.btn_preview.setEnabled(False)      # nothing to match yet
+                self.btn_apply.setEnabled(False)
         except Exception:
             pass
 
@@ -1250,6 +1656,7 @@ class StatisticalStretchDialog(QDialog):
         except Exception:
             pass
 
+        self._set_match("off")
         self._suggest_hdr_knee_from_target()
         self._save_settings()
         self._populate_initial_preview()
@@ -1279,7 +1686,7 @@ class StatisticalStretchDialog(QDialog):
 
     def _stretch_params(self) -> dict:
         """Collect current UI params into a dict for _run_stretch / _run_stretch_fast."""
-        return dict(
+        p = dict(
             target_median   = float(self.spin_target.value()),
             linked          = bool(self.chk_linked.isChecked()),
             normalize       = bool(self.chk_normalize.isChecked()),
@@ -1294,6 +1701,10 @@ class StatisticalStretchDialog(QDialog):
             luma_mode       = str(self.cmb_luma.currentText()),
             luma_blend      = float(self.sld_luma_blend.value()) / 100.0,
         )
+        mode = self._match_mode()
+        if mode != "off":
+            p.update(match_mode=mode, match_reference=self.cmb_match_ref.currentText() or self._match_missing)
+        return p
 
     def _apply_stretch_to_array(self, imgf: np.ndarray, p: dict, info: dict | None = None) -> np.ndarray | None:
         """Run the stretch on imgf with params dict p (the shared core)."""
@@ -1308,13 +1719,21 @@ class StatisticalStretchDialog(QDialog):
             return None
         p = self._stretch_params()
         self._stretch_calls = None
-        if getattr(self, "_job_mode", "") == "apply" or getattr(self, "_headless", False):
+        match = self._job_match
+        if match is not None:
+            # name the view the job is pinned to, whatever happens to it meanwhile
+            p.update(match_mode=match["mode"], match_reference=match["name"])
+            info = {}
+            out = self._run_match(imgf, p, match, info)
+            self._stretch_calls, self._match_solved = info.get("calls", []), info["match"]
+        elif getattr(self, "_job_mode", "") == "apply" or getattr(self, "_headless", False):
             # an Apply: note the kernels' black points / medians for the console
             info = {}
             out = self._apply_stretch_to_array(imgf, p, info=info)
             self._stretch_calls = info.get("calls", [])
         else:
             out = self._apply_stretch_to_array(imgf, p)
+        self._ran_params = p
         m = self._active_mask_array()
         if m is not None and out is not None:
             base = imgf.astype(np.float32, copy=False)
@@ -1351,6 +1770,9 @@ class StatisticalStretchDialog(QDialog):
             self.lbl_clipstats.setText(self.tr(
                 "No image loaded. Open an image (File > Open), then click its window so it is the active image."))
             return
+        if self._match_mode() != "off":
+            self._show_match_clip_stats()
+            return
         if thread_running(getattr(self, "_clip_thread", None)):
             self._clip_job_pending = True          # re-run with the latest settings
             return
@@ -1366,12 +1788,25 @@ class StatisticalStretchDialog(QDialog):
         self._clip_thread = thr
         start_owned_thread(thr)
 
+    def _show_match_clip_stats(self):
+        """With a match on, the black point is the solved one: shown with each preview."""
+        m = self._match_info
+        if m is None:
+            self.lbl_clipstats.setText(self.tr("The black point is worked out by the match. Its numbers come with the preview."))
+            return
+        bp = m["black_point"] if m["planes"][0] == "R" else m["black_point"][:1]
+        self.lbl_clipstats.setText(self.tr("Black point from the match: {0}. At or below it: {1:.4f}% of the values.").format(
+            " / ".join(f"{v:.6f}" for v in bp), 100.0 * m["black_share"]))
+
     def _on_clip_stats_finished(self):
         if getattr(self, "_clip_job_pending", False):
             self._clip_job_pending = False
             self._do_clip_stats()
 
     def _on_clip_stats_done(self, res):
+        if self._match_mode() != "off":     # matching was switched on while it ran
+            self._show_match_clip_stats()
+            return
         snap, nums = res
         if nums is None:
             self.lbl_clipstats.setText(self.tr(
@@ -1437,6 +1872,17 @@ class StatisticalStretchDialog(QDialog):
 
         # Stop auto-refresh timer while full job runs
         self._full_timer.stop()
+
+        match = None
+        if self._match_mode() != "off":
+            self._refresh_match_refs()      # names and views as they are now
+            match = self._match_request()
+            if match is None:               # never a plain stretch in its place
+                self._update_match_status()
+                self._populate_initial_preview()
+                return
+        self._job_match = match
+        self._ran_params = None
 
         self._job_running = True
         self._job_mode = mode
@@ -1610,6 +2056,14 @@ class StatisticalStretchDialog(QDialog):
         self._start_stretch_job("preview")
 
     def _do_apply(self):
+        if not getattr(self, "_job_running", False) and self._reference_looks_linear():
+            if QMessageBox.question(
+                    self, self.tr("Match to reference"),
+                    self.tr("'{0}' looks linear (not stretched yet), so the result will be almost black.\n\n"
+                            "Apply anyway?").format(self.cmb_match_ref.currentText()),
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                    QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+                return
         self._start_stretch_job("apply")
 
     def _on_active_doc_changed(self, doc):
@@ -1625,6 +2079,10 @@ class StatisticalStretchDialog(QDialog):
         if doc is self.doc and same_pixels(doc.image, self._preview_source):
             return
         self.doc = doc
+        if self._match_mode() != "off":
+            self._refresh_match_refs()      # the active view is never its own reference
+            self._match_info = None
+            self._update_match_status()
         self._populate_initial_preview()
         try:
             self._schedule_clip_stats()
@@ -1685,12 +2143,20 @@ class StatisticalStretchDialog(QDialog):
         from setiastro.saspro.ops.apply_result import apply_result
         from setiastro.saspro.tool_cores.stat_stretch import SPEC
         doc = self._target_doc()
-        p = self._stretch_params()
+        # the settings the result was made with: the sliders stay live while it runs
+        p = self._ran_params or self._stretch_params()
+        self._ran_params = None
         masked = self._active_mask_array() is not None
         calls, self._stretch_calls = getattr(self, "_stretch_calls", None) or [], None
         from setiastro.saspro.ops.tool_registry import ToolContext
         tc = ToolContext(info={"calls": calls},
-                         is_mono=out.ndim == 2 or (out.ndim == 3 and out.shape[2] == 1))
+                         is_mono=out.ndim == 2 or (out.ndim == 3 and out.shape[2] == 1),
+                         warn=getattr(self.parent(), "_log", None) or (lambda msg: None))
+        match = self._job_match
+        if match is not None:
+            from setiastro.saspro.tool_cores.stat_stretch import note_match
+            note_match(tc, self._match_solved, match["name"])
+            StatisticalStretchDialog._last_match = (match["mode"], match["doc"])
         apply_result(doc, out, spec=SPEC, params=p, tc=tc, main=self.parent(), masked=masked,
                      record_replay=not bool(getattr(self, "_suppress_replay_record", False)))
 
@@ -1732,12 +2198,16 @@ class StatisticalStretchDialog(QDialog):
 
             if getattr(self, "_job_mode", "") == "preview":
                 self._set_preview_pixmap(out)
+                if self._job_match is not None and self._match_mode() == self._job_match["mode"]:
+                    self._match_info = self._match_solved
+                    self._update_match_status()
+                    self._show_match_clip_stats()
                 return
 
             self._apply_out_to_doc(out)
         finally:
             # Release the pin so later interactive edits use the live document.
-            self._job_doc = self._job_image = None
+            self._job_doc = self._job_image = self._job_match = None
             if not sip.isdeleted(self) and getattr(self, "_pending_close", False):
                 # Closed while the job ran: closeEvent only hid the window. Close
                 # it now (preview jobs too), which also unhooks the view follow.
@@ -1764,6 +2234,7 @@ class StatisticalStretchDialog(QDialog):
             ev.ignore()
             return
 
+        self._match_shutdown()
         # Stop all timers
         for t in ("_full_timer", "_clip_timer"):
             try:
@@ -1913,8 +2384,17 @@ def apply_stat_stretch_preset_to_doc(parent, doc, preset: dict | None = None):
     dialog was last left at, so every machine gives the same result.
     seed_from_preset blocks signals, so the user's saved dialog settings are
     untouched. Needs a QApplication; `parent` may be any QWidget or None.
+
+    A preset with a match (match_mode, match_reference) looks its reference up among
+    `parent`'s open views by name, or reads it from a file. Without it nothing is
+    stretched: ToolFailed says why.
     """
     from setiastro.saspro.ops.apply_result import run_core_on_document
     from setiastro.saspro.ops.tool_registry import ToolContext
     from setiastro.saspro.tool_cores.stat_stretch import SPEC
-    run_core_on_document(SPEC, doc, dict(preset or {}) or {"target_median": 0.25}, ToolContext(), main=parent)
+    from setiastro.saspro.imageops.stretch_match import normalize_mode
+    preset = dict(preset or {}) or {"target_median": 0.25}
+    tc = ToolContext(warn=getattr(parent, "_log", None) or (lambda msg: None))
+    if normalize_mode(preset.get("match_mode")) != "off":
+        tc.settings["match_reference_image"] = _reference_for_preset(parent, doc, preset.get("match_reference"))
+    run_core_on_document(SPEC, doc, preset, tc, main=parent)

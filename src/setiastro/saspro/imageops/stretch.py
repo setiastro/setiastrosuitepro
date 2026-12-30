@@ -635,20 +635,27 @@ def stretch_mono_image(image: np.ndarray,
                        highrange_hard_ceil_pct: float = 99.99,
                        highrange_softclip_threshold: float = 0.98,
                        highrange_softclip_rolloff: float = 2.0,
-                       info: dict | None = None) -> np.ndarray:
-    """info: optional dict; receives info["calls"], see _note_kernel."""
+                       info: dict | None = None,
+                       levels: dict | None = None) -> np.ndarray:
+    """info: optional dict; receives info["calls"], see _note_kernel.
+    levels: optional {"mono": (black point, rescaled level that lands on target_median)}
+    solved elsewhere (imageops/stretch_match.py) in place of measuring them here."""
     img = image.astype(np.float32, copy=False)
 
     sig = float(blackpoint_sigma)
 
-    if no_black_clip:
-        bp = float(img.min())
-        med_img = float(np.median(img))  # only if you still need it
+    if levels is not None:
+        bp, med_rescaled = (float(v) for v in levels["mono"])
+        denom = max(1.0 - bp, 1e-12)
     else:
-        bp, med_img = _compute_blackpoint_sigma(img, sig)
+        if no_black_clip:
+            bp = float(img.min())
+            med_img = float(np.median(img))  # only if you still need it
+        else:
+            bp, med_img = _compute_blackpoint_sigma(img, sig)
 
-    denom = max(1.0 - bp, 1e-12)
-    med_rescaled = (med_img - bp) / denom
+        denom = max(1.0 - bp, 1e-12)
+        med_rescaled = (med_img - bp) / denom
 
     # NO rescaled array needed anymore
     _note_kernel(info, "numba_mono_from_img", bp, denom, med_rescaled)
@@ -751,8 +758,12 @@ def stretch_color_image(image: np.ndarray,
                         highrange_hard_ceil_pct: float = 99.99,
                         highrange_softclip_threshold: float = 0.98,
                         highrange_softclip_rolloff: float = 2.0,
-                        info: dict | None = None) -> np.ndarray:
-    """info: optional dict; receives info["calls"], see _note_kernel."""
+                        info: dict | None = None,
+                        levels: dict | None = None) -> np.ndarray:
+    """info: optional dict; receives info["calls"], see _note_kernel.
+    levels: optional {"mono" / "linked" / "luma": (black point, rescaled level that lands
+    on target_median), "unlinked": the same as two arrays of 3}, solved elsewhere
+    (imageops/stretch_match.py) in place of measuring them here."""
     img = image.astype(np.float32, copy=False)
 
     # Mono/single-channel
@@ -775,6 +786,7 @@ def stretch_color_image(image: np.ndarray,
             highrange_softclip_threshold=highrange_softclip_threshold,
             highrange_softclip_rolloff=highrange_softclip_rolloff,
             info=info,
+            levels=levels,
         )
         return np.stack([mono_out] * 3, axis=-1)
 
@@ -787,14 +799,18 @@ def stretch_color_image(image: np.ndarray,
         # --- A) Normal linked RGB stretch (same settings, but NOT luma-only) ---
         # Force linked=True here (matches "normal linked stretch" expectation)
         # We compute this first so b=0 is fast-ish if you later optimize.
-        if no_black_clip:
-            bp = float(img.min())
-            med_img = float(np.median(img))
+        if levels is not None:
+            bp, med_rescaled = (float(v) for v in levels["linked"])
+            denom = max(1.0 - bp, 1e-12)
         else:
-            bp, med_img = _compute_blackpoint_sigma(img, sig)
+            if no_black_clip:
+                bp = float(img.min())
+                med_img = float(np.median(img))
+            else:
+                bp, med_img = _compute_blackpoint_sigma(img, sig)
 
-        denom = max(1.0 - bp, 1e-12)
-        med_rescaled = (med_img - bp) / denom
+            denom = max(1.0 - bp, 1e-12)
+            med_rescaled = (med_img - bp) / denom
 
         _note_kernel(info, "numba_color_linked_from_img", bp, denom, med_rescaled)
         linked_out = numba_color_linked_from_img(img, bp, denom, float(med_rescaled), float(target_median))
@@ -858,6 +874,7 @@ def stretch_color_image(image: np.ndarray,
             hdr_knee=hdr_knee,
             high_range=False,
             info=info,
+            levels=None if levels is None else {"mono": levels["luma"]},
         )
 
         if hdr_compress and hdr_amount > 0.0:
@@ -900,30 +917,38 @@ def stretch_color_image(image: np.ndarray,
 
     # ----- NORMAL RGB PATH -----
     if linked:
-        if no_black_clip:
-            bp = float(img.min())
-            med_img = float(np.median(img))
+        if levels is not None:
+            bp, med_rescaled = (float(v) for v in levels["linked"])
+            denom = max(1.0 - bp, 1e-12)
         else:
-            bp, med_img = _compute_blackpoint_sigma(img, sig)
+            if no_black_clip:
+                bp = float(img.min())
+                med_img = float(np.median(img))
+            else:
+                bp, med_img = _compute_blackpoint_sigma(img, sig)
 
-        denom = max(1.0 - bp, 1e-12)
-        med_rescaled = (med_img - bp) / denom
+            denom = max(1.0 - bp, 1e-12)
+            med_rescaled = (med_img - bp) / denom
 
         _note_kernel(info, "numba_color_linked_from_img", bp, denom, med_rescaled)
         out = numba_color_linked_from_img(img, bp, denom, float(med_rescaled), float(target_median))
     else:
-        if no_black_clip:
-            bp3 = np.array([float(img[...,0].min()),
-                            float(img[...,1].min()),
-                            float(img[...,2].min())], dtype=np.float32)
-            med_img3 = _channel_medians(img)
+        if levels is not None:
+            bp3, meds_rescaled3 = (np.asarray(v, dtype=np.float32) for v in levels["unlinked"])
+            denom3 = np.maximum(1.0 - bp3, 1e-12).astype(np.float32)
         else:
-            # one pass gives the black points AND the medians (it used to
-            # measure every channel median twice)
-            bp3, med_img3 = _blackpoint_and_median_per_channel(img, sig)
+            if no_black_clip:
+                bp3 = np.array([float(img[...,0].min()),
+                                float(img[...,1].min()),
+                                float(img[...,2].min())], dtype=np.float32)
+                med_img3 = _channel_medians(img)
+            else:
+                # one pass gives the black points AND the medians (it used to
+                # measure every channel median twice)
+                bp3, med_img3 = _blackpoint_and_median_per_channel(img, sig)
 
-        denom3 = np.maximum(1.0 - bp3, 1e-12).astype(np.float32)
-        meds_rescaled3 = (med_img3 - bp3) / denom3
+            denom3 = np.maximum(1.0 - bp3, 1e-12).astype(np.float32)
+            meds_rescaled3 = (med_img3 - bp3) / denom3
 
         _note_kernel(info, "numba_color_unlinked_from_img", bp3, denom3, meds_rescaled3)
         out = numba_color_unlinked_from_img(img, bp3, denom3, meds_rescaled3, float(target_median))

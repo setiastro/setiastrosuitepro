@@ -1118,6 +1118,7 @@ _EXAMPLES = {
     "stat_stretch": [
         _P + "stat_stretch -i stack.fits -o stretched.fits --target-median 0.2",
         _P + "stat_stretch -i stack.fits -o stretched.tif --linked true --hdr-compress true --hdr-amount 0.3",
+        _P + "stat_stretch -i OIII.fits -o OIII_str.fits --match-mode background --reference Ha_str.fits",
     ],
     "star_stretch": [
         _P + "star_stretch -i stars.tif -o stars_stretched.tif --stretch-factor 4 --scnr-green true",
