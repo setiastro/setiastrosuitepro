@@ -26,9 +26,9 @@ PARAMS = [
           min=0.0, max=1.0),
     Param("apply_curves", "bool", False, "Add a curves boost after the stretch."),
     Param("curves_boost", "float", 0.2, "Curves boost strength.", min=0.0, max=1.0),
-    Param("match_mode", "choice", "off", "Match the result to --reference: background = its sky lands on the "
-          "reference's sky, the other settings still set the strength; statistics = the stretch is solved so "
-          "the brightness percentiles follow the reference's.", choices=("off", "background", "statistics")),
+    Param("match_mode", "choice", "off", "Match the result to --reference: background = stretch with the "
+          "other settings, then move the sky onto the reference's sky; statistics = the stretch is solved so the "
+          "brightness percentiles follow the reference's, and of the other settings only --linked is used.", choices=("off", "background", "statistics")),
     Param("match_reference", "str", "", "The already stretched picture to match: an image file, or, in "
           "SASpro, the name of an open view.", flag="--reference"),
 ]

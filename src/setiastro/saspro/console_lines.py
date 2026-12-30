@@ -30,17 +30,17 @@ def _describe_stat_stretch(p: dict, calls, is_mono: bool, masked: bool, match: d
     """Process-console lines for one Apply (never called from a preview). `match`: the solved
     numbers when the stretch was matched to a reference (imageops/stretch_match.py)."""
     try:
-        if match:
-            # what really ran: the solved black point and median, without the options a match ignores
-            p = dict(p, target_median=match["result_median"], normalize=False)
-            if match["mode"] == "statistics":
-                p.update(apply_curves=False, hdr_compress=False, no_black_clip=False)
+        solved = bool(match) and match["mode"] == "statistics"
+        if solved:
+            # what really ran: the solved black point and median, without the options it ignores
+            p = dict(p, target_median=match["result_median"], normalize=False, luma_only=False,
+                     apply_curves=False, hdr_compress=False, no_black_clip=False)
         T = float(p["target_median"])
         sig = float(p["blackpoint_sigma"])
         luma = (not is_mono) and bool(p["luma_only"])
         lines = ["x' = MTF(m, max((x − bp)/(1 − bp), 0)),  m puts the median on T: MTF(m, M) = T,"
                  "  M = (med − bp)/(1 − bp)"]
-        if match:
+        if solved:
             bp_rule = "T and bp solved from the reference"
         elif p["no_black_clip"]:
             bp_rule = "bp = min(x)  (black clipping off)"
@@ -87,10 +87,12 @@ def _describe_stat_stretch(p: dict, calls, is_mono: bool, masked: bool, match: d
                          + ("" if is_mono else ";  on Rec.709 luminance, RGB rescaled to it"))
         if p["normalize"]:
             lines.append("normalize: x' ÷ max(x')")
+        if solved:
+            lines[:0] = _match_lines(match)
+        elif match:                     # the sky is moved after the stretch
+            lines.extend(_match_lines(match))
         if masked:
             lines.append("mask: out = m·x' + (1 − m)·x")
-        if match:
-            lines[:0] = _match_lines(match)
         detail(*lines)
     except Exception:
         pass
@@ -98,19 +100,26 @@ def _describe_stat_stretch(p: dict, calls, is_mono: bool, masked: bool, match: d
 
 def _match_lines(match: dict) -> list:
     """The console lines about what a Statistical Stretch was matched to."""
-    name = {"linked": "RGB", "mono": "L", "luma": "luminance"}
+    name = {"linked": "RGB", "mono": "L"}
     x, y, w, h = match["sky_box"]
     out = [f"match {match['mode']} to '{match.get('reference', '')}':  sky box {w} × {h} px at ({x}, {y})"
            + (", dark in both pictures" if match["same_place"] else ", each picture has its own")]
+    if match["mode"] == "background":
+        for i, n in enumerate(match["planes"]):
+            out.append(f"{name.get(n, n)}: sky S = {match['stretched_sky'][i]:.5f} after the stretch, "
+                       f"R = {match['reference_sky'][i]:.5f} in the reference, {match['result_sky'][i]:.5f} in the result")
+        out.append("x'' = 1 − (1 − x')·g,  g = (1 − R)/(1 − S);  where R < S, below the sky: x'' = R·(x'/S)^(g·S/R)")
+        return out
     for i, n in enumerate(match["planes"]):
         out.append(f"{name.get(n, n)}: sky {match['reference_sky'][i]:.5f} in the reference, "
                    f"{match['result_sky'][i]:.5f} in the result;  strength k = {match['strength'][i]:.4g}")
-    if match["mode"] == "statistics":
-        out.append("percentiles   " + "  ".join(f"p{q:g}" for q in match["percentiles"]) + "   (of local medians)")
-        for i, n in enumerate(match["planes"][:3 if match["planes"][0] == "R" else 1]):
-            for lbl, v in (("reference", match["reference_values"][i]), ("result", match["result_values"][i])):
-                out.append(f"{name.get(n, n)} {lbl}: " + "  ".join(f"{float(a):.4f}" for a in v))
-    out.append(f"{100.0 * match['black_share']:.3f} % of the values are at or below the black point (set to 1/65535)")
+    out.append("percentiles   " + "  ".join(f"p{q:g}" for q in match["percentiles"]) + "   (of local medians)")
+    for i, n in enumerate(match["planes"]):
+        for lbl, v in (("reference", match["reference_values"][i]), ("result", match["result_values"][i])):
+            out.append(f"{name.get(n, n)} {lbl}: " + "  ".join(f"{float(a):.4f}" for a in v))
+    out.append(f"{100.0 * match['black_share']:.3f} % of the values are at or below the black point (set to 1/65535); "
+               f"{100.0 * match['reference_black_share']:.3f} % of the reference are black"
+               + (", copied" if match["black_copied"] >= 1 else ", copied in part" if match["black_copied"] else ""))
     return out
 
 

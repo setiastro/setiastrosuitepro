@@ -107,7 +107,8 @@ Drop your panel files on the <b>Panels</b> list (or use <b>+ Files</b> / <b>+ Vi
 <a href="#s15_21">15.21 Seestar frames: plate solving and placement</a><br>
 <a href="#s15_22">15.22 Seestar frames: averaging and outlier rejection</a><br>
 <a href="#s15_23">15.23 Advanced panel matching (global solve)</a><br>
-<a href="#s15_24">15.24 Seam levelling</a>
+<a href="#s15_24">15.24 Seam levelling</a><br>
+<a href="#s15_25">15.25 Panels that are already stretched</a>
 </div>
 
 <h2 id="s1">1. The window</h2>
@@ -180,7 +181,7 @@ Drop your panel files on the <b>Panels</b> list (or use <b>+ Files</b> / <b>+ Vi
   <li><b>Order panels</b> &mdash; reference first, then each next panel by its overlap with those already placed (&sect;15.1).</li>
   <li><b>Build the mosaic frame</b> &mdash; the reference panel's WCS without SIP (&sect;15.2), sized to cover every panel (&sect;15.3).</li>
   <li><b>Measure the reference sky</b> and check for mixed linear and stretched panels (&sect;15.14).</li>
-  <li><b>For each panel</b>: sky level match, reprojection, star refinement, overlap fit, feathered accumulation.</li>
+  <li><b>For each panel</b>: sky level match, reprojection, star refinement, tone curve if the panels are already stretched (&sect;15.25), overlap fit, feathered accumulation.</li>
   <li><b>Advanced brightness</b>: the joint solve and the second build (&sect;15.23).</li>
   <li><b>Final blend</b>, then the Gaia plate solve of the result if set.</li>
 </ol>
@@ -191,7 +192,7 @@ Drop your panel files on the <b>Panels</b> list (or use <b>+ Files</b> / <b>+ Vi
 <h2 id="s11">11. The result and the panel map</h2>
 <p>When the build finishes, the finished mosaic replaces the sky map, auto-stretched for display. With <b>Panel map</b> on, it shows:</p>
 <ul>
-  <li>Each panel's real outline, labelled with its number and its brightness gain (the reference is &#9733;). Hover a panel for how it was placed (plate solution, or stars and how many matched) and its gain and offset.</li>
+  <li>Each panel's real outline, labelled with its number and its brightness gain, or <i>tone curve</i> for a stretched panel (&sect;15.25) (the reference is &#9733;). Hover a panel for how it was placed (plate solution, or stars and how many matched) and its gain and offset.</li>
   <li>Each seam, coloured by how much brightness difference is left across it after matching, compared with the sky's pixel noise: <span style="color:#3cc85a">green</span> under 0.1&times; (matched), <span style="color:#f0b428">amber</span> under 0.3&times; (a small step), <span style="color:#eb463c">red</span> above (a step that can show after stretching). Hover a seam for the numbers before and after matching. With Standard brightness a seam is a panel's overlap with the mosaic built before it; with Advanced, every overlapping pair.</li>
 </ul>
 <p><b>Sky map</b> switches back to the plan, and <b>Result</b> returns. <b>Full Preview…</b> (or double-click the mosaic) opens a zoomable window. <b>Push to New View</b>, beside Build Mosaic on the bottom row, is greyed out until a mosaic is built; then it turns green and becomes the main button, while Build Mosaic turns plain and reads <b>Rebuild Mosaic</b> (it turns blue again when you add or remove panels or change mode, since the mosaic no longer matches them). It opens the mosaic in SASpro as a linear 32-bit image, its plate solution attached under <code>metadata['original_header']</code> (so plate-solve-aware tools find it) along with its coverage map; the window stays open.</p>
@@ -447,6 +448,20 @@ CD2_2 = -s cos(&theta;)</div>
   <li><b>Additive only</b>, per colour channel, after the gain. Pixels without data stay without data.</li>
 </ul>
 <p>In a colour master of the Pleiades cut into two panels, with a curved gradient added to one of them, the error across the seam fell from 2.5 to 0.6 times the sky's pixel noise; without the added gradient nothing changed. The setting <code>mosaic/seam_level = false</code> turns it off (from the command line: <code>--set seam_level=false</code>).</p>
+
+<h3 id="s15_25">15.25 Panels that are already stretched</h3>
+<p>Building the mosaic from linear panels and stretching the result is still the better order. Panels that are already stretched work too, as long as <b>all</b> of them are (&sect;15.14). SASpro recognises them and does two things differently.</p>
+<p><b>Tones are matched with a curve.</b> A gain and an offset can't join two panels that were stretched separately: if they are right for the sky they are wrong for the nebula. A midtones stretch has the form below, and so does any chain of such stretches with gains and offsets in between, so the same three numbers per colour channel describe how one stretched panel relates to the other:</p>
+<div class="matheq">\mathrm{ref} = \frac{a\,x + b}{1 + c\,x}</div>
+<p>They are fitted to the medians of 16-pixel blocks in the overlap, with every brightness level given a similar say and white loosely held at white. Blocks where either panel's noise is cut off at black are left out. The curve is used only when it leaves less than 80% of the scatter of the best straight line in at least one channel, follows the other panel closely in all of them (r&sup2; of 0.95 or more), and rises all the way from black to white; otherwise the gain and offset match does the work alone. After the curve, the overlap fit and the seam levelling run as usual, without the blocks that hold sky cut to black.</p>
+<p>On two H-alpha panels of the California Nebula, the best straight line left a scatter of 0.0137 in the overlap and the curve 0.0021.</p>
+<p><b>Black sky counts as data.</b> SASpro reads an exact 0 as &ldquo;no data&rdquo;, but a stretch cuts its darkest sky to exactly 0. In stretched panels, zeros lying in dark sky are kept as sky. Empty corners, black frames and dead pixels in brighter areas are still left out.</p>
+<ul>
+  <li><b>What was cut stays cut.</b> Sky that a stretch cut to black comes out as a flat dark grey, because its detail is gone. Tick <b>No black clipping</b> in Statistical Stretch when you stretch the panels to keep it.</li>
+  <li><b>The reference sets the look.</b> If another panel holds sky darker than the reference's black, the finished mosaic is lifted slightly around white so that none of it is lost. Choosing the panel whose sky was cut the least as the reference avoids the lift.</li>
+  <li>Local edits differ from place to place (HDR, local contrast, masks) and no single curve can undo them. The seam levelling evens out only part of that.</li>
+</ul>
+<p>The setting <code>mosaic/tone_match = false</code> turns all of this off (from the command line: <code>--set tone_match=false</code>).</p>
 
 <div class="credit">
 <b>Credits.</b> The <b>exact SIP-aware per-pixel inverse mapping</b> with tiled dispatch, forward-only footprint-bbox restriction, and quarter-pixel round-trip validation; the <b>destination-WCS linearization</b> decision; the <b>pedestal coverage-preservation technique</b> (+1.0 pedestal, 0.995 threshold, 12-px edge trim for Lanczos4 ringing); the <b>two-stage normalization</b> (per-panel tiled sigma-clipped sky estimator plus sky-pivoted overlap gain fit <code>R &asymp; a&middot;(S&minus;p) + p + b</code> reduced to 16&times;16 block means with 4-iteration robust MAD sigma-clipping and <code>[0.05, 20]</code> gain clamp); the <b>mixed tone-scale detector</b> (per-panel MAD matched to the Histogram tool's algorithm, 8&times; spread trigger); the <b>panel ordering</b> (centre-first + max pairwise overlap, deliberately not union-box); the <b>pre-blur raised-power distance-transform feathering</b> with sharpness power that converts a global coefficient into an overlap-relative blend ratio; the <b>SIP coefficient-based auto-disable</b> for the star refinement path; the <b>Seestar Mode iterative pipeline</b> with centre-first base selection by star count, WCS-rough and physics-rough transform fallbacks, feathered sum-and-count accumulation with brightness-ratio pixel rejection, canvas-expanding warping, failed-panel retry pass; the <b>Add-from-View multi-pick</b> dialog with WCS tagging; the <b>Reproject Mode dispatcher</b>; and the <b>ASTAP-first then Astrometry.net fallback</b> plate-solve chain are all original work by <b>Franklin Marek</b> for SetiAstro Suite Pro.

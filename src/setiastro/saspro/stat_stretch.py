@@ -354,10 +354,10 @@ class StatisticalStretchDialog(QDialog):
         match_tip = self.tr(
             "Stretches this image to sit next to another open view that is already stretched, for "
             "example O III next to Ha.\n"
-            "Match background: the sky lands exactly on the reference's sky; your settings still "
-            "decide how strong the stretch is.\n"
+            "Match background: stretches with your settings, then moves the sky exactly onto the "
+            "reference's sky. Highlights stay where your stretch put them.\n"
             "Match statistics: the whole stretch is worked out so that dark, middle and bright "
-            "areas come out like the reference's."
+            "areas come out like the reference's. Your settings are not used."
         )
         self.cmb_match.setToolTip(match_tip)
 
@@ -1069,7 +1069,10 @@ class StatisticalStretchDialog(QDialog):
     def _sync_match_controls(self):
         """Grey out what the chosen match does not use, and say what it does use."""
         mode = self._match_mode()
-        free = mode != "statistics"      # Match statistics works these out itself
+        free = mode != "statistics"      # Match statistics works everything out itself ...
+        luma_on = self.chk_luma_only.isChecked()
+        img = getattr(self.doc, "image", None)
+        colour = img is not None and img.ndim == 3 and img.shape[2] >= 3
         self.match_box.setVisible(mode != "off")
         self.target_row.setEnabled(free)
         self.chk_no_black_clip.setEnabled(free)
@@ -1078,19 +1081,23 @@ class StatisticalStretchDialog(QDialog):
         self.hdr_row.setEnabled(free and self.chk_hdr.isChecked())
         self.chk_curves.setEnabled(free)
         self.curves_row.setEnabled(free and self.chk_curves.isChecked())
-        self.chk_normalize.setEnabled(mode == "off")
+        self.chk_normalize.setEnabled(free)
+        self.luma_row.setEnabled(free)
+        self.luma_blend_row.setEnabled(free and luma_on)
+        # ... but for a colour image Linked says whose colours to keep
+        self.chk_linked.setEnabled(not luma_on if free else colour)
         if not getattr(self, "_job_running", False):
             ready = mode == "off" or self._match_ref_doc() is not None
             self.btn_preview.setEnabled(ready)
             self.btn_apply.setEnabled(ready)
         if mode == "background":
             self.lbl_match_hint.setText(self.tr(
-                "All settings apply except Normalize. Target median and Black point σ set how strong "
-                "the stretch is; the sky level comes from the reference."))
+                "All settings apply. After the stretch, the sky is moved to the reference's level."))
         elif mode == "statistics":
             self.lbl_match_hint.setText(self.tr(
-                "Brightness and contrast come from the reference. Only Linked channels and "
-                "Luminance-only still apply."))
+                "Everything comes from the reference. Linked channels keeps this image's own colors; "
+                "off matches each channel on its own.") if colour else self.tr(
+                "Everything comes from the reference, so the settings below are not used."))
         self._update_match_status()
 
     def _update_match_status(self):
@@ -1116,16 +1123,21 @@ class StatisticalStretchDialog(QDialog):
             text = self.tr("'{0}' looks linear (not stretched yet), so the result comes out almost black. "
                            "Stretch the reference first.").format(m["reference"])
         elif m is not None:
-            num = lambda v: " / ".join(f"{x:.3f}" for x in (v if m["planes"][0] == "R" else v[:1]))   # noqa: E731
-            text = self.tr("Sky: {0}, reference: {1}. Median: {2:.3f}.").format(
-                num(m["result_sky"]), num(m["reference_sky"]), m["result_median"])
+            num = lambda v: " / ".join(f"{x:.3f}" for x in v)   # noqa: E731
+            if m["mode"] == "background":
+                text = self.tr("Sky: {0} after your stretch, moved to {1}. Reference: {2}.").format(
+                    num(m["stretched_sky"]), num(m["result_sky"]), num(m["reference_sky"]))
+            else:
+                text = self.tr("Sky: {0}, reference: {1}. Median: {2:.3f}.").format(
+                    num(m["result_sky"]), num(m["reference_sky"]), m["result_median"])
             if m["mode"] == "statistics" and max(
                     a - b for a, b in zip(m["result_sky"], m["reference_sky"])) > 0.01:
                 text += " " + self.tr("The sky stays brighter than the reference's: any darker and its noise "
                                       "would turn black. Match background puts it on the reference exactly.")
-            elif m.get("at_noise_limit"):
-                text += " " + self.tr("This is as strong as it gets without turning the sky's noise black; "
-                                      "a lower Black point σ goes further.")
+            elif m["mode"] == "background" and any(
+                    s > 0.08 + 2.0 * max(r, 0.0) for s, r in zip(m["stretched_sky"], m["reference_sky"])):
+                text += " " + self.tr("The sky came down a long way, which makes its noise stand out; "
+                                      "a lower Target median keeps it smoother.")
             elif not m["same_place"]:
                 text += " " + self.tr("The sky was measured in a different place in each image.")
         self.lbl_match.setStyleSheet("color:#e0a030;" if warn else "")
@@ -1770,7 +1782,7 @@ class StatisticalStretchDialog(QDialog):
             self.lbl_clipstats.setText(self.tr(
                 "No image loaded. Open an image (File > Open), then click its window so it is the active image."))
             return
-        if self._match_mode() != "off":
+        if self._match_mode() == "statistics":
             self._show_match_clip_stats()
             return
         if thread_running(getattr(self, "_clip_thread", None)):
@@ -1789,14 +1801,15 @@ class StatisticalStretchDialog(QDialog):
         start_owned_thread(thr)
 
     def _show_match_clip_stats(self):
-        """With a match on, the black point is the solved one: shown with each preview."""
+        """With Match statistics the black point is the solved one: shown with each preview."""
         m = self._match_info
         if m is None:
             self.lbl_clipstats.setText(self.tr("The black point is worked out by the match. Its numbers come with the preview."))
             return
-        bp = m["black_point"] if m["planes"][0] == "R" else m["black_point"][:1]
-        self.lbl_clipstats.setText(self.tr("Black point from the match: {0}. At or below it: {1:.4f}% of the values.").format(
-            " / ".join(f"{v:.6f}" for v in bp), 100.0 * m["black_share"]))
+        bp = m["black_point"]
+        self.lbl_clipstats.setText(self.tr(
+            "Black point from the match: {0}. At or below it: {1:.2f}% of the values (black in the reference: {2:.2f}%).").format(
+            " / ".join(f"{v:.6f}" for v in bp), 100.0 * m["black_share"], 100.0 * m["reference_black_share"]))
 
     def _on_clip_stats_finished(self):
         if getattr(self, "_clip_job_pending", False):
@@ -1804,7 +1817,7 @@ class StatisticalStretchDialog(QDialog):
             self._do_clip_stats()
 
     def _on_clip_stats_done(self, res):
-        if self._match_mode() != "off":     # matching was switched on while it ran
+        if self._match_mode() == "statistics":     # switched on while it ran
             self._show_match_clip_stats()
             return
         snap, nums = res
@@ -2201,7 +2214,8 @@ class StatisticalStretchDialog(QDialog):
                 if self._job_match is not None and self._match_mode() == self._job_match["mode"]:
                     self._match_info = self._match_solved
                     self._update_match_status()
-                    self._show_match_clip_stats()
+                    if self._job_match["mode"] == "statistics":
+                        self._show_match_clip_stats()
                 return
 
             self._apply_out_to_doc(out)

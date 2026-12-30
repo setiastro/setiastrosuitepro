@@ -279,6 +279,8 @@ import os as _os
 import threading as _threading
 import ctypes as _ctypes
 import multiprocessing
+# The main process. In a spawned worker these are already "1": the package's
+# __init__ sets them before anything heavy loads (SASPRO_WORKER_THREADS_V1).
 N = str(max(1, min( (os.cpu_count() or 8), 32 )))
 os.environ.setdefault("OMP_NUM_THREADS", N)
 os.environ.setdefault("OPENBLAS_NUM_THREADS", N)
@@ -292,6 +294,7 @@ except Exception:
     pass
 
 from concurrent.futures import (
+    BrokenExecutor,
     ProcessPoolExecutor,
     ThreadPoolExecutor,
     as_completed,
@@ -4026,7 +4029,9 @@ def compute_affine_transform_astroalign_cropped(source_img, reference_img,
             else:
                 raise RuntimeError("Too few uniform points, falling back to images.")
 
-        except Exception:
+        except Exception as e:
+            if _is_memory_error(e):
+                raise              # the fallback needs more memory still
             # ---- fallback: original image-based AA ----
             try:
                 _seed_sep_rng()      # SASPRO_SEP_SEED_V1
@@ -4834,7 +4839,9 @@ def compute_similarity_transform_astroalign_cropped(source_img, reference_img,
                 )
             else:
                 raise RuntimeError("Too few uniform points, falling back to images.")
-        except Exception:
+        except Exception as e:
+            if _is_memory_error(e):
+                raise              # the fallback needs more memory still
             _seed_sep_rng()      # SASPRO_SEP_SEED_V1
             tform, (src_pts_s, tgt_pts_s) = astroalign.find_transform(
                 np.ascontiguousarray(source_img.astype(np.float32)),
@@ -5210,6 +5217,30 @@ def _read_solve_proxy(frame_path, ds):
         return None
 
 
+# SASPRO_MEMORY_RETRY_V1
+# A worker that cannot get memory says nothing about its frame: with 32 workers
+# loaded at once the PC is full, with a few of them the same frame solves. Such
+# frames used to be dropped with one "Error:" line each and the run went on
+# (562 of 827 in Spec-Chum's stack, 2026-12-30). Both passes now set them aside
+# and run them once more, after the rest, on a few fresh workers. A pool that
+# broke counts as well: on Linux the system ends a worker that takes too much,
+# and that fails every frame still waiting.
+_NO_MEMORY = "no memory"        # _finalize_write_job's last field for such a frame
+
+
+def _is_memory_error(e) -> bool:
+    if isinstance(e, MemoryError):
+        return True
+    s = str(e).lower()
+    return any(w in s for w in ("unable to allocate", "failed to allocate", "out of memory",
+                                "insufficient memory", "cannot allocate memory", "paging file is too small"))
+
+
+def _retry_workers(procs: int) -> int:
+    """How many workers the second try gets: a quarter, four at most."""
+    return max(1, min(4, int(procs) // 4))
+
+
 def _solve_delta_job(args):
     """
     Worker: compute incremental affine/similarity delta for one frame against the ref preview.
@@ -5355,7 +5386,8 @@ def _solve_delta_job(args):
         # frame produced no rows at all and every published percentage was
         # finalize alone.
         # 4th element: True when the solve grid came from the proxy (counted
-        # for the pass summary). Error returns stay 3-tuples.
+        # for the pass summary). An error's 5th: True when the worker could
+        # not get memory (SASPRO_MEMORY_RETRY_V1).
         return (orig_path, np.asarray(T_new_full, np.float64).reshape(2, 3), None,
                 _proxy is not None)
 
@@ -5368,7 +5400,8 @@ def _solve_delta_job(args):
             return (args[0] if args else "<unknown>", None,
                     f"Normalized frame {base} cannot be rebuilt: {e}")
         return (args[0] if args else "<unknown>", None,
-                f"Astroalign failed for {base}: {e}")
+                f"Astroalign failed for {base}: {str(e) or type(e).__name__}",
+                False, _is_memory_error(e))
 
 
 
@@ -6645,10 +6678,11 @@ def _finalize_write_job(args):
         return (orig_path, out_path, msg, True, drizzle_tuple)
 
     except Exception as e:
+        why = _NO_MEMORY if _is_memory_error(e) else None      # SASPRO_MEMORY_RETRY_V1
+        msg = f"⚠️ Finalize error {os.path.basename(orig_path)}: {str(e) or type(e).__name__}"
         if debug_lines:
-            pre = "\n".join(debug_lines)
-            return (orig_path, "", f"{pre}\n⚠️ Finalize error {os.path.basename(orig_path)}: {e}", False, None)
-        return (orig_path, "", f"⚠️ Finalize error {os.path.basename(orig_path)}: {e}", False, None)
+            msg = "\n".join(debug_lines) + "\n" + msg
+        return (orig_path, "", msg, False, why)
 
 class StarRegistrationWorker(QRunnable):
     def __init__(self, file_path, original_file, current_transform,
@@ -7182,6 +7216,8 @@ def _detect_stars_uniform(img32: np.ndarray,
 
     bkg = sep.Background(img32, bw=64, bh=64, mask=mask)                    # <- mask
     thresh = float(det_sigma) * float(bkg.globalrms)
+    from setiastro.saspro.sep_tiled import fit_pixstack_in_worker
+    fit_pixstack_in_worker(sep, img32.size)
     objs = sep.extract(img32 - bkg.back(), thresh, minarea=int(minarea),
                        mask=mask, segmentation_map=False)                   # <- mask
     if objs is None or len(objs) == 0:
@@ -7725,6 +7761,8 @@ class StarRegistrationThread(QThread):
 
             self._done = 0
             self._total = (N * P) + N   # <-- IMPORTANT: include finalize
+            self._solve_procs_cap = None        # SASPRO_MEMORY_RETRY_V1
+            self._frames_no_memory = set()
             # Point every worker at one directory, the same way this thread
             # already hands them SASPRO_FINALIZE_CV2_THREADS. The refinement
             # workers have no output directory of their own, and asking the
@@ -7769,12 +7807,22 @@ class StarRegistrationThread(QThread):
             # A frame counts only once finalize wrote its aligned output; until
             # then its entry still points at its own input.
             aligned_count = 0
+            no_memory = 0
             for f in self.original_files:
                 k = os.path.normpath(f)
                 cur = self.file_key_to_current_path.get(k, k)
                 if os.path.normpath(cur) != k and os.path.exists(cur):
                     aligned_count += 1
+                elif k in self._frames_no_memory:
+                    no_memory += 1
             summary = f"Registration complete. Valid frames: {aligned_count}/{total_count}."
+            if no_memory:
+                self.progress_update.emit(
+                    f"⚠️ {no_memory} frame(s) are missing because the workers ran out of memory or were "
+                    f"stopped by the system, on the second try as well. Close other programs, or set "
+                    f"fewer alignment workers in the Stacking Settings, and register again."
+                )
+                summary += f" {no_memory} lost to memory or stopped workers."
             self.registration_complete.emit(True, summary)
 
         except Exception as e:
@@ -7879,6 +7927,10 @@ class StarRegistrationThread(QThread):
                 procs = max(2, int(_want))
         except Exception:
             pass
+        # An earlier pass ran out of memory with this many: half of them.
+        _cap = getattr(self, "_solve_procs_cap", None)
+        if _cap and _cap < procs:
+            procs = _cap
         self.progress_update.emit(f"Using {procs} processes for stellar alignment (refine={refine_model}).")
 
         timeout_sec = _stall_timeout_sec(self.align_prefs.get("timeout_per_job_sec", 300))
@@ -7924,12 +7976,33 @@ class StarRegistrationThread(QThread):
 
             last_completion = time.monotonic()
             _stall_retried = False
-            while pending:
+            _set_aside, _mem_retried = [], False      # SASPRO_MEMORY_RETRY_V1
+            while pending or _set_aside:
                 if self._is_cancelled():
                     self.progress_update.emit("⏹ Cancelling alignment — stopping at next frame boundary…")
                     for f in pending:
                         f.cancel()
                     break
+                if not pending:
+                    # Every other frame is through. The full pool goes first:
+                    # its workers hold the memory these frames could not get.
+                    _mem_retried = _pool_suspect = True
+                    self._solve_procs_cap = max(2, procs // 2)
+                    redo, _set_aside = _set_aside, []
+                    few = _retry_workers(procs)
+                    self.progress_update.emit(
+                        f"⚠️ {len(redo)} frame(s) could not be aligned because the workers ran out of "
+                        f"memory or were stopped. Trying them once more with {few} worker(s)…"
+                    )
+                    self._drop_solve_pool(kill=True)
+                    executor = self._solve_pool(few)
+                    fut_info, fut_job = {}, {}
+                    for j in redo:
+                        f = executor.submit(_solve_delta_job, j)
+                        fut_info[f] = j[0]
+                        fut_job[f] = j
+                        pending.add(f)
+                    last_completion = time.monotonic()
                 done, pending = wait(pending, timeout=0.5, return_when=FIRST_COMPLETED)
 
                 if not done:
@@ -7980,16 +8053,17 @@ class StarRegistrationThread(QThread):
                                 self.alignment_matrices[k_stuck] = None
                             self._increment_progress()
                         pending = set()
-                        break
                     continue
 
                 last_completion = time.monotonic()
                 for fut in done:
                     returned_path = fut_info.pop(fut, "<unknown>")
-                    fut_job.pop(fut, None)
+                    _job = fut_job.pop(fut, None)
+                    _no_memory = False
                     try:
                         _res = fut.result()
                         curr_path_r, T_new, err = _res[:3]
+                        _no_memory = len(_res) > 4 and bool(_res[4])
                         # SASPRO_DS_PROXY_V1: solved from the proxy, no full read
                         if len(_res) > 3 and _res[3] and not err:
                             _n_from_proxy += 1
@@ -7997,7 +8071,14 @@ class StarRegistrationThread(QThread):
                         # _solve_delta_job returns its own errors, so a raise
                         # here is a dead or broken worker: drop the pool.
                         _pool_suspect = True
+                        _no_memory = isinstance(e, BrokenExecutor) or _is_memory_error(e)
                         curr_path_r, T_new, err = (returned_path or "<unknown>", None, f"Worker crashed: {e}")
+
+                    if err and _no_memory:
+                        if not _mem_retried and _job is not None:
+                            _set_aside.append(_job)
+                            continue
+                        self._frames_no_memory.add(os.path.normpath(str(returned_path)))
 
                     curr_norm = os.path.normpath(curr_path_r)
                     k_orig = rev_current_to_orig.get(curr_norm, curr_norm)
@@ -8327,14 +8408,16 @@ class StarRegistrationThread(QThread):
         stall_timeout = _stall_timeout_sec(self.align_prefs.get("timeout_per_job_sec", 300))
         ex = _make_executor(finalize_workers)
         try:
-            fut_info, pending = {}, set()
+            fut_info, fut_job, pending = {}, {}, set()
             for j in jobs:
                 f = ex.submit(_finalize_write_job, j)
                 fut_info[f] = j[0]
+                fut_job[f] = j
                 pending.add(f)
 
             last_completion = _time.monotonic()
-            while pending:
+            _set_aside, _mem_retried = [], False      # SASPRO_MEMORY_RETRY_V1
+            while pending or _set_aside:
                 if self._is_cancelled():
                     self.progress_update.emit(
                         "⏹ Cancelling finalize — stopping at next frame boundary…"
@@ -8342,6 +8425,23 @@ class StarRegistrationThread(QThread):
                     for f in pending:
                         f.cancel()
                     break
+                if not pending:
+                    _mem_retried = True
+                    redo, _set_aside = _set_aside, []
+                    few = _retry_workers(finalize_workers)
+                    self.progress_update.emit(
+                        f"⚠️ {len(redo)} aligned frame(s) could not be written because the workers ran out "
+                        f"of memory or were stopped. Trying them once more with {few} worker(s)…"
+                    )
+                    ex.shutdown(wait=False, cancel_futures=True)
+                    os.environ["SASPRO_FINALIZE_CV2_THREADS"] = str(max(1, (os.cpu_count() or 8) // few))
+                    ex = _make_executor(few)
+                    for j in redo:
+                        f = ex.submit(_finalize_write_job, j)
+                        fut_info[f] = j[0]
+                        fut_job[f] = j
+                        pending.add(f)
+                    last_completion = _time.monotonic()
 
                 done, pending = wait(pending, timeout=0.5, return_when=FIRST_COMPLETED)
 
@@ -8366,17 +8466,27 @@ class StarRegistrationThread(QThread):
                                 )
                             self._increment_progress()   # keep the bar able to reach total
                         pending = set()
-                        break
                     continue
 
                 last_completion = _time.monotonic()
                 for fut in done:
+                    _job = fut_job.pop(fut, None)
                     try:
                         orig_path, out_path, msg, success, drizzle = fut.result()
+                        _no_memory = (not success) and drizzle == _NO_MEMORY
                     except Exception as e:
-                        self.progress_update.emit(f"⚠️ Finalize worker crashed: {e}")
-                        self._increment_progress()
-                        continue
+                        orig_path, out_path, success, drizzle = str(fut_info.get(fut, "")), "", False, None
+                        msg = f"⚠️ Finalize worker crashed on {os.path.basename(orig_path)}: {e}"
+                        _no_memory = isinstance(e, BrokenExecutor) or _is_memory_error(e)
+                        if _mem_retried or not _no_memory:
+                            # As for a stalled frame above: nothing was written.
+                            self.alignment_matrices[os.path.normpath(orig_path)] = None
+
+                    if _no_memory:
+                        if not _mem_retried and _job is not None:
+                            _set_aside.append(_job)
+                            continue
+                        self._frames_no_memory.add(os.path.normpath(orig_path))
 
                     if msg:
                         for line in (msg.splitlines() or [msg]):

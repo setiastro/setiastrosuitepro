@@ -1770,10 +1770,11 @@ def add_level_field(img, cov, grid, step):
     return out
 
 
-def level_seam(panel, cov, mosaic, weight, *, pivot=None, name="", box=None):
+def level_seam(panel, cov, mosaic, weight, *, pivot=None, name="", box=None, trust=None):
     """Even out what still differs between a matched panel and the mosaic so far.
     `mosaic` is the weighted SUM and `weight` its weights; box = (y0, y1, x0, x1)
-    when `panel` and `cov` are already cut to it. Returns the panel."""
+    when `panel` and `cov` are already cut to it. `trust` (canvas size) marks the
+    pixels to learn from, e.g. not sky cut to black. Returns the panel."""
     if box is None:
         ys, xs = np.nonzero(cov.any(axis=1))[0], np.nonzero(cov.any(axis=0))[0]
         if ys.size == 0:
@@ -1786,6 +1787,8 @@ def level_seam(panel, cov, mosaic, weight, *, pivot=None, name="", box=None):
     w = weight[y0:y1, x0:x1]
     cv_ = np.asarray(cov[cut], bool)
     ov = cv_ & (w > 0)
+    if trust is not None:
+        ov &= trust[y0:y1, x0:x1]
     if int(ov.sum()) <= 5000:
         return panel
     m = mosaic[y0:y1, x0:x1]
@@ -1925,6 +1928,227 @@ def solve_linear_match(src, ref, mask, *, fit_scale=True, pivot=None,
 
     return a_out, b_out, n_blocks
 
+# ─────────────────────────────────────────────────────────────────────
+# SASPRO_MOSAIC_STRETCHED_PANELS_V1 (2026-12-30): panels that are already
+# stretched.
+#
+# Two things in this module are true of linear data only, and both spoiled a
+# mosaic of two stretched panels (Frank's California nebula, H-alpha):
+#
+# 1. "ref = gain * panel + offset". Two stretched panels are related by a CURVE.
+#    A midtones stretch is y = (a*x + b) / (1 + c*x), and so is any chain of
+#    such stretches with gains and offsets in between, so the relation between
+#    two panels stretched each on its own has that same form, with only three
+#    numbers. Measured on that overlap (10,186 blocks): the best straight line
+#    leaves 0.0167 with a clear trend in brightness, this curve 0.0025 with no
+#    trend at all, and a free cubic (one number more) is no better. White came
+#    out at 1.000 without being asked for.
+#    The curve is used only when no panel is linear, and only when the overlap
+#    shows it is needed (_TONE_MIN_GAIN); otherwise the straight-line match runs
+#    as before. It does the first, global part of the match; the gain/offset
+#    match and the seam levelling then run on top and find next to nothing.
+#
+# 2. "an exact 0 is no-data". A stretch cuts its black point, so its darkest sky
+#    IS exactly 0 (5.3 % of one of those panels). Read as no-data, those pixels
+#    were punched out of the mosaic as ragged black holes. _stretched_valid_mask
+#    tells the two apart (imageops/black_sky.py).
+#
+# Off with the setting mosaic/tone_match = false.
+# ─────────────────────────────────────────────────────────────────────
+_TONE_MIN_BLOCKS = 64       # overlap blocks needed to trust a curve
+_TONE_MIN_GAIN = 0.8        # the curve must leave less than this share of the line's residual
+_TONE_MIN_R2 = 0.95         # and follow the other panel this closely
+_TONE_WHITE_SIGMA = 0.05    # how loosely white is held to white where no block is bright
+_REAL_FLOOR = 1.0 / 65535.0 # a real pixel is never an exact 0 (= no-data)
+
+
+def _stretched_valid_mask(img):
+    """_valid_data_mask for a panel that is already stretched: exact zeros that
+    are dark sky cut at the black point count as data. Returns (valid, share of
+    the frame that was such cut sky)."""
+    valid = _valid_data_mask(img, erode_px=0)
+    if valid.all() or not valid.any():
+        return valid, 0.0
+    from setiastro.saspro.imageops.black_sky import cut_sky
+    cut = cut_sky(_as_hwc(img), valid)
+    return valid | cut, float(np.count_nonzero(cut)) / float(cut.size)
+
+
+def _tone_blocks(src, ref, mask, block=16):
+    """Block medians of the overlap (a star in a block does not move them) and
+    the noise inside each block: (S, R, NS, NR), each (N, C), or None."""
+    ys, xs = np.nonzero(mask.any(axis=1))[0], np.nonzero(mask.any(axis=0))[0]
+    if ys.size == 0:
+        return None
+    y0, y1, x0, x1 = int(ys[0]), int(ys[-1]) + 1, int(xs[0]), int(xs[-1]) + 1
+    m = np.asarray(mask[y0:y1, x0:x1], bool)
+    block = max(block, int(math.ceil(math.sqrt(m.sum() / 20000.0))))
+    bh, bw = m.shape[0] // block, m.shape[1] // block
+    if bh < 1 or bw < 1:
+        return None
+    ok = m[:bh * block, :bw * block].reshape(bh, block, bw, block).all(axis=(1, 3))
+    if int(ok.sum()) < _TONE_MIN_BLOCKS:
+        return None
+
+    def med(a3):
+        out, noise = [], []
+        for c in range(a3.shape[2]):
+            v = a3[y0:y0 + bh * block, x0:x0 + bw * block, c]
+            v = v.reshape(bh, block, bw, block).transpose(0, 2, 1, 3)[ok].reshape(-1, block * block)
+            md = np.median(v, axis=1)
+            out.append(md)
+            noise.append(1.4826 * np.median(np.abs(v - md[:, None]), axis=1))
+        return np.column_stack(out).astype(np.float64), np.column_stack(noise).astype(np.float64)
+
+    S, NS = med(_as_hwc(src))
+    R, NR = med(_as_hwc(ref))
+    return S, R, NS, NR
+
+
+def _tone_eval(p, x):
+    return (p[0] * x + p[1]) / (1.0 + p[2] * x)
+
+
+def fit_tone_curve(x, y, *, x_white=1.0, y_white=1.0, x_min=0.0):
+    """The curve y = (a*x + b) / (1 + c*x) through the blocks of one overlap and
+    channel. Returns ((a, b, c), residual of the curve, residual of the best
+    straight line, r^2), or None when there is no curve that rises all the way
+    from x_min to white."""
+    from scipy.optimize import least_squares
+    x = np.asarray(x, np.float64).ravel()
+    y = np.asarray(y, np.float64).ravel()
+    ok = np.isfinite(x) & np.isfinite(y)
+    x, y = x[ok], y[ok]
+    if x.size < _TONE_MIN_BLOCKS:
+        return None
+    lo, hi = np.percentile(x, [1, 99])
+    if not (hi - lo > 1e-6):
+        return None
+    # Every brightness gets a similar say: most blocks are usually sky, and the
+    # curve has to be right for the nebula too.
+    b = np.clip(((x - lo) / (hi - lo) * 20).astype(int), 0, 19)
+    cnt = np.bincount(b, minlength=20).astype(np.float64)
+    w = 1.0 / np.sqrt(np.maximum(cnt[b], x.size / 200.0))
+    w /= math.sqrt(float(np.mean(w * w)))
+
+    def sd(r):
+        return 1.4826 * float(np.median(np.abs(r)))
+
+    A = np.column_stack([x, np.ones_like(x)])
+    line = np.linalg.lstsq(A * w[:, None], y * w, rcond=None)[0]
+    scale = max(sd(y - A @ line), 1e-6)
+    line = least_squares(lambda p: w * (p[0] * x + p[1] - y), line,
+                         loss="soft_l1", f_scale=scale).x
+    s_line = sd(y - A @ line)
+
+    def res(p):
+        d = np.maximum(1.0 + p[2] * x, 1e-3)
+        dw = max(1.0 + p[2] * x_white, 1e-3)
+        white = ((p[0] * x_white + p[1]) / dw - y_white) / _TONE_WHITE_SIGMA * f
+        return np.append(w * ((p[0] * x + p[1]) / d - y), white)
+
+    p = np.array([line[0], line[1], 0.0])
+    f = max(0.5 * s_line, 1e-6)
+    for _ in range(2):              # the second pass clips at the curve's own scatter
+        p = least_squares(res, p, loss="soft_l1", f_scale=f, x_scale=(1.0, 0.1, 1.0)).x
+        f = max(sd(y - _tone_eval(p, x)), 1e-6)
+
+    ends = (min(float(x_min), float(x.min())), max(float(x_white), float(x.max())))
+    if not np.all(np.isfinite(p)) or min(1.0 + p[2] * e for e in ends) < 0.05 \
+            or p[0] - p[1] * p[2] <= 0:
+        return None
+    fx = _tone_eval(p, x)
+    near = np.abs(y - fx) < 6.0 * f
+    r2 = _fit_r2(fx[near], y[near]) if int(near.sum()) >= 0.5 * x.size else 0.0
+    return tuple(float(v) for v in p), sd(y - fx), s_line, r2
+
+
+def match_tone(src, ref, mask, *, src_black=None, src_white=None, name="", log=print):
+    """Bring a stretched panel onto the tones of the mosaic so far, from their
+    overlap. src_black / src_white: what the panel's 0 and 1 read in `src` (it
+    comes here with its sky already shifted), per channel. Returns (panel,
+    the level its black lands on, per channel), or None when the overlap
+    shows no curve is needed or does not prove one; the caller's straight-line
+    match then does the work."""
+    bl = _tone_blocks(src, ref, mask)
+    if bl is None:
+        return None
+    S, R, NS, NR = bl
+    C = S.shape[1]
+    black = np.resize(np.asarray(0.0 if src_black is None else src_black, np.float64).ravel(), C)
+    white = np.resize(np.asarray(1.0 if src_white is None else src_white, np.float64).ravel(), C)
+    curves, helps = np.zeros((C, 3)), []
+    for c in range(C):
+        # A block whose noise is cut off at black reads too bright: leave it out.
+        keep = (S[:, c] > black[c] + 2.0 * NS[:, c]) & (R[:, c] > 2.0 * NR[:, c])
+        got = (fit_tone_curve(S[keep, c], R[keep, c], x_white=white[c], x_min=black[c])
+               if int(keep.sum()) >= _TONE_MIN_BLOCKS else None)
+        if got is None:
+            log(f"[Mosaic] {name}: ch{c}: no tone curve from {int(keep.sum())} blocks")
+            return None
+        p, s_curve, s_line, r2 = got
+        log(f"[Mosaic] {name}: ch{c}: stretched panels, overlap of {int(keep.sum())} blocks: "
+            f"scatter {s_line:.4g} with a straight line, {s_curve:.4g} with a tone curve "
+            f"(r^2 {r2:.4f}); black {_tone_eval(p, black[c]):.4g}, white {_tone_eval(p, white[c]):.4g}")
+        if r2 < _TONE_MIN_R2:
+            return None
+        curves[c] = p
+        helps.append(s_curve <= _TONE_MIN_GAIN * s_line)
+    if not any(helps):
+        return None
+    out = np.array(src, dtype=np.float32, copy=True)
+    for c in range(C):
+        v = out if out.ndim == 2 else out[..., c]
+        a, b, k = (np.float32(t) for t in curves[c])
+        # Past its ends the curve stops rising sensibly; a resampled star can
+        # overshoot white by a little, so hold the denominator there.
+        den = np.maximum(np.float32(1.0) + k * v, np.float32(0.02))
+        v[...] = (a * v + b) / den
+    return out, np.array([_tone_eval(curves[c], black[c]) for c in range(C)])
+
+
+def _uncut_mask(img, black, block=16):
+    """True on the 16 px blocks that hold (almost) no pixel at a panel's black
+    level `black` (per channel). Sky cut at black reads too bright, so no gain,
+    offset or seam level may be measured there."""
+    a = _as_hwc(img)
+    H, W, C = a.shape
+    black = np.resize(np.asarray(black, np.float64).ravel(), C)
+    bad = np.zeros((H, W), np.uint8)
+    for c in range(C):
+        bad |= (a[..., c] <= np.float32(black[c] + 1e-3)).astype(np.uint8)
+    share = cv2.resize(bad.astype(np.float32), (max(1, W // block), max(1, H // block)),
+                       interpolation=cv2.INTER_AREA)
+    return cv2.resize((share < 0.01).astype(np.uint8), (W, H),
+                      interpolation=cv2.INTER_NEAREST).astype(bool)
+
+
+def lift_stretched_black(img, real, black=0.0, *, log=print):
+    """Last step for stretched panels, in place. `black` is the lowest level a
+    matched panel's own black landed on. Below 0, that panel holds sky darker
+    than the reference's black: when more than 0.1 % of the mosaic does,
+    everything is moved up around white just enough to keep it (white stays 1).
+    Otherwise what little is below 0 is resampling undershoot beside cut pixels.
+    Real pixels never end up at an exact 0, which means no-data. Returns the
+    level that was moved to 0 (0.0 = nothing moved)."""
+    if not real.any():
+        return 0.0
+    v = img[real]
+    lum = v if v.ndim == 1 else v.min(axis=1)
+    moved = 0.0
+    if black < 0.0 and float(np.mean(lum < 0.0)) > 0.001:
+        low = max(float(black),
+                  float(np.percentile(lum[::max(1, lum.size // 4_000_000)], 0.05)))
+        if low < 0.0:
+            moved = low
+            v = 1.0 - (1.0 - v) * np.float32(1.0 / (1.0 - low))
+            log(f"[Mosaic] a panel reaches below the reference's black ({low:.4g}): "
+                f"mosaic lifted around white so nothing is lost")
+    # (a star resampled across the seam can overshoot white by a little)
+    img[real] = np.clip(v, np.float32(_REAL_FLOOR), np.float32(1.0))
+    return moved
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Advanced panel matching: one joint solve over every overlap
 #
@@ -1986,6 +2210,8 @@ def _adv_pair_blocks(ri, rj):
         im = _adv_load(r["img_path"]); cv = _adv_load(r["cov_path"])
         a = np.array(im[y0 - oy:y1 - oy, x0 - ox:x1 - ox], dtype=np.float32)
         m = np.array(cv[y0 - oy:y1 - oy, x0 - ox:x1 - ox], dtype=bool)
+        if r.get("trust_path"):         # stretched panels: not the sky cut to black
+            m &= np.array(_adv_load(r["trust_path"])[y0 - oy:y1 - oy, x0 - ox:x1 - ox], dtype=bool)
         del im, cv
         return a, m
 
@@ -4374,6 +4600,9 @@ class MosaicMasterDialog(QDialog):
             lines = [f"{k + 1}. {d.get('name', '')}" + (self.tr("  (reference)") if d.get("ref") else "")]
             if d.get("align"):
                 lines.append(self.tr("Placement: {0}").format(d['align']))
+            if d.get("tone"):
+                lines.append(self.tr("Tones: matched with a curve, because the panels are "
+                                     "already stretched"))
             if d.get("gain") is not None:
                 lines.append(self.tr("Brightness: gain ×{0:.4f}, offset {1:+.3g}").format(
                     d['gain'], d.get('offset', 0.0)))
@@ -4649,7 +4878,7 @@ class MosaicMasterDialog(QDialog):
         return v[:C].astype(np.float32).reshape(1, 1, C)
 
     @staticmethod
-    def _adv_store_panel(adv, idx, name, aligned, coverage):
+    def _adv_store_panel(adv, idx, name, aligned, coverage, trust=None):
         """Write one aligned panel (pedestal stripped, before any overlap fit)
         to disk, cropped to its footprint. The feather weight is added once it
         has been computed."""
@@ -4668,7 +4897,9 @@ class MosaicMasterDialog(QDialog):
         base = os.path.join(adv["dir"], f"p{idx:03d}")
         np.save(base + "_img.npy", crop)
         np.save(base + "_cov.npy", cov)
-        return {"name": name, "bbox": (y0, y1, x0, x1), "C": int(crop.shape[2]),
+        if trust is not None:
+            np.save(base + "_trust.npy", np.ascontiguousarray(trust[y0:y1, x0:x1]))
+        return {"name": name, "trust_path": None if trust is None else base + "_trust.npy", "bbox": (y0, y1, x0, x1), "C": int(crop.shape[2]),
                 "img_path": base + "_img.npy", "cov_path": base + "_cov.npy",
                 "smooth_path": base + "_w.npy", "sat": sat,
                 "cx": 0.5 * (x0 + x1), "cy": 0.5 * (y0 + y1),
@@ -4694,6 +4925,7 @@ class MosaicMasterDialog(QDialog):
                 rep["seams"] = seams
         self.final_mosaic.fill(0.0)
         self.weight_mosaic.fill(0.0)
+        uncut_so_far = None
         for k, rec in enumerate(recs):
             if not _tick(text=self.tr("Advanced matching: rebuilding with panel "
                                       "{0}/{1} ({2})").format(k + 1, len(recs), rec['name'])):
@@ -4703,12 +4935,22 @@ class MosaicMasterDialog(QDialog):
             w = _adv_load(rec["smooth_path"], mmap=False)
             corr = apply_panel_match(img, cov, rec, params[k], self._ref_bg)
             y0, y1, x0, x1 = rec["bbox"]
+            uncut = trust = None
+            if rec.get("trust_path"):
+                uncut = _adv_load(rec["trust_path"], mmap=False)
+                if uncut_so_far is None:
+                    uncut_so_far = np.ones(self.weight_mosaic.shape, bool)
+                trust = uncut_so_far.copy()
+                trust[y0:y1, x0:x1] &= uncut
             if k and qs_bool(self.settings, "mosaic/seam_level", True):
                 try:
                     corr = level_seam(corr, np.asarray(cov, bool), self.final_mosaic, self.weight_mosaic,
-                                      pivot=self._ref_bg, name=rec["name"], box=rec["bbox"])
+                                      pivot=self._ref_bg, name=rec["name"], box=rec["bbox"],
+                                      trust=trust)
                 except Exception as e:
                     print(f"[Mosaic+] seam levelling skipped: {type(e).__name__}: {e}")
+            if uncut is not None:
+                uncut_so_far[y0:y1, x0:x1] &= uncut | ~np.asarray(cov, bool)
             del img, cov
             if is_color:
                 if corr.shape[2] == 1:
@@ -6694,6 +6936,16 @@ class MosaicMasterDialog(QDialog):
                         self.status_label.setText(self.tr("Cancelled — mixed panel scales."))
                         return
 
+        # Panels that are already stretched (SASPRO_MOSAIC_STRETCHED_PANELS_V1):
+        # their black sky is data, and they are matched with a tone curve.
+        stretched_set = False
+        if qs_bool(self.settings, "mosaic/tone_match", True):
+            kinds = [_panel_stretch_state(itm["image"]) for itm in wcs_items]
+            stretched_set = "stretched" in kinds and "linear" not in kinds
+            if stretched_set:
+                print("[Mosaic] panels are already stretched: matching their tones, "
+                      "black sky counts as data")
+
         # Pedestal added before warping so the valid-pixel footprint survives
         # every remap/warp (border fill is 0, real data lands near PED).
         self._BG_PED = 1.0
@@ -6703,7 +6955,8 @@ class MosaicMasterDialog(QDialog):
         if did_normalize:
             try:
                 ref_raw = wcs_items[0]["image"].astype(np.float32, copy=False)
-                ref_valid = _valid_data_mask(ref_raw)
+                ref_valid = (_stretched_valid_mask(ref_raw)[0] if stretched_set
+                             else _valid_data_mask(ref_raw))
                 self._ref_bg, self._ref_sig = estimate_background_level(
                     ref_raw, valid=ref_valid)
                 print(f"[Mosaic] reference sky level = {self._ref_bg} "
@@ -6712,7 +6965,10 @@ class MosaicMasterDialog(QDialog):
                       f"{self._item_label(wcs_items[0])}")
                 # A sky level of exactly zero means the measurement found no
                 # real sky -- every panel would then be shifted onto nothing.
-                if not np.any(np.asarray(self._ref_bg, np.float64) > 0):
+                # (A stretched reference may well have its darkest sky at zero.)
+                if stretched_set:
+                    self._ref_sig = np.maximum(np.asarray(self._ref_sig, np.float32), 1e-3)
+                elif not np.any(np.asarray(self._ref_bg, np.float64) > 0):
                     print("[Mosaic] reference sky measured as zero; "
                           "falling back to median match.")
                     self._ref_bg = None
@@ -6754,6 +7010,8 @@ class MosaicMasterDialog(QDialog):
         # 6) Main loop: normalize -> reproject -> (optional) star align -> accumulate
         # ------------------------------------------------------------
         first_image = True
+        tone_black = 0.0          # lowest level a tone-matched panel's black landed on
+        uncut_so_far = None       # stretched panels: canvas pixels not cut to black
         PED = float(self._BG_PED)
 
         # What the result map shows: each panel's footprint, how it was
@@ -6793,7 +7051,13 @@ class MosaicMasterDialog(QDialog):
             # No trim here: a no-data pixel is left out at its own pixel. The
             # only edge that needs trimming is the frame's outside edge, after
             # the warp (_footprint_trim).
-            src_valid = _valid_data_mask(img_lin, erode_px=0)
+            if stretched_set:
+                src_valid, cut_share = _stretched_valid_mask(img_lin)
+                if cut_share > 0.0005:
+                    print(f"[Mosaic] {_name}: {100.0 * cut_share:.1f}% of the frame is sky "
+                          f"cut to black by its stretch (kept as data)")
+            else:
+                src_valid = _valid_data_mask(img_lin, erode_px=0)
             src_vfrac = _valid_frac(src_valid)
             if src_vfrac < 0.999:
                 print(f"[Mosaic] {_name}: {100.0 * (1.0 - src_vfrac):.1f}% of the "
@@ -6999,10 +7263,42 @@ class MosaicMasterDialog(QDialog):
                   f"of canvas ({int(coverage.sum())} px)")
             aligned = self._strip_pedestal(aligned, PED, coverage)
 
+            # --- stretched panels: match the tone curve first ---
+            tone_used = False
+            panel_black = 0.0          # what the panel's own 0 reads on the canvas now
+            if stretched_set and use_bg_match:
+                panel_black = (np.asarray(self._ref_bg, np.float64).ravel()
+                               - np.asarray(lev_i, np.float64).ravel())
+            if stretched_set and use_bg_match and not first_image:
+                try:
+                    ov = coverage & (self.weight_mosaic > 0)
+                    if int(ov.sum()) > 5000:
+                        with np.errstate(divide="ignore", invalid="ignore"):
+                            so_far = self.final_mosaic / np.maximum(
+                                self.weight_mosaic[..., None] if self.final_mosaic.ndim == 3
+                                else self.weight_mosaic, 1e-12)
+                        got = match_tone(aligned, so_far, ov, src_black=panel_black,
+                                         src_white=1.0 + panel_black, name=_name)
+                        del so_far
+                        if got is not None:
+                            aligned, lands = got
+                            aligned[~coverage] = 0.0
+                            tone_black = min(tone_black, float(np.min(lands)))
+                            panel_black = lands
+                            tone_used = True
+                except Exception as e:
+                    print(f"[Mosaic] {_name}: tone match skipped: {type(e).__name__}: {e}")
+            # From here on nothing is measured on sky that was cut to black, in
+            # this panel or in the ones placed before it.
+            uncut = trust = None
+            if stretched_set:
+                uncut = _uncut_mask(aligned, panel_black)
+                trust = uncut if uncut_so_far is None else (uncut & uncut_so_far)
+
             adv_rec = None
             if adv is not None:
                 try:
-                    adv_rec = self._adv_store_panel(adv, idx, _name, aligned, coverage)
+                    adv_rec = self._adv_store_panel(adv, idx, _name, aligned, coverage, uncut)
                 except Exception as e:
                     print(f"[Mosaic+] could not store {_name} ({type(e).__name__}: {e}); "
                           f"advanced matching off")
@@ -7021,8 +7317,11 @@ class MosaicMasterDialog(QDialog):
                             self.weight_mosaic[..., None] if self.final_mosaic.ndim == 3
                             else self.weight_mosaic, 1e-12)
                     mos_est = np.nan_to_num(mos_est, nan=0.0, posinf=0.0, neginf=0.0)
-                    S0, R0 = _overlap_blocks(aligned, mos_est, overlap)
-                    a, b, n = solve_linear_match(aligned, mos_est, overlap,
+                    fit_on = overlap if trust is None else (overlap & trust)
+                    if int(fit_on.sum()) <= 5000:
+                        fit_on = overlap
+                    S0, R0 = _overlap_blocks(aligned, mos_est, fit_on)
+                    a, b, n = solve_linear_match(aligned, mos_est, fit_on,
                                                  fit_scale=self._bg_fit_gain,
                                                  pivot=self._ref_bg)
                     pv = self._bg_offset(self._ref_bg, aligned)
@@ -7035,11 +7334,12 @@ class MosaicMasterDialog(QDialog):
                     if seam_level:
                         try:
                             aligned = level_seam(aligned, coverage, self.final_mosaic, self.weight_mosaic,
-                                                 pivot=self._ref_bg, name=self._item_label(itm))
+                                                 pivot=self._ref_bg, name=self._item_label(itm),
+                                                 trust=trust)
                         except Exception as e:
                             print(f"[Mosaic] seam levelling skipped: {type(e).__name__}: {e}")
                     try:
-                        S1, R1 = _overlap_blocks(aligned, mos_est, overlap)
+                        S1, R1 = _overlap_blocks(aligned, mos_est, fit_on)
                         if S0 is not None and S1 is not None:
                             seam_rec = {"i": len(report["panels"]), "j": None,
                                         "poly": coverage_polygon(overlap),
@@ -7088,6 +7388,9 @@ class MosaicMasterDialog(QDialog):
             else:
                 self.final_mosaic += gray_aligned * smooth_mask
             self.weight_mosaic += smooth_mask
+            if uncut is not None:
+                uncut_so_far = ((uncut | ~coverage) if uncut_so_far is None
+                                else uncut_so_far & (uncut | ~coverage))
 
             report["panels"].append({
                 "idx": next((k for k, x in enumerate(self.loaded_images) if x is itm), None),
@@ -7095,6 +7398,7 @@ class MosaicMasterDialog(QDialog):
                     coverage.astype(np.uint8), cv2.MORPH_CLOSE,
                     cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))).astype(bool)),
                 "align": align_note, "gain": panel_gain, "offset": panel_offset,
+                "tone": tone_used,
                 "ref": not report["panels"]})
             if seam_rec is not None and report["sigma"] is not None:
                 report["seams"].append(seam_rec)
@@ -7139,6 +7443,9 @@ class MosaicMasterDialog(QDialog):
         else:
             nz = (self.weight_mosaic > 0)
             self.final_mosaic[nz] = self.final_mosaic[nz] / np.maximum(self.weight_mosaic[nz], 1e-12)
+        if stretched_set:
+            report["lift"] = lift_stretched_black(self.final_mosaic, self.weight_mosaic > 0,
+                                                  tone_black)
 
         self.status_label.setText(self.tr("Mosaic built. De-normalizing mosaic..."))
         QApplication.processEvents()

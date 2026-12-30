@@ -9222,23 +9222,11 @@ class FlatStrengthPreviewDialog(QDialog):
     @staticmethod
     def _apply_flat_normalized(light: np.ndarray, flat: np.ndarray,
                                pedestal=0.0) -> np.ndarray:
-        f = flat.astype(np.float32, copy=True)
-        f = np.nan_to_num(f, nan=1.0, posinf=1.0, neginf=1.0)
-        f[f == 0] = 1.0
-        if f.ndim == 2:
-            v     = f[np.isfinite(f) & (f > 0)]
-            denom = float(np.median(v)) if v.size else 1.0
-            denom = denom if (np.isfinite(denom) and denom > 0) else 1.0
-            f     = f / denom
-            f[f == 0] = 1.0
-        else:
-            for c in range(f.shape[0]):
-                band  = f[c]
-                v     = band[np.isfinite(band) & (band > 0)]
-                denom = float(np.median(v)) if v.size else 1.0
-                denom = denom if (np.isfinite(denom) and denom > 0) else 1.0
-                f[c]  = band / denom
-            f[f == 0] = 1.0
+        from setiastro.saspro.calibration_io import normalise_flat
+        hwc = flat.ndim == 3 and flat.shape[-1] in (1, 3)
+        f = normalise_flat(flat.transpose(2, 0, 1) if hwc else flat)
+        if hwc:
+            f = f.transpose(1, 2, 0)
         out = light / f
         # `pedestal` may be a number or a function of the flat-divided frame
         # (the automatic pedestal is measured after the flat).
@@ -27847,6 +27835,8 @@ class StackingSuiteDialog(QDialog):
 
         # ── main calibration loop ─────────────────────────────────────────
         _groups_prompted = set()
+        from setiastro.saspro.calibration_io import normalise_flat
+        _flat_ready = None         # (key, scaled flat) of the last light
 
         for fi in frame_infos:
             try:
@@ -27919,7 +27909,10 @@ class StackingSuiteDialog(QDialog):
                             flat_data = None
                             master_flat_path = None
                         else:
-                            flat_data = np.asarray(adj, dtype=np.float32).copy()
+                            flat_data = np.asarray(adj, dtype=np.float32)
+                            # the dialog's colour flat is (H,W,3); the lights are (3,H,W) here
+                            if flat_data.ndim == 3 and flat_data.shape[-1] in (1, 3):
+                                flat_data = flat_data.transpose(2, 0, 1)
                     else:
                         flat_data, _flat_is_mono = _master_cache.get(master_flat_path)
 
@@ -27935,38 +27928,17 @@ class StackingSuiteDialog(QDialog):
                                 flat_data = flat_data[:, :, 0] \
                                             if flat_data.shape[-1] == 1 else flat_data[0]
 
-                        flat_data = flat_data.astype(np.float32, copy=False)
-                        flat_data = np.nan_to_num(
-                            flat_data, nan=1.0, posinf=1.0, neginf=1.0
-                        )
-                        flat_data[flat_data == 0] = 1.0
-
-                        bayerpat_str = fi["bayerpat"] or ""
+                        # A mosaic flat is scaled per 2x2 position, any other per
+                        # channel; the GPU path divides by the same array. Kept for
+                        # the next light, which nearly always uses the same flat.
                         is_bayer_mosaic = (
                             light_data.ndim == 2 and flat_data.ndim == 2 and
-                            bayerpat_str in ("RGGB", "BGGR", "GRBG", "GBRG")
+                            (fi["bayerpat"] or "") in ("RGGB", "BGGR", "GRBG", "GBRG")
                         )
-
-                        if is_bayer_mosaic:
-                            light_data = apply_flat_division_bayer(
-                                light_data, flat_data, bayerpat_str
-                            )
-                        else:
-                            if flat_data.ndim == 2:
-                                v = flat_data[np.isfinite(flat_data) & (flat_data > 0)]
-                                denom = float(np.median(v)) if v.size else 1.0
-                                denom = denom if (np.isfinite(denom) and denom > 0) else 1.0
-                                flat_data /= denom
-                                flat_data[flat_data == 0] = 1.0
-                            else:
-                                for c in range(flat_data.shape[0]):
-                                    band = flat_data[c]
-                                    v = band[np.isfinite(band) & (band > 0)]
-                                    denom = float(np.median(v)) if v.size else 1.0
-                                    denom = denom if (np.isfinite(denom) and denom > 0) else 1.0
-                                    flat_data[c] = band / denom
-                                flat_data[flat_data == 0] = 1.0
-                            light_data = apply_flat_division_numba(light_data, flat_data)
+                        _fk = (gk if interactive_flat else master_flat_path, is_bayer_mosaic)
+                        if _flat_ready is None or _flat_ready[0] != _fk:
+                            _flat_ready = (_fk, normalise_flat(flat_data, cfa=is_bayer_mosaic))
+                        light_data = apply_flat_division_numba(light_data, _flat_ready[1])
 
                         self.update_status(
                             f"Flat Applied: {os.path.basename(master_flat_path)}"
@@ -28990,8 +28962,7 @@ class StackingSuiteDialog(QDialog):
             return
 
         dark_tensors = {}          # path -> (C,H,W) tensor on GPU
-        group_flat_tensors = {}    # group_key -> tensor on GPU or None
-        _flat_gpu_by_key = {}      # gpu_flat_cache_key -> shared tensor
+        _flat_gpu_by_key = {}      # gpu_flat_cache_key -> shared tensor, or None
 
         def _fallback_calibrate_cpu(reason: str) -> None:
             self.update_status(("⚠️ GPU out of memory while preparing calibration. "
@@ -28999,7 +28970,6 @@ class StackingSuiteDialog(QDialog):
             self.update_status(f"   {reason}")
             try:
                 dark_tensors.clear()
-                group_flat_tensors.clear()
                 _flat_gpu_by_key.clear()
             except Exception:
                 pass
@@ -29062,25 +29032,33 @@ class StackingSuiteDialog(QDialog):
 
         # flats: load raw first (needed for interactive dialog), normalise after
         flat_raws = {}   # path -> raw numpy (CHW, float32, NOT normalised)
-        for flat_path in unique_flats:
+
+        def _load_flat_raw(flat_path):
             try:
                 flat_np, _, _, flat_is_mono = load_image(flat_path)
                 flat_np = _maybe_normalize_16bit_float(
                     flat_np, name=os.path.basename(flat_path)
                 )
-                if flat_np is not None:
-                    if (not flat_is_mono) and flat_np.ndim == 3 \
-                            and flat_np.shape[-1] == 3:
-                        flat_np = flat_np.transpose(2, 0, 1)
-                    elif flat_np.ndim == 2:
-                        flat_np = flat_np[np.newaxis]
-                    flat_raws[flat_path] = flat_np.astype(np.float32)
-                    self.update_status(
-                        f"  ✓ Flat loaded: {os.path.basename(flat_path)}"
-                    )
+                if flat_np is None:
+                    return None
+                if (not flat_is_mono) and flat_np.ndim == 3 \
+                        and flat_np.shape[-1] == 3:
+                    flat_np = flat_np.transpose(2, 0, 1)
+                elif flat_np.ndim == 2:
+                    flat_np = flat_np[np.newaxis]
+                return flat_np.astype(np.float32)
             except Exception as e:
                 self.update_status(
                     f"  ⚠️ Could not load flat {os.path.basename(flat_path)}: {e}"
+                )
+                return None
+
+        for flat_path in unique_flats:
+            flat_np = _load_flat_raw(flat_path)
+            if flat_np is not None:
+                flat_raws[flat_path] = flat_np
+                self.update_status(
+                    f"  ✓ Flat loaded: {os.path.basename(flat_path)}"
                 )
             QApplication.processEvents()
 
@@ -29206,63 +29184,44 @@ class StackingSuiteDialog(QDialog):
                 QApplication.processEvents()
 
         # ── upload (possibly adjusted) flats to GPU ───────────────────────
-        for flat_path, raw_chw in flat_raws.items():
-            # find any group using this flat to check for interactive override
-            # if interactive, we need per-group tensors; otherwise one per path
-            pass  # handled below per-frame using group_key
-
-        # build group-keyed flat tensors (respects interactive adjustments).
-        # Share one GPU tensor per unique master path across groups.
-        for fi in frame_infos:
-            gk        = fi["group_key"]
-            flat_path = fi["master_flat_path"]
-            if gk in group_flat_tensors:
-                continue
-
-            if flat_path is None:
-                group_flat_tensors[gk] = None
-                continue
-
-            cache_key = gpu_flat_cache_key(
-                gk, flat_path, interactive=interactive_flat
-            )
-            if cache_key is not None and cache_key in _flat_gpu_by_key:
-                group_flat_tensors[gk] = _flat_gpu_by_key[cache_key]
-                continue
-
+        # One tensor per master flat (per group with the strength dialog),
+        # shared by every light that uses it. SASPRO_FLAT_PER_CFA_V1: a flat for
+        # mosaic lights is scaled per 2x2 position, as on the CPU. What decides
+        # is the light itself, 2D with a Bayer pattern in its header: a frame
+        # that is already in colour can still carry the BAYERPAT card.
+        def _flat_ready_np(fi, cfa):
+            """This light's flat scaled to a median of 1 (C,H,W), or None."""
+            path = fi["master_flat_path"]
             if interactive_flat:
-                adj = group_adjusted_flat_np.get(gk)
-                if adj is None:
-                    group_flat_tensors[gk] = None   # user chose to skip
-                    continue
-                # adj is already adjusted numpy array from dialog
-                flat_np = np.asarray(adj, dtype=np.float32)
-                if flat_np.ndim == 2:
-                    flat_np = flat_np[np.newaxis]
-                elif flat_np.ndim == 3 and flat_np.shape[-1] in (1, 3):
-                    flat_np = flat_np.transpose(2, 0, 1)
-                # normalise
-                flat_prepared = prepare_calibration_frame(flat_np, "flat")
+                raw = group_adjusted_flat_np.get(fi["group_key"])   # None = skipped
+                raw = None if raw is None else np.asarray(raw, dtype=np.float32)
             else:
-                if flat_path not in flat_raws:
-                    group_flat_tensors[gk] = None
-                    continue
-                flat_prepared = prepare_calibration_frame(
-                    flat_raws[flat_path], "flat"
-                )
+                raw = flat_raws.get(path)
+                if raw is None and flats_uploaded:    # needed again, for the other kind
+                    raw = _load_flat_raw(path)
+            return None if raw is None else prepare_calibration_frame(raw, "flat", cfa=cfa)
 
-            try:
-                flat_t = torch.from_numpy(flat_prepared).to(
-                    dev, dtype=torch.float32, non_blocking=True
-                )
-            except Exception as e:
-                if is_cuda_oom(e):
-                    _fallback_calibrate_cpu(str(e))
-                    return
-                raise
-            if cache_key is not None:
-                _flat_gpu_by_key[cache_key] = flat_t
-            group_flat_tensors[gk] = flat_t
+        def _flat_tensor(fi, cfa):
+            key = gpu_flat_cache_key(fi["group_key"], fi["master_flat_path"],
+                                     interactive=interactive_flat, cfa=cfa)
+            if key is None:
+                return None
+            if key not in _flat_gpu_by_key:
+                ready = _flat_ready_np(fi, cfa)
+                _flat_gpu_by_key[key] = None if ready is None else (
+                    torch.from_numpy(ready).to(dev, dtype=torch.float32))
+            return _flat_gpu_by_key[key]
+
+        flats_uploaded = False
+        try:
+            for fi in frame_infos:
+                _flat_tensor(fi, bool(fi["bayerpat"]))
+        except Exception as e:
+            if is_cuda_oom(e):
+                _fallback_calibrate_cpu(str(e))
+                return
+            raise
+        flats_uploaded = True
 
         # free raw flat numpy — no longer needed
         flat_raws.clear()
@@ -29492,6 +29451,7 @@ class StackingSuiteDialog(QDialog):
             _group_totals[(_f2["filter_name"], _f2["exposure_text"])] += 1
         _group_counts = _dd(int)
         _seen_groups  = set()
+        _n_failed = 0              # lights left out of the calibrated set
 
         def _drain_status():
             try:
@@ -29512,6 +29472,7 @@ class StackingSuiteDialog(QDialog):
 
             if item[0] == "error":
                 _, fi, msg = item
+                _n_failed += 1
                 self.update_status(
                     f"❌ {os.path.basename(fi['light_file'])}: {msg}"
                 )
@@ -29531,7 +29492,6 @@ class StackingSuiteDialog(QDialog):
             try:
                 dark_path = fi["master_dark_path"]
                 dark_t    = dark_tensors.get(dark_path)
-                flat_t    = group_flat_tensors.get(gk)
 
                 if dark_t is not None:
                     light_is_color = (
@@ -29545,6 +29505,7 @@ class StackingSuiteDialog(QDialog):
                         self.update_status((f"❌ Dark/Light mismatch for "
                             f"{os.path.basename(fi['light_file'])}: "
                             f"light={light_desc}, dark={dark_desc}. Skipping."))
+                        _n_failed += 1
                         QApplication.processEvents()
                         continue
                 self.update_status((f"🔧 {os.path.basename(fi['light_file'])} -> "
@@ -29552,36 +29513,50 @@ class StackingSuiteDialog(QDialog):
                       f"Flat: {os.path.basename(fi['master_flat_path']) if fi['master_flat_path'] else 'None'} | "
                       f"Cosmetic: {fi['apply_cosmetic']}")
                 )
+                _cfa_light = bool(fi["bayerpat"]) and np.ndim(light_data) == 2
+                _cal_kw = dict(
+                    pedestal=fi["pedestal_value"],
+                    hot_sigma=hot_sigma,
+                    cold_sigma=cold_sigma,
+                    protect_sigma=protect_sigma,
+                    star_ratio=star_ratio,
+                    apply_cosmetic=fi["apply_cosmetic"],
+                    bayer_pattern=fi["bayerpat"],
+                    pedestal_auto=bool(fi.get("pedestal_auto")),
+                    nodata_mask=rej_mask,
+                )
                 try:
                     _cal_info = {}
                     with _cal_timer("gpu"):
                         light_data = calibration_pipeline_gpu(
-                            light_data,
-                            dark_t=dark_t,
-                            flat_t=flat_t,
-                            pedestal=fi["pedestal_value"],
-                            hot_sigma=hot_sigma,
-                            cold_sigma=cold_sigma,
-                            protect_sigma=protect_sigma,
-                            star_ratio=star_ratio,
-                            apply_cosmetic=fi["apply_cosmetic"],
-                            bayer_pattern=fi["bayerpat"],
-                            pedestal_auto=bool(fi.get("pedestal_auto")),
-                            nodata_mask=rej_mask,
-                            info=_cal_info,
-                        )
-                    self._note_auto_pedestal(_cal_info.get("pedestal_info"))
-                    try:
-                        _ped_added = float(_cal_info.get("pedestal", 0.0) or 0.0)
-                        if _ped_added > 0.0:
-                            hdr["SASPED"] = (round(_ped_added * 65535.0, 3),
-                                             "Pedestal added at calibration (16-bit ADU)")
-                    except Exception:
-                        pass
+                            light_data, dark_t=dark_t,
+                            flat_t=_flat_tensor(fi, _cfa_light),
+                            info=_cal_info, **_cal_kw)
                 except Exception as _gpu_e:
-                    if not is_cuda_oom(_gpu_e):
-                        raise
+                    # The same steps on the processor, for this frame only. Out
+                    # of memory used to go on with the light as it was read,
+                    # which was then saved as calibrated.
+                    self.update_status(
+                        f"⚠️ {os.path.basename(fi['light_file'])}: the GPU "
+                        + ("is out of memory" if is_cuda_oom(_gpu_e) else f"failed ({_gpu_e})")
+                        + "; calibrating this frame on the CPU.")
+                    del _gpu_e
                     _free_torch_memory()
+                    _cal_info = {}
+                    _flat_np = _flat_ready_np(fi, _cfa_light) if fi["master_flat_path"] else None
+                    light_data = calibration_pipeline_gpu(
+                        light_data, device="cpu",
+                        dark_t=None if dark_t is None else dark_t.cpu(),
+                        flat_t=None if _flat_np is None else torch.from_numpy(_flat_np),
+                        info=_cal_info, **_cal_kw)
+                self._note_auto_pedestal(_cal_info.get("pedestal_info"))
+                try:
+                    _ped_added = float(_cal_info.get("pedestal", 0.0) or 0.0)
+                    if _ped_added > 0.0:
+                        hdr["SASPED"] = (round(_ped_added * 65535.0, 3),
+                                         "Pedestal added at calibration (16-bit ADU)")
+                except Exception:
+                    pass
 
                 _group_counts[_gkey] += 1
                 self.update_status(
@@ -29590,6 +29565,7 @@ class StackingSuiteDialog(QDialog):
                 )
 
             except Exception as e:
+                _n_failed += 1
                 self.update_status(
                     (f"⚠️ GPU calibration failed for "
                             f"{os.path.basename(fi['light_file'])}: {e}")
@@ -29637,6 +29613,12 @@ class StackingSuiteDialog(QDialog):
         _drain_status()
         QApplication.processEvents()
 
+        if _n_failed and not cancelled:
+            self.update_status(
+                f"⚠️ {_n_failed} of {total_files} light(s) could not be calibrated and are left out "
+                f"(the lines above say why).")
+            QApplication.processEvents()
+
         # Close the last Calibration monitor row before Phase 2 so satellite
         # trail time is not billed to the last filter group.
         if do_satellite and not cancelled:
@@ -29650,11 +29632,7 @@ class StackingSuiteDialog(QDialog):
         import gc
 
         dark_tensors.clear()
-        group_flat_tensors.clear()
         _flat_gpu_by_key.clear()
-        del dark_tensors
-        del group_flat_tensors
-        del _flat_gpu_by_key
         _free_torch_memory()
         gc.collect()
 

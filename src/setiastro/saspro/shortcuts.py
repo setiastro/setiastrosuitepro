@@ -4635,18 +4635,30 @@ class _StatStretchPresetDialog(QDialog):
         self.cmb_match.setCurrentIndex(max(0, self.cmb_match.findData(
             str(init.get("match_mode") or "off").strip().lower())))
         self.cmb_match.setToolTip(self.tr(
-            "Match background: the sky lands on the reference's sky; the settings here still decide how "
-            "strong the stretch is. Match statistics: brightness and contrast come from the reference; "
-            "only Linked and Luma-only still apply."))
+            "Match background: stretches with the settings here, then moves the sky onto the reference's "
+            "sky. Match statistics: the whole stretch comes from the reference; of the settings here only "
+            "Linked is used, for color images (on: the image keeps its own colors)."))
         self.edit_match_ref = QLineEdit(str(init.get("match_reference") or ""))
         self.edit_match_ref.setPlaceholderText(self.tr("name of the view, e.g. Ha"))
         self.edit_match_ref.setToolTip(self.tr(
             "The name of the already stretched view to match (as in its title bar), or the path of an "
             "image file. If that view is not open when the shortcut runs, nothing is stretched and a "
             "message says so."))
-        self.edit_match_ref.setEnabled(self.cmb_match.currentData() != "off")
-        self.cmb_match.currentIndexChanged.connect(
-            lambda _i: self.edit_match_ref.setEnabled(self.cmb_match.currentData() != "off"))
+
+        def _sync_match(*_):
+            """As in the tool: Match statistics uses none of the settings but Linked."""
+            mode = self.cmb_match.currentData()
+            free = mode != "statistics"
+            self.edit_match_ref.setEnabled(mode != "off")
+            for w in (self.spin_target, self.chk_normalize, self.chk_curves, self.spin_bp,
+                      self.chk_no_black_clip, self.chk_hdr, self.chk_luma_only):
+                w.setEnabled(free)
+            self.spin_curves.setEnabled(free and self.chk_curves.isChecked())
+            _set_hdr_enabled(free and self.chk_hdr.isChecked())
+            _set_luma_enabled(free and self.chk_luma_only.isChecked())
+
+        _sync_match()
+        self.cmb_match.currentIndexChanged.connect(_sync_match)
 
         # --- Layout ---
         form = QFormLayout()

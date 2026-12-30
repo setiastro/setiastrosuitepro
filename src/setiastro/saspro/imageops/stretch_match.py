@@ -1,27 +1,21 @@
 # src/setiastro/saspro/imageops/stretch_match.py
 """
-Statistical Stretch, "Match to reference": solve the stretch so that the result sits
-next to another picture. No widget, no QApplication: the dialog, presets, the command
-line and scripts all run this code (through tool_cores/stat_stretch.py).
+Statistical Stretch, "Match to reference": stretch an image so that the result sits next
+to another picture. No widget, no QApplication: the dialog, presets, the command line and
+scripts all run this code (through tool_cores/stat_stretch.py).
 
-The curve stays the tool's own. Before curves / highlight compression, Statistical Stretch
-is one line in odds, odds(y) = y / (1 - y):
+  "background"  The plain stretch runs first, with every setting the user chose. Then the
+                sky of the result is moved onto the sky of the reference, channel by
+                channel, with Background Neutralization's own line: it turns around white,
+                so highlights stay where the stretch put them. See _move_sky.
+  "statistics"  The stretch itself is solved from the reference. Before curves / highlight
+                compression, Statistical Stretch is one line in odds, odds(y) = y / (1 - y):
 
-    odds(y) = k * (x - b) / (1 - x)          b = black point,  k = strength
+                    odds(y) = k * (x - b) / (1 - x)      b = black point,  k = strength
 
-so everything the plain rule chooses (Target median, Black point sigma) comes down to the
-two numbers b and k. Matching only chooses other values for them:
-
-  "background"  The sky of the result lands on the sky of the reference. The user's
-                settings keep deciding how strong the stretch is. One unknown, solved
-                through the real stretch, so curves, highlight compression and
-                luminance-only are all accounted for.
-  "statistics"  b and k are fitted so the brightness percentiles of the result follow
-                those of the reference; Target median, Black point sigma, curves and
-                highlight compression are not used.
-
-"Normalize" is ignored in both: it divides by the one brightest pixel, which would move
-the sky away from the reference again.
+                b and k are fitted so the brightness percentiles of the result follow
+                those of the reference. No setting is used but Linked channels, which for
+                a colour image says whose colours to keep.
 
 Why not a free curve through the percentile pairs (histogram matching)? It was measured
 on real SHO masters: local contrast went up to 3-14 x the plain stretch in one place
@@ -32,6 +26,14 @@ Percentiles are taken from local medians (4 x 4 blocks, then 5 x 5 blocks), not 
 pixels: stars and pixel noise drop out, so a starless and a starry image, or a noisy O III
 and a clean Ha, are compared by what is in the sky and in the nebula. 0.0 is no-data and
 never counts.
+
+How hard the reference was cut at black is copied too (BLACK_SHARE_V1). Percentiles of
+local medians do not show it: a picture with 5 % of its pixels at 0 and one with none can
+have the same ones. From _BLACK_FULL of the reference's pixels at black, b is the level that
+puts the same share of this image's pixels at black, and only k is fitted. Up to _BLACK_FROM
+b keeps clear of the sky's noise: an ordinary stretch leaves that much in a dark nebula, and
+copying it onto a noisier image was measured to move the midtones away from the reference.
+In between b goes from one to the other.
 """
 from __future__ import annotations
 
@@ -45,9 +47,9 @@ PERCENTILES = (0.1, 1.0, 5.0, 25.0, 50.0, 75.0, 95.0, 99.0, 99.9)
 # the two ends count less: a handful of blocks decides them
 _WEIGHTS = (0.3, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.7, 0.3)
 _SKY_WEIGHT = 4.0       # "statistics": the sky patch counts as this many percentiles
-_CONTRAST_MIX = 0.5     # "background": see _background_curve (0 = keep the distance to black, 1 = the contrast)
-_GUARD_SIGMA = 2.0      # the black point stays this many noise sigmas below the sky
-_LOWER_HALF = 0.59      # the tool's lower-half noise estimate / the real sigma
+_GUARD_SIGMA = 2.0      # "statistics": the black point stays this many noise sigmas below the sky
+_BLACK_FROM = 0.005     # "statistics": up to this share of black pixels the reference was not cut hard,
+_BLACK_FULL = 0.02      # and from this share on the same share of the result is black
 _BLOCK = 4
 _SHORT_SIDE = 1536      # the statistics use a subsample of about this many rows / columns
 FLOOR = 1.0 / 65535.0   # real pixels at or below the black point: black, but not "no data"
@@ -88,8 +90,7 @@ class Look:
     """
     The statistics of one image: a regular subsample of it, the medians of its 4 x 4 blocks
     and a star-free map of those (`calm`), per plane ("lum" = mean of the channels,
-    0 / 1 / 2 = a channel, ("luma", mode) = the luminance a luminance-only stretch works on).
-    Holds no reference to the image.
+    0 / 1 / 2 = a channel). Holds no reference to the image.
     """
 
     def __init__(self, img: np.ndarray):
@@ -113,6 +114,10 @@ class Look:
         self.samples = s
         self.mono = s.ndim == 2
         self.hole = self._no_data_regions(~data)
+        if self.hole.any():
+            # a dark patch of a stretched picture can be solid 0 too: black sky, not a hole
+            from setiastro.saspro.imageops.black_sky import cut_sky
+            self.hole &= ~cut_sky(s, data)
         self.data = data
         self._planes: dict = {}
         f = self.block
@@ -169,18 +174,31 @@ class Look:
             p = s
         elif name == "lum":
             p = s.mean(axis=2, dtype=np.float32)
-        elif isinstance(name, tuple):
-            from setiastro.saspro.imageops.stretch import _estimate_noise_sigma_per_channel
-            from setiastro.saspro.luminancerecombine import compute_luminance, resolve_luma_profile_weights
-            method, w, _ = resolve_luma_profile_weights(name[1])
-            ns = _estimate_noise_sigma_per_channel(s) if method == "snr" else None
-            p = compute_luminance(s, method=method, weights=w, noise_sigma=ns)
         else:
             p = np.ascontiguousarray(s[..., int(name)])
         m = self.block_medians(p)
         got = (p, m, self.calm(m))
         self._planes[name] = got
         return got
+
+    def _values(self, names, where) -> np.ndarray:
+        """Every sample of the planes `names` (one number per channel, not their mean) at the
+        real pixels inside `where` (a mask, or None for all)."""
+        real = ~self.hole if where is None else ~self.hole & where
+        if self.mono:
+            return self.samples[real]
+        chans = [n for n in names if n in (0, 1, 2)] or [0, 1, 2]
+        return self.samples[real][:, chans].ravel()
+
+    def black_share(self, names, where=None) -> float:
+        """The share of the real pixels that are black: 0, or the darkest 16-bit step."""
+        v = self._values(names, where)
+        return float(np.count_nonzero(v <= 1.01 * FLOOR)) / max(v.size, 1)
+
+    def level_of_share(self, names, share: float, where=None) -> float:
+        """The level with this share of the real pixels at or below it."""
+        v = self._values(names, where)
+        return float(np.partition(v, i := min(int(share * v.size), v.size - 1))[i]) if v.size else 0.0
 
     def in_box(self, plane2d: np.ndarray, box) -> np.ndarray:
         """The subsample's pixels inside a box of the block map, no-data left out."""
@@ -243,7 +261,6 @@ class _Plane:
     """The numbers the solvers use, for one plane of the target."""
 
     def __init__(self, look: Look, name, box, ok):
-        from setiastro.saspro.imageops.stretch import _robust_sigma_lower_half_fast
         s, m, calm = look.plane(name)
         inside = look.in_box(s, box)
         if inside.size == 0:
@@ -258,12 +275,7 @@ class _Plane:
         else:
             res = inside - self.sky
         self.noise = 1.4826 * float(np.median(np.abs(res))) if res.size else 0.0
-        self.tool_noise = float(_robust_sigma_lower_half_fast(inside))
-        v = s[~look.hole]
-        self.median = float(np.median(v))
-        self.frame_noise = float(_robust_sigma_lower_half_fast(v))
-        real = v[v > 0.0]
-        self.minimum = float(real.min()) if real.size else 0.0
+        self.median = float(np.median(s[~look.hole]))
         self.pct = np.percentile(calm[ok], PERCENTILES)
 
     def black_guard(self, sigmas: float) -> float:
@@ -274,45 +286,50 @@ class _Plane:
 # --------------------------------------------------------------------------------------
 # the two rules
 # --------------------------------------------------------------------------------------
-def _noise_limit(pl: _Plane, p: dict) -> float:
-    """The highest black point "background" uses. A Black point sigma below the default
-    range is the user asking to clip more of the noise, so it lowers the guard with it."""
-    return pl.black_guard(min(_GUARD_SIGMA, _LOWER_HALF * float(p["blackpoint_sigma"])))
-
-
-def _background_curve(pl: _Plane, p: dict, sky: float, ceiling: float | None = None) -> tuple[float, float]:
+def _move_sky(out: np.ndarray, src: np.ndarray, sky, aim) -> None:
     """
-    (b, k) that put this plane's sky on `sky`. With the sky fixed one number is still
-    free, the strength. Two answers use the user's settings directly:
-      * the contrast the plain stretch has (Target median and Black point sigma), or
-      * the distance from the sky to black the plain stretch has (Black point sigma).
-    They agree when the plain stretch already lands on the reference. Otherwise the first
-    clips sky noise when the sky has to come down a long way, and the second flattens the
-    faint signal; half way between them (in log strength) does neither.
+    Move the sky of a stretched image, per channel and in place, from `sky` to `aim`.
+
+    At the sky level and above it is the line Background Neutralization uses,
+        y' = 1 - (1 - y) * g,     g = (1 - aim) / (1 - sky)
+    white stays white, and everything else moves less the brighter it is. Where the sky
+    goes down that line would push its darker half below 0 and clip the noise, so below the
+    sky it carries on as a power curve that reaches 0 only at 0 and has the same slope at
+    the sky: y' = aim * (y / sky) ** (g * sky / aim). Where the sky goes up nothing can
+    clip, and the line is used throughout.
+    0.0 is no-data and stays 0.0.
     """
-    sig = float(p["blackpoint_sigma"])
-    plain_b = pl.minimum if p["no_black_clip"] else max(pl.minimum, pl.median - sig * pl.frame_noise)
-    o = float(_odds(sky))
-    k_contrast = float(_odds(p["target_median"])) * (1.0 - pl.median) / max(pl.median - plain_b, 1e-7)
-    near_b = min(plain_b, max(pl.minimum, pl.sky - sig * max(pl.tool_noise, 0.25 * pl.frame_noise)))
-    k_distance = o * (1.0 - pl.sky) / max(pl.sky - near_b, 1e-7)
-    k = float(k_contrast ** _CONTRAST_MIX * k_distance ** (1.0 - _CONTRAST_MIX))
-    b = pl.sky - o * (1.0 - pl.sky) / k
-    top = _noise_limit(pl, p)
-    if ceiling is not None:
-        top = min(top, ceiling)
-    if p["no_black_clip"]:
-        top = min(top, pl.minimum)
-    b = max(0.0, min(b, top))
-    return b, o * (1.0 - pl.sky) / max(pl.sky - b, 1e-9)
+    from setiastro.saspro.widgets.image_utils import run_row_blocks
+    planes = [out] if out.ndim == 2 else [out[..., c] for c in range(out.shape[2])]
+    source = np.asarray(src).reshape(out.shape)
+    sources = [source] if out.ndim == 2 else [source[..., c] for c in range(out.shape[2])]
+    for y, x, s, t in zip(planes, sources, (float(v) for v in sky), (float(v) for v in aim)):
+        s = min(max(s, 0.0), 1.0 - 1e-6)
+        g = (1.0 - t) / (1.0 - s)
+        down = t < s
+
+        def _rows(r0, r1, y=y, x=x, s=s, t=t, g=g, down=down):
+            a = y[r0:r1]
+            v = 1.0 - (1.0 - a) * np.float32(g)
+            if down:
+                low = a < s
+                v[low] = np.float32(t) * np.power(np.maximum(a[low], 0.0) / np.float32(s), np.float32(g * s / t))
+            else:
+                v[x[r0:r1] == 0.0] = 0.0
+            np.clip(v, 0.0, 1.0, out=v)
+            a[...] = v
+
+        run_row_blocks(y.shape[0], _rows)
 
 
-def _statistics_curve(pl: _Plane, want: np.ndarray, sky: float, ceiling: float | None = None) -> tuple[float, float]:
+def _statistics_curve(pl: _Plane, want: np.ndarray, sky: float, ceiling: float | None = None,
+                      black: float | None = None) -> tuple[float, float]:
     """
     (b, k) whose curve takes this plane's percentiles closest to `want`, the sky patch
     included. Robust (large misses count linearly): one end of the histogram with something
     the other picture does not have, a glow or a bright core, cannot drag the rest along.
     A grid search that zooms in; always the same answer for the same images.
+    `black` = a black point that is already decided: only k is fitted then.
     """
     x = np.append(pl.pct, pl.sky)
     y = np.append(np.asarray(want, dtype=np.float64), sky)
@@ -329,8 +346,15 @@ def _statistics_curve(pl: _Plane, want: np.ndarray, sky: float, ceiling: float |
         r = (_curve(x, b[..., None], k[..., None]) - y) / 0.02
         return (w * (np.sqrt(1.0 + r * r) - 1.0)).sum(axis=-1)
 
-    grid = np.linspace(lo, hi, 41)
     j = int(np.argmin(np.abs(y[:9] - 0.35)))            # start strengths from a mid-tone pair
+    if black is not None:
+        k0, dk = float(np.log(_odds(y[j]) * (1.0 - x[j]) / max(x[j] - black, 1e-3 * span))), 0.25
+        for z in range(8):
+            lk = k0 + dk * np.arange(-20, 21)
+            k0, dk = float(lk[int(np.argmin(cost(np.full(lk.shape, black), np.exp(lk))))]), dk / 5.0
+        return float(black), float(np.exp(k0))
+
+    grid = np.linspace(lo, hi, 41)
     mid = np.log(_odds(y[j])[()] * (1.0 - x[j]) / np.maximum(x[j] - (pl.sky - np.exp(grid)), 1e-3 * span))
     dg, dk = (hi - lo) / 40.0, 0.25
     lk = mid[:, None] + dk * np.arange(-20, 21)[None]
@@ -351,7 +375,7 @@ def _statistics_curve(pl: _Plane, want: np.ndarray, sky: float, ceiling: float |
 # --------------------------------------------------------------------------------------
 def _levels(kind: str, curves: dict, planes: dict) -> tuple[dict, float]:
     """(levels for imageops.stretch, the median the result will have)."""
-    med = [float(_curve(planes[n].median, *curves[n])) for n in curves if n != "luma"]
+    med = [float(_curve(planes[n].median, *curves[n])) for n in curves]
     t = float(np.clip(np.mean(med), 0.001, 0.99))
     ot = float(_odds(t))
     # the stretch takes "this rescaled level goes to t": for strength k that level has odds t / k
@@ -373,126 +397,111 @@ def match_stretch(img: np.ndarray, reference: np.ndarray, p: dict, mode: str, *,
     mode = normalize_mode(mode)
     if mode == "off":
         raise ValueError("match_stretch: nothing to match")
-    from setiastro.saspro.tool_cores.stat_stretch import stat_stretch_array
     a = target_look or Look(img)
     r = reference_look or Look(reference)
-    colour = not a.mono
-    kind = ("mono" if not colour else "luma" if p["luma_only"] else "linked" if p["linked"] else "unlinked")
-    box_a, box_r, same = find_sky(a, r)
-    ok_a, ok_r = a.calm_ok, r.calm_ok
-    if a.shape == r.shape and (ok_a & ok_r).any():      # registered: the same places in both
-        ok_a = ok_r = ok_a & ok_r
+    where = find_sky(a, r)
+    return (_background if mode == "background" else _statistics)(img, p, a, r, where, {} if info is None else info)
 
-    # which plane of the reference each plane of the target is compared with
-    if kind == "unlinked":
-        names = {c: (c if not r.mono else "lum") for c in range(3)}
-    elif kind == "luma":
-        names = {"linked": "lum", "luma": "lum"}
-    else:
-        names = {kind: "lum"}
-    planes = {n: _Plane(a, {"mono": "lum", "linked": "lum", "luma": ("luma", p["luma_mode"])}.get(n, n), box_a, ok_a)
-              for n in names}
-    ref_sky, ref_pct = {}, {}
-    for n in set(names.values()):
-        s, _, calm = r.plane(n)
-        inside = r.in_box(s, box_r)
-        ref_sky[n] = float(np.median(inside if inside.size else s[~r.hole]))
-        ref_pct[n] = np.percentile(calm[ok_r], PERCENTILES)
-    want = {n: ref_sky[v] for n, v in names.items()}
-    aim = {n: max(v, _SKY_MIN) for n, v in want.items()}
 
-    q = dict(p, normalize=False)
-    ceiling = None
-    if kind in ("linked", "luma"):
-        # one black point for three channels: keep it below the darkest channel's sky too
-        ceiling = min(_Plane(a, c, box_a, ok_a).black_guard(_GUARD_SIGMA) for c in range(3))
-    cap = {n: ceiling if n == "linked" else None for n in names}
-    sky_px = _sky_pixels(a, box_a)
-
-    def sky_after(curves):
-        lv, t = _levels(kind, curves, planes)
-        o = stat_stretch_array(sky_px, dict(q, target_median=t), levels=lv)
-        if kind == "unlinked":
-            return {c: float(np.median(o[..., c])) for c in range(3)}
-        v = float(np.median(o if o.ndim == 2 else o.mean(axis=2)))
-        return {n: v for n in names}
-
-    if mode == "background":
-        def curves_at(level):
-            return {n: _background_curve(pl, p, level[n], cap[n]) for n, pl in planes.items()}
-        curves = curves_at(_solve_level(aim, lambda level: sky_after(curves_at(level))))
-    else:
-        q.update(apply_curves=False, hdr_compress=False)
-        goal = {n: (ref_pct[names[n]], want[n]) for n in names}
-        curves = {n: _statistics_curve(pl, *goal[n], cap[n]) for n, pl in planes.items()}
-        if kind in ("linked", "luma"):
-            # the fit knows the curve of the luminance; the luminance of the stretched
-            # colours is a little different, so look at that and aim again
-            blocks = np.stack([a.plane(c)[2] for c in range(3)], axis=2)
-            for _ in range(3):
-                lv, t = _levels(kind, curves, planes)
-                o = stat_stretch_array(blocks, dict(q, target_median=t), levels=lv).mean(axis=2)
-                got, got_sky = np.percentile(o[ok_a], PERCENTILES), sky_after(curves)
-                goal = {n: (_un_odds(_odds(g) * _odds(ref_pct[names[n]]) / _odds(got)),
-                            float(_un_odds(_odds(s) * _odds(want[n]) / _odds(got_sky[n]))))
-                        for n, (g, s) in goal.items()}
-                curves = {n: _statistics_curve(pl, *goal[n], cap[n]) for n, pl in planes.items()}
-
-    lv, t = _levels(kind, curves, planes)
-    call: dict = {}
-    out = stat_stretch_array(img, dict(q, target_median=t), info=call, levels=lv)
-    black = _floor_real_pixels(out, img)
-    if info is not None:
-        got = _measure(out, a, box_a, kind)
-        keys = list(names)
-        f = a.step * a.block
-        info["calls"] = call.get("calls", [])
-        info["match"] = dict(
-            mode=mode, planes=[str(n) if n not in (0, 1, 2) else "RGB"[n] for n in keys],
-            reference_sky=[round(want[n], 5) for n in keys], result_sky=[round(got[n], 5) for n in keys],
-            black_point=[float(curves[n][0]) for n in keys], strength=[float(curves[n][1]) for n in keys],
-            linear_sky=[planes[n].sky for n in keys], sky_noise=[planes[n].noise for n in keys],
-            result_median=round(t, 5), black_share=round(black, 6),
-            # "background": any stronger and the sky's own noise would turn black
-            at_noise_limit=bool(mode == "background" and not p["no_black_clip"] and any(
-                curves[n][0] >= _noise_limit(planes[n], p) - 1e-9 for n in keys)),
-            sky_box=[int(box_a[2] * f), int(box_a[0] * f), int((box_a[3] - box_a[2]) * f), int((box_a[1] - box_a[0]) * f)],
-            same_place=bool(same), same_size=bool(a.shape == r.shape),
-            percentiles=list(PERCENTILES),
-            reference_values=[[round(float(v), 5) for v in ref_pct[names[n]]] for n in keys],
-            result_values=_result_percentiles(out, a, ok_a, kind),
-        )
+def _reference_sky(r: Look, box, names) -> list:
+    """The sky of the reference for each plane of the target: the same channel, or the
+    brightness where the reference or the target has no channels to compare."""
+    out = []
+    for n in names:
+        s = r.plane(n if n in (0, 1, 2) and not r.mono else "lum")[0]
+        inside = r.in_box(s, box)
+        out.append(float(np.median(inside if inside.size else s[~r.hole])))
     return out
 
 
-def _solve_level(aim: dict, sky_after) -> dict:
-    """The level each sky must have before curves / highlight compression / the luminance
-    blend so that it ends on `aim`. Steps in log odds; bracketed, so it cannot run away."""
-    u = lambda v: float(np.log(_odds(v)))                               # noqa: E731
-    goal = {n: u(v) for n, v in aim.items()}
-    t = dict(goal)
-    lo, hi = {n: -14.0 for n in aim}, {n: 8.0 for n in aim}
-    best, best_err = dict(t), np.inf
-    for _ in range(24):
-        got = sky_after({n: float(_un_odds(np.exp(v))) for n, v in t.items()})
-        err = max(abs(got[n] - aim[n]) for n in aim)
-        if err < best_err:
-            best, best_err = dict(t), err
-        if err < 1e-4:
-            break
-        for n in aim:
-            miss = goal[n] - u(max(got[n], 1e-6))
-            if miss > 0:
-                lo[n] = max(lo[n], t[n])
-            else:
-                hi[n] = min(hi[n], t[n])
-            step = t[n] + miss
-            t[n] = step if lo[n] < step < hi[n] else 0.5 * (lo[n] + hi[n])
-    return {n: float(_un_odds(np.exp(v))) for n, v in best.items()}
+def _note(mode, a: Look, r: Look, where, names, **more) -> dict:
+    """What both modes report: where the sky was measured, and the numbers in `more`."""
+    box, _, same = where
+    f = a.step * a.block
+    return dict(mode=mode, planes=["RGB"[n] if n in (0, 1, 2) else str(n) for n in names],
+                sky_box=[int(box[2] * f), int(box[0] * f), int((box[3] - box[2]) * f), int((box[1] - box[0]) * f)],
+                same_place=bool(same), same_size=bool(a.shape == r.shape), **more)
+
+
+def _background(img, p: dict, a: Look, r: Look, where, info: dict) -> np.ndarray:
+    """The stretch as the user set it, then its sky moved onto the reference's."""
+    from setiastro.saspro.tool_cores.stat_stretch import stat_stretch_array
+    out = np.array(stat_stretch_array(img, p, info=info), dtype=np.float32)
+    names = ["mono"] if a.mono else [0, 1, 2]
+    want = _reference_sky(r, where[1], names)
+    before = _measure(out, a, where[0], names)
+    _move_sky(out, img, before, [max(v, _SKY_MIN) for v in want])
+    black = _floor_real_pixels(out, img)
+    info["match"] = _note(
+        "background", a, r, where, names,
+        reference_sky=[round(v, 5) for v in want], stretched_sky=[round(v, 5) for v in before],
+        result_sky=[round(v, 5) for v in _measure(out, a, where[0], names)],
+        result_median=round(float(np.median(out[::a.step, ::a.step][~a.hole])), 5), black_share=round(black, 6))
+    return out
+
+
+def _statistics(img, p: dict, a: Look, r: Look, where, info: dict) -> np.ndarray:
+    """The stretch whose brightness percentiles follow the reference's."""
+    from setiastro.saspro.tool_cores.stat_stretch import stat_stretch_array
+    q = dict(p, luma_only=False, normalize=False, apply_curves=False, hdr_compress=False, no_black_clip=False)
+    kind = "mono" if a.mono else "linked" if p["linked"] else "unlinked"
+    box = where[0]
+    ok_a, ok_r = a.calm_ok, r.calm_ok
+    real = None                                         # where both have data, pixel by pixel
+    if a.shape == r.shape and (ok_a & ok_r).any():      # registered: the same places in both
+        ok_a = ok_r = ok_a & ok_r
+        real = ~(a.hole | r.hole)
+    names = [0, 1, 2] if kind == "unlinked" else [kind]
+    planes = {n: _Plane(a, n if n in (0, 1, 2) else "lum", box, ok_a) for n in names}
+    want = dict(zip(names, _reference_sky(r, where[1], names)))
+    pct = {n: np.percentile(r.plane(n if n in (0, 1, 2) and not r.mono else "lum")[2][ok_r], PERCENTILES) for n in names}
+    # one black point for three channels: keep it below the darkest channel's sky too
+    ceiling = (min(_Plane(a, c, box, ok_a).black_guard(_GUARD_SIGMA) for c in range(3)) if kind == "linked" else None)
+    goal = {n: (pct[n], want[n]) for n in names}
+    # BLACK_SHARE_V1: as much of this image at black as the reference has there
+    share = {n: r.black_share([n], real) for n in names}
+    hard = {n: float(np.clip((share[n] - _BLACK_FROM) / (_BLACK_FULL - _BLACK_FROM), 0.0, 1.0)) for n in names}
+    level = {n: a.level_of_share([n], share[n], real) if hard[n] else 0.0 for n in names}
+
+    def _solve(n):
+        b, k = _statistics_curve(planes[n], *goal[n], ceiling) if hard[n] < 1.0 else (0.0, 1.0)
+        if hard[n]:
+            b, k = _statistics_curve(planes[n], *goal[n], ceiling, b + hard[n] * (level[n] - b))
+        return b, k
+
+    curves = {n: _solve(n) for n in names}
+    if kind == "linked":
+        # the fit knows the curve of the mean; the mean of the stretched colours is a
+        # little different, so look at that and aim again
+        blocks = np.stack([a.plane(c)[2] for c in range(3)], axis=2)
+        sky_px = _sky_pixels(a, box)
+        for _ in range(3):
+            lv, t = _levels(kind, curves, planes)
+            run = lambda px: stat_stretch_array(px, dict(q, target_median=t), levels=lv).mean(axis=2)   # noqa: E731
+            got, got_sky = np.percentile(run(blocks)[ok_a], PERCENTILES), float(np.median(run(sky_px)))
+            (g, s), n = goal[kind], kind
+            goal[n] = (_un_odds(_odds(g) * _odds(pct[n]) / _odds(got)),
+                       float(_un_odds(_odds(s) * _odds(want[n]) / _odds(got_sky))))
+            curves[n] = _solve(n)
+
+    lv, t = _levels(kind, curves, planes)
+    out = stat_stretch_array(img, dict(q, target_median=t), info=info, levels=lv)
+    floored = _floor_real_pixels(out, img)
+    info["match"] = _note(
+        "statistics", a, r, where, names,
+        reference_sky=[round(want[n], 5) for n in names], result_sky=[round(v, 5) for v in _measure(out, a, box, names)],
+        black_point=[float(curves[n][0]) for n in names], strength=[float(curves[n][1]) for n in names],
+        linear_sky=[planes[n].sky for n in names], sky_noise=[planes[n].noise for n in names],
+        result_median=round(t, 5), black_share=round(floored, 6),
+        reference_black_share=round(float(np.mean([share[n] for n in names])), 6),
+        black_copied=max(hard.values()), percentiles=list(PERCENTILES),
+        reference_values=[[round(float(v), 5) for v in pct[n]] for n in names],
+        result_values=_result_percentiles(out, a, ok_a, kind))
+    return out
 
 
 def _sky_pixels(a: Look, box) -> np.ndarray:
-    """The sky patch as a tiny two-column image for the solver."""
+    """The sky patch of a colour image as a tiny two-column image for the solver."""
     px = a.in_box(a.samples, box)
     if px.shape[0] == 0:
         px = a.samples[~a.hole]
@@ -501,21 +510,20 @@ def _sky_pixels(a: Look, box) -> np.ndarray:
         px = np.concatenate([px, px[-1:]])
     if px.shape[0] < 4:
         px = np.concatenate([px, px])
-    return px.reshape(-1, 2) if a.mono else px.reshape(-1, 2, 3)
+    return px.reshape(-1, 2, 3)
 
 
-def _measure(out: np.ndarray, a: Look, box, kind: str) -> dict:
-    """The sky of the stretched picture, at the same pixels the target's sky came from."""
+def _measure(out: np.ndarray, a: Look, box, names) -> list:
+    """The sky of the stretched picture per plane, at the pixels the target's sky came from."""
     f, s = a.block, a.step
     y0, y1, x0, x1 = (v * f for v in box)
     hole = a.hole[y0:y1, x0:x1]
     o = out[::s, ::s][y0:y1, x0:x1][~hole]
     if o.shape[0] == 0:
-        return {n: 0.0 for n in ((0, 1, 2) if kind == "unlinked" else ("linked", "luma", "mono"))}
-    if kind == "unlinked":
-        return {c: float(np.median(o[:, c])) for c in range(3)}
-    v = float(np.median(o if o.ndim == 1 else o.mean(axis=1)))
-    return {"linked": v, "luma": v, "mono": v}
+        o = out[::s, ::s][~a.hole]
+    if len(names) == 3:
+        return [float(np.median(o[:, c])) for c in range(3)]
+    return [float(np.median(o if o.ndim == 1 else o.mean(axis=1)))]
 
 
 def _result_percentiles(out: np.ndarray, a: Look, ok, kind: str) -> list:
@@ -523,13 +531,12 @@ def _result_percentiles(out: np.ndarray, a: Look, ok, kind: str) -> list:
     if o.ndim == 3 and kind != "unlinked":
         o = o.mean(axis=2, dtype=np.float32)
     rows = [o] if o.ndim == 2 else [o[..., c] for c in range(3)]
-    r = [[round(float(v), 5) for v in np.percentile(a.calm(a.block_medians(c))[ok], PERCENTILES)] for c in rows]
-    return r * 2 if kind == "luma" else r
+    return [[round(float(v), 5) for v in np.percentile(a.calm(a.block_medians(c))[ok], PERCENTILES)] for c in rows]
 
 
 def _floor_real_pixels(out: np.ndarray, img: np.ndarray) -> float:
-    """0.0 means no data, so a real pixel at or below the black point becomes the
-    darkest 16-bit step instead. In place. Returns the share of such values."""
+    """0.0 means no data, so a real pixel at or below the black point becomes the darkest
+    16-bit step instead, and nothing real is darker. In place. Returns the share of such values."""
     from setiastro.saspro.widgets.image_utils import run_row_blocks
     src = np.asarray(img)
     if src.shape != out.shape:
@@ -538,7 +545,7 @@ def _floor_real_pixels(out: np.ndarray, img: np.ndarray) -> float:
 
     def _rows(r0, r1):
         o = out[r0:r1]
-        m = (o <= 0.0) & (src[r0:r1] > 0.0)
+        m = (o < FLOOR) & (src[r0:r1] > 0.0)
         c = int(np.count_nonzero(m))
         if c:
             o[m] = FLOOR

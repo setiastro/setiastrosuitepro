@@ -11,6 +11,37 @@ Important:
 
 __all__ = []
 
+
+# SASPRO_WORKER_THREADS_V1
+# A spawned worker process gets ONE thread per math library, set here because
+# numpy, scipy and OpenBLAS size their thread pools once, while they load, and
+# every worker loads this package before them. star_alignment sets the count to
+# the number of cores for the main process and the workers inherited it: each
+# held 1.6 GB (2.4 GB while solving) before it had read a frame, 32 of them ran
+# a PC out of memory, and the frames whose star detection then failed were left
+# out of the stack (found by Spec-Chum, 2026-12-30). A worker handles one frame
+# at a time; numba and cv2 have thread counts of their own and are not touched.
+def _limit_worker_threads():
+    import multiprocessing
+    import os
+    import sys
+    # "--multiprocessing-fork" is on the command line of every spawned child.
+    # In the installed app it is the only sign at this point: entry() loads
+    # this package before freeze_support() gives the process its worker name.
+    if not ("--multiprocessing-fork" in sys.argv[1:3]
+            or multiprocessing.parent_process() is not None
+            or multiprocessing.current_process().name != "MainProcess"):
+        return
+    for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+                 "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+        os.environ[name] = "1"
+
+
+try:
+    _limit_worker_threads()
+except Exception:
+    pass
+
 # Re-export commonly used items for convenience (safe imports only)
 # ── Lazy re-exports (PEP 562) ──────────────────────────────────────────────
 # DocManager / ImageDocument / ImageSubWindow stay importable exactly as

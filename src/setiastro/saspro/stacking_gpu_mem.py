@@ -130,26 +130,32 @@ def is_master_flat_key(key: str, *, filter_name: str, image_size: str) -> bool:
     return k == prefix or k.startswith(prefix + " ")
 
 
-def gpu_flat_cache_key(group_key, flat_path: str | None, *, interactive: bool):
+def gpu_flat_cache_key(group_key, flat_path: str | None, *, interactive: bool,
+                       cfa: bool = False):
     """Identity used to share one GPU flat tensor across many groups.
 
     Non-interactive calibration uses the same master flat for every group that
     points at the same path, so the cache key is the path. Interactive
-    adjustments are per-group, so those stay unique.
+    adjustments are per-group, so those stay unique. cfa: scaled per 2x2
+    position for mosaic lights, which is another tensor of the same file.
     """
     if not flat_path:
         return None
     if interactive:
-        return ("interactive", group_key)
-    return ("path", flat_path)
+        key = ("interactive", group_key)
+    else:
+        key = ("path", flat_path)
+    return key + ("cfa",) if cfa else key
 
 
 def is_cuda_oom(exc: BaseException) -> bool:
-    """True if *exc* is a CUDA / GPU out-of-memory failure."""
+    """True if *exc* is a GPU out-of-memory failure, on any backend."""
     name = type(exc).__name__
     if "OutOfMemory" in name:
         return True
     msg = str(exc).lower()
+    if "not enough gpu video memory" in msg or "mps backend out of memory" in msg:
+        return True            # DirectML and Apple's Metal raise a plain RuntimeError
     if "out of memory" not in msg:
         return False
     return ("cuda" in msg) or ("gpu" in msg) or ("cudnn" in msg)

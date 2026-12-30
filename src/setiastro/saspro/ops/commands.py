@@ -456,9 +456,9 @@ register(CommandSpec(
             type="enum",
             default="off",
             enum=["off", "background", "statistics"],
-            help="Match the result to match_reference: 'background' puts its sky on the reference's sky "
-                 "(the other settings still set the strength), 'statistics' solves the whole stretch from "
-                 "the reference's brightness percentiles."
+            help="Match the result to match_reference: 'background' stretches with the other settings, then "
+                 "moves the sky onto the reference's sky; 'statistics' solves the whole stretch from the "
+                 "reference's brightness percentiles (of the other settings only linked is used)."
         ),
         PresetSpec(
             key="match_reference",

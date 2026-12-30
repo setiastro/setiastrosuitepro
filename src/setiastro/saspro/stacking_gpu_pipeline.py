@@ -107,7 +107,14 @@ class TileSession:
     def reduce(self, reducer, array, weights, prepared, **kwargs):
         tensor = self.ready(prepared)
         start = end = None
-        if self.dev.type == "cuda":
+        # AMD (torch.version.hip): no timing events. With one recorded between
+        # the reduction and the blocking copy back, the copy could read the
+        # result before the card had written it, and each tile showed the tile
+        # before it (found by Spec-Chum on ROCm 10.2, 2026-12-30). The stream
+        # is waited for instead.
+        hip = self.dev.type == "cuda" and bool(
+            getattr(getattr(self.torch, "version", None), "hip", None))
+        if self.dev.type == "cuda" and not hip:
             start = self.torch.cuda.Event(enable_timing=True)
             end = self.torch.cuda.Event(enable_timing=True)
             start.record(self.torch.cuda.current_stream(self.dev))
@@ -116,9 +123,12 @@ class TileSession:
                          device_weights=self.weights, return_device=True, **kwargs)
         if end is not None:
             end.record(self.torch.cuda.current_stream(self.dev))
+        elif hip:
+            self.torch.cuda.current_stream(self.dev).synchronize()
+            hip_seconds = perf_counter() - t0
         result = self.download(result)
         self.times['reduce'] += (start.elapsed_time(end) / 1000.0 if end is not None
-                                 else perf_counter() - t0)
+                                 else hip_seconds if hip else perf_counter() - t0)
         return result
 
     def close(self):

@@ -777,6 +777,7 @@ def calibration_pipeline_gpu(
     pedestal_auto: bool = False,
     nodata_mask=None,
     info: dict | None = None,
+    device=None,
 ) -> np.ndarray:
     """
     Full per-frame calibration pipeline on GPU:
@@ -792,11 +793,16 @@ def calibration_pipeline_gpu(
     instead of using `pedestal`. nodata_mask: (H,W) bool, True where the raw
     light was 0.0, kept out of that measurement. info, when a dict, receives
     "pedestal" (what was added, 0-1 scale) and, in auto mode, "pedestal_info".
+    device: where to run instead of the GPU ("cpu" for a frame the card had no
+    memory for); dark_t and flat_t must be there too.
     """
     torch = _get_torch(prefer_cuda=True)
-    dev   = _device() or (
-        torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
-    )
+    if device is not None:
+        dev = torch.device(device)
+    else:
+        dev = _device() or (
+            torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
+        )
 
     light_np = np.asarray(light_np, dtype=np.float32)
 
@@ -1174,12 +1180,15 @@ def prepare_calibration_frame(
     arr: np.ndarray,
     frame_type: str,          # "dark" or "flat"
     normalize_flat: bool = True,
+    cfa: bool = False,
 ) -> np.ndarray:
     """
     Prepare a master dark or flat for upload:
     - ensures float32
-    - for flat: normalises each channel to median=1, guards zeros
+    - for flat: median 1 per channel, or per 2x2 position for a mosaic flat
+      (cfa), with dead pixels at 1 (calibration_io.normalise_flat)
     Returns (C, H, W) float32 numpy array ready for _upload_calibration_frame.
+    The caller's array is not changed.
     """
     a = np.asarray(arr, dtype=np.float32)
 
@@ -1190,14 +1199,8 @@ def prepare_calibration_frame(
         a = a.transpose(2, 0, 1)
 
     if frame_type == "flat" and normalize_flat:
-        for ci in range(a.shape[0]):
-            band  = a[ci]
-            v     = band[np.isfinite(band) & (band > 0)]
-            denom = float(np.median(v)) if v.size else 1.0
-            denom = denom if (np.isfinite(denom) and denom > 0) else 1.0
-            a[ci] = band / denom
-        a = np.nan_to_num(a, nan=1.0, posinf=1.0, neginf=1.0)
-        a[a == 0] = 1.0
+        from .calibration_io import normalise_flat
+        a = normalise_flat(a, cfa=cfa and a.shape[0] == 1)
 
     return a
 
@@ -2376,7 +2379,11 @@ def _torch_reduce_tile_impl(
                          S0, Q0, torch.zeros_like(n0), torch.zeros_like(n0),
                          torch.zeros_like(n0), torch.zeros_like(n0),
                          torch.zeros_like(n0))
+                # Not on AMD: replaying a captured graph spoiled its first call
+                # on ROCm 10.2, and the plain loop was faster there anyway
+                # (measured by Spec-Chum on an AMD card, 2026-12-30).
                 use_graph = (dev.type == "cuda" and F >= _ESD_GRAPH_MIN_FRAMES
+                             and not getattr(getattr(torch, "version", None), "hip", None)
                              and not _is_directml_privateuse(dev)
                              and _esd_graph_affordable(
                                  torch, dev, ts.numel() * ts.element_size()))

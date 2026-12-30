@@ -64,8 +64,8 @@ def stat_stretch_array(img: np.ndarray, p: dict, info: dict | None = None,
                        levels: dict | None = None) -> np.ndarray:
     """
     Stretch a float image with a fully resolved parameter dict. This is the stretch
-    itself: a match to a reference only arrives here as `levels`, already solved
-    (imageops/stretch_match.py).
+    itself: matching the statistics of a reference only arrives here as `levels`, already
+    solved, and matching its background happens to the result (imageops/stretch_match.py).
     """
     from setiastro.saspro.imageops.stretch import stretch_color_image, stretch_mono_image
     is_mono = img.ndim == 2 or (img.ndim == 3 and img.shape[2] == 1)
@@ -154,10 +154,8 @@ def step_name(p: dict, masked: bool) -> str:
     if p["match_mode"] != "off":
         what = f"match {p['match_mode']} to '{_reference_label(p)}'"
         if p["match_mode"] == "statistics":     # the reference decides everything else
-            luma = [f"luma={p['luma_mode']}", f"blend={p['luma_blend']:.2f}"] if p["luma_only"] else [parts[1]]
-            return f"Statistical Stretch ({', '.join([what] + luma + (['masked'] if masked else []))})"
+            return f"Statistical Stretch ({', '.join([what, parts[1]] + (['masked'] if masked else []))})"
         parts.insert(0, what)
-        p["normalize"] = False
     if p["normalize"]:
         parts.append("norm")
     if p["apply_curves"]:
@@ -189,12 +187,8 @@ def log_line(p: dict, masked: bool) -> str:
     luma = f", mode={p['luma_mode']}" if p["luma_only"] else ""
     if p["match_mode"] == "statistics":
         return (f"Applied Statistical Stretch (matched to the statistics of '{_reference_label(p)}', "
-                f"linked={p['linked']}, luma={'ON' if p['luma_only'] else 'OFF'}{luma}, "
-                f"mask={'ON' if masked else 'OFF'})")
-    match = ""
-    if p["match_mode"] == "background":
-        p["normalize"] = False
-        match = f"background matched to '{_reference_label(p)}', "
+                f"linked={p['linked']}, mask={'ON' if masked else 'OFF'})")
+    match = f"background matched to '{_reference_label(p)}', " if p["match_mode"] == "background" else ""
     return ("Applied Statistical Stretch "
             f"({match}target={p['target_median']:.3f}, linked={p['linked']}, normalize={p['normalize']}, "
             f"bp_sigma={p['blackpoint_sigma']:.2f}, hdr={'ON' if p['hdr_compress'] else 'OFF'}{hdr}, "
