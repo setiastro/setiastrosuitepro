@@ -226,6 +226,10 @@ def _save_npy_interruptible(path: str, arr: np.ndarray, stop) -> bool:
     return False
 
 
+# A write that failed is tried again after these waits, then at the last one.
+_RETRY_AFTER_S = (5.0, 30.0, 120.0)
+
+
 class SwapManager:
     _instance = None
     _lock = threading.Lock()
@@ -269,6 +273,15 @@ class SwapManager:
         self._on_disk = set()         # swap_ids we believe have a file
         self._pending_write = set()   # swap_ids currently queued/writing
         self._tombstone = set()       # swap_ids deleted (ignore late writer)
+
+        # States the disk refused (full, unplugged). They stay in RAM; the
+        # writer tries one of them again after a pause, and the rest once that
+        # worked. (SASPRO_UNDO_WRITE_RETRY_V1)
+        self._failed = {}             # swap_id -> bytes
+        self._fail_streak = 0
+        self._retry_at = 0.0
+        self._told = 0                # 0 nothing, 1 "writes fail", 2 "over the RAM limit"
+        self._listener = None
 
         self._max_hot_states = int(max_hot_states)
         self._write_immediately = bool(write_immediately)
@@ -316,7 +329,7 @@ class SwapManager:
 
     # ---------------- RAM cache ----------------
 
-    def _cache_put(self, swap_id: str, arr: np.ndarray):
+    def _cache_put(self, swap_id: str, arr: np.ndarray, replacing: str | None = None):
         if arr is None:
             return
         n = self._arr_nbytes(arr)
@@ -332,7 +345,7 @@ class SwapManager:
             self._cache[swap_id] = arr
             self._cache_used += n
 
-            self._evict_if_needed_locked()
+            self._evict_if_needed_locked(self._arr_nbytes(self._cache.get(replacing)))
 
     def _cache_get(self, swap_id: str):
         with self._cache_lock:
@@ -346,7 +359,7 @@ class SwapManager:
         with self._cache_lock:
             self._evict_if_needed_locked()
 
-    def _evict_if_needed_locked(self):
+    def _evict_if_needed_locked(self, leaving: int = 0):
         """
         Evict LRU until under budget. Only a state whose file is complete may
         leave RAM: a state that is in neither place cannot be undone, and a
@@ -354,8 +367,11 @@ class SwapManager:
 
         A state without a file is queued for writing and stays; the writer
         calls _trim_cache() once the file is there. (SASPRO_UNDO_HOT_UNTIL_WRITTEN_V1)
+
+        leaving: bytes of a state that is about to be deleted.
         """
-        if self._cache_used <= self._cache_bytes:
+        limit = self._cache_bytes + leaving
+        if self._cache_used <= limit:
             return
         for k in list(self._cache.keys()):  # LRU -> MRU
             if self._is_pinned(k) or k in self._pending_write:
@@ -364,11 +380,12 @@ class SwapManager:
             if v is None:       # deleted meanwhile (a document's __del__ on this thread)
                 continue
             if k not in self._on_disk and k not in self._tombstone:
-                self._enqueue_write(k, v)
+                if k not in self._failed:       # those wait for their retry
+                    self._enqueue_write(k, v)
                 continue
             self._cache.pop(k, None)
             self._cache_used -= self._arr_nbytes(v)
-            if self._cache_used <= self._cache_bytes:
+            if self._cache_used <= limit:
                 return
 
     # ---------------- async I/O ----------------
@@ -393,27 +410,39 @@ class SwapManager:
 
     def _io_loop(self):
         while not self._stop.is_set():
-            kind, swap_id, payload = self._ioq.get()
+            try:
+                wait = max(0.0, self._retry_at - time.monotonic()) if self._failed else None
+                kind, swap_id, payload = self._ioq.get(timeout=wait)
+            except queue.Empty:
+                self._requeue_one_failed()
+                continue
             try:
                 if kind == "stop":
                     return
 
                 if kind == "write":
-                    written = False
+                    written, error = False, None
                     try:
                         if swap_id in self._tombstone:
                             continue
+                        if not os.path.isdir(self.temp_dir):    # removed under us
+                            os.makedirs(self.temp_dir, exist_ok=True)
+                            _write_session_owner(self.temp_dir)
                         path = self.get_swap_path(swap_id)
                         if _save_npy_interruptible(path, payload, self._stop):
                             self._on_disk.add(swap_id)
                             written = True
+                    except Exception as e:
+                        error = e
                     finally:
                         self._pending_write.discard(swap_id)
-                        payload = None
-                    # Only after a write that worked: a failed one keeps its
-                    # state in RAM, and trimming here would queue it again at once.
+                        n_bytes, payload = self._arr_nbytes(payload), None
+                    # A failed one keeps its state in RAM and waits for its retry.
                     if written:
+                        self._write_worked(swap_id)
                         self._trim_cache()
+                    elif error is not None:
+                        self._write_failed(swap_id, n_bytes, error)
 
                 elif kind == "delete":
                     # even if a write races, tombstone prevents future loads
@@ -433,10 +462,78 @@ class SwapManager:
             finally:
                 self._ioq.task_done()
 
+    # ---------------- writes the disk refuses ----------------
+
+    def set_trouble_listener(self, fn) -> None:
+        """fn(info) when undo images cannot be written, and once more when they
+        fill the RAM budget. It is called on the writer thread; info has
+        count, bytes, over_limit, folder, free (bytes or None) and error."""
+        self._listener = fn
+
+    def retry_writes(self) -> None:
+        """Try the refused writes now, and report it again if they still fail."""
+        with self._cache_lock:
+            self._told = 0
+            self._retry_at = 0.0
+        self._ioq.put(("retry", None, None))    # wakes the writer
+
+    def _requeue_one_failed(self) -> None:
+        # One is enough to learn whether the disk is back; _write_worked()
+        # makes the others due.
+        with self._cache_lock:
+            for sid in list(self._failed):
+                arr = self._cache.get(sid)
+                if arr is None or sid in self._tombstone:
+                    self._failed.pop(sid, None)
+                    continue
+                self._retry_at = time.monotonic() + _RETRY_AFTER_S[-1]
+                self._enqueue_write(sid, arr)
+                return
+
+    def _write_worked(self, swap_id: str) -> None:
+        with self._cache_lock:
+            self._failed.pop(swap_id, None)
+            self._fail_streak = 0
+            self._retry_at = 0.0
+            if self._told and not self._failed:
+                self._told = 0
+                print("[SwapManager] Undo images are written to disk again.")
+
+    def _write_failed(self, swap_id: str, n_bytes: int, error: Exception) -> None:
+        with self._cache_lock:
+            if swap_id in self._tombstone or swap_id not in self._cache:
+                return                          # deleted meanwhile
+            self._failed[swap_id] = n_bytes
+            self._retry_at = time.monotonic() + _RETRY_AFTER_S[
+                min(self._fail_streak, len(_RETRY_AFTER_S) - 1)]
+            self._fail_streak += 1
+            count, total = len(self._failed), sum(self._failed.values())
+            # A single failure can be a virus scanner; the second in a row is not.
+            level = 2 if total > self._cache_bytes else 1 if self._fail_streak >= 2 else 0
+            if level <= self._told:
+                return
+            self._told = level
+        try:
+            free = shutil.disk_usage(self.temp_dir).free
+        except OSError:
+            free = None
+        print(f"[SwapManager] Undo images cannot be written to {self.temp_dir}: {error}. "
+              f"{count} ({total / 2**30:.1f} GB) are kept in memory only.")
+        listener = self._listener
+        if listener is not None:
+            try:
+                listener({"count": count, "bytes": total, "over_limit": level == 2,
+                          "folder": self.swap_root, "free": free, "error": str(error)})
+            except Exception:
+                pass                            # the window is gone
+
     # ---------------- public API ----------------
 
-    def save_state(self, image: np.ndarray) -> str | None:
+    def save_state(self, image: np.ndarray, *, replacing: str | None = None) -> str | None:
         """
+        replacing: a state the caller deletes right after this one is stored
+        (undo swaps the two), so nothing else has to leave RAM for it.
+
         Fast path:
         - store in RAM cache immediately
         - enqueue write in background (non-blocking) unless configured otherwise
@@ -457,7 +554,7 @@ class SwapManager:
                 self._enqueue_write(swap_id, arr)
 
             # In RAM at once
-            self._cache_put(swap_id, arr)
+            self._cache_put(swap_id, arr, replacing)
 
             return swap_id
         except Exception as e:
@@ -504,6 +601,7 @@ class SwapManager:
             old = self._cache.pop(swap_id, None)
             if old is not None:
                 self._cache_used -= self._arr_nbytes(old)
+            self._failed.pop(swap_id, None)
 
         # Remove pin if any (best-effort)
         with self._pins_lock:

@@ -421,7 +421,12 @@ class ProjectSaveWorker(QThread):
     """
     Background thread for saving projects.
     
-    Emits 'ok' signal on success, 'error' signal with message on failure.
+    Emits 'ok' signal on success, 'error' signal with message on failure, and
+    'history_missing' with the list of steps when undo/redo images cannot be
+    read back (nothing was written; allow_missing_history=True saves without them).
+
+    Create it on the GUI thread: window positions and shortcuts are read here,
+    in the constructor, never from run().
     
     Args:
         path: Path to save the project to
@@ -441,6 +446,7 @@ class ProjectSaveWorker(QThread):
     
     ok = pyqtSignal()
     error = pyqtSignal(str)
+    history_missing = pyqtSignal(list)      # [(view, "undo 3/12", step name), ...]
     # (images written, total images, view name, step like "undo 3/12")
     progress = pyqtSignal(int, int, str, str)
 
@@ -452,35 +458,40 @@ class ProjectSaveWorker(QThread):
         mdi: 'QMdiArea',
         compress: bool,
         window_shelf: Optional[Any] = None,
-        parent: Optional[Any] = None
+        parent: Optional[Any] = None,
+        allow_missing_history: bool = False,
     ):
         super().__init__(parent)
+        from setiastro.saspro.project_io import ProjectWriter
         self.path = path
-        self.docs = docs
-        self.shortcuts = shortcuts
-        self.mdi = mdi
+        self.docs = list(docs or [])
         self.compress = compress
-        self.window_shelf = window_shelf
+        self.allow_missing_history = allow_missing_history
+        self.layout = ProjectWriter.collect_layout(
+            self.docs, shortcuts=shortcuts, mdi=mdi, shelf=window_shelf)
     
     def run(self) -> None:
         """Execute the save operation in background thread."""
         try:
-            from setiastro.saspro.project_io import ProjectWriter
+            from setiastro.saspro.project_io import ProjectHistoryError, ProjectWriter
             try:
                 # thread-safe, a no-op without the GUI: one line per view
                 from setiastro.saspro.process_console import detail as _log
             except Exception:
                 _log = None
-            ProjectWriter.write(
-                self.path,
-                docs=self.docs,
-                shortcuts=self.shortcuts,
-                mdi=self.mdi,
-                compress=self.compress,
-                shelf=self.window_shelf,
-                progress_cb=lambda d, t, v, s: self.progress.emit(int(d), int(t), str(v), str(s)),
-                log_cb=_log,
-            )
+            try:
+                ProjectWriter.write(
+                    self.path,
+                    docs=self.docs,
+                    layout=self.layout,
+                    compress=self.compress,
+                    progress_cb=lambda d, t, v, s: self.progress.emit(int(d), int(t), str(v), str(s)),
+                    log_cb=_log,
+                    allow_missing_history=self.allow_missing_history,
+                )
+            except ProjectHistoryError as e:
+                self.history_missing.emit(list(e.missing))
+                return
             self.ok.emit()
         except Exception as e:
             self.error.emit(str(e))

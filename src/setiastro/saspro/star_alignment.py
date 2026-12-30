@@ -5012,6 +5012,17 @@ def _scrub_for_detect(a):
     return g
 
 
+def _scrub_for_warp(img):
+    """Warp frame only (skip grayscale detection reduction): keep NaN, drop +/-inf."""
+    import numpy as np
+    g = _own_f32(img)
+    with np.errstate(invalid="ignore", over="ignore"):
+        clean = np.isfinite(float(g.sum()))
+    if not clean:
+        np.copyto(g, 0.0, where=np.isinf(g))
+    return g
+
+
 def _scrub_detect_and_warp(img):
     """`(for_detection, for_warping)` from one read of the frame.
 
@@ -5745,6 +5756,7 @@ def _warp_antiring(warp_hi, warp_lo, star_sigma: float = 3.0,
         thr = _antiring_star_threshold(med, mad, star_sigma, core, _sf)
         mask = (ref > thr).astype(np.float32)
 
+    blended_clamped = False
     if mask.any():
         if ref_mask is None:
             # Only grow+feather an INTERNALLY-computed mask. A caller-supplied
@@ -5756,16 +5768,29 @@ def _warp_antiring(warp_hi, warp_lo, star_sigma: float = 3.0,
             if feather_px and feather_px > 0:
                 ksz = int(2 * round(feather_px) + 1)
                 mask = cv2.GaussianBlur(mask, (ksz, ksz), float(feather_px))
-        if lo.ndim == 3 and mask.ndim == 2:
-            mask = mask[..., None]
-        out = hi * (1.0 - mask) + lo * mask
+        try:
+            from setiastro.saspro.legacy.numba_utils import antiring_blend_clamp_f32
+            out = antiring_blend_clamp_f32(hi, lo, mask)
+            blended_clamped = True
+        except Exception as _e_ar:
+            if not getattr(_warp_antiring, "_nb_warned", False):
+                _warp_antiring._nb_warned = True
+                print(f"[antiring] Numba blend fallback to NumPy: {type(_e_ar).__name__}: {_e_ar}")
+            if lo.ndim == 3 and mask.ndim == 2:
+                mask = mask[..., None]
+            out = hi * (1.0 - mask) + lo * mask
     else:
         out = hi
 
     # ─── 3. FINAL ZERO FLOOR ──────────────────────────────────────────────
-    out = np.asarray(out, np.float32)
-    low = out <= 0.0          # a NaN is not
-    np.maximum(out, 0.0, out=out)
+    if blended_clamped:
+        # antiring_blend_clamp_f32 already clamped < 0.0 to 0.0 (preserving NaN),
+        # so out <= 0.0 selects the exact same pixels as before clamping.
+        low = out <= 0.0
+    else:
+        out = np.asarray(out, np.float32)
+        low = out <= 0.0          # a NaN is not
+        np.maximum(out, 0.0, out=out)
     if low.any():
         # real sky never becomes 0.0 (SASPRO_ANTIRING_REAL_FLOOR_V1)
         try:
@@ -6099,17 +6124,18 @@ def _finalize_write_job(args):
             img = img.astype(np.float32) / 255.0
 
         is_mono = (img.ndim == 2)
+        model = (align_model or "affine").lower()
+        if model in ("no_distortion", "nodistortion"):
+            model = "similarity"
+        need_detect = (model != "affine")
+
         # Keep satellite-trail NaN (no-data) in the frame we warp + save; scrub
-        # only +/-inf. Detection uses the filled src_gray_full, so star
-        # matching is unaffected. NaN blooms through the Lanczos warp (covering
-        # the ring halo) and is dropped by isfinite() at integration.
-        #
-        # Both frames now come out of one read. This was two full nan_to_num
-        # passes over the same 178 MB -- 1.39 s/frame, 19.7% of finalize --
-        # and on a finite frame neither of them changed a single value.
-        src_gray_full, img = _scrub_detect_and_warp(img)
-        # four full-frame passes over 187 MB: int scaling, the gray reduction,
-        # two nan_to_num and this copy. Cheap individually, not collectively.
+        # only +/-inf. Pure affine finalize needs neither src_gray_full nor ref2d.
+        if need_detect:
+            src_gray_full, img = _scrub_detect_and_warp(img)
+        else:
+            src_gray_full = None
+            img = _scrub_for_warp(img)
 
         # Colour channels (SASPRO_RGB_ALIGN_FRAMES_V1): where red and blue sit
         # against green on THIS frame (atmospheric dispersion changes all
@@ -6163,16 +6189,15 @@ def _finalize_write_job(args):
         satmask_src = None
         Href, Wref = ref_shape
 
-        # 2) load reference (full-res) via memmap
-        ref2d = np.load(ref_npy_path, mmap_mode="r").astype(np.float32, copy=False)
-        if ref2d.shape[:2] != (Href, Wref):
-            return (orig_path, "", f"⚠️ Ref shape mismatch for {os.path.basename(orig_path)}", False, None)
+        # 2) load reference (full-res) via memmap only when solving non-affine
+        if need_detect:
+            ref2d = np.load(ref_npy_path, mmap_mode="r").astype(np.float32, copy=False)
+            if ref2d.shape[:2] != (Href, Wref):
+                return (orig_path, "", f"⚠️ Ref shape mismatch for {os.path.basename(orig_path)}", False, None)
+        else:
+            ref2d = None
 
         base = os.path.basename(orig_path)
-
-        model = (align_model or "affine").lower()
-        if model in ("no_distortion", "nodistortion"):
-            model = "similarity"
 
         # Base (accumulated) affine from refinement
         A_prev = np.asarray(affine_2x3, np.float64).reshape(2, 3)
@@ -6404,11 +6429,14 @@ def _finalize_write_job(args):
         # A measured colour shift: each channel warped with its own copy of the
         # transform, stacked back. One call of _warp_antiring still sees all
         # three channels, so its star mask is shared as described above.
+        _rgb_planes = [None, None]       # the frame last split, and its planes
         def _per_channel(ch, warp_one):
             if _rgb_s is None or ch.ndim != 3 or ch.shape[2] != 3:
                 return None
-            return np.dstack([warp_one(np.ascontiguousarray(ch[..., c]), _rgb_s[c])
-                              for c in range(3)])
+            # Split once and reuse contiguous planes across both Lanczos and bilinear warps.
+            if _rgb_planes[0] is not ch:
+                _rgb_planes[:] = ch, [np.ascontiguousarray(ch[..., c]) for c in range(3)]
+            return np.dstack([warp_one(_rgb_planes[1][c], _rgb_s[c]) for c in range(3)])
 
         if kind in ("affine", "similarity"):
             A = np.asarray(X, np.float64).reshape(2, 3)

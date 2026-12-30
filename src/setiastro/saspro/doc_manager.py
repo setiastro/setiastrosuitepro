@@ -1250,13 +1250,18 @@ def inherit_history(new_doc, source_doc, step_name: str | None = None,
                 img = sm.load_state(sid) if sid else None
             except Exception:
                 img = None
-            if img is None:
-                continue
             try:
-                new_sid = sm.save_state(np.asarray(img, dtype=np.float32))
+                new_sid = sm.save_state(np.asarray(img, dtype=np.float32)) if img is not None else None
             except Exception:
                 new_sid = None
             if not new_sid:
+                # A gap: undo in the copy would jump over this step under the
+                # wrong name. Only the steps after it still belong together.
+                print(f"[DocManager] duplicate: undo step ({name}) could not be copied; "
+                      f"the copy's history starts after it")
+                for old_sid, _, _ in entries:
+                    sm.delete_state(old_sid)
+                entries.clear()
                 continue
             entries.append((new_sid, dict(meta or {}), str(name or "Unnamed")))
         if step_name:
@@ -1389,6 +1394,7 @@ class ImageDocument(QObject):
         # _undo / _redo now store tuples: (swap_id: str, metadata: dict, step_name: str)
         self._undo: list[tuple[str, dict, str]] = []
         self._redo: list[tuple[str, dict, str]] = []        
+        self.history_error: str | None = None   # why the last undo/redo did nothing
         self.masks: dict[str, np.ndarray] = {}
         self.active_mask_id: str | None = None
         self.uid = uuid.uuid4().hex  # stable identity for DnD, layers, masks, etc.
@@ -2037,6 +2043,74 @@ class ImageDocument(QObject):
         #    pass
 
 
+    def _take_history_step(self, src: list, dst: list, what: str):
+        """Take the newest step off *src* and put the current image on *dst*.
+
+        Returns (image, metadata, step name) for the caller to show, or None
+        with both stacks, the image and every stored state as they were. All
+        that can fail comes first: before, a step was deleted before its image
+        had been checked, and undo went on when the current image could not be
+        kept, which left nothing to redo. (SASPRO_UNDO_ALL_OR_NOTHING_V1)
+
+        self.history_error says why it was None, for the window to show:
+        "unreadable" or "not_kept".
+        """
+        self.history_error = None
+        if not src:
+            return None
+        sm = get_swap_manager()
+        sid, meta, name = src[-1]
+
+        try:
+            img = sm.load_state(sid)
+            if img is None:
+                raise ValueError("its image is not in the undo folder")
+            arr = np.ascontiguousarray(np.asarray(img, dtype=np.float32))
+            if arr.size == 0:
+                raise ValueError("its image is empty")
+        except Exception as e:
+            print(f"[ImageDocument] {what}: step ({name}) could not be read, nothing changed: {e}")
+            self.history_error = "unreadable"
+            return None
+
+        back = None
+        curr_meta = dict(self.metadata or {})
+        if self.image is not None:
+            why = "see above"
+            try:
+                back = sm.save_state(
+                    np.ascontiguousarray(np.asarray(self.image, dtype=np.float32)), replacing=sid)
+            except Exception as e:
+                why = str(e) or type(e).__name__
+            if not back:
+                print(f"[ImageDocument] {what}: the current image could not be kept, "
+                      f"nothing changed: {why}")
+                self.history_error = "not_kept"
+                return None
+
+        if not src or src[-1][0] != sid:        # cleared meanwhile (document closed)
+            if back:
+                sm.delete_state(back)
+            return None
+        src.pop()
+        if back:
+            dst.append((back, curr_meta, name))
+        sm.delete_state(sid)
+        self._pin_last_undos(keep=5)
+        return arr, meta, name
+
+    def drop_old_undo_steps(self, keep: int = 5) -> int:
+        """Forget all but the last *keep* undo steps; returns how many went."""
+        old = self._undo[:-keep] if keep > 0 else list(self._undo)
+        if not old:
+            return 0
+        del self._undo[:len(old)]
+        sm = get_swap_manager()
+        for item in old:
+            sm.delete_state(item[0])
+        self._pin_last_undos(keep=5)
+        return len(old)
+
     def undo(self) -> str | None:
         # Extra-safe: if stack is empty, bail early.
         if not self._undo:
@@ -2056,8 +2130,6 @@ class ImageDocument(QObject):
             top_step=self._undo[-1][2] if self._undo else None,
         )
 
-        sm = get_swap_manager()
-
         # NEW: capture any sticky/identity keys currently in self.metadata
         # (including anything a tool set directly since the last apply_edit
         # — e.g. plate solve) so they get promoted to _sticky_meta /
@@ -2068,44 +2140,11 @@ class ImageDocument(QObject):
         except Exception:
             pass
 
-        # Pop with an extra guard in case something cleared _undo between
-        # the check above and this call (re-entrancy / threading).
-        try:
-            prev_sid, prev_meta, name = self._undo.pop()
-        except IndexError:
-            _debug_log_undo(
-                "ImageDocument.undo.pop_index_error",
-                doc_id=id(self),
-                name=getattr(self, "display_name", lambda: "<no-name>")(),
-                undo_len=len(self._undo),
-                redo_len=len(self._redo),
-            )
+        curr_img = self.image
+        step = self._take_history_step(self._undo, self._redo, "undo")
+        if step is None:
             return None
-
-        # Consume previous image from swap (exactly once). Delete it only once
-        # it has loaded: on a failed load the step goes back on the stack.
-        # (delete_state drops its pin; until then it keeps it.)
-        prev_img = sm.load_state(prev_sid)
-        if prev_img is None:
-            self._undo.append((prev_sid, prev_meta, name))
-            self._pin_last_undos(keep=5)
-            print(f"[ImageDocument] undo: failed to load swap state {prev_sid}")
-            return None
-        sm.delete_state(prev_sid)
-
-        # Re-pin last N undos after pop
-        self._pin_last_undos(keep=5)
-
-        # Normalize previous image before using it
-        import numpy as np
-        try:
-            prev_arr = np.asarray(prev_img, dtype=np.float32)
-            if prev_arr.size == 0:
-                raise ValueError("undo: previous image is empty")
-            prev_arr = np.ascontiguousarray(prev_arr)
-        except Exception as e:
-            print(f"[ImageDocument] undo: invalid prev_img in stack ({type(prev_img)}): {e}")
-            return None
+        prev_arr, prev_meta, name = step
 
         _debug_log_undo(
             "ImageDocument.undo.normalized_prev",
@@ -2116,25 +2155,6 @@ class ImageDocument(QObject):
             step_name=name,
             meta_step=prev_meta.get("step_name", None) if isinstance(prev_meta, dict) else None,
         )
-
-        # Snapshot current state for redo (best-effort)
-        curr_img = self.image
-        curr_meta = self.metadata
-        try:
-            if curr_img is not None:
-                curr_arr = np.asarray(curr_img, dtype=np.float32)
-                curr_arr = np.ascontiguousarray(curr_arr)
-
-                # Save to swap for Redo
-                sid = sm.save_state(curr_arr)
-                if sid:
-                    self._redo.append((sid, dict(curr_meta), name))
-                    # optional: pin redo states if you want them extra snappy
-                    # sm.pin_state(sid)
-            else:
-                pass
-        except Exception as e:
-            print(f"[ImageDocument] undo: failed to snapshot current image for redo: {e}")
 
         _debug_log_undo(
             "ImageDocument.undo.before_apply",
@@ -2189,8 +2209,6 @@ class ImageDocument(QObject):
             top_step=self._redo[-1][2] if self._redo else None,
         )
 
-        sm = get_swap_manager()
-
         # NEW: capture any sticky/identity keys currently in self.metadata
         # (e.g. a plate solve done at this intermediate state) before we
         # overwrite self.metadata with the redo snapshot below.
@@ -2199,28 +2217,11 @@ class ImageDocument(QObject):
         except Exception:
             pass
 
-        nxt_sid, nxt_meta, name = self._redo.pop()
-
-        # Consume next image from swap (exactly once). Delete it only once it
-        # has loaded: on a failed load the step goes back on the stack.
-        sm.unpin_state(nxt_sid)
-        nxt_img = sm.load_state(nxt_sid)
-        if nxt_img is None:
-            self._redo.append((nxt_sid, nxt_meta, name))
-            print(f"[ImageDocument] redo: failed to load swap state {nxt_sid}")
+        curr_img = self.image
+        step = self._take_history_step(self._redo, self._undo, "redo")
+        if step is None:
             return None
-        sm.delete_state(nxt_sid)
-
-        # Normalize next image before using it
-        import numpy as np
-        try:
-            nxt_arr = np.asarray(nxt_img, dtype=np.float32)
-            if nxt_arr.size == 0:
-                raise ValueError("redo: next image is empty")
-            nxt_arr = np.ascontiguousarray(nxt_arr)
-        except Exception as e:
-            print(f"[ImageDocument] redo: invalid nxt_img in stack ({type(nxt_img)}): {e}")
-            return None
+        nxt_arr, nxt_meta, name = step
 
         _debug_log_undo(
             "ImageDocument.redo.normalized_next",
@@ -2231,26 +2232,6 @@ class ImageDocument(QObject):
             step_name=name,
             meta_step=nxt_meta.get("step_name", None) if isinstance(nxt_meta, dict) else None,
         )
-
-        # Snapshot current state for undo (best-effort)
-        curr_img = self.image
-        curr_meta = self.metadata
-        try:
-            if curr_img is not None:
-                curr_arr = np.asarray(curr_img, dtype=np.float32)
-                curr_arr = np.ascontiguousarray(curr_arr)
-
-                # Save current to swap for Undo
-                sid = sm.save_state(curr_arr)
-                if sid:
-                    self._undo.append((sid, dict(curr_meta), name))
-            else:
-                pass
-        except Exception as e:
-            print(f"[ImageDocument] redo: failed to snapshot current image for undo: {e}")
-
-        # Re-pin last N undos after pushing
-        self._pin_last_undos(keep=5)
 
         _debug_log_undo(
             "ImageDocument.redo.before_apply",

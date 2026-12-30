@@ -476,6 +476,7 @@ class AstroSuiteProMainWindow(
     QMainWindow
 ):
     currentDocumentChanged = pyqtSignal(object)  # ImageDocument | None
+    undoStorageTrouble = pyqtSignal(object)      # dict, from the undo writer's thread
 
     def __init__(self, image_manager=None, parent=None,
                  version: str = "dev", build_timestamp: str = "dev"):
@@ -606,6 +607,9 @@ class AstroSuiteProMainWindow(
         self.doc_manager = DocManager(image_manager=image_manager, parent=self)
         self.docman = self.doc_manager  # legacy alias for older code
         self.docman.imageRegionUpdated.connect(self._on_doc_region_updated)
+        self.undoStorageTrouble.connect(self._on_undo_storage_trouble)
+        from setiastro.saspro.swap_manager import get_swap_manager
+        get_swap_manager().set_trouble_listener(self.undoStorageTrouble.emit)
 
         # MDI workspace
         self.mdi = MdiArea()

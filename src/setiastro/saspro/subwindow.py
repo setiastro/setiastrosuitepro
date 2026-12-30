@@ -4290,6 +4290,7 @@ class ImageSubWindow(QWidget):
         # Invalidate any cached "WCS baked" pixmap on rebuild
         self._pm_src_wcs = None
         self._wcs_overlay_rec = None
+        self._wcs_overlay_failed = None     # (what, tries, not before)
 
         # Present final-quality after rebuild — but only if the user wants smoothing
         # on the final settle. Otherwise stay on the fast (nearest-neighbour) present
@@ -4826,8 +4827,12 @@ class ImageSubWindow(QWidget):
         what = (getattr(self, "_active_preview_id", None) if self.has_active_preview() else None,
                 self._wcs_frame_size(), self._wcs_overlay_settings_sig())
         have = getattr(self, "_wcs_overlay_rec", None)
+        bad = getattr(self, "_wcs_overlay_failed", None)
+        if bad is not None and bad[0] != what:
+            bad = self._wcs_overlay_failed = None
         if have is not None and have[0] == what:
-            if have[1] == (w, h):
+            again = bad is not None and bad[1] < 3 and time.monotonic() >= bad[2]
+            if have[1] == (w, h) and not again:
                 return have[1], have[2]
             # many labels take a while to place: while the wheel is turning, the
             # last recording is enlarged, and the final repaint makes a new one
@@ -4840,15 +4845,35 @@ class ImageSubWindow(QWidget):
             warnings.simplefilter("ignore", RuntimeWarning)
             warnings.simplefilter("ignore", UserWarning)
             p = QPainter(picture)
+            drawn = False
             try:
                 self._paint_wcs_grid(p, w, h)
-                self._paint_wcs_chart(p, w)
+                drawn = self._paint_wcs_chart(p, w)
             except Exception as e:
                 print(f"[WCS overlay] not drawn: {type(e).__name__}: {e}")
             finally:
                 p.end()
         self._wcs_overlay_rec = (what, (w, h), picture, time.perf_counter() - t0)
+        if drawn:
+            self._wcs_overlay_failed = None
+        else:
+            # A catalogue file can be busy for a moment. What was drawn is kept,
+            # and two more tries follow, 2 and 10 s apart; kept for good, one
+            # failure left the chart away until the zoom or a setting changed.
+            # (SASPRO_WCS_OVERLAY_RETRY_V1)
+            tries = (bad[1] if bad is not None else 0) + 1
+            wait = 2.0 if tries == 1 else 10.0
+            self._wcs_overlay_failed = (what, tries, time.monotonic() + wait)
+            if tries < 3:
+                QTimer.singleShot(int(wait * 1000) + 50, self._repaint_wcs_overlay)
         return (w, h), picture
+
+    def _repaint_wcs_overlay(self) -> None:
+        try:
+            if getattr(self, "_show_wcs_grid", False):
+                self.label.update()
+        except RuntimeError:
+            pass        # the view is closed
 
     @staticmethod
     def _wcs_overlay_settings_sig() -> tuple:
@@ -4859,38 +4884,49 @@ class ImageSubWindow(QWidget):
                 "wcs_chart/graphics_scale")
         return tuple(str(s.value(k, "")) for k in keys)
 
-    def _paint_wcs_chart(self, p: QPainter, out_w: int) -> None:
+    def _paint_wcs_chart(self, p: QPainter, out_w: int) -> bool:
         """
         Constellations, deep-sky objects and star names from the sky chart engine,
         painted after the RA/Dec grid with the same painter, the image being
         `out_w` pixels wide. Positions come from the image's full WCS (distortion
         included) through the grid's own mapping, so the two agree; label sizes
         stay fixed on screen while the image zooms.
+
+        Returns False when it failed, True when it is drawn or there is
+        nothing to draw.
         """
         try:
             from setiastro.saspro import skychart_engine as _sce
             cfg = _sce.wcs_overlay_config(QSettings())   # Settings > ... > Layers…
         except Exception as e:
             print(f"[WCS overlay] chart layers not drawn: {type(e).__name__}: {e}")
-            return
+            return False
         if not any(cfg["layers"].values()):
-            return
+            return True
         wcs2 = self._get_celestial_wcs()
         frame = self._wcs_frame_size()
         if wcs2 is None or frame is None:
-            return
+            return True
         W_full, H_full = frame
         dso_mag = float(cfg["dso_mag"])
+        s = float(out_w) / float(max(1, W_full))
+        p.save()
         try:
+            # The chart puts pixel x at x * s; its centre is half a pixel on.
+            p.translate(0.5 * s, 0.5 * s)
             data = _sce.get_data(log=lambda _m: None)
             _sce.paint_wcs_overlay(
-                p, wcs2, W_full, H_full, float(out_w) / float(max(1, W_full)), data,
+                p, wcs2, W_full, H_full, s, data,
                 layers=cfg["layers"],
                 dso_mag=(dso_mag if dso_mag > 0 else None),
                 text_scale=float(cfg["text_scale"]),
                 graphics_scale=float(cfg["graphics_scale"]), log=lambda _m: None)
         except Exception as e:
             print(f"[WCS overlay] chart layers not drawn: {type(e).__name__}: {e}")
+            return False
+        finally:
+            p.restore()
+        return True
 
     def _paint_wcs_grid(self, p: QPainter, out_w: int, out_h: int) -> None:
         """The RA/Dec grid and its labels with painter `p`, the image being
@@ -4900,7 +4936,7 @@ class ImageSubWindow(QWidget):
             return
 
         from PyQt6.QtGui import QPen, QColor, QFont, QBrush
-        from PyQt6.QtCore import QSettings, QRect
+        from PyQt6.QtCore import QLineF, QSettings, QRect
         from astropy.wcs.utils import proj_plane_pixel_scales
         import numpy as _np
 
@@ -5056,7 +5092,10 @@ class ImageSubWindow(QWidget):
         pen.setWidth(1)
         p.setPen(pen)
 
-        # Scale factor between full-res image and what is painted
+        # Scale factor between full-res image and what is painted. A WCS counts
+        # from pixel centres and pixel x covers x*s .. (x+1)*s on screen, so its
+        # centre is at (x + 0.5) * s. Without the half, lines ran along the pixel's
+        # edge, 5 screen pixels off at 1000 %. (SASPRO_WCS_PIXEL_CENTRES_V1)
         s = float(out_w) / float(max(1, W_full))
 
         Wf, Hf = float(W_full), float(H_full)
@@ -5075,16 +5114,19 @@ class ImageSubWindow(QWidget):
             ok &= (px > -margin) & (px < (Wf - 1.0 + margin))
             ok &= (py > -margin) & (py < (Hf - 1.0 + margin))
 
+            lines = []
             for i in range(1, len(px)):
                 if not (ok[i-1] and ok[i]):
                     continue
-                x0 = float(px[i-1]) * s
-                y0 = float(py[i-1]) * s
-                x1 = float(px[i])   * s
-                y1 = float(py[i])   * s
+                x0 = (float(px[i-1]) + 0.5) * s
+                y0 = (float(py[i-1]) + 0.5) * s
+                x1 = (float(px[i])   + 0.5) * s
+                y1 = (float(py[i])   + 0.5) * s
                 if max(abs(x0), abs(y0), abs(x1), abs(y1)) > 2.0e9:
                     continue
-                p.drawLine(int(x0), int(y0), int(x1), int(y1))
+                lines.append(QLineF(x0, y0, x1, y1))
+            if lines:
+                p.drawLines(lines)
 
         ra_samples = _np.linspace(ra_min, ra_max, 512, dtype=float)
         ra_samples_wrapped = _np.mod(ra_samples + ra_shift, 360.0) if ra_shift else ra_samples
@@ -5185,8 +5227,8 @@ class ImageSubWindow(QWidget):
                 x_pix, y_pix = wcs2.world_to_pixel_values((ra_min + ra_shift) % 360.0, dec)
                 if not _np.isfinite([x_pix, y_pix]).all():
                     continue
-                x_pix = min(max(x_pix, 0.0), Wf - 1.0)
-                y_pix = min(max(y_pix, 0.0), Hf - 1.0)
+                x_pix = min(max(x_pix, 0.0), Wf - 1.0) + 0.5
+                y_pix = min(max(y_pix, 0.0), Hf - 1.0) + 0.5
                 if _too_close(x_pix * s, y_pix * s):
                     continue
                 _draw_label(x_pix * s, y_pix * s, self._deg_to_dms(dec), anchor="lt")
@@ -5202,8 +5244,8 @@ class ImageSubWindow(QWidget):
                 x_pix, y_pix = wcs2.world_to_pixel_values(ra_wrapped, _ra_label_dec)
                 if not _np.isfinite([x_pix, y_pix]).all():
                     continue
-                x_pix = min(max(x_pix, 0.0), Wf - 1.0)
-                y_pix = min(max(y_pix, 0.0), Hf - 1.0)
+                x_pix = min(max(x_pix, 0.0), Wf - 1.0) + 0.5
+                y_pix = min(max(y_pix, 0.0), Hf - 1.0) + 0.5
                 if _too_close(x_pix * s, y_pix * s):
                     continue
                 _draw_label(x_pix * s, y_pix * s, self._deg_to_hms(ra_wrapped), anchor="ct")
