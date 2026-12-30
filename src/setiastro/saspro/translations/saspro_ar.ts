@@ -5345,6 +5345,10 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Checking AI models and data libraries...</source>
       <translation>جارٍ التحقق من نماذج الذكاء الاصطناعي ومكتبات البيانات...</translation>
     </message>
+    <message>
+      <source>Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, sorted into your own categories</source>
+      <translation>جدول أيقونات الوظائف: أدواتك واختصاراتك ونصوصك البرمجية وشرائح الحزم في لوحة واحدة، مرتبة في فئاتك الخاصة</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -59884,6 +59888,26 @@ Categories will be kept.  Saved tables are not affected — you can restore them
       <source>Chips</source>
       <translation>الشرائح</translation>
     </message>
+    <message>
+      <source>Move to Main Window</source>
+      <translation>نقل إلى النافذة الرئيسية</translation>
+    </message>
+    <message>
+      <source>Move to Secondary Window</source>
+      <translation>نقل إلى النافذة الثانوية</translation>
+    </message>
+    <message>
+      <source>Put this panel back in the main window.</source>
+      <translation>إعادة هذه اللوحة إلى النافذة الرئيسية.</translation>
+    </message>
+    <message>
+      <source>Put this panel in the Secondary Panel Window, for example on another screen (View → Open Secondary Panel Window).</source>
+      <translation>وضع هذه اللوحة في نافذة اللوحات الثانوية، على شاشة أخرى مثلًا (عرض → فتح نافذة اللوحات الثانوية).</translation>
+    </message>
+    <message>
+      <source>No categories yet. Click “+ Add Category”, or drop a toolbar button, a desktop shortcut or a bundle chip here.</source>
+      <translation>لا توجد فئات بعد. انقر على “+ إضافة فئة”، أو أفلت هنا زرًا من شريط الأدوات أو اختصار سطح مكتب أو شريحة حزمة.</translation>
+    </message>
   </context>
   <context>
     <name>ImageCombineDialog</name>
@@ -96865,6 +96889,10 @@ results from SASpro builds before the CLAHE rework.</source>
     <message>
       <source>Removes the category and its icons and presets. There is no undo.</source>
       <translation>يزيل الفئة وأيقوناتها وإعداداتها المسبقة. لا يوجد تراجع.</translation>
+    </message>
+    <message>
+      <source>Delete this category. If it has icons, you are asked first.</source>
+      <translation>حذف هذه الفئة. إذا كانت تحتوي على أيقونات، فسيُطلب منك التأكيد أولًا.</translation>
     </message>
   </context>
   <context>

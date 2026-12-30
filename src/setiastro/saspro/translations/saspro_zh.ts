@@ -5347,6 +5347,10 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Checking AI models and data libraries...</source>
       <translation>正在检查 AI 模型和数据库...</translation>
     </message>
+    <message>
+      <source>Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, sorted into your own categories</source>
+      <translation>功能图标表：您的工具、快捷方式、脚本和捆绑包芯片集中在一个面板中，按您自己的类别排列</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -58982,6 +58986,26 @@ Categories will be kept.  Saved tables are not affected — you can restore them
       <source>Chips</source>
       <translation>芯片</translation>
     </message>
+    <message>
+      <source>Move to Main Window</source>
+      <translation>移到主窗口</translation>
+    </message>
+    <message>
+      <source>Move to Secondary Window</source>
+      <translation>移到辅助窗口</translation>
+    </message>
+    <message>
+      <source>Put this panel back in the main window.</source>
+      <translation>将此面板放回主窗口。</translation>
+    </message>
+    <message>
+      <source>Put this panel in the Secondary Panel Window, for example on another screen (View → Open Secondary Panel Window).</source>
+      <translation>将此面板放到辅助面板窗口，例如放在另一个屏幕上（视图 → 打开辅助面板窗口）。</translation>
+    </message>
+    <message>
+      <source>No categories yet. Click “+ Add Category”, or drop a toolbar button, a desktop shortcut or a bundle chip here.</source>
+      <translation>尚无类别。单击“+ 添加类别”，或将工具栏按钮、桌面快捷方式或捆绑包芯片拖放到此处。</translation>
+    </message>
   </context>
   <context>
     <name>ImageCombineDialog</name>
@@ -96016,6 +96040,10 @@ CLAHE 重构之前的 SASpro 版本的结果。</translation>
     <message>
       <source>Removes the category and its icons and presets. There is no undo.</source>
       <translation>移除该类别及其图标和预设。无法撤销。</translation>
+    </message>
+    <message>
+      <source>Delete this category. If it has icons, you are asked first.</source>
+      <translation>删除此类别。如果其中有图标，会先询问您。</translation>
     </message>
   </context>
   <context>

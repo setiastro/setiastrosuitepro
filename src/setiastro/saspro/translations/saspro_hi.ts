@@ -5347,6 +5347,10 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Checking AI models and data libraries...</source>
       <translation>AI मॉडल और डेटा लाइब्रेरी जाँची जा रही हैं...</translation>
     </message>
+    <message>
+      <source>Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, sorted into your own categories</source>
+      <translation>फ़ंक्शन आइकन तालिका: आपके टूल, शॉर्टकट, स्क्रिप्ट और बंडल चिप एक ही पैनल में, आपकी अपनी श्रेणियों में व्यवस्थित</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -58712,6 +58716,26 @@ Categories will be kept.  Saved tables are not affected — you can restore them
       <source>Chips</source>
       <translation>चिप्स</translation>
     </message>
+    <message>
+      <source>Move to Main Window</source>
+      <translation>मुख्य विंडो में ले जाएँ</translation>
+    </message>
+    <message>
+      <source>Move to Secondary Window</source>
+      <translation>द्वितीयक विंडो में ले जाएँ</translation>
+    </message>
+    <message>
+      <source>Put this panel back in the main window.</source>
+      <translation>इस पैनल को वापस मुख्य विंडो में रखें।</translation>
+    </message>
+    <message>
+      <source>Put this panel in the Secondary Panel Window, for example on another screen (View → Open Secondary Panel Window).</source>
+      <translation>इस पैनल को द्वितीयक पैनल विंडो में रखें, उदाहरण के लिए किसी दूसरी स्क्रीन पर (दृश्य → द्वितीयक पैनल विंडो खोलें)।</translation>
+    </message>
+    <message>
+      <source>No categories yet. Click “+ Add Category”, or drop a toolbar button, a desktop shortcut or a bundle chip here.</source>
+      <translation>अभी कोई श्रेणी नहीं है। “+ श्रेणी जोड़ें” पर क्लिक करें, या कोई टूलबार बटन, डेस्कटॉप शॉर्टकट या बंडल चिप यहाँ छोड़ें।</translation>
+    </message>
   </context>
   <context>
     <name>ImageCombineDialog</name>
@@ -95747,6 +95771,10 @@ results from SASpro builds before the CLAHE rework.</source>
     <message>
       <source>Removes the category and its icons and presets. There is no undo.</source>
       <translation>श्रेणी और उसके आइकन व प्रीसेट हटाता है। इसे पूर्ववत नहीं किया जा सकता।</translation>
+    </message>
+    <message>
+      <source>Delete this category. If it has icons, you are asked first.</source>
+      <translation>इस श्रेणी को हटाएँ। यदि इसमें आइकन हैं, तो पहले आपसे पूछा जाएगा।</translation>
     </message>
   </context>
   <context>

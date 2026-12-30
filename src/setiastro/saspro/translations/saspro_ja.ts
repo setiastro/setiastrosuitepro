@@ -5347,6 +5347,10 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Checking AI models and data libraries...</source>
       <translation>AI モデルとデータライブラリを確認しています...</translation>
     </message>
+    <message>
+      <source>Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, sorted into your own categories</source>
+      <translation>機能アイコンテーブル: ツール、ショートカット、スクリプト、バンドルのチップを 1 つのパネルにまとめ、自分のカテゴリに整理できます</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -58797,6 +58801,26 @@ Categories will be kept.  Saved tables are not affected — you can restore them
       <source>Chips</source>
       <translation>チップ</translation>
     </message>
+    <message>
+      <source>Move to Main Window</source>
+      <translation>メインウィンドウへ移動</translation>
+    </message>
+    <message>
+      <source>Move to Secondary Window</source>
+      <translation>セカンダリウィンドウへ移動</translation>
+    </message>
+    <message>
+      <source>Put this panel back in the main window.</source>
+      <translation>このパネルをメインウィンドウに戻します。</translation>
+    </message>
+    <message>
+      <source>Put this panel in the Secondary Panel Window, for example on another screen (View → Open Secondary Panel Window).</source>
+      <translation>このパネルをセカンダリ パネルウィンドウに置きます。別の画面で使う場合などに便利です (表示 → セカンダリ パネルウィンドウを開く)。</translation>
+    </message>
+    <message>
+      <source>No categories yet. Click “+ Add Category”, or drop a toolbar button, a desktop shortcut or a bundle chip here.</source>
+      <translation>カテゴリはまだありません。「+ カテゴリを追加」をクリックするか、ツールバーのボタン、デスクトップショートカット、バンドルのチップをここにドロップしてください。</translation>
+    </message>
   </context>
   <context>
     <name>ImageCombineDialog</name>
@@ -95830,6 +95854,10 @@ SASpro ビルドの結果を再現するにはオフにしてください。</tr
     <message>
       <source>Removes the category and its icons and presets. There is no undo.</source>
       <translation>カテゴリとそのアイコン、プリセットを削除します。元に戻すことはできません。</translation>
+    </message>
+    <message>
+      <source>Delete this category. If it has icons, you are asked first.</source>
+      <translation>このカテゴリを削除します。アイコンがある場合は、先に確認が表示されます。</translation>
     </message>
   </context>
   <context>

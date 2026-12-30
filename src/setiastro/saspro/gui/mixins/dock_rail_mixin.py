@@ -69,6 +69,7 @@ _DEFAULT_RAIL_PLAN = [
     ("right",  "header_dock"),
     ("right",  "layers_dock"),
     ("right",  "resource_monitor_dock"),
+    ("right",  "icon_table_dock"),
     ("bottom", "system_log_dock"),   # the Console / Status panel is merged into it
     ("bottom", "status_log_dock"),
 ]
@@ -91,6 +92,7 @@ _PANEL_ICON_FILES: dict[str, str] = {
     "StatusLogDock":       "stackingpanel",   # "Stacking Log"
     "WindowShelfDock":     "minimizedpanel",  # "Minimized Views"
     "MinimapDock":         "minimappanel",
+    "IconTableDock":       "icontablepanel",
     # Titles are translated, so the title keywords below only match in
     # English; these two are matched by objectName too.
     "SystemLogDock":       "systempanel",     # "System Log"

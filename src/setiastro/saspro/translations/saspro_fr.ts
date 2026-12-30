@@ -5638,6 +5638,10 @@ Les outils que vous avez ajoutés sont retirés, ceux que vous avez retirés rev
       <source>Checking AI models and data libraries...</source>
       <translation>Vérification des modèles d'IA et des bibliothèques de données...</translation>
     </message>
+    <message>
+      <source>Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, sorted into your own categories</source>
+      <translation>Table d'icônes de fonctions: vos outils, raccourcis, scripts et puces de groupes dans un seul panneau, classés dans vos propres catégories</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -59605,6 +59609,26 @@ Les catégories seront conservées.  Les tables enregistrées ne sont pas affect
       <source>Chips</source>
       <translation>Puces</translation>
     </message>
+    <message>
+      <source>Move to Main Window</source>
+      <translation>Déplacer vers la fenêtre principale</translation>
+    </message>
+    <message>
+      <source>Move to Secondary Window</source>
+      <translation>Déplacer vers la fenêtre secondaire</translation>
+    </message>
+    <message>
+      <source>Put this panel back in the main window.</source>
+      <translation>Ramener ce panneau dans la fenêtre principale.</translation>
+    </message>
+    <message>
+      <source>Put this panel in the Secondary Panel Window, for example on another screen (View → Open Secondary Panel Window).</source>
+      <translation>Placer ce panneau dans la fenêtre de panneaux secondaire, par exemple sur un autre écran (Vue → Ouvrir la fenêtre de panneaux secondaire).</translation>
+    </message>
+    <message>
+      <source>No categories yet. Click “+ Add Category”, or drop a toolbar button, a desktop shortcut or a bundle chip here.</source>
+      <translation>Aucune catégorie pour le moment. Cliquez sur « + Ajouter une catégorie », ou déposez ici un bouton de barre d'outils, un raccourci bureau ou une puce de groupe.</translation>
+    </message>
   </context>
   <context>
     <name>ImageCombineDialog</name>
@@ -96830,6 +96854,10 @@ les résultats des versions de SASpro antérieures à la refonte de CLAHE.</tran
     <message>
       <source>Removes the category and its icons and presets. There is no undo.</source>
       <translation>Supprime la catégorie, ses icônes et ses préréglages. Impossible d'annuler.</translation>
+    </message>
+    <message>
+      <source>Delete this category. If it has icons, you are asked first.</source>
+      <translation>Supprimer cette catégorie. Si elle contient des icônes, une confirmation vous est demandée.</translation>
     </message>
   </context>
   <context>

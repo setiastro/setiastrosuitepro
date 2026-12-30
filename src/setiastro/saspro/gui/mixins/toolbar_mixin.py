@@ -39,7 +39,7 @@ from setiastro.saspro.resources import (
     nbtorgb_path, freqsep_path, multiscale_decomp_path, contsub_path, halo_path, cosmic_path, nbi_path, slap_path,satchroma_path, fx_path,
     satellite_path, imagecombine_path, hdrcomposition_path, wims_path, wimi_path, linearfit_path, snr_path,
     debayer_path, aberration_path, functionbundles_path, viewbundles_path, planetarystacker_path,syqon_path,rcastro_path,sssc_path,
-    workflowassistant_path, runworkflow_path,
+    workflowassistant_path, runworkflow_path, icontable_path,
     selectivecolor_path, selectivelum_path, rgbalign_path, planetprojection_path, clonestampicon_path, finderchart_path,magnitude_path, cosmeticcorrection_path,
     bandingblaster_path,
 )
@@ -420,6 +420,7 @@ class ToolbarMixin:
 
         tb_bundle.addAction(self.act_view_bundles)
         tb_bundle.addAction(self.act_function_bundles)
+        tb_bundle.addAction(self.act_icon_table)
         # The workflow tools, so All Tools has every tool Essentials can reach
         # (Workflow Assistant was only in the menu and the Start Panel). A
         # saved Bundles order without them puts them at the end.
@@ -1550,8 +1551,11 @@ class ToolbarMixin:
         self.act_exit.setMenuRole(QAction.MenuRole.QuitRole)
         self.act_exit.triggered.connect(self._on_exit)
 
-        self.act_icon_table = QAction(self.tr("Function Icon Table"), self)
-        self.act_icon_table.setStatusTip(self.tr("Open the categorised process icon panel"))
+        self.act_icon_table = QAction(QIcon(icontable_path), self.tr("Function Icon Table"), self)
+        self.act_icon_table.setToolTip(self.tr(
+            "Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, "
+            "sorted into your own categories"))
+        self.act_icon_table.setStatusTip(self.act_icon_table.toolTip())
         self.act_icon_table.triggered.connect(self._open_icon_table)
 
         self.act_open_panel_host = QAction(self.tr("Open Secondary Panel Window"), self)
@@ -2577,6 +2581,7 @@ class ToolbarMixin:
         reg("rcastro", self.act_rcastro)
         reg("view_bundles", self.act_view_bundles)
         reg("function_bundles", self.act_function_bundles)
+        reg("icon_table", self.act_icon_table)
         reg("workflows", self.act_workflows)
         reg("run_workflow", self.act_mini_workflows)
         reg("file_associations", self.act_file_associations)

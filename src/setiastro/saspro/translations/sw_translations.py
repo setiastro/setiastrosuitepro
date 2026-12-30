@@ -28529,3 +28529,24 @@ _ADDITIONS_2026_12_29_CC5_LITE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_29_CC5_LITE.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-30: Function Icon Table as a panel (second window button, category delete button, toolbar tip).
+_ADDITIONS_2026_12_30_ICON_TABLE = {
+    'IconTablePanel': {
+        'Move to Main Window': 'Hamishia kwenye Dirisha Kuu',
+        'Move to Secondary Window': 'Hamishia kwenye Dirisha la Pili',
+        'Put this panel back in the main window.': 'Rudisha paneli hii kwenye dirisha kuu.',
+        'Put this panel in the Secondary Panel Window, for example on another screen (View → Open Secondary Panel Window).': 'Weka paneli hii kwenye Dirisha la Paneli la Pili, kwa mfano kwenye skrini nyingine (Angalia → Fungua Dirisha la Paneli la Pili).',
+        'No categories yet. Click “+ Add Category”, or drop a toolbar button, a desktop shortcut or a bundle chip here.': 'Bado hakuna kategoria. Bofya “+ Ongeza Kategoria”, au dondosha hapa kitufe cha upau wa zana, njia ya mkato ya eneo-kazi au chip ya kifurushi.',
+    },
+    '_CategoryHeader': {
+        'Delete this category. If it has icons, you are asked first.': 'Futa kategoria hii. Ikiwa ina ikoni, utaulizwa kwanza.',
+    },
+    'AstroSuiteProMainWindow': {
+        'Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, sorted into your own categories': 'Jedwali la Ikoni za Vitendakazi: zana zako, njia za mkato, hati na chip za vifurushi katika paneli moja, zikiwa zimepangwa katika kategoria zako mwenyewe',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_30_ICON_TABLE.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

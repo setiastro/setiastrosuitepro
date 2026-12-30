@@ -5638,6 +5638,10 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Checking AI models and data libraries...</source>
       <translation>Перевірка моделей ШІ та бібліотек даних...</translation>
     </message>
+    <message>
+      <source>Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, sorted into your own categories</source>
+      <translation>Таблиця значків функцій: ваші інструменти, ярлики, скрипти та чіпи наборів на одній панелі, розкладені за вашими категоріями</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -59822,6 +59826,26 @@ Categories will be kept.  Saved tables are not affected — you can restore them
       <source>Chips</source>
       <translation>Чіпи</translation>
     </message>
+    <message>
+      <source>Move to Main Window</source>
+      <translation>Перемістити в головне вікно</translation>
+    </message>
+    <message>
+      <source>Move to Secondary Window</source>
+      <translation>Перемістити в додаткове вікно</translation>
+    </message>
+    <message>
+      <source>Put this panel back in the main window.</source>
+      <translation>Повернути цю панель у головне вікно.</translation>
+    </message>
+    <message>
+      <source>Put this panel in the Secondary Panel Window, for example on another screen (View → Open Secondary Panel Window).</source>
+      <translation>Помістити цю панель у додаткове вікно панелей, наприклад на іншому екрані (Вигляд → Відкрити додаткове вікно панелей).</translation>
+    </message>
+    <message>
+      <source>No categories yet. Click “+ Add Category”, or drop a toolbar button, a desktop shortcut or a bundle chip here.</source>
+      <translation>Категорій ще немає. Натисніть «+ Додати категорію» або перетягніть сюди кнопку панелі інструментів, ярлик робочого столу чи чіп набору.</translation>
+    </message>
   </context>
   <context>
     <name>ImageCombineDialog</name>
@@ -97082,6 +97106,10 @@ results from SASpro builds before the CLAHE rework.</source>
     <message>
       <source>Removes the category and its icons and presets. There is no undo.</source>
       <translation>Видаляє категорію разом з її значками й пресетами. Скасувати неможливо.</translation>
+    </message>
+    <message>
+      <source>Delete this category. If it has icons, you are asked first.</source>
+      <translation>Видалити цю категорію. Якщо в ній є значки, спершу з'явиться запит.</translation>
     </message>
   </context>
   <context>

@@ -508,7 +508,8 @@ class AstroSuiteProMainWindow(
         self._stats_timer.timeout.connect(self._update_usage_stats)
         self._stats_timer.start(60000)  # Update every minute
         self._shutting_down = False
-        self._icon_table = None
+        self._icon_table = None          # the IconTablePanel in icon_table_dock
+        self.icon_table_dock = None
         self.dock_host = None
         
         from setiastro.saspro.doc_manager import DocManager
@@ -748,6 +749,7 @@ class AstroSuiteProMainWindow(
         self._init_menubar()
         self._init_toolbar()
         self._install_command_search()
+        self._init_icon_table_dock()
         self._init_dock_rails() 
 
         # Keep explorer in sync
@@ -896,8 +898,10 @@ class AstroSuiteProMainWindow(
         s = self.settings
         k = self._mw_key()
         if s.value(f"{k}/dock_host/active", False, type=bool):
+            # Only this: sending the default panels again as well put each one
+            # back on its default edge and reopened the closed ones.
             self.restore_dock_host_state()
-            self._send_default_docks_to_host()
+        self._restore_icon_table()
 
         self._start_panel = None
         try:
@@ -1062,7 +1066,6 @@ class AstroSuiteProMainWindow(
         if s.value(f"{self._mw_key()}/dock_host/active", False, type=bool):
             try:
                 self.restore_dock_host_state()
-                self._send_default_docks_to_host()
             except Exception as e:
                 print(f"[layout] second window: {e}")
         try:
@@ -1082,8 +1085,7 @@ class AstroSuiteProMainWindow(
             self.mdi.viewport().update()
         except Exception as e:
             print(f"[layout] theme/background: {e}")
-        if s.value("icon_table/visible", False, type=bool):
-            self._restore_icon_table_if_needed()
+        self._restore_icon_table()
         # Save now, so a crash before the next normal close keeps the choice.
         try:
             self.save_main_window_state()
@@ -1095,8 +1097,8 @@ class AstroSuiteProMainWindow(
 
     def _close_icon_table(self):
         try:
-            if getattr(self, "_icon_table", None) is not None:
-                self._icon_table.close()
+            if self.icon_table_dock is not None:
+                self.icon_table_dock.close()
         except Exception:
             pass
 
@@ -2840,28 +2842,31 @@ class AstroSuiteProMainWindow(
         return self.settings.value("paths/starnet", "", type=str)
 
     def _open_icon_table(self):
-        from setiastro.saspro.icon_table import IconTablePanel
-        if self._icon_table is None:
-            self._icon_table = IconTablePanel(self, self.shortcuts, parent=self)
-            self._icon_table.restore_window_state()
-        self._icon_table.show()
-        self._icon_table.raise_()
-        self._icon_table.activateWindow()
+        """Show the Function Icon Table, wherever it lives."""
+        dock = self.icon_table_dock
+        if dock is None:
+            return
+        dock.show()
+        if self._dock_is_in_host(dock) and not dock.isFloating():
+            self._show_dock_host()
+        dock.raise_()
+        if dock.isFloating():
+            dock.activateWindow()
 
-    def _restore_icon_table_if_needed(self):
-        """Called on startup if the icon table was open at last shutdown."""
+    def _restore_icon_table(self):
+        """After a saved layout was restored: the Function Icon Table open or
+        closed as the user left it."""
+        dock = self.icon_table_dock
+        if dock is None:
+            return
         try:
-            from setiastro.saspro.icon_table import open_icon_table
-            # open_icon_table constructs the panel; its restore_window_state()
-            # picks up saved geometry before we show it.
-            if self._icon_table is None:
-                from setiastro.saspro.icon_table import IconTablePanel
-                self._icon_table = IconTablePanel(self, self.shortcuts, parent=self)
-                self._icon_table.restore_window_state()
-            self._icon_table.show()
-            self._icon_table.raise_()
-        except Exception:
-            pass
+            from setiastro.saspro.gui.mixins.dock_mixin import _dock_open_in_state
+            st = self.settings.value(f"{self._mw_key()}/state", None)
+            known = (self._dock_is_in_host(dock)
+                     or (st is not None and _dock_open_in_state(st, dock.objectName()) is not None))
+            dock.restore_open_state(known)
+        except Exception as e:
+            print(f"[layout] Function Icon Table: {e}")
 
     def _unwrap_history_doc(self, d):
         """
@@ -9814,46 +9819,10 @@ class AstroSuiteProMainWindow(
         open_remove_pedestal_dialog(self)
 
     def _open_statistical_stretch_with_preset(self, preset: dict):
-        """
-        Open the Statistical Stretch dialog and prefill its controls from preset.
-        """
-        sw = self.mdi.activeSubWindow()
-        if not sw:
-            
-            self._prompt_open_image(self.tr("No image"))
-            return
-
-        doc = sw.widget().document
-        from setiastro.saspro.stat_stretch import StatisticalStretchDialog  # adjust import if needed
-
-        dlg = StatisticalStretchDialog(self, doc)
-
-        # prefill if keys exist (ignore missing keys gracefully)
-        try:
-            if "target_median" in preset:
-                dlg.spin_target.setValue(float(preset["target_median"]))
-            if "linked" in preset:
-                dlg.chk_linked.setChecked(bool(preset["linked"]))
-            if "normalize" in preset:
-                dlg.chk_normalize.setChecked(bool(preset["normalize"]))
-            if "apply_curves" in preset:
-                dlg.chk_curves.setChecked(bool(preset["apply_curves"]))
-            if "curves_boost" in preset:
-                dlg.sld_curves.setValue(int(round(float(preset["curves_boost"]) * 100)))
-            if "match_mode" in preset:
-                dlg._set_match(preset["match_mode"], preset.get("match_reference") or "")
-        except Exception:
-            pass  # never block the dialog if a value is off-type
-
-        try:
-
-            dlg.setWindowIcon(QIcon(statstretch_path))
-        except Exception:
-            pass
-
-        dlg.resize(900, 600)
-        dlg.show()
-
+        """Open the Statistical Stretch dialog with ALL of the preset's settings, as a
+        double-clicked shortcut does (this used to fill in 7 of the 16)."""
+        from setiastro.saspro.stat_stretch import open_stat_stretch_with_preset
+        open_stat_stretch_with_preset(self, preset)
 
     def _apply_stat_stretch_preset_to_doc(self, doc, preset: dict):
         """Headless apply of Statistical Stretch to a SPECIFIC doc — synchronous
@@ -11620,15 +11589,6 @@ class AstroSuiteProMainWindow(
     def on_fade_in_complete(self):
         """Called when main window fade-in is finished."""
         self._fade_in_complete = True
-        # If the icon table was open at last shutdown, re-open it in place.
-        try:
-            from PyQt6.QtCore import QSettings
-            if QSettings().value("icon_table/visible", False, type=bool):
-                # Slight delay so fade + monitor come up first — same pattern
-                # you use for the resource monitor above.
-                QTimer.singleShot(500, self._restore_icon_table_if_needed)
-        except Exception:
-            pass        
         # (The resource monitor is a docked panel now; it appears with the rest
         # of the layout via restoreState — no deferred overlay show needed.)
 
@@ -11720,15 +11680,6 @@ class AstroSuiteProMainWindow(
         # Save dock host state
         try:
             self.save_dock_host_state()
-        except Exception:
-            pass
-        # Persist icon-table geometry + visibility so it re-opens
-        # where the user last left it.
-        try:
-            if getattr(self, "_icon_table", None) is not None:
-                # Saves whether the user has it open, not isVisible(): a quit
-                # may already have hidden it (see save_window_state).
-                self._icon_table.save_window_state()
         except Exception:
             pass
         s.sync()

@@ -298,6 +298,7 @@ class Icons:
     DEBAYER = property(lambda self: _resource_path('debayer.png'))
     FUNCTION_BUNDLES = property(lambda self: _resource_path('functionbundle.png'))
     VIEW_BUNDLES = property(lambda self: _resource_path('viewbundle.png'))
+    ICON_TABLE = property(lambda self: _resource_path('icontable.png'))
     FINDER_CHART = property(lambda self: _resource_path('finderchart.png'))
     SYQON_PRISM = property(lambda self: _resource_path('prism.png'))
     SYQON_AXIOM = property(lambda self: _resource_path('axiom.png'))
@@ -307,6 +308,7 @@ class Icons:
     PANEL_CONSOLE   = property(lambda self: _resource_path('consolepanel.png'))
     PANEL_EXPLORER  = property(lambda self: _resource_path('explorerpanel.png'))
     PANEL_HEADER    = property(lambda self: _resource_path('headerpanel.png'))
+    PANEL_ICONTABLE = property(lambda self: _resource_path('icontablepanel.png'))
     PANEL_LAYERS    = property(lambda self: _resource_path('layerspanel.png'))
     PANEL_MINIMAP   = property(lambda self: _resource_path('minimappanel.png'))
     PANEL_MINIMIZED = property(lambda self: _resource_path('minimizedpanel.png'))
@@ -518,6 +520,7 @@ _LEGACY_ICON_MAP = {
     'functionbundles_path': 'functionbundle.png',
     'planetarystacker_path': 'planetarystacker.png',
     'viewbundles_path': 'viewbundle.png',
+    'icontable_path': 'icontable.png',
     'workflowassistant_path': 'workflowassistant.png',
     'runworkflow_path': 'runworkflow.png',
     'selectivecolor_path': 'selectivecolor.png',

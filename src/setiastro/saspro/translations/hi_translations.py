@@ -28362,3 +28362,24 @@ _ADDITIONS_2026_12_29_CC5_LITE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_29_CC5_LITE.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-30: Function Icon Table as a panel (second window button, category delete button, toolbar tip).
+_ADDITIONS_2026_12_30_ICON_TABLE = {
+    'IconTablePanel': {
+        'Move to Main Window': 'मुख्य विंडो में ले जाएँ',
+        'Move to Secondary Window': 'द्वितीयक विंडो में ले जाएँ',
+        'Put this panel back in the main window.': 'इस पैनल को वापस मुख्य विंडो में रखें।',
+        'Put this panel in the Secondary Panel Window, for example on another screen (View → Open Secondary Panel Window).': 'इस पैनल को द्वितीयक पैनल विंडो में रखें, उदाहरण के लिए किसी दूसरी स्क्रीन पर (दृश्य → द्वितीयक पैनल विंडो खोलें)।',
+        'No categories yet. Click “+ Add Category”, or drop a toolbar button, a desktop shortcut or a bundle chip here.': 'अभी कोई श्रेणी नहीं है। “+ श्रेणी जोड़ें” पर क्लिक करें, या कोई टूलबार बटन, डेस्कटॉप शॉर्टकट या बंडल चिप यहाँ छोड़ें।',
+    },
+    '_CategoryHeader': {
+        'Delete this category. If it has icons, you are asked first.': 'इस श्रेणी को हटाएँ। यदि इसमें आइकन हैं, तो पहले आपसे पूछा जाएगा।',
+    },
+    'AstroSuiteProMainWindow': {
+        'Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, sorted into your own categories': 'फ़ंक्शन आइकन तालिका: आपके टूल, शॉर्टकट, स्क्रिप्ट और बंडल चिप एक ही पैनल में, आपकी अपनी श्रेणियों में व्यवस्थित',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_30_ICON_TABLE.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

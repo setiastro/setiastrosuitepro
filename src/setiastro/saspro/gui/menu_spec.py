@@ -77,7 +77,7 @@ MENU_CONTENTS: dict[str, List[str]] = {
         "act_multiscale_decomp", "act_narrowband_integration",
         "act_narrowband_normalization", "act_nbtorgb", "act_ppp",
         "act_selective_color", "act_selective_lum", "act_slap_toolkit",
-        "act_view_bundles", "act_function_bundles",
+        "act_view_bundles", "act_function_bundles", "act_icon_table",
         "act_planet_projection", "act_flythrough",
         # Header Mods & Misc was a top-level menu until 2.1.
         "act_acv_exporter", "act_astrobin_exporter", "act_batch_convert",
@@ -199,7 +199,7 @@ SUBMENUS: dict[str, List[Tuple[str, List[str]]]] = {
             "act_planet_projection", "act_flythrough",
         ]),
         (QT_TRANSLATE_NOOP("AstroSuiteProMainWindow", "Bundles"), [
-            "act_view_bundles", "act_function_bundles",
+            "act_view_bundles", "act_function_bundles", "act_icon_table",
         ]),
         (HEADER_MISC_LABEL, [
             "act_acv_exporter", "act_astrobin_exporter", "act_batch_convert",

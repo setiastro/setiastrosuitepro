@@ -5347,6 +5347,10 @@ Zana ulizoongeza zitaondolewa, ulizoondoa zitarudi, na mpangilio utakuwa wa chag
       <source>Checking AI models and data libraries...</source>
       <translation>Inaangalia modeli za AI na maktaba za data...</translation>
     </message>
+    <message>
+      <source>Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, sorted into your own categories</source>
+      <translation>Jedwali la Ikoni za Vitendakazi: zana zako, njia za mkato, hati na chip za vifurushi katika paneli moja, zikiwa zimepangwa katika kategoria zako mwenyewe</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -59090,6 +59094,26 @@ Kategoria zitabaki.  Majedwali yaliyohifadhiwa hayaathiriwi — unaweza kuyareje
       <source>Chips</source>
       <translation>Chip</translation>
     </message>
+    <message>
+      <source>Move to Main Window</source>
+      <translation>Hamishia kwenye Dirisha Kuu</translation>
+    </message>
+    <message>
+      <source>Move to Secondary Window</source>
+      <translation>Hamishia kwenye Dirisha la Pili</translation>
+    </message>
+    <message>
+      <source>Put this panel back in the main window.</source>
+      <translation>Rudisha paneli hii kwenye dirisha kuu.</translation>
+    </message>
+    <message>
+      <source>Put this panel in the Secondary Panel Window, for example on another screen (View → Open Secondary Panel Window).</source>
+      <translation>Weka paneli hii kwenye Dirisha la Paneli la Pili, kwa mfano kwenye skrini nyingine (Angalia → Fungua Dirisha la Paneli la Pili).</translation>
+    </message>
+    <message>
+      <source>No categories yet. Click “+ Add Category”, or drop a toolbar button, a desktop shortcut or a bundle chip here.</source>
+      <translation>Bado hakuna kategoria. Bofya “+ Ongeza Kategoria”, au dondosha hapa kitufe cha upau wa zana, njia ya mkato ya eneo-kazi au chip ya kifurushi.</translation>
+    </message>
   </context>
   <context>
     <name>ImageCombineDialog</name>
@@ -96315,6 +96339,10 @@ matokeo kutoka matoleo ya SASpro kabla ya CLAHE kufanyiwa upya.</translation>
     <message>
       <source>Removes the category and its icons and presets. There is no undo.</source>
       <translation>Huondoa kategoria pamoja na ikoni na presets zake. Hakuna kutendua.</translation>
+    </message>
+    <message>
+      <source>Delete this category. If it has icons, you are asked first.</source>
+      <translation>Futa kategoria hii. Ikiwa ina ikoni, utaulizwa kwanza.</translation>
     </message>
   </context>
   <context>

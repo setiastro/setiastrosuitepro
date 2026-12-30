@@ -5638,6 +5638,10 @@ Se quitan las herramientas que usted añadió, vuelven las que quitó y el orden
       <source>Checking AI models and data libraries...</source>
       <translation>Comprobando los modelos de IA y las bibliotecas de datos...</translation>
     </message>
+    <message>
+      <source>Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, sorted into your own categories</source>
+      <translation>Tabla de iconos de funciones: sus herramientas, accesos directos, scripts y chips de paquetes en un solo panel, ordenados en sus propias categorías</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -59913,6 +59917,26 @@ Las categorías se conservarán.  Las tablas guardadas no se ven afectadas — p
       <source>Chips</source>
       <translation>Chips</translation>
     </message>
+    <message>
+      <source>Move to Main Window</source>
+      <translation>Mover a la ventana principal</translation>
+    </message>
+    <message>
+      <source>Move to Secondary Window</source>
+      <translation>Mover a la ventana secundaria</translation>
+    </message>
+    <message>
+      <source>Put this panel back in the main window.</source>
+      <translation>Devolver este panel a la ventana principal.</translation>
+    </message>
+    <message>
+      <source>Put this panel in the Secondary Panel Window, for example on another screen (View → Open Secondary Panel Window).</source>
+      <translation>Poner este panel en la ventana de paneles secundaria, por ejemplo en otra pantalla (Ver → Abrir ventana de paneles secundaria).</translation>
+    </message>
+    <message>
+      <source>No categories yet. Click “+ Add Category”, or drop a toolbar button, a desktop shortcut or a bundle chip here.</source>
+      <translation>Aún no hay categorías. Haga clic en “+ Añadir categoría” o suelte aquí un botón de la barra de herramientas, un acceso directo de escritorio o un chip de paquete.</translation>
+    </message>
   </context>
   <context>
     <name>ImageCombineDialog</name>
@@ -97138,6 +97162,10 @@ resultados de versiones de SASpro anteriores a la revisión de CLAHE.</translati
     <message>
       <source>Removes the category and its icons and presets. There is no undo.</source>
       <translation>Quita la categoría con sus iconos y preajustes. No se puede deshacer.</translation>
+    </message>
+    <message>
+      <source>Delete this category. If it has icons, you are asked first.</source>
+      <translation>Eliminar esta categoría. Si contiene iconos, se le preguntará antes.</translation>
     </message>
   </context>
   <context>

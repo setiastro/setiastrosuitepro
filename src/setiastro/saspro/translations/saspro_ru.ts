@@ -5345,6 +5345,10 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Checking AI models and data libraries...</source>
       <translation>Проверка моделей ИИ и библиотек данных...</translation>
     </message>
+    <message>
+      <source>Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, sorted into your own categories</source>
+      <translation>Таблица значков функций: ваши инструменты, ярлыки, скрипты и чипы наборов на одной панели, разложенные по вашим категориям</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -57795,6 +57799,26 @@ Categories will be kept.  Saved tables are not affected — you can restore them
       <source>Chips</source>
       <translation>Чипы</translation>
     </message>
+    <message>
+      <source>Move to Main Window</source>
+      <translation>Переместить в главное окно</translation>
+    </message>
+    <message>
+      <source>Move to Secondary Window</source>
+      <translation>Переместить во вторичное окно</translation>
+    </message>
+    <message>
+      <source>Put this panel back in the main window.</source>
+      <translation>Вернуть эту панель в главное окно.</translation>
+    </message>
+    <message>
+      <source>Put this panel in the Secondary Panel Window, for example on another screen (View → Open Secondary Panel Window).</source>
+      <translation>Поместить эту панель во вторичное окно панелей, например на другом экране (Вид → Открыть вторичное окно панелей).</translation>
+    </message>
+    <message>
+      <source>No categories yet. Click “+ Add Category”, or drop a toolbar button, a desktop shortcut or a bundle chip here.</source>
+      <translation>Категорий пока нет. Нажмите «+ Добавить категорию» или перетащите сюда кнопку панели инструментов, ярлык рабочего стола или чип набора.</translation>
+    </message>
   </context>
   <context>
     <name>ImageCombineDialog</name>
@@ -95175,6 +95199,10 @@ results from SASpro builds before the CLAHE rework.</source>
     <message>
       <source>Removes the category and its icons and presets. There is no undo.</source>
       <translation>Удаляет категорию вместе с ее значками и пресетами. Отменить нельзя.</translation>
+    </message>
+    <message>
+      <source>Delete this category. If it has icons, you are asked first.</source>
+      <translation>Удалить эту категорию. Если в ней есть значки, сначала появится запрос.</translation>
     </message>
   </context>
   <context>

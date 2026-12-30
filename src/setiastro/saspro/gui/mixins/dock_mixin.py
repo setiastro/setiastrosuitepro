@@ -206,6 +206,7 @@ class DockMixin:
             "log_dock",
             "window_shelf",
             "resource_monitor_dock",
+            "icon_table_dock",
         ):
             d = getattr(self, name, None)
             if isinstance(d, QDockWidget):
@@ -416,6 +417,22 @@ class DockMixin:
         # grown, not something every session needs taking up a panel.
         self.minimap_dock.hide()
 
+    def _init_icon_table_dock(self):
+        """The Function Icon Table: tools, shortcuts and bundle chips in the
+        user's own categories. After the toolbar, whose commands its icons
+        come from, and before the rails. Closed until opened."""
+        self.icon_table_dock = self._icon_table = None
+        try:
+            from setiastro.saspro.icon_table import IconTableDock
+            dock = IconTableDock(self, self.shortcuts)
+        except Exception as e:
+            print(f"WARNING: Could not initialize the Function Icon Table: {e}")
+            return
+        self.icon_table_dock = dock
+        self._icon_table = dock.panel
+        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
+        dock.hide()
+
     def _init_resource_monitor_dock(self):
         """Initialize the System Resource Monitor as a standard utility dock."""
         try:
@@ -504,6 +521,7 @@ class DockMixin:
             "log_dock",
             "window_shelf",
             "resource_monitor_dock",
+            "icon_table_dock",
         ):
             d = getattr(self, name, None)
             if isinstance(d, QDockWidget):
@@ -532,6 +550,7 @@ class DockMixin:
             self.tr("System Log"): 20,     # in the merged Console / Status panel's place
             self.tr("Header Viewer"): 30,
             self.tr("Layers"): 40,
+            self.tr("Function Icon Table"): 45,
             self.tr("Window Shelf"): 50,
             self.tr("System Monitor"): 55,
             self.tr("Command Search"): 60,
@@ -768,7 +787,7 @@ class DockMixin:
             pass
 
         try:
-            old_win = dock.window()
+            old_win = self._dock_owner(dock)
             if isinstance(old_win, QMainWindow) and old_win is not self and old_win is not host:
                 old_win.removeDockWidget(dock)
             elif isinstance(old_win, QMainWindow) and old_win is host:
@@ -787,7 +806,7 @@ class DockMixin:
             return
 
         try:
-            old_win = dock.window()
+            old_win = self._dock_owner(dock)
             if isinstance(old_win, QMainWindow) and old_win is not self:
                 old_win.removeDockWidget(dock)
         except Exception:
@@ -798,14 +817,38 @@ class DockMixin:
         self.raise_()
         self.activateWindow()
 
+    @staticmethod
+    def _dock_owner(dock: QDockWidget):
+        """The window a panel belongs to, docked in it or floating off it (a
+        floating panel's window() is the panel itself)."""
+        parent = dock.parent()
+        return parent if isinstance(parent, QMainWindow) else dock.window()
+
     def _dock_is_in_host(self, dock: QDockWidget) -> bool:
         host = getattr(self, "dock_host", None)
         if dock is None or host is None:
             return False
         try:
-            return dock.window() is host
+            return self._dock_owner(dock) is host
         except Exception:
             return False
+
+    def _move_icon_table_to_host(self, to_host: bool):
+        """The Function Icon Table's own button: into the secondary window, or
+        back. The other panels stay where they are."""
+        dock = getattr(self, "icon_table_dock", None)
+        if dock is None:
+            return
+        if to_host:
+            self._move_dock_to_host(dock, Qt.DockWidgetArea.LeftDockWidgetArea)
+        else:
+            self._move_dock_to_main(dock, Qt.DockWidgetArea.RightDockWidgetArea)
+            host = getattr(self, "dock_host", None)
+            if host is not None and not any(self._dock_is_in_host(d) for d in self._all_known_docks()):
+                host.close()           # that was its last panel
+                self.dock_host = None
+        dock.setFloating(False)
+        dock.panel.sync_host_button()
 
     def _send_default_docks_to_host(self):
         host = self._ensure_dock_host()
@@ -829,6 +872,11 @@ class DockMixin:
             (getattr(self, "log_dock", None), Qt.DockWidgetArea.BottomDockWidgetArea),
             (getattr(self, "resource_monitor_dock", None), Qt.DockWidgetArea.RightDockWidgetArea),
         ]
+
+        # Only when it is in use: moving a panel also opens it
+        table = getattr(self, "icon_table_dock", None)
+        if isinstance(table, QDockWidget) and not table.isHidden():
+            mapping.append((table, Qt.DockWidgetArea.LeftDockWidgetArea))
 
         for dock, area in mapping:
             if isinstance(dock, QDockWidget):
@@ -957,6 +1005,9 @@ class DockMixin:
             pre_state = s.value(f"{k}/pre_host_dock_state", None)
             if pre_state is not None and len(pre_state) > 0:
                 self.restoreState(pre_state)
+            # Used up: a later return, of a panel sent on its own, must not
+            # bring this layout back
+            s.remove(f"{k}/pre_host_dock_state")
         except Exception:
             pass
 
