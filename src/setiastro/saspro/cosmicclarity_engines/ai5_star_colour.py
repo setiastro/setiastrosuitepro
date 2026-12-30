@@ -267,7 +267,7 @@ def _workers(n_jobs):
     try:
         import psutil
         free = int(psutil.virtual_memory().available)
-        w = max(w, min(MAX_WORKERS_FAST, n_jobs, cpu, free // BLOCK_BYTES))
+        w = max(1, min(MAX_WORKERS_FAST, n_jobs, cpu, free // BLOCK_BYTES))    # little memory left: fewer than usual
     except Exception:
         pass
     return int(w)

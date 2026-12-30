@@ -502,7 +502,10 @@ class SoftBlendAccum:
         overlap: int,
         border_size: int = 5,
         edge_fade: bool = False,
+        weights_from: "SoftBlendAccum | None" = None,
     ):
+        """weights_from: another accumulator with the same frame, tiling and settings that is given the same
+        tiles; its weights are used (they are the same numbers) instead of a second copy of them."""
         if len(out_shape) == 2:
             H, W = out_shape
             C = 1
@@ -516,7 +519,8 @@ class SoftBlendAccum:
         self.border_size = int(border_size)
         self.edge_fade = bool(edge_fade)
         self.out = np.zeros((self.H, self.W, C), np.float32)
-        self.wsum = np.zeros((self.H, self.W, 1), np.float32)
+        self.own_weights = weights_from is None
+        self.wsum = np.zeros((self.H, self.W, 1), np.float32) if self.own_weights else weights_from.wsum
         self.bw_full = _blend_weights(self.chunk_size, self.overlap)
         self.n_fade = max(1, int(self.overlap) - 2 * int(self.border_size))
 
@@ -543,10 +547,13 @@ class SoftBlendAccum:
             bw = self.bw_full[top:th - bottom, left:tw - right, None]
 
         self.out[rr0:rr0 + ih, cc0:cc0 + iw, :] += inner * bw
-        self.wsum[rr0:rr0 + ih, cc0:cc0 + iw, :] += bw
+        if self.own_weights:
+            self.wsum[rr0:rr0 + ih, cc0:cc0 + iw, :] += bw
 
     def finish(self):
-        np.divide(self.out, np.maximum(self.wsum, 1e-8), out=self.out)
+        np.maximum(self.wsum, 1e-8, out=self.wsum)
+        np.divide(self.out, self.wsum, out=self.out)
+        self.wsum = None
         if self.is_mono:
             return self.out[..., 0]
         return self.out

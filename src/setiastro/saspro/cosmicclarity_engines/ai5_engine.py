@@ -916,12 +916,18 @@ EQ_BG_KINDS = ("sharpen", "denoise")
 
 def _eq_backgrounds(x):
     """x HWC in 0..1 -> (x with equal channel medians, k per channel or None when they already are)."""
-    med = np.median(x.reshape(-1, x.shape[-1]), axis=0).astype(np.float64)
+    from setiastro.saspro.cosmicclarity_engines._fastops import channel_medians, for_rows
+    med = channel_medians(x).astype(np.float64)
     ref = float(med.max())
     if not (ref < 0.5 and ref - float(med.min()) > 1e-6):
         return x, None
     k = ((1.0 - ref) / (1.0 - med)).astype(np.float32)
-    return (1.0 - (1.0 - x) * k).astype(np.float32), k
+    y = np.empty(x.shape, np.float32)
+
+    def band(sl):
+        y[sl] = 1.0 - (1.0 - x[sl]) * k
+    for_rows(band, x.shape[0])
+    return y, k
 
 
 # 0.0 = no-data in SASpro (the border of an uncropped registered stack, a clipped trail). The engines stretch from
@@ -1010,20 +1016,21 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     from setiastro.saspro.cosmicclarity_engines.darkstar_engine import (add_border, remove_border,
                                                                          split_image_into_chunks_with_overlap,
                                                                          SoftBlendAccum)
+    from setiastro.saspro.cosmicclarity_engines._fastops import clip01, for_rows, median_above_min
     t0 = time.time()
     torch = import_torch(prefer_cuda=bool(use_gpu), prefer_xpu=False, prefer_dml=False, status_cb=print)
     dev = ai5_device(torch, use_gpu)                    # CUDA, Apple's GPU (MPS) or the CPU
     a = np.asarray(img, np.float32)
     mono = a.ndim == 2 or a.shape[2] == 1
     x = np.repeat(a.reshape(a.shape[0], a.shape[1], 1), 3, 2) if mono else np.ascontiguousarray(a[..., :3])
-    x = np.clip(x, 0.0, 1.0)                            # both engines clip their input first
+    x = clip01(x)                                       # both engines clip their input first (x may be img itself)
     x, nodata = _fill_nodata(x)                         # 0.0 = no-data stays out of the stretch (NODATA_FILL)
 
     # Each engine's own linear test, stretch and unstretch, so AI4 and AI5 differ only by the network.
     # Sharpen: sharpen_engine (median - min < 0.08, one global min); Dark Star: darkstar_engine (< 0.125,
     # per-channel min). Was the exact inverse + min, unclipped: stretched 1.0 came back as 1 + min (> 1), and
     # the view treats max > 1 as HDR and rescales the whole display (Frank 2026-12-08, hiddengalaxy max 1.051).
-    linear = float(np.median(x - float(np.min(x)))) < {"sharpen": 0.08, "denoise": 0.05}.get(kind, 0.125)
+    linear = median_above_min(x) < {"sharpen": 0.08, "denoise": 0.05}.get(kind, 0.125)
     xs, eq = x, None                                    # xs = what the engine stretches; x stays the image itself
     if linear and not mono and (kind in EQ_BG_KINDS if equalize is None else equalize):
         xs, eq = _eq_backgrounds(x)
@@ -1037,6 +1044,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     else:
         s = x
     s = np.ascontiguousarray(s, np.float32)
+    xs = None                                           # large frames: every whole-frame copy goes as soon as it is used
 
     # passes: (network kind, checkpoint, controls); the optional Correct net runs first, the result feeds the next
     passes = [("sharpen", pre, (0.0, 0.0, 1.0))] if (pre and kind == "sharpen") else []
@@ -1065,16 +1073,22 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     ran = []                                            # per pass: what its net ran on
     given_cache = []
 
+    def own_units(g):                                   # Sharpen: from the net's stretch to the image's, over g itself
+        if linear:
+            g = se.unstretch_image_unlinked_rgb(g, meds, mn, False, used_meds=used, target_median=0.25, inplace=True)
+
+        def band(sl):
+            np.clip(g[sl], 0.0, 1.0, out=g[sl])
+            if eq is not None:                          # back to the image's own backgrounds, exactly
+                np.clip(1.0 - (1.0 - g[sl]) / eq, 0.0, 1.0, out=g[sl])
+        for_rows(band, g.shape[0])
+        return g
+
     def sharpen_given():                                # what the Sharpen pass was given, in the image's own units
         if not given_cache:
             g = x                                       # no Correct pass: Sharpen was given the image itself
             if len(passes) > 1:                         # after Correct: its result, brought back like the output
-                g = np.array(s_last_in, np.float32)
-                if linear:
-                    g = se.unstretch_image_unlinked_rgb(g, meds, mn, False, used_meds=used, target_median=0.25)
-                g = np.clip(g, 0.0, 1.0)
-                if eq is not None:
-                    g = np.clip(1.0 - (1.0 - g) / eq, 0.0, 1.0)
+                g = own_units(np.array(s_last_in, np.float32))
             given_cache.append(np.ascontiguousarray(g, np.float32))
         return given_cache[0]
 
@@ -1131,7 +1145,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                         round_x = x
                         x = np.ascontiguousarray(np.clip(np.repeat(r[..., None], 3, 2) if mono else r, 0.0, 1.0),
                                                  np.float32)
-                        linear = float(np.median(x - float(np.min(x)))) < 0.08
+                        linear = median_above_min(x) < 0.08
                         xs, eq = x, None
                         if linear and not mono and (kind in EQ_BG_KINDS if equalize is None else equalize):
                             xs, eq = _eq_backgrounds(x)
@@ -1140,12 +1154,15 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                         else:
                             s = x
                         s = np.ascontiguousarray(s, np.float32)
+                        xs = None
                         s_last_in = s
                         given_cache[:] = [x]            # ... and that image is what Sharpen was given
                         want_light = bool(star_light) and linear
                         want_heads = (bool(star_colour) and not mono) or want_light
                     del r, g
                 round_note = ", round-stars step: " + ar.note(round_k, r_n, r_med)
+            if kind == "sharpen" and len(passes) > 1:
+                x = None                                # from here only the image Sharpen is given is read
             if kind == "sharpen" and (spike_rule or (want_heads and len(passes) > 1)):
                 given_job = threading.Thread(target=given_early, name="ai5-given", daemon=True)
                 given_job.start()
@@ -1169,9 +1186,13 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                 chunks = _dn_tiles(b, chunk)
             else:
                 b = add_border(s_in if modes else s, BORDER)
+                if kind == "sharpen":                   # the bordered copy holds the same pixels: keep one of them
+                    s_last_in = remove_border(b, BORDER) if p == len(passes) - 1 else None
+                    s = s_in = None
                 chunks = split_image_into_chunks_with_overlap(b, chunk, OVERLAP)
             s_given = s                                 # what this pass is given (s becomes its result)
             want_heads_now = bool(want_heads and pkind == "sharpen")
+            n_chunks = len(chunks)
             graphs = _tile_graphs(torch, dev, net, c, pkind, ort_T, chunks, want_heads_now)
             if dn:
                 dn_acc, dn_wt = _dn_accum_start(b.shape)
@@ -1179,8 +1200,8 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             else:
                 dn_acc = dn_wt = None
                 tile_accum = SoftBlendAccum(b.shape, chunk_size=chunk, overlap=OVERLAP, border_size=BORDER)
-                head_blend = (SoftBlendAccum(b.shape[:2], chunk_size=chunk, overlap=OVERLAP, border_size=BORDER)
-                              if want_heads_now else None)
+                head_blend = (SoftBlendAccum(b.shape[:2], chunk_size=chunk, overlap=OVERLAP, border_size=BORDER,
+                                             weights_from=tile_accum) if want_heads_now else None)
             for k, (tile, i, j) in enumerate(chunks):
                 if cancelled():
                     raise Cancelled("Cancelled.")
@@ -1225,16 +1246,16 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                     if head_blend is not None:
                         head_blend.add(head_tile, i, j)
                 progress(p * n_tiles + k + 1, len(passes) * n_tiles)
+            b = chunks = tile = src = tp = t = y = head_tile = None     # (the tiles are views: they hold all of b)
             step("stitch")
             if dn:
                 s = dn_acc / dn_wt
                 del dn_acc, dn_wt
             else:
-                s = remove_border(tile_accum.finish(), BORDER)
-                del tile_accum
+                s = remove_border(tile_accum.finish(), BORDER)      # (leaves the weights as head_blend needs them)
                 if head_blend is not None:
                     star_heads.append(remove_border(head_blend.finish(), BORDER))
-                    del head_blend
+                del tile_accum, head_blend
             if modes:
                 mode_out[modes[p]] = s
             elif bright_cores and linear and pkind == "sharpen":
@@ -1266,7 +1287,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             if dev.type == "cuda":
                 torch.cuda.empty_cache()
             mps_empty_cache(torch, dev)
-    out = s
+    out, s = s, None
     gate_map = gate_note = None
     if modes:                                           # in the network's own stretch, before the unstretch
         step("mix")
@@ -1290,22 +1311,28 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     if linear:                                          # the engine's unstretch: the exact inverse, + min, clip
         step("unstretch")
         if kind == "sharpen":
-            out = se.unstretch_image_unlinked_rgb(out, meds, mn, False, used_meds=used, target_median=0.25)
+            pass                                        # own_units, below
         elif kind == "denoise":
             out = de.unstretch_image_unlinked(out, meds, mn, 0.25)
         else:
             out = ds.unstretch_image_unlinked_rgb(out, meds, mn)
-    out = np.clip(out, 0.0, 1.0)
-    if eq is not None:                                  # back to the image's own backgrounds, exactly
-        out = np.clip(1.0 - (1.0 - out) / eq, 0.0, 1.0)
+    if kind == "sharpen":
+        out = own_units(out)                            # over the stitched picture itself
+    else:
+        out = np.clip(out, 0.0, 1.0)
+        if eq is not None:                              # back to the image's own backgrounds, exactly
+            out = np.clip(1.0 - (1.0 - out) / eq, 0.0, 1.0)
     if given_job is not None:
         given_job.join()
+    if given_cache:
+        s_last_in = None
 
     spike_note = ""
     if spike_rule and kind == "sharpen":                # in the image's own units, where a spike's SNR is what it is
         from setiastro.saspro.cosmicclarity_engines import ai5_spikes as sg
         step("spikes")
-        out, _, notes = sg.guard_any(sharpen_given(), np.ascontiguousarray(out, np.float32), linear=linear,
+        out = np.ascontiguousarray(out, np.float32)
+        out, _, notes = sg.guard_any(sharpen_given(), out, linear=linear,
                                      pre=(spike_pre[0] if spike_pre else None))
         spike_pre.clear()
         spike_note = ", far-spike rule: " + "; ".join(notes)
@@ -1314,13 +1341,16 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         from setiastro.saspro.cosmicclarity_engines import ai5_star_colour as sc
         rule = "star_light" if mono else "star_colour"
         step(rule)
-        out, note = sc.keep_colour(sharpen_given(), np.ascontiguousarray(out, np.float32), star_heads[-1],
+        out = np.ascontiguousarray(out, np.float32)
+        out, note = sc.keep_colour(sharpen_given(), out, star_heads[-1],
                                    star_heads[-2] if len(star_heads) > 1 else None, cancelled,
                                    light=want_light, mono=mono, progress=lambda d, t: say(rule, d, t),
                                    top=x[..., 0] if mono else x.max(2))
         if cancelled():
             raise Cancelled("Cancelled.")
         colour_note = (", star light rule: " if mono else ", star colour rule: ") + note
+    star_heads.clear()
+    given_cache.clear()
     if star_light and kind == "sharpen" and not modes and not linear:
         colour_note += ", star light rule: not applied (the image is not linear)"
     if round_k and round_x is not None:                 # ai5_round: the pits Sharpen dug beside the rounded stars
@@ -1352,7 +1382,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     if kind == "darkstar" and head != "out":            # DS6 (head 'out'): the starless image as the net made it
         out = np.minimum(out, x)
     say("finish")
-    out = out.astype(np.float32)
+    out = out.astype(np.float32, copy=kind != "sharpen")     # (Sharpen's is its own array already)
     stars = np.clip(x - out, 0.0, None) if kind == "darkstar" else None
     if nodata is not None:                              # no-data stays no-data
         out[nodata] = 0.0
@@ -1369,7 +1399,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     info = (f"{desc}, {'linear (CC stretch)' if linear else 'stretched'}"
             + (", channel backgrounds equalised for the net" if eq is not None else "")
             + f", {' / '.join(dict.fromkeys(ran))}, "
-            f"{len(chunks)} tiles" + (f" of {chunk} px at half-tile steps" if dn and len(chunks) > 1 else "")
+            f"{n_chunks} tiles" + (f" of {chunk} px at half-tile steps" if dn and n_chunks > 1 else "")
             + f", {time.time() - t0:.0f} s"
             + (", modes (luma / colour share): " + " + ".join(f"{m} {blend[m][0]:.2f} / {blend[m][1]:.2f}" for m in modes)
                if modes else "") + (gate_note or "") + bright_note + band_note + core_note + spike_note + colour_note

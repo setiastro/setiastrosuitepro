@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import os
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -22,7 +23,37 @@ def _pool() -> ThreadPoolExecutor:
 
 
 def _median_of_channel(a: np.ndarray, c: int):
-    return np.median(np.ascontiguousarray(a[..., c]))
+    # its own copy, so the selection may reorder it instead of copying it again
+    return np.median(np.array(a[..., c], order="C"), overwrite_input=True)
+
+
+def for_rows(fn, height: int, rows: int = 256) -> None:
+    """
+    fn(row slice) for every band of rows, on up to 8 threads. For per-pixel
+    steps on a whole frame: the temporaries are band-sized, not frame-sized,
+    and the values are those of one call over all the rows.
+    """
+    bands = [slice(y, min(y + rows, height)) for y in range(0, height, rows)]
+    n = min(8, os.cpu_count() or 1, len(bands))
+    if n <= 1:
+        for s in bands:
+            fn(s)
+        return
+    with ThreadPoolExecutor(n) as ex:
+        for _ in ex.map(fn, bands):         # re-raises a band's exception
+            pass
+
+
+def clip01(a: np.ndarray) -> np.ndarray:
+    """np.clip(a, 0, 1), or a itself (no copy: read only) when it is in range."""
+    if a.size and float(a.min()) >= 0.0 and float(a.max()) <= 1.0:
+        return a
+    return np.clip(a, 0.0, 1.0)
+
+
+def median_above_min(x: np.ndarray) -> float:
+    """float(np.median(x - float(np.min(x)))) with one temporary copy, not two."""
+    return float(np.median(x - float(np.min(x)), overwrite_input=True))
 
 
 def channel_medians(img) -> np.ndarray:
