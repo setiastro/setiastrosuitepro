@@ -9,6 +9,9 @@ line all call these, so the results cannot drift apart. Do not add a second copy
 """
 from __future__ import annotations
 
+import os
+from concurrent.futures import ThreadPoolExecutor
+
 import numpy as np
 
 try:
@@ -249,15 +252,84 @@ def curves_image01(img) -> np.ndarray:
     return arr.astype(np.float32, copy=False)
 
 
+_BAND_ROWS = 128
+
+
+def _run_bands(height: int, fn) -> None:
+    """Call fn(slice) on bands of rows covering `height`, on up to 8 threads.
+    Each band only makes band-sized temporaries, so peak RAM stays close to the
+    result itself instead of several full-frame copies."""
+    bands = [slice(y, min(y + _BAND_ROWS, height)) for y in range(0, height, _BAND_ROWS)]
+    workers = min(8, os.cpu_count() or 1, len(bands))
+    if workers <= 1:
+        for s in bands:
+            fn(s)
+        return
+    with ThreadPoolExecutor(workers) as ex:
+        for _ in ex.map(fn, bands):     # re-raises a band's exception
+            pass
+
+
 def apply_curves(img01: np.ndarray, luts: dict) -> np.ndarray:
     """Every curve in one pass: K, then R/G/B (each composed with K), then
     L*/a*/b*/Chroma in one Lab round trip, then Saturation. A mono image takes K
     and L* (L* through the Lab lightness of the value); the colour curves do not
-    apply to it. Returns a new float32 array in [0, 1] with img01's layout."""
-    out = img01
-    if out.ndim == 3 and out.shape[2] == 1:
-        return apply_curves(out[..., 0], luts)[..., None]
+    apply to it. Returns a new float32 array in [0, 1] with img01's layout.
 
+    Every step is per pixel, so the image is processed in bands of rows."""
+    if img01.ndim == 3 and img01.shape[2] == 1:
+        return apply_curves(img01[..., 0], luts)[..., None]
+    if not (img01.ndim == 2 or (img01.ndim == 3 and img01.shape[2] == 3)):
+        return _apply_curves_block(img01, luts)
+
+    out = np.empty(img01.shape, dtype=np.float32)
+
+    def _band(s):
+        out[s] = _apply_curves_block(img01[s], luts)
+
+    _run_bands(img01.shape[0], _band)
+    return out
+
+
+def mask_scale(mask: np.ndarray) -> float:
+    """What a mask is divided by to read as 0..1: its maximum when above 1."""
+    mx = float(mask.max()) if mask.size else 1.0
+    return mx if mx > 1.0 else 1.0
+
+
+def blend_masked(out: np.ndarray, src: np.ndarray, mask: np.ndarray, scale: float = 1.0) -> np.ndarray:
+    """m*out + (1-m)*src as a new float32 array, m being mask/scale clipped to
+    [0, 1] and sampled (nearest) to out's size. Works in bands of rows and never
+    makes a full-size copy of the mask."""
+    th, tw = out.shape[:2]
+    mh, mw = mask.shape[:2]
+    yi = xi = None
+    if (mh, mw) != (th, tw):
+        yi = np.linspace(0, mh - 1, th).astype(np.int32)
+        xi = np.linspace(0, mw - 1, tw).astype(np.int32)
+    if src.ndim == 2 and out.ndim == 3:
+        src = src[..., None]
+    elif src.ndim == 3 and out.ndim == 2:
+        src = src[..., 0]
+    res = np.empty(out.shape, dtype=np.float32)
+
+    def _band(s):
+        m = mask[s] if yi is None else mask[yi[s][:, None], xi]
+        m = m.astype(np.float32, copy=False)
+        if scale != 1.0:
+            m = m / np.float32(scale)
+        m = np.clip(m, 0.0, 1.0)
+        if out.ndim == 3 and m.ndim == 2:
+            m = m[..., None]
+        res[s] = m * out[s] + (1.0 - m) * src[s]
+
+    _run_bands(th, _band)
+    return res
+
+
+def _apply_curves_block(img01: np.ndarray, luts: dict) -> np.ndarray:
+    """apply_curves on one band of rows (2-D mono or H,W,3)."""
+    out = img01
     if out.ndim == 2:
         lutK = luts.get("K")
         if lutK is not None:
