@@ -95811,6 +95811,10 @@ Requires RC-Astro CLI 2.6.6 or later.</source>
       <source>How strongly BXT sharpens nebula and galaxy detail (everything that is not a star). Higher = sharper.</source>
       <translation>BXT 锐化星云和星系细节（所有非星点内容）的强度。越高 = 越锐利。</translation>
     </message>
+    <message>
+      <source>Only ML5 and later models have this mode.</source>
+      <translation>只有 ML5 及更高版本的模型才有此模式。</translation>
+    </message>
   </context>
   <context>
     <name>_BackgroundNeutralPresetDialog</name>
@@ -98568,6 +98572,10 @@ RC-Astro takes one set or the other, not both.</source>
       <translation>关闭：高频和低频同时调整亮度噪声和颜色噪声。
 开启：用下面的四个滑块分别调整。
 RC-Astro 只接受其中一组，不能两组同时使用。</translation>
+    </message>
+    <message>
+      <source>Only ML3 and later models have this setting.</source>
+      <translation>只有 ML3 及更高版本的模型才有此设置。</translation>
     </message>
   </context>
   <context>

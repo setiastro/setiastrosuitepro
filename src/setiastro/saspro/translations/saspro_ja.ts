@@ -95625,6 +95625,10 @@ RC-Astro CLI 2.6.6 以降が必要です。</translation>
       <source>How strongly BXT sharpens nebula and galaxy detail (everything that is not a star). Higher = sharper.</source>
       <translation>BXT が星雲や銀河のディテール (星以外のすべて) をどれだけ強くシャープにするか。高いほどシャープになります。</translation>
     </message>
+    <message>
+      <source>Only ML5 and later models have this mode.</source>
+      <translation>このモードは ML5 以降のモデルでのみ使用できます。</translation>
+    </message>
   </context>
   <context>
     <name>_BackgroundNeutralPresetDialog</name>
@@ -98382,6 +98386,10 @@ RC-Astro takes one set or the other, not both.</source>
       <translation>オフ: 高周波と低周波で明るさのノイズとカラーノイズをまとめて調整します。
 オン: 下の4つのスライダーで別々に調整します。
 RC-Astro はどちらか一方のセットしか受け付けません。</translation>
+    </message>
+    <message>
+      <source>Only ML3 and later models have this setting.</source>
+      <translation>この設定は ML3 以降のモデルでのみ使用できます。</translation>
     </message>
   </context>
   <context>

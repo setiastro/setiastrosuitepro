@@ -95542,6 +95542,10 @@ RC-Astro CLI 2.6.6 या बाद का आवश्यक है।</transla
       <source>How strongly BXT sharpens nebula and galaxy detail (everything that is not a star). Higher = sharper.</source>
       <translation>BXT नीहारिका और आकाशगंगा विवरण (वह सब कुछ जो तारा नहीं है) को कितनी मज़बूती से शार्पन करता है। अधिक = अधिक तीखा।</translation>
     </message>
+    <message>
+      <source>Only ML5 and later models have this mode.</source>
+      <translation>यह मोड केवल ML5 और उसके बाद के मॉडलों में उपलब्ध है।</translation>
+    </message>
   </context>
   <context>
     <name>_BackgroundNeutralPresetDialog</name>
@@ -98299,6 +98303,10 @@ RC-Astro takes one set or the other, not both.</source>
       <translation>बंद: हाई-फ़्रीक्वेंसी और लो-फ़्रीक्वेंसी चमक और रंग शोर को एक साथ सेट करते हैं।
 चालू: नीचे के चार स्लाइडरों से इन्हें अलग-अलग सेट करें।
 RC-Astro इनमें से केवल एक सेट स्वीकार करता है, दोनों नहीं।</translation>
+    </message>
+    <message>
+      <source>Only ML3 and later models have this setting.</source>
+      <translation>यह सेटिंग केवल ML3 और उसके बाद के मॉडलों में उपलब्ध है।</translation>
     </message>
   </context>
   <context>

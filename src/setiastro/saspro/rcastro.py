@@ -382,6 +382,7 @@ class _ProgressDialog(QDialog):
 
         self._cancel_fn = None   # set by caller to cancel the worker
         self._done = False       # set by mark_done(): the button now closes
+        self.lines: list[str] = []   # the log as written (see _cli_error)
 
     def set_cancel_fn(self, fn):
         """Register the function to call when Cancel is clicked during processing."""
@@ -400,6 +401,7 @@ class _ProgressDialog(QDialog):
         self.btn_cancel.setText(self.tr("Close"))
 
     def append(self, text: str):
+        self.lines.append(text)
         self.log.append(text)
         self.log.ensureCursorVisible()
 
@@ -508,6 +510,73 @@ def _nxt_disjoint_args(args: list) -> list:
 
 
 # ---------------------------------------------------------------------------
+# Options only newer models take. An older one stops with exit code 109, "The
+# following argument was not expected". `rc-astro <product> --json --ml-version N`
+# lists what a model takes; these are from CLI 2.7.0.
+# ---------------------------------------------------------------------------
+_BXT_LP_MIN_ML = 5.0      # --lp
+_NXT_FULL_MIN_ML = 3.0    # --iterations, --frequency-scale, every --denoise* but --denoise
+_NXT_ML3_FLAGS = ("--iterations", "--frequency-scale",
+                  *(f for f in _NXT_BANDS if f != "--denoise"))
+
+
+def _ml_at_least(ver, minimum: float) -> bool:
+    """An unknown version (no list from the CLI) counts as the newest model."""
+    try:
+        return ver is None or float(ver) >= minimum
+    except (TypeError, ValueError):
+        return True
+
+
+def _running_ml_version(panel) -> str | None:
+    """The model a run will use. 'Latest' is the newest one the user's license
+    covers (the CLI lists it first), so it can be an old model too."""
+    return panel._selected_ml_version() or (
+        panel._ml_versions[0] if panel._ml_versions else None)
+
+
+def _cached_ml_versions(key: str) -> list[str]:
+    """The model versions RC-Astro Tools last read from the CLI for a product."""
+    try:
+        import json as _json
+        return list(_json.loads(str(QSettings().value(f"rcastro/{key}_ml_versions", "[]") or "[]")))
+    except Exception:
+        return []
+
+
+def _saved_args_for_model(product: str, args: list, readable: bool) -> tuple[list, str]:
+    """
+    A preset's frozen args without the options its model refuses, and a log
+    line naming them ('' when nothing was refused). Empty args mean: rebuild
+    from the preset's readable params.
+    """
+    versions = _cached_ml_versions(product)
+    ver = versions[0] if versions else None
+    if "--ml-version" in args[:-1]:
+        ver = args[args.index("--ml-version") + 1]
+    if product == "nxt" and not _ml_at_least(ver, _NXT_FULL_MIN_ML):
+        refused = [a for a in args if a in _NXT_ML3_FLAGS]
+        if refused and readable:
+            out = []
+        else:
+            out = [a for i, a in enumerate(args)
+                   if a not in _NXT_ML3_FLAGS[:2]
+                   and not (i and args[i - 1] in _NXT_ML3_FLAGS[:2])]
+    elif product == "bxt" and not _ml_at_least(ver, _BXT_LP_MIN_ML):
+        refused = [a for a in args if a == "--lp"]
+        out = [a for a in args if a != "--lp"]
+        # --lp kept the stars alone; without it the CLI would sharpen them at
+        # its 0.50 default.
+        if refused and "--sharpen-stars" not in out and "--correct-only" not in out:
+            out += ["--sharpen-stars", "0.00"]
+    else:
+        return args, ""
+    if not refused:
+        return args, ""
+    return out, f"Left out {', '.join(refused)}: the ML{ver} model does not take it.\n"
+
+
+# ---------------------------------------------------------------------------
 # Slider helper
 # ---------------------------------------------------------------------------
 
@@ -572,10 +641,11 @@ class _BXTPanel(QWidget):
         # confirmed the CLI supports --lp (via a --help grep).
         self.chk_lunar_planetary = QCheckBox(self.tr("Lunar / planetary mode"))
         self.chk_lunar_planetary.setChecked(False)
-        self.chk_lunar_planetary.setToolTip(self.tr(
+        self._lp_tip = self.tr(
             "For Moon and planet images: sharpens surface detail instead of stars. The star "
             "controls are turned off and Manual Nonstellar PSF is used (2.0 px if left at 0). "
-            "Needs RC-Astro CLI 2.6.6 or later."))
+            "Needs RC-Astro CLI 2.6.6 or later.")
+        self.chk_lunar_planetary.setToolTip(self._lp_tip)
         form.addRow("", self.chk_lunar_planetary)
         self._lp_supported = False
         self.chk_lunar_planetary.setVisible(False)
@@ -583,6 +653,7 @@ class _BXTPanel(QWidget):
         # by the CLI; leaving them enabled would confuse users who moved
         # the sliders and wondered why nothing changed).
         self.chk_lunar_planetary.toggled.connect(self._on_lp_toggled)
+        self.cmb_model.currentIndexChanged.connect(self._on_model_changed)
 
         self.sld_ss  = _form_slider(form, self.tr("Sharpen Stars (0 – 0.7):"),
                                     0.0, 0.7, _BXT_CLI_SHARPEN, decimals=2, scale=100,
@@ -639,6 +710,15 @@ class _BXTPanel(QWidget):
         self.sld_ash.setEnabled(not checked)
         self.sld_sn.setEnabled(not checked)
 
+    def _on_model_changed(self, *_):
+        """Lunar / planetary mode is off and greyed out for a model without it."""
+        ok = _ml_at_least(_running_ml_version(self), _BXT_LP_MIN_ML)
+        if not ok:
+            self.chk_lunar_planetary.setChecked(False)
+        self.chk_lunar_planetary.setEnabled(ok)
+        self.chk_lunar_planetary.setToolTip(
+            self._lp_tip if ok else self.tr("Only ML5 and later models have this mode."))
+
     def _on_lp_toggled(self, checked: bool):
         # LP mode: no stars, so star sharpening + halo adjust + auto-PSF
         # are all invalid.  Nonstellar sharpening still applies (surface
@@ -663,7 +743,8 @@ class _BXTPanel(QWidget):
         nsr_value_flag = "--nonstellar-diameter" if uses_psf_flag else "--nonstellar-radius"
 
         args: list[str] = []
-        lp_on = self._lp_supported and self.chk_lunar_planetary.isChecked()
+        lp_on = (self._lp_supported and self.chk_lunar_planetary.isChecked()
+                 and _ml_at_least(_running_ml_version(self), _BXT_LP_MIN_ML))
 
         if self.chk_correct_only.isChecked():
             # --correct-only pins ansp=true, ash/nsd/sn/ss=0 on the CLI side.
@@ -707,7 +788,7 @@ class _BXTPanel(QWidget):
             if ver:
                 args += ["--ml-version", ver]
 
-        if self._lp_supported and self.chk_lunar_planetary.isChecked():
+        if lp_on:
             args.append("--lp")
 
         return args
@@ -758,6 +839,8 @@ class _BXTPanel(QWidget):
             self.cmb_model.addItems([self.tr("Latest"), self.tr("AI2 (legacy)")])
             self.cmb_model.setCurrentIndex(1 if prev == "2" else 0)
         self.cmb_model.blockSignals(False)
+        # The rebuild was silent, and the same row can now be another model.
+        self._on_model_changed()
 
     # # === SASpro rcastro v5/lp v1 ===
     def set_lp_supported(self, supported: bool):
@@ -809,6 +892,7 @@ class _BXTPanel(QWidget):
         self.chk_lunar_planetary.setChecked(
             bool(s.value("rcastro/bxt_lunar_planetary", False, type=bool)))
         # Sync enabled state after load
+        self._on_model_changed()
         self._on_correct_only_toggled(self.chk_correct_only.isChecked())
 
 # ---------------------------------------------------------------------------
@@ -1008,8 +1092,9 @@ class _NXTPanel(QWidget):
         iter_h.addStretch(1)
         iter_form = QFormLayout()
         iter_form.addRow(self.tr("Iterations (1–5):"), iter_row)
-        _set_tip(self.tr("How many denoise passes NXT makes. More = stronger, slower. Default 2."),
-                 self.sp_iter, iter_form.labelForField(iter_row))
+        self._lbl_iter = iter_form.labelForField(iter_row)
+        self._iter_tip = self.tr("How many denoise passes NXT makes. More = stronger, slower. Default 2.")
+        _set_tip(self._iter_tip, self.sp_iter, self._lbl_iter)
         outer.addLayout(iter_form)
         outer.addStretch(1)
 
@@ -1020,20 +1105,21 @@ class _NXTPanel(QWidget):
         self.chk_split.toggled.connect(self._update_mode)
         self._update_mode()
 
-    def _on_model_changed(self, idx: int):
+    def _on_model_changed(self, *_):
         # Key on the model the item stands for, not its row: only the fallback
         # list has "AI2 (legacy)" at row 1; in the probed list row 1 is the
         # newest model. Models before ML3 have no Intensity/Color or
-        # Frequency modes.
-        ver = self._selected_ml_version()
-        try:
-            is_legacy = ver is not None and float(ver) < 3.0
-        except ValueError:
-            is_legacy = False
-        self.rb_ic.setEnabled(not is_legacy)
-        self.rb_freq.setEnabled(not is_legacy)
-        if is_legacy:
+        # Frequency modes, and no Iterations.
+        full = _ml_at_least(_running_ml_version(self), _NXT_FULL_MIN_ML)
+        self.rb_ic.setEnabled(full)
+        self.rb_freq.setEnabled(full)
+        if not full:
             self.rb_simple.setChecked(True)
+        self.sp_iter.setEnabled(full)
+        self._lbl_iter.setEnabled(full)
+        _set_tip(self._iter_tip if full else
+                 self.tr("Only ML3 and later models have this setting."),
+                 self.sp_iter, self._lbl_iter)
 
     def set_ml_version_supported(self, supported: bool):
         self._ml_supported = supported
@@ -1077,7 +1163,7 @@ class _NXTPanel(QWidget):
             self.cmb_model.setCurrentIndex(1 if prev == "2" else 0)
         self.cmb_model.blockSignals(False)
         # The rebuild was silent, and the same row can now be another model.
-        self._on_model_changed(self.cmb_model.currentIndex())
+        self._on_model_changed()
 
     def _update_mode(self):
         simple = self.rb_simple.isChecked()
@@ -1138,7 +1224,7 @@ class _NXTPanel(QWidget):
                 args += ["--frequency-scale", f"{fs:.1f}"]
 
         it = float(self.sp_iter.value())
-        if abs(it - 2.0) > 0.05:
+        if abs(it - 2.0) > 0.05 and _ml_at_least(_running_ml_version(self), _NXT_FULL_MIN_ML):
             args += ["--iterations", f"{it:.1f}"]
 
         if self._ml_supported:
@@ -1210,6 +1296,7 @@ class _NXTPanel(QWidget):
             self.cmb_model.setCurrentIndex(1)
         else:
             self.cmb_model.setCurrentIndex(int(s.value("rcastro/nxt_ml_version", 0)))
+        self._on_model_changed()
         self._update_mode()
 
 # ---------------------------------------------------------------------------
@@ -1858,6 +1945,7 @@ class RCAstroDialog(QDialog):
                 # The version the picked item stands for ("5", "2", ... or None
                 # for Latest), not "row 1 = AI2": the probed list differs.
                 "ml_version": b._selected_ml_version(),
+                "lunar_planetary": b.chk_lunar_planetary.isChecked(),
                 "zero_is_off": True,   # a 0 here means off (see _BXT_CLI_SHARPEN)
             })
         elif product == "sxt":
@@ -2149,6 +2237,24 @@ def _compute_stars(original: np.ndarray, starless: np.ndarray,
         stars = diff
     return np.clip(stars, 0.0, 1.0)
 
+_EXIT_NOT_LICENSED = 77   # the CLI's own code for it (its README-DEVS.md, section 9)
+
+
+def _cli_error(lines: list[str]) -> str:
+    """What rc-astro said went wrong in a failed run: from its last 'Error:'
+    line on, else its last line (a refused option comes without 'Error:')."""
+    said: list[str] = []
+    for ln in "\n".join(lines).splitlines():
+        ln = ln.strip()
+        if ln.startswith("Command: "):
+            said = []        # everything before it is SASpro's own
+        elif ln and not re.search(r"\d\s*%", ln) and not ln.startswith(
+                ("Initializing", "Run with --help", "Process finished")):
+            said.append(ln)
+    errors = [i for i, ln in enumerate(said) if ln.lower().startswith("error")]
+    return "\n".join(said[errors[-1]:][:4] if errors else said[-1:])
+
+
 def _on_finished(main_dlg, doc, return_code, dlg,
                   input_path, output_path, stars_path,
                   product, is_mono, work_dir, main_window,
@@ -2163,13 +2269,18 @@ def _on_finished(main_dlg, doc, return_code, dlg,
     dlg.append(f"\nProcess finished with return code {return_code}.\n")
 
     if return_code != 0:
+        said = _cli_error(dlg.lines)
+        unlicensed = (return_code == _EXIT_NOT_LICENSED or "not licensed" in said.lower())
+        text = _tr(
+            "{0} failed (return code {1}). The log in the progress window shows what "
+            "rc-astro reported.").format(label, return_code)
         if isinstance(main_dlg, RCAstroDialog):
-            # RC-Astro Tools' own run: offer the license check it would suggest.
+            # RC-Astro Tools' own run: offer the license check, as the advice
+            # only when the license is what failed.
             from setiastro.saspro.widgets.action_prompt import Action, ask_action
-            choice = ask_action(main_dlg, label, _tr(
-                "{0} failed (return code {1}). The log in the progress window shows what "
-                "rc-astro reported.").format(label, return_code), [
-                Action("license", _tr("Check License Status"), "recommended",
+            choice = ask_action(main_dlg, label, f"{text}\n\n{said}".strip(), [
+                Action("license", _tr("Check License Status"),
+                       "recommended" if unlicensed else "neutral",
                        _tr("Opens the Licenses / Activation tab and asks rc-astro whether "
                            "{0} is activated on this computer.").format(label)),
             ], icon="error", cancel_label=_tr("Close"))
@@ -2179,11 +2290,15 @@ def _on_finished(main_dlg, doc, return_code, dlg,
                 dlg.accept()        # the progress window; the license tab takes over
                 main_dlg._show_license_status(product)
             return
-        QMessageBox.critical(main_dlg, label,
-            _tr("{0} failed (return code {1}).\n"
-            "The log in the progress window shows what rc-astro reported.\n\n"
-            "Tip: if it is a license problem, open the Licenses / Activation tab in "
-            "RC-Astro Tools and click Check Status.").format(label, return_code))
+        if unlicensed:
+            text = _tr("{0} failed (return code {1}).\n"
+                "The log in the progress window shows what rc-astro reported.\n\n"
+                "Tip: if it is a license problem, open the Licenses / Activation tab in "
+                "RC-Astro Tools and click Check Status.").format(label, return_code)
+        box = QMessageBox(QMessageBox.Icon.Critical, label, f"{text}\n\n{said}".strip(),
+                          QMessageBox.StandardButton.Ok, main_dlg)
+        box.setTextFormat(Qt.TextFormat.PlainText)   # rc-astro writes "<code>"
+        box.exec()
         _cleanup()
         dlg.mark_done()
         return
@@ -2526,6 +2641,7 @@ def _apply_bxt_preset(panel: _BXTPanel, p: dict):
             else:
                 # Legacy 2-item combo — accepts both int 2 and str "2"
                 panel.cmb_model.setCurrentIndex(1 if _vs == "2" else 0)
+    panel._on_model_changed()   # the model may not have changed, only its settings
 
 def _apply_sxt_preset(panel: _SXTPanel, p: dict):
     if "stars" in p:
@@ -2597,6 +2713,7 @@ def _apply_nxt_preset(panel: _NXTPanel, p: dict):
                     panel.cmb_model.setCurrentIndex(0)
             else:
                 panel.cmb_model.setCurrentIndex(1 if _vs == "2" else 0)
+    panel._on_model_changed()
     panel._update_mode()   # sync enabled-state after mode + sliders set
 
 
@@ -2674,22 +2791,17 @@ def run_rcastro_via_preset(main, preset: dict | None = None, *, doc=None):
     if product == "nxt" and _nxt_overlapping(args):
         args = [] if "nxt_mode" in p else _nxt_disjoint_args(args)
 
+    # Presets saved before 2026-12-30 could freeze an option their model refuses.
+    args, left_out = _saved_args_for_model(product, args, "nxt_mode" in p)
+
     # Re-build args from stored human-readable params if args list is empty
     if not args:
-        tmp_s = QSettings()
-
-        def _probed_versions(key):
-            # The version list RC-Astro Tools cached, so a preset's ml_version
-            # ("4", "3.1", ...) maps to its item, as in RCAstroPresetDialog.
-            try:
-                import json as _json
-                return list(_json.loads(str(tmp_s.value(f"rcastro/{key}_ml_versions", "[]") or "[]")))
-            except Exception:
-                return []
-
+        # The cached version list, so a preset's ml_version ("4", "3.1", ...)
+        # maps to its item, as in RCAstroPresetDialog.
         if product == "bxt":
             panel = _BXTPanel()
-            panel.set_ml_versions(_probed_versions("bxt"))
+            panel.set_ml_versions(_cached_ml_versions("bxt"))
+            panel.set_lp_supported(bool(s.value("rcastro/bxt_lp_supported", False, type=bool)))
             _apply_bxt_preset(panel, p)
             panel.set_ml_version_supported(True)
             args = panel.build_args()
@@ -2698,7 +2810,7 @@ def run_rcastro_via_preset(main, preset: dict | None = None, *, doc=None):
             args = panel.build_args()
         elif product == "nxt":
             panel = _NXTPanel()
-            panel.set_ml_versions(_probed_versions("nxt"))
+            panel.set_ml_versions(_cached_ml_versions("nxt"))
             _apply_nxt_preset(panel, p)
             panel.set_ml_version_supported(True)
             args = panel.build_args()
@@ -2759,6 +2871,8 @@ def run_rcastro_via_preset(main, preset: dict | None = None, *, doc=None):
     dlg.set_stage(_tr("Running {0} headlessly…").format(label))
     if engine != requested:
         dlg.append(f"Device '{requested}' is not available on this computer; using '{engine}'.\n")
+    if left_out:
+        dlg.append(left_out)
     dlg.append("Command: " + " ".join(cmd) + "\n")
 
     worker = _RCAstroWorker(cmd, cwd=work_dir)

@@ -96660,6 +96660,10 @@ Requires RC-Astro CLI 2.6.6 or later.</source>
       <source>How strongly BXT sharpens nebula and galaxy detail (everything that is not a star). Higher = sharper.</source>
       <translation>مدى قوة توضيح BXT لتفاصيل السدم والمجرات (كل ما ليس نجماً). أعلى = أوضح.</translation>
     </message>
+    <message>
+      <source>Only ML5 and later models have this mode.</source>
+      <translation>هذا الوضع متاح فقط في نماذج ML5 والأحدث.</translation>
+    </message>
   </context>
   <context>
     <name>_BackgroundNeutralPresetDialog</name>
@@ -99417,6 +99421,10 @@ RC-Astro takes one set or the other, not both.</source>
       <translation>إيقاف: الترددات العالية والترددات المنخفضة تضبطان ضوضاء السطوع واللون معًا.
 تشغيل: اضبطهما بشكل منفصل باستخدام أشرطة التمرير الأربعة أدناه.
 يقبل RC-Astro مجموعة واحدة فقط، وليس الاثنتين.</translation>
+    </message>
+    <message>
+      <source>Only ML3 and later models have this setting.</source>
+      <translation>هذا الإعداد متاح فقط في نماذج ML3 والأحدث.</translation>
     </message>
   </context>
   <context>

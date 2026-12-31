@@ -96110,6 +96110,10 @@ Inahitaji RC-Astro CLI 2.6.6 au baadaye.</translation>
       <source>How strongly BXT sharpens nebula and galaxy detail (everything that is not a star). Higher = sharper.</source>
       <translation>Nguvu ambayo BXT hunoa undani wa nebula na galaksi (kila kitu kisicho nyota). Juu = kali zaidi.</translation>
     </message>
+    <message>
+      <source>Only ML5 and later models have this mode.</source>
+      <translation>Ni modeli za ML5 na za baadaye pekee zilizo na hali hii.</translation>
+    </message>
   </context>
   <context>
     <name>_BackgroundNeutralPresetDialog</name>
@@ -98938,6 +98942,10 @@ RC-Astro takes one set or the other, not both.</source>
       <translation>Imezimwa: Masafa ya juu na Masafa ya chini huweka kelele ya mwangaza na ya rangi pamoja.
 Imewashwa: ziweke kando kwa vitelezi vinne vilivyo chini.
 RC-Astro hukubali seti moja au nyingine, si zote mbili.</translation>
+    </message>
+    <message>
+      <source>Only ML3 and later models have this setting.</source>
+      <translation>Ni modeli za ML3 na za baadaye pekee zilizo na mpangilio huu.</translation>
     </message>
   </context>
   <context>

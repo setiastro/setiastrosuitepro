@@ -96877,6 +96877,10 @@ Requires RC-Astro CLI 2.6.6 or later.</source>
       <source>How strongly BXT sharpens nebula and galaxy detail (everything that is not a star). Higher = sharper.</source>
       <translation>Наскільки сильно BXT підвищує різкість деталей туманностей і галактик (усього, що не є зіркою). Більше = різкіше.</translation>
     </message>
+    <message>
+      <source>Only ML5 and later models have this mode.</source>
+      <translation>Цей режим є лише в моделях ML5 і новіших.</translation>
+    </message>
   </context>
   <context>
     <name>_BackgroundNeutralPresetDialog</name>
@@ -99705,6 +99709,10 @@ RC-Astro takes one set or the other, not both.</source>
       <translation>Вимкнено: Висока частота і Низька частота задають шум яскравості й кольору разом.
 Увімкнено: задайте їх окремо чотирма повзунками нижче.
 RC-Astro приймає лише один із цих наборів, а не обидва.</translation>
+    </message>
+    <message>
+      <source>Only ML3 and later models have this setting.</source>
+      <translation>Цей параметр є лише в моделях ML3 і новіших.</translation>
     </message>
   </context>
   <context>

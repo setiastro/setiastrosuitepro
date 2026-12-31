@@ -28736,3 +28736,17 @@ _ADDITIONS_2026_12_30_ICON_TABLE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_30_ICON_TABLE.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-30: RC-Astro Tools, controls an older model does not have.
+_ADDITIONS_2026_12_30_RCASTRO_MODELS = {
+    '_BXTPanel': {
+        'Only ML5 and later models have this mode.': 'هذا الوضع متاح فقط في نماذج ML5 والأحدث.',
+    },
+    '_NXTPanel': {
+        'Only ML3 and later models have this setting.': 'هذا الإعداد متاح فقط في نماذج ML3 والأحدث.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_30_RCASTRO_MODELS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
