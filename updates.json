@@ -1,10 +1,10 @@
 {
-  "version": "2.3.8",
+  "version": "2.3.9",
   "downloads": {
-      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.8/setiastrosuitepro_windows.zip",
-      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.8/SetiAstroSuitePro_macOS_Intel.dmg",
-      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.8/SetiAstroSuitePro_AppleSilicon.dmg",
-      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.8/SetiAstroSuitePro_linux.tar.xz"
+      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.9/setiastrosuitepro_windows.zip",
+      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.9/SetiAstroSuitePro_macOS_Intel.dmg",
+      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.9/SetiAstroSuitePro_AppleSilicon.dmg",
+      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.9/SetiAstroSuitePro_linux.tar.xz"
   },
-  "notes": "Seti Astro Suite Pro\n\nV2.3.8\nStacking is faster and needs far less memory: registration no longer drops frames on computers with many cores, and GPU drizzle is about three times as fast. Two GPU calibration fixes: flats for one-shot-color frames no longer tint the image, and a frame the card has no memory for is calibrated on the CPU. Statistical Stretch can match another image's background or its whole stretch. Mosaic Master joins panels that are already stretched and evens out seams. Cosmic Clarity 5: Sharpen keeps star light and clean star cores on dark-sky images, Dark Star keeps thin gas edges in SHO. RGB Align is fast on dense star fields. RC-Astro Tools send each model only the options it takes. Project saves can't damage the old file, and undo says when a step fails. The Function Icon Table is a dockable panel, and Workflow Assistant has five new workflows. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
+  "notes": "Seti Astro Suite Pro\n\nV2.3.9\nScript Repositories: add a creator's address, install their scripts and get their updates; Publish Scripts makes the files for sharing your own. Dark Star keeps small galaxies in the starless image: on a plate-solved image it looks them up in the HyperLEDA catalog (on by default, one 7 MB download). Statistical Stretch has a new window: three picture cards, a plot that shows how a reference was matched, and named presets. Perfect Palette Picker finds your Ha, OIII and SII by itself and stretches linear images to match each other. Nebula Flythrough moves every star by its real Gaia distance. Save and open JPEG XL, and WebP files now keep the header and plate solution. The Start panel opens several recent images together, and the H-R diagram can correct for dust. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
 }
