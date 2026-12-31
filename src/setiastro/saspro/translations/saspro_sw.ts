@@ -39671,6 +39671,172 @@ Linganisha takwimu: stretch nzima hukokotolewa ili maeneo meusi, ya kati na anga
       <source>Choose a view</source>
       <translation>Chagua mwonekano</translation>
     </message>
+    <message>
+      <source>Stretch</source>
+      <translation>Stretch</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>Median lengwa</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>Stretch + Linganisha mandharinyuma</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>Linganisha na picha ya marejeo</translation>
+    </message>
+    <message>
+      <source>With your own settings</source>
+      <translation>Kwa mipangilio yako mwenyewe</translation>
+    </message>
+    <message>
+      <source>Stretches the image with the settings below.</source>
+      <translation>Hufanya stretch ya picha kwa mipangilio iliyo hapa chini.</translation>
+    </message>
+    <message>
+      <source>Your settings, a reference's sky</source>
+      <translation>Mipangilio yako, anga la marejeo</translation>
+    </message>
+    <message>
+      <source>Stretches with your settings, then moves the sky exactly onto the sky of another open view, for example O III next to Ha. Highlights stay where your stretch put them.</source>
+      <translation>Hufanya stretch kwa mipangilio yako, kisha husogeza anga hadi lilingane sawasawa na anga la mwonekano mwingine ulio wazi, kwa mfano O III kando ya Ha. Maeneo angavu hubaki pale stretch yako ilipoyaweka.</translation>
+    </message>
+    <message>
+      <source>Everything from a reference</source>
+      <translation>Kila kitu kutoka kwenye marejeo</translation>
+    </message>
+    <message>
+      <source>Works the whole stretch out from another open view that is already stretched, so that dark, middle and bright areas come out like the reference's. Your settings are not used.</source>
+      <translation>Hukokotoa stretch nzima kutoka kwenye mwonekano mwingine ulio wazi ambao tayari umefanyiwa stretch, ili maeneo ya giza, ya kati na angavu yatoke kama ya marejeo. Mipangilio yako haitumiki.</translation>
+    </message>
+    <message>
+      <source>Reference image</source>
+      <translation>Picha ya marejeo</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas (σ).
+Lower cuts more: darker background and more contrast, but faint dust can be lost.
+Higher cuts less: faint background is kept, but the image can look gray.
+Tip: start around 2.7–5.0 depending on gradient and noise.</source>
+      <translation>Umbali chini ya katikati ya mandharinyuma ambapo picha hukatwa kuwa nyeusi, kwa sigma za kelele (σ).
+Chini hukata zaidi: mandharinyuma nyeusi zaidi na utofautishaji zaidi, lakini vumbi hafifu linaweza kupotea.
+Juu hukata kidogo: mandharinyuma hafifu hubaki, lakini picha inaweza kuonekana ya kijivu.
+Kidokezo: anza karibu 2.7–5.0 kulingana na gradient na kelele.</translation>
+    </message>
+    <message>
+      <source>No black clipping</source>
+      <translation>Bila black clip</translation>
+    </message>
+    <message>
+      <source>Uses the darkest pixel as the black point, so nothing is cut to black (the old Statistical Stretch behavior). Faint background is kept, but the image can look flat and hazy.</source>
+      <translation>Hutumia pixel yenye giza zaidi kama black point, kwa hiyo hakuna kinachokatwa kuwa nyeusi (tabia ya Statistical Stretch ya zamani). Mandharinyuma hafifu hubaki, lakini picha inaweza kuonekana bapa na yenye ukungu.</translation>
+    </message>
+    <message>
+      <source>Presets</source>
+      <translation>Presets</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>Mwangaza</translation>
+    </message>
+    <message>
+      <source>Black point σ</source>
+      <translation>Black point σ</translation>
+    </message>
+    <message>
+      <source>Color</source>
+      <translation>Rangi</translation>
+    </message>
+    <message>
+      <source>Mode</source>
+      <translation>Hali</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>Mchanganyiko</translation>
+    </message>
+    <message>
+      <source>Finishing touches</source>
+      <translation>Marekebisho ya mwisho</translation>
+    </message>
+    <message>
+      <source>Amount</source>
+      <translation>Kiasi</translation>
+    </message>
+    <message>
+      <source>Knee</source>
+      <translation>Goti</translation>
+    </message>
+    <message>
+      <source>Strength</source>
+      <translation>Nguvu</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference, so there is nothing to set.</source>
+      <translation>Kila kitu hutoka kwenye marejeo, kwa hiyo hakuna cha kuweka.</translation>
+    </message>
+    <message>
+      <source>The sky stays brighter than the reference's: any darker and its noise would turn black. Stretch + Match Background puts it on the reference exactly.</source>
+      <translation>Anga hubaki angavu kuliko la marejeo: likiwa jeusi zaidi, kelele yake ingegeuka nyeusi kabisa. "Stretch + Linganisha mandharinyuma" huliweka sawasawa kwenye marejeo.</translation>
+    </message>
+    <message>
+      <source>Waiting for a reference.</source>
+      <translation>Inasubiri marejeo.</translation>
+    </message>
+    <message>
+      <source>The curve and the numbers come with the preview.</source>
+      <translation>Mkunjo na namba huja pamoja na muhtasari.</translation>
+    </message>
+    <message>
+      <source>Click Preview to see the curve and the numbers.</source>
+      <translation>Bofya Muhtasari ili kuona mkunjo na namba.</translation>
+    </message>
+    <message>
+      <source>Stored {0}</source>
+      <translation>Iliyohifadhiwa {0}</translation>
+    </message>
+    <message>
+      <source>Target median {0:.3f}</source>
+      <translation>Median lengwa {0:.3f}</translation>
+    </message>
+    <message>
+      <source>no black clipping</source>
+      <translation>bila black clip</translation>
+    </message>
+    <message>
+      <source>black point {0:.2f} σ</source>
+      <translation>black point {0:.2f} σ</translation>
+    </message>
+    <message>
+      <source>luminance-only ({0}, {1:.2f})</source>
+      <translation>luminance pekee ({0}, {1:.2f})</translation>
+    </message>
+    <message>
+      <source>linked</source>
+      <translation>zimeunganishwa</translation>
+    </message>
+    <message>
+      <source>HDR {0:.2f}</source>
+      <translation>HDR {0:.2f}</translation>
+    </message>
+    <message>
+      <source>curves {0:.2f}</source>
+      <translation>curves {0:.2f}</translation>
+    </message>
+    <message>
+      <source>normalized</source>
+      <translation>imenormalizwa</translation>
+    </message>
+    <message>
+      <source>Nothing is cut to black.</source>
+      <translation>Hakuna kinachokatwa kuwa nyeusi.</translation>
+    </message>
+    <message>
+      <source>{0}% of the pixels turn black.</source>
+      <translation>{0}% ya pixel huwa nyeusi.</translation>
+    </message>
   </context>
   <context>
     <name>StatisticsDialog</name>
@@ -69609,6 +69775,10 @@ Ikiondolewa alama: onyesha palette asili (isiyorekebishwa).</translation>
       <source>In the Perfect Palette Picker window, load at least two of Ha, OIII and SII (or one OSC image) and click Create Palettes. Then click a thumbnail here to build that palette full size in the main preview.</source>
       <translation>Katika dirisha la Perfect Palette Picker, pakia angalau mbili kati ya Ha, OIII na SII (au picha moja ya OSC) na ubofye Unda Palette. Kisha bofya picha ndogo hapa ili kujenga paleti hiyo kwa ukubwa kamili kwenye muhtasari mkuu.</translation>
     </message>
+    <message>
+      <source>Every palette of the loaded images. Click one to see it full size in the Perfect Palette Picker window. It takes at least two of Ha, OIII and SII, or one dual-band color image.</source>
+      <translation>Kila paleti ya picha zilizopakiwa. Bofya moja ili kuiona kwa ukubwa kamili katika dirisha la Perfect Palette Picker. Zinahitajika angalau mbili kati ya Ha, OIII na SII, au picha moja ya rangi ya dual-band.</translation>
+    </message>
   </context>
   <context>
     <name>PanelTable</name>
@@ -70135,6 +70305,154 @@ Muhtasari wa skrini unabaki umefanyiwa stretch ili uone unachofanya.</translatio
     <message>
       <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
       <translation>Weka kila paleti kando kwa kando katika gridi moja isiyo na mipaka, kila moja ikiwa na jina lake, kwa ukubwa wa kuchapisha (8 × 10 in hadi 20 × 30 in) au wa skrini, na uifungue kama picha mpya.</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>Picha</translation>
+    </message>
+    <message>
+      <source>The mono Ha (hydrogen-alpha) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>Picha ya mono ya Ha (hydrogen-alpha). Mbili zozote kati ya Ha, OIII na SII zinatosha.</translation>
+    </message>
+    <message>
+      <source>The mono OIII (oxygen) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>Picha ya mono ya OIII (oksijeni). Mbili zozote kati ya Ha, OIII na SII zinatosha.</translation>
+    </message>
+    <message>
+      <source>The mono SII (sulfur) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>Picha ya mono ya SII (salfa). Mbili zozote kati ya Ha, OIII na SII zinatosha.</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through a Ha/OIII dual-band filter. Red is used as Ha, the green-blue average as OIII; a mono Ha or OIII chosen above is averaged in 50/50.</source>
+      <translation>Picha ya rangi (OSC) iliyopigwa kupitia kichujio cha dual-band cha Ha/OIII. Nyekundu hutumika kama Ha, wastani wa kijani-bluu kama OIII; Ha au OIII ya mono iliyochaguliwa hapo juu huchanganywa 50/50.</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through an SII/OIII dual-band filter. Red is used as SII, the green-blue average as OIII; a mono SII or OIII chosen above is averaged in 50/50.</source>
+      <translation>Picha ya rangi (OSC) iliyopigwa kupitia kichujio cha dual-band cha SII/OIII. Nyekundu hutumika kama SII, wastani wa kijani-bluu kama OIII; SII au OIII ya mono iliyochaguliwa hapo juu huchanganywa 50/50.</translation>
+    </message>
+    <message>
+      <source>Color camera with a dual-band filter:</source>
+      <translation>Kamera ya rangi yenye kichujio cha dual-band:</translation>
+    </message>
+    <message>
+      <source>Reload from Views</source>
+      <translation>Pakia upya kutoka mionekano</translation>
+    </message>
+    <message>
+      <source>Reads the chosen views again, for example after you changed one, and looks for Ha, OIII and SII among the open views for the slots that are empty.</source>
+      <translation>Husoma tena mionekano iliyochaguliwa, kwa mfano baada ya kubadilisha mmoja wao, na hutafuta Ha, OIII na SII kati ya mionekano iliyo wazi kwa nafasi zilizo tupu.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Futa</translation>
+    </message>
+    <message>
+      <source>Unload all images and clear the thumbnails and preview.</source>
+      <translation>Ondoa picha zote zilizopakiwa na ufute picha ndogo na muhtasari.</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>Stretch</translation>
+    </message>
+    <message>
+      <source>Linear images: stretch them first</source>
+      <translation>Picha za linear: zifanyie stretch kwanza</translation>
+    </message>
+    <message>
+      <source>On for unstretched stacks: one line is stretched, and the others are matched to it, so their skies and brightness agree. Off for images you have already stretched. It is set by itself from the images you load, until you change it.</source>
+      <translation>Iwashe kwa stacks zisizofanyiwa stretch: mstari mmoja hufanyiwa stretch, na mingine hulinganishwa nao, ili anga na mwangaza wake vilingane. Izime kwa picha ambazo tayari umezifanyia stretch. Hujiweka yenyewe kulingana na picha unazopakia, hadi uibadilishe.</translation>
+    </message>
+    <message>
+      <source>Ha (automatic)</source>
+      <translation>Ha (kiotomatiki)</translation>
+    </message>
+    <message>
+      <source>The line that gets the normal statistical stretch (target median 0.25). The others are stretched to match it, as Statistical Stretch does with Match to Reference Image. Automatic takes Ha, or OIII when there is no Ha. Choose the line with the strongest signal.</source>
+      <translation>Mstari unaopata statistical stretch ya kawaida (median lengwa 0.25). Mingine hufanyiwa stretch ili ilingane nao, kama Statistical Stretch inavyofanya kwa "Linganisha na picha ya marejeo". Chaguo la kiotomatiki huchukua Ha, au OIII ikiwa hakuna Ha. Chagua mstari wenye ishara yenye nguvu zaidi.</translation>
+    </message>
+    <message>
+      <source>Match the others to</source>
+      <translation>Linganisha mingine na</translation>
+    </message>
+    <message>
+      <source>New view</source>
+      <translation>Mwonekano mpya</translation>
+    </message>
+    <message>
+      <source>Balance the lines before pushing</source>
+      <translation>Sawazisha mistari kabla ya kutuma</translation>
+    </message>
+    <message>
+      <source>Make it linear again</source>
+      <translation>Irudishe kuwa linear</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>Median lengwa</translation>
+    </message>
+    <message>
+      <source>Open the palette shown in the preview as a new image window (through the balancing dialog when that option is ticked).</source>
+      <translation>Fungua paleti inayoonyeshwa kwenye muhtasari kama dirisha jipya la picha (kupitia dirisha la kusawazisha chaguo hilo likiwa limewekwa alama).</translation>
+    </message>
+    <message>
+      <source>Choose at least two of Ha, OIII and SII, or one dual-band color image: open the list and pick an open view, or a file.</source>
+      <translation>Chagua angalau mbili kati ya Ha, OIII na SII, au picha moja ya rangi ya dual-band: fungua orodha na uchague mwonekano ulio wazi, au faili.</translation>
+    </message>
+    <message>
+      <source>The palettes are still being built…</source>
+      <translation>Paleti bado zinajengwa…</translation>
+    </message>
+    <message>
+      <source>Choose your Ha, OIII and SII images on the left.</source>
+      <translation>Chagua picha zako za Ha, OIII na SII upande wa kushoto.</translation>
+    </message>
+    <message>
+      <source>Click a palette in the Palette Gallery to see it here.</source>
+      <translation>Bofya paleti katika Matunzio ya Palette ili kuiona hapa.</translation>
+    </message>
+    <message>
+      <source>{0}: looks stretched already.</source>
+      <translation>{0}: inaonekana stretch tayari imefanyika.</translation>
+    </message>
+    <message>
+      <source>{0}: looks linear, so it will be dark unless you tick this.</source>
+      <translation>{0}: inaonekana ni linear, kwa hiyo matokeo yatakuwa na giza usipoweka alama hapa.</translation>
+    </message>
+    <message>
+      <source>{0} matched to {1}.</source>
+      <translation>{0}: imelinganishwa na {1}.</translation>
+    </message>
+    <message>
+      <source>{0}: could not be matched, so it was stretched on its own.</source>
+      <translation>{0}: kulinganisha hakukuwezekana, kwa hiyo stretch imefanywa peke yake.</translation>
+    </message>
+    <message>
+      <source>— none —</source>
+      <translation>— hakuna —</translation>
+    </message>
+    <message>
+      <source>{0} (closed)</source>
+      <translation>{0} (umefungwa)</translation>
+    </message>
+    <message>
+      <source>From a file…</source>
+      <translation>Kutoka faili…</translation>
+    </message>
+    <message>
+      <source>No open view names Ha, OIII or SII in its FILTER keyword or its name. Pick them from the lists.</source>
+      <translation>Hakuna mwonekano ulio wazi unaotaja Ha, OIII au SII katika neno lake msingi la FILTER au katika jina lake. Zichague kutoka kwenye orodha.</translation>
+    </message>
+    <message>
+      <source>Stretching the images…</source>
+      <translation>Inafanya stretch ya picha…</translation>
+    </message>
+    <message>
+      <source>Could not stretch the images: {0}</source>
+      <translation>Haikuweza kufanya stretch ya picha: {0}</translation>
+    </message>
+    <message>
+      <source>Hide Palette Gallery</source>
+      <translation>Ficha Matunzio ya Palette</translation>
     </message>
   </context>
   <context>
@@ -97754,6 +98072,10 @@ Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
 
 Kidokezo: sakinisha FFmpeg au endesha `pip install imageio[ffmpeg]`.</translation>
     </message>
+    <message>
+      <source>Placing the stars in depth…</source>
+      <translation>Inapanga nyota kwa kina…</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -98323,6 +98645,10 @@ Faili {2}/{3} zilikamilika kabla ya kushindwa.</translation>
     <message>
       <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
       <translation>Hulainisha kidogo viini vya nyota, huzichora kwa 2× kisha hupunguza kwa wastani wa eneo. Hupunguza kumetameta kwa fremu hadi fremu kunakotokana na sampuli upya ya bilinear ya nyota ndogo kuliko pikseli. Nyota laini kidogo; ondoa alama kwa nyota kali zaidi zinazometameta zaidi.</translation>
+    </message>
+    <message>
+      <source>Zoom at the last frame. Give the stars layer less zoom than the starless layer (for example 3.5 against 6) and the stars appear to drift behind the nebula. With Star Depth on, use the same zoom for both: stars at your subject's distance then stay on it.</source>
+      <translation>Ukuzaji katika fremu ya mwisho. Lipe tabaka la nyota ukuzaji mdogo kuliko tabaka lisilo na nyota (kwa mfano 3.5 dhidi ya 6) na nyota huonekana kuteleza nyuma ya nebula. Kina cha Nyota kikiwa kimewashwa, tumia ukuzaji uleule kwa tabaka zote mbili: hapo nyota zilizo katika umbali wa kitu chako kikuu hubaki mahali pake juu ya kitu hicho.</translation>
     </message>
   </context>
   <context>
@@ -100513,6 +100839,30 @@ zilizogunduliwa</translation>
     <message>
       <source>Reference view:</source>
       <translation>Mwonekano wa marejeo:</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>Stretch</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas. Lower cuts more (darker background, more contrast) but can lose faint dust; higher keeps faint background but can leave the image gray.</source>
+      <translation>Umbali chini ya katikati ya mandharinyuma ambapo picha hukatwa kuwa nyeusi, kwa sigma za kelele. Chini hukata zaidi (mandharinyuma nyeusi zaidi, utofautishaji zaidi) lakini inaweza kupoteza vumbi hafifu; juu hubakiza mandharinyuma hafifu lakini inaweza kuacha picha ikiwa kijivu.</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>Stretch + Linganisha mandharinyuma</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>Linganisha na picha ya marejeo</translation>
+    </message>
+    <message>
+      <source>Stretch: the settings here. Stretch + Match Background: the settings here, then the sky is moved onto the reference's sky. Match to Reference Image: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).</source>
+      <translation>Stretch: mipangilio ya hapa. Stretch + Linganisha mandharinyuma: mipangilio ya hapa, kisha anga husogezwa hadi anga la marejeo. Linganisha na picha ya marejeo: stretch nzima hutoka kwenye marejeo; kati ya mipangilio ya hapa ni "Chaneli za RGB zilizounganishwa" pekee inayotumika, kwa picha za rangi (ikiwa imewashwa: picha hubaki na rangi zake).</translation>
+    </message>
+    <message>
+      <source>What to do:</source>
+      <translation>Cha kufanya:</translation>
     </message>
   </context>
   <context>
@@ -106862,6 +107212,10 @@ nyota inayopiga, wa chini kabisa kwa eclipsing binary).</translation>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>Kolaji ({0} × {1} px) imefunguliwa kama picha mpya.</translation>
     </message>
+    <message>
+      <source>Layout preview, made from the Palette Gallery's thumbnails; the collage itself is built from the full-resolution palettes.</source>
+      <translation>Muhtasari wa mpangilio, uliotengenezwa kutoka kwa picha ndogo za Matunzio ya Palette; kolaji yenyewe hujengwa kutoka kwa paleti za resolution kamili.</translation>
+    </message>
   </context>
   <context>
     <name>StackingPreRun</name>
@@ -110907,6 +111261,329 @@ Flux sawa kwa kila mstari — flux sawa ya mstari wa utoaji kupitia kila kichuji
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>Hifadhi mchoro kama PNG ya dpi 300, au kama PDF au SVG ya vekta.</translation>
+    </message>
+  </context>
+  <context>
+    <name>_StarDepthBox</name>
+    <message>
+      <source>Star Depth</source>
+      <translation>Kina cha Nyota</translation>
+    </message>
+    <message>
+      <source>Distances:</source>
+      <translation>Umbali:</translation>
+    </message>
+    <message>
+      <source>Gaia (real)</source>
+      <translation>Gaia (halisi)</translation>
+    </message>
+    <message>
+      <source>Random</source>
+      <translation>Nasibu</translation>
+    </message>
+    <message>
+      <source>Off (one flat layer)</source>
+      <translation>Imezimwa (tabaka moja bapa)</translation>
+    </message>
+    <message>
+      <source>Gaia: each star moves by its real distance, from its Gaia parallax. The image needs a plate solution; without one the depths are random. Random: made-up distances, bright stars nearer on average. Off: all stars move together.</source>
+      <translation>Gaia: kila nyota husogea kulingana na umbali wake halisi, kutoka kwa parallax yake ya Gaia. Picha inahitaji suluhisho la plate solve; bila hilo, vina huwa vya nasibu. Nasibu: umbali wa kubuni, nyota angavu zikiwa karibu zaidi kwa wastani. Imezimwa: nyota zote husogea pamoja.</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>Nguvu:</translation>
+    </message>
+    <message>
+      <source>How much the distances show. 1 = as they are, 0 = one flat layer. Lower it if too many bright stars fly past, raise it for a deeper field.</source>
+      <translation>Kiasi ambacho umbali huonekana. 1 = kama ulivyo, 0 = tabaka moja bapa. Punguza ikiwa nyota angavu nyingi mno hupita kwa kasi, ongeza ili uga wa nyota uwe na kina zaidi.</translation>
+    </message>
+    <message>
+      <source>Subject distance:</source>
+      <translation>Umbali wa kitu kikuu:</translation>
+    </message>
+    <message>
+      <source> ly</source>
+      <translation> miaka ya mwanga</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Otomatiki</translation>
+    </message>
+    <message>
+      <source>The distance of your nebula, cluster or galaxy: the point the camera flies toward. Stars at this distance follow the Zoom above, nearer ones rush past and farther ones hang back. Auto takes the distance of the image's brightest stars. Type the real one if you know it, for example 1344 for the Orion Nebula.</source>
+      <translation>Umbali wa nebula, kundi la nyota au galaksi yako: sehemu ambayo kamera huruka kuielekea. Nyota zilizo katika umbali huu hufuata ukuzaji ulio hapo juu, zilizo karibu zaidi hupita kwa kasi na zilizo mbali zaidi hubaki nyuma. Otomatiki huchukua umbali wa nyota angavu zaidi za picha. Andika umbali halisi ikiwa unaujua, kwa mfano 1344 kwa Nebula ya Orion.</translation>
+    </message>
+    <message>
+      <source>Measuring star depths…</source>
+      <translation>Inapima vina vya nyota…</translation>
+    </message>
+    <message>
+      <source>Auto ({0} ly)</source>
+      <translation>Otomatiki ({0} miaka ya mwanga)</translation>
+    </message>
+    <message>
+      <source>The star depths could not be measured, so all stars move together: {0}</source>
+      <translation>Vina vya nyota havikuweza kupimwa, kwa hiyo nyota zote husogea pamoja: {0}</translation>
+    </message>
+    <message>
+      <source>No stars found in this image.</source>
+      <translation>Hakuna nyota zilizopatikana katika picha hii.</translation>
+    </message>
+    <message>
+      <source>Real distances for {0} of {1} stars, {2} to {3} ly. The others get a likely one.</source>
+      <translation>Umbali halisi kwa nyota {0} kati ya {1}, miaka ya mwanga {2} hadi {3}. Nyingine hupewa umbali unaoelekea kuwa sahihi.</translation>
+    </message>
+    <message>
+      <source>Random depths: this image has no plate solution. Plate solve it for real distances.</source>
+      <translation>Vina vya nasibu: picha hii haina suluhisho la plate solve. Ifanyie plate solve ili kupata umbali halisi.</translation>
+    </message>
+    <message>
+      <source>Random depths: no Gaia data for this field right now. Install the Gaia library, or try again later.</source>
+      <translation>Vina vya nasibu: hakuna data ya Gaia kwa eneo hili la anga kwa sasa. Sakinisha maktaba ya Gaia, au jaribu tena baadaye.</translation>
+    </message>
+    <message>
+      <source>Random depths: the plate solution does not fit this image. Plate solve it again.</source>
+      <translation>Vina vya nasibu: suluhisho la plate solve halilingani na picha hii. Ifanyie plate solve tena.</translation>
+    </message>
+    <message>
+      <source>Random depths for {0} stars.</source>
+      <translation>Vina vya nasibu kwa nyota {0}.</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchDetails</name>
+    <message>
+      <source>Strength</source>
+      <translation>Nguvu</translation>
+    </message>
+    <message>
+      <source>How it was matched</source>
+      <translation>Jinsi ilivyolinganishwa</translation>
+    </message>
+    <message>
+      <source>From black (0) to white (1), the levels are {0:.3f} away from the reference on average, and {1:.3f} at most (at {2}).</source>
+      <translation>Kwa kipimo cha nyeusi (0) hadi nyeupe (1), viwango vinatofautiana na marejeo kwa {0:.3f} kwa wastani, na tofauti kubwa zaidi ni {1:.3f} (kwenye {2}).</translation>
+    </message>
+    <message>
+      <source>One smooth curve cannot give an image more contrast than its own light has, so a faint image does not reach all levels of a strong one.</source>
+      <translation>Mkunjo mmoja laini hauwezi kuipa picha utofautishaji zaidi ya ule ulio katika mwanga wake yenyewe, kwa hiyo picha hafifu haifikii viwango vyote vya picha yenye nguvu.</translation>
+    </message>
+    <message>
+      <source>Level</source>
+      <translation>Kiwango</translation>
+    </message>
+    <message>
+      <source>Before</source>
+      <translation>Kabla</translation>
+    </message>
+    <message>
+      <source>Reference</source>
+      <translation>Marejeo</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>Matokeo</translation>
+    </message>
+    <message>
+      <source>Difference</source>
+      <translation>Tofauti</translation>
+    </message>
+    <message>
+      <source>Darkest 0.1%</source>
+      <translation>0.1% nyeusi zaidi</translation>
+    </message>
+    <message>
+      <source>Median</source>
+      <translation>Median</translation>
+    </message>
+    <message>
+      <source>Brightest 0.1%</source>
+      <translation>0.1% angavu zaidi</translation>
+    </message>
+    <message>
+      <source>Black point {0:.6f}: {1:.2f}% of this image turns black, and {2:.2f}% of the reference is black.</source>
+      <translation>Black point {0:.6f}: {1:.2f}% ya picha hii huwa nyeusi, na {2:.2f}% ya marejeo ni nyeusi.</translation>
+    </message>
+    <message>
+      <source>The reference was cut hard at black, so the same share was cut here.</source>
+      <translation>Marejeo yalikatwa sana kwenye nyeusi, kwa hiyo kiasi kilekile kilikatwa hapa.</translation>
+    </message>
+    <message>
+      <source>The reference was cut a little at black, and part of that was copied.</source>
+      <translation>Marejeo yalikatwa kidogo kwenye nyeusi, na sehemu ya ukataji huo ilinakiliwa.</translation>
+    </message>
+    <message>
+      <source>It stays below the noise of the sky, so the sky is not cut.</source>
+      <translation>Black point hubaki chini ya kelele ya anga, kwa hiyo anga halikatwi.</translation>
+    </message>
+    <message>
+      <source>Measured</source>
+      <translation>Vipimo</translation>
+    </message>
+    <message>
+      <source>Both images were read at nine levels. The 5% level, for example, is the brightness that 5% of the image stays below. Small blocks were compared instead of single pixels, so stars and noise hardly count.</source>
+      <translation>Picha zote mbili zilisomwa katika viwango tisa. Kiwango cha 5%, kwa mfano, ni mwangaza ambao 5% ya picha iko chini yake. Vipande vidogo vililinganishwa badala ya pixel mojamoja, kwa hiyo nyota na kelele karibu hazihesabiki.</translation>
+    </message>
+    <message>
+      <source>The images have the same size, so the same places were compared.</source>
+      <translation>Picha zina ukubwa sawa, kwa hiyo mahali palepale palilinganishwa.</translation>
+    </message>
+    <message>
+      <source>The images differ in size, so each was measured on its own.</source>
+      <translation>Picha zina ukubwa tofauti, kwa hiyo kila moja ilipimwa peke yake.</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>Anga</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}) that is dark in both images.</source>
+      <translation>Lilipimwa katika kipande cha pixel {0} × {1} kilicho kwenye ({2}, {3}), ambacho kina giza katika picha zote mbili.</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}), and from the reference's own darkest patch.</source>
+      <translation>Lilipimwa katika kipande cha pixel {0} × {1} kilicho kwenye ({2}, {3}), na katika kipande chenye giza zaidi cha marejeo yenyewe.</translation>
+    </message>
+    <message>
+      <source>It came out at {0:.3f}; the reference has {1:.3f}. The sky counts four times as much as a level.</source>
+      <translation>Matokeo yake ni {0:.3f}; marejeo yana {1:.3f}. Anga lina uzito mara nne ya kiwango kimoja.</translation>
+    </message>
+    <message>
+      <source>Black point</source>
+      <translation>Black point</translation>
+    </message>
+    <message>
+      <source>{0:,.0f}×. That is how much the faintest light just above the black point was brightened.</source>
+      <translation>{0:,.0f}×. Hicho ndicho kiasi ambacho mwanga hafifu zaidi, ulio juu kidogo tu ya black point, uliongezewa mwangaza.</translation>
+    </message>
+    <message>
+      <source>Formula</source>
+      <translation>Fomula</translation>
+    </message>
+  </context>
+  <context>
+    <name>PresetButtons</name>
+    <message>
+      <source>Save settings you like and they stay here as a button.</source>
+      <translation>Hifadhi mipangilio unayoipenda nayo itabaki hapa kama kitufe.</translation>
+    </message>
+    <message>
+      <source>+ Save…</source>
+      <translation>+ Hifadhi…</translation>
+    </message>
+    <message>
+      <source>Saves the current settings as a preset with a name of your choice.</source>
+      <translation>Huhifadhi mipangilio ya sasa kama preset yenye jina unalochagua.</translation>
+    </message>
+    <message>
+      <source>Replace with the current settings</source>
+      <translation>Badilisha kwa mipangilio ya sasa</translation>
+    </message>
+    <message>
+      <source>Rename…</source>
+      <translation>Badilisha jina…</translation>
+    </message>
+    <message>
+      <source>Delete…</source>
+      <translation>Futa…</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>Jina:</translation>
+    </message>
+    <message>
+      <source>Preset {0}</source>
+      <translation>Preset {0}</translation>
+    </message>
+    <message>
+      <source>Save preset</source>
+      <translation>Hifadhi preset</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'. Replace it?</source>
+      <translation>Tayari kuna preset inayoitwa '{0}'. Ungependa kuibadilisha na hii mpya?</translation>
+    </message>
+    <message>
+      <source>Rename preset</source>
+      <translation>Badilisha jina la preset</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'.</source>
+      <translation>Tayari kuna preset inayoitwa '{0}'.</translation>
+    </message>
+    <message>
+      <source>Delete preset</source>
+      <translation>Futa preset</translation>
+    </message>
+    <message>
+      <source>Delete the preset '{0}'?</source>
+      <translation>Futa preset '{0}'?</translation>
+    </message>
+  </context>
+  <context>
+    <name>StretchCurvePlot</name>
+    <message>
+      <source>Each circle is a brightness level of the reference. On the line, this image matches it there. Above the line, the reference is brighter; below, it is darker.</source>
+      <translation>Kila duara ni kiwango cha mwangaza cha marejeo. Likiwa kwenye mstari, picha hii inalingana nayo hapo. Likiwa juu ya mstari, marejeo yana mwangaza zaidi; likiwa chini yake, yana giza zaidi.</translation>
+    </message>
+    <message>
+      <source>the median</source>
+      <translation>median</translation>
+    </message>
+    <message>
+      <source>median</source>
+      <translation>median</translation>
+    </message>
+    <message>
+      <source>darkest</source>
+      <translation>nyeusi zaidi</translation>
+    </message>
+    <message>
+      <source>brightest</source>
+      <translation>angavu zaidi</translation>
+    </message>
+    <message>
+      <source>After the stretch</source>
+      <translation>Baada ya stretch</translation>
+    </message>
+    <message>
+      <source>black</source>
+      <translation>nyeusi</translation>
+    </message>
+    <message>
+      <source>Before the stretch, above the black point</source>
+      <translation>Kabla ya stretch, juu ya black point</translation>
+    </message>
+    <message>
+      <source>this stretch</source>
+      <translation>stretch hii</translation>
+    </message>
+    <message>
+      <source>the reference</source>
+      <translation>marejeo</translation>
+    </message>
+    <message>
+      <source>sky</source>
+      <translation>anga</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchReport</name>
+    <message>
+      <source>How it was matched</source>
+      <translation>Jinsi ilivyolinganishwa</translation>
+    </message>
+    <message>
+      <source>Show all numbers…</source>
+      <translation>Onyesha namba zote…</translation>
+    </message>
+    <message>
+      <source>Opens a window with every level, where the sky was measured, how the black point was chosen, and the formula.</source>
+      <translation>Hufungua dirisha lenye kila kiwango, mahali anga lilipopimwa, jinsi black point ilivyochaguliwa, na fomula.</translation>
+    </message>
+    <message>
+      <source>On average {0:.3f} away from the reference, at most {1:.3f} (at {2}), on a scale from 0 (black) to 1 (white).</source>
+      <translation>Tofauti na marejeo ni {0:.3f} kwa wastani, na kubwa zaidi ni {1:.3f} (kwenye {2}), kwa kipimo cha 0 (nyeusi) hadi 1 (nyeupe).</translation>
     </message>
   </context>
 </TS>

@@ -40,24 +40,41 @@ form. No iterative midtone search, no guess-and-check: the same inputs always
 produce the same result, bit for bit.</p>
 
 <h2>1. Using the tool</h2>
-<p>Adjust the controls, use <b>Preview</b> (or enable <b>Auto-refresh preview</b>)
-to see the result, then <b>Apply</b>. The preview supports zoom/pan; <b>Clip
-stats</b> reports how many pixels sit at or below the black point.</p>
+<p>Choose what to do with one of the three cards at the top:</p>
 <table>
-  <tr><th>Control</th><th>What it does</th></tr>
+  <tr><th>Card</th><th>What it does</th></tr>
+  <tr><td>Stretch</td><td>Stretches the image with your own settings.</td></tr>
+  <tr><td>Stretch + Match Background</td><td>Stretches with your settings, then moves the sky
+      onto the sky of another open view. See &sect;1.1.</td></tr>
+  <tr><td>Match to Reference Image</td><td>Takes the whole stretch from another open view that is
+      already stretched, and shows how it was matched. See &sect;1.1 and &sect;1.2.</td></tr>
+</table>
+<p>Only the settings the chosen card uses are shown. Adjust them, use <b>Preview</b> (or
+enable <b>Auto-refresh preview</b>) to see the result, then <b>Apply</b>. The preview
+supports zoom/pan.</p>
+<table>
+  <tr><th>Setting</th><th>What it does</th></tr>
+  <tr><td>Presets</td><td>Your own settings, one button each. <b>+ Save&hellip;</b> keeps the
+      current settings under a name. Click a button to use it; the preview follows, so two
+      presets can be compared click by click. The arrow on a button replaces, renames or
+      deletes it. The preset in use is highlighted. A preset holds the settings, not the card
+      or the reference. Settings from the old <i>Store Parameters</i> buttons are here as
+      <i>Stored&nbsp;1&ndash;3</i>.</td></tr>
   <tr><td>Target median</td><td>The background level you want after the stretch
       (0.001&ndash;0.990, default 0.25). It is placed <i>exactly</i> &mdash; see
       &sect;2.4.</td></tr>
   <tr><td>Black point &sigma;</td><td>How many robust sigmas below the median to
-      set the black point. Higher = darker background / more contrast (can crush
-      faint dust); lower = preserves faint background. Start ~2.7&ndash;5.0.</td></tr>
+      set the black point. Lower = darker background / more contrast (can lose
+      faint dust); higher = keeps faint background, but can look gray. Start
+      ~2.7&ndash;5.0. The line below the settings says how many pixels turn black;
+      hold the mouse over it for the details.</td></tr>
   <tr><td>No black clipping</td><td>Use the image minimum as the black point
       instead (old Stat-Stretch behaviour) &mdash; preserves faint background but
       can look flatter.</td></tr>
-  <tr><td>Linked channels</td><td>On: one black point/median for all of RGB
+  <tr><td>Linked channels</td><td>Colour images. On: one black point/median for all of RGB
       (keeps colour balance). Off: each channel stretched independently (removes
       a colour cast, can shift balance).</td></tr>
-  <tr><td>Luminance-only (+ Mode, Luma blend)</td><td>Stretch only the luminance
+  <tr><td>Luminance-only (+ Mode, Blend)</td><td>Colour images. Stretch only the luminance
       and re-apply it to the original colour by ratio (preserves/boosts
       saturation). The blend slider mixes a normal linked stretch (0.00) with the
       luma result (1.00).</td></tr>
@@ -66,15 +83,11 @@ stats</b> reports how many pixels sit at or below the black point.</p>
   <tr><td>Curves boost (Strength)</td><td>An optional gentle S-curve for extra
       contrast, pinned at black/median/white.</td></tr>
   <tr><td>Normalize to [0..1]</td><td>Rescale so the brightest pixel is 1.0.</td></tr>
-  <tr><td>Match to reference (Reference)</td><td>Stretch this image so it sits next to
-      another open view that is already stretched. <b>Match background</b> stretches with
-      your settings, then moves the sky onto the reference's sky. <b>Match statistics</b>
-      takes the whole stretch from the reference. Off by default. See
-      &sect;1.1.</td></tr>
-  <tr><td>Store / Recall 1&ndash;3</td><td>Snapshot and restore full control
-      sets for quick A/B comparison.</td></tr>
+  <tr><td>Reset</td><td>Puts every setting back to its default and chooses
+      <b>Stretch</b>. Your presets stay.</td></tr>
   <tr><td>Grip (bottom-left)</td><td>Drag to the canvas to mint a shortcut with
-      these settings, or drop on an image to apply headlessly.</td></tr>
+      these settings, card and reference included, or drop on an image to apply
+      headlessly.</td></tr>
 </table>
 
 <h3>1.1 Matching another image</h3>
@@ -83,16 +96,16 @@ have to agree before you combine them. Let the tool do that part:</p>
 <ol>
   <li>Stretch the first image the way you like it, usually Ha, and leave it open.</li>
   <li>Click the next image (still linear) and open Statistical Stretch.</li>
-  <li>Set <b>Match to reference</b> to <b>Match background</b> or <b>Match
-      statistics</b> and check the <b>Reference</b>: the first open view that is
-      stretched is filled in, so choose the Ha view if it is a different one.</li>
+  <li>Click the card <b>Stretch + Match Background</b> or <b>Match to Reference Image</b>
+      and check the <b>Reference image</b>: the first open view that is stretched is filled
+      in, so choose the Ha view if it is a different one.</li>
   <li>Preview, adjust if you like, Apply. Open the tool on the next image and the same
-      match is already set.</li>
+      card and reference are already set.</li>
   <li>Combine them, for example in Perfect Palette Picker with <b>Linear data</b>
       unchecked.</li>
 </ol>
 <table>
-  <tr><th></th><th>Match background</th><th>Match statistics</th></tr>
+  <tr><th></th><th>Stretch + Match Background</th><th>Match to Reference Image</th></tr>
   <tr><td>What is matched</td><td>The sky level, exactly.</td><td>Dark, middle and
       bright areas together, as closely as one smooth stretch can.</td></tr>
   <tr><td>What you still set</td><td>Everything. The stretch runs as you set it, and
@@ -104,15 +117,15 @@ have to agree before you combine them. Let the tool do that part:</p>
       yourself.</td><td>You want a weak channel to come out about as bright as the
       strong one.</td></tr>
 </table>
-<p>The line under the reference shows the sky that was reached and the reference's sky.
-With Match background it also shows where your stretch alone had put it.</p>
-<div class="tip"><b>Noisy images.</b> Match background always does what you set. If your
+<p>With <b>Stretch + Match Background</b> the line under the reference shows where your stretch
+alone had put the sky, where it is now, and the reference's sky.</p>
+<div class="tip"><b>Noisy images.</b> Stretch + Match Background always does what you set. If your
 stretch leaves the sky far brighter than the reference's, bringing it down that far makes
-its noise stand out: lower <b>Target median</b>, or remove the noise first. Match
-statistics stops before the noise turns black, so with a noisy O III it can leave the sky
+its noise stand out: lower <b>Target median</b>, or remove the noise first. Match to
+Reference Image stops before the noise turns black, so with a noisy O III it can leave the sky
 brighter than the reference's. The line under the reference says when either is the
 case.</div>
-<p>Match statistics also copies how hard the reference was cut to black. If 5% of its pixels
+<p>Match to Reference Image also copies how hard the reference was cut to black. If 5% of its pixels
 are black, 5% of the result will be, however noisy the image is. A reference with less than
 0.5% black pixels does not count as cut.</p>
 <ul>
@@ -124,13 +137,41 @@ are black, 5% of the result will be, however noisy the image is. A reference wit
       side.</li>
   <li>If the reference is closed while the tool is open, choose another one. Preview and
       Apply wait until you do.</li>
-  <li>Shortcuts and presets store the match and the <i>name</i> of the reference view. If
+  <li>Shortcuts store the match and the <i>name</i> of the reference view. If
       no open view has that name, the shortcut stops with a message and changes
       nothing.</li>
   <li>On the command line the reference is a file:
       <code>process stat_stretch -i OIII.fits -o OIII_str.fits --match-mode background
-      --reference Ha_str.fits</code></li>
+      --reference Ha_str.fits</code> (<code>--match-mode statistics</code> is Match to
+      Reference Image)</li>
 </ul>
+
+<h3>1.2 How it was matched</h3>
+<p>With <b>Match to Reference Image</b> there is almost nothing to set, so the window shows
+what was done instead: how far the result is from the reference, and a plot.</p>
+<ul>
+  <li><b>The line</b> is the stretch that was used: brightness before (across) and after
+      (up). A colour image has one line per channel.</li>
+  <li><b>The circles</b> are the reference's brightness at nine levels, such as its median. A
+      circle on the line: this image matches the reference there. A circle above the line:
+      the reference is brighter there; below it, darker. The dotted lines show how much is
+      left.</li>
+  <li>Move the mouse over the plot to read values. The brightness before is drawn on a
+      logarithmic scale that starts at the black point; otherwise the sky and most of a nebula
+      would sit in the first few pixels.</li>
+</ul>
+<p><b>Show all numbers&hellip;</b> opens a window with the rest. It can stay open beside the
+tool and follows every preview.</p>
+<ul>
+  <li><b>The table.</b> For each level: this image before, the reference, the result and the
+      difference. For a colour image the tabs R, G and B choose the channel, in the plot too.
+      The 5% level, for example, is the brightness that 5% of the image stays below.</li>
+  <li><b>The text.</b> Where the sky was measured, how the black point was chosen, how strong
+      the stretch is, and the formula with its two numbers. It can be selected and
+      copied.</li>
+</ul>
+<p>A faint image often ends below the reference at the bright levels. One smooth curve cannot
+give it more contrast than its own light has.</p>
 
 <h2>2. Technical details</h2>
 <p class="tech-lead">Per channel the data is black-point subtracted, rescaled to
@@ -215,14 +256,14 @@ S(M) = T            (the measured median lands on your target, exactly)</div>
   <li><b>Normalize</b> &mdash; divide by the maximum so the brightest pixel is 1.0.</li>
 </ul>
 
-<h3>2.7 Match to reference</h3>
+<h3>2.7 Matching a reference</h3>
 <p>Before curves and highlight compression the stretch of &sect;2.4 is a straight line in
 odds, with two numbers: the black point <code>b</code> and the strength
 <code>k</code>.</p>
 <div class="eq">out / (1 - out) = k &middot; (x - b) / (1 - x)</div>
 <p>Target median and Black point &sigma; are one way to choose <code>b</code> and
-<code>k</code>. Match background leaves them alone and works on the finished stretch.
-Match statistics chooses them from the reference instead; the curve stays the same kind of
+<code>k</code>. Stretch + Match Background leaves them alone and works on the finished
+stretch. Match to Reference Image chooses them from the reference instead; the curve stays the same kind of
 curve: smooth, always rising, no steps.</p>
 <ul>
   <li><b>Where the sky is.</b> Background Neutralization's automatic sample box finds the
@@ -230,19 +271,19 @@ curve: smooth, always rising, no steps.</p>
       and the patch must be dark in both, so a faint glow in one of them does not count as
       sky. Otherwise each image gets its own patch. If nebula fills the whole frame, the
       "sky" is the darkest part of it.</li>
-  <li><b>Match background.</b> The stretch runs with all your settings. Then each channel
+  <li><b>Stretch + Match Background.</b> The stretch runs with all your settings. Then each channel
       goes through the line Background Neutralization uses, which turns around white, so
       highlights stay where they are: <code>1 - (1 - out) &middot; g</code>, with
       <code>g = (1 - reference sky) / (1 - sky)</code>. Where the sky goes down, that line
       would clip the darker half of its noise, so below the sky it bends smoothly and
       reaches 0 only at 0.</li>
-  <li><b>Match statistics.</b> <code>b</code> and <code>k</code> are fitted to nine
+  <li><b>Match to Reference Image.</b> <code>b</code> and <code>k</code> are fitted to nine
       percentiles (0.1, 1, 5, 25, 50, 75, 95, 99, 99.9) plus the sky patch, which counts as
       four of them. The fit is robust: a bright core that only one image has cannot pull
       the rest along.</li>
   <li><b>Stars and noise do not count.</b> The percentiles come from local medians, not
       from single pixels, so a starless image can be matched to one with stars.</li>
-  <li><b>Black.</b> With Match statistics the black point stays at least 2&sigma; of the
+  <li><b>Black.</b> With Match to Reference Image the black point stays at least 2&sigma; of the
       sky's pixel noise below the sky, unless the reference itself was cut to black. From 2%
       black pixels in the reference, <code>b</code> is the level that makes the same share of
       this image black, and only <code>k</code> is fitted. Between 0.5% and 2% the black
@@ -251,9 +292,9 @@ curve: smooth, always rising, no steps.</p>
   <li><b>Why not a free curve</b> through all nine percentiles (histogram matching)? On
       real narrowband masters it raised local contrast 3 to 14 times in one place, which is
       noise, and flattened a bright glow to grey in another.</li>
-  <li><b>Colour.</b> Match background moves the sky of each channel onto the same channel of
+  <li><b>Colour.</b> Stretch + Match Background moves the sky of each channel onto the same channel of
       the reference; with a mono reference all three land on its one level, which makes the
-      sky neutral. Match statistics does the same with the whole stretch while <b>Linked
+      sky neutral. Match to Reference Image does the same with the whole stretch while <b>Linked
       channels</b> is off. With it on, one curve from the average of the channels is used, so
       the colour is not changed; for raw narrowband colour that is limited by its darkest
       channel, so neutralize the background first.</li>
@@ -268,8 +309,8 @@ curve: smooth, always rising, no steps.</p>
       255/65535; float with max &gt; 5 is divided by its max first).</li>
   <li>If the document has an active mask, the result is blended back against the
       source over the mask.</li>
-  <li><b>Clip stats</b> reports pixels at or below the black point for the current
-      mode &mdash; mono, linked/luma (on luminance), or unlinked (any channel).</li>
+  <li>The line under <b>Brightness</b> counts pixels at or below the black point for the
+      current mode &mdash; mono, linked/luma (on luminance), or unlinked (any channel).</li>
 </ul>
 
 </body>

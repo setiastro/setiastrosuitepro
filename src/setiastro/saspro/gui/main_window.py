@@ -3365,7 +3365,6 @@ class AstroSuiteProMainWindow(
             dlg.setWindowIcon(QIcon(statstretch_path))
         except Exception:
             pass
-        dlg.resize(900, 600)
         dlg.show()
 
 

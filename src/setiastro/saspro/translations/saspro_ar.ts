@@ -40593,6 +40593,172 @@ Match statistics: the whole stretch is worked out so that dark, middle and brigh
       <source>Choose a view</source>
       <translation>اختر عرضاً</translation>
     </message>
+    <message>
+      <source>Stretch</source>
+      <translation>التمدد</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>الوسيط المستهدف</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>التمدد + مطابقة الخلفية</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>مطابقة مع الصورة المرجعية</translation>
+    </message>
+    <message>
+      <source>With your own settings</source>
+      <translation>بإعداداتك الخاصة</translation>
+    </message>
+    <message>
+      <source>Stretches the image with the settings below.</source>
+      <translation>يمدّد الصورة بالإعدادات أدناه.</translation>
+    </message>
+    <message>
+      <source>Your settings, a reference's sky</source>
+      <translation>إعداداتك مع سماء المرجع</translation>
+    </message>
+    <message>
+      <source>Stretches with your settings, then moves the sky exactly onto the sky of another open view, for example O III next to Ha. Highlights stay where your stretch put them.</source>
+      <translation>يمدّد بإعداداتك، ثم ينقل السماء تمامًا إلى مستوى سماء عرض مفتوح آخر، مثلًا O III إلى جانب Ha. تبقى الإضاءات العالية حيث وضعها التمدد.</translation>
+    </message>
+    <message>
+      <source>Everything from a reference</source>
+      <translation>كل شيء من المرجع</translation>
+    </message>
+    <message>
+      <source>Works the whole stretch out from another open view that is already stretched, so that dark, middle and bright areas come out like the reference's. Your settings are not used.</source>
+      <translation>يستخرج التمدد كله من عرض مفتوح آخر ممدد بالفعل، بحيث تخرج المناطق الداكنة والمتوسطة والساطعة كما في المرجع. لا تُستخدم إعداداتك.</translation>
+    </message>
+    <message>
+      <source>Reference image</source>
+      <translation>الصورة المرجعية</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas (σ).
+Lower cuts more: darker background and more contrast, but faint dust can be lost.
+Higher cuts less: faint background is kept, but the image can look gray.
+Tip: start around 2.7–5.0 depending on gradient and noise.</source>
+      <translation>مقدار النزول تحت منتصف الخلفية الذي تُقص عنده الصورة إلى الأسود، بوحدات سيجما الضجيج (σ).
+القيمة الأقل تقص أكثر: خلفية أعتم وتباين أكبر، لكن قد يضيع الغبار الخافت.
+القيمة الأعلى تقص أقل: تبقى الخلفية الخافتة، لكن الصورة قد تبدو رمادية.
+نصيحة: ابدأ بنحو 2.7–5.0 حسب التدرج والضجيج.</translation>
+    </message>
+    <message>
+      <source>No black clipping</source>
+      <translation>بدون قص للأسود</translation>
+    </message>
+    <message>
+      <source>Uses the darkest pixel as the black point, so nothing is cut to black (the old Statistical Stretch behavior). Faint background is kept, but the image can look flat and hazy.</source>
+      <translation>يستخدم أعتم بكسل كنقطة سوداء، فلا يُقص شيء إلى الأسود (سلوك Statistical Stretch القديم). تبقى الخلفية الخافتة، لكن الصورة قد تبدو مسطحة وضبابية.</translation>
+    </message>
+    <message>
+      <source>Presets</source>
+      <translation>الإعدادات المسبقة</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>السطوع</translation>
+    </message>
+    <message>
+      <source>Black point σ</source>
+      <translation>σ النقطة السوداء</translation>
+    </message>
+    <message>
+      <source>Color</source>
+      <translation>اللون</translation>
+    </message>
+    <message>
+      <source>Mode</source>
+      <translation>الوضع</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>المزج</translation>
+    </message>
+    <message>
+      <source>Finishing touches</source>
+      <translation>اللمسات الأخيرة</translation>
+    </message>
+    <message>
+      <source>Amount</source>
+      <translation>المقدار</translation>
+    </message>
+    <message>
+      <source>Knee</source>
+      <translation>الركبة</translation>
+    </message>
+    <message>
+      <source>Strength</source>
+      <translation>القوة</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference, so there is nothing to set.</source>
+      <translation>كل شيء يأتي من المرجع، لذلك لا يوجد ما يُضبط.</translation>
+    </message>
+    <message>
+      <source>The sky stays brighter than the reference's: any darker and its noise would turn black. Stretch + Match Background puts it on the reference exactly.</source>
+      <translation>تبقى السماء أفتح من سماء المرجع: لو كانت أغمق لصار ضجيجها أسود. يضعها «التمدد + مطابقة الخلفية» على مستوى المرجع تمامًا.</translation>
+    </message>
+    <message>
+      <source>Waiting for a reference.</source>
+      <translation>في انتظار مرجع.</translation>
+    </message>
+    <message>
+      <source>The curve and the numbers come with the preview.</source>
+      <translation>يظهر المنحنى والقيم مع المعاينة.</translation>
+    </message>
+    <message>
+      <source>Click Preview to see the curve and the numbers.</source>
+      <translation>انقر «معاينة» لرؤية المنحنى والقيم.</translation>
+    </message>
+    <message>
+      <source>Stored {0}</source>
+      <translation>مخزَّن {0}</translation>
+    </message>
+    <message>
+      <source>Target median {0:.3f}</source>
+      <translation>الوسيط المستهدف {0:.3f}</translation>
+    </message>
+    <message>
+      <source>no black clipping</source>
+      <translation>بدون قص للأسود</translation>
+    </message>
+    <message>
+      <source>black point {0:.2f} σ</source>
+      <translation>النقطة السوداء {0:.2f} σ</translation>
+    </message>
+    <message>
+      <source>luminance-only ({0}, {1:.2f})</source>
+      <translation>النصوع فقط ({0}، {1:.2f})</translation>
+    </message>
+    <message>
+      <source>linked</source>
+      <translation>قنوات مرتبطة</translation>
+    </message>
+    <message>
+      <source>HDR {0:.2f}</source>
+      <translation>HDR {0:.2f}</translation>
+    </message>
+    <message>
+      <source>curves {0:.2f}</source>
+      <translation>المنحنيات {0:.2f}</translation>
+    </message>
+    <message>
+      <source>normalized</source>
+      <translation>مُطبَّع</translation>
+    </message>
+    <message>
+      <source>Nothing is cut to black.</source>
+      <translation>لا يُقص شيء إلى الأسود.</translation>
+    </message>
+    <message>
+      <source>{0}% of the pixels turn black.</source>
+      <translation>يتحول {0}% من البكسلات إلى الأسود.</translation>
+    </message>
   </context>
   <context>
     <name>StatisticsDialog</name>
@@ -70375,6 +70541,10 @@ Unchecked: show the original (unadjusted) palette.</source>
       <source>In the Perfect Palette Picker window, load at least two of Ha, OIII and SII (or one OSC image) and click Create Palettes. Then click a thumbnail here to build that palette full size in the main preview.</source>
       <translation>في نافذة Perfect Palette Picker، حمّل اثنين على الأقل من Ha وOIII وSII (أو صورة OSC واحدة) وانقر «إنشاء لوحات الألوان». ثم انقر صورة مصغرة هنا لبناء لوحة الألوان تلك بالحجم الكامل في المعاينة الرئيسية.</translation>
     </message>
+    <message>
+      <source>Every palette of the loaded images. Click one to see it full size in the Perfect Palette Picker window. It takes at least two of Ha, OIII and SII, or one dual-band color image.</source>
+      <translation>كل لوحات الألوان للصور المحمّلة. انقر إحداها لرؤيتها بالحجم الكامل في نافذة Perfect Palette Picker. يلزم اثنان على الأقل من Ha وOIII وSII، أو صورة ملونة واحدة ثنائية النطاق.</translation>
+    </message>
   </context>
   <context>
     <name>PanelTable</name>
@@ -70901,6 +71071,154 @@ The on-screen preview stays stretched so you can see what you're doing.</source>
     <message>
       <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
       <translation>وضع كل لوحات الألوان جنبًا إلى جنب في شبكة واحدة دون حدود فاصلة، كلٌّ منها موسوم باسمه، بحجم مناسب للطباعة (من 8 × 10 in حتى 20 × 30 in) أو للشاشة، وفتحها كصورة جديدة.</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>الصور</translation>
+    </message>
+    <message>
+      <source>The mono Ha (hydrogen-alpha) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>صورة Ha (الهيدروجين ألفا) الأحادية. يكفي أي اثنين من Ha وOIII وSII.</translation>
+    </message>
+    <message>
+      <source>The mono OIII (oxygen) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>صورة OIII (الأكسجين) الأحادية. يكفي أي اثنين من Ha وOIII وSII.</translation>
+    </message>
+    <message>
+      <source>The mono SII (sulfur) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>صورة SII (الكبريت) الأحادية. يكفي أي اثنين من Ha وOIII وSII.</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through a Ha/OIII dual-band filter. Red is used as Ha, the green-blue average as OIII; a mono Ha or OIII chosen above is averaged in 50/50.</source>
+      <translation>صورة ملونة (OSC) ملتقطة عبر مرشح ثنائي النطاق Ha/OIII. يُستخدم الأحمر كـ Ha، ومتوسط الأخضر والأزرق كـ OIII؛ ويؤخذ متوسط 50/50 مع صورة Ha أو OIII الأحادية المختارة أعلاه.</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through an SII/OIII dual-band filter. Red is used as SII, the green-blue average as OIII; a mono SII or OIII chosen above is averaged in 50/50.</source>
+      <translation>صورة ملونة (OSC) ملتقطة عبر مرشح ثنائي النطاق SII/OIII. يُستخدم الأحمر كـ SII، ومتوسط الأخضر والأزرق كـ OIII؛ ويؤخذ متوسط 50/50 مع صورة SII أو OIII الأحادية المختارة أعلاه.</translation>
+    </message>
+    <message>
+      <source>Color camera with a dual-band filter:</source>
+      <translation>كاميرا ملونة مع مرشح ثنائي النطاق:</translation>
+    </message>
+    <message>
+      <source>Reload from Views</source>
+      <translation>إعادة التحميل من العروض</translation>
+    </message>
+    <message>
+      <source>Reads the chosen views again, for example after you changed one, and looks for Ha, OIII and SII among the open views for the slots that are empty.</source>
+      <translation>يقرأ العروض المختارة من جديد، مثلًا بعد أن تغيّر أحدها، ويبحث بين العروض المفتوحة عن Ha وOIII وSII للخانات الفارغة.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>مسح</translation>
+    </message>
+    <message>
+      <source>Unload all images and clear the thumbnails and preview.</source>
+      <translation>إلغاء تحميل كل الصور ومسح الصور المصغرة والمعاينة.</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>التمدد</translation>
+    </message>
+    <message>
+      <source>Linear images: stretch them first</source>
+      <translation>الصور الخطية: تمديدها أولًا</translation>
+    </message>
+    <message>
+      <source>On for unstretched stacks: one line is stretched, and the others are matched to it, so their skies and brightness agree. Off for images you have already stretched. It is set by itself from the images you load, until you change it.</source>
+      <translation>مفعّل للتكديسات غير الممددة: يُمدَّد خط واحد وتُطابَق الخطوط الأخرى معه، فتتوافق سماؤها وسطوعها. معطّل للصور التي مددتها بالفعل. يُضبط هذا الخيار من تلقاء نفسه حسب الصور التي تحمّلها، إلى أن تغيّره.</translation>
+    </message>
+    <message>
+      <source>Ha (automatic)</source>
+      <translation>Ha (تلقائي)</translation>
+    </message>
+    <message>
+      <source>The line that gets the normal statistical stretch (target median 0.25). The others are stretched to match it, as Statistical Stretch does with Match to Reference Image. Automatic takes Ha, or OIII when there is no Ha. Choose the line with the strongest signal.</source>
+      <translation>الخط الذي يحصل على التمدد الإحصائي العادي (الوسيط المستهدف 0.25). وتُمدَّد الخطوط الأخرى لتطابقه، كما يفعل Statistical Stretch في وضع «مطابقة مع الصورة المرجعية». يأخذ الخيار التلقائي Ha، أو OIII عند عدم وجود Ha. اختر الخط ذا الإشارة الأقوى.</translation>
+    </message>
+    <message>
+      <source>Match the others to</source>
+      <translation>مطابقة البقية مع</translation>
+    </message>
+    <message>
+      <source>New view</source>
+      <translation>عرض جديد</translation>
+    </message>
+    <message>
+      <source>Balance the lines before pushing</source>
+      <translation>موازنة الخطوط قبل الإرسال</translation>
+    </message>
+    <message>
+      <source>Make it linear again</source>
+      <translation>جعل النتيجة خطية من جديد</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>الوسيط المستهدف</translation>
+    </message>
+    <message>
+      <source>Open the palette shown in the preview as a new image window (through the balancing dialog when that option is ticked).</source>
+      <translation>فتح لوحة الألوان المعروضة في المعاينة كنافذة صورة جديدة (عبر نافذة الموازنة عند تحديد خيار الموازنة).</translation>
+    </message>
+    <message>
+      <source>Choose at least two of Ha, OIII and SII, or one dual-band color image: open the list and pick an open view, or a file.</source>
+      <translation>اختر اثنين على الأقل من Ha وOIII وSII، أو صورة ملونة واحدة ثنائية النطاق: افتح القائمة واختر عرضًا مفتوحًا أو ملفًا.</translation>
+    </message>
+    <message>
+      <source>The palettes are still being built…</source>
+      <translation>لا تزال لوحات الألوان قيد البناء…</translation>
+    </message>
+    <message>
+      <source>Choose your Ha, OIII and SII images on the left.</source>
+      <translation>اختر صور Ha وOIII وSII على اليسار.</translation>
+    </message>
+    <message>
+      <source>Click a palette in the Palette Gallery to see it here.</source>
+      <translation>انقر لوحة ألوان في «معرض لوحات الألوان» لرؤيتها هنا.</translation>
+    </message>
+    <message>
+      <source>{0}: looks stretched already.</source>
+      <translation>{0}: يبدو أن التمدد مُطبَّق بالفعل.</translation>
+    </message>
+    <message>
+      <source>{0}: looks linear, so it will be dark unless you tick this.</source>
+      <translation>{0}: تبدو البيانات خطية، لذلك ستكون النتيجة داكنة ما لم تحدد هذا الخيار.</translation>
+    </message>
+    <message>
+      <source>{0} matched to {1}.</source>
+      <translation>تمت مطابقة {0} مع {1}.</translation>
+    </message>
+    <message>
+      <source>{0}: could not be matched, so it was stretched on its own.</source>
+      <translation>{0}: تعذرت المطابقة، لذلك جرى التمديد على حدة.</translation>
+    </message>
+    <message>
+      <source>— none —</source>
+      <translation>— لا شيء —</translation>
+    </message>
+    <message>
+      <source>{0} (closed)</source>
+      <translation>{0} (مغلق)</translation>
+    </message>
+    <message>
+      <source>From a file…</source>
+      <translation>من ملف…</translation>
+    </message>
+    <message>
+      <source>No open view names Ha, OIII or SII in its FILTER keyword or its name. Pick them from the lists.</source>
+      <translation>لا يوجد عرض مفتوح يذكر Ha أو OIII أو SII في الكلمة المفتاحية FILTER أو في اسمه. اخترها من القوائم.</translation>
+    </message>
+    <message>
+      <source>Stretching the images…</source>
+      <translation>جارٍ تمديد الصور…</translation>
+    </message>
+    <message>
+      <source>Could not stretch the images: {0}</source>
+      <translation>تعذر تمديد الصور: {0}</translation>
+    </message>
+    <message>
+      <source>Hide Palette Gallery</source>
+      <translation>إخفاء معرض لوحات الألوان</translation>
     </message>
   </context>
   <context>
@@ -98233,6 +98551,10 @@ Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
 
 تلميح: ثبّت FFmpeg أو نفّذ `pip install imageio[ffmpeg]`.</translation>
     </message>
+    <message>
+      <source>Placing the stars in depth…</source>
+      <translation>جارٍ توزيع النجوم في العمق…</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -98802,6 +99124,10 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
       <translation>ينعّم أنوية النجوم قليلًا، ويعرضها بدقة 2× ثم يصغّرها بمتوسط المساحة. يقلل الوميض من إطار إلى آخر الناتج عن إعادة أخذ العينات ثنائية الخطية للنجوم الأصغر من بكسل. النجوم أنعم قليلًا؛ ألغِ التحديد للحصول على نجوم أحدّ يزداد وميضها.</translation>
+    </message>
+    <message>
+      <source>Zoom at the last frame. Give the stars layer less zoom than the starless layer (for example 3.5 against 6) and the stars appear to drift behind the nebula. With Star Depth on, use the same zoom for both: stars at your subject's distance then stay on it.</source>
+      <translation>التكبير عند الإطار الأخير. امنح طبقة النجوم تكبيرًا أقل من الطبقة بدون نجوم (مثلًا 3.5 مقابل 6) فتبدو النجوم وكأنها تنجرف خلف السديم. وعند تشغيل «عمق النجوم»، استخدم التكبير نفسه للطبقتين: عندها تبقى النجوم الواقعة على مسافة الهدف ثابتة عليه.</translation>
     </message>
   </context>
   <context>
@@ -100992,6 +101318,30 @@ detected</source>
     <message>
       <source>Reference view:</source>
       <translation>العرض المرجعي:</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>التمدد</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas. Lower cuts more (darker background, more contrast) but can lose faint dust; higher keeps faint background but can leave the image gray.</source>
+      <translation>مقدار النزول تحت منتصف الخلفية الذي تُقص عنده الصورة إلى الأسود، بوحدات سيجما الضجيج. القيمة الأقل تقص أكثر (خلفية أعتم، تباين أكبر) لكنها قد تُفقد الغبار الخافت؛ والأعلى تحتفظ بالخلفية الخافتة لكنها قد تترك الصورة رمادية.</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>التمدد + مطابقة الخلفية</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>مطابقة مع الصورة المرجعية</translation>
+    </message>
+    <message>
+      <source>Stretch: the settings here. Stretch + Match Background: the settings here, then the sky is moved onto the reference's sky. Match to Reference Image: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).</source>
+      <translation>التمدد: الإعدادات هنا. التمدد + مطابقة الخلفية: الإعدادات هنا، ثم تُنقل السماء إلى مستوى سماء المرجع. مطابقة مع الصورة المرجعية: يأتي التمدد كله من المرجع؛ ولا يُستخدم من الإعدادات هنا إلا «قنوات RGB مرتبطة»، للصور الملونة (عند التشغيل: تحتفظ الصورة بألوانها).</translation>
+    </message>
+    <message>
+      <source>What to do:</source>
+      <translation>ما المطلوب:</translation>
     </message>
   </context>
   <context>
@@ -107253,6 +107603,10 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>تم فتح الكولاج ({0} × {1} px) كصورة جديدة.</translation>
     </message>
+    <message>
+      <source>Layout preview, made from the Palette Gallery's thumbnails; the collage itself is built from the full-resolution palettes.</source>
+      <translation>معاينة التخطيط، مُعدّة من الصور المصغرة في «معرض لوحات الألوان»؛ أما الكولاج نفسه فيُبنى من لوحات الألوان بالدقة الكاملة.</translation>
+    </message>
   </context>
   <context>
     <name>StackingPreRun</name>
@@ -111298,6 +111652,329 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>حفظ الشكل بصيغة PNG بدقة 300 dpi، أو PDF أو SVG متجهي.</translation>
+    </message>
+  </context>
+  <context>
+    <name>_StarDepthBox</name>
+    <message>
+      <source>Star Depth</source>
+      <translation>عمق النجوم</translation>
+    </message>
+    <message>
+      <source>Distances:</source>
+      <translation>المسافات:</translation>
+    </message>
+    <message>
+      <source>Gaia (real)</source>
+      <translation>Gaia (حقيقية)</translation>
+    </message>
+    <message>
+      <source>Random</source>
+      <translation>عشوائية</translation>
+    </message>
+    <message>
+      <source>Off (one flat layer)</source>
+      <translation>إيقاف (طبقة واحدة مسطحة)</translation>
+    </message>
+    <message>
+      <source>Gaia: each star moves by its real distance, from its Gaia parallax. The image needs a plate solution; without one the depths are random. Random: made-up distances, bright stars nearer on average. Off: all stars move together.</source>
+      <translation>Gaia: يتحرك كل نجم حسب مسافته الحقيقية، المأخوذة من اختلاف منظره في Gaia. تحتاج الصورة إلى حل اللوحة؛ ومن دونه تكون الأعماق عشوائية. عشوائية: مسافات مختلَقة، والنجوم الساطعة أقرب في المتوسط. إيقاف: تتحرك كل النجوم معًا.</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>القوة:</translation>
+    </message>
+    <message>
+      <source>How much the distances show. 1 = as they are, 0 = one flat layer. Lower it if too many bright stars fly past, raise it for a deeper field.</source>
+      <translation>مدى ظهور المسافات. 1 = كما هي، 0 = طبقة واحدة مسطحة. اخفض القيمة إذا مرّ عدد كبير جدًا من النجوم الساطعة بجوارك، وارفعها للحصول على مشهد أعمق.</translation>
+    </message>
+    <message>
+      <source>Subject distance:</source>
+      <translation>مسافة الهدف:</translation>
+    </message>
+    <message>
+      <source> ly</source>
+      <translation> سنة ضوئية</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>تلقائي</translation>
+    </message>
+    <message>
+      <source>The distance of your nebula, cluster or galaxy: the point the camera flies toward. Stars at this distance follow the Zoom above, nearer ones rush past and farther ones hang back. Auto takes the distance of the image's brightest stars. Type the real one if you know it, for example 1344 for the Orion Nebula.</source>
+      <translation>مسافة السديم أو العنقود أو المجرة في صورتك: النقطة التي تحلّق الكاميرا نحوها. النجوم الواقعة على هذه المسافة تتبع التكبير أعلاه، والأقرب تمرّ مسرعة، والأبعد تتأخر في الخلف. يأخذ «تلقائي» مسافة أسطع نجوم الصورة. اكتب المسافة الحقيقية إن كنت تعرفها، مثلًا 1344 لسديم الجبار.</translation>
+    </message>
+    <message>
+      <source>Measuring star depths…</source>
+      <translation>جارٍ قياس أعماق النجوم…</translation>
+    </message>
+    <message>
+      <source>Auto ({0} ly)</source>
+      <translation>تلقائي ({0} سنة ضوئية)</translation>
+    </message>
+    <message>
+      <source>The star depths could not be measured, so all stars move together: {0}</source>
+      <translation>تعذر قياس أعماق النجوم، لذلك تتحرك كل النجوم معًا: {0}</translation>
+    </message>
+    <message>
+      <source>No stars found in this image.</source>
+      <translation>لم يُعثر على نجوم في هذه الصورة.</translation>
+    </message>
+    <message>
+      <source>Real distances for {0} of {1} stars, {2} to {3} ly. The others get a likely one.</source>
+      <translation>مسافات حقيقية لـ {0} من أصل {1} نجم، من {2} إلى {3} سنة ضوئية. وتُعطى النجوم الأخرى مسافة مرجّحة.</translation>
+    </message>
+    <message>
+      <source>Random depths: this image has no plate solution. Plate solve it for real distances.</source>
+      <translation>أعماق عشوائية: ليس لهذه الصورة حل لوحة. حُلّ لوحتها للحصول على مسافات حقيقية.</translation>
+    </message>
+    <message>
+      <source>Random depths: no Gaia data for this field right now. Install the Gaia library, or try again later.</source>
+      <translation>أعماق عشوائية: لا تتوفر بيانات Gaia لهذا الحقل حاليًا. ثبّت مكتبة Gaia، أو حاول مرة أخرى لاحقًا.</translation>
+    </message>
+    <message>
+      <source>Random depths: the plate solution does not fit this image. Plate solve it again.</source>
+      <translation>أعماق عشوائية: حل اللوحة لا يناسب هذه الصورة. حُلّ لوحتها من جديد.</translation>
+    </message>
+    <message>
+      <source>Random depths for {0} stars.</source>
+      <translation>أعماق عشوائية لـ {0} نجم.</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchDetails</name>
+    <message>
+      <source>Strength</source>
+      <translation>القوة</translation>
+    </message>
+    <message>
+      <source>How it was matched</source>
+      <translation>كيف تمت المطابقة</translation>
+    </message>
+    <message>
+      <source>From black (0) to white (1), the levels are {0:.3f} away from the reference on average, and {1:.3f} at most (at {2}).</source>
+      <translation>على مقياس من الأسود (0) إلى الأبيض (1)، تبعد المستويات عن المرجع بمقدار {0:.3f} في المتوسط، و{1:.3f} على الأكثر (عند {2}).</translation>
+    </message>
+    <message>
+      <source>One smooth curve cannot give an image more contrast than its own light has, so a faint image does not reach all levels of a strong one.</source>
+      <translation>لا يمكن لمنحنى واحد سلس أن يمنح الصورة تباينًا أكبر مما يحمله ضوؤها، لذلك لا تبلغ الصورة الخافتة كل مستويات الصورة القوية.</translation>
+    </message>
+    <message>
+      <source>Level</source>
+      <translation>المستوى</translation>
+    </message>
+    <message>
+      <source>Before</source>
+      <translation>قبل</translation>
+    </message>
+    <message>
+      <source>Reference</source>
+      <translation>المرجع</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>النتيجة</translation>
+    </message>
+    <message>
+      <source>Difference</source>
+      <translation>الفرق</translation>
+    </message>
+    <message>
+      <source>Darkest 0.1%</source>
+      <translation>أعتم 0.1%</translation>
+    </message>
+    <message>
+      <source>Median</source>
+      <translation>الوسيط</translation>
+    </message>
+    <message>
+      <source>Brightest 0.1%</source>
+      <translation>أسطع 0.1%</translation>
+    </message>
+    <message>
+      <source>Black point {0:.6f}: {1:.2f}% of this image turns black, and {2:.2f}% of the reference is black.</source>
+      <translation>النقطة السوداء {0:.6f}: يتحول {1:.2f}% من هذه الصورة إلى الأسود، و{2:.2f}% من المرجع أسود.</translation>
+    </message>
+    <message>
+      <source>The reference was cut hard at black, so the same share was cut here.</source>
+      <translation>قُصّ المرجع بشدة عند الأسود، لذلك قُصّت النسبة نفسها هنا.</translation>
+    </message>
+    <message>
+      <source>The reference was cut a little at black, and part of that was copied.</source>
+      <translation>قُصّ المرجع قليلًا عند الأسود، ونُقل جزء من ذلك القص إلى هنا.</translation>
+    </message>
+    <message>
+      <source>It stays below the noise of the sky, so the sky is not cut.</source>
+      <translation>تبقى النقطة السوداء دون ضجيج السماء، لذلك لا تُقص السماء.</translation>
+    </message>
+    <message>
+      <source>Measured</source>
+      <translation>القياس</translation>
+    </message>
+    <message>
+      <source>Both images were read at nine levels. The 5% level, for example, is the brightness that 5% of the image stays below. Small blocks were compared instead of single pixels, so stars and noise hardly count.</source>
+      <translation>قُرئت الصورتان عند تسعة مستويات. فمستوى 5% مثلًا هو السطوع الذي يبقى 5% من الصورة دونه. وقورنت كتل صغيرة بدلًا من بكسلات منفردة، لذلك يكاد لا يكون للنجوم والضجيج أي تأثير.</translation>
+    </message>
+    <message>
+      <source>The images have the same size, so the same places were compared.</source>
+      <translation>للصورتين الحجم نفسه، لذلك قورنت المواضع نفسها.</translation>
+    </message>
+    <message>
+      <source>The images differ in size, so each was measured on its own.</source>
+      <translation>تختلف الصورتان في الحجم، لذلك قيست كل منهما على حدة.</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>السماء</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}) that is dark in both images.</source>
+      <translation>أُخذت من رقعة بحجم {0} × {1} بكسل عند ({2}، {3})، وهي داكنة في الصورتين.</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}), and from the reference's own darkest patch.</source>
+      <translation>أُخذت من رقعة بحجم {0} × {1} بكسل عند ({2}، {3})، ومن أعتم رقعة في المرجع نفسه.</translation>
+    </message>
+    <message>
+      <source>It came out at {0:.3f}; the reference has {1:.3f}. The sky counts four times as much as a level.</source>
+      <translation>خرجت السماء عند {0:.3f}، وهي في المرجع {1:.3f}. وزن السماء في المطابقة أربعة أضعاف وزن المستوى الواحد.</translation>
+    </message>
+    <message>
+      <source>Black point</source>
+      <translation>النقطة السوداء</translation>
+    </message>
+    <message>
+      <source>{0:,.0f}×. That is how much the faintest light just above the black point was brightened.</source>
+      <translation>{0:,.0f}×. هذا مقدار تفتيح أخفت ضوء يقع فوق النقطة السوداء مباشرة.</translation>
+    </message>
+    <message>
+      <source>Formula</source>
+      <translation>الصيغة</translation>
+    </message>
+  </context>
+  <context>
+    <name>PresetButtons</name>
+    <message>
+      <source>Save settings you like and they stay here as a button.</source>
+      <translation>احفظ الإعدادات التي تعجبك فتبقى هنا على شكل زر.</translation>
+    </message>
+    <message>
+      <source>+ Save…</source>
+      <translation>+ حفظ…</translation>
+    </message>
+    <message>
+      <source>Saves the current settings as a preset with a name of your choice.</source>
+      <translation>يحفظ الإعدادات الحالية كإعداد مسبق بالاسم الذي تختاره.</translation>
+    </message>
+    <message>
+      <source>Replace with the current settings</source>
+      <translation>الاستبدال بالإعدادات الحالية</translation>
+    </message>
+    <message>
+      <source>Rename…</source>
+      <translation>إعادة تسمية…</translation>
+    </message>
+    <message>
+      <source>Delete…</source>
+      <translation>حذف…</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>الاسم:</translation>
+    </message>
+    <message>
+      <source>Preset {0}</source>
+      <translation>إعداد مسبق {0}</translation>
+    </message>
+    <message>
+      <source>Save preset</source>
+      <translation>حفظ الإعداد المسبق</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'. Replace it?</source>
+      <translation>يوجد إعداد مسبق باسم «{0}» بالفعل. هل تريد استبداله؟</translation>
+    </message>
+    <message>
+      <source>Rename preset</source>
+      <translation>إعادة تسمية الإعداد المسبق</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'.</source>
+      <translation>يوجد إعداد مسبق باسم «{0}» بالفعل.</translation>
+    </message>
+    <message>
+      <source>Delete preset</source>
+      <translation>حذف الإعداد المسبق</translation>
+    </message>
+    <message>
+      <source>Delete the preset '{0}'?</source>
+      <translation>هل تريد حذف الإعداد المسبق «{0}»؟</translation>
+    </message>
+  </context>
+  <context>
+    <name>StretchCurvePlot</name>
+    <message>
+      <source>Each circle is a brightness level of the reference. On the line, this image matches it there. Above the line, the reference is brighter; below, it is darker.</source>
+      <translation>كل دائرة هي أحد مستويات السطوع في المرجع. إذا وقعت على الخط، فهذه الصورة تطابق المرجع عندها. وإذا كانت فوق الخط فالمرجع أسطع، وإذا كانت تحته فهو أعتم.</translation>
+    </message>
+    <message>
+      <source>the median</source>
+      <translation>الوسيط</translation>
+    </message>
+    <message>
+      <source>median</source>
+      <translation>الوسيط</translation>
+    </message>
+    <message>
+      <source>darkest</source>
+      <translation>الأعتم</translation>
+    </message>
+    <message>
+      <source>brightest</source>
+      <translation>الأسطع</translation>
+    </message>
+    <message>
+      <source>After the stretch</source>
+      <translation>بعد التمدد</translation>
+    </message>
+    <message>
+      <source>black</source>
+      <translation>أسود</translation>
+    </message>
+    <message>
+      <source>Before the stretch, above the black point</source>
+      <translation>قبل التمدد، فوق النقطة السوداء</translation>
+    </message>
+    <message>
+      <source>this stretch</source>
+      <translation>هذا التمدد</translation>
+    </message>
+    <message>
+      <source>the reference</source>
+      <translation>المرجع</translation>
+    </message>
+    <message>
+      <source>sky</source>
+      <translation>السماء</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchReport</name>
+    <message>
+      <source>How it was matched</source>
+      <translation>كيف تمت المطابقة</translation>
+    </message>
+    <message>
+      <source>Show all numbers…</source>
+      <translation>إظهار كل القيم…</translation>
+    </message>
+    <message>
+      <source>Opens a window with every level, where the sky was measured, how the black point was chosen, and the formula.</source>
+      <translation>يفتح نافذة تعرض كل المستويات، وموضع قياس السماء، وكيفية اختيار النقطة السوداء، والصيغة.</translation>
+    </message>
+    <message>
+      <source>On average {0:.3f} away from the reference, at most {1:.3f} (at {2}), on a scale from 0 (black) to 1 (white).</source>
+      <translation>الفرق عن المرجع {0:.3f} في المتوسط، و{1:.3f} على الأكثر (عند {2})، على مقياس من 0 (أسود) إلى 1 (أبيض).</translation>
     </message>
   </context>
 </TS>

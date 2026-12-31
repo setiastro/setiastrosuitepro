@@ -40930,6 +40930,172 @@ Match statistics: the whole stretch is worked out so that dark, middle and brigh
       <source>Choose a view</source>
       <translation>Виберіть вікно</translation>
     </message>
+    <message>
+      <source>Stretch</source>
+      <translation>Розтягнення</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>Цільова медіана</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>Розтягнення + узгодження фону</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>Узгодження з еталоном</translation>
+    </message>
+    <message>
+      <source>With your own settings</source>
+      <translation>З вашими налаштуваннями</translation>
+    </message>
+    <message>
+      <source>Stretches the image with the settings below.</source>
+      <translation>Розтягує зображення з налаштуваннями нижче.</translation>
+    </message>
+    <message>
+      <source>Your settings, a reference's sky</source>
+      <translation>Ваші налаштування, небо еталона</translation>
+    </message>
+    <message>
+      <source>Stretches with your settings, then moves the sky exactly onto the sky of another open view, for example O III next to Ha. Highlights stay where your stretch put them.</source>
+      <translation>Розтягує з вашими налаштуваннями, потім переносить небо точно на рівень неба іншого відкритого вікна, наприклад O III поруч із Ha. Яскраві ділянки лишаються такими, якими їх зробило ваше розтягнення.</translation>
+    </message>
+    <message>
+      <source>Everything from a reference</source>
+      <translation>Усе з еталона</translation>
+    </message>
+    <message>
+      <source>Works the whole stretch out from another open view that is already stretched, so that dark, middle and bright areas come out like the reference's. Your settings are not used.</source>
+      <translation>Визначає все розтягнення за іншим відкритим вікном, яке вже розтягнуте, щоб темні, середні та яскраві ділянки вийшли як в еталоні. Ваші налаштування не використовуються.</translation>
+    </message>
+    <message>
+      <source>Reference image</source>
+      <translation>Еталонне зображення</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas (σ).
+Lower cuts more: darker background and more contrast, but faint dust can be lost.
+Higher cuts less: faint background is kept, but the image can look gray.
+Tip: start around 2.7–5.0 depending on gradient and noise.</source>
+      <translation>Наскільки нижче від середнього рівня фону зображення обрізається до чорного, у сигмах шуму (σ).
+Менші значення обрізають сильніше: темніший фон і більше контрасту, але може зникнути слабкий пил.
+Більші обрізають слабше: слабкий фон зберігається, але зображення може виглядати сірим.
+Порада: почніть приблизно з 2.7–5.0 залежно від градієнта й шуму.</translation>
+    </message>
+    <message>
+      <source>No black clipping</source>
+      <translation>Без обрізання чорного</translation>
+    </message>
+    <message>
+      <source>Uses the darkest pixel as the black point, so nothing is cut to black (the old Statistical Stretch behavior). Faint background is kept, but the image can look flat and hazy.</source>
+      <translation>Точкою чорного стає найтемніший піксель, тому нічого не обрізається до чорного (стара поведінка Statistical Stretch). Слабкий фон зберігається, але зображення може виглядати пласким і туманним.</translation>
+    </message>
+    <message>
+      <source>Presets</source>
+      <translation>Пресети</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>Яскравість</translation>
+    </message>
+    <message>
+      <source>Black point σ</source>
+      <translation>Точка чорного σ</translation>
+    </message>
+    <message>
+      <source>Color</source>
+      <translation>Колір</translation>
+    </message>
+    <message>
+      <source>Mode</source>
+      <translation>Режим</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>Змішування</translation>
+    </message>
+    <message>
+      <source>Finishing touches</source>
+      <translation>Завершальні штрихи</translation>
+    </message>
+    <message>
+      <source>Amount</source>
+      <translation>Сила</translation>
+    </message>
+    <message>
+      <source>Knee</source>
+      <translation>Коліно</translation>
+    </message>
+    <message>
+      <source>Strength</source>
+      <translation>Сила</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference, so there is nothing to set.</source>
+      <translation>Усе береться з еталона, тому налаштовувати нічого не треба.</translation>
+    </message>
+    <message>
+      <source>The sky stays brighter than the reference's: any darker and its noise would turn black. Stretch + Match Background puts it on the reference exactly.</source>
+      <translation>Небо лишається світлішим, ніж в еталоні: якби воно було темнішим, його шум став би чорним. «Розтягнення + узгодження фону» ставить його точно на рівень еталона.</translation>
+    </message>
+    <message>
+      <source>Waiting for a reference.</source>
+      <translation>Очікування еталона.</translation>
+    </message>
+    <message>
+      <source>The curve and the numbers come with the preview.</source>
+      <translation>Крива й числа з'являться разом із попереднім переглядом.</translation>
+    </message>
+    <message>
+      <source>Click Preview to see the curve and the numbers.</source>
+      <translation>Натисніть «Попередній перегляд», щоб побачити криву й числа.</translation>
+    </message>
+    <message>
+      <source>Stored {0}</source>
+      <translation>Збережений {0}</translation>
+    </message>
+    <message>
+      <source>Target median {0:.3f}</source>
+      <translation>Цільова медіана {0:.3f}</translation>
+    </message>
+    <message>
+      <source>no black clipping</source>
+      <translation>без обрізання чорного</translation>
+    </message>
+    <message>
+      <source>black point {0:.2f} σ</source>
+      <translation>точка чорного {0:.2f} σ</translation>
+    </message>
+    <message>
+      <source>luminance-only ({0}, {1:.2f})</source>
+      <translation>лише яскравість ({0}, {1:.2f})</translation>
+    </message>
+    <message>
+      <source>linked</source>
+      <translation>канали пов'язані</translation>
+    </message>
+    <message>
+      <source>HDR {0:.2f}</source>
+      <translation>HDR {0:.2f}</translation>
+    </message>
+    <message>
+      <source>curves {0:.2f}</source>
+      <translation>криві {0:.2f}</translation>
+    </message>
+    <message>
+      <source>normalized</source>
+      <translation>нормалізовано</translation>
+    </message>
+    <message>
+      <source>Nothing is cut to black.</source>
+      <translation>Нічого не обрізається до чорного.</translation>
+    </message>
+    <message>
+      <source>{0}% of the pixels turn black.</source>
+      <translation>Чорними стають {0}% пікселів.</translation>
+    </message>
   </context>
   <context>
     <name>StatusLogWindow</name>
@@ -70341,6 +70507,10 @@ Unchecked: show the original (unadjusted) palette.</source>
       <source>In the Perfect Palette Picker window, load at least two of Ha, OIII and SII (or one OSC image) and click Create Palettes. Then click a thumbnail here to build that palette full size in the main preview.</source>
       <translation>У вікні Perfect Palette Picker завантажте щонайменше два з Ha, OIII і SII (або одне зображення OSC) і натисніть «Створити палітри». Потім клацніть тут мініатюру, щоб побудувати цю палітру в повному розмірі в основному перегляді.</translation>
     </message>
+    <message>
+      <source>Every palette of the loaded images. Click one to see it full size in the Perfect Palette Picker window. It takes at least two of Ha, OIII and SII, or one dual-band color image.</source>
+      <translation>Усі палітри для завантажених зображень. Клацніть одну з них, щоб побачити її в повному розмірі у вікні Perfect Palette Picker. Потрібні щонайменше два з Ha, OIII і SII або одне кольорове зображення, зняте через двосмуговий фільтр.</translation>
+    </message>
   </context>
   <context>
     <name>PanelTable</name>
@@ -70867,6 +71037,154 @@ The on-screen preview stays stretched so you can see what you're doing.</source>
     <message>
       <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
       <translation>Розмістити всі палітри поруч в одній сітці без рамок, кожну з підписом її назви, у розмірі для друку (від 8 × 10 in до 20 × 30 in) або для екрана, і відкрити результат як нове зображення.</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>Зображення</translation>
+    </message>
+    <message>
+      <source>The mono Ha (hydrogen-alpha) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>Монохромне зображення Ha (водень-альфа). Достатньо будь-яких двох з Ha, OIII і SII.</translation>
+    </message>
+    <message>
+      <source>The mono OIII (oxygen) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>Монохромне зображення OIII (кисень). Достатньо будь-яких двох з Ha, OIII і SII.</translation>
+    </message>
+    <message>
+      <source>The mono SII (sulfur) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>Монохромне зображення SII (сірка). Достатньо будь-яких двох з Ha, OIII і SII.</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through a Ha/OIII dual-band filter. Red is used as Ha, the green-blue average as OIII; a mono Ha or OIII chosen above is averaged in 50/50.</source>
+      <translation>Кольорове (OSC) зображення, зняте через двосмуговий фільтр Ha/OIII. Червоний використовується як Ha, середнє зеленого й синього — як OIII; монохромні Ha чи OIII, вибрані вище, усереднюються з ним 50/50.</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through an SII/OIII dual-band filter. Red is used as SII, the green-blue average as OIII; a mono SII or OIII chosen above is averaged in 50/50.</source>
+      <translation>Кольорове (OSC) зображення, зняте через двосмуговий фільтр SII/OIII. Червоний використовується як SII, середнє зеленого й синього — як OIII; монохромні SII чи OIII, вибрані вище, усереднюються з ним 50/50.</translation>
+    </message>
+    <message>
+      <source>Color camera with a dual-band filter:</source>
+      <translation>Кольорова камера з двосмуговим фільтром:</translation>
+    </message>
+    <message>
+      <source>Reload from Views</source>
+      <translation>Оновити з вікон</translation>
+    </message>
+    <message>
+      <source>Reads the chosen views again, for example after you changed one, and looks for Ha, OIII and SII among the open views for the slots that are empty.</source>
+      <translation>Наново читає вибрані вікна, наприклад після зміни одного з них, і шукає серед відкритих вікон Ha, OIII і SII для порожніх полів.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Очистити</translation>
+    </message>
+    <message>
+      <source>Unload all images and clear the thumbnails and preview.</source>
+      <translation>Вивантажити всі зображення й очистити мініатюри та перегляд.</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>Розтягнення</translation>
+    </message>
+    <message>
+      <source>Linear images: stretch them first</source>
+      <translation>Лінійні зображення: спершу розтягнути</translation>
+    </message>
+    <message>
+      <source>On for unstretched stacks: one line is stretched, and the others are matched to it, so their skies and brightness agree. Off for images you have already stretched. It is set by itself from the images you load, until you change it.</source>
+      <translation>Вмикайте для нерозтягнутих стеків: одна лінія розтягується, а решта узгоджується з нею, щоб їхні небо та яскравість збігалися. Вимикайте для вже розтягнутих зображень. Параметр встановлюється сам за завантаженими зображеннями, доки ви його не зміните.</translation>
+    </message>
+    <message>
+      <source>Ha (automatic)</source>
+      <translation>Ha (автоматично)</translation>
+    </message>
+    <message>
+      <source>The line that gets the normal statistical stretch (target median 0.25). The others are stretched to match it, as Statistical Stretch does with Match to Reference Image. Automatic takes Ha, or OIII when there is no Ha. Choose the line with the strongest signal.</source>
+      <translation>Лінія, яка отримує звичайне статистичне розтягнення (цільова медіана 0.25). Решта розтягується так, щоб збігтися з нею, як це робить Statistical Stretch у режимі «Узгодження з еталоном». Автоматично береться Ha або, якщо Ha немає, OIII. Виберіть лінію з найсильнішим сигналом.</translation>
+    </message>
+    <message>
+      <source>Match the others to</source>
+      <translation>Узгодити решту з</translation>
+    </message>
+    <message>
+      <source>New view</source>
+      <translation>Нове вікно</translation>
+    </message>
+    <message>
+      <source>Balance the lines before pushing</source>
+      <translation>Збалансувати лінії перед передачею</translation>
+    </message>
+    <message>
+      <source>Make it linear again</source>
+      <translation>Знову зробити лінійним</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>Цільова медіана</translation>
+    </message>
+    <message>
+      <source>Open the palette shown in the preview as a new image window (through the balancing dialog when that option is ticked).</source>
+      <translation>Відкрити показану в перегляді палітру як нове вікно зображення (через діалог балансування, якщо цей параметр позначено).</translation>
+    </message>
+    <message>
+      <source>Choose at least two of Ha, OIII and SII, or one dual-band color image: open the list and pick an open view, or a file.</source>
+      <translation>Виберіть щонайменше два з Ha, OIII і SII або одне кольорове зображення, зняте через двосмуговий фільтр: відкрийте список і вкажіть відкрите вікно або файл.</translation>
+    </message>
+    <message>
+      <source>The palettes are still being built…</source>
+      <translation>Палітри ще будуються…</translation>
+    </message>
+    <message>
+      <source>Choose your Ha, OIII and SII images on the left.</source>
+      <translation>Виберіть ліворуч зображення Ha, OIII і SII.</translation>
+    </message>
+    <message>
+      <source>Click a palette in the Palette Gallery to see it here.</source>
+      <translation>Клацніть палітру у вікні «Галерея палітр», щоб побачити її тут.</translation>
+    </message>
+    <message>
+      <source>{0}: looks stretched already.</source>
+      <translation>{0}: схоже, вже розтягнуто.</translation>
+    </message>
+    <message>
+      <source>{0}: looks linear, so it will be dark unless you tick this.</source>
+      <translation>{0}: схоже, дані лінійні, тож без цієї позначки результат буде темним.</translation>
+    </message>
+    <message>
+      <source>{0} matched to {1}.</source>
+      <translation>{0}: узгоджено з {1}.</translation>
+    </message>
+    <message>
+      <source>{0}: could not be matched, so it was stretched on its own.</source>
+      <translation>{0}: узгодити не вдалося, тому розтягнуто окремо.</translation>
+    </message>
+    <message>
+      <source>— none —</source>
+      <translation>— немає —</translation>
+    </message>
+    <message>
+      <source>{0} (closed)</source>
+      <translation>{0} (закрито)</translation>
+    </message>
+    <message>
+      <source>From a file…</source>
+      <translation>З файлу…</translation>
+    </message>
+    <message>
+      <source>No open view names Ha, OIII or SII in its FILTER keyword or its name. Pick them from the lists.</source>
+      <translation>Жодне відкрите вікно не має Ha, OIII чи SII у ключовому слові FILTER або в назві. Виберіть їх зі списків.</translation>
+    </message>
+    <message>
+      <source>Stretching the images…</source>
+      <translation>Розтягнення зображень…</translation>
+    </message>
+    <message>
+      <source>Could not stretch the images: {0}</source>
+      <translation>Не вдалося розтягнути зображення: {0}</translation>
+    </message>
+    <message>
+      <source>Hide Palette Gallery</source>
+      <translation>Сховати галерею палітр</translation>
     </message>
   </context>
   <context>
@@ -98521,6 +98839,10 @@ Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
 
 Порада: встановіть FFmpeg або виконайте `pip install imageio[ffmpeg]`.</translation>
     </message>
+    <message>
+      <source>Placing the stars in depth…</source>
+      <translation>Розміщення зірок за глибиною…</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -99090,6 +99412,10 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
       <translation>Злегка пом'якшує ядра зірок, рендерить їх у 2× і потім зменшує усередненням за площею. Зменшує мерехтіння від кадру до кадру, спричинене білінійною передискретизацією зірок, менших за піксель. Зірки трохи м'якші; зніміть позначку, щоб зірки були різкішими, але мерехтіли сильніше.</translation>
+    </message>
+    <message>
+      <source>Zoom at the last frame. Give the stars layer less zoom than the starless layer (for example 3.5 against 6) and the stars appear to drift behind the nebula. With Star Depth on, use the same zoom for both: stars at your subject's distance then stay on it.</source>
+      <translation>Масштаб на останньому кадрі. Задайте шару зірок менший масштаб, ніж шару без зірок (наприклад, 3.5 проти 6), і зірки ніби пливтимуть позаду туманності. Якщо ввімкнено «Глибина зірок», задайте обом шарам однаковий масштаб: тоді зірки на відстані вашого об'єкта не зміщуватимуться відносно нього.</translation>
     </message>
   </context>
   <context>
@@ -101280,6 +101606,30 @@ detected</source>
     <message>
       <source>Reference view:</source>
       <translation>Еталонне вікно:</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>Розтягнення</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas. Lower cuts more (darker background, more contrast) but can lose faint dust; higher keeps faint background but can leave the image gray.</source>
+      <translation>Наскільки нижче від середнього рівня фону зображення обрізається до чорного, у сигмах шуму. Менші значення обрізають сильніше (темніший фон, більше контрасту), але може зникнути слабкий пил; більші зберігають слабкий фон, але зображення може лишитися сірим.</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>Розтягнення + узгодження фону</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>Узгодження з еталоном</translation>
+    </message>
+    <message>
+      <source>Stretch: the settings here. Stretch + Match Background: the settings here, then the sky is moved onto the reference's sky. Match to Reference Image: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).</source>
+      <translation>«Розтягнення»: налаштування звідси. «Розтягнення + узгодження фону»: налаштування звідси, потім небо переноситься на рівень неба еталона. «Узгодження з еталоном»: усе розтягнення береться з еталона; з налаштувань тут використовується лише «Пов'язані канали RGB», для кольорових зображень (увімк.: зображення зберігає власні кольори).</translation>
+    </message>
+    <message>
+      <source>What to do:</source>
+      <translation>Що зробити:</translation>
     </message>
   </context>
   <context>
@@ -107629,6 +107979,10 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>Колаж ({0} × {1} px) відкрито як нове зображення.</translation>
     </message>
+    <message>
+      <source>Layout preview, made from the Palette Gallery's thumbnails; the collage itself is built from the full-resolution palettes.</source>
+      <translation>Попередній перегляд компонування, складений із мініатюр вікна «Галерея палітр»; сам колаж будується з палітр у повній роздільності.</translation>
+    </message>
   </context>
   <context>
     <name>StackingPreRun</name>
@@ -111674,6 +112028,329 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>Зберегти рисунок як PNG 300 dpi або як векторний PDF чи SVG.</translation>
+    </message>
+  </context>
+  <context>
+    <name>_StarDepthBox</name>
+    <message>
+      <source>Star Depth</source>
+      <translation>Глибина зірок</translation>
+    </message>
+    <message>
+      <source>Distances:</source>
+      <translation>Відстані:</translation>
+    </message>
+    <message>
+      <source>Gaia (real)</source>
+      <translation>Gaia (справжні)</translation>
+    </message>
+    <message>
+      <source>Random</source>
+      <translation>Випадкові</translation>
+    </message>
+    <message>
+      <source>Off (one flat layer)</source>
+      <translation>Вимк. (один плоский шар)</translation>
+    </message>
+    <message>
+      <source>Gaia: each star moves by its real distance, from its Gaia parallax. The image needs a plate solution; without one the depths are random. Random: made-up distances, bright stars nearer on average. Off: all stars move together.</source>
+      <translation>Gaia: кожна зірка рухається відповідно до своєї справжньої відстані, обчисленої за паралаксом Gaia. Зображенню потрібне рішення координат; без нього глибина випадкова. Випадкові: вигадані відстані, яскраві зірки в середньому ближче. Вимк.: усі зірки рухаються разом.</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>Сила:</translation>
+    </message>
+    <message>
+      <source>How much the distances show. 1 = as they are, 0 = one flat layer. Lower it if too many bright stars fly past, raise it for a deeper field.</source>
+      <translation>Наскільки помітна різниця у відстанях. 1 = як є, 0 = один плоский шар. Зменште, якщо повз пролітає забагато яскравих зірок; збільште, щоб поле стало глибшим.</translation>
+    </message>
+    <message>
+      <source>Subject distance:</source>
+      <translation>Відстань до об'єкта:</translation>
+    </message>
+    <message>
+      <source> ly</source>
+      <translation> св. р.</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Авто</translation>
+    </message>
+    <message>
+      <source>The distance of your nebula, cluster or galaxy: the point the camera flies toward. Stars at this distance follow the Zoom above, nearer ones rush past and farther ones hang back. Auto takes the distance of the image's brightest stars. Type the real one if you know it, for example 1344 for the Orion Nebula.</source>
+      <translation>Відстань до вашої туманності, скупчення чи галактики — точка, до якої летить камера. Зірки на цій відстані рухаються точно за масштабом, заданим вище; ближчі проносяться повз, а дальші відстають. «Авто» бере відстань найяскравіших зірок зображення. Введіть справжню, якщо знаєте її, наприклад 1344 для туманності Оріона.</translation>
+    </message>
+    <message>
+      <source>Measuring star depths…</source>
+      <translation>Вимірювання глибини зірок…</translation>
+    </message>
+    <message>
+      <source>Auto ({0} ly)</source>
+      <translation>Авто ({0} св. р.)</translation>
+    </message>
+    <message>
+      <source>The star depths could not be measured, so all stars move together: {0}</source>
+      <translation>Не вдалося виміряти глибину зірок, тому всі зірки рухаються разом: {0}</translation>
+    </message>
+    <message>
+      <source>No stars found in this image.</source>
+      <translation>У цьому зображенні не знайдено зірок.</translation>
+    </message>
+    <message>
+      <source>Real distances for {0} of {1} stars, {2} to {3} ly. The others get a likely one.</source>
+      <translation>Справжні відстані є для {0} з {1} зірок: від {2} до {3} св. р. Решті призначено правдоподібну відстань.</translation>
+    </message>
+    <message>
+      <source>Random depths: this image has no plate solution. Plate solve it for real distances.</source>
+      <translation>Випадкова глибина: це зображення не має рішення координат. Вирішіть координати, щоб отримати справжні відстані.</translation>
+    </message>
+    <message>
+      <source>Random depths: no Gaia data for this field right now. Install the Gaia library, or try again later.</source>
+      <translation>Випадкова глибина: зараз немає даних Gaia для цього поля. Встановіть бібліотеку Gaia або спробуйте пізніше.</translation>
+    </message>
+    <message>
+      <source>Random depths: the plate solution does not fit this image. Plate solve it again.</source>
+      <translation>Випадкова глибина: рішення координат не підходить до цього зображення. Вирішіть координати ще раз.</translation>
+    </message>
+    <message>
+      <source>Random depths for {0} stars.</source>
+      <translation>Зірок із випадковою глибиною: {0}.</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchDetails</name>
+    <message>
+      <source>Strength</source>
+      <translation>Сила</translation>
+    </message>
+    <message>
+      <source>How it was matched</source>
+      <translation>Як виконано узгодження</translation>
+    </message>
+    <message>
+      <source>From black (0) to white (1), the levels are {0:.3f} away from the reference on average, and {1:.3f} at most (at {2}).</source>
+      <translation>За шкалою від чорного (0) до білого (1) рівні відрізняються від еталона в середньому на {0:.3f}, щонайбільше на {1:.3f} (на рівні {2}).</translation>
+    </message>
+    <message>
+      <source>One smooth curve cannot give an image more contrast than its own light has, so a faint image does not reach all levels of a strong one.</source>
+      <translation>Одна плавна крива не може дати зображенню більше контрасту, ніж є в його власному світлі, тому слабке зображення не досягає всіх рівнів сильного.</translation>
+    </message>
+    <message>
+      <source>Level</source>
+      <translation>Рівень</translation>
+    </message>
+    <message>
+      <source>Before</source>
+      <translation>До</translation>
+    </message>
+    <message>
+      <source>Reference</source>
+      <translation>Еталон</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>Результат</translation>
+    </message>
+    <message>
+      <source>Difference</source>
+      <translation>Різниця</translation>
+    </message>
+    <message>
+      <source>Darkest 0.1%</source>
+      <translation>Найтемніші 0.1%</translation>
+    </message>
+    <message>
+      <source>Median</source>
+      <translation>Медіана</translation>
+    </message>
+    <message>
+      <source>Brightest 0.1%</source>
+      <translation>Найяскравіші 0.1%</translation>
+    </message>
+    <message>
+      <source>Black point {0:.6f}: {1:.2f}% of this image turns black, and {2:.2f}% of the reference is black.</source>
+      <translation>Точка чорного {0:.6f}: чорним стає {1:.2f}% цього зображення, а в еталоні чорного {2:.2f}%.</translation>
+    </message>
+    <message>
+      <source>The reference was cut hard at black, so the same share was cut here.</source>
+      <translation>Еталон сильно обрізано за чорним, тому тут обрізано таку саму частку.</translation>
+    </message>
+    <message>
+      <source>The reference was cut a little at black, and part of that was copied.</source>
+      <translation>Еталон трохи обрізано за чорним, і частину цього обрізання повторено тут.</translation>
+    </message>
+    <message>
+      <source>It stays below the noise of the sky, so the sky is not cut.</source>
+      <translation>Вона лишається нижче шуму неба, тому небо не обрізається.</translation>
+    </message>
+    <message>
+      <source>Measured</source>
+      <translation>Виміряно</translation>
+    </message>
+    <message>
+      <source>Both images were read at nine levels. The 5% level, for example, is the brightness that 5% of the image stays below. Small blocks were compared instead of single pixels, so stars and noise hardly count.</source>
+      <translation>Обидва зображення виміряно на дев'яти рівнях. Рівень 5%, наприклад, — це яскравість, нижче якої лежать 5% зображення. Порівнювалися невеликі блоки, а не окремі пікселі, тому зірки й шум майже не впливають.</translation>
+    </message>
+    <message>
+      <source>The images have the same size, so the same places were compared.</source>
+      <translation>Зображення мають однаковий розмір, тому порівнювалися ті самі місця.</translation>
+    </message>
+    <message>
+      <source>The images differ in size, so each was measured on its own.</source>
+      <translation>Зображення мають різний розмір, тому кожне виміряно окремо.</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>Небо</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}) that is dark in both images.</source>
+      <translation>Виміряно за ділянкою {0} × {1} пікселів у точці ({2}, {3}), темною на обох зображеннях.</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}), and from the reference's own darkest patch.</source>
+      <translation>Виміряно за ділянкою {0} × {1} пікселів у точці ({2}, {3}), а в еталоні — за його власною найтемнішою ділянкою.</translation>
+    </message>
+    <message>
+      <source>It came out at {0:.3f}; the reference has {1:.3f}. The sky counts four times as much as a level.</source>
+      <translation>Вийшло {0:.3f}, в еталоні {1:.3f}. Небо враховується з учетверо більшою вагою, ніж один рівень.</translation>
+    </message>
+    <message>
+      <source>Black point</source>
+      <translation>Точка чорного</translation>
+    </message>
+    <message>
+      <source>{0:,.0f}×. That is how much the faintest light just above the black point was brightened.</source>
+      <translation>{0:,.0f}×. У стільки разів яскравішим стало найслабше світло одразу над точкою чорного.</translation>
+    </message>
+    <message>
+      <source>Formula</source>
+      <translation>Формула</translation>
+    </message>
+  </context>
+  <context>
+    <name>PresetButtons</name>
+    <message>
+      <source>Save settings you like and they stay here as a button.</source>
+      <translation>Збережіть налаштування, які вам подобаються, і вони лишаться тут як кнопка.</translation>
+    </message>
+    <message>
+      <source>+ Save…</source>
+      <translation>+ Зберегти…</translation>
+    </message>
+    <message>
+      <source>Saves the current settings as a preset with a name of your choice.</source>
+      <translation>Зберігає поточні налаштування як пресет із назвою на ваш вибір.</translation>
+    </message>
+    <message>
+      <source>Replace with the current settings</source>
+      <translation>Замінити поточними налаштуваннями</translation>
+    </message>
+    <message>
+      <source>Rename…</source>
+      <translation>Перейменувати…</translation>
+    </message>
+    <message>
+      <source>Delete…</source>
+      <translation>Видалити…</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>Назва:</translation>
+    </message>
+    <message>
+      <source>Preset {0}</source>
+      <translation>Пресет {0}</translation>
+    </message>
+    <message>
+      <source>Save preset</source>
+      <translation>Зберегти пресет</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'. Replace it?</source>
+      <translation>Пресет із назвою «{0}» уже є. Замінити його?</translation>
+    </message>
+    <message>
+      <source>Rename preset</source>
+      <translation>Перейменувати пресет</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'.</source>
+      <translation>Пресет із назвою «{0}» уже є.</translation>
+    </message>
+    <message>
+      <source>Delete preset</source>
+      <translation>Видалити пресет</translation>
+    </message>
+    <message>
+      <source>Delete the preset '{0}'?</source>
+      <translation>Видалити пресет «{0}»?</translation>
+    </message>
+  </context>
+  <context>
+    <name>StretchCurvePlot</name>
+    <message>
+      <source>Each circle is a brightness level of the reference. On the line, this image matches it there. Above the line, the reference is brighter; below, it is darker.</source>
+      <translation>Кожен кружок — рівень яскравості еталона. Якщо він на лінії, це зображення збігається з еталоном на цьому рівні. Якщо вище лінії, еталон яскравіший; якщо нижче — темніший.</translation>
+    </message>
+    <message>
+      <source>the median</source>
+      <translation>медіани</translation>
+    </message>
+    <message>
+      <source>median</source>
+      <translation>медіана</translation>
+    </message>
+    <message>
+      <source>darkest</source>
+      <translation>найтемніший</translation>
+    </message>
+    <message>
+      <source>brightest</source>
+      <translation>найяскравіший</translation>
+    </message>
+    <message>
+      <source>After the stretch</source>
+      <translation>Після розтягнення</translation>
+    </message>
+    <message>
+      <source>black</source>
+      <translation>чорний</translation>
+    </message>
+    <message>
+      <source>Before the stretch, above the black point</source>
+      <translation>До розтягнення, вище точки чорного</translation>
+    </message>
+    <message>
+      <source>this stretch</source>
+      <translation>це розтягнення</translation>
+    </message>
+    <message>
+      <source>the reference</source>
+      <translation>еталон</translation>
+    </message>
+    <message>
+      <source>sky</source>
+      <translation>небо</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchReport</name>
+    <message>
+      <source>How it was matched</source>
+      <translation>Як виконано узгодження</translation>
+    </message>
+    <message>
+      <source>Show all numbers…</source>
+      <translation>Показати всі числа…</translation>
+    </message>
+    <message>
+      <source>Opens a window with every level, where the sky was measured, how the black point was chosen, and the formula.</source>
+      <translation>Відкриває вікно, де видно всі рівні, де вимірювалося небо, як вибрано точку чорного та яка формула.</translation>
+    </message>
+    <message>
+      <source>On average {0:.3f} away from the reference, at most {1:.3f} (at {2}), on a scale from 0 (black) to 1 (white).</source>
+      <translation>Відхилення від еталона: у середньому {0:.3f}, щонайбільше {1:.3f} (на рівні {2}), за шкалою від 0 (чорний) до 1 (білий).</translation>
     </message>
   </context>
 </TS>

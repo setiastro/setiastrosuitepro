@@ -39421,6 +39421,172 @@ Match statistics: the whole stretch is worked out so that dark, middle and brigh
       <source>Choose a view</source>
       <translation>ビューを選択</translation>
     </message>
+    <message>
+      <source>Stretch</source>
+      <translation>ストレッチ</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>ターゲット メディアン</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>ストレッチ + 背景を合わせる</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>参照画像に合わせる</translation>
+    </message>
+    <message>
+      <source>With your own settings</source>
+      <translation>自分の設定で</translation>
+    </message>
+    <message>
+      <source>Stretches the image with the settings below.</source>
+      <translation>下の設定で画像をストレッチします。</translation>
+    </message>
+    <message>
+      <source>Your settings, a reference's sky</source>
+      <translation>自分の設定 + 参照の空</translation>
+    </message>
+    <message>
+      <source>Stretches with your settings, then moves the sky exactly onto the sky of another open view, for example O III next to Ha. Highlights stay where your stretch put them.</source>
+      <translation>自分の設定でストレッチした後、空の明るさを、開いている別のビューの空にぴったり合わせます (例: O III を Ha にそろえる)。ハイライトはストレッチで決まった位置のままです。</translation>
+    </message>
+    <message>
+      <source>Everything from a reference</source>
+      <translation>すべて参照から</translation>
+    </message>
+    <message>
+      <source>Works the whole stretch out from another open view that is already stretched, so that dark, middle and bright areas come out like the reference's. Your settings are not used.</source>
+      <translation>開いている別のストレッチ済みビューからストレッチ全体を計算し、暗部、中間部、明部を参照と同じような明るさにします。自分の設定は使われません。</translation>
+    </message>
+    <message>
+      <source>Reference image</source>
+      <translation>参照画像</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas (σ).
+Lower cuts more: darker background and more contrast, but faint dust can be lost.
+Higher cuts less: faint background is kept, but the image can look gray.
+Tip: start around 2.7–5.0 depending on gradient and noise.</source>
+      <translation>背景のメディアンからどれだけ下で画像を黒にクリップするか (ノイズのシグマ (σ) 単位)。
+低いほど多くクリップします: 背景が暗く、コントラストが強くなりますが、淡いダストが失われることがあります。
+高いほどクリップが少なくなります: 淡い背景は残りますが、画像が灰色っぽく見えることがあります。
+ヒント: 勾配とノイズに応じて 2.7–5.0 前後から始めてください。</translation>
+    </message>
+    <message>
+      <source>No black clipping</source>
+      <translation>ブラッククリップなし</translation>
+    </message>
+    <message>
+      <source>Uses the darkest pixel as the black point, so nothing is cut to black (the old Statistical Stretch behavior). Faint background is kept, but the image can look flat and hazy.</source>
+      <translation>最も暗いピクセルをブラックポイントとして使うため、黒にクリップされる部分がありません (旧 Statistical Stretch の動作)。淡い背景は残りますが、画像が平坦に、またはかすんで見えることがあります。</translation>
+    </message>
+    <message>
+      <source>Presets</source>
+      <translation>プリセット</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>明るさ</translation>
+    </message>
+    <message>
+      <source>Black point σ</source>
+      <translation>ブラックポイント σ</translation>
+    </message>
+    <message>
+      <source>Color</source>
+      <translation>色</translation>
+    </message>
+    <message>
+      <source>Mode</source>
+      <translation>モード</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>ブレンド</translation>
+    </message>
+    <message>
+      <source>Finishing touches</source>
+      <translation>仕上げ</translation>
+    </message>
+    <message>
+      <source>Amount</source>
+      <translation>量</translation>
+    </message>
+    <message>
+      <source>Knee</source>
+      <translation>ニー</translation>
+    </message>
+    <message>
+      <source>Strength</source>
+      <translation>強度</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference, so there is nothing to set.</source>
+      <translation>すべて参照から決まるため、設定するものはありません。</translation>
+    </message>
+    <message>
+      <source>The sky stays brighter than the reference's: any darker and its noise would turn black. Stretch + Match Background puts it on the reference exactly.</source>
+      <translation>空は参照より明るいままです。これ以上暗くすると、ノイズが真っ黒になります。「ストレッチ + 背景を合わせる」なら参照とぴったり同じになります。</translation>
+    </message>
+    <message>
+      <source>Waiting for a reference.</source>
+      <translation>参照の選択を待っています。</translation>
+    </message>
+    <message>
+      <source>The curve and the numbers come with the preview.</source>
+      <translation>カーブと数値はプレビューとともに表示されます。</translation>
+    </message>
+    <message>
+      <source>Click Preview to see the curve and the numbers.</source>
+      <translation>「プレビュー」をクリックすると、カーブと数値が表示されます。</translation>
+    </message>
+    <message>
+      <source>Stored {0}</source>
+      <translation>保存済み {0}</translation>
+    </message>
+    <message>
+      <source>Target median {0:.3f}</source>
+      <translation>ターゲット メディアン {0:.3f}</translation>
+    </message>
+    <message>
+      <source>no black clipping</source>
+      <translation>ブラッククリップなし</translation>
+    </message>
+    <message>
+      <source>black point {0:.2f} σ</source>
+      <translation>ブラックポイント {0:.2f} σ</translation>
+    </message>
+    <message>
+      <source>luminance-only ({0}, {1:.2f})</source>
+      <translation>輝度のみ ({0}、{1:.2f})</translation>
+    </message>
+    <message>
+      <source>linked</source>
+      <translation>チャネルをリンク</translation>
+    </message>
+    <message>
+      <source>HDR {0:.2f}</source>
+      <translation>HDR {0:.2f}</translation>
+    </message>
+    <message>
+      <source>curves {0:.2f}</source>
+      <translation>カーブ {0:.2f}</translation>
+    </message>
+    <message>
+      <source>normalized</source>
+      <translation>正規化済み</translation>
+    </message>
+    <message>
+      <source>Nothing is cut to black.</source>
+      <translation>黒にクリップされる部分はありません。</translation>
+    </message>
+    <message>
+      <source>{0}% of the pixels turn black.</source>
+      <translation>ピクセルの {0}% が黒になります。</translation>
+    </message>
   </context>
   <context>
     <name>StatisticsDialog</name>
@@ -69316,6 +69482,10 @@ Unchecked: show the original (unadjusted) palette.</source>
       <source>In the Perfect Palette Picker window, load at least two of Ha, OIII and SII (or one OSC image) and click Create Palettes. Then click a thumbnail here to build that palette full size in the main preview.</source>
       <translation>Perfect Palette Picker ウィンドウで Ha、OIII、SII のうち少なくとも 2 つ (または OSC 画像 1 枚) を読み込み、「パレットを作成」をクリックしてください。その後、ここでサムネイルをクリックすると、そのパレットがメインプレビューにフルサイズで作成されます。</translation>
     </message>
+    <message>
+      <source>Every palette of the loaded images. Click one to see it full size in the Perfect Palette Picker window. It takes at least two of Ha, OIII and SII, or one dual-band color image.</source>
+      <translation>読み込んだ画像から作れるすべてのパレット。クリックすると、Perfect Palette Picker ウィンドウにフルサイズで表示されます。Ha、OIII、SII のうち少なくとも 2 つ、またはデュアルバンドのカラー画像 1 枚が必要です。</translation>
+    </message>
   </context>
   <context>
     <name>PanelTable</name>
@@ -69842,6 +70012,154 @@ Foraxx と Dynamic Inverse にも対応します。
     <message>
       <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
       <translation>すべてのパレットを枠なしの 1 つのグリッドに並べ、それぞれに名前を入れて、プリント (8 × 10 in ～ 20 × 30 in) または画面に合わせたサイズにし、新しい画像として開きます。</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>画像</translation>
+    </message>
+    <message>
+      <source>The mono Ha (hydrogen-alpha) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>モノクロの Ha (水素アルファ) 画像。Ha、OIII、SII のうち任意の 2 つで十分です。</translation>
+    </message>
+    <message>
+      <source>The mono OIII (oxygen) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>モノクロの OIII (酸素) 画像。Ha、OIII、SII のうち任意の 2 つで十分です。</translation>
+    </message>
+    <message>
+      <source>The mono SII (sulfur) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>モノクロの SII (硫黄) 画像。Ha、OIII、SII のうち任意の 2 つで十分です。</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through a Ha/OIII dual-band filter. Red is used as Ha, the green-blue average as OIII; a mono Ha or OIII chosen above is averaged in 50/50.</source>
+      <translation>Ha/OIII デュアルバンドフィルターで撮影したカラー (OSC) 画像。赤を Ha、緑と青の平均を OIII として使用します。上でモノクロの Ha または OIII を選んでいる場合は 50/50 で平均されます。</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through an SII/OIII dual-band filter. Red is used as SII, the green-blue average as OIII; a mono SII or OIII chosen above is averaged in 50/50.</source>
+      <translation>SII/OIII デュアルバンドフィルターで撮影したカラー (OSC) 画像。赤を SII、緑と青の平均を OIII として使用します。上でモノクロの SII または OIII を選んでいる場合は 50/50 で平均されます。</translation>
+    </message>
+    <message>
+      <source>Color camera with a dual-band filter:</source>
+      <translation>カラーカメラ + デュアルバンドフィルター:</translation>
+    </message>
+    <message>
+      <source>Reload from Views</source>
+      <translation>ビューから再読み込み</translation>
+    </message>
+    <message>
+      <source>Reads the chosen views again, for example after you changed one, and looks for Ha, OIII and SII among the open views for the slots that are empty.</source>
+      <translation>選んだビューをもう一度読み込みます (ビューを変更した後などに使います)。空いている欄については、開いているビューの中から Ha、OIII、SII を探します。</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>クリア</translation>
+    </message>
+    <message>
+      <source>Unload all images and clear the thumbnails and preview.</source>
+      <translation>すべての画像を解除し、サムネイルとプレビューをクリアします。</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>ストレッチ</translation>
+    </message>
+    <message>
+      <source>Linear images: stretch them first</source>
+      <translation>リニア画像: 先にストレッチする</translation>
+    </message>
+    <message>
+      <source>On for unstretched stacks: one line is stretched, and the others are matched to it, so their skies and brightness agree. Off for images you have already stretched. It is set by itself from the images you load, until you change it.</source>
+      <translation>非ストレッチのスタックではオンにします。1 つの輝線をストレッチし、他の輝線をそれに合わせるため、空と明るさがそろいます。既にストレッチ済みの画像ではオフにします。変更するまでは、読み込んだ画像に応じて自動で設定されます。</translation>
+    </message>
+    <message>
+      <source>Ha (automatic)</source>
+      <translation>Ha (自動)</translation>
+    </message>
+    <message>
+      <source>The line that gets the normal statistical stretch (target median 0.25). The others are stretched to match it, as Statistical Stretch does with Match to Reference Image. Automatic takes Ha, or OIII when there is no Ha. Choose the line with the strongest signal.</source>
+      <translation>通常の統計ストレッチ (ターゲット メディアン 0.25) を適用する輝線。他の輝線は、Statistical Stretch の「参照画像に合わせる」と同じ方法で、これに合わせてストレッチされます。「自動」では Ha を使い、Ha がない場合は OIII を使います。信号が最も強い輝線を選んでください。</translation>
+    </message>
+    <message>
+      <source>Match the others to</source>
+      <translation>他の輝線を合わせる先</translation>
+    </message>
+    <message>
+      <source>New view</source>
+      <translation>新しいビュー</translation>
+    </message>
+    <message>
+      <source>Balance the lines before pushing</source>
+      <translation>送る前に輝線のバランスを調整</translation>
+    </message>
+    <message>
+      <source>Make it linear again</source>
+      <translation>リニアに戻す</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>ターゲット メディアン</translation>
+    </message>
+    <message>
+      <source>Open the palette shown in the preview as a new image window (through the balancing dialog when that option is ticked).</source>
+      <translation>プレビューに表示されているパレットを新しい画像ウィンドウとして開きます (該当のオプションにチェックがある場合はバランス調整ダイアログを経由)。</translation>
+    </message>
+    <message>
+      <source>Choose at least two of Ha, OIII and SII, or one dual-band color image: open the list and pick an open view, or a file.</source>
+      <translation>Ha、OIII、SII のうち少なくとも 2 つ、またはデュアルバンドのカラー画像 1 枚を選んでください: リストを開き、開いているビューまたはファイルを選択します。</translation>
+    </message>
+    <message>
+      <source>The palettes are still being built…</source>
+      <translation>パレットはまだ作成中です…</translation>
+    </message>
+    <message>
+      <source>Choose your Ha, OIII and SII images on the left.</source>
+      <translation>左側で Ha、OIII、SII の画像を選んでください。</translation>
+    </message>
+    <message>
+      <source>Click a palette in the Palette Gallery to see it here.</source>
+      <translation>パレットギャラリーでパレットをクリックすると、ここに表示されます。</translation>
+    </message>
+    <message>
+      <source>{0}: looks stretched already.</source>
+      <translation>{0}: 既にストレッチ済みに見えます。</translation>
+    </message>
+    <message>
+      <source>{0}: looks linear, so it will be dark unless you tick this.</source>
+      <translation>{0}: リニアに見えるため、ここにチェックを入れないと暗くなります。</translation>
+    </message>
+    <message>
+      <source>{0} matched to {1}.</source>
+      <translation>{0} を {1} に合わせました。</translation>
+    </message>
+    <message>
+      <source>{0}: could not be matched, so it was stretched on its own.</source>
+      <translation>{0}: 合わせられなかったため、個別にストレッチしました。</translation>
+    </message>
+    <message>
+      <source>— none —</source>
+      <translation>— なし —</translation>
+    </message>
+    <message>
+      <source>{0} (closed)</source>
+      <translation>{0} (閉じています)</translation>
+    </message>
+    <message>
+      <source>From a file…</source>
+      <translation>ファイルから…</translation>
+    </message>
+    <message>
+      <source>No open view names Ha, OIII or SII in its FILTER keyword or its name. Pick them from the lists.</source>
+      <translation>FILTER キーワードまたは名前に Ha、OIII、SII が含まれるビューは開いていません。リストから選んでください。</translation>
+    </message>
+    <message>
+      <source>Stretching the images…</source>
+      <translation>画像をストレッチ中…</translation>
+    </message>
+    <message>
+      <source>Could not stretch the images: {0}</source>
+      <translation>画像をストレッチできませんでした: {0}</translation>
+    </message>
+    <message>
+      <source>Hide Palette Gallery</source>
+      <translation>パレットギャラリーを隠す</translation>
     </message>
   </context>
   <context>
@@ -97198,6 +97516,10 @@ Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
 
 ヒント: FFmpeg をインストールするか、`pip install imageio[ffmpeg]` を実行してください。</translation>
     </message>
+    <message>
+      <source>Placing the stars in depth…</source>
+      <translation>星を奥行きに沿って配置中…</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -97767,6 +98089,10 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
       <translation>星の中心をわずかに柔らかくし、2× でレンダリングしてから面積平均で縮小します。1 ピクセル未満の星をバイリニアで再サンプリングすることで生じるフレームごとのちらつきを抑えます。星はやや柔らかくなります。チェックを外すと、星はシャープになりますがちらつきが増えます。</translation>
+    </message>
+    <message>
+      <source>Zoom at the last frame. Give the stars layer less zoom than the starless layer (for example 3.5 against 6) and the stars appear to drift behind the nebula. With Star Depth on, use the same zoom for both: stars at your subject's distance then stay on it.</source>
+      <translation>最後のフレームでのズーム。星レイヤーのズームを星なしレイヤーより小さくすると (例: 3.5 と 6)、星が星雲の奥を流れていくように見えます。「星の奥行き」がオンのときは、両方に同じズームを使ってください。被写体と同じ距離にある星が、被写体の上にとどまります。</translation>
     </message>
   </context>
   <context>
@@ -99957,6 +100283,30 @@ detected</source>
     <message>
       <source>Reference view:</source>
       <translation>参照ビュー:</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>ストレッチ</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas. Lower cuts more (darker background, more contrast) but can lose faint dust; higher keeps faint background but can leave the image gray.</source>
+      <translation>背景のメディアンからどれだけ下で画像を黒にクリップするか (ノイズのシグマ単位)。低いほど多くクリップし (背景が暗く、コントラストが強くなります)、淡いダストが失われることがあります。高いほど淡い背景が残りますが、画像が灰色っぽくなることがあります。</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>ストレッチ + 背景を合わせる</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>参照画像に合わせる</translation>
+    </message>
+    <message>
+      <source>Stretch: the settings here. Stretch + Match Background: the settings here, then the sky is moved onto the reference's sky. Match to Reference Image: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).</source>
+      <translation>ストレッチ: ここの設定を使います。ストレッチ + 背景を合わせる: ここの設定を使い、その後、空の明るさを参照の空に移します。参照画像に合わせる: ストレッチ全体が参照から決まります。ここの設定のうち使われるのは「RGB チャネルをリンク」だけで、カラー画像が対象です (オン: 画像自身の色を保ちます)。</translation>
+    </message>
+    <message>
+      <source>What to do:</source>
+      <translation>実行する処理:</translation>
     </message>
   </context>
   <context>
@@ -106218,6 +106568,10 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>コラージュ ({0} × {1} px) を新しい画像として開きました。</translation>
     </message>
+    <message>
+      <source>Layout preview, made from the Palette Gallery's thumbnails; the collage itself is built from the full-resolution palettes.</source>
+      <translation>レイアウトのプレビュー。パレットギャラリーのサムネイルで作られています。コラージュ自体はフル解像度のパレットから作成されます。</translation>
+    </message>
   </context>
   <context>
     <name>StackingPreRun</name>
@@ -110263,6 +110617,329 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>図を 300 dpi の PNG、またはベクター形式の PDF や SVG で保存します。</translation>
+    </message>
+  </context>
+  <context>
+    <name>_StarDepthBox</name>
+    <message>
+      <source>Star Depth</source>
+      <translation>星の奥行き</translation>
+    </message>
+    <message>
+      <source>Distances:</source>
+      <translation>距離:</translation>
+    </message>
+    <message>
+      <source>Gaia (real)</source>
+      <translation>Gaia (実際の距離)</translation>
+    </message>
+    <message>
+      <source>Random</source>
+      <translation>ランダム</translation>
+    </message>
+    <message>
+      <source>Off (one flat layer)</source>
+      <translation>オフ (1 枚の平らなレイヤー)</translation>
+    </message>
+    <message>
+      <source>Gaia: each star moves by its real distance, from its Gaia parallax. The image needs a plate solution; without one the depths are random. Random: made-up distances, bright stars nearer on average. Off: all stars move together.</source>
+      <translation>Gaia: それぞれの星が、Gaia の視差から求めた実際の距離に応じて動きます。画像にプレートソルブ結果が必要です。ない場合、奥行きはランダムになります。ランダム: 架空の距離で、平均すると明るい星ほど近くなります。オフ: すべての星が一緒に動きます。</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>強度:</translation>
+    </message>
+    <message>
+      <source>How much the distances show. 1 = as they are, 0 = one flat layer. Lower it if too many bright stars fly past, raise it for a deeper field.</source>
+      <translation>距離の違いをどれだけ見せるか。1 = 実際のまま、0 = 1 枚の平らなレイヤー。通り過ぎる明るい星が多すぎる場合は下げ、星野をより奥深く見せたい場合は上げてください。</translation>
+    </message>
+    <message>
+      <source>Subject distance:</source>
+      <translation>被写体の距離:</translation>
+    </message>
+    <message>
+      <source> ly</source>
+      <translation> 光年</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>自動</translation>
+    </message>
+    <message>
+      <source>The distance of your nebula, cluster or galaxy: the point the camera flies toward. Stars at this distance follow the Zoom above, nearer ones rush past and farther ones hang back. Auto takes the distance of the image's brightest stars. Type the real one if you know it, for example 1344 for the Orion Nebula.</source>
+      <translation>星雲、星団、銀河などの被写体の距離で、カメラが向かっていく先です。この距離にある星は上のズームどおりに動き、近い星は勢いよく通り過ぎ、遠い星は後ろに残ります。「自動」では、画像で最も明るい星々の距離を使います。実際の距離が分かっている場合は入力してください (例: オリオン大星雲は 1344)。</translation>
+    </message>
+    <message>
+      <source>Measuring star depths…</source>
+      <translation>星の奥行きを測定中…</translation>
+    </message>
+    <message>
+      <source>Auto ({0} ly)</source>
+      <translation>自動 ({0} 光年)</translation>
+    </message>
+    <message>
+      <source>The star depths could not be measured, so all stars move together: {0}</source>
+      <translation>星の奥行きを測定できなかったため、すべての星が一緒に動きます: {0}</translation>
+    </message>
+    <message>
+      <source>No stars found in this image.</source>
+      <translation>この画像に星が見つかりません。</translation>
+    </message>
+    <message>
+      <source>Real distances for {0} of {1} stars, {2} to {3} ly. The others get a likely one.</source>
+      <translation>{1} 個の星のうち {0} 個は実際の距離で、{2} ～ {3} 光年です。残りの星にはもっともらしい距離を割り当てます。</translation>
+    </message>
+    <message>
+      <source>Random depths: this image has no plate solution. Plate solve it for real distances.</source>
+      <translation>ランダムな奥行き: この画像にはプレートソルブ結果がありません。実際の距離を使うには、プレートソルブしてください。</translation>
+    </message>
+    <message>
+      <source>Random depths: no Gaia data for this field right now. Install the Gaia library, or try again later.</source>
+      <translation>ランダムな奥行き: 現在、この領域の Gaia データがありません。Gaia ライブラリをインストールするか、後でもう一度お試しください。</translation>
+    </message>
+    <message>
+      <source>Random depths: the plate solution does not fit this image. Plate solve it again.</source>
+      <translation>ランダムな奥行き: プレートソルブ結果がこの画像に合っていません。もう一度プレートソルブしてください。</translation>
+    </message>
+    <message>
+      <source>Random depths for {0} stars.</source>
+      <translation>{0} 個の星の奥行きはランダムです。</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchDetails</name>
+    <message>
+      <source>Strength</source>
+      <translation>強度</translation>
+    </message>
+    <message>
+      <source>How it was matched</source>
+      <translation>合わせ方の詳細</translation>
+    </message>
+    <message>
+      <source>From black (0) to white (1), the levels are {0:.3f} away from the reference on average, and {1:.3f} at most (at {2}).</source>
+      <translation>黒 (0) から白 (1) の尺度で、各レベルと参照との差は平均 {0:.3f}、最大 {1:.3f} ({2}のレベル) です。</translation>
+    </message>
+    <message>
+      <source>One smooth curve cannot give an image more contrast than its own light has, so a faint image does not reach all levels of a strong one.</source>
+      <translation>1 本の滑らかなカーブでは、画像自身の光が持つ以上のコントラストは出せません。そのため、淡い画像は信号の強い画像のすべてのレベルには届きません。</translation>
+    </message>
+    <message>
+      <source>Level</source>
+      <translation>レベル</translation>
+    </message>
+    <message>
+      <source>Before</source>
+      <translation>ストレッチ前</translation>
+    </message>
+    <message>
+      <source>Reference</source>
+      <translation>参照</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>結果</translation>
+    </message>
+    <message>
+      <source>Difference</source>
+      <translation>差分</translation>
+    </message>
+    <message>
+      <source>Darkest 0.1%</source>
+      <translation>最も暗い 0.1%</translation>
+    </message>
+    <message>
+      <source>Median</source>
+      <translation>メディアン</translation>
+    </message>
+    <message>
+      <source>Brightest 0.1%</source>
+      <translation>最も明るい 0.1%</translation>
+    </message>
+    <message>
+      <source>Black point {0:.6f}: {1:.2f}% of this image turns black, and {2:.2f}% of the reference is black.</source>
+      <translation>ブラックポイント {0:.6f}: この画像の {1:.2f}% が黒になり、参照では {2:.2f}% が黒です。</translation>
+    </message>
+    <message>
+      <source>The reference was cut hard at black, so the same share was cut here.</source>
+      <translation>参照は黒側が強くクリップされていたため、ここでも同じ割合をクリップしました。</translation>
+    </message>
+    <message>
+      <source>The reference was cut a little at black, and part of that was copied.</source>
+      <translation>参照は黒側が少しクリップされていたため、その一部をここでも取り入れました。</translation>
+    </message>
+    <message>
+      <source>It stays below the noise of the sky, so the sky is not cut.</source>
+      <translation>ブラックポイントは空のノイズより下にあるため、空はクリップされません。</translation>
+    </message>
+    <message>
+      <source>Measured</source>
+      <translation>測定</translation>
+    </message>
+    <message>
+      <source>Both images were read at nine levels. The 5% level, for example, is the brightness that 5% of the image stays below. Small blocks were compared instead of single pixels, so stars and noise hardly count.</source>
+      <translation>両方の画像を 9 つのレベルで読み取りました。たとえば 5% のレベルとは、画像の 5% がそれより暗くなる明るさです。1 ピクセルずつではなく小さなブロックで比較したため、星やノイズはほとんど影響しません。</translation>
+    </message>
+    <message>
+      <source>The images have the same size, so the same places were compared.</source>
+      <translation>画像のサイズが同じなので、同じ場所どうしを比較しました。</translation>
+    </message>
+    <message>
+      <source>The images differ in size, so each was measured on its own.</source>
+      <translation>画像のサイズが異なるため、それぞれ個別に測定しました。</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>空</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}) that is dark in both images.</source>
+      <translation>位置 ({2}, {3}) にある {0} × {1} ピクセルの領域から測定しました。両方の画像で暗い場所です。</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}), and from the reference's own darkest patch.</source>
+      <translation>位置 ({2}, {3}) にある {0} × {1} ピクセルの領域と、参照自身の最も暗い領域から測定しました。</translation>
+    </message>
+    <message>
+      <source>It came out at {0:.3f}; the reference has {1:.3f}. The sky counts four times as much as a level.</source>
+      <translation>空は {0:.3f} になりました。参照は {1:.3f} です。空には 1 つのレベルの 4 倍の重みがあります。</translation>
+    </message>
+    <message>
+      <source>Black point</source>
+      <translation>ブラックポイント</translation>
+    </message>
+    <message>
+      <source>{0:,.0f}×. That is how much the faintest light just above the black point was brightened.</source>
+      <translation>{0:,.0f}×。ブラックポイントのすぐ上にある最も淡い光が、これだけ明るくなりました。</translation>
+    </message>
+    <message>
+      <source>Formula</source>
+      <translation>計算式</translation>
+    </message>
+  </context>
+  <context>
+    <name>PresetButtons</name>
+    <message>
+      <source>Save settings you like and they stay here as a button.</source>
+      <translation>気に入った設定を保存すると、ここにボタンとして残ります。</translation>
+    </message>
+    <message>
+      <source>+ Save…</source>
+      <translation>+ 保存…</translation>
+    </message>
+    <message>
+      <source>Saves the current settings as a preset with a name of your choice.</source>
+      <translation>現在の設定を、好きな名前のプリセットとして保存します。</translation>
+    </message>
+    <message>
+      <source>Replace with the current settings</source>
+      <translation>現在の設定で置き換える</translation>
+    </message>
+    <message>
+      <source>Rename…</source>
+      <translation>名前を変更…</translation>
+    </message>
+    <message>
+      <source>Delete…</source>
+      <translation>削除…</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>名前:</translation>
+    </message>
+    <message>
+      <source>Preset {0}</source>
+      <translation>プリセット {0}</translation>
+    </message>
+    <message>
+      <source>Save preset</source>
+      <translation>プリセットを保存</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'. Replace it?</source>
+      <translation>「{0}」という名前のプリセットが既にあります。置き換えますか？</translation>
+    </message>
+    <message>
+      <source>Rename preset</source>
+      <translation>プリセットの名前を変更</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'.</source>
+      <translation>「{0}」という名前のプリセットが既にあります。</translation>
+    </message>
+    <message>
+      <source>Delete preset</source>
+      <translation>プリセットを削除</translation>
+    </message>
+    <message>
+      <source>Delete the preset '{0}'?</source>
+      <translation>プリセット「{0}」を削除しますか？</translation>
+    </message>
+  </context>
+  <context>
+    <name>StretchCurvePlot</name>
+    <message>
+      <source>Each circle is a brightness level of the reference. On the line, this image matches it there. Above the line, the reference is brighter; below, it is darker.</source>
+      <translation>それぞれの円は、参照の明るさのレベルを表します。円が線の上に重なっていれば、この画像はそのレベルで参照と一致しています。円が線より高い位置にあれば参照の方が明るく、低い位置にあれば参照の方が暗くなっています。</translation>
+    </message>
+    <message>
+      <source>the median</source>
+      <translation>メディアン</translation>
+    </message>
+    <message>
+      <source>median</source>
+      <translation>メディアン</translation>
+    </message>
+    <message>
+      <source>darkest</source>
+      <translation>最も暗い</translation>
+    </message>
+    <message>
+      <source>brightest</source>
+      <translation>最も明るい</translation>
+    </message>
+    <message>
+      <source>After the stretch</source>
+      <translation>ストレッチ後</translation>
+    </message>
+    <message>
+      <source>black</source>
+      <translation>黒</translation>
+    </message>
+    <message>
+      <source>Before the stretch, above the black point</source>
+      <translation>ストレッチ前 (ブラックポイントより上)</translation>
+    </message>
+    <message>
+      <source>this stretch</source>
+      <translation>今回のストレッチ</translation>
+    </message>
+    <message>
+      <source>the reference</source>
+      <translation>参照</translation>
+    </message>
+    <message>
+      <source>sky</source>
+      <translation>空</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchReport</name>
+    <message>
+      <source>How it was matched</source>
+      <translation>合わせ方の詳細</translation>
+    </message>
+    <message>
+      <source>Show all numbers…</source>
+      <translation>すべての数値を表示…</translation>
+    </message>
+    <message>
+      <source>Opens a window with every level, where the sky was measured, how the black point was chosen, and the formula.</source>
+      <translation>すべてのレベル、空を測定した場所、ブラックポイントの決め方、計算式を示すウィンドウを開きます。</translation>
+    </message>
+    <message>
+      <source>On average {0:.3f} away from the reference, at most {1:.3f} (at {2}), on a scale from 0 (black) to 1 (white).</source>
+      <translation>参照との差は平均 {0:.3f}、最大 {1:.3f} ({2}のレベル) です。0 (黒) から 1 (白) の尺度での値です。</translation>
     </message>
   </context>
 </TS>

@@ -39637,6 +39637,172 @@ Match statistics: the whole stretch is worked out so that dark, middle and brigh
       <source>Choose a view</source>
       <translation>选择视图</translation>
     </message>
+    <message>
+      <source>Stretch</source>
+      <translation>拉伸</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>目标中值</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>拉伸 + 匹配背景</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>匹配到参考图像</translation>
+    </message>
+    <message>
+      <source>With your own settings</source>
+      <translation>使用您自己的设置</translation>
+    </message>
+    <message>
+      <source>Stretches the image with the settings below.</source>
+      <translation>用下方的设置拉伸图像。</translation>
+    </message>
+    <message>
+      <source>Your settings, a reference's sky</source>
+      <translation>您的设置，参考的天空</translation>
+    </message>
+    <message>
+      <source>Stretches with your settings, then moves the sky exactly onto the sky of another open view, for example O III next to Ha. Highlights stay where your stretch put them.</source>
+      <translation>先用您的设置拉伸，然后把天空精确移到另一个已打开视图的天空亮度，例如让 O III 与 Ha 一致。高光保持在您的拉伸所确定的位置。</translation>
+    </message>
+    <message>
+      <source>Everything from a reference</source>
+      <translation>一切都来自参考</translation>
+    </message>
+    <message>
+      <source>Works the whole stretch out from another open view that is already stretched, so that dark, middle and bright areas come out like the reference's. Your settings are not used.</source>
+      <translation>根据另一个已打开且已拉伸的视图计算出整个拉伸，使暗部、中间调和亮部都与参考相近。不使用您的设置。</translation>
+    </message>
+    <message>
+      <source>Reference image</source>
+      <translation>参考图像</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas (σ).
+Lower cuts more: darker background and more contrast, but faint dust can be lost.
+Higher cuts less: faint background is kept, but the image can look gray.
+Tip: start around 2.7–5.0 depending on gradient and noise.</source>
+      <translation>图像在背景中值以下多远处被裁剪为黑色，以噪声 sigma (σ) 为单位。
+越低裁剪越多：背景更暗、对比度更高，但可能丢失暗弱尘埃。
+越高裁剪越少：保留暗弱背景，但图像可能发灰。
+提示：根据梯度和噪声情况，从 2.7–5.0 左右开始。</translation>
+    </message>
+    <message>
+      <source>No black clipping</source>
+      <translation>不裁剪黑点</translation>
+    </message>
+    <message>
+      <source>Uses the darkest pixel as the black point, so nothing is cut to black (the old Statistical Stretch behavior). Faint background is kept, but the image can look flat and hazy.</source>
+      <translation>使用最暗的像素作为黑点，因此没有任何内容被裁剪为黑色（旧版 Statistical Stretch 的行为）。可保留暗弱背景，但图像可能显得平淡、朦胧。</translation>
+    </message>
+    <message>
+      <source>Presets</source>
+      <translation>预设</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>亮度</translation>
+    </message>
+    <message>
+      <source>Black point σ</source>
+      <translation>黑点 σ</translation>
+    </message>
+    <message>
+      <source>Color</source>
+      <translation>颜色</translation>
+    </message>
+    <message>
+      <source>Mode</source>
+      <translation>模式</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>混合</translation>
+    </message>
+    <message>
+      <source>Finishing touches</source>
+      <translation>收尾调整</translation>
+    </message>
+    <message>
+      <source>Amount</source>
+      <translation>强度</translation>
+    </message>
+    <message>
+      <source>Knee</source>
+      <translation>拐点</translation>
+    </message>
+    <message>
+      <source>Strength</source>
+      <translation>强度</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference, so there is nothing to set.</source>
+      <translation>一切都来自参考，因此无需进行任何设置。</translation>
+    </message>
+    <message>
+      <source>The sky stays brighter than the reference's: any darker and its noise would turn black. Stretch + Match Background puts it on the reference exactly.</source>
+      <translation>天空仍比参考的亮：再暗一些，其噪声就会变黑。“拉伸 + 匹配背景”会把它精确地放到参考的亮度。</translation>
+    </message>
+    <message>
+      <source>Waiting for a reference.</source>
+      <translation>等待选择参考。</translation>
+    </message>
+    <message>
+      <source>The curve and the numbers come with the preview.</source>
+      <translation>曲线和数值会随预览一起显示。</translation>
+    </message>
+    <message>
+      <source>Click Preview to see the curve and the numbers.</source>
+      <translation>单击“预览”可查看曲线和数值。</translation>
+    </message>
+    <message>
+      <source>Stored {0}</source>
+      <translation>已存储 {0}</translation>
+    </message>
+    <message>
+      <source>Target median {0:.3f}</source>
+      <translation>目标中值 {0:.3f}</translation>
+    </message>
+    <message>
+      <source>no black clipping</source>
+      <translation>不裁剪黑点</translation>
+    </message>
+    <message>
+      <source>black point {0:.2f} σ</source>
+      <translation>黑点 {0:.2f} σ</translation>
+    </message>
+    <message>
+      <source>luminance-only ({0}, {1:.2f})</source>
+      <translation>仅亮度（{0}，{1:.2f}）</translation>
+    </message>
+    <message>
+      <source>linked</source>
+      <translation>链接通道</translation>
+    </message>
+    <message>
+      <source>HDR {0:.2f}</source>
+      <translation>HDR {0:.2f}</translation>
+    </message>
+    <message>
+      <source>curves {0:.2f}</source>
+      <translation>曲线 {0:.2f}</translation>
+    </message>
+    <message>
+      <source>normalized</source>
+      <translation>已归一化</translation>
+    </message>
+    <message>
+      <source>Nothing is cut to black.</source>
+      <translation>没有任何内容被裁剪为黑色。</translation>
+    </message>
+    <message>
+      <source>{0}% of the pixels turn black.</source>
+      <translation>{0}% 的像素变为黑色。</translation>
+    </message>
   </context>
   <context>
     <name>StatisticsDialog</name>
@@ -69501,6 +69667,10 @@ Unchecked: show the original (unadjusted) palette.</source>
       <source>In the Perfect Palette Picker window, load at least two of Ha, OIII and SII (or one OSC image) and click Create Palettes. Then click a thumbnail here to build that palette full size in the main preview.</source>
       <translation>在 Perfect Palette Picker 窗口中，至少加载 Ha、OIII 和 SII 中的两个（或一幅 OSC 图像），然后单击“创建调色板”。之后在此单击缩略图，即可在主预览中以全尺寸构建该调色板。</translation>
     </message>
+    <message>
+      <source>Every palette of the loaded images. Click one to see it full size in the Perfect Palette Picker window. It takes at least two of Ha, OIII and SII, or one dual-band color image.</source>
+      <translation>已加载图像的所有调色板。单击其中一个，即可在 Perfect Palette Picker 窗口中查看其全尺寸效果。需要 Ha、OIII 和 SII 中的至少两个，或一幅双波段彩色图像。</translation>
+    </message>
   </context>
   <context>
     <name>PanelTable</name>
@@ -70027,6 +70197,154 @@ The on-screen preview stays stretched so you can see what you're doing.</source>
     <message>
       <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
       <translation>将所有调色板并排放入一个无边框网格，每个都标注其名称，尺寸适合打印（8 × 10 in 至 20 × 30 in）或屏幕，并作为新图像打开。</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>图像</translation>
+    </message>
+    <message>
+      <source>The mono Ha (hydrogen-alpha) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>单色 Ha（氢 α）图像。Ha、OIII 和 SII 中任意两个即可。</translation>
+    </message>
+    <message>
+      <source>The mono OIII (oxygen) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>单色 OIII（氧）图像。Ha、OIII 和 SII 中任意两个即可。</translation>
+    </message>
+    <message>
+      <source>The mono SII (sulfur) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>单色 SII（硫）图像。Ha、OIII 和 SII 中任意两个即可。</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through a Ha/OIII dual-band filter. Red is used as Ha, the green-blue average as OIII; a mono Ha or OIII chosen above is averaged in 50/50.</source>
+      <translation>通过 Ha/OIII 双波段滤镜拍摄的彩色（OSC）图像。红色用作 Ha，绿蓝平均用作 OIII；上方选择的单色 Ha 或 OIII 会以 50/50 平均混入。</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through an SII/OIII dual-band filter. Red is used as SII, the green-blue average as OIII; a mono SII or OIII chosen above is averaged in 50/50.</source>
+      <translation>通过 SII/OIII 双波段滤镜拍摄的彩色（OSC）图像。红色用作 SII，绿蓝平均用作 OIII；上方选择的单色 SII 或 OIII 会以 50/50 平均混入。</translation>
+    </message>
+    <message>
+      <source>Color camera with a dual-band filter:</source>
+      <translation>彩色相机配双波段滤镜：</translation>
+    </message>
+    <message>
+      <source>Reload from Views</source>
+      <translation>从视图重新加载</translation>
+    </message>
+    <message>
+      <source>Reads the chosen views again, for example after you changed one, and looks for Ha, OIII and SII among the open views for the slots that are empty.</source>
+      <translation>重新读取所选的视图（例如您更改了其中一个之后），并在已打开的视图中为空缺的位置查找 Ha、OIII 和 SII。</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>清除</translation>
+    </message>
+    <message>
+      <source>Unload all images and clear the thumbnails and preview.</source>
+      <translation>卸载所有图像，并清除缩略图和预览。</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>拉伸</translation>
+    </message>
+    <message>
+      <source>Linear images: stretch them first</source>
+      <translation>线性图像：先进行拉伸</translation>
+    </message>
+    <message>
+      <source>On for unstretched stacks: one line is stretched, and the others are matched to it, so their skies and brightness agree. Off for images you have already stretched. It is set by itself from the images you load, until you change it.</source>
+      <translation>对于未拉伸的叠加结果请开启：先拉伸一条谱线，再让其他谱线与它匹配，使它们的天空和亮度一致。对于您已经拉伸过的图像请关闭。在您更改之前，它会根据您加载的图像自动设置。</translation>
+    </message>
+    <message>
+      <source>Ha (automatic)</source>
+      <translation>Ha（自动）</translation>
+    </message>
+    <message>
+      <source>The line that gets the normal statistical stretch (target median 0.25). The others are stretched to match it, as Statistical Stretch does with Match to Reference Image. Automatic takes Ha, or OIII when there is no Ha. Choose the line with the strongest signal.</source>
+      <translation>采用常规统计拉伸（目标中值 0.25）的谱线。其他谱线会拉伸到与它匹配，做法与 Statistical Stretch 的“匹配到参考图像”相同。“自动”选用 Ha，没有 Ha 时选用 OIII。请选择信号最强的谱线。</translation>
+    </message>
+    <message>
+      <source>Match the others to</source>
+      <translation>将其他谱线匹配到</translation>
+    </message>
+    <message>
+      <source>New view</source>
+      <translation>新视图</translation>
+    </message>
+    <message>
+      <source>Balance the lines before pushing</source>
+      <translation>推送前平衡各谱线</translation>
+    </message>
+    <message>
+      <source>Make it linear again</source>
+      <translation>恢复为线性</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>目标中值</translation>
+    </message>
+    <message>
+      <source>Open the palette shown in the preview as a new image window (through the balancing dialog when that option is ticked).</source>
+      <translation>将预览中显示的调色板作为新的图像窗口打开（勾选该选项时会先经过平衡对话框）。</translation>
+    </message>
+    <message>
+      <source>Choose at least two of Ha, OIII and SII, or one dual-band color image: open the list and pick an open view, or a file.</source>
+      <translation>请选择 Ha、OIII 和 SII 中的至少两个，或一幅双波段彩色图像：打开列表，然后选取一个已打开的视图或一个文件。</translation>
+    </message>
+    <message>
+      <source>The palettes are still being built…</source>
+      <translation>调色板仍在构建中…</translation>
+    </message>
+    <message>
+      <source>Choose your Ha, OIII and SII images on the left.</source>
+      <translation>请在左侧选择您的 Ha、OIII 和 SII 图像。</translation>
+    </message>
+    <message>
+      <source>Click a palette in the Palette Gallery to see it here.</source>
+      <translation>单击“调色板图库”中的一个调色板，即可在此处查看。</translation>
+    </message>
+    <message>
+      <source>{0}: looks stretched already.</source>
+      <translation>{0}：看起来已拉伸。</translation>
+    </message>
+    <message>
+      <source>{0}: looks linear, so it will be dark unless you tick this.</source>
+      <translation>{0}：看起来是线性的，如果不勾选此项，画面会很暗。</translation>
+    </message>
+    <message>
+      <source>{0} matched to {1}.</source>
+      <translation>{0} 已匹配到 {1}。</translation>
+    </message>
+    <message>
+      <source>{0}: could not be matched, so it was stretched on its own.</source>
+      <translation>{0}：无法匹配，因此已单独拉伸。</translation>
+    </message>
+    <message>
+      <source>— none —</source>
+      <translation>— 无 —</translation>
+    </message>
+    <message>
+      <source>{0} (closed)</source>
+      <translation>{0}（已关闭）</translation>
+    </message>
+    <message>
+      <source>From a file…</source>
+      <translation>从文件…</translation>
+    </message>
+    <message>
+      <source>No open view names Ha, OIII or SII in its FILTER keyword or its name. Pick them from the lists.</source>
+      <translation>已打开的视图中，没有一个在 FILTER 关键字或名称里标明 Ha、OIII 或 SII。请从列表中选择。</translation>
+    </message>
+    <message>
+      <source>Stretching the images…</source>
+      <translation>正在拉伸图像…</translation>
+    </message>
+    <message>
+      <source>Could not stretch the images: {0}</source>
+      <translation>无法拉伸图像：{0}</translation>
+    </message>
+    <message>
+      <source>Hide Palette Gallery</source>
+      <translation>隐藏调色板图库</translation>
     </message>
   </context>
   <context>
@@ -97384,6 +97702,10 @@ Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
 
 提示：请安装 FFmpeg 或运行 `pip install imageio[ffmpeg]`。</translation>
     </message>
+    <message>
+      <source>Placing the stars in depth…</source>
+      <translation>正在按深度放置恒星…</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -97953,6 +98275,10 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
       <translation>略微柔化星点核心，以 2× 渲染后再按面积平均缩小。可减少亚像素星点在双线性重采样下产生的逐帧闪烁。星点会稍软；取消勾选可获得更锐利但闪烁更明显的星点。</translation>
+    </message>
+    <message>
+      <source>Zoom at the last frame. Give the stars layer less zoom than the starless layer (for example 3.5 against 6) and the stars appear to drift behind the nebula. With Star Depth on, use the same zoom for both: stars at your subject's distance then stay on it.</source>
+      <translation>最后一帧的缩放。给星点图层设置比无星图层更小的缩放（例如 3.5 对 6），星点看起来就会在星云后方漂移。开启“恒星深度”时，请为两个图层使用相同的缩放：这样，与主体距离相同的恒星就会始终停留在主体上。</translation>
     </message>
   </context>
   <context>
@@ -100143,6 +100469,30 @@ detected</source>
     <message>
       <source>Reference view:</source>
       <translation>参考视图：</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>拉伸</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas. Lower cuts more (darker background, more contrast) but can lose faint dust; higher keeps faint background but can leave the image gray.</source>
+      <translation>图像在背景中值以下多远处被裁剪为黑色，以噪声 sigma 为单位。越低裁剪越多（背景更暗、对比度更高），但可能丢失暗弱尘埃；越高越能保留暗弱背景，但图像可能发灰。</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>拉伸 + 匹配背景</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>匹配到参考图像</translation>
+    </message>
+    <message>
+      <source>Stretch: the settings here. Stretch + Match Background: the settings here, then the sky is moved onto the reference's sky. Match to Reference Image: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).</source>
+      <translation>拉伸：使用此处的设置。拉伸 + 匹配背景：先使用此处的设置，然后把天空移到参考的天空亮度。匹配到参考图像：整个拉伸都来自参考；此处的设置只用到“链接 RGB 通道”，且仅用于彩色图像（开启：图像保留自己的颜色）。</translation>
+    </message>
+    <message>
+      <source>What to do:</source>
+      <translation>要执行的操作：</translation>
     </message>
   </context>
   <context>
@@ -106404,6 +106754,10 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>已将拼贴图（{0} × {1} px）作为新图像打开。</translation>
     </message>
+    <message>
+      <source>Layout preview, made from the Palette Gallery's thumbnails; the collage itself is built from the full-resolution palettes.</source>
+      <translation>布局预览，由调色板图库的缩略图拼成；拼贴图本身由全分辨率调色板构建。</translation>
+    </message>
   </context>
   <context>
     <name>StackingPreRun</name>
@@ -110449,6 +110803,329 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>将图表保存为 300 dpi 的 PNG，或矢量 PDF 或 SVG。</translation>
+    </message>
+  </context>
+  <context>
+    <name>_StarDepthBox</name>
+    <message>
+      <source>Star Depth</source>
+      <translation>恒星深度</translation>
+    </message>
+    <message>
+      <source>Distances:</source>
+      <translation>距离：</translation>
+    </message>
+    <message>
+      <source>Gaia (real)</source>
+      <translation>Gaia（真实）</translation>
+    </message>
+    <message>
+      <source>Random</source>
+      <translation>随机</translation>
+    </message>
+    <message>
+      <source>Off (one flat layer)</source>
+      <translation>关闭（单一平面图层）</translation>
+    </message>
+    <message>
+      <source>Gaia: each star moves by its real distance, from its Gaia parallax. The image needs a plate solution; without one the depths are random. Random: made-up distances, bright stars nearer on average. Off: all stars move together.</source>
+      <translation>Gaia：每颗恒星按其真实距离移动，距离由 Gaia 视差得出。图像需要有解析结果；没有解析结果时，深度是随机的。随机：虚构的距离，平均而言亮星更近。关闭：所有恒星一起移动。</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>强度：</translation>
+    </message>
+    <message>
+      <source>How much the distances show. 1 = as they are, 0 = one flat layer. Lower it if too many bright stars fly past, raise it for a deeper field.</source>
+      <translation>距离差异的明显程度。1 = 按实际距离，0 = 单一平面图层。如果飞掠而过的亮星太多，请调低；想要更有纵深的星场，请调高。</translation>
+    </message>
+    <message>
+      <source>Subject distance:</source>
+      <translation>主体距离：</translation>
+    </message>
+    <message>
+      <source> ly</source>
+      <translation> 光年</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>自动</translation>
+    </message>
+    <message>
+      <source>The distance of your nebula, cluster or galaxy: the point the camera flies toward. Stars at this distance follow the Zoom above, nearer ones rush past and farther ones hang back. Auto takes the distance of the image's brightest stars. Type the real one if you know it, for example 1344 for the Orion Nebula.</source>
+      <translation>您的星云、星团或星系的距离，也就是镜头飞向的目标点。处于此距离的恒星跟随上方的缩放，更近的恒星飞掠而过，更远的恒星则落在后面。“自动”采用图像中最亮恒星的距离。如果您知道真实距离，请直接输入，例如猎户座大星云为 1344。</translation>
+    </message>
+    <message>
+      <source>Measuring star depths…</source>
+      <translation>正在测量恒星深度…</translation>
+    </message>
+    <message>
+      <source>Auto ({0} ly)</source>
+      <translation>自动（{0} 光年）</translation>
+    </message>
+    <message>
+      <source>The star depths could not be measured, so all stars move together: {0}</source>
+      <translation>无法测量恒星深度，因此所有恒星一起移动：{0}</translation>
+    </message>
+    <message>
+      <source>No stars found in this image.</source>
+      <translation>此图像中未找到恒星。</translation>
+    </message>
+    <message>
+      <source>Real distances for {0} of {1} stars, {2} to {3} ly. The others get a likely one.</source>
+      <translation>{1} 颗恒星中有 {0} 颗使用真实距离，范围为 {2} 至 {3} 光年。其余恒星使用推测的合理距离。</translation>
+    </message>
+    <message>
+      <source>Random depths: this image has no plate solution. Plate solve it for real distances.</source>
+      <translation>随机深度：此图像没有解析结果。请解析图像以获得真实距离。</translation>
+    </message>
+    <message>
+      <source>Random depths: no Gaia data for this field right now. Install the Gaia library, or try again later.</source>
+      <translation>随机深度：目前没有此天区的 Gaia 数据。请安装 Gaia 库，或稍后再试。</translation>
+    </message>
+    <message>
+      <source>Random depths: the plate solution does not fit this image. Plate solve it again.</source>
+      <translation>随机深度：解析结果与此图像不符。请重新解析图像。</translation>
+    </message>
+    <message>
+      <source>Random depths for {0} stars.</source>
+      <translation>{0} 颗恒星使用随机深度。</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchDetails</name>
+    <message>
+      <source>Strength</source>
+      <translation>强度</translation>
+    </message>
+    <message>
+      <source>How it was matched</source>
+      <translation>匹配详情</translation>
+    </message>
+    <message>
+      <source>From black (0) to white (1), the levels are {0:.3f} away from the reference on average, and {1:.3f} at most (at {2}).</source>
+      <translation>在黑（0）到白（1）的范围内，各亮度级与参考平均相差 {0:.3f}，最多相差 {1:.3f}（在{2}处）。</translation>
+    </message>
+    <message>
+      <source>One smooth curve cannot give an image more contrast than its own light has, so a faint image does not reach all levels of a strong one.</source>
+      <translation>一条平滑的曲线无法让图像的对比度超出其自身光线所含有的程度，因此暗弱的图像无法达到强信号图像的所有亮度级。</translation>
+    </message>
+    <message>
+      <source>Level</source>
+      <translation>亮度级</translation>
+    </message>
+    <message>
+      <source>Before</source>
+      <translation>拉伸前</translation>
+    </message>
+    <message>
+      <source>Reference</source>
+      <translation>参考</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>结果</translation>
+    </message>
+    <message>
+      <source>Difference</source>
+      <translation>差异</translation>
+    </message>
+    <message>
+      <source>Darkest 0.1%</source>
+      <translation>最暗 0.1%</translation>
+    </message>
+    <message>
+      <source>Median</source>
+      <translation>中值</translation>
+    </message>
+    <message>
+      <source>Brightest 0.1%</source>
+      <translation>最亮 0.1%</translation>
+    </message>
+    <message>
+      <source>Black point {0:.6f}: {1:.2f}% of this image turns black, and {2:.2f}% of the reference is black.</source>
+      <translation>黑点 {0:.6f}：此图像有 {1:.2f}% 变为黑色，参考中有 {2:.2f}% 为黑色。</translation>
+    </message>
+    <message>
+      <source>The reference was cut hard at black, so the same share was cut here.</source>
+      <translation>参考在黑色端裁剪得很重，因此这里也裁剪了相同的比例。</translation>
+    </message>
+    <message>
+      <source>The reference was cut a little at black, and part of that was copied.</source>
+      <translation>参考在黑色端有少量裁剪，这里沿用了其中的一部分。</translation>
+    </message>
+    <message>
+      <source>It stays below the noise of the sky, so the sky is not cut.</source>
+      <translation>黑点保持在天空噪声以下，因此天空不会被裁剪。</translation>
+    </message>
+    <message>
+      <source>Measured</source>
+      <translation>测量</translation>
+    </message>
+    <message>
+      <source>Both images were read at nine levels. The 5% level, for example, is the brightness that 5% of the image stays below. Small blocks were compared instead of single pixels, so stars and noise hardly count.</source>
+      <translation>两幅图像都在九个亮度级上读取。例如，5% 亮度级是指图像中有 5% 低于该亮度。比较的是小区块而不是单个像素，因此恒星和噪声几乎不影响结果。</translation>
+    </message>
+    <message>
+      <source>The images have the same size, so the same places were compared.</source>
+      <translation>两幅图像尺寸相同，因此比较的是相同的位置。</translation>
+    </message>
+    <message>
+      <source>The images differ in size, so each was measured on its own.</source>
+      <translation>两幅图像尺寸不同，因此分别单独测量。</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>天空</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}) that is dark in both images.</source>
+      <translation>取自位于 ({2}, {3}) 的一块 {0} × {1} 像素的区域，该区域在两幅图像中都是暗的。</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}), and from the reference's own darkest patch.</source>
+      <translation>取自位于 ({2}, {3}) 的一块 {0} × {1} 像素的区域，以及参考自身最暗的区域。</translation>
+    </message>
+    <message>
+      <source>It came out at {0:.3f}; the reference has {1:.3f}. The sky counts four times as much as a level.</source>
+      <translation>天空的结果为 {0:.3f}；参考为 {1:.3f}。天空的权重是单个亮度级的四倍。</translation>
+    </message>
+    <message>
+      <source>Black point</source>
+      <translation>黑点</translation>
+    </message>
+    <message>
+      <source>{0:,.0f}×. That is how much the faintest light just above the black point was brightened.</source>
+      <translation>{0:,.0f}×。这是刚好高于黑点的最暗弱光线被提亮的倍数。</translation>
+    </message>
+    <message>
+      <source>Formula</source>
+      <translation>公式</translation>
+    </message>
+  </context>
+  <context>
+    <name>PresetButtons</name>
+    <message>
+      <source>Save settings you like and they stay here as a button.</source>
+      <translation>保存您喜欢的设置，它们会作为按钮留在这里。</translation>
+    </message>
+    <message>
+      <source>+ Save…</source>
+      <translation>+ 保存…</translation>
+    </message>
+    <message>
+      <source>Saves the current settings as a preset with a name of your choice.</source>
+      <translation>将当前设置保存为预设，名称由您自定。</translation>
+    </message>
+    <message>
+      <source>Replace with the current settings</source>
+      <translation>替换为当前设置</translation>
+    </message>
+    <message>
+      <source>Rename…</source>
+      <translation>重命名…</translation>
+    </message>
+    <message>
+      <source>Delete…</source>
+      <translation>删除…</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>名称：</translation>
+    </message>
+    <message>
+      <source>Preset {0}</source>
+      <translation>预设 {0}</translation>
+    </message>
+    <message>
+      <source>Save preset</source>
+      <translation>保存预设</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'. Replace it?</source>
+      <translation>已有名为“{0}”的预设。要替换它吗？</translation>
+    </message>
+    <message>
+      <source>Rename preset</source>
+      <translation>重命名预设</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'.</source>
+      <translation>已有名为“{0}”的预设。</translation>
+    </message>
+    <message>
+      <source>Delete preset</source>
+      <translation>删除预设</translation>
+    </message>
+    <message>
+      <source>Delete the preset '{0}'?</source>
+      <translation>删除预设“{0}”？</translation>
+    </message>
+  </context>
+  <context>
+    <name>StretchCurvePlot</name>
+    <message>
+      <source>Each circle is a brightness level of the reference. On the line, this image matches it there. Above the line, the reference is brighter; below, it is darker.</source>
+      <translation>每个圆圈代表参考的一个亮度级。圆圈落在线上时，此图像在该处与参考一致。圆圈高于线时，参考更亮；低于线时，参考更暗。</translation>
+    </message>
+    <message>
+      <source>the median</source>
+      <translation>中值</translation>
+    </message>
+    <message>
+      <source>median</source>
+      <translation>中值</translation>
+    </message>
+    <message>
+      <source>darkest</source>
+      <translation>最暗</translation>
+    </message>
+    <message>
+      <source>brightest</source>
+      <translation>最亮</translation>
+    </message>
+    <message>
+      <source>After the stretch</source>
+      <translation>拉伸后</translation>
+    </message>
+    <message>
+      <source>black</source>
+      <translation>黑</translation>
+    </message>
+    <message>
+      <source>Before the stretch, above the black point</source>
+      <translation>拉伸前，高于黑点的部分</translation>
+    </message>
+    <message>
+      <source>this stretch</source>
+      <translation>本次拉伸</translation>
+    </message>
+    <message>
+      <source>the reference</source>
+      <translation>参考</translation>
+    </message>
+    <message>
+      <source>sky</source>
+      <translation>天空</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchReport</name>
+    <message>
+      <source>How it was matched</source>
+      <translation>匹配详情</translation>
+    </message>
+    <message>
+      <source>Show all numbers…</source>
+      <translation>显示所有数值…</translation>
+    </message>
+    <message>
+      <source>Opens a window with every level, where the sky was measured, how the black point was chosen, and the formula.</source>
+      <translation>打开一个窗口，显示每个亮度级、天空的测量位置、黑点的选取方式以及公式。</translation>
+    </message>
+    <message>
+      <source>On average {0:.3f} away from the reference, at most {1:.3f} (at {2}), on a scale from 0 (black) to 1 (white).</source>
+      <translation>与参考平均相差 {0:.3f}，最多相差 {1:.3f}（在{2}处），范围为 0（黑）到 1（白）。</translation>
     </message>
   </context>
 </TS>

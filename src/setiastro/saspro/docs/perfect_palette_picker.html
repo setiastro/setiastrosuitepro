@@ -40,11 +40,11 @@
 
 <h1>Perfect Palette Picker</h1>
 <p class="sub">A gallery-grid palette browser for narrowband data.
-Load your Ha / OIII / SII (or OSC dual-band equivalents), click
-<b>Create Palettes</b>, and 18 standard and specialty palette
-mappings render side-by-side. Click any thumbnail to blow it up in
-the main preview, nudge the per-channel intensities to taste, and
-push the final to a new document.</p>
+Open your Ha, OIII and SII images (or a dual-band color image) and the
+tool finds them by filter or name, stretches them to match, and shows
+18 standard and specialty palettes side by side. Click any thumbnail to
+blow it up in the main preview, nudge the per-channel intensities to
+taste, and push the final to a new document.</p>
 
 <p>PPP was built around a specific frustration: most tools make you
 pick a palette <i>first</i>, then look at the result, then pick a
@@ -60,69 +60,91 @@ permutations plus the published Foraxx algorithm (see
 <h2>1. The layout</h2>
 <p>Two windows:</p>
 <ul>
-  <li><b>Main window</b> &mdash; left column holds the channel loaders
-      and action buttons; right side is the full-size preview with
-      zoom and pan.</li>
-  <li><b>Palette Gallery</b> &mdash; a separate non-modal window
-      holding the 3&times;6 thumbnail grid. Opens by default; toggle
-      with <b>Show Palette Gallery</b>. The gallery's position and
-      visibility persist across sessions.</li>
+  <li><b>Main window</b> &mdash; on the left, three groups: <b>Images</b>
+      (what is loaded), <b>Stretch</b> (how linear images are treated) and
+      <b>New view</b> (what Push Final makes). On the right, the full-size
+      preview with zoom and pan, and above it the buttons:
+      <b>Show / Hide Palette Gallery</b>, <b>Pop Art Collage&hellip;</b>, the
+      name of the palette on show, and <b>Push Final to New View</b>.</li>
+  <li><b>Palette Gallery</b> &mdash; a separate window holding the
+      3&times;6 thumbnail grid. It opens by default; its position and
+      visibility are remembered.</li>
 </ul>
 <p>Keeping the gallery in its own window lets you position it on a
 second monitor or beside the main preview without one eating the
 other's space.</p>
 
-<h2>2. Loading channels</h2>
-<p>Five load slots on the left:</p>
+<h2>2. The images</h2>
+<p>There are five slots, each a list of the open views:</p>
 <ul>
-  <li><b>Load Ha&hellip;</b></li>
-  <li><b>Load OIII&hellip;</b></li>
-  <li><b>Load SII&hellip;</b></li>
-  <li><b>Load OSC1 (Ha/OIII)&hellip;</b> &mdash; for dual-narrowband
-      filters that pair Ha and OIII (Optolong L-eXtreme / L-eNhance,
-      IDAS NBZ, etc.). The red channel carries Ha, the green and blue
-      channels together carry OIII.</li>
-  <li><b>Load OSC2 (SII/OIII)&hellip;</b> &mdash; for the SII+OIII
-      dual-narrowband pairing.</li>
+  <li><b>Ha</b>, <b>OIII</b>, <b>SII</b> &mdash; mono images, one per line.</li>
+  <li><b>Ha / OIII</b> &mdash; a color camera image taken through a
+      dual-band filter that passes Ha and OIII (Optolong L-eXtreme /
+      L-eNhance, IDAS NBZ, etc.). The red channel carries Ha, the green
+      and blue channels together carry OIII.</li>
+  <li><b>SII / OIII</b> &mdash; the same for a filter that passes SII and
+      OIII.</li>
 </ul>
-<p>Each load dialog asks whether to pull <b>From View</b> (any
-currently open SASpro document) or <b>From File</b> (PNG, TIF, FITS,
-XISF). You can also drag an image's &#x29C9; tab onto a slot's button
-or status line to load that view there. The green status line under
-each slot confirms the loaded source. Minimum requirement is any two of the three narrowband
-channels, or one OSC image.</p>
+<p>You need any two of the three lines, or one dual-band color image.</p>
 
-<h3>2.1 Linear input toggle</h3>
-<p>The <b>Linear input (apply statistical stretch before build)</b>
-checkbox at the top of the controls governs whether PPP stretches
-each loaded channel before combining them. For stretched data turn
-this <i>off</i>. For linear sub-stacks straight out of integration
-leave it <i>on</i> (the default): PPP runs its usual statistical
-stretch at target median 0.25 on each channel individually before
-building the palettes, so the result is a usable display image rather
-than an inky black square.</p>
-<p>Toggling this at any time rebuilds the cached stretched versions
-of every loaded channel &mdash; the next palette render uses them
-immediately. The setting persists across sessions.</p>
+<h3>2.1 Slots fill themselves</h3>
+<p>When the tool opens, it looks through your open views and puts each one
+into the slot it belongs in. It goes by the image's <code>FILTER</code>
+keyword first, and by its name when there is none. The usual spellings
+are understood, for example <code>Ha</code>, <code>H-alpha</code>,
+<code>OIII</code>, <code>O3</code>, <code>SII</code>, <code>S2</code>. If
+a line is open twice, the version that fits the <b>Linear images</b> option
+is taken, and a stars-only image is taken last. Check the lists before you
+go on: you can pick another view, or <b>From a file&hellip;</b> (PNG, TIF,
+FITS, XISF), in any of them. You can also drag an image's &#x29C9; tab onto
+a slot.</p>
+<ul>
+  <li>Images you open later still fill empty slots, until you have clicked a
+      palette. After that nothing changes by itself.</li>
+  <li>A slot you set to <b>&mdash; none &mdash;</b> stays empty.</li>
+  <li><b>Reload from Views</b> reads the chosen views again, for example after
+      you removed a gradient from one of them, and fills what is empty.
+      The tool works on a copy, so it does not see such changes until then.</li>
+  <li><b>Clear</b> empties all five slots, the thumbnails and the preview.</li>
+</ul>
 
-<h3>2.2 OSC synthesis</h3>
-<p>Both OSC slots split the loaded RGB into pseudo-narrowband
+<h3>2.2 Linear images: stretched to match</h3>
+<p>Leave <b>Linear images: stretch them first</b> on for stacks that have not
+been stretched, and off for images you have already stretched. The tool
+looks at your images and sets it for you, until you change it yourself.
+A note below it warns when an image does not look like the option says.</p>
+<p>A palette compares the lines pixel by pixel, so they have to be stretched
+alike. One line, Ha unless you choose another under <b>Match the others
+to</b>, gets the normal statistical stretch (target median 0.25). The
+others are then stretched to match it, exactly as Statistical Stretch does
+with <b>Match to Reference Image</b>: their sky, midtones and highlights
+end up at the same brightness as Ha's. That keeps the sky neutral and stops
+one line from tinting the whole picture just because its nebula fills more
+or less of the frame.</p>
+<p>A faint line often needs a stronger stretch to match, so its noise can show
+more. If the result is too noisy or one line is too strong, use the sliders
+in the balancing dialog (&sect;&nbsp;6), or stretch the images yourself and
+turn the option off.</p>
+
+<h3>2.3 OSC synthesis</h3>
+<p>Both color camera slots split the loaded RGB into pseudo-narrowband
 channels and either seed or blend with existing loaded data:</p>
 <ul>
-  <li><b>OSC1</b> gives
+  <li><b>Ha / OIII</b> gives
       <code>Ha&nbsp;&approx;&nbsp;R</code> and
       <code>OIII&nbsp;&approx;&nbsp;mean(G,&nbsp;B)</code>.</li>
-  <li><b>OSC2</b> gives
+  <li><b>SII / OIII</b> gives
       <code>SII&nbsp;&approx;&nbsp;R</code> and
       <code>OIII&nbsp;&approx;&nbsp;mean(G,&nbsp;B)</code>.</li>
 </ul>
 <p>If one of the narrowband slots is also loaded (say you have a
-dedicated Ha mono alongside your OSC1 data), PPP blends them
+dedicated Ha mono alongside your Ha / OIII color image), PPP blends them
 50&nbsp;/&nbsp;50 rather than discarding either. This gives you a
 clean upgrade path from OSC-only to OSC-plus-mono-narrowband without
-rebuilding the project.</p>
+rebuilding the project. A color image is never added by itself to lines you
+already have in mono; pick it from the list if you want the blend.</p>
 
-<h3>2.3 Dimension mismatch</h3>
+<h3>2.4 Dimension mismatch</h3>
 <p>If the loaded channels aren't the same pixel size &mdash; different
 cameras, cropped files, or OSC frames at a different scale from
 mono &mdash; PPP offers to resize everything to a reference frame
@@ -133,9 +155,9 @@ upstream first; the resize is a convenience for lazy quick looks and
 for dropping in a lower-resolution Ha into a higher-resolution
 OIII&nbsp;/&nbsp;SII pair.</p>
 
-<h2>3. Create Palettes</h2>
-<p>The <b>Create Palettes</b> button builds a thumbnail for every
-palette in the gallery grid. Each thumbnail is a half-size view of
+<h2>3. The Palette Gallery</h2>
+<p>As soon as two lines are loaded, a thumbnail of every palette is built,
+and built again whenever you change an image or the stretch. Each thumbnail is a half-size view of
 the full frame (so the full composition is visible, not just a
 centre crop) with the palette name painted on a translucent strip at
 the bottom. The selected palette's name turns green.</p>
@@ -148,8 +170,7 @@ the bottom. The selected palette's name turns green.</p>
       shows it in the main preview.</li>
 </ul>
 <p>Switching between palettes is fast because PPP uses the already-cached
-(and possibly stretched) channel buffers. There's no need to re-click
-Create Palettes between selections.</p>
+(and possibly stretched) channel buffers.</p>
 
 <h3>3.2 Preserving view state</h3>
 <p>Pan and zoom in the main preview are preserved when you switch
@@ -246,7 +267,7 @@ flatten. See &sect;&nbsp;13.5 for the full algorithm.</p>
 
 <h2>6. Push Final to New View</h2>
 <p>Once you've picked a palette, click <b>Push Final to New View</b>.
-With <b>Open balancing preview when pushing</b> checked (the default),
+With <b>Balance the lines before pushing</b> checked (the default),
 this opens the <b>Adjust Palette Intensities</b> dialog:</p>
 <ul>
   <li>Three sliders (Ha, OIII, SII) at 0&ndash;200% apply a per-channel
@@ -261,8 +282,8 @@ this opens the <b>Adjust Palette Intensities</b> dialog:</p>
       palette (e.g. &ldquo;SHO&rdquo;, &ldquo;Dynamic Inverse&rdquo;).</li>
   <li><b>Discard</b> closes without pushing.</li>
 </ul>
-<p>If you never touch the sliders, uncheck <b>Open balancing preview
-when pushing</b> (just below the Push button). Push Final then creates
+<p>If you never touch the sliders, uncheck <b>Balance the lines
+before pushing</b>. Push Final then creates
 the new document straight away with the palette exactly as previewed
 &mdash; the same image you would get by opening the dialog and clicking
 <b>Accept</b> without moving a slider. The setting is remembered
@@ -273,15 +294,21 @@ having to rebuild upstream: if the Dynamic Inverse looks great but
 SII is overpowering the midtones, drop its slider to ~60% and you've
 calibrated the final composite in two seconds.</p>
 
-<p class="tip"><b>Workflow suggestion.</b> Create Palettes once, click
+<p class="tip"><b>Workflow suggestion.</b> Click
 through every thumbnail that looks promising at a glance, pin the two
 or three favourites, then run Push Final on each with the intensity
 sliders fine-tuned. You'll have three polished versions of the same
 object in different palettes within a few minutes, ready to compare
 side-by-side at the end.</p>
 
-<h3>6.1 Pop Art Collage</h3>
-<p><b>Pop Art Collage&hellip;</b> (below Push Final) puts every palette
+<h3>6.1 Make it linear again</h3>
+<p>With <b>Make it linear again</b> on, the new view is brought back to the
+brightness of the unstretched images, so you can stretch the palette
+yourself. <b>Target median</b> picks which line's brightness it goes back to.
+The preview stays stretched. It applies to linear images only.</p>
+
+<h3>6.2 Pop Art Collage</h3>
+<p><b>Pop Art Collage&hellip;</b> (above the preview) puts every palette
 side by side in one image: a borderless grid of tiles, each labelled with
 its palette name, sized for a print or a screen. It is a way to compare
 all 18 at once, and a piece of art in its own right.</p>
@@ -305,31 +332,24 @@ all 18 at once, and a piece of art in its own right.</p>
       black-on-light lettering; the outline keeps it readable on any
       palette.</li>
 </ul>
-<p>The preview shows the layout with the Palette Gallery thumbnails
-(after Create Palettes). <b>Create Collage</b> builds every ticked palette
+<p>The preview shows the layout with the Palette Gallery thumbnails. <b>Create Collage</b> builds every ticked palette
 at full resolution &mdash; each tile is exactly the image Push Final
 would give for that palette before balancing &mdash; centre-crops it to
 fill its cell, and opens the collage as a new 32-bit image. Save it as
 TIFF or JPEG for printing. The collage has no plate solution (its
 geometry is new).</p>
 
-<h2>7. Other buttons</h2>
-<ul>
-  <li><b>Clear Loaded Channels</b> &mdash; wipes all five channel
-      slots and the thumbnail cache. Resets the session mismatch
-      acknowledgement so you'll be asked again if the next load has
-      inconsistent sizes.</li>
-  <li><b>Show Palette Gallery</b> &mdash; toggle the gallery window on
-      and off without closing it. Its state (visible / hidden and
-      window geometry) persists.</li>
-</ul>
+<h2>7. Reset</h2>
+<p><b>Reset</b> puts every option back to its factory setting. The loaded
+images and the chosen palette stay.</p>
 
 <h2>8. Persistence</h2>
 <p>Saved to QSettings under the <code>perfect_palette_picker/</code>
 namespace:</p>
 <ul>
   <li>Main window geometry.</li>
-  <li>Linear input checkbox.</li>
+  <li>The options under Stretch and New view. <b>Linear images</b> is saved only
+      when you set it yourself, not when the tool sets it from your images.</li>
   <li>Palette Gallery geometry and visibility.</li>
   <li>Pop Art Collage settings: size, orientation, DPI, layout, names and
       the palettes left unticked (<code>perfect_palette_picker/collage/</code>).</li>
@@ -340,7 +360,7 @@ namespace:</p>
 Where cv2 is available it handles resize and interpolation; a PIL
 fallback kicks in on systems without it. The palette algorithms are
 pure NumPy; the stretch functions use SASpro's standard statistical
-stretch at target median 0.25.</p>
+stretch at target median 0.25 and its Match to Reference Image.</p>
 
 <h3>13.1 Channel substitution</h3>
 <p>When only two of Ha / OIII / SII are loaded, PPP fills the
@@ -368,7 +388,7 @@ share the shorter-wavelength line because both are inside the
 filter's second passband. PPP exploits this:</p>
 <div class="matheq-hero">\mathrm{Ha} \;\approx\; \mathrm{OSC}[R]</div>
 <div class="matheq-hero">\mathrm{OIII} \;\approx\; \frac{\mathrm{OSC}[G] + \mathrm{OSC}[B]}{2}</div>
-<p>and symmetrically for OSC2 with SII in place of Ha. When a mono
+<p>and symmetrically for an SII / OIII image with SII in place of Ha. When a mono
 channel is also loaded alongside the OSC, the two signals are
 averaged:</p>
 <div class="matheq">\mathrm{Ha}' \;=\; 0.5\,\mathrm{Ha}_{\mathrm{mono}} \;+\; 0.5\,\mathrm{OSC}[R]</div>
@@ -376,16 +396,19 @@ averaged:</p>
 trouble of adding a dedicated mono panel probably wants that signal
 to count equally, not dominate or be dominated by the OSC estimate.</p>
 
-<h3>13.3 Statistical stretch</h3>
-<p>When Linear input is checked, each loaded channel is run through
-SASpro's own statistical stretch at a target median of 0.25
-(<code>stretch_mono_image</code> for narrowband,
-<code>stretch_color_image</code> with <code>linked=False</code> for
-OSC). The stretched buffer is cached per channel; it's rebuilt only
-when either the Linear toggle changes or the user loads a new
-channel. Palette construction always uses whatever cache is current,
-so switching Linear on and off is essentially free after the first
-build.</p>
+<h3>13.3 Stretch and match</h3>
+<p>With <b>Linear images</b> on, the reference line (Ha, else OIII, else SII, or
+the one you chose) is run through SASpro's statistical stretch at a target
+median of 0.25 (<code>stretch_mono_image</code>). A mono image is preferred as
+the reference; without one, the line is taken from the color image. Every other
+image is matched to that result with the same code as Statistical Stretch's
+<b>Match to Reference Image</b> (its help page describes how the levels are
+measured). A color image is matched channel by channel. An image that cannot be
+measured, for example an empty one, gets the plain stretch instead, and the note
+under the option says so.</p>
+<p>The stretched copies are kept and are made again only when an image, the
+option or the line to match changes. This runs in the background; a palette
+you click meanwhile is built as soon as it is done.</p>
 
 <h3>13.4 Foraxx algorithm</h3>
 <p>At the heart of Foraxx is a dynamic gate function:</p>
@@ -470,17 +493,18 @@ runs, and the formula runs again from scratch on every slider move
 adjusted result back into the main preview and creates a new
 document through DocManager with the palette name as the title. If
 DocManager isn't available (unusual &mdash; standalone usage), a
-basic viewer window is opened as a fallback. With <b>Open balancing
-preview when pushing</b> unchecked the dialog is skipped and the
+basic viewer window is opened as a fallback. With <b>Balance the lines
+before pushing</b> unchecked the dialog is skipped and the
 untouched (all sliders at 100%) result is pushed directly.</p>
 
 <div class="credit">
 <b>Credits.</b> <b>Dynamic Inverse</b> is Frank's own palette, developed
 for SASpro. The <b>Foraxx</b> algorithm (bicolour and tricolour forms,
-and the dynamic gate function <code>x<sup>1&minus;x</sup></code>) is
-the published creation of <b>Bob Franke / &ldquo;Foraxx&rdquo;</b> in
-the astrophotography community, implemented here under its original
-public specification. The 14 three-letter palette permutations
+and the dynamic gate function <code>x^(1&minus;x)</code>) is
+the work of <b>ForaxX of The Coldest Nights</b>, published in June 2020 as
+<a href="https://thecoldestnights.com/2020/06/pixinsight-dynamic-narrowband-combinations-with-pixelmath/">Dynamic
+narrowband combinations with PixelMath</a>; the palette carries the
+author's user name. SASpro implements the published expressions. The 14 three-letter palette permutations
 (<b>SHO</b>, <b>HOO</b>, <b>HSO</b>, &hellip;) are the industry-standard
 narrowband conventions dating back to the Hubble Space Telescope
 imaging team's work; the specific set and naming follow general

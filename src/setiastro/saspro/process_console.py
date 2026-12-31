@@ -103,7 +103,7 @@ ACTION_SOURCES = (
     "Run Alignment", "Calibrate", "Measure", "Process", "Process Single Image", "Generate",
     "Generate Spikes", "Render", "Calculate", "Calculate SNR", "Compute Zero Points", "Combine",
     "Combine → New", "Combine → Update", "Merge → New Document", "Merge → Push to View", "Extract",
-    "Create Palettes", "Create Outputs", "Create Annotated Image", "Build", "Build Mosaic",
+    "Create Outputs", "Create Annotated Image", "Build", "Build Mosaic",
     "Build Selected", "Solve", "Plate Solve This Image", "Start Registration", "Register selected",
     "Align", "Analyze", "Analyze Star", "Analyse Selected Object", "Detect Satellite Trails",
     "Fit Model", "Split Layers to Documents", "Push", "Push Final to New View", "Push LF", "Push HF",

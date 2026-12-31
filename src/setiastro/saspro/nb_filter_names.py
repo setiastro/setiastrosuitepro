@@ -354,6 +354,92 @@ def filter_name_from_metadata(meta) -> Optional[str]:
     return None
 
 
+# ---------------------------------------------------------------------------
+# Which slot of a palette tool an open image belongs in
+# ---------------------------------------------------------------------------
+_TITLE_LINES = {
+    "ha": ("halpha", "hydrogenalpha", "hydrogen", "ha"),
+    "oiii": ("oxygeniii", "oxygen", "oiii", "o3"),
+    "sii": ("sulphurii", "sulfurii", "sulphur", "sulfur", "sii", "s2"),
+}
+_TITLE_WORDS = {w: line for line, words in _TITLE_LINES.items() for w in words}
+#: the line, then perhaps a bandwidth or a number: Ha, Ha7nm, OIII6, S2-3nm
+_TITLE_WORD = re.compile(r"(%s)(?:\d+(?:nm)?)?" % "|".join(sorted(_TITLE_WORDS, key=len, reverse=True)))
+#: a line glued to the end of the target's name: eagleha, m16oiii, veils2
+_TITLE_TAIL = re.compile(r"[a-z0-9]{2,}?(halpha|oiii|sii|ha|o3|s2)")
+_NOT_A_TAIL = {"alpha", "omaha", "buddha", "pasha", "aloha"}
+#: pictures of the stars or a mask made from a line's image: only when there is nothing better
+_SIDE_PRODUCTS = {"stars", "staronly", "starsonly", "starmask", "mask"}
+
+
+def line_in_title(title) -> tuple:
+    """(line, score): the one emission line a picture's name says it is, "ha", "oiii" or
+    "sii", and how plainly it says so; (None, 0) when it names none, or more than one.
+
+    Stricter than classify_filter_name(), which is made for filter names and finds "ha" in
+    Shark: here a line has to be a word of its own (10), the end of a word of three or more
+    letters (4: eagleha), or a single letter H, O or S (2)."""
+    s = str(title or "").lower().replace("α", "alpha")
+    s = re.sub(r"['’]s\b", "", s)                               # Bode's is not sulfur
+    s = re.sub(r"\bh[\s_-]*alpha\b", "halpha", s)
+    s = re.sub(r"(?<![a-z0-9])([os])[\s_-]+(i{2,3})(?![a-z0-9])", r"\1\2", s)
+    words = [w for w in re.split(r"[^a-z0-9]+", s) if w]
+    got: dict = {}
+    for w in words:
+        m = _TITLE_WORD.fullmatch(w)
+        if m:
+            line, score = _TITLE_WORDS[m.group(1)], 10
+        elif w in ("h", "o", "s"):
+            line, score = {"h": "ha", "o": "oiii", "s": "sii"}[w], 2
+        else:
+            m = _TITLE_TAIL.fullmatch(w) if w not in _NOT_A_TAIL else None
+            if not m:
+                continue
+            line, score = _TITLE_WORDS[m.group(1)], 4
+        got[line] = max(got.get(line, 0), score)
+    if not got:
+        return None, 0
+    best = max(got.values())
+    lines = [line for line, v in got.items() if v == best]
+    if len(lines) > 1:                                          # Ha_OIII_blend is neither
+        return None, 0
+    return lines[0], best
+
+
+def palette_slot_for(meta, title, colour: bool) -> tuple:
+    """(slot, score) of an open image for a tool with a slot per line: "ha", "oiii" or "sii"
+    for a mono image, "ha_oiii" or "sii_oiii" for a colour one shot through a dual-band
+    filter; (None, 0) for anything else, a finished palette or broadband frame included.
+
+    The filter keyword decides. The name is read when there is no keyword, when the keyword
+    says nothing SASpro knows, or when a mono image still carries the dual-band filter it was
+    extracted from."""
+    name = filter_name_from_metadata(meta)
+    kind = classify_filter_name(name) if name else "UNKNOWN"
+    if colour:
+        if not name:
+            kind = classify_filter_name(title)
+        slot = {"DUAL_HA_OIII": "ha_oiii", "DUAL_SII_OIII": "sii_oiii"}.get(kind)
+        return (slot, 100 if name else 10) if slot else (None, 0)
+    line = {"MONO_HA": "ha", "MONO_OIII": "oiii", "MONO_SII": "sii"}.get(kind)
+    score = 100
+    if line is None and name and kind == "UNKNOWN":
+        word = _WORD_ALIAS.get(norm_filter_key(name))           # FILTER = 'H', 'O' or 'S', or R, G, B, L
+        if word is not None:
+            line = word if word in _TITLE_LINES else None
+            if line is None:
+                return None, 0
+    elif line is None and kind in ("MONO_HB", "DUAL_SII_HB"):
+        return None, 0
+    if line is None:
+        line, score = line_in_title(title)
+        if line is None:
+            return None, 0
+    if set(re.split(r"[^a-z0-9]+", str(title or "").lower())) & _SIDE_PRODUCTS:
+        score -= 5
+    return line, score
+
+
 def dual_preset_for_document(doc):
     """NBExtract's Filter type for a document, read the way the Stacking Suite
     reads a frame: the filter keyword, or the file name when there is none.

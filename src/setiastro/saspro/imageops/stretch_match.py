@@ -495,6 +495,7 @@ def _statistics(img, p: dict, a: Look, r: Look, where, info: dict) -> np.ndarray
         result_median=round(t, 5), black_share=round(floored, 6),
         reference_black_share=round(float(np.mean([share[n] for n in names])), 6),
         black_copied=max(hard.values()), percentiles=list(PERCENTILES),
+        image_values=[[float(v) for v in planes[n].pct] for n in names],        # before the stretch
         reference_values=[[round(float(v), 5) for v in pct[n]] for n in names],
         result_values=_result_percentiles(out, a, ok_a, kind))
     return out

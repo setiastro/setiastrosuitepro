@@ -39367,6 +39367,172 @@ Match statistics: the whole stretch is worked out so that dark, middle and brigh
       <source>Choose a view</source>
       <translation>एक दृश्य चुनें</translation>
     </message>
+    <message>
+      <source>Stretch</source>
+      <translation>स्ट्रेच</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>लक्ष्य माध्यिका</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>स्ट्रेच + पृष्ठभूमि मिलाएं</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>संदर्भ छवि से मिलाएं</translation>
+    </message>
+    <message>
+      <source>With your own settings</source>
+      <translation>आपकी अपनी सेटिंग्स से</translation>
+    </message>
+    <message>
+      <source>Stretches the image with the settings below.</source>
+      <translation>छवि को नीचे की सेटिंग्स से स्ट्रेच करता है।</translation>
+    </message>
+    <message>
+      <source>Your settings, a reference's sky</source>
+      <translation>आपकी सेटिंग्स, संदर्भ का आकाश</translation>
+    </message>
+    <message>
+      <source>Stretches with your settings, then moves the sky exactly onto the sky of another open view, for example O III next to Ha. Highlights stay where your stretch put them.</source>
+      <translation>आपकी सेटिंग्स से स्ट्रेच करता है, फिर आकाश को ठीक किसी दूसरे खुले दृश्य के आकाश पर ले जाता है, उदाहरण के लिए Ha के साथ O III। हाइलाइट्स वहीं रहते हैं जहाँ आपके स्ट्रेच ने उन्हें रखा है।</translation>
+    </message>
+    <message>
+      <source>Everything from a reference</source>
+      <translation>सब कुछ संदर्भ से</translation>
+    </message>
+    <message>
+      <source>Works the whole stretch out from another open view that is already stretched, so that dark, middle and bright areas come out like the reference's. Your settings are not used.</source>
+      <translation>पूरा स्ट्रेच किसी दूसरे खुले दृश्य से निकालता है, जो पहले से स्ट्रेच किया हुआ हो, ताकि गहरे, मध्यम और चमकीले हिस्से संदर्भ जैसे ही आएं। आपकी सेटिंग्स का उपयोग नहीं होता।</translation>
+    </message>
+    <message>
+      <source>Reference image</source>
+      <translation>संदर्भ छवि</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas (σ).
+Lower cuts more: darker background and more contrast, but faint dust can be lost.
+Higher cuts less: faint background is kept, but the image can look gray.
+Tip: start around 2.7–5.0 depending on gradient and noise.</source>
+      <translation>पृष्ठभूमि के मध्य से कितना नीचे छवि को काटकर काला किया जाए, नॉइज़ सिग्मा (σ) में।
+कम मान अधिक काटता है: अधिक गहरी पृष्ठभूमि और अधिक कंट्रास्ट, लेकिन धुंधली धूल खो सकती है।
+अधिक मान कम काटता है: धुंधली पृष्ठभूमि बनी रहती है, लेकिन छवि धूसर दिख सकती है।
+सुझाव: ग्रेडिएंट और नॉइज़ के अनुसार लगभग 2.7–5.0 से शुरू करें।</translation>
+    </message>
+    <message>
+      <source>No black clipping</source>
+      <translation>कोई ब्लैक क्लिपिंग नहीं</translation>
+    </message>
+    <message>
+      <source>Uses the darkest pixel as the black point, so nothing is cut to black (the old Statistical Stretch behavior). Faint background is kept, but the image can look flat and hazy.</source>
+      <translation>सबसे गहरे पिक्सेल को ब्लैक पॉइंट के रूप में उपयोग करता है, ताकि कुछ भी काटकर काला न किया जाए (Statistical Stretch का पुराना व्यवहार)। धुंधली पृष्ठभूमि बनी रहती है, लेकिन छवि सपाट और कुहासे जैसी दिख सकती है।</translation>
+    </message>
+    <message>
+      <source>Presets</source>
+      <translation>प्रीसेट</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>चमक</translation>
+    </message>
+    <message>
+      <source>Black point σ</source>
+      <translation>ब्लैक पॉइंट σ</translation>
+    </message>
+    <message>
+      <source>Color</source>
+      <translation>रंग</translation>
+    </message>
+    <message>
+      <source>Mode</source>
+      <translation>मोड</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>ब्लेंड</translation>
+    </message>
+    <message>
+      <source>Finishing touches</source>
+      <translation>अंतिम निखार</translation>
+    </message>
+    <message>
+      <source>Amount</source>
+      <translation>मात्रा</translation>
+    </message>
+    <message>
+      <source>Knee</source>
+      <translation>नी</translation>
+    </message>
+    <message>
+      <source>Strength</source>
+      <translation>शक्ति</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference, so there is nothing to set.</source>
+      <translation>सब कुछ संदर्भ से आता है, इसलिए यहाँ सेट करने के लिए कुछ नहीं है।</translation>
+    </message>
+    <message>
+      <source>The sky stays brighter than the reference's: any darker and its noise would turn black. Stretch + Match Background puts it on the reference exactly.</source>
+      <translation>आकाश संदर्भ के आकाश से अधिक चमकीला रहता है: और गहरा होने पर उसका नॉइज़ काला हो जाएगा। "स्ट्रेच + पृष्ठभूमि मिलाएं" उसे ठीक संदर्भ पर रखता है।</translation>
+    </message>
+    <message>
+      <source>Waiting for a reference.</source>
+      <translation>संदर्भ की प्रतीक्षा है।</translation>
+    </message>
+    <message>
+      <source>The curve and the numbers come with the preview.</source>
+      <translation>कर्व और मान पूर्वावलोकन के साथ आते हैं।</translation>
+    </message>
+    <message>
+      <source>Click Preview to see the curve and the numbers.</source>
+      <translation>कर्व और मान देखने के लिए "पूर्वावलोकन" पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Stored {0}</source>
+      <translation>संग्रहीत {0}</translation>
+    </message>
+    <message>
+      <source>Target median {0:.3f}</source>
+      <translation>लक्ष्य माध्यिका {0:.3f}</translation>
+    </message>
+    <message>
+      <source>no black clipping</source>
+      <translation>कोई ब्लैक क्लिपिंग नहीं</translation>
+    </message>
+    <message>
+      <source>black point {0:.2f} σ</source>
+      <translation>ब्लैक पॉइंट {0:.2f} σ</translation>
+    </message>
+    <message>
+      <source>luminance-only ({0}, {1:.2f})</source>
+      <translation>केवल-ल्यूमिनेंस ({0}, {1:.2f})</translation>
+    </message>
+    <message>
+      <source>linked</source>
+      <translation>लिंक्ड</translation>
+    </message>
+    <message>
+      <source>HDR {0:.2f}</source>
+      <translation>HDR {0:.2f}</translation>
+    </message>
+    <message>
+      <source>curves {0:.2f}</source>
+      <translation>कर्व्स {0:.2f}</translation>
+    </message>
+    <message>
+      <source>normalized</source>
+      <translation>सामान्यीकृत</translation>
+    </message>
+    <message>
+      <source>Nothing is cut to black.</source>
+      <translation>कुछ भी काटकर काला नहीं किया जाता।</translation>
+    </message>
+    <message>
+      <source>{0}% of the pixels turn black.</source>
+      <translation>{0}% पिक्सेल काले हो जाते हैं।</translation>
+    </message>
   </context>
   <context>
     <name>StatisticsDialog</name>
@@ -69231,6 +69397,10 @@ Unchecked: show the original (unadjusted) palette.</source>
       <source>In the Perfect Palette Picker window, load at least two of Ha, OIII and SII (or one OSC image) and click Create Palettes. Then click a thumbnail here to build that palette full size in the main preview.</source>
       <translation>Perfect Palette Picker विंडो में Ha, OIII और SII में से कम से कम दो (या एक OSC छवि) लोड करें और "पैलेट बनाएं" पर क्लिक करें। फिर मुख्य पूर्वावलोकन में वह पैलेट पूरे आकार में बनाने के लिए यहाँ किसी थंबनेल पर क्लिक करें।</translation>
     </message>
+    <message>
+      <source>Every palette of the loaded images. Click one to see it full size in the Perfect Palette Picker window. It takes at least two of Ha, OIII and SII, or one dual-band color image.</source>
+      <translation>लोड की गई छवियों के सभी पैलेट। Perfect Palette Picker विंडो में पूरे आकार में देखने के लिए किसी एक पर क्लिक करें। इसके लिए Ha, OIII और SII में से कम से कम दो, या एक ड्यूल-बैंड रंगीन छवि चाहिए।</translation>
+    </message>
   </context>
   <context>
     <name>PanelTable</name>
@@ -69757,6 +69927,154 @@ Foraxx और Dynamic Inverse के लिए भी काम करता ह
     <message>
       <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
       <translation>हर पैलेट को एक बिना बॉर्डर वाले ग्रिड में साथ-साथ रखें, हर एक पर उसका नाम लिखा हो, प्रिंट (8 × 10 in से 20 × 30 in तक) या स्क्रीन के आकार में, और इसे नई छवि के रूप में खोलें।</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>छवियाँ</translation>
+    </message>
+    <message>
+      <source>The mono Ha (hydrogen-alpha) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>मोनो Ha (हाइड्रोजन-अल्फ़ा) छवि। Ha, OIII और SII में से कोई भी दो पर्याप्त हैं।</translation>
+    </message>
+    <message>
+      <source>The mono OIII (oxygen) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>मोनो OIII (ऑक्सीजन) छवि। Ha, OIII और SII में से कोई भी दो पर्याप्त हैं।</translation>
+    </message>
+    <message>
+      <source>The mono SII (sulfur) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>मोनो SII (सल्फ़र) छवि। Ha, OIII और SII में से कोई भी दो पर्याप्त हैं।</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through a Ha/OIII dual-band filter. Red is used as Ha, the green-blue average as OIII; a mono Ha or OIII chosen above is averaged in 50/50.</source>
+      <translation>Ha/OIII ड्यूल-बैंड फ़िल्टर से ली गई रंगीन (OSC) छवि। लाल Ha के रूप में, हरे-नीले का औसत OIII के रूप में उपयोग होता है; ऊपर चुनी गई मोनो Ha या OIII छवि 50/50 औसत में मिलाई जाती है।</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through an SII/OIII dual-band filter. Red is used as SII, the green-blue average as OIII; a mono SII or OIII chosen above is averaged in 50/50.</source>
+      <translation>SII/OIII ड्यूल-बैंड फ़िल्टर से ली गई रंगीन (OSC) छवि। लाल SII के रूप में, हरे-नीले का औसत OIII के रूप में उपयोग होता है; ऊपर चुनी गई मोनो SII या OIII छवि 50/50 औसत में मिलाई जाती है।</translation>
+    </message>
+    <message>
+      <source>Color camera with a dual-band filter:</source>
+      <translation>ड्यूल-बैंड फ़िल्टर वाला रंगीन कैमरा:</translation>
+    </message>
+    <message>
+      <source>Reload from Views</source>
+      <translation>दृश्यों से फिर लोड करें</translation>
+    </message>
+    <message>
+      <source>Reads the chosen views again, for example after you changed one, and looks for Ha, OIII and SII among the open views for the slots that are empty.</source>
+      <translation>चुने गए दृश्यों को फिर से पढ़ता है, उदाहरण के लिए जब आपने किसी को बदला हो, और खाली स्लॉट के लिए खुले दृश्यों में Ha, OIII और SII ढूँढता है।</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>साफ़ करें</translation>
+    </message>
+    <message>
+      <source>Unload all images and clear the thumbnails and preview.</source>
+      <translation>सभी छवियाँ अनलोड करें और थंबनेल व पूर्वावलोकन साफ़ करें।</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>स्ट्रेच</translation>
+    </message>
+    <message>
+      <source>Linear images: stretch them first</source>
+      <translation>लीनियर छवियाँ: पहले स्ट्रेच करें</translation>
+    </message>
+    <message>
+      <source>On for unstretched stacks: one line is stretched, and the others are matched to it, so their skies and brightness agree. Off for images you have already stretched. It is set by itself from the images you load, until you change it.</source>
+      <translation>बिना स्ट्रेच के स्टैक के लिए चालू: एक लाइन को स्ट्रेच किया जाता है और बाकी को उससे मिलाया जाता है, ताकि उनका आकाश और चमक एक जैसे हों। पहले से स्ट्रेच की गई छवियों के लिए बंद। जब तक आप इसे नहीं बदलते, यह आपकी लोड की गई छवियों के अनुसार अपने आप सेट होता है।</translation>
+    </message>
+    <message>
+      <source>Ha (automatic)</source>
+      <translation>Ha (स्वचालित)</translation>
+    </message>
+    <message>
+      <source>The line that gets the normal statistical stretch (target median 0.25). The others are stretched to match it, as Statistical Stretch does with Match to Reference Image. Automatic takes Ha, or OIII when there is no Ha. Choose the line with the strongest signal.</source>
+      <translation>वह लाइन जिसे सामान्य सांख्यिकीय स्ट्रेच मिलता है (लक्ष्य माध्यिका 0.25)। बाकी को उससे मेल खाने के लिए स्ट्रेच किया जाता है, जैसे Statistical Stretch "संदर्भ छवि से मिलाएं" में करता है। स्वचालित विकल्प Ha लेता है, या Ha न होने पर OIII। सबसे मज़बूत सिग्नल वाली लाइन चुनें।</translation>
+    </message>
+    <message>
+      <source>Match the others to</source>
+      <translation>बाकी को इससे मिलाएं</translation>
+    </message>
+    <message>
+      <source>New view</source>
+      <translation>नया दृश्य</translation>
+    </message>
+    <message>
+      <source>Balance the lines before pushing</source>
+      <translation>भेजने से पहले लाइनों को संतुलित करें</translation>
+    </message>
+    <message>
+      <source>Make it linear again</source>
+      <translation>इसे फिर से लीनियर बनाएं</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>लक्ष्य माध्यिका</translation>
+    </message>
+    <message>
+      <source>Open the palette shown in the preview as a new image window (through the balancing dialog when that option is ticked).</source>
+      <translation>पूर्वावलोकन में दिखाए गए पैलेट को नई छवि विंडो के रूप में खोलें (संतुलन वाला विकल्प चेक होने पर संतुलन संवाद के ज़रिए)।</translation>
+    </message>
+    <message>
+      <source>Choose at least two of Ha, OIII and SII, or one dual-band color image: open the list and pick an open view, or a file.</source>
+      <translation>Ha, OIII और SII में से कम से कम दो, या एक ड्यूल-बैंड रंगीन छवि चुनें: सूची खोलें और कोई खुला दृश्य या फ़ाइल चुनें।</translation>
+    </message>
+    <message>
+      <source>The palettes are still being built…</source>
+      <translation>पैलेट अभी बनाए जा रहे हैं…</translation>
+    </message>
+    <message>
+      <source>Choose your Ha, OIII and SII images on the left.</source>
+      <translation>बाईं ओर अपनी Ha, OIII और SII छवियाँ चुनें।</translation>
+    </message>
+    <message>
+      <source>Click a palette in the Palette Gallery to see it here.</source>
+      <translation>किसी पैलेट को यहाँ देखने के लिए पैलेट गैलरी में उस पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>{0}: looks stretched already.</source>
+      <translation>{0}: लगता है स्ट्रेच पहले ही हो चुका है।</translation>
+    </message>
+    <message>
+      <source>{0}: looks linear, so it will be dark unless you tick this.</source>
+      <translation>{0}: डेटा लीनियर लगता है, इसलिए इसे चेक किए बिना परिणाम गहरा रहेगा।</translation>
+    </message>
+    <message>
+      <source>{0} matched to {1}.</source>
+      <translation>{0} का मिलान {1} से किया गया।</translation>
+    </message>
+    <message>
+      <source>{0}: could not be matched, so it was stretched on its own.</source>
+      <translation>{0}: मिलान नहीं हो सका, इसलिए स्ट्रेच अलग से किया गया।</translation>
+    </message>
+    <message>
+      <source>— none —</source>
+      <translation>— कोई नहीं —</translation>
+    </message>
+    <message>
+      <source>{0} (closed)</source>
+      <translation>{0} (बंद हो चुका)</translation>
+    </message>
+    <message>
+      <source>From a file…</source>
+      <translation>फ़ाइल से…</translation>
+    </message>
+    <message>
+      <source>No open view names Ha, OIII or SII in its FILTER keyword or its name. Pick them from the lists.</source>
+      <translation>किसी भी खुले दृश्य के FILTER कीवर्ड या नाम में Ha, OIII या SII नहीं है। उन्हें सूचियों से चुनें।</translation>
+    </message>
+    <message>
+      <source>Stretching the images…</source>
+      <translation>छवियों को स्ट्रेच किया जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Could not stretch the images: {0}</source>
+      <translation>छवियों को स्ट्रेच नहीं किया जा सका: {0}</translation>
+    </message>
+    <message>
+      <source>Hide Palette Gallery</source>
+      <translation>पैलेट गैलरी छिपाएं</translation>
     </message>
   </context>
   <context>
@@ -97115,6 +97433,10 @@ Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
 
 सुझाव: FFmpeg इंस्टॉल करें या `pip install imageio[ffmpeg]` चलाएँ।</translation>
     </message>
+    <message>
+      <source>Placing the stars in depth…</source>
+      <translation>तारों को गहराई में रखा जा रहा है…</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -97684,6 +98006,10 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
       <translation>तारों के केंद्रों को थोड़ा नरम करता है, उन्हें 2× पर रेंडर करता है और फिर क्षेत्र-औसत से छोटा करता है। उप-पिक्सेल तारों की बाइलीनियर रीसैंपलिंग से होने वाली फ़्रेम-दर-फ़्रेम झिलमिलाहट घटाता है। तारे थोड़े नरम होंगे; अधिक तीखे पर ज़्यादा झिलमिलाते तारों के लिए इसे अनचेक करें।</translation>
+    </message>
+    <message>
+      <source>Zoom at the last frame. Give the stars layer less zoom than the starless layer (for example 3.5 against 6) and the stars appear to drift behind the nebula. With Star Depth on, use the same zoom for both: stars at your subject's distance then stay on it.</source>
+      <translation>अंतिम फ़्रेम पर ज़ूम। तारों की परत को तारारहित परत से कम ज़ूम दें (उदाहरण के लिए 6 के मुकाबले 3.5) और तारे नीहारिका के पीछे बहते हुए दिखेंगे। "तारों की गहराई" चालू होने पर दोनों के लिए समान ज़ूम रखें: तब आपके विषय की दूरी वाले तारे उसी पर टिके रहते हैं।</translation>
     </message>
   </context>
   <context>
@@ -99874,6 +100200,30 @@ detected</source>
     <message>
       <source>Reference view:</source>
       <translation>संदर्भ दृश्य:</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>स्ट्रेच</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas. Lower cuts more (darker background, more contrast) but can lose faint dust; higher keeps faint background but can leave the image gray.</source>
+      <translation>पृष्ठभूमि के मध्य से कितना नीचे छवि को काटकर काला किया जाए, नॉइज़ सिग्मा में। कम मान अधिक काटता है (अधिक गहरी पृष्ठभूमि, अधिक कंट्रास्ट) लेकिन धुंधली धूल खो सकती है; अधिक मान धुंधली पृष्ठभूमि को बनाए रखता है लेकिन छवि धूसर रह सकती है।</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>स्ट्रेच + पृष्ठभूमि मिलाएं</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>संदर्भ छवि से मिलाएं</translation>
+    </message>
+    <message>
+      <source>Stretch: the settings here. Stretch + Match Background: the settings here, then the sky is moved onto the reference's sky. Match to Reference Image: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).</source>
+      <translation>स्ट्रेच: यहाँ की सेटिंग्स। स्ट्रेच + पृष्ठभूमि मिलाएं: यहाँ की सेटिंग्स, फिर आकाश को संदर्भ के आकाश पर ले जाया जाता है। संदर्भ छवि से मिलाएं: पूरा स्ट्रेच संदर्भ से आता है; यहाँ की सेटिंग्स में से केवल "लिंक्ड RGB चैनल" का उपयोग होता है, रंगीन छवियों के लिए (चालू: छवि अपने रंग बनाए रखती है)।</translation>
+    </message>
+    <message>
+      <source>What to do:</source>
+      <translation>क्या करना है:</translation>
     </message>
   </context>
   <context>
@@ -106135,6 +106485,10 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>कोलाज ({0} × {1} px) नई छवि के रूप में खोला गया।</translation>
     </message>
+    <message>
+      <source>Layout preview, made from the Palette Gallery's thumbnails; the collage itself is built from the full-resolution palettes.</source>
+      <translation>लेआउट पूर्वावलोकन, पैलेट गैलरी के थंबनेल से बना हुआ; कोलाज स्वयं पूर्ण रिज़ॉल्यूशन वाले पैलेट से बनता है।</translation>
+    </message>
   </context>
   <context>
     <name>StackingPreRun</name>
@@ -110180,6 +110534,329 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>चित्र को 300 dpi PNG, या वेक्टर PDF या SVG के रूप में सहेजें।</translation>
+    </message>
+  </context>
+  <context>
+    <name>_StarDepthBox</name>
+    <message>
+      <source>Star Depth</source>
+      <translation>तारों की गहराई</translation>
+    </message>
+    <message>
+      <source>Distances:</source>
+      <translation>दूरियाँ:</translation>
+    </message>
+    <message>
+      <source>Gaia (real)</source>
+      <translation>Gaia (वास्तविक)</translation>
+    </message>
+    <message>
+      <source>Random</source>
+      <translation>यादृच्छिक</translation>
+    </message>
+    <message>
+      <source>Off (one flat layer)</source>
+      <translation>बंद (एक सपाट परत)</translation>
+    </message>
+    <message>
+      <source>Gaia: each star moves by its real distance, from its Gaia parallax. The image needs a plate solution; without one the depths are random. Random: made-up distances, bright stars nearer on average. Off: all stars move together.</source>
+      <translation>Gaia: हर तारा अपनी वास्तविक दूरी के अनुसार चलता है, जो उसके Gaia पैरलैक्स से मिलती है। छवि में प्लेट सॉल्यूशन होना चाहिए; उसके बिना गहराइयाँ यादृच्छिक होती हैं। यादृच्छिक: काल्पनिक दूरियाँ, चमकीले तारे औसतन निकट। बंद: सभी तारे एक साथ चलते हैं।</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>शक्ति:</translation>
+    </message>
+    <message>
+      <source>How much the distances show. 1 = as they are, 0 = one flat layer. Lower it if too many bright stars fly past, raise it for a deeper field.</source>
+      <translation>दूरियाँ कितनी दिखें। 1 = जैसी हैं वैसी, 0 = एक सपाट परत। अगर बहुत सारे चमकीले तारे पास से उड़ जाते हैं तो इसे घटाएं, तारों में अधिक गहराई के लिए इसे बढ़ाएं।</translation>
+    </message>
+    <message>
+      <source>Subject distance:</source>
+      <translation>विषय की दूरी:</translation>
+    </message>
+    <message>
+      <source> ly</source>
+      <translation> प्रकाश-वर्ष</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>स्वचालित</translation>
+    </message>
+    <message>
+      <source>The distance of your nebula, cluster or galaxy: the point the camera flies toward. Stars at this distance follow the Zoom above, nearer ones rush past and farther ones hang back. Auto takes the distance of the image's brightest stars. Type the real one if you know it, for example 1344 for the Orion Nebula.</source>
+      <translation>आपकी नीहारिका, तारागुच्छ या आकाशगंगा की दूरी: वह बिंदु जिसकी ओर कैमरा उड़ता है। इस दूरी के तारे ऊपर दिए गए ज़ूम के अनुसार चलते हैं, निकट वाले तेज़ी से पास से निकल जाते हैं और दूर वाले पीछे रह जाते हैं। "स्वचालित" छवि के सबसे चमकीले तारों की दूरी लेता है। यदि आपको वास्तविक दूरी पता है तो उसे लिखें, उदाहरण के लिए ओरायन नीहारिका के लिए 1344।</translation>
+    </message>
+    <message>
+      <source>Measuring star depths…</source>
+      <translation>तारों की गहराई मापी जा रही है…</translation>
+    </message>
+    <message>
+      <source>Auto ({0} ly)</source>
+      <translation>स्वचालित ({0} प्रकाश-वर्ष)</translation>
+    </message>
+    <message>
+      <source>The star depths could not be measured, so all stars move together: {0}</source>
+      <translation>तारों की गहराई मापी नहीं जा सकी, इसलिए सभी तारे एक साथ चलते हैं: {0}</translation>
+    </message>
+    <message>
+      <source>No stars found in this image.</source>
+      <translation>इस छवि में कोई तारा नहीं मिला।</translation>
+    </message>
+    <message>
+      <source>Real distances for {0} of {1} stars, {2} to {3} ly. The others get a likely one.</source>
+      <translation>{1} में से {0} तारों की वास्तविक दूरियाँ, {2} से {3} प्रकाश-वर्ष। बाकी को एक संभावित दूरी दी जाती है।</translation>
+    </message>
+    <message>
+      <source>Random depths: this image has no plate solution. Plate solve it for real distances.</source>
+      <translation>यादृच्छिक गहराइयाँ: इस छवि में प्लेट सॉल्यूशन नहीं है। वास्तविक दूरियों के लिए इसे प्लेट-सॉल्व करें।</translation>
+    </message>
+    <message>
+      <source>Random depths: no Gaia data for this field right now. Install the Gaia library, or try again later.</source>
+      <translation>यादृच्छिक गहराइयाँ: इस क्षेत्र के लिए अभी Gaia डेटा उपलब्ध नहीं है। Gaia लाइब्रेरी इंस्टॉल करें, या बाद में फिर कोशिश करें।</translation>
+    </message>
+    <message>
+      <source>Random depths: the plate solution does not fit this image. Plate solve it again.</source>
+      <translation>यादृच्छिक गहराइयाँ: प्लेट सॉल्यूशन इस छवि से मेल नहीं खाता। इसे फिर से प्लेट-सॉल्व करें।</translation>
+    </message>
+    <message>
+      <source>Random depths for {0} stars.</source>
+      <translation>{0} तारों के लिए यादृच्छिक गहराइयाँ।</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchDetails</name>
+    <message>
+      <source>Strength</source>
+      <translation>शक्ति</translation>
+    </message>
+    <message>
+      <source>How it was matched</source>
+      <translation>मिलान कैसे हुआ</translation>
+    </message>
+    <message>
+      <source>From black (0) to white (1), the levels are {0:.3f} away from the reference on average, and {1:.3f} at most (at {2}).</source>
+      <translation>काले (0) से सफ़ेद (1) के पैमाने पर, स्तर संदर्भ से औसतन {0:.3f} और अधिकतम {1:.3f} ({2} पर) दूर हैं।</translation>
+    </message>
+    <message>
+      <source>One smooth curve cannot give an image more contrast than its own light has, so a faint image does not reach all levels of a strong one.</source>
+      <translation>एक अकेला सहज कर्व किसी छवि को उसके अपने प्रकाश में मौजूद कंट्रास्ट से अधिक नहीं दे सकता, इसलिए धुंधली छवि किसी मज़बूत छवि के सभी स्तरों तक नहीं पहुँचती।</translation>
+    </message>
+    <message>
+      <source>Level</source>
+      <translation>स्तर</translation>
+    </message>
+    <message>
+      <source>Before</source>
+      <translation>पहले</translation>
+    </message>
+    <message>
+      <source>Reference</source>
+      <translation>संदर्भ</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>परिणाम</translation>
+    </message>
+    <message>
+      <source>Difference</source>
+      <translation>अंतर</translation>
+    </message>
+    <message>
+      <source>Darkest 0.1%</source>
+      <translation>सबसे गहरा 0.1%</translation>
+    </message>
+    <message>
+      <source>Median</source>
+      <translation>माध्यिका</translation>
+    </message>
+    <message>
+      <source>Brightest 0.1%</source>
+      <translation>सबसे चमकीला 0.1%</translation>
+    </message>
+    <message>
+      <source>Black point {0:.6f}: {1:.2f}% of this image turns black, and {2:.2f}% of the reference is black.</source>
+      <translation>ब्लैक पॉइंट {0:.6f}: इस छवि का {1:.2f}% हिस्सा काला हो जाता है, और संदर्भ का {2:.2f}% हिस्सा काला है।</translation>
+    </message>
+    <message>
+      <source>The reference was cut hard at black, so the same share was cut here.</source>
+      <translation>संदर्भ में काले पर काफ़ी हिस्सा काटा गया था, इसलिए यहाँ भी उतना ही हिस्सा काटा गया।</translation>
+    </message>
+    <message>
+      <source>The reference was cut a little at black, and part of that was copied.</source>
+      <translation>संदर्भ में काले पर थोड़ा हिस्सा काटा गया था, और उसका कुछ भाग यहाँ भी अपनाया गया।</translation>
+    </message>
+    <message>
+      <source>It stays below the noise of the sky, so the sky is not cut.</source>
+      <translation>ब्लैक पॉइंट आकाश के नॉइज़ से नीचे रहता है, इसलिए आकाश नहीं कटता।</translation>
+    </message>
+    <message>
+      <source>Measured</source>
+      <translation>मापा गया</translation>
+    </message>
+    <message>
+      <source>Both images were read at nine levels. The 5% level, for example, is the brightness that 5% of the image stays below. Small blocks were compared instead of single pixels, so stars and noise hardly count.</source>
+      <translation>दोनों छवियों को नौ स्तरों पर पढ़ा गया। उदाहरण के लिए, 5% स्तर वह चमक है जिससे छवि का 5% हिस्सा नीचे रहता है। अलग-अलग पिक्सेल के बजाय छोटे ब्लॉकों की तुलना की गई, इसलिए तारों और नॉइज़ का असर न के बराबर है।</translation>
+    </message>
+    <message>
+      <source>The images have the same size, so the same places were compared.</source>
+      <translation>दोनों छवियों का आकार समान है, इसलिए एक ही जगहों की तुलना की गई।</translation>
+    </message>
+    <message>
+      <source>The images differ in size, so each was measured on its own.</source>
+      <translation>छवियों के आकार अलग हैं, इसलिए हर एक को अलग से मापा गया।</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>आकाश</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}) that is dark in both images.</source>
+      <translation>({2}, {3}) पर {0} × {1} पिक्सेल के एक क्षेत्र से लिया गया, जो दोनों छवियों में गहरा है।</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}), and from the reference's own darkest patch.</source>
+      <translation>({2}, {3}) पर {0} × {1} पिक्सेल के एक क्षेत्र से, और संदर्भ के अपने सबसे गहरे क्षेत्र से लिया गया।</translation>
+    </message>
+    <message>
+      <source>It came out at {0:.3f}; the reference has {1:.3f}. The sky counts four times as much as a level.</source>
+      <translation>आकाश {0:.3f} पर आया; संदर्भ में यह {1:.3f} है। मिलान में आकाश का भार एक स्तर से चार गुना होता है।</translation>
+    </message>
+    <message>
+      <source>Black point</source>
+      <translation>ब्लैक पॉइंट</translation>
+    </message>
+    <message>
+      <source>{0:,.0f}×. That is how much the faintest light just above the black point was brightened.</source>
+      <translation>{0:,.0f}×। ब्लैक पॉइंट के ठीक ऊपर का सबसे धुंधला प्रकाश इतने गुना चमकीला किया गया।</translation>
+    </message>
+    <message>
+      <source>Formula</source>
+      <translation>सूत्र</translation>
+    </message>
+  </context>
+  <context>
+    <name>PresetButtons</name>
+    <message>
+      <source>Save settings you like and they stay here as a button.</source>
+      <translation>अपनी पसंद की सेटिंग्स सहेजें, वे यहाँ एक बटन के रूप में बनी रहेंगी।</translation>
+    </message>
+    <message>
+      <source>+ Save…</source>
+      <translation>+ सहेजें…</translation>
+    </message>
+    <message>
+      <source>Saves the current settings as a preset with a name of your choice.</source>
+      <translation>वर्तमान सेटिंग्स को आपके चुने हुए नाम से प्रीसेट के रूप में सहेजता है।</translation>
+    </message>
+    <message>
+      <source>Replace with the current settings</source>
+      <translation>वर्तमान सेटिंग्स से बदलें</translation>
+    </message>
+    <message>
+      <source>Rename…</source>
+      <translation>नाम बदलें…</translation>
+    </message>
+    <message>
+      <source>Delete…</source>
+      <translation>हटाएँ…</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>नाम:</translation>
+    </message>
+    <message>
+      <source>Preset {0}</source>
+      <translation>प्रीसेट {0}</translation>
+    </message>
+    <message>
+      <source>Save preset</source>
+      <translation>प्रीसेट सहेजें</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'. Replace it?</source>
+      <translation>'{0}' नाम का प्रीसेट पहले से मौजूद है। उसे बदल दें?</translation>
+    </message>
+    <message>
+      <source>Rename preset</source>
+      <translation>प्रीसेट का नाम बदलें</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'.</source>
+      <translation>'{0}' नाम का प्रीसेट पहले से मौजूद है।</translation>
+    </message>
+    <message>
+      <source>Delete preset</source>
+      <translation>प्रीसेट हटाएँ</translation>
+    </message>
+    <message>
+      <source>Delete the preset '{0}'?</source>
+      <translation>प्रीसेट '{0}' हटाएँ?</translation>
+    </message>
+  </context>
+  <context>
+    <name>StretchCurvePlot</name>
+    <message>
+      <source>Each circle is a brightness level of the reference. On the line, this image matches it there. Above the line, the reference is brighter; below, it is darker.</source>
+      <translation>हर वृत्त संदर्भ का एक चमक स्तर है। वृत्त रेखा पर हो तो वहाँ यह छवि संदर्भ से मेल खाती है। रेखा के ऊपर हो तो संदर्भ अधिक चमकीला है; नीचे हो तो अधिक गहरा।</translation>
+    </message>
+    <message>
+      <source>the median</source>
+      <translation>माध्यिका</translation>
+    </message>
+    <message>
+      <source>median</source>
+      <translation>माध्यिका</translation>
+    </message>
+    <message>
+      <source>darkest</source>
+      <translation>सबसे गहरा</translation>
+    </message>
+    <message>
+      <source>brightest</source>
+      <translation>सबसे चमकीला</translation>
+    </message>
+    <message>
+      <source>After the stretch</source>
+      <translation>स्ट्रेच के बाद</translation>
+    </message>
+    <message>
+      <source>black</source>
+      <translation>काला</translation>
+    </message>
+    <message>
+      <source>Before the stretch, above the black point</source>
+      <translation>स्ट्रेच से पहले, ब्लैक पॉइंट से ऊपर</translation>
+    </message>
+    <message>
+      <source>this stretch</source>
+      <translation>यह स्ट्रेच</translation>
+    </message>
+    <message>
+      <source>the reference</source>
+      <translation>संदर्भ</translation>
+    </message>
+    <message>
+      <source>sky</source>
+      <translation>आकाश</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchReport</name>
+    <message>
+      <source>How it was matched</source>
+      <translation>मिलान कैसे हुआ</translation>
+    </message>
+    <message>
+      <source>Show all numbers…</source>
+      <translation>सभी मान दिखाएं…</translation>
+    </message>
+    <message>
+      <source>Opens a window with every level, where the sky was measured, how the black point was chosen, and the formula.</source>
+      <translation>एक विंडो खोलता है जिसमें हर स्तर, आकाश कहाँ मापा गया, ब्लैक पॉइंट कैसे चुना गया और सूत्र दिखाया जाता है।</translation>
+    </message>
+    <message>
+      <source>On average {0:.3f} away from the reference, at most {1:.3f} (at {2}), on a scale from 0 (black) to 1 (white).</source>
+      <translation>संदर्भ से औसतन {0:.3f} का अंतर, अधिकतम {1:.3f} ({2} पर), 0 (काला) से 1 (सफ़ेद) के पैमाने पर।</translation>
     </message>
   </context>
 </TS>

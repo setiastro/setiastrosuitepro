@@ -39447,6 +39447,172 @@ Statistik angleichen: Der ganze Stretch wird so berechnet, dass dunkle, mittlere
       <source>Choose a view</source>
       <translation>Wählen Sie eine Ansicht</translation>
     </message>
+    <message>
+      <source>Stretch</source>
+      <translation>Stretch</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>Zielmedian</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>Stretch + Hintergrund angleichen</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>An Referenzbild angleichen</translation>
+    </message>
+    <message>
+      <source>With your own settings</source>
+      <translation>Mit Ihren eigenen Einstellungen</translation>
+    </message>
+    <message>
+      <source>Stretches the image with the settings below.</source>
+      <translation>Streckt das Bild mit den Einstellungen unten.</translation>
+    </message>
+    <message>
+      <source>Your settings, a reference's sky</source>
+      <translation>Ihre Einstellungen, Himmel der Referenz</translation>
+    </message>
+    <message>
+      <source>Stretches with your settings, then moves the sky exactly onto the sky of another open view, for example O III next to Ha. Highlights stay where your stretch put them.</source>
+      <translation>Streckt mit Ihren Einstellungen und verschiebt danach den Himmel genau auf den Himmel einer anderen geöffneten Ansicht, zum Beispiel O III passend zu Ha. Die Lichter bleiben dort, wo Ihr Stretch sie hingesetzt hat.</translation>
+    </message>
+    <message>
+      <source>Everything from a reference</source>
+      <translation>Alles aus einer Referenz</translation>
+    </message>
+    <message>
+      <source>Works the whole stretch out from another open view that is already stretched, so that dark, middle and bright areas come out like the reference's. Your settings are not used.</source>
+      <translation>Leitet den ganzen Stretch aus einer anderen geöffneten Ansicht ab, die bereits gestreckt ist, sodass dunkle, mittlere und helle Bereiche so ausfallen wie in der Referenz. Ihre Einstellungen werden nicht verwendet.</translation>
+    </message>
+    <message>
+      <source>Reference image</source>
+      <translation>Referenzbild</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas (σ).
+Lower cuts more: darker background and more contrast, but faint dust can be lost.
+Higher cuts less: faint background is kept, but the image can look gray.
+Tip: start around 2.7–5.0 depending on gradient and noise.</source>
+      <translation>Wie weit unter der Mitte des Hintergrunds das Bild auf Schwarz beschnitten wird, in Rausch-Sigma (σ).
+Niedriger beschneidet mehr: dunklerer Hintergrund und mehr Kontrast, aber schwacher Staub kann verloren gehen.
+Höher beschneidet weniger: Schwacher Hintergrund bleibt erhalten, aber das Bild kann grau wirken.
+Tipp: Beginnen Sie je nach Gradient und Rauschen bei etwa 2.7–5.0.</translation>
+    </message>
+    <message>
+      <source>No black clipping</source>
+      <translation>Kein Schwarz-Clipping</translation>
+    </message>
+    <message>
+      <source>Uses the darkest pixel as the black point, so nothing is cut to black (the old Statistical Stretch behavior). Faint background is kept, but the image can look flat and hazy.</source>
+      <translation>Verwendet das dunkelste Pixel als Schwarzpunkt, sodass nichts auf Schwarz beschnitten wird (das Verhalten des alten Statistical Stretch). Schwacher Hintergrund bleibt erhalten, aber das Bild kann flach und dunstig wirken.</translation>
+    </message>
+    <message>
+      <source>Presets</source>
+      <translation>Voreinstellungen</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>Helligkeit</translation>
+    </message>
+    <message>
+      <source>Black point σ</source>
+      <translation>Schwarzpunkt σ</translation>
+    </message>
+    <message>
+      <source>Color</source>
+      <translation>Farbe</translation>
+    </message>
+    <message>
+      <source>Mode</source>
+      <translation>Modus</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>Mischung</translation>
+    </message>
+    <message>
+      <source>Finishing touches</source>
+      <translation>Feinschliff</translation>
+    </message>
+    <message>
+      <source>Amount</source>
+      <translation>Stärke</translation>
+    </message>
+    <message>
+      <source>Knee</source>
+      <translation>Knie</translation>
+    </message>
+    <message>
+      <source>Strength</source>
+      <translation>Stärke</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference, so there is nothing to set.</source>
+      <translation>Alles kommt aus der Referenz, daher gibt es nichts einzustellen.</translation>
+    </message>
+    <message>
+      <source>The sky stays brighter than the reference's: any darker and its noise would turn black. Stretch + Match Background puts it on the reference exactly.</source>
+      <translation>Der Himmel bleibt heller als der der Referenz: Noch dunkler, und sein Rauschen würde schwarz. „Stretch + Hintergrund angleichen“ setzt ihn genau auf die Referenz.</translation>
+    </message>
+    <message>
+      <source>Waiting for a reference.</source>
+      <translation>Warten auf eine Referenz.</translation>
+    </message>
+    <message>
+      <source>The curve and the numbers come with the preview.</source>
+      <translation>Die Kurve und die Zahlen erscheinen mit der Vorschau.</translation>
+    </message>
+    <message>
+      <source>Click Preview to see the curve and the numbers.</source>
+      <translation>Klicken Sie auf „Vorschau“, um die Kurve und die Zahlen zu sehen.</translation>
+    </message>
+    <message>
+      <source>Stored {0}</source>
+      <translation>Gespeichert {0}</translation>
+    </message>
+    <message>
+      <source>Target median {0:.3f}</source>
+      <translation>Zielmedian {0:.3f}</translation>
+    </message>
+    <message>
+      <source>no black clipping</source>
+      <translation>kein Schwarz-Clipping</translation>
+    </message>
+    <message>
+      <source>black point {0:.2f} σ</source>
+      <translation>Schwarzpunkt {0:.2f} σ</translation>
+    </message>
+    <message>
+      <source>luminance-only ({0}, {1:.2f})</source>
+      <translation>nur Luminanz ({0}, {1:.2f})</translation>
+    </message>
+    <message>
+      <source>linked</source>
+      <translation>verknüpft</translation>
+    </message>
+    <message>
+      <source>HDR {0:.2f}</source>
+      <translation>HDR {0:.2f}</translation>
+    </message>
+    <message>
+      <source>curves {0:.2f}</source>
+      <translation>Kurven {0:.2f}</translation>
+    </message>
+    <message>
+      <source>normalized</source>
+      <translation>normalisiert</translation>
+    </message>
+    <message>
+      <source>Nothing is cut to black.</source>
+      <translation>Nichts wird auf Schwarz beschnitten.</translation>
+    </message>
+    <message>
+      <source>{0}% of the pixels turn black.</source>
+      <translation>{0}% der Pixel werden schwarz.</translation>
+    </message>
   </context>
   <context>
     <name>StatisticsDialog</name>
@@ -69428,6 +69594,10 @@ Deaktiviert: ursprüngliche (unangepasste) Palette anzeigen.</translation>
       <source>In the Perfect Palette Picker window, load at least two of Ha, OIII and SII (or one OSC image) and click Create Palettes. Then click a thumbnail here to build that palette full size in the main preview.</source>
       <translation>Laden Sie im Fenster von Perfect Palette Picker mindestens zwei von Ha, OIII und SII (oder ein OSC-Bild) und klicken Sie auf „Paletten erstellen“. Klicken Sie dann hier auf ein Vorschaubild, um diese Palette in voller Größe in der Hauptvorschau aufzubauen.</translation>
     </message>
+    <message>
+      <source>Every palette of the loaded images. Click one to see it full size in the Perfect Palette Picker window. It takes at least two of Ha, OIII and SII, or one dual-band color image.</source>
+      <translation>Alle Paletten der geladenen Bilder. Klicken Sie auf eine, um sie im Fenster von Perfect Palette Picker in voller Größe zu sehen. Benötigt werden mindestens zwei von Ha, OIII und SII oder ein Dualband-Farbbild.</translation>
+    </message>
   </context>
   <context>
     <name>PanelTable</name>
@@ -69954,6 +70124,154 @@ Die Bildschirmvorschau bleibt gestreckt, damit Sie sehen, was Sie tun.</translat
     <message>
       <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
       <translation>Alle Paletten nebeneinander in einem randlosen Raster anordnen, jede mit ihrem Namen beschriftet, in Druckgröße (8 × 10 in bis 20 × 30 in) oder Bildschirmgröße, und als neues Bild öffnen.</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>Bilder</translation>
+    </message>
+    <message>
+      <source>The mono Ha (hydrogen-alpha) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>Das Mono-Ha-Bild (Wasserstoff-alpha). Zwei beliebige von Ha, OIII und SII genügen.</translation>
+    </message>
+    <message>
+      <source>The mono OIII (oxygen) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>Das Mono-OIII-Bild (Sauerstoff). Zwei beliebige von Ha, OIII und SII genügen.</translation>
+    </message>
+    <message>
+      <source>The mono SII (sulfur) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>Das Mono-SII-Bild (Schwefel). Zwei beliebige von Ha, OIII und SII genügen.</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through a Ha/OIII dual-band filter. Red is used as Ha, the green-blue average as OIII; a mono Ha or OIII chosen above is averaged in 50/50.</source>
+      <translation>Ein Farbbild (OSC), das durch einen Ha/OIII-Dualbandfilter aufgenommen wurde. Rot wird als Ha verwendet, der Grün-Blau-Mittelwert als OIII; ein oben gewähltes Mono-Ha oder -OIII wird 50/50 eingemittelt.</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through an SII/OIII dual-band filter. Red is used as SII, the green-blue average as OIII; a mono SII or OIII chosen above is averaged in 50/50.</source>
+      <translation>Ein Farbbild (OSC), das durch einen SII/OIII-Dualbandfilter aufgenommen wurde. Rot wird als SII verwendet, der Grün-Blau-Mittelwert als OIII; ein oben gewähltes Mono-SII oder -OIII wird 50/50 eingemittelt.</translation>
+    </message>
+    <message>
+      <source>Color camera with a dual-band filter:</source>
+      <translation>Farbkamera mit Dualbandfilter:</translation>
+    </message>
+    <message>
+      <source>Reload from Views</source>
+      <translation>Aus Ansichten neu laden</translation>
+    </message>
+    <message>
+      <source>Reads the chosen views again, for example after you changed one, and looks for Ha, OIII and SII among the open views for the slots that are empty.</source>
+      <translation>Liest die gewählten Ansichten erneut ein, zum Beispiel nachdem Sie eine geändert haben, und sucht unter den geöffneten Ansichten nach Ha, OIII und SII für die noch leeren Plätze.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Leeren</translation>
+    </message>
+    <message>
+      <source>Unload all images and clear the thumbnails and preview.</source>
+      <translation>Alle Bilder entladen und die Vorschaubilder und die Vorschau leeren.</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>Stretch</translation>
+    </message>
+    <message>
+      <source>Linear images: stretch them first</source>
+      <translation>Lineare Bilder: zuerst strecken</translation>
+    </message>
+    <message>
+      <source>On for unstretched stacks: one line is stretched, and the others are matched to it, so their skies and brightness agree. Off for images you have already stretched. It is set by itself from the images you load, until you change it.</source>
+      <translation>Ein für ungestreckte Stacks: Eine Linie wird gestreckt, und die anderen werden an sie angeglichen, sodass Himmel und Helligkeit übereinstimmen. Aus für Bilder, die Sie bereits gestreckt haben. Die Einstellung richtet sich von selbst nach den geladenen Bildern, bis Sie sie ändern.</translation>
+    </message>
+    <message>
+      <source>Ha (automatic)</source>
+      <translation>Ha (automatisch)</translation>
+    </message>
+    <message>
+      <source>The line that gets the normal statistical stretch (target median 0.25). The others are stretched to match it, as Statistical Stretch does with Match to Reference Image. Automatic takes Ha, or OIII when there is no Ha. Choose the line with the strongest signal.</source>
+      <translation>Die Linie, die den normalen statistischen Stretch erhält (Zielmedian 0.25). Die anderen werden passend dazu gestreckt, so wie es Statistical Stretch mit „An Referenzbild angleichen“ macht. „Automatisch“ nimmt Ha oder, wenn es kein Ha gibt, OIII. Wählen Sie die Linie mit dem stärksten Signal.</translation>
+    </message>
+    <message>
+      <source>Match the others to</source>
+      <translation>Die anderen angleichen an</translation>
+    </message>
+    <message>
+      <source>New view</source>
+      <translation>Neue Ansicht</translation>
+    </message>
+    <message>
+      <source>Balance the lines before pushing</source>
+      <translation>Linien vor dem Übergeben ausbalancieren</translation>
+    </message>
+    <message>
+      <source>Make it linear again</source>
+      <translation>Wieder linear machen</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>Zielmedian</translation>
+    </message>
+    <message>
+      <source>Open the palette shown in the preview as a new image window (through the balancing dialog when that option is ticked).</source>
+      <translation>Die in der Vorschau gezeigte Palette als neues Bildfenster öffnen (über den Balance-Dialog, wenn diese Option aktiviert ist).</translation>
+    </message>
+    <message>
+      <source>Choose at least two of Ha, OIII and SII, or one dual-band color image: open the list and pick an open view, or a file.</source>
+      <translation>Wählen Sie mindestens zwei von Ha, OIII und SII oder ein Dualband-Farbbild: Öffnen Sie die Liste und wählen Sie eine geöffnete Ansicht oder eine Datei.</translation>
+    </message>
+    <message>
+      <source>The palettes are still being built…</source>
+      <translation>Die Paletten werden noch erstellt…</translation>
+    </message>
+    <message>
+      <source>Choose your Ha, OIII and SII images on the left.</source>
+      <translation>Wählen Sie links Ihre Bilder für Ha, OIII und SII.</translation>
+    </message>
+    <message>
+      <source>Click a palette in the Palette Gallery to see it here.</source>
+      <translation>Klicken Sie in der Palettengalerie auf eine Palette, um sie hier zu sehen.</translation>
+    </message>
+    <message>
+      <source>{0}: looks stretched already.</source>
+      <translation>{0}: offenbar bereits gestreckt.</translation>
+    </message>
+    <message>
+      <source>{0}: looks linear, so it will be dark unless you tick this.</source>
+      <translation>{0}: offenbar linear und daher dunkel, wenn Sie dies nicht aktivieren.</translation>
+    </message>
+    <message>
+      <source>{0} matched to {1}.</source>
+      <translation>{0} an {1} angeglichen.</translation>
+    </message>
+    <message>
+      <source>{0}: could not be matched, so it was stretched on its own.</source>
+      <translation>{0}: Angleichen nicht möglich, daher für sich allein gestreckt.</translation>
+    </message>
+    <message>
+      <source>— none —</source>
+      <translation>— keines —</translation>
+    </message>
+    <message>
+      <source>{0} (closed)</source>
+      <translation>{0} (geschlossen)</translation>
+    </message>
+    <message>
+      <source>From a file…</source>
+      <translation>Aus Datei…</translation>
+    </message>
+    <message>
+      <source>No open view names Ha, OIII or SII in its FILTER keyword or its name. Pick them from the lists.</source>
+      <translation>Keine geöffnete Ansicht nennt Ha, OIII oder SII in ihrem FILTER-Schlüsselwort oder ihrem Namen. Wählen Sie die Bilder in den Listen aus.</translation>
+    </message>
+    <message>
+      <source>Stretching the images…</source>
+      <translation>Bilder werden gestreckt…</translation>
+    </message>
+    <message>
+      <source>Could not stretch the images: {0}</source>
+      <translation>Die Bilder konnten nicht gestreckt werden: {0}</translation>
+    </message>
+    <message>
+      <source>Hide Palette Gallery</source>
+      <translation>Palettengalerie ausblenden</translation>
     </message>
   </context>
   <context>
@@ -97573,6 +97891,10 @@ Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
 
 Tipp: Installieren Sie FFmpeg oder `pip install imageio[ffmpeg]`.</translation>
     </message>
+    <message>
+      <source>Placing the stars in depth…</source>
+      <translation>Sterne werden in der Tiefe angeordnet…</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -98142,6 +98464,10 @@ Sie können es erneut versuchen — bereits heruntergeladene Dateien werden übe
     <message>
       <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
       <translation>Macht Sternkerne leicht weicher, rendert sie in 2× und rechnet sie flächengemittelt herunter. Verringert das Flimmern von Bild zu Bild, das die bilineare Neuabtastung von Sternen unter einem Pixel verursacht. Etwas weichere Sterne; abwählen für schärfere Sterne, die stärker flimmern.</translation>
+    </message>
+    <message>
+      <source>Zoom at the last frame. Give the stars layer less zoom than the starless layer (for example 3.5 against 6) and the stars appear to drift behind the nebula. With Star Depth on, use the same zoom for both: stars at your subject's distance then stay on it.</source>
+      <translation>Zoom beim letzten Frame. Geben Sie der Sternebene weniger Zoom als der sternlosen Ebene (zum Beispiel 3.5 gegenüber 6), dann scheinen die Sterne hinter dem Nebel zu treiben. Ist die Sterntiefe eingeschaltet, verwenden Sie für beide denselben Zoom: Sterne in der Entfernung Ihres Motivs bleiben dann an ihrem Platz auf dem Motiv.</translation>
     </message>
   </context>
   <context>
@@ -100332,6 +100658,30 @@ erkannt</translation>
     <message>
       <source>Reference view:</source>
       <translation>Referenzansicht:</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>Stretch</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas. Lower cuts more (darker background, more contrast) but can lose faint dust; higher keeps faint background but can leave the image gray.</source>
+      <translation>Wie weit unter der Mitte des Hintergrunds das Bild auf Schwarz beschnitten wird, in Rausch-Sigma. Niedriger beschneidet mehr (dunklerer Hintergrund, mehr Kontrast), kann aber schwachen Staub verlieren; höher behält schwachen Hintergrund, kann das Bild aber grau lassen.</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>Stretch + Hintergrund angleichen</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>An Referenzbild angleichen</translation>
+    </message>
+    <message>
+      <source>Stretch: the settings here. Stretch + Match Background: the settings here, then the sky is moved onto the reference's sky. Match to Reference Image: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).</source>
+      <translation>Stretch: die Einstellungen hier. Stretch + Hintergrund angleichen: die Einstellungen hier, danach wird der Himmel auf den Himmel der Referenz verschoben. An Referenzbild angleichen: Der ganze Stretch kommt aus der Referenz; von den Einstellungen hier wird nur „Verknüpfte RGB-Kanäle“ verwendet, und zwar bei Farbbildern (ein: Das Bild behält seine eigenen Farben).</translation>
+    </message>
+    <message>
+      <source>What to do:</source>
+      <translation>Vorgehen:</translation>
     </message>
   </context>
   <context>
@@ -106681,6 +107031,10 @@ Pulsationsveränderlichen, Minimum bei Bedeckungsveränderlichen).</translation>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>Collage ({0} × {1} px) als neues Bild geöffnet.</translation>
     </message>
+    <message>
+      <source>Layout preview, made from the Palette Gallery's thumbnails; the collage itself is built from the full-resolution palettes.</source>
+      <translation>Layoutvorschau aus den Vorschaubildern der Palettengalerie; die Collage selbst wird aus den Paletten in voller Auflösung erstellt.</translation>
+    </message>
   </context>
   <context>
     <name>StackingPreRun</name>
@@ -110726,6 +111080,329 @@ Gleicher Linienfluss — gleicher Emissionslinienfluss durch jeden Filter ergibt
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>Die Grafik als PNG mit 300 dpi oder als Vektor-PDF oder -SVG speichern.</translation>
+    </message>
+  </context>
+  <context>
+    <name>_StarDepthBox</name>
+    <message>
+      <source>Star Depth</source>
+      <translation>Sterntiefe</translation>
+    </message>
+    <message>
+      <source>Distances:</source>
+      <translation>Entfernungen:</translation>
+    </message>
+    <message>
+      <source>Gaia (real)</source>
+      <translation>Gaia (echt)</translation>
+    </message>
+    <message>
+      <source>Random</source>
+      <translation>Zufällig</translation>
+    </message>
+    <message>
+      <source>Off (one flat layer)</source>
+      <translation>Aus (eine flache Ebene)</translation>
+    </message>
+    <message>
+      <source>Gaia: each star moves by its real distance, from its Gaia parallax. The image needs a plate solution; without one the depths are random. Random: made-up distances, bright stars nearer on average. Off: all stars move together.</source>
+      <translation>Gaia: Jeder Stern bewegt sich entsprechend seiner echten Entfernung aus seiner Gaia-Parallaxe. Das Bild braucht eine Plate-Solving-Lösung; ohne sie sind die Tiefen zufällig. Zufällig: erfundene Entfernungen, helle Sterne sind im Schnitt näher. Aus: Alle Sterne bewegen sich gemeinsam.</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>Stärke:</translation>
+    </message>
+    <message>
+      <source>How much the distances show. 1 = as they are, 0 = one flat layer. Lower it if too many bright stars fly past, raise it for a deeper field.</source>
+      <translation>Wie stark sich die Entfernungen zeigen. 1 = so, wie sie sind, 0 = eine flache Ebene. Verringern Sie den Wert, wenn zu viele helle Sterne vorbeifliegen, erhöhen Sie ihn für ein tieferes Sternfeld.</translation>
+    </message>
+    <message>
+      <source>Subject distance:</source>
+      <translation>Motiventfernung:</translation>
+    </message>
+    <message>
+      <source> ly</source>
+      <translation> Lj</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Auto</translation>
+    </message>
+    <message>
+      <source>The distance of your nebula, cluster or galaxy: the point the camera flies toward. Stars at this distance follow the Zoom above, nearer ones rush past and farther ones hang back. Auto takes the distance of the image's brightest stars. Type the real one if you know it, for example 1344 for the Orion Nebula.</source>
+      <translation>Die Entfernung Ihres Nebels, Sternhaufens oder Ihrer Galaxie: der Punkt, auf den die Kamera zufliegt. Sterne in dieser Entfernung folgen dem Zoom oben, nähere rasen vorbei und weiter entfernte bleiben zurück. „Auto“ nimmt die Entfernung der hellsten Sterne des Bildes. Geben Sie die echte Entfernung ein, wenn Sie sie kennen, zum Beispiel 1344 für den Orionnebel.</translation>
+    </message>
+    <message>
+      <source>Measuring star depths…</source>
+      <translation>Sterntiefen werden gemessen…</translation>
+    </message>
+    <message>
+      <source>Auto ({0} ly)</source>
+      <translation>Auto ({0} Lj)</translation>
+    </message>
+    <message>
+      <source>The star depths could not be measured, so all stars move together: {0}</source>
+      <translation>Die Sterntiefen konnten nicht gemessen werden, daher bewegen sich alle Sterne gemeinsam: {0}</translation>
+    </message>
+    <message>
+      <source>No stars found in this image.</source>
+      <translation>In diesem Bild wurden keine Sterne gefunden.</translation>
+    </message>
+    <message>
+      <source>Real distances for {0} of {1} stars, {2} to {3} ly. The others get a likely one.</source>
+      <translation>Echte Entfernungen für {0} von {1} Sternen, {2} bis {3} Lj. Die übrigen erhalten eine wahrscheinliche.</translation>
+    </message>
+    <message>
+      <source>Random depths: this image has no plate solution. Plate solve it for real distances.</source>
+      <translation>Zufällige Tiefen: Dieses Bild hat keine Plate-Solving-Lösung. Führen Sie ein Plate-Solving durch, um echte Entfernungen zu erhalten.</translation>
+    </message>
+    <message>
+      <source>Random depths: no Gaia data for this field right now. Install the Gaia library, or try again later.</source>
+      <translation>Zufällige Tiefen: Für dieses Feld gibt es gerade keine Gaia-Daten. Installieren Sie die Gaia-Bibliothek oder versuchen Sie es später erneut.</translation>
+    </message>
+    <message>
+      <source>Random depths: the plate solution does not fit this image. Plate solve it again.</source>
+      <translation>Zufällige Tiefen: Die Plate-Solving-Lösung passt nicht zu diesem Bild. Führen Sie das Plate-Solving erneut durch.</translation>
+    </message>
+    <message>
+      <source>Random depths for {0} stars.</source>
+      <translation>Zufällige Tiefen für {0} Sterne.</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchDetails</name>
+    <message>
+      <source>Strength</source>
+      <translation>Stärke</translation>
+    </message>
+    <message>
+      <source>How it was matched</source>
+      <translation>So wurde angeglichen</translation>
+    </message>
+    <message>
+      <source>From black (0) to white (1), the levels are {0:.3f} away from the reference on average, and {1:.3f} at most (at {2}).</source>
+      <translation>Auf der Skala von Schwarz (0) bis Weiß (1) sind die Pegel im Mittel {0:.3f} und höchstens {1:.3f} (bei {2}) von der Referenz entfernt.</translation>
+    </message>
+    <message>
+      <source>One smooth curve cannot give an image more contrast than its own light has, so a faint image does not reach all levels of a strong one.</source>
+      <translation>Eine einzelne glatte Kurve kann einem Bild nicht mehr Kontrast geben, als sein eigenes Licht hergibt, daher erreicht ein schwaches Bild nicht alle Pegel eines starken.</translation>
+    </message>
+    <message>
+      <source>Level</source>
+      <translation>Pegel</translation>
+    </message>
+    <message>
+      <source>Before</source>
+      <translation>Vorher</translation>
+    </message>
+    <message>
+      <source>Reference</source>
+      <translation>Referenz</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>Ergebnis</translation>
+    </message>
+    <message>
+      <source>Difference</source>
+      <translation>Differenz</translation>
+    </message>
+    <message>
+      <source>Darkest 0.1%</source>
+      <translation>Dunkelste 0.1%</translation>
+    </message>
+    <message>
+      <source>Median</source>
+      <translation>Median</translation>
+    </message>
+    <message>
+      <source>Brightest 0.1%</source>
+      <translation>Hellste 0.1%</translation>
+    </message>
+    <message>
+      <source>Black point {0:.6f}: {1:.2f}% of this image turns black, and {2:.2f}% of the reference is black.</source>
+      <translation>Schwarzpunkt {0:.6f}: {1:.2f}% dieses Bildes werden schwarz, und {2:.2f}% der Referenz sind schwarz.</translation>
+    </message>
+    <message>
+      <source>The reference was cut hard at black, so the same share was cut here.</source>
+      <translation>Die Referenz wurde bei Schwarz stark beschnitten, daher wurde hier derselbe Anteil beschnitten.</translation>
+    </message>
+    <message>
+      <source>The reference was cut a little at black, and part of that was copied.</source>
+      <translation>Die Referenz wurde bei Schwarz leicht beschnitten, und ein Teil davon wurde übernommen.</translation>
+    </message>
+    <message>
+      <source>It stays below the noise of the sky, so the sky is not cut.</source>
+      <translation>Der Schwarzpunkt bleibt unter dem Rauschen des Himmels, daher wird der Himmel nicht beschnitten.</translation>
+    </message>
+    <message>
+      <source>Measured</source>
+      <translation>Gemessen</translation>
+    </message>
+    <message>
+      <source>Both images were read at nine levels. The 5% level, for example, is the brightness that 5% of the image stays below. Small blocks were compared instead of single pixels, so stars and noise hardly count.</source>
+      <translation>Beide Bilder wurden bei neun Pegeln gemessen. Der 5%-Pegel zum Beispiel ist die Helligkeit, unter der 5% des Bildes liegen. Verglichen wurden kleine Blöcke statt einzelner Pixel, daher zählen Sterne und Rauschen kaum.</translation>
+    </message>
+    <message>
+      <source>The images have the same size, so the same places were compared.</source>
+      <translation>Die Bilder haben dieselbe Größe, daher wurden dieselben Stellen verglichen.</translation>
+    </message>
+    <message>
+      <source>The images differ in size, so each was measured on its own.</source>
+      <translation>Die Bilder sind unterschiedlich groß, daher wurde jedes für sich gemessen.</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>Himmel</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}) that is dark in both images.</source>
+      <translation>Gemessen in einem Bereich von {0} × {1} Pixeln bei ({2}, {3}), der in beiden Bildern dunkel ist.</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}), and from the reference's own darkest patch.</source>
+      <translation>Gemessen in einem Bereich von {0} × {1} Pixeln bei ({2}, {3}) und im dunkelsten Bereich der Referenz selbst.</translation>
+    </message>
+    <message>
+      <source>It came out at {0:.3f}; the reference has {1:.3f}. The sky counts four times as much as a level.</source>
+      <translation>Im Ergebnis liegt er bei {0:.3f}; die Referenz hat {1:.3f}. Der Himmel zählt viermal so viel wie ein Pegel.</translation>
+    </message>
+    <message>
+      <source>Black point</source>
+      <translation>Schwarzpunkt</translation>
+    </message>
+    <message>
+      <source>{0:,.0f}×. That is how much the faintest light just above the black point was brightened.</source>
+      <translation>{0:,.0f}×. So stark wurde das schwächste Licht knapp über dem Schwarzpunkt aufgehellt.</translation>
+    </message>
+    <message>
+      <source>Formula</source>
+      <translation>Formel</translation>
+    </message>
+  </context>
+  <context>
+    <name>PresetButtons</name>
+    <message>
+      <source>Save settings you like and they stay here as a button.</source>
+      <translation>Speichern Sie Einstellungen, die Ihnen gefallen, dann bleiben sie hier als Schaltfläche.</translation>
+    </message>
+    <message>
+      <source>+ Save…</source>
+      <translation>+ Speichern…</translation>
+    </message>
+    <message>
+      <source>Saves the current settings as a preset with a name of your choice.</source>
+      <translation>Speichert die aktuellen Einstellungen als Voreinstellung mit einem Namen Ihrer Wahl.</translation>
+    </message>
+    <message>
+      <source>Replace with the current settings</source>
+      <translation>Durch die aktuellen Einstellungen ersetzen</translation>
+    </message>
+    <message>
+      <source>Rename…</source>
+      <translation>Umbenennen…</translation>
+    </message>
+    <message>
+      <source>Delete…</source>
+      <translation>Löschen…</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>Name:</translation>
+    </message>
+    <message>
+      <source>Preset {0}</source>
+      <translation>Voreinstellung {0}</translation>
+    </message>
+    <message>
+      <source>Save preset</source>
+      <translation>Voreinstellung speichern</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'. Replace it?</source>
+      <translation>Es gibt bereits eine Voreinstellung mit dem Namen „{0}“. Ersetzen?</translation>
+    </message>
+    <message>
+      <source>Rename preset</source>
+      <translation>Voreinstellung umbenennen</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'.</source>
+      <translation>Es gibt bereits eine Voreinstellung mit dem Namen „{0}“.</translation>
+    </message>
+    <message>
+      <source>Delete preset</source>
+      <translation>Voreinstellung löschen</translation>
+    </message>
+    <message>
+      <source>Delete the preset '{0}'?</source>
+      <translation>Voreinstellung „{0}“ löschen?</translation>
+    </message>
+  </context>
+  <context>
+    <name>StretchCurvePlot</name>
+    <message>
+      <source>Each circle is a brightness level of the reference. On the line, this image matches it there. Above the line, the reference is brighter; below, it is darker.</source>
+      <translation>Jeder Kreis ist ein Helligkeitspegel der Referenz. Liegt er auf der Linie, stimmt dieses Bild dort mit ihr überein. Liegt er über der Linie, ist die Referenz heller; liegt er darunter, ist sie dunkler.</translation>
+    </message>
+    <message>
+      <source>the median</source>
+      <translation>dem Median</translation>
+    </message>
+    <message>
+      <source>median</source>
+      <translation>Median</translation>
+    </message>
+    <message>
+      <source>darkest</source>
+      <translation>am dunkelsten</translation>
+    </message>
+    <message>
+      <source>brightest</source>
+      <translation>am hellsten</translation>
+    </message>
+    <message>
+      <source>After the stretch</source>
+      <translation>Nach dem Stretch</translation>
+    </message>
+    <message>
+      <source>black</source>
+      <translation>schwarz</translation>
+    </message>
+    <message>
+      <source>Before the stretch, above the black point</source>
+      <translation>Vor dem Stretch, über dem Schwarzpunkt</translation>
+    </message>
+    <message>
+      <source>this stretch</source>
+      <translation>dieser Stretch</translation>
+    </message>
+    <message>
+      <source>the reference</source>
+      <translation>die Referenz</translation>
+    </message>
+    <message>
+      <source>sky</source>
+      <translation>Himmel</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchReport</name>
+    <message>
+      <source>How it was matched</source>
+      <translation>So wurde angeglichen</translation>
+    </message>
+    <message>
+      <source>Show all numbers…</source>
+      <translation>Alle Zahlen anzeigen…</translation>
+    </message>
+    <message>
+      <source>Opens a window with every level, where the sky was measured, how the black point was chosen, and the formula.</source>
+      <translation>Öffnet ein Fenster mit allen Pegeln und der Formel; es zeigt auch, wo der Himmel gemessen und wie der Schwarzpunkt gewählt wurde.</translation>
+    </message>
+    <message>
+      <source>On average {0:.3f} away from the reference, at most {1:.3f} (at {2}), on a scale from 0 (black) to 1 (white).</source>
+      <translation>Im Mittel {0:.3f} von der Referenz entfernt, höchstens {1:.3f} (bei {2}), auf einer Skala von 0 (schwarz) bis 1 (weiß).</translation>
     </message>
   </context>
 </TS>
