@@ -793,12 +793,13 @@ def _dn_lowpass(d, sigma):
     big = cv2.copyMakeBorder(d, p, p + (-h) % f, p, p + (-w) % f, cv2.BORDER_REFLECT_101)
     H, W = big.shape[:2]
     small = cv2.resize(big, (W // f, H // f), interpolation=cv2.INTER_AREA)
+    del big                                             # (a whole frame: gone before the next one is made)
     small = cv2.GaussianBlur(small, (0, 0), float(sigma) / f)
     big = cv2.resize(small, (W, H), interpolation=cv2.INTER_CUBIC)
-    return np.ascontiguousarray(big[p:p + h, p:p + w]).reshape(d.shape)
+    return big[p:p + h, p:p + w].reshape(d.shape)       # a view: the caller only reads it
 
 
-def _dn_mix(x, outs, weights, gate=None, keep_above=0.0):
+def _dn_mix(x, outs, weights, gate=None, keep_above=0.0, consume=False):
     """x = the network's input, outs = {mode: its result on x} (HWC, the network's own stretch), weights =
     {mode: (luminance share, colour share)}. out = x + sum over the modes of [wL x luminance(result - x) + wC x colour(result - x)]
     (Frank 2026-12-12: "L vs color we dont need to train on actually. if we are removing l or color we just run the
@@ -806,23 +807,47 @@ def _dn_mix(x, outs, weights, gate=None, keep_above=0.0):
     gate (HW, 0 - 1, _dn_snr_gate): the share of the LOW frequency mode's removal taken at each pixel; other modes are
     not touched by it.
     keep_above (px, 0 = off; DN_KEEP_ABOVE): what any mode but Low frequency did at that size and above is undone
-    (its change loses the part blurred by that sigma), so a tile cannot shift in brightness against its neighbours."""
+    (its change loses the part blurred by that sigma), so a tile cannot shift in brightness against its neighbours.
+    consume: the results in outs are worked on in place and taken out of it, instead of being copied (large frames)."""
+    from setiastro.saspro.cosmicclarity_engines._fastops import for_rows
     keep = float(keep_above or 0.0)
     if len(weights) == 1:
         name, (wl, wc) = next(iter(weights.items()))
         if (abs(wl - 1.0) < 1e-6 and abs(wc - 1.0) < 1e-6 and (gate is None or name != "low")
                 and (keep <= 0 or name == "low")):
             return outs[name]
-    out = np.array(x, np.float32, copy=True)
+    # In bands of rows: whole-frame temporaries here were the peak of the run on a mosaic. The first mode's buffer
+    # becomes the result (x + its change), the others are added to it.
     k = np.array(_DN_LUMA, np.float32)
+    rows = x.shape[0]
+    out = None
     for name, (wl, wc) in weights.items():
-        d = (outs[name] - x).astype(np.float32)
+        o = outs.pop(name) if consume else outs[name]
+        d = o if consume else np.empty(x.shape, np.float32)
+        for_rows(lambda sl: np.subtract(o[sl], x[sl], out=d[sl]), rows)
         if keep > 0 and name != "low":
-            d -= _dn_lowpass(d, keep)
-        luma = (d @ k)[..., None]
-        d = float(wl) * luma + float(wc) * (d - luma)
-        out += d * gate[..., None] if (gate is not None and name == "low") else d
-    return np.clip(out, 0.0, 1.0).astype(np.float32)
+            blur = _dn_lowpass(d, keep)
+            for_rows(lambda sl: np.subtract(d[sl], blur[sl], out=d[sl]), rows)
+            del blur
+        g = gate if name == "low" else None
+        total = out                                     # None: this is the first mode
+
+        def band(sl):
+            b = d[sl]
+            luma = (b @ k)[..., None]
+            b = float(wl) * luma + float(wc) * (b - luma)
+            if g is not None:
+                b = b * g[sl][..., None]
+            if total is None:
+                np.add(x[sl], b, out=d[sl])
+            else:
+                total[sl] += b
+        for_rows(band, rows)
+        if out is None:
+            out = d
+        del o, d, total
+    for_rows(lambda sl: np.clip(out[sl], 0.0, 1.0, out=out[sl]), rows)
+    return out
 
 
 def _dn_starts(n, t):
@@ -1126,6 +1151,11 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     # of the wait after the last tile on a 62-megapixel frame, Frank 12-15): it is worked out on the CPU while
     # the GPU runs the Sharpen pass.
     given_job = None
+    gate_map = gate_note = None
+    if modes and gate and "low" in blend:               # read from the input alone: made while nothing else is held
+        gate_map, share, gsig = _dn_snr_gate(s_in, float(gate))
+        gate_note = (f", Low frequency only where the signal is below {float(gate):g} x the sky's blotchiness "
+                     f"({100 * share:.0f} % of the frame; blotchiness {gsig:.2f} x the fine noise)")
     for p, (pkind, ppath, pctrl) in enumerate(passes):
         if p == len(passes) - 1 and not modes:
             s_last_in = s
@@ -1249,7 +1279,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             b = chunks = tile = src = tp = t = y = head_tile = None     # (the tiles are views: they hold all of b)
             step("stitch")
             if dn:
-                s = dn_acc / dn_wt
+                s = np.divide(dn_acc, dn_wt, out=dn_acc)        # over the sums themselves
                 del dn_acc, dn_wt
             else:
                 s = remove_border(tile_accum.finish(), BORDER)      # (leaves the weights as head_blend needs them)
@@ -1288,14 +1318,11 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                 torch.cuda.empty_cache()
             mps_empty_cache(torch, dev)
     out, s = s, None
-    gate_map = gate_note = None
     if modes:                                           # in the network's own stretch, before the unstretch
         step("mix")
-        if gate and "low" in blend:
-            gate_map, share, gsig = _dn_snr_gate(s_in, float(gate))
-            gate_note = (f", Low frequency only where the signal is below {float(gate):g} x the sky's blotchiness "
-                         f"({100 * share:.0f} % of the frame; blotchiness {gsig:.2f} x the fine noise)")
-        out = _dn_mix(s_in, mode_out, blend, gate_map, keep_above)
+        out = None                                      # (the last mode's result: mode_out has it)
+        out = _dn_mix(s_in, mode_out, blend, gate_map, keep_above, consume=True)
+        mode_out.clear()
         if "normal" in blend:
             gate_note = (gate_note or "") + (", Normal as trained" if normal_trained else
                                              f", Normal = fine noise up to {DN_NORMAL_SCALE:g} px")
@@ -1305,23 +1332,28 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
 
     bright_note = ""
     if linear and kind == "denoise":                    # every mode, Lite too: where the stretch has flattened a
-        out, kept = de.keep_bright(s_in, out, meds, 0.25)   # bright pixel the net's change fades out (BRIGHT_Q_LO)
+        out, kept = de.keep_bright(s_in, out, meds, 0.25, inplace=True)     # bright pixel the net's change fades
+                                                        # out (BRIGHT_Q_LO)
         if kept:
             bright_note = f", bright pixels kept as given ({100 * kept:.2f} % of the frame)"
+    if kind != "sharpen":                               # the network's input has been read for the last time
+        s_in = s_last_in = None
     if linear:                                          # the engine's unstretch: the exact inverse, + min, clip
         step("unstretch")
         if kind == "sharpen":
             pass                                        # own_units, below
         elif kind == "denoise":
-            out = de.unstretch_image_unlinked(out, meds, mn, 0.25)
+            out = de.unstretch_image_unlinked(out, meds, mn, 0.25, inplace=True)
         else:
-            out = ds.unstretch_image_unlinked_rgb(out, meds, mn)
+            out = ds.unstretch_image_unlinked_rgb(out, meds, mn, inplace=True)
     if kind == "sharpen":
         out = own_units(out)                            # over the stitched picture itself
     else:
-        out = np.clip(out, 0.0, 1.0)
-        if eq is not None:                              # back to the image's own backgrounds, exactly
-            out = np.clip(1.0 - (1.0 - out) / eq, 0.0, 1.0)
+        def finish_band(sl):
+            np.clip(out[sl], 0.0, 1.0, out=out[sl])
+            if eq is not None:                          # back to the image's own backgrounds, exactly
+                np.clip(1.0 - (1.0 - out[sl]) / eq, 0.0, 1.0, out=out[sl])
+        for_rows(finish_band, out.shape[0])
     if given_job is not None:
         given_job.join()
     if given_cache:
@@ -1382,7 +1414,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     if kind == "darkstar" and head != "out":            # DS6 (head 'out'): the starless image as the net made it
         out = np.minimum(out, x)
     say("finish")
-    out = out.astype(np.float32, copy=kind != "sharpen")     # (Sharpen's is its own array already)
+    out = out.astype(np.float32, copy=kind == "darkstar")    # (the others' is their own array already)
     stars = np.clip(x - out, 0.0, None) if kind == "darkstar" else None
     if nodata is not None:                              # no-data stays no-data
         out[nodata] = 0.0
@@ -1479,6 +1511,7 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
     from setiastro.saspro.runtime_torch import import_torch
     from setiastro.saspro.cosmicclarity_engines import darkstar_engine as dse
     from setiastro.saspro.remove_stars import _crop_unpad, _pad_reflect
+    from setiastro.saspro.cosmicclarity_engines._fastops import clip01
     t0 = time.time()
     torch = import_torch(prefer_cuda=bool(use_gpu), prefer_xpu=False, prefer_dml=False, status_cb=print)
     if proc_path != "mono_per_channel" and _is_ai5net_ckpt(torch, color_path):
@@ -1486,14 +1519,17 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
                          status=status)
     dev = ai5_device(torch, use_gpu)                    # CUDA, Apple's GPU (MPS) or the CPU
     a = np.asarray(img, np.float32)
-    x = np.nan_to_num(a, nan=0.0, posinf=0.0, neginf=0.0)
+    x = a
+    lo, hi = (float(a.min()), float(a.max())) if a.size else (0.0, 0.0)
+    if not (math.isfinite(lo) and math.isfinite(hi)):    # (a NaN or an inf anywhere shows in one of the two)
+        x = np.nan_to_num(a, nan=0.0, posinf=0.0, neginf=0.0)
     if x.ndim == 3 and x.shape[2] > 3:
         x = x[..., :3]
     h, w = x.shape[:2]
     sc = float(np.max(x)) if x.size else 1.0             # remove_stars: / max when > 1, clip, pad 64
     if sc > 1.0:
         x = x / sc
-    x = np.clip(x, 0.0, 1.0).astype(np.float32)
+    x = clip01(x)                                         # (x may be img itself: read only)
     x, nodata = _fill_nodata(x)                           # 0.0 = no-data stays out of the engine's stretch
     mono_in = x.ndim == 2 or x.shape[2] == 1
     say("load")
@@ -1538,9 +1574,8 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
 
     def ds_run(img_):                                   # Dark Star on img_, exactly as the normal pass runs it
         hh, ww = img_.shape[:2]
-        padded = _pad_reflect(img_, 64)
-        try:
-            out, _, _ = dse._darkstar_impl(padded, models=models, params=params, progress_cb=pcb, status_cb=print)
+        try:                                            # (the padded copy is not kept here: a whole frame)
+            out, _, _ = dse._darkstar_impl(_pad_reflect(img_, 64), models=models, params=params, progress_cb=pcb, status_cb=print)
         except Cancelled:
             raise
         except Exception as e:                          # a 1024 px tile does not fit this card: the 512 px run
@@ -1554,7 +1589,8 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
             mps_empty_cache(torch, dev)
             used["tile"] = CHUNK
             seen["stage"] = None
-            out, _, _ = dse._darkstar_impl(padded, models=models, params=dse._dc_replace(params, chunk_size=CHUNK),
+            out, _, _ = dse._darkstar_impl(_pad_reflect(img_, 64), models=models,
+                                           params=dse._dc_replace(params, chunk_size=CHUNK),
                                            progress_cb=pcb, status_cb=print)
         out = _crop_unpad(np.asarray(out, np.float32), 64, hh, ww)
         return out.reshape(img_.shape) if out.size == img_.size else (out[..., 0] if img_.ndim == 2 else out)
@@ -1574,8 +1610,8 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
         if cancelled():
             raise Cancelled("Cancelled.")
         say("spike_clean")
-        S = np.minimum(S, x).astype(np.float32)
-        S, _, notes = ai5_spikes.clean_darkstar(np.ascontiguousarray(x, np.float32), np.ascontiguousarray(S, np.float32))
+        S = np.ascontiguousarray(np.minimum(S, x, out=S), np.float32)
+        S, _, notes = ai5_spikes.clean_darkstar(np.ascontiguousarray(x, np.float32), S)
         clean_note = "; spike leftovers: " + "; ".join(notes)
     grain_note = ""
     if grain:                                           # 12-16: the filled patches get the sky's grain (ai5_grain)
@@ -1583,17 +1619,17 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
         if cancelled():
             raise Cancelled("Cancelled.")
         say("grain")
-        S = np.minimum(S, x).astype(np.float32)
-        S, gnote = ai5_grain.fill_grain(np.ascontiguousarray(x, np.float32), np.ascontiguousarray(S, np.float32),
-                                        cancelled=cancelled)
+        S = np.ascontiguousarray(np.minimum(S, x, out=S), np.float32)
+        S, gnote = ai5_grain.fill_grain(np.ascontiguousarray(x, np.float32), S, cancelled=cancelled)
         if cancelled():
             raise Cancelled("Cancelled.")
         grain_note = "; " + gnote
     say("finish")
     if sc > 1.0:
         S, x = S * sc, x * sc
-    S = np.minimum(S, x).astype(np.float32)                # the AI5 rule: the star layer is never below 0
-    stars = np.clip(x - S, 0.0, None).astype(np.float32)
+    S = np.ascontiguousarray(np.minimum(S, x, out=S), np.float32)      # the AI5 rule: the star layer is never below 0
+    stars = np.subtract(x, S, dtype=np.float32)
+    np.clip(stars, 0.0, None, out=stars)
     if nodata is not None:                                   # no-data stays no-data
         S[nodata] = 0.0
         stars[nodata] = 0.0

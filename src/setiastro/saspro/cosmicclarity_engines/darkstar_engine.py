@@ -27,7 +27,9 @@ from setiastro.saspro.cosmicclarity_engines._backend_guard import (
 # Keep these imports because your runtime torch loader is still the right way
 # to get CUDA / DirectML / MPS / CPU fallback behavior.
 from setiastro.saspro.runtime_torch import _user_runtime_dir, _venv_paths, _check_cuda_in_venv
-from setiastro.saspro.cosmicclarity_engines._fastops import channel_medians, pad_constant, fill_batch
+from setiastro.saspro.cosmicclarity_engines._fastops import (
+    channel_medians, clip01, fill_batch, for_rows, median_above_min, pad_constant,
+)
 from setiastro.saspro.cosmicclarity_engines._stretch_guard import keeps_nodata
 from setiastro.saspro.cosmicclarity_engines._gpu_thread import gpu_thread_entry
 from setiastro.saspro.cosmicclarity_engines._tlc import apply_tlc, TLC_WINDOW
@@ -371,40 +373,48 @@ def unstretch_image_mono(img: np.ndarray, orig_med, orig_min, exact: bool = True
 
 
 def stretch_image_unlinked_rgb(img_rgb: np.ndarray, target_median: float = 0.25):
+    # Over one copy, in bands of rows: no other whole-frame array is made.
     x = img_rgb.astype(np.float32, copy=True)
     orig_min = x.reshape(-1, 3).min(axis=0)
-    x = x - orig_min.reshape(1, 1, 3)
+    x -= orig_min.reshape(1, 1, 3)
     orig_meds = channel_medians(x).astype(np.float32)
 
-    for c in range(3):
-        m = float(orig_meds[c])
-        if m != 0:
-            x[..., c] = ((m - 1) * target_median * x[..., c]) / (
-                m * (target_median + x[..., c] - 1) - target_median * x[..., c]
-            )
-
-    x = np.clip(x, 0, 1)
-    return x.astype(np.float32, copy=False), orig_min.astype(np.float32), orig_meds.astype(np.float32)
+    def band(sl):
+        b = x[sl]
+        for c in range(3):
+            m = float(orig_meds[c])
+            if m != 0:
+                b[..., c] = ((m - 1) * target_median * b[..., c]) / (
+                    m * (target_median + b[..., c] - 1) - target_median * b[..., c]
+                )
+        np.clip(b, 0, 1, out=b)
+    for_rows(band, x.shape[0])
+    return x, orig_min.astype(np.float32), orig_meds.astype(np.float32)
 
 
 def unstretch_image_unlinked_rgb(img_rgb: np.ndarray, orig_meds, orig_min, exact: bool = True,
-                                 target_median: float = 0.25):
-    x = img_rgb.astype(np.float32, copy=True)
+                                 target_median: float = 0.25, inplace: bool = False):
+    # inplace: over img_rgb itself (a float32 array the caller gives up), not a copy.
+    x = img_rgb.astype(np.float32, copy=not inplace)
     # Each channel's median is read before that channel is rewritten and the
     # channels are independent, so taking all three up front changes nothing.
     # exact: invert the curve stretch_image_unlinked_rgb applied (its target
     # median) instead. See DarkStarParams.exact_unstretch.
     meds_now = (float(target_median),) * 3 if exact else channel_medians(x)
-    for c in range(3):
-        m_now = float(meds_now[c])
-        m0 = float(orig_meds[c])
-        if m_now != 0 and m0 != 0:
-            x[..., c] = ((m_now - 1) * m0 * x[..., c]) / (
-                m_now * (m0 + x[..., c] - 1) - m0 * x[..., c]
-            )
 
-    x = x + orig_min.reshape(1, 1, 3)
-    return np.clip(x, 0, 1).astype(np.float32, copy=False)
+    def band(sl):
+        b = x[sl]
+        for c in range(3):
+            m_now = float(meds_now[c])
+            m0 = float(orig_meds[c])
+            if m_now != 0 and m0 != 0:
+                b[..., c] = ((m_now - 1) * m0 * b[..., c]) / (
+                    m_now * (m0 + b[..., c] - 1) - m0 * b[..., c]
+                )
+        b += orig_min.reshape(1, 1, 3)
+        np.clip(b, 0, 1, out=b)
+    for_rows(band, x.shape[0])
+    return x
 
 # -----------------------------------------------------------------------------
 # Luma helpers
@@ -414,26 +424,39 @@ _LUMA_REC709 = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
 
 def _compute_luminance_rec709(img_rgb: np.ndarray) -> np.ndarray:
     img_rgb = np.asarray(img_rgb, np.float32)
-    return np.clip(
-        img_rgb[..., 0] * _LUMA_REC709[0]
-        + img_rgb[..., 1] * _LUMA_REC709[1]
-        + img_rgb[..., 2] * _LUMA_REC709[2],
-        0.0,
-        1.0,
-    ).astype(np.float32, copy=False)
+    out = np.empty(img_rgb.shape[:-1], np.float32)
+
+    def band(sl):
+        b = img_rgb[sl]
+        np.clip(
+            b[..., 0] * _LUMA_REC709[0]
+            + b[..., 1] * _LUMA_REC709[1]
+            + b[..., 2] * _LUMA_REC709[2],
+            0.0,
+            1.0,
+            out=out[sl],
+        )
+    for_rows(band, img_rgb.shape[0])
+    return out
 
 def _recombine_luminance_linear_scale(
     target_rgb: np.ndarray,
     new_luma: np.ndarray,
     eps: float = 1e-6,
+    inplace: bool = False,
 ) -> np.ndarray:
+    """inplace: write over target_rgb (a float32 array the caller gives up)."""
     target_rgb = np.asarray(target_rgb, np.float32)
     new_luma = np.asarray(new_luma, np.float32)
+    out = target_rgb if inplace else np.empty(target_rgb.shape, np.float32)
 
     Y = _compute_luminance_rec709(target_rgb)
-    scale = new_luma / np.maximum(Y, eps)
-    out = target_rgb * scale[..., None]
-    return np.clip(out, 0.0, 1.0).astype(np.float32, copy=False)
+
+    def band(sl):
+        scale = new_luma[sl] / np.maximum(Y[sl], eps)
+        np.clip(target_rgb[sl] * scale[..., None], 0.0, 1.0, out=out[sl])
+    for_rows(band, target_rgb.shape[0])
+    return out
 
 # -----------------------------------------------------------------------------
 # Chunking / stitching
@@ -686,7 +709,7 @@ def _big_stars(lum: np.ndarray, chunk_size: int) -> list[tuple[int, int, float]]
 
 def _redo_big_stars(starless: np.ndarray, src: np.ndarray, lum: np.ndarray, *, infer, chunk_size: int) -> np.ndarray:
     """src: the image the tiles saw (no border); starless: the stitched result, same shape. infer(list of tiles)
-    -> list of results the same shapes."""
+    -> list of results the same shapes. Writes into starless and returns it."""
     stars = _big_stars(lum, chunk_size)
     if not stars:
         return starless
@@ -699,7 +722,7 @@ def _redo_big_stars(starless: np.ndarray, src: np.ndarray, lum: np.ndarray, *, i
         tiles.append(np.asarray(src[i0:i0 + cs, j0:j0 + cs], np.float32))
         where.append((i0, j0, cy, cx, r))
     preds = infer(tiles)
-    out = np.array(starless, dtype=np.float32, copy=True)
+    out = starless
     for p, (i0, j0, cy, cx, r) in zip(preds, where):
         h, w = p.shape[:2]
         p = p.astype(np.float32)
@@ -902,8 +925,13 @@ def _hybrid_color_source(color: np.ndarray, stretched: np.ndarray, lum: np.ndarr
     k = 2 * _EVIDENCE_GROW + 1
     w = cv2.dilate(w, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
     w = np.clip(cv2.GaussianBlur(w, (0, 0), _EVIDENCE_FEATHER), 0.0, 1.0)
-    for c in range(3):
-        color[..., c] = color[..., c] * w + stretched[..., c] * (1.0 - w)
+    del t
+
+    def band(sl):
+        wb = w[sl]
+        for c in range(3):
+            color[sl][..., c] = color[sl][..., c] * wb + stretched[sl][..., c] * (1.0 - wb)
+    for_rows(band, color.shape[0])
     return color
 
 
@@ -1208,6 +1236,10 @@ def _infer_tile_rgb_with_model(models: DarkStarModels, tile_rgb: np.ndarray, mod
     y = np.transpose(y, (1, 2, 0))
     return y[:h0, :w0, :].astype(np.float32, copy=False)
 
+def _clip01_inplace(a: np.ndarray) -> None:
+    for_rows(lambda sl: np.clip(a[sl], 0.0, 1.0, out=a[sl]), a.shape[0])
+
+
 def _run_rgb_chunked_with_model(
     img_rgb: np.ndarray,
     *,
@@ -1218,8 +1250,11 @@ def _run_rgb_chunked_with_model(
     progress_start: int,
     progress_total: int,
     stage_name: str,
+    bordered: Optional[np.ndarray] = None,
 ) -> tuple[np.ndarray, int]:
-    bordered = add_border(img_rgb, border_size=5)
+    """bordered: add_border(img_rgb, 5) where the caller has it already."""
+    if bordered is None:
+        bordered = add_border(img_rgb, border_size=5)
 
     chunk_size = int(params.chunk_size)
     overlap = int(round(float(params.overlap_frac) * chunk_size))
@@ -1254,10 +1289,9 @@ def _run_rgb_chunked_with_model(
     )
 
     _tick(progress_cb, done, progress_total, f"{stage_name} — stitching")
-    starless_b = accum.finish()
-
-    starless = remove_border(starless_b, border_size=5)
-    starless = np.clip(starless, 0.0, 1.0).astype(np.float32, copy=False)
+    starless = remove_border(accum.finish(), border_size=5)     # over the stitch's own buffer from here on
+    accum = None
+    _clip01_inplace(starless)
 
     def _infer_big(tiles):                              # big stars: a tile of their own (see _redo_big_stars)
         preds, _ = _infer_tiles_rgb_batched(
@@ -1269,7 +1303,7 @@ def _run_rgb_chunked_with_model(
     src = np.asarray(img_rgb, np.float32)
     starless = _redo_big_stars(starless, src, _compute_luminance_rec709(src), infer=_infer_big,
                                chunk_size=chunk_size)
-    starless = np.clip(starless, 0.0, 1.0).astype(np.float32, copy=False)
+    _clip01_inplace(starless)
     return starless, done
 
 def _compute_stars_only(original: np.ndarray, starless: np.ndarray, mode: str) -> np.ndarray:
@@ -1346,10 +1380,9 @@ def _run_channel_chunked(
         except Exception:
             pass
 
-    starless_b = accum.finish()
-
-    starless = remove_border(starless_b, border_size=5)
-    starless = np.clip(starless, 0.0, 1.0).astype(np.float32, copy=False)
+    starless = remove_border(accum.finish(), border_size=5)     # over the stitch's own buffer from here on
+    accum = None
+    _clip01_inplace(starless)
 
     def _infer_big(tiles):                              # big stars: a tile of their own (see _redo_big_stars)
         preds, _ = _infer_tiles_rgb_batched(
@@ -1362,7 +1395,7 @@ def _run_channel_chunked(
     starless = _redo_big_stars(starless, ch, ch, infer=_infer_big, chunk_size=chunk_size)
     if given is not None and bool(getattr(params, "half_size_look", False)):
         starless = _half_size_look(starless, ch, given, infer=_infer_big, chunk_size=chunk_size)
-    starless = np.clip(starless, 0.0, 1.0).astype(np.float32, copy=False)
+    _clip01_inplace(starless)
     return starless, done
 
 # -----------------------------------------------------------------------------
@@ -1626,9 +1659,9 @@ def _darkstar_impl(
     # -------------------------------------------------------------------------
     # Case 3: HxWx3 color
     # -------------------------------------------------------------------------
-    img3 = np.clip(img, 0.0, 1.0).astype(np.float32, copy=False)
+    img3 = clip01(img)                                  # (img itself when it is in range: read only)
 
-    stretch_needed = float(np.median(img3 - float(np.min(img3)))) < 0.125
+    stretch_needed = median_above_min(img3) < 0.125
     if stretch_needed:
         stretched, orig_min, orig_meds = stretch_image_unlinked_rgb(img3)
     else:
@@ -1676,8 +1709,11 @@ def _darkstar_impl(
     elif path == "color_only":
         total = _chunk_count(stretched.shape[0], stretched.shape[1], chunk_size, overlap)
 
+        bordered = add_border(stretched, border_size=5)
+        stretched = remove_border(bordered, border_size=5)      # the same pixels: one copy of them is kept
         starless, _done = _run_rgb_chunked_with_model(
             stretched,
+            bordered=bordered,
             model=models.color_model,
             models=models,
             params=params,
@@ -1695,6 +1731,9 @@ def _darkstar_impl(
         n_chunks_l = n_chunks_rgb              # the luminance plane has the same size
         evidence = bool(getattr(params, "color_evidence", False))
         total = n_chunks_l * (2 if evidence else 1) + n_chunks_rgb
+
+        bordered = add_border(stretched, border_size=5)
+        stretched = remove_border(bordered, border_size=5)      # the same pixels: one copy of them is kept
 
         # robust mono luminance
         lum = _compute_luminance_rec709(stretched)
@@ -1724,6 +1763,7 @@ def _darkstar_impl(
         # color model RGB
         starless_color, done = _run_rgb_chunked_with_model(
             stretched,
+            bordered=bordered,
             model=models.color_model,
             models=models,
             params=params,
@@ -1738,13 +1778,17 @@ def _darkstar_impl(
         starless_lum = _hybrid_big_star_luma(starless_lum, starless_color, lum, img3, chunk_size)
         if evidence:
             starless_color = _hybrid_color_source(starless_color, stretched, lum, starless_lum, lum_eq, starless_eq)
-        starless = _recombine_luminance_linear_scale(starless_color, starless_lum)
+            lum_eq = starless_eq = None
+        starless = _recombine_luminance_linear_scale(starless_color, starless_lum, inplace=True)
+        starless_color = starless_lum = lum = None
 
+    stretched = bordered = None
     if stretch_needed:
         starless = unstretch_image_unlinked_rgb(starless, orig_meds, orig_min,
-                                                exact=bool(getattr(params, "exact_unstretch", True)))
+                                                exact=bool(getattr(params, "exact_unstretch", True)), inplace=True)
 
-    starless = np.clip(starless, 0.0, 1.0).astype(np.float32, copy=False)
+    _clip01_inplace(starless)
+    starless = np.ascontiguousarray(starless)           # (without the stitch's border)
 
     stars_only = None
     if params.output_stars_only:
