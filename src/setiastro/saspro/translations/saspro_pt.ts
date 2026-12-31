@@ -111765,6 +111765,10 @@ Fluxo de linha igual — o mesmo fluxo de linha de emissão através de cada fil
       <source>Cancel</source>
       <translation>Cancelar</translation>
     </message>
+    <message>
+      <source>That repository is already in your list.</source>
+      <translation>Esse repositório já está na sua lista.</translation>
+    </message>
   </context>
   <context>
     <name>ScriptRepositoriesDialog</name>
@@ -111975,6 +111979,50 @@ Fluxo de linha igual — o mesmo fluxo de linha de emissão através de cada fil
     <message>
       <source>You can install it again from its repository.</source>
       <translation>Você pode instalá-lo novamente a partir do repositório dele.</translation>
+    </message>
+    <message>
+      <source>Copy</source>
+      <translation>Copiar</translation>
+    </message>
+    <message>
+      <source>Copies the address, to give it to someone else.</source>
+      <translation>Copia o endereço para passá-lo a outra pessoa.</translation>
+    </message>
+    <message>
+      <source>Edit</source>
+      <translation>Editar</translation>
+    </message>
+    <message>
+      <source>For a repository that has moved to another address.</source>
+      <translation>Para um repositório que mudou de endereço.</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>Salvar</translation>
+    </message>
+    <message>
+      <source>Repository address:</source>
+      <translation>Endereço do repositório:</translation>
+    </message>
+    <message>
+      <source>Copied {0}</source>
+      <translation>Copiado: {0}</translation>
+    </message>
+    <message>
+      <source>The address was not changed.
+
+{0}</source>
+      <translation>O endereço não foi alterado.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The address was changed. Updates for these scripts now come from it: {0}.</source>
+      <translation>O endereço foi alterado. As atualizações destes scripts agora vêm dele: {0}.</translation>
+    </message>
+    <message>
+      <source>The address was changed.</source>
+      <translation>O endereço foi alterado.</translation>
     </message>
   </context>
   <context>

@@ -140,6 +140,32 @@ def forget_repo(url: str) -> None:
     _save_repos([r for r in saved_repos() if not same_url(r["url"], url)])
 
 
+def move_repo(old: str, repo: "Repo") -> list[str]:
+    """`repo` is the repository at `old`, now at another address: it keeps its
+    place in the list, and scripts installed from `old` take their updates from
+    the new one. Returns the names of those scripts."""
+    rows = saved_repos()
+    if any(same_url(r["url"], repo.url) for r in rows) and not same_url(old, repo.url):
+        raise RepoError(_tr("That repository is already in your list."))
+    mine = {pid: rec for pid, rec in installed().items() if same_url(str(rec.get("repo") or ""), old)}
+    row = {"url": repo.url, "name": repo.name, "author": repo.author}
+    new = [row if same_url(r["url"], old) else r for r in rows]
+    root, done = packages_dir(), []
+    try:
+        for pid, rec in mine.items():
+            _write_json(root / pid / RECORD, {**rec, "repo": repo.url, "repo_name": repo.name})
+            done.append(pid)
+        _save_repos(new if row in new else new + [row])
+    except OSError as e:
+        for pid in done:                            # all of it or none of it
+            try:
+                _write_json(root / pid / RECORD, mine[pid])
+            except OSError:
+                pass
+        raise RepoError(_tr("{0} could not be written: {1}").format(e.filename or root, e.strerror or e)) from e
+    return [str(rec.get("name") or pid) for pid, rec in mine.items()]
+
+
 # ------------------------------------------------------------------- addresses
 def index_url(text: str) -> str:
     """The address of the .sri for what a person typed or pasted: a GitHub or
@@ -208,6 +234,32 @@ def web_page(url: str) -> str:
     if m:
         return m[1]
     return url.rsplit("/", 1)[0] + "/"
+
+
+def share_address(url: str) -> str:
+    """The address to show and to give other people for a .sri address: the
+    shortest one that index_url turns back into `url`."""
+    folder, _, name = url.rpartition("/")
+    short = ""
+    m = re.fullmatch(r"https://raw\.githubusercontent\.com/([^/]+/[^/]+)/([^/]+)((?:/[^/]+)*)", folder)
+    if m:
+        short = "https://github.com/" + m[1]
+    else:
+        m = re.fullmatch(r"(https://gitlab\.com/.+?)/-/raw/([^/]+)((?:/[^/]+)*)", folder)
+        if m:
+            short = m[1]
+    if m:
+        dash = "/-" if short.startswith("https://gitlab.com/") else ""
+        if name != INDEX_NAME:
+            short += f"{dash}/blob/{m[2]}{m[3]}/{name}"
+        elif m[2] != "HEAD" or m[3]:
+            short += f"{dash}/tree/{m[2]}{m[3]}"
+    elif name == INDEX_NAME and not is_local(url):
+        short = folder
+    try:
+        return short if short and index_url(short) == url else url
+    except RepoError:
+        return url
 
 
 def _allowed(url: str) -> bool:

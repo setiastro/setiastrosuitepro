@@ -29364,3 +29364,26 @@ _ADDITIONS_2026_12_31_SCRIPT_REPOSITORIES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_SCRIPT_REPOSITORIES.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-31: Script Repositories: the repository's address, with Copy and Edit.
+_ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS = {
+    'ScriptRepos': {
+        'That repository is already in your list.': 'Цей репозиторій уже є у списку.',
+    },
+    'ScriptRepositoriesDialog': {
+        'Copy': 'Копіювати',
+        'Copies the address, to give it to someone else.': 'Копіює адресу, щоб передати її комусь іншому.',
+        'Edit': 'Змінити',
+        'For a repository that has moved to another address.': 'Для репозиторію, який переїхав на іншу адресу.',
+        'Save': 'Зберегти',
+        'Repository address:': 'Адреса репозиторію:',
+        'Copied {0}': 'Скопійовано: {0}',
+        'The address was not changed.\n\n{0}': 'Адресу не змінено.\n\n{0}',
+        'The address was changed. Updates for these scripts now come from it: {0}.': 'Адресу змінено. Оновлення цих скриптів тепер надходять із неї: {0}.',
+        'The address was changed.': 'Адресу змінено.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

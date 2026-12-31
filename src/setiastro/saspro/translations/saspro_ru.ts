@@ -110629,6 +110629,10 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <source>Cancel</source>
       <translation>Отмена</translation>
     </message>
+    <message>
+      <source>That repository is already in your list.</source>
+      <translation>Этот репозиторий уже есть в списке.</translation>
+    </message>
   </context>
   <context>
     <name>ScriptRepositoriesDialog</name>
@@ -110839,6 +110843,50 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>You can install it again from its repository.</source>
       <translation>Его можно будет снова установить из репозитория.</translation>
+    </message>
+    <message>
+      <source>Copy</source>
+      <translation>Копировать</translation>
+    </message>
+    <message>
+      <source>Copies the address, to give it to someone else.</source>
+      <translation>Копирует адрес, чтобы передать его кому-то ещё.</translation>
+    </message>
+    <message>
+      <source>Edit</source>
+      <translation>Изменить</translation>
+    </message>
+    <message>
+      <source>For a repository that has moved to another address.</source>
+      <translation>Для репозитория, который переехал на другой адрес.</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>Сохранить</translation>
+    </message>
+    <message>
+      <source>Repository address:</source>
+      <translation>Адрес репозитория:</translation>
+    </message>
+    <message>
+      <source>Copied {0}</source>
+      <translation>Скопировано: {0}</translation>
+    </message>
+    <message>
+      <source>The address was not changed.
+
+{0}</source>
+      <translation>Адрес не изменён.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The address was changed. Updates for these scripts now come from it: {0}.</source>
+      <translation>Адрес изменён. Обновления этих скриптов теперь приходят с него: {0}.</translation>
+    </message>
+    <message>
+      <source>The address was changed.</source>
+      <translation>Адрес изменён.</translation>
     </message>
   </context>
   <context>

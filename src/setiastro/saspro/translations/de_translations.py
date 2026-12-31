@@ -29054,3 +29054,26 @@ _ADDITIONS_2026_12_31_SCRIPT_REPOSITORIES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_SCRIPT_REPOSITORIES.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-31: Script Repositories: the repository's address, with Copy and Edit.
+_ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS = {
+    'ScriptRepos': {
+        'That repository is already in your list.': 'Dieses Repository ist bereits in Ihrer Liste.',
+    },
+    'ScriptRepositoriesDialog': {
+        'Copy': 'Kopieren',
+        'Copies the address, to give it to someone else.': 'Kopiert die Adresse, um sie weiterzugeben.',
+        'Edit': 'Bearbeiten',
+        'For a repository that has moved to another address.': 'Für ein Repository, das an eine andere Adresse umgezogen ist.',
+        'Save': 'Speichern',
+        'Repository address:': 'Repository-Adresse:',
+        'Copied {0}': '{0} kopiert',
+        'The address was not changed.\n\n{0}': 'Die Adresse wurde nicht geändert.\n\n{0}',
+        'The address was changed. Updates for these scripts now come from it: {0}.': 'Die Adresse wurde geändert. Updates für diese Skripte kommen jetzt von dort: {0}.',
+        'The address was changed.': 'Die Adresse wurde geändert.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

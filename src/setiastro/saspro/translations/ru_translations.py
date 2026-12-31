@@ -28850,3 +28850,26 @@ _ADDITIONS_2026_12_31_SCRIPT_REPOSITORIES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_SCRIPT_REPOSITORIES.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-31: Script Repositories: the repository's address, with Copy and Edit.
+_ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS = {
+    'ScriptRepos': {
+        'That repository is already in your list.': 'Этот репозиторий уже есть в списке.',
+    },
+    'ScriptRepositoriesDialog': {
+        'Copy': 'Копировать',
+        'Copies the address, to give it to someone else.': 'Копирует адрес, чтобы передать его кому-то ещё.',
+        'Edit': 'Изменить',
+        'For a repository that has moved to another address.': 'Для репозитория, который переехал на другой адрес.',
+        'Save': 'Сохранить',
+        'Repository address:': 'Адрес репозитория:',
+        'Copied {0}': 'Скопировано: {0}',
+        'The address was not changed.\n\n{0}': 'Адрес не изменён.\n\n{0}',
+        'The address was changed. Updates for these scripts now come from it: {0}.': 'Адрес изменён. Обновления этих скриптов теперь приходят с него: {0}.',
+        'The address was changed.': 'Адрес изменён.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -111928,6 +111928,10 @@ Flux sawa kwa kila mstari — flux sawa ya mstari wa utoaji kupitia kila kichuji
       <source>Cancel</source>
       <translation>Ghairi</translation>
     </message>
+    <message>
+      <source>That repository is already in your list.</source>
+      <translation>Hazina hiyo tayari ipo kwenye orodha yako.</translation>
+    </message>
   </context>
   <context>
     <name>ScriptRepositoriesDialog</name>
@@ -112138,6 +112142,50 @@ Flux sawa kwa kila mstari — flux sawa ya mstari wa utoaji kupitia kila kichuji
     <message>
       <source>You can install it again from its repository.</source>
       <translation>Unaweza kuisakinisha tena kutoka kwenye hazina yake.</translation>
+    </message>
+    <message>
+      <source>Copy</source>
+      <translation>Nakili</translation>
+    </message>
+    <message>
+      <source>Copies the address, to give it to someone else.</source>
+      <translation>Hunakili anwani ili kumpa mtu mwingine.</translation>
+    </message>
+    <message>
+      <source>Edit</source>
+      <translation>Hariri</translation>
+    </message>
+    <message>
+      <source>For a repository that has moved to another address.</source>
+      <translation>Kwa hazina iliyohamia anwani nyingine.</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>Hifadhi</translation>
+    </message>
+    <message>
+      <source>Repository address:</source>
+      <translation>Anwani ya hazina:</translation>
+    </message>
+    <message>
+      <source>Copied {0}</source>
+      <translation>Imenakiliwa: {0}</translation>
+    </message>
+    <message>
+      <source>The address was not changed.
+
+{0}</source>
+      <translation>Anwani haikubadilishwa.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The address was changed. Updates for these scripts now come from it: {0}.</source>
+      <translation>Anwani imebadilishwa. Masasisho ya hati hizi sasa yanatoka hapo: {0}.</translation>
+    </message>
+    <message>
+      <source>The address was changed.</source>
+      <translation>Anwani imebadilishwa.</translation>
     </message>
   </context>
   <context>

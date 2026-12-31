@@ -111284,6 +111284,10 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <source>Cancel</source>
       <translation>キャンセル</translation>
     </message>
+    <message>
+      <source>That repository is already in your list.</source>
+      <translation>そのリポジトリはすでに一覧にあります。</translation>
+    </message>
   </context>
   <context>
     <name>ScriptRepositoriesDialog</name>
@@ -111494,6 +111498,50 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>You can install it again from its repository.</source>
       <translation>リポジトリからもう一度インストールできます。</translation>
+    </message>
+    <message>
+      <source>Copy</source>
+      <translation>コピー</translation>
+    </message>
+    <message>
+      <source>Copies the address, to give it to someone else.</source>
+      <translation>アドレスをコピーして、ほかの人に渡せるようにします。</translation>
+    </message>
+    <message>
+      <source>Edit</source>
+      <translation>編集</translation>
+    </message>
+    <message>
+      <source>For a repository that has moved to another address.</source>
+      <translation>別のアドレスに移動したリポジトリに使います。</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>保存</translation>
+    </message>
+    <message>
+      <source>Repository address:</source>
+      <translation>リポジトリのアドレス:</translation>
+    </message>
+    <message>
+      <source>Copied {0}</source>
+      <translation>コピーしました: {0}</translation>
+    </message>
+    <message>
+      <source>The address was not changed.
+
+{0}</source>
+      <translation>アドレスは変更されませんでした。
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The address was changed. Updates for these scripts now come from it: {0}.</source>
+      <translation>アドレスを変更しました。次のスクリプトの更新は、今後このアドレスから届きます: {0}。</translation>
+    </message>
+    <message>
+      <source>The address was changed.</source>
+      <translation>アドレスを変更しました。</translation>
     </message>
   </context>
   <context>

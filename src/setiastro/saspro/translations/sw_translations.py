@@ -29139,3 +29139,26 @@ _ADDITIONS_2026_12_31_SCRIPT_REPOSITORIES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_SCRIPT_REPOSITORIES.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-31: Script Repositories: the repository's address, with Copy and Edit.
+_ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS = {
+    'ScriptRepos': {
+        'That repository is already in your list.': 'Hazina hiyo tayari ipo kwenye orodha yako.',
+    },
+    'ScriptRepositoriesDialog': {
+        'Copy': 'Nakili',
+        'Copies the address, to give it to someone else.': 'Hunakili anwani ili kumpa mtu mwingine.',
+        'Edit': 'Hariri',
+        'For a repository that has moved to another address.': 'Kwa hazina iliyohamia anwani nyingine.',
+        'Save': 'Hifadhi',
+        'Repository address:': 'Anwani ya hazina:',
+        'Copied {0}': 'Imenakiliwa: {0}',
+        'The address was not changed.\n\n{0}': 'Anwani haikubadilishwa.\n\n{0}',
+        'The address was changed. Updates for these scripts now come from it: {0}.': 'Anwani imebadilishwa. Masasisho ya hati hizi sasa yanatoka hapo: {0}.',
+        'The address was changed.': 'Anwani imebadilishwa.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

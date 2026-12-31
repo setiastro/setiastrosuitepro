@@ -111747,6 +111747,10 @@ Gleicher Linienfluss — gleicher Emissionslinienfluss durch jeden Filter ergibt
       <source>Cancel</source>
       <translation>Abbrechen</translation>
     </message>
+    <message>
+      <source>That repository is already in your list.</source>
+      <translation>Dieses Repository ist bereits in Ihrer Liste.</translation>
+    </message>
   </context>
   <context>
     <name>ScriptRepositoriesDialog</name>
@@ -111957,6 +111961,50 @@ Gleicher Linienfluss — gleicher Emissionslinienfluss durch jeden Filter ergibt
     <message>
       <source>You can install it again from its repository.</source>
       <translation>Sie können es aus seinem Repository erneut installieren.</translation>
+    </message>
+    <message>
+      <source>Copy</source>
+      <translation>Kopieren</translation>
+    </message>
+    <message>
+      <source>Copies the address, to give it to someone else.</source>
+      <translation>Kopiert die Adresse, um sie weiterzugeben.</translation>
+    </message>
+    <message>
+      <source>Edit</source>
+      <translation>Bearbeiten</translation>
+    </message>
+    <message>
+      <source>For a repository that has moved to another address.</source>
+      <translation>Für ein Repository, das an eine andere Adresse umgezogen ist.</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>Speichern</translation>
+    </message>
+    <message>
+      <source>Repository address:</source>
+      <translation>Repository-Adresse:</translation>
+    </message>
+    <message>
+      <source>Copied {0}</source>
+      <translation>{0} kopiert</translation>
+    </message>
+    <message>
+      <source>The address was not changed.
+
+{0}</source>
+      <translation>Die Adresse wurde nicht geändert.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The address was changed. Updates for these scripts now come from it: {0}.</source>
+      <translation>Die Adresse wurde geändert. Updates für diese Skripte kommen jetzt von dort: {0}.</translation>
+    </message>
+    <message>
+      <source>The address was changed.</source>
+      <translation>Die Adresse wurde geändert.</translation>
     </message>
   </context>
   <context>

@@ -111201,6 +111201,10 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <source>Cancel</source>
       <translation>रद्द करें</translation>
     </message>
+    <message>
+      <source>That repository is already in your list.</source>
+      <translation>यह रिपॉज़िटरी पहले से आपकी सूची में है।</translation>
+    </message>
   </context>
   <context>
     <name>ScriptRepositoriesDialog</name>
@@ -111411,6 +111415,50 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>You can install it again from its repository.</source>
       <translation>आप इसे इसकी रिपॉज़िटरी से फिर से इंस्टॉल कर सकते हैं।</translation>
+    </message>
+    <message>
+      <source>Copy</source>
+      <translation>कॉपी करें</translation>
+    </message>
+    <message>
+      <source>Copies the address, to give it to someone else.</source>
+      <translation>किसी और को देने के लिए पता कॉपी करता है।</translation>
+    </message>
+    <message>
+      <source>Edit</source>
+      <translation>संपादित करें</translation>
+    </message>
+    <message>
+      <source>For a repository that has moved to another address.</source>
+      <translation>ऐसी रिपॉज़िटरी के लिए जो किसी दूसरे पते पर चली गई है।</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>सहेजें</translation>
+    </message>
+    <message>
+      <source>Repository address:</source>
+      <translation>रिपॉज़िटरी का पता:</translation>
+    </message>
+    <message>
+      <source>Copied {0}</source>
+      <translation>कॉपी किया गया: {0}</translation>
+    </message>
+    <message>
+      <source>The address was not changed.
+
+{0}</source>
+      <translation>पता नहीं बदला गया।
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The address was changed. Updates for these scripts now come from it: {0}.</source>
+      <translation>पता बदल दिया गया। इन स्क्रिप्ट के अपडेट अब इसी पते से आएँगे: {0}।</translation>
+    </message>
+    <message>
+      <source>The address was changed.</source>
+      <translation>पता बदल दिया गया।</translation>
     </message>
   </context>
   <context>

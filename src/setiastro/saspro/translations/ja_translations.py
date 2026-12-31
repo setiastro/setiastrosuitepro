@@ -29004,3 +29004,26 @@ _ADDITIONS_2026_12_31_SCRIPT_REPOSITORIES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_SCRIPT_REPOSITORIES.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-31: Script Repositories: the repository's address, with Copy and Edit.
+_ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS = {
+    'ScriptRepos': {
+        'That repository is already in your list.': 'そのリポジトリはすでに一覧にあります。',
+    },
+    'ScriptRepositoriesDialog': {
+        'Copy': 'コピー',
+        'Copies the address, to give it to someone else.': 'アドレスをコピーして、ほかの人に渡せるようにします。',
+        'Edit': '編集',
+        'For a repository that has moved to another address.': '別のアドレスに移動したリポジトリに使います。',
+        'Save': '保存',
+        'Repository address:': 'リポジトリのアドレス:',
+        'Copied {0}': 'コピーしました: {0}',
+        'The address was not changed.\n\n{0}': 'アドレスは変更されませんでした。\n\n{0}',
+        'The address was changed. Updates for these scripts now come from it: {0}.': 'アドレスを変更しました。次のスクリプトの更新は、今後このアドレスから届きます: {0}。',
+        'The address was changed.': 'アドレスを変更しました。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -22,7 +22,7 @@ from pathlib import Path
 from PyQt6.QtCore import QCoreApplication, QFile, QObject, QSettings, Qt, QUrl, pyqtSignal
 from PyQt6.QtGui import QDesktopServices, QFont
 from PyQt6.QtWidgets import (
-    QAbstractItemView, QCheckBox, QDialog, QFileDialog, QFormLayout, QGroupBox,
+    QAbstractItemView, QApplication, QCheckBox, QDialog, QFileDialog, QFormLayout, QGroupBox,
     QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMessageBox, QPlainTextEdit,
     QPushButton, QScrollArea, QSplitter, QTextBrowser, QTreeWidget,
     QTreeWidgetItem, QVBoxLayout, QWidget,
@@ -216,7 +216,12 @@ class ScriptRepositoriesDialog(QDialog):
         split.addWidget(self.tree)
         self.details = QTextBrowser()
         self.details.setOpenExternalLinks(True)
-        split.addWidget(self.details)
+        low = QWidget()
+        col = QVBoxLayout(low)
+        col.setContentsMargins(0, 0, 0, 0)
+        col.addWidget(self.details, 1)
+        col.addWidget(self._make_address_row())
+        split.addWidget(low)
         split.setStretchFactor(0, 3)
         split.setStretchFactor(1, 2)
         split.setChildrenCollapsible(False)
@@ -262,6 +267,91 @@ class ScriptRepositoriesDialog(QDialog):
         lay.addLayout(row)
 
         self.reload()
+
+    # ---- the selected repository's address ----
+    def _make_address_row(self) -> QWidget:
+        self.box_url = QWidget()
+        row = QHBoxLayout(self.box_url)
+        row.setContentsMargins(0, 0, 0, 0)
+        self.ed_url = QLineEdit()
+        self.ed_url.returnPressed.connect(self._save_address)
+        self.btn_copy = QPushButton(self.tr("Copy"))
+        self.btn_copy.setToolTip(self.tr("Copies the address, to give it to someone else."))
+        self.btn_copy.clicked.connect(self._copy_address)
+        self.btn_edit = QPushButton(self.tr("Edit"))
+        self.btn_edit.setToolTip(self.tr("For a repository that has moved to another address."))
+        self.btn_edit.clicked.connect(lambda: self._edit_address(True))
+        self.btn_save = QPushButton(self.tr("Save"))
+        self.btn_save.clicked.connect(self._save_address)
+        self.btn_cancel = QPushButton(self.tr("Cancel"))
+        self.btn_cancel.clicked.connect(lambda: self._edit_address(False))
+        row.addWidget(QLabel(self.tr("Repository address:")))
+        row.addWidget(self.ed_url, 1)
+        for b in (self.btn_copy, self.btn_edit, self.btn_save, self.btn_cancel):
+            b.setAutoDefault(False)
+            row.addWidget(b)
+        self._edit_address(False)
+        return self.box_url
+
+    def _edit_address(self, on: bool):
+        self.ed_url.setReadOnly(not on)
+        for b, show in ((self.btn_copy, not on), (self.btn_edit, not on), (self.btn_save, on), (self.btn_cancel, on)):
+            b.setVisible(show)
+        if on:
+            self.ed_url.setFocus()
+            self.ed_url.selectAll()
+        else:
+            _repo, _pkg, url, _pid = self._current()
+            self.box_url.setVisible(bool(url))
+            self.ed_url.setText(repos.share_address(url) if url else "")
+            self.ed_url.setCursorPosition(0)
+
+    def _copy_address(self):
+        QApplication.clipboard().setText(self.ed_url.text())
+        self.lbl_status.setText(self.tr("Copied {0}").format(self.ed_url.text()))
+
+    def _save_address(self):
+        if self._busy or self.ed_url.isReadOnly():
+            return
+        _repo, _pkg, old, _pid = self._current()
+        try:
+            url = repos.index_url(self.ed_url.text())
+        except repos.RepoError as e:
+            point_at(self.ed_url, str(e))
+            return
+        if url == old:
+            self._edit_address(False)
+            return
+
+        def done(repo, error):
+            names = []
+            if not error:
+                try:
+                    names = repos.move_repo(old, repo)
+                except repos.RepoError as e:
+                    error = str(e)
+            if error:                               # still editing, with what was typed
+                self.lbl_status.setText("")
+                QMessageBox.warning(self, self.windowTitle(), self.tr(
+                    "The address was not changed.\n\n{0}").format(error))
+                return
+            self._repos.pop(old, None)
+            self._repos[repo.url] = repo
+            it = self.tree.currentItem()
+            key = self._key(it)
+            if key and key[1] == old:               # stay on the same row
+                it.setData(0, _ROLE, (key[0], repo.url) + tuple(key[2:]))
+            self._fill()
+            self.lbl_status.setText(
+                self.tr("The address was changed. Updates for these scripts now come from it: {0}.").format(
+                    ", ".join(names)) if names else self.tr("The address was changed."))
+        self._start(self.tr("Reading the repositories…"), lambda note: repos.read_repo(url), done)
+
+    def keyPressEvent(self, e):
+        if e.key() == Qt.Key.Key_Escape and not self.ed_url.isReadOnly():
+            self._edit_address(False)               # Esc leaves the address, not the window
+            return
+        super().keyPressEvent(e)
 
     # ---- the list ----
     def _urls(self) -> list[str]:
@@ -438,6 +528,7 @@ class ScriptRepositoriesDialog(QDialog):
             out.append("<p>%s</p>" % (esc(page) if repos.is_local(url) else
                                       '<a href="%s">%s</a>' % (html.escape(page, True), esc(page))))
         self.details.setHtml("".join(out))
+        self._edit_address(False)
         self._sync_buttons()
 
     def _sync_buttons(self):
@@ -456,6 +547,8 @@ class ScriptRepositoriesDialog(QDialog):
         self.btn_update_all.setEnabled(free and n > 0)
         self.btn_refresh.setEnabled(free and bool(self._repos))
         self.btn_add.setEnabled(free)
+        self.btn_edit.setEnabled(free)
+        self.btn_save.setEnabled(free)
 
     # ---- actions ----
     def _add_repo(self):

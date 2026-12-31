@@ -111470,6 +111470,10 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <source>Cancel</source>
       <translation>取消</translation>
     </message>
+    <message>
+      <source>That repository is already in your list.</source>
+      <translation>该仓库已在列表中。</translation>
+    </message>
   </context>
   <context>
     <name>ScriptRepositoriesDialog</name>
@@ -111680,6 +111684,50 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>You can install it again from its repository.</source>
       <translation>可以从其仓库重新安装。</translation>
+    </message>
+    <message>
+      <source>Copy</source>
+      <translation>复制</translation>
+    </message>
+    <message>
+      <source>Copies the address, to give it to someone else.</source>
+      <translation>复制地址，以便发给其他人。</translation>
+    </message>
+    <message>
+      <source>Edit</source>
+      <translation>编辑</translation>
+    </message>
+    <message>
+      <source>For a repository that has moved to another address.</source>
+      <translation>用于已迁移到其他地址的仓库。</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>保存</translation>
+    </message>
+    <message>
+      <source>Repository address:</source>
+      <translation>仓库地址:</translation>
+    </message>
+    <message>
+      <source>Copied {0}</source>
+      <translation>已复制 {0}</translation>
+    </message>
+    <message>
+      <source>The address was not changed.
+
+{0}</source>
+      <translation>地址未更改。
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The address was changed. Updates for these scripts now come from it: {0}.</source>
+      <translation>地址已更改。以下脚本的更新现在来自该地址：{0}。</translation>
+    </message>
+    <message>
+      <source>The address was changed.</source>
+      <translation>地址已更改。</translation>
     </message>
   </context>
   <context>

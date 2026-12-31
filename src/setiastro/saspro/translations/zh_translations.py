@@ -29076,3 +29076,26 @@ _ADDITIONS_2026_12_31_SCRIPT_REPOSITORIES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_SCRIPT_REPOSITORIES.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-31: Script Repositories: the repository's address, with Copy and Edit.
+_ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS = {
+    'ScriptRepos': {
+        'That repository is already in your list.': '该仓库已在列表中。',
+    },
+    'ScriptRepositoriesDialog': {
+        'Copy': '复制',
+        'Copies the address, to give it to someone else.': '复制地址，以便发给其他人。',
+        'Edit': '编辑',
+        'For a repository that has moved to another address.': '用于已迁移到其他地址的仓库。',
+        'Save': '保存',
+        'Repository address:': '仓库地址:',
+        'Copied {0}': '已复制 {0}',
+        'The address was not changed.\n\n{0}': '地址未更改。\n\n{0}',
+        'The address was changed. Updates for these scripts now come from it: {0}.': '地址已更改。以下脚本的更新现在来自该地址：{0}。',
+        'The address was changed.': '地址已更改。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

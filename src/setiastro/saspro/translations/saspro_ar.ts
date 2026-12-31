@@ -112319,6 +112319,10 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <source>Cancel</source>
       <translation>إلغاء</translation>
     </message>
+    <message>
+      <source>That repository is already in your list.</source>
+      <translation>هذا المستودع موجود بالفعل في قائمتك.</translation>
+    </message>
   </context>
   <context>
     <name>ScriptRepositoriesDialog</name>
@@ -112529,6 +112533,50 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>You can install it again from its repository.</source>
       <translation>يمكنك تثبيته مرة أخرى من مستودعه.</translation>
+    </message>
+    <message>
+      <source>Copy</source>
+      <translation>نسخ</translation>
+    </message>
+    <message>
+      <source>Copies the address, to give it to someone else.</source>
+      <translation>ينسخ العنوان لإعطائه لشخص آخر.</translation>
+    </message>
+    <message>
+      <source>Edit</source>
+      <translation>تعديل</translation>
+    </message>
+    <message>
+      <source>For a repository that has moved to another address.</source>
+      <translation>للمستودع الذي انتقل إلى عنوان آخر.</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>حفظ</translation>
+    </message>
+    <message>
+      <source>Repository address:</source>
+      <translation>عنوان المستودع:</translation>
+    </message>
+    <message>
+      <source>Copied {0}</source>
+      <translation>تم نسخ {0}</translation>
+    </message>
+    <message>
+      <source>The address was not changed.
+
+{0}</source>
+      <translation>لم يتغير العنوان.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The address was changed. Updates for these scripts now come from it: {0}.</source>
+      <translation>تم تغيير العنوان. تأتي تحديثات هذه النصوص البرمجية منه الآن: {0}.</translation>
+    </message>
+    <message>
+      <source>The address was changed.</source>
+      <translation>تم تغيير العنوان.</translation>
     </message>
   </context>
   <context>

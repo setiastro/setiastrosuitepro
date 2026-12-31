@@ -115546,6 +115546,10 @@ Flusso di riga uguale — lo stesso flusso di riga di emissione attraverso ciasc
       <source>Cancel</source>
       <translation>Annulla</translation>
     </message>
+    <message>
+      <source>That repository is already in your list.</source>
+      <translation>Questo repository è già nell'elenco.</translation>
+    </message>
   </context>
   <context>
     <name>ScriptRepositoriesDialog</name>
@@ -115756,6 +115760,50 @@ Flusso di riga uguale — lo stesso flusso di riga di emissione attraverso ciasc
     <message>
       <source>You can install it again from its repository.</source>
       <translation>Puoi installarlo di nuovo dal suo repository.</translation>
+    </message>
+    <message>
+      <source>Copy</source>
+      <translation>Copia</translation>
+    </message>
+    <message>
+      <source>Copies the address, to give it to someone else.</source>
+      <translation>Copia l'indirizzo per darlo a qualcun altro.</translation>
+    </message>
+    <message>
+      <source>Edit</source>
+      <translation>Modifica</translation>
+    </message>
+    <message>
+      <source>For a repository that has moved to another address.</source>
+      <translation>Per un repository che si è spostato a un altro indirizzo.</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>Salva</translation>
+    </message>
+    <message>
+      <source>Repository address:</source>
+      <translation>Indirizzo del repository:</translation>
+    </message>
+    <message>
+      <source>Copied {0}</source>
+      <translation>Copiato: {0}</translation>
+    </message>
+    <message>
+      <source>The address was not changed.
+
+{0}</source>
+      <translation>L'indirizzo non è stato modificato.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The address was changed. Updates for these scripts now come from it: {0}.</source>
+      <translation>L'indirizzo è stato modificato. Gli aggiornamenti di questi script ora arrivano da lì: {0}.</translation>
+    </message>
+    <message>
+      <source>The address was changed.</source>
+      <translation>L'indirizzo è stato modificato.</translation>
     </message>
   </context>
   <context>
