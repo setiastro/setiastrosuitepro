@@ -85,7 +85,7 @@
 <p>The left panel lists every SASpro command that's available as a draggable step source. Three categories of entries land here automatically:</p>
 <ul>
 <li><b>Toolbar actions</b> &mdash; any <code>QAction</code> on a visible toolbar that carries a <code>command_id</code> property. These are grouped by toolbar title (Functions, Cosmic Clarity, Tools, Geometry, Stacking, Analysis, Masks, Bundles, View, etc.) in a stable preferred order.</li>
-<li><b>User scripts</b> &mdash; everything in the ScriptManager registry, discovered recursively from <code>SASpro/scripts</code>. Scripts are shown under <b>Scripts</b> at the top level, with any group tag they declare rendered as a <code>Scripts/&lt;group&gt;</code> subcategory. The command id for a script is <code>script:&lt;script_id&gt;</code>.</li>
+<li><b>User scripts</b> &mdash; everything in the ScriptManager registry: your own scripts, discovered recursively from <code>SASpro/scripts</code>, and the ones installed from script repositories. Scripts are shown under <b>Scripts</b> at the top level, with any group tag they declare rendered as a <code>Scripts/&lt;group&gt;</code> subcategory. The command id for a script is <code>script:&lt;script_id&gt;</code>.</li>
 <li><b>Hidden toolbars</b> are explicitly excluded (any <code>QWidget</code> whose <code>windowTitle()</code> is <code>&quot;Hidden&quot;</code> is skipped during discovery).</li>
 </ul>
 <p>Each entry carries the tool's icon, display text, and status tip for hover tooltips. The search box at the top filters by text and tooltip in real time &mdash; type a few letters and the tree collapses to matching leaves (categories with no visible children also hide).</p>

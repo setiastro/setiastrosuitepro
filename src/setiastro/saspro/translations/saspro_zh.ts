@@ -5435,6 +5435,22 @@ Close some images and try again.</source>
       <source>JPEG XL (.jxl)</source>
       <translation>JPEG XL (.jxl)</translation>
     </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>发布脚本...</translation>
+    </message>
+    <message>
+      <source>Script Repositories...</source>
+      <translation>脚本仓库...</translation>
+    </message>
+    <message>
+      <source>Install scripts from their creators' repositories and keep them up to date</source>
+      <translation>从作者的仓库安装脚本，并使其保持最新</translation>
+    </message>
+    <message>
+      <source>Make the zip and the .sri file that let other people install and update your script</source>
+      <translation>制作 zip 和 .sri 文件，让其他人可以安装和更新你的脚本</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -58656,6 +58672,14 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Preferences</source>
       <translation>首选项</translation>
     </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>脚本仓库</translation>
+    </message>
+    <message>
+      <source>Publishing Scripts (.sri Files)</source>
+      <translation>发布脚本（.sri 文件）</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -81140,6 +81164,10 @@ Already existed:
     <message>
       <source>{0}: {1}</source>
       <translation>{0}：{1}</translation>
+    </message>
+    <message>
+      <source>The script's next update replaces anything you change.</source>
+      <translation>脚本下次更新时，会覆盖你所做的任何更改。</translation>
     </message>
   </context>
   <context>
@@ -110168,6 +110196,18 @@ nvidia-smi 显示：{1}
       <source>{0} of {1} files are missing.</source>
       <translation>缺少 {0} 个文件（共 {1} 个）。</translation>
     </message>
+    <message>
+      <source>Scripts</source>
+      <translation>脚本</translation>
+    </message>
+    <message>
+      <source>New versions: {0}.</source>
+      <translation>新版本：{0}。</translation>
+    </message>
+    <message>
+      <source>These have something new to download:</source>
+      <translation>以下各项有新内容可下载：</translation>
+    </message>
   </context>
   <context>
     <name>DockTitleButtons</name>
@@ -111126,6 +111166,812 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>On average {0:.3f} away from the reference, at most {1:.3f} (at {2}), on a scale from 0 (black) to 1 (white).</source>
       <translation>与参考平均相差 {0:.3f}，最多相差 {1:.3f}（在{2}处），范围为 0（黑）到 1（白）。</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepos</name>
+    <message>
+      <source>Paste the address of a script repository first.</source>
+      <translation>请先粘贴脚本仓库的地址。</translation>
+    </message>
+    <message>
+      <source>{0} is not a .sri file.</source>
+      <translation>{0} 不是 .sri 文件。</translation>
+    </message>
+    <message>
+      <source>That is not a web address.</source>
+      <translation>这不是网址。</translation>
+    </message>
+    <message>
+      <source>Could not read {0}: {1}</source>
+      <translation>无法读取 {0}：{1}</translation>
+    </message>
+    <message>
+      <source>The address must start with https://</source>
+      <translation>地址必须以 https:// 开头</translation>
+    </message>
+    <message>
+      <source>Nothing was found at {0}</source>
+      <translation>在 {0} 未找到任何内容</translation>
+    </message>
+    <message>
+      <source>{0} answered with error {1}.</source>
+      <translation>{0} 返回错误 {1}。</translation>
+    </message>
+    <message>
+      <source>Could not reach {0}. Check your internet connection and the address.</source>
+      <translation>无法连接到 {0}。请检查网络连接和地址。</translation>
+    </message>
+    <message>
+      <source>Only for {0}</source>
+      <translation>仅适用于 {0}</translation>
+    </message>
+    <message>
+      <source>Needs SASpro {0} or newer</source>
+      <translation>需要 SASpro {0} 或更高版本</translation>
+    </message>
+    <message>
+      <source>"{0}" must be a list of names</source>
+      <translation>"{0}" 必须是名称列表</translation>
+    </message>
+    <message>
+      <source>the id must be 3 to 80 lowercase letters, digits, dots, dashes or underscores, such as yourname.scriptname</source>
+      <translation>ID 必须由 3 到 80 个小写字母、数字、点、连字符或下划线组成，例如 yourname.scriptname</translation>
+    </message>
+    <message>
+      <source>the version must be numbers with dots, such as 1.0 or 1.4.2</source>
+      <translation>版本号必须是用点分隔的数字，例如 1.0 或 1.4.2</translation>
+    </message>
+    <message>
+      <source>the path {0} is not allowed</source>
+      <translation>不允许使用路径 {0}</translation>
+    </message>
+    <message>
+      <source>the file name {0} is reserved</source>
+      <translation>文件名 {0} 是保留名称</translation>
+    </message>
+    <message>
+      <source>{0} is a program or compiled file; a package holds Python and data files only</source>
+      <translation>{0} 是程序或已编译的文件；软件包只能包含 Python 文件和数据文件</translation>
+    </message>
+    <message>
+      <source>a package entry is not a JSON object</source>
+      <translation>有一个软件包条目不是 JSON 对象</translation>
+    </message>
+    <message>
+      <source>"sha256" must be the zip's 64-character SHA-256</source>
+      <translation>"sha256" 必须是该 zip 的 SHA-256 值（64 个字符）</translation>
+    </message>
+    <message>
+      <source>"size" must be the zip's size in bytes</source>
+      <translation>"size" 必须是该 zip 的大小（以字节为单位）</translation>
+    </message>
+    <message>
+      <source>the zip is larger than {0} MB</source>
+      <translation>该 zip 大于 {0} MB</translation>
+    </message>
+    <message>
+      <source>"file" must be a file name or an https:// address</source>
+      <translation>"file" 必须是文件名或 https:// 地址</translation>
+    </message>
+    <message>
+      <source>"scripts" must name at least one .py file in the zip</source>
+      <translation>"scripts" 必须至少列出 zip 中的一个 .py 文件</translation>
+    </message>
+    <message>
+      <source>"scripts" must name .py files in the zip, not {0}</source>
+      <translation>"scripts" 必须列出 zip 中的 .py 文件，而不是 {0}</translation>
+    </message>
+    <message>
+      <source>"platforms" can hold windows, macos and linux</source>
+      <translation>"platforms" 只能包含 windows、macos 和 linux</translation>
+    </message>
+    <message>
+      <source>"min_saspro" must be a SASpro version, such as 2.3.9</source>
+      <translation>"min_saspro" 必须是 SASpro 版本号，例如 2.3.9</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file: it is not valid JSON (line {0}, column {1}).</source>
+      <translation>该文件不是 SASpro 仓库文件：它不是有效的 JSON（第 {0} 行，第 {1} 列）。</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file.</source>
+      <translation>该文件不是 SASpro 仓库文件。</translation>
+    </message>
+    <message>
+      <source>This repository was made for a newer SASpro. Update SASpro to use it.</source>
+      <translation>此仓库是为较新版本的 SASpro 制作的。请更新 SASpro 后再使用。</translation>
+    </message>
+    <message>
+      <source>the id is used twice</source>
+      <translation>该 ID 使用了两次</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}：{1}</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it (line {1}: {2})</source>
+      <translation>{0}：Python 无法读取（第 {1} 行：{2}）</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it ({1})</source>
+      <translation>{0}：Python 无法读取（{1}）</translation>
+    </message>
+    <message>
+      <source>{0} has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>{0} 中没有 run(ctx) 函数，而“脚本”菜单调用的正是它</translation>
+    </message>
+    <message>
+      <source>The package is not a zip file.</source>
+      <translation>该软件包不是 zip 文件。</translation>
+    </message>
+    <message>
+      <source>The package holds too much to unpack.</source>
+      <translation>软件包的内容过大，无法解压。</translation>
+    </message>
+    <message>
+      <source>The package was refused: {0}.</source>
+      <translation>软件包被拒绝：{0}。</translation>
+    </message>
+    <message>
+      <source>{0} is a link to another file</source>
+      <translation>{0} 是指向另一个文件的链接</translation>
+    </message>
+    <message>
+      <source>it is password-protected</source>
+      <translation>它受密码保护</translation>
+    </message>
+    <message>
+      <source>{0} is in it twice</source>
+      <translation>其中有两个 {0}</translation>
+    </message>
+    <message>
+      <source>The package can't be unpacked: {0}</source>
+      <translation>无法解压软件包：{0}</translation>
+    </message>
+    <message>
+      <source>{0} is named in the .sri file but is not in the zip</source>
+      <translation>.sri 文件中列出了 {0}，但 zip 中没有该文件</translation>
+    </message>
+    <message>
+      <source>{0} is stored with Git LFS, so its address holds a pointer and not the zip. Its creator needs to upload it as a normal file.</source>
+      <translation>{0} 是用 Git LFS 存储的，因此其地址提供的是指针文件，而不是 zip。需要由作者将其作为普通文件上传。</translation>
+    </message>
+    <message>
+      <source>{0} is not the file the repository describes (its SHA-256 or size differs), so it was not installed. If the creator has just uploaded it, try again in ten minutes.</source>
+      <translation>{0} 与仓库中描述的文件不符（SHA-256 或大小不同），因此未安装。如果作者刚刚上传了它，请十分钟后重试。</translation>
+    </message>
+    <message>
+      <source>{0}: {1}.</source>
+      <translation>{0}：{1}。</translation>
+    </message>
+    <message>
+      <source>{0} is already installed from {1}.</source>
+      <translation>{0} 已从 {1} 安装。</translation>
+    </message>
+    <message>
+      <source>{0} could not be written: {1}</source>
+      <translation>无法写入 {0}：{1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be removed: {1}</source>
+      <translation>无法移除 {0}：{1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be read: {1}</source>
+      <translation>无法读取 {0}：{1}</translation>
+    </message>
+    <message>
+      <source>a relative import (from . import ...)</source>
+      <translation>相对导入 (from . import ...)</translation>
+    </message>
+    <message>
+      <source>{0}, line {1}: "{2}" is a file in this package, so import it with {3}. Scripts by other people can have a file with the same name.</source>
+      <translation>{0}，第 {1} 行：“{2}”是此软件包中的文件，因此请用 {3} 导入。其他人的脚本可能有同名文件。</translation>
+    </message>
+    <message>
+      <source>{0} is there already but can't be read, so it was left alone. Fix or move it first.</source>
+      <translation>{0} 已存在但无法读取，因此未作改动。请先修复或移走它。</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} KB</source>
+      <translation>{0} KB</translation>
+    </message>
+    <message>
+      <source>Downloading {0} {1}…</source>
+      <translation>正在下载 {0} {1}…</translation>
+    </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>脚本仓库</translation>
+    </message>
+    <message>
+      <source>{0} is installed, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} 已安装，但 SASpro 无法加载它。错误信息见日志。</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include.</source>
+      <translation>它需要 {0}，但当前的 SASpro 中未包含。</translation>
+    </message>
+    <message>
+      <source>Older Copy Found</source>
+      <translation>发现旧副本</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder has its own copy of this script, {0}. With both, {1} is in the Scripts menu twice, and only the installed one gets updates.</source>
+      <translation>你的脚本文件夹中有此脚本的另一个副本 {0}。两者并存时，{1} 会在“脚本”菜单中出现两次，而且只有已安装的那个会获得更新。</translation>
+    </message>
+    <message>
+      <source>Move the Old Copy to the Trash</source>
+      <translation>将旧副本移到回收站</translation>
+    </message>
+    <message>
+      <source>You can still get it back from there.</source>
+      <translation>之后仍可从回收站恢复。</translation>
+    </message>
+    <message>
+      <source>Keep Both</source>
+      <translation>两者都保留</translation>
+    </message>
+    <message>
+      <source>{0} could not be moved to the trash.</source>
+      <translation>无法将 {0} 移到回收站。</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu now: {0}</source>
+      <translation>现已在“脚本”菜单中：{0}</translation>
+    </message>
+    <message>
+      <source>Install {0} {1} by {2}?</source>
+      <translation>安装 {0} {1}（作者：{2}）？</translation>
+    </message>
+    <message>
+      <source>Install {0} {1}?</source>
+      <translation>安装 {0} {1}？</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Install scripts only from people you trust.</source>
+      <translation>脚本是 Python 程序：凡是 SASpro 能在这台计算机上做的事，它都能做。只安装你信任的人提供的脚本。</translation>
+    </message>
+    <message>
+      <source>It is installed already, from a different repository: {0}. Installing replaces that one, and updates then come from this repository.</source>
+      <translation>它已从另一个仓库安装：{0}。继续安装将替换原来的脚本，之后的更新将来自此仓库。</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include, so it may not run.</source>
+      <translation>它需要 {0}，但当前的 SASpro 中未包含，因此可能无法运行。</translation>
+    </message>
+    <message>
+      <source>Install Script</source>
+      <translation>安装脚本</translation>
+    </message>
+    <message>
+      <source>Install Anyway</source>
+      <translation>仍要安装</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>安装</translation>
+    </message>
+    <message>
+      <source>Downloads {0} and adds it to the Scripts menu.</source>
+      <translation>下载（{0}）并添加到“脚本”菜单。</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>取消</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepositoriesDialog</name>
+    <message>
+      <source>Script Repositories</source>
+      <translation>脚本仓库</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>安装</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>取消</translation>
+    </message>
+    <message>
+      <source>Install scripts straight from the people who write them. SASpro looks for new versions when it starts, and you decide when to update.</source>
+      <translation>直接从脚本作者那里安装脚本。SASpro 会在启动时检查新版本，何时更新由你决定。</translation>
+    </message>
+    <message>
+      <source>Repository address, such as github.com/creator/scripts</source>
+      <translation>仓库地址，例如 github.com/creator/scripts</translation>
+    </message>
+    <message>
+      <source>Add Repository</source>
+      <translation>添加仓库</translation>
+    </message>
+    <message>
+      <source>Shows what the repository offers. Nothing is installed until you choose it.</source>
+      <translation>显示该仓库提供的脚本。在你选择之前，不会安装任何内容。</translation>
+    </message>
+    <message>
+      <source>Script</source>
+      <translation>脚本</translation>
+    </message>
+    <message>
+      <source>Version</source>
+      <translation>版本</translation>
+    </message>
+    <message>
+      <source>Status</source>
+      <translation>状态</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>移除</translation>
+    </message>
+    <message>
+      <source>Update All</source>
+      <translation>全部更新</translation>
+    </message>
+    <message>
+      <source>Check for Updates</source>
+      <translation>检查更新</translation>
+    </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>发布脚本...</translation>
+    </message>
+    <message>
+      <source>For creators: make the zip and the .sri file for your own repository</source>
+      <translation>面向作者：为你自己的仓库制作 zip 和 .sri 文件</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>关闭</translation>
+    </message>
+    <message>
+      <source>Updates available: {0}</source>
+      <translation>可用更新：{0}</translation>
+    </message>
+    <message>
+      <source>Your installed scripts are up to date.</source>
+      <translation>已安装的脚本都是最新的。</translation>
+    </message>
+    <message>
+      <source>Reading the repositories…</source>
+      <translation>正在读取仓库…</translation>
+    </message>
+    <message>
+      <source>Could not be read</source>
+      <translation>无法读取</translation>
+    </message>
+    <message>
+      <source>Installed: {0}</source>
+      <translation>已安装：{0}</translation>
+    </message>
+    <message>
+      <source>Installed from another repository</source>
+      <translation>已从另一个仓库安装</translation>
+    </message>
+    <message>
+      <source>Update available (you have {0})</source>
+      <translation>有可用更新（你的是 {0}）</translation>
+    </message>
+    <message>
+      <source>Not installed</source>
+      <translation>未安装</translation>
+    </message>
+    <message>
+      <source>No repositories yet. Paste the address a script's creator gave you above and click Add Repository.</source>
+      <translation>还没有仓库。请将脚本作者给你的地址粘贴到上方，然后点击“添加仓库”。</translation>
+    </message>
+    <message>
+      <source>By {0}</source>
+      <translation>作者：{0}</translation>
+    </message>
+    <message>
+      <source>What changed in {0}</source>
+      <translation>{0} 的更新内容</translation>
+    </message>
+    <message>
+      <source>Needs {0}, which this SASpro does not include.</source>
+      <translation>需要 {0}，但当前的 SASpro 中未包含。</translation>
+    </message>
+    <message>
+      <source>Uses PyTorch, which comes with hardware acceleration (Preferences &gt; Acceleration).</source>
+      <translation>使用 PyTorch，它随硬件加速一起安装（首选项 &gt; 加速）。</translation>
+    </message>
+    <message>
+      <source>The repository no longer lists this script. It keeps working, without updates.</source>
+      <translation>该仓库不再列出此脚本。脚本仍可使用，但不会再有更新。</translation>
+    </message>
+    <message>
+      <source>Left out, because its entry has a mistake: {0}</source>
+      <translation>已略过，因为其条目有错误：{0}</translation>
+    </message>
+    <message>
+      <source>Update</source>
+      <translation>更新</translation>
+    </message>
+    <message>
+      <source>Remove Repository</source>
+      <translation>移除仓库</translation>
+    </message>
+    <message>
+      <source>Update All ({0})</source>
+      <translation>全部更新 ({0})</translation>
+    </message>
+    <message>
+      <source>Paste the address of a script repository here.</source>
+      <translation>请在此处粘贴脚本仓库的地址。</translation>
+    </message>
+    <message>
+      <source>The repository was not added.
+
+{0}</source>
+      <translation>未添加该仓库。
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Added {0}. Choose a script and click Install.</source>
+      <translation>已添加 {0}。请选择一个脚本，然后点击“安装”。</translation>
+    </message>
+    <message>
+      <source>Downloading…</source>
+      <translation>正在下载…</translation>
+    </message>
+    <message>
+      <source>These installed scripts came from this repository, and are removed with it: {0}.</source>
+      <translation>以下已安装的脚本来自此仓库，将随仓库一起移除：{0}。</translation>
+    </message>
+    <message>
+      <source>Remove Repository and Scripts</source>
+      <translation>移除仓库和脚本</translation>
+    </message>
+    <message>
+      <source>You can add the repository again later.</source>
+      <translation>以后可以重新添加该仓库。</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>保留</translation>
+    </message>
+    <message>
+      <source>Remove {0} from SASpro?</source>
+      <translation>从 SASpro 中移除 {0}？</translation>
+    </message>
+    <message>
+      <source>The script saved a file of its own ({0}), such as its settings.</source>
+      <translation>该脚本保存了一个自己的文件（{0}），例如其设置。</translation>
+    </message>
+    <message>
+      <source>The script saved {0} files of its own ({1}), such as settings or models.</source>
+      <translation>该脚本保存了 {0} 个自己的文件（{1}），例如设置或模型。</translation>
+    </message>
+    <message>
+      <source>Remove, Keep Its Files</source>
+      <translation>移除，但保留其文件</translation>
+    </message>
+    <message>
+      <source>They are there again if you install the script again.</source>
+      <translation>再次安装该脚本后，这些文件仍可使用。</translation>
+    </message>
+    <message>
+      <source>Remove Everything</source>
+      <translation>全部移除</translation>
+    </message>
+    <message>
+      <source>This can't be undone.</source>
+      <translation>此操作无法撤销。</translation>
+    </message>
+    <message>
+      <source>Remove Script</source>
+      <translation>移除脚本</translation>
+    </message>
+    <message>
+      <source>You can install it again from its repository.</source>
+      <translation>可以从其仓库重新安装。</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptUpdatesDialog</name>
+    <message>
+      <source>Update All</source>
+      <translation>全部更新</translation>
+    </message>
+    <message>
+      <source>Script Updates</source>
+      <translation>脚本更新</translation>
+    </message>
+    <message>
+      <source>New versions of scripts you installed:</source>
+      <translation>你安装的脚本有新版本：</translation>
+    </message>
+    <message>
+      <source>{0}: {1} to {2}</source>
+      <translation>{0}：{1} → {2}</translation>
+    </message>
+    <message>
+      <source>Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>可随时在 脚本 &gt; 脚本仓库 中查看这些更新。</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>稍后</translation>
+    </message>
+    <message>
+      <source>Update {0} of {1}</source>
+      <translation>更新 {0} 个（共 {1} 个）</translation>
+    </message>
+  </context>
+  <context>
+    <name>PublishScriptsDialog</name>
+    <message>
+      <source>Close</source>
+      <translation>关闭</translation>
+    </message>
+    <message>
+      <source>Publish Scripts</source>
+      <translation>发布脚本</translation>
+    </message>
+    <message>
+      <source>Makes the two files that let people install your script and get your updates: a zip, and saspro.sri, which lists it. Put both in your GitHub repository, or on any https web site, and give people the address.</source>
+      <translation>制作两个文件，让其他人可以安装你的脚本并获取更新：一个 zip，以及列出该 zip 的 saspro.sri。将两个文件都放到你的 GitHub 仓库或任意 https 网站上，然后把地址告诉大家。</translation>
+    </message>
+    <message>
+      <source>1. Your script</source>
+      <translation>1. 你的脚本</translation>
+    </message>
+    <message>
+      <source>Choose Files...</source>
+      <translation>选择文件...</translation>
+    </message>
+    <message>
+      <source>Choose Folder...</source>
+      <translation>选择文件夹...</translation>
+    </message>
+    <message>
+      <source>Everything in the folder goes in the zip, subfolders included.</source>
+      <translation>文件夹中的所有内容都会放入 zip，包括子文件夹。</translation>
+    </message>
+    <message>
+      <source>Read Again</source>
+      <translation>重新读取</translation>
+    </message>
+    <message>
+      <source>Reads the files again after you change them.</source>
+      <translation>更改文件后，重新读取这些文件。</translation>
+    </message>
+    <message>
+      <source>File in the zip</source>
+      <translation>zip 中的文件</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu</source>
+      <translation>显示在“脚本”菜单中</translation>
+    </message>
+    <message>
+      <source>2. About this version</source>
+      <translation>2. 关于此版本</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>名称：</translation>
+    </message>
+    <message>
+      <source>Version:</source>
+      <translation>版本：</translation>
+    </message>
+    <message>
+      <source>People see this when the update is offered.</source>
+      <translation>提示更新时，用户会看到此内容。</translation>
+    </message>
+    <message>
+      <source>What changed:</source>
+      <translation>更新内容：</translation>
+    </message>
+    <message>
+      <source>What the script does, in a sentence or two.</source>
+      <translation>用一两句话说明脚本的功能。</translation>
+    </message>
+    <message>
+      <source>Description:</source>
+      <translation>描述：</translation>
+    </message>
+    <message>
+      <source>How SASpro knows an update belongs to this script. Never change it later.</source>
+      <translation>SASpro 靠它判断更新是否属于此脚本。以后切勿更改。</translation>
+    </message>
+    <message>
+      <source>Package id:</source>
+      <translation>软件包 ID：</translation>
+    </message>
+    <message>
+      <source>The Python modules the script imports, filled in from your files. SASpro tells people before they install if theirs lacks one.</source>
+      <translation>脚本导入的 Python 模块，根据你的文件自动填写。如果用户的 SASpro 缺少其中某个模块，会在安装前告知用户。</translation>
+    </message>
+    <message>
+      <source>Python modules:</source>
+      <translation>Python 模块：</translation>
+    </message>
+    <message>
+      <source>People with an older SASpro are not offered this version.</source>
+      <translation>不会向使用更早版本 SASpro 的用户提供此版本。</translation>
+    </message>
+    <message>
+      <source>Oldest SASpro version:</source>
+      <translation>最低 SASpro 版本：</translation>
+    </message>
+    <message>
+      <source>Works on:</source>
+      <translation>适用系统：</translation>
+    </message>
+    <message>
+      <source>3. Your repository</source>
+      <translation>3. 你的仓库</translation>
+    </message>
+    <message>
+      <source>The folder you upload from, such as your copy of the GitHub repository</source>
+      <translation>你用来上传的文件夹，例如 GitHub 仓库的本地副本</translation>
+    </message>
+    <message>
+      <source>Browse...</source>
+      <translation>浏览...</translation>
+    </message>
+    <message>
+      <source>Folder:</source>
+      <translation>文件夹：</translation>
+    </message>
+    <message>
+      <source>Such as Neven's Scripts</source>
+      <translation>例如 Neven 的脚本</translation>
+    </message>
+    <message>
+      <source>Repository name:</source>
+      <translation>仓库名称：</translation>
+    </message>
+    <message>
+      <source>Your name:</source>
+      <translation>你的名字：</translation>
+    </message>
+    <message>
+      <source>https:// (optional)</source>
+      <translation>https://（可选）</translation>
+    </message>
+    <message>
+      <source>Web page:</source>
+      <translation>网页：</translation>
+    </message>
+    <message>
+      <source>Create Files</source>
+      <translation>创建文件</translation>
+    </message>
+    <message>
+      <source>Choose Files</source>
+      <translation>选择文件</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Python 脚本 (*.py)</translation>
+    </message>
+    <message>
+      <source>All files (*)</source>
+      <translation>所有文件 (*)</translation>
+    </message>
+    <message>
+      <source>Choose Folder</source>
+      <translation>选择文件夹</translation>
+    </message>
+    <message>
+      <source>None of these files has a run(ctx) function, which is what the Scripts menu calls.</source>
+      <translation>这些文件中都没有 run(ctx) 函数，而“脚本”菜单调用的正是它。</translation>
+    </message>
+    <message>
+      <source>Your files import {0}, which SASpro does not include. If it is one of your own files, add it; if not, people without it can't run the script.</source>
+      <translation>你的文件导入了 {0}，但 SASpro 中未包含。如果它是你自己的文件，请将其添加进来；如果不是，没有它的用户将无法运行此脚本。</translation>
+    </message>
+    <message>
+      <source>In your repository now: {0}</source>
+      <translation>仓库中的当前版本：{0}</translation>
+    </message>
+    <message>
+      <source>Repository Folder</source>
+      <translation>仓库文件夹</translation>
+    </message>
+    <message>
+      <source>Choose your script first.</source>
+      <translation>请先选择你的脚本。</translation>
+    </message>
+    <message>
+      <source>Tick at least one script for the Scripts menu.</source>
+      <translation>请至少勾选一个要显示在“脚本”菜单中的脚本。</translation>
+    </message>
+    <message>
+      <source>Give the script a name.</source>
+      <translation>请为脚本命名。</translation>
+    </message>
+    <message>
+      <source>Type a version, such as 1.0 or 1.4.2.</source>
+      <translation>请输入版本号，例如 1.0 或 1.4.2。</translation>
+    </message>
+    <message>
+      <source>Type a SASpro version, such as {0}, or leave it empty.</source>
+      <translation>请输入 SASpro 版本号，例如 {0}，或留空。</translation>
+    </message>
+    <message>
+      <source>Tick at least one system.</source>
+      <translation>请至少勾选一个系统。</translation>
+    </message>
+    <message>
+      <source>Choose the folder to put the two files in.</source>
+      <translation>请选择用于存放这两个文件的文件夹。</translation>
+    </message>
+    <message>
+      <source>Give your repository a name. People see it in their list.</source>
+      <translation>请为你的仓库命名。用户会在列表中看到该名称。</translation>
+    </message>
+    <message>
+      <source>A web page must start with https://</source>
+      <translation>网页地址必须以 https:// 开头</translation>
+    </message>
+    <message>
+      <source>Your repository already has version {0}, and {1} is not newer. People are only offered an update when the version goes up.</source>
+      <translation>你的仓库中已有版本 {0}，而 {1} 并不比它新。只有版本号升高时，用户才会收到更新提示。</translation>
+    </message>
+    <message>
+      <source>Replace It Anyway</source>
+      <translation>仍要替换</translation>
+    </message>
+    <message>
+      <source>Only if you have not uploaded version {0} yet.</source>
+      <translation>仅适用于你尚未上传版本 {0} 的情况。</translation>
+    </message>
+    <message>
+      <source>Change the Version</source>
+      <translation>更改版本</translation>
+    </message>
+    <message>
+      <source>The files were not made.
+
+{0}</source>
+      <translation>未创建文件。
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Made {0} and {1} in
+{2}
+
+Upload both to your repository. People who have the script are offered this version the next time SASpro starts. New people add your repository by its address, such as github.com/yourname/scripts.</source>
+      <translation>已创建 {0} 和 {1}，位于
+{2}
+
+请将两个文件都上传到你的仓库。已有该脚本的用户会在下次启动 SASpro 时收到此版本的更新提示。新用户可通过地址添加你的仓库，例如 github.com/yourname/scripts。</translation>
+    </message>
+    <message>
+      <source>Open Folder</source>
+      <translation>打开文件夹</translation>
+    </message>
+    <message>
+      <source>Shows the two files to upload.</source>
+      <translation>显示要上传的两个文件。</translation>
+    </message>
+    <message>
+      <source>Test on This Computer</source>
+      <translation>在这台计算机上测试</translation>
+    </message>
+    <message>
+      <source>Installs the zip here, the way other people will get it.</source>
+      <translation>在本机安装该 zip，方式与其他用户安装时相同。</translation>
     </message>
   </context>
 </TS>

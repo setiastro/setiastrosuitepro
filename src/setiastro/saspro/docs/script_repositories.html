@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { background:#1b1b1b; color:#dcdcdc; font-family:"Segoe UI",sans-serif;
+         font-size:13px; line-height:1.55; margin:18px; }
+  h1 { color:#3dbf9f; font-size:21px; margin:0 0 4px 0; }
+  h2 { color:#3dbf9f; font-size:16px; margin:22px 0 6px 0;
+       border-bottom:1px solid #333; padding-bottom:3px; }
+  h3 { color:#8fd7c6; font-size:14px; margin:14px 0 4px 0; }
+  p, li, td, th { color:#dcdcdc; }
+  b, strong { color:#ffffff; }
+  code { background:#2a2a2a; color:#9fe0cf; padding:1px 4px; border-radius:3px;
+         font-family:Consolas,"DejaVu Sans Mono",monospace; }
+  .eq { background:#141414; border:1px solid #333; border-left:3px solid #3dbf9f;
+        padding:9px 13px; margin:9px 0; color:#e6e6e6;
+        font-family:Consolas,"DejaVu Sans Mono",monospace; font-size:13px;
+        white-space:pre-wrap; }
+  ul { margin:4px 0; } li { margin:3px 0; }
+  table { border-collapse:collapse; margin:8px 0; }
+  th, td { border:1px solid #333; padding:5px 10px; text-align:left; vertical-align:top; }
+  th { background:#262626; color:#3dbf9f; }
+  .sub { color:#9a9a9a; font-size:12px; margin-top:0; }
+  .tip { background:#20302c; border-left:3px solid #3dbf9f; padding:8px 12px;
+         margin:10px 0; color:#cfe8e0; }
+  .warn { background:#302820; border-left:3px solid #d4a037; padding:8px 12px;
+          margin:10px 0; color:#e8d9b8; }
+  .workflow { background:#17202a; border:1px solid #2c4860; border-left:3px solid #4aa0d4;
+              padding:8px 12px; margin:10px 0; color:#cde3f0; }
+</style>
+</head>
+<body>
+
+<h1>Script Repositories</h1>
+<p class="sub">Scripts &amp; Workflows &rarr; Scripts &rarr; Script Repositories&hellip; Install scripts straight from the people who write them, and get their updates. If you write scripts yourself, see <i>Publishing Scripts (.sri Files)</i>.</p>
+
+<div class="workflow"><b>In short</b><br>
+Paste the address a script's creator gave you, click <b>Add Repository</b>, pick a script and click <b>Install</b>. It appears in the Scripts menu straight away. When the creator publishes a new version, SASpro offers it the next time it starts.<br>
+To try it, add <code>setiastro/saspro-scripts</code> and install <b>Roman Space Telescope Data</b>.
+</div>
+
+<h2>Adding a repository</h2>
+<p>A repository is a place on the internet where one creator keeps their scripts, usually on GitHub. Any of these work as its address:</p>
+<ul>
+<li>the GitHub page, <code>https://github.com/setiastro/saspro-scripts</code></li>
+<li>just the owner and name, <code>setiastro/saspro-scripts</code></li>
+<li>a GitLab page, or a folder on any web site that uses <code>https://</code></li>
+<li>the full address of the <code>.sri</code> file</li>
+<li>a <code>.sri</code> file on your own computer</li>
+</ul>
+<p>Adding a repository only shows what it offers. Nothing is installed until you choose it.</p>
+
+<h2>Installing</h2>
+<p>Select a script to read what it does and what changed in its latest version, then click <b>Install</b>. The script goes into the Scripts menu, and you can pin it to the canvas or use it in workflows and bundles like any other script.</p>
+<div class="warn"><b>Install scripts only from people you trust.</b> A script is a Python program and can do anything SASpro can do on your computer. SASpro checks that the download is exactly the file the creator listed, but nobody at SetiAstro reviews other people's scripts.</div>
+<ul>
+<li>If you already have a loose copy of the same script in your Scripts folder, SASpro offers to move it to the trash, so the menu doesn't show it twice.</li>
+<li><b>Needs &hellip;, which this SASpro does not include</b> means the script uses a Python module that SASpro doesn't have. It may not run; ask its creator.</li>
+<li><b>Only for macOS</b>, or <b>Needs SASpro 2.4 or newer</b>, means its creator set that limit. Install is greyed out.</li>
+</ul>
+
+<h2>Updates</h2>
+<ul>
+<li>At startup SASpro looks at the repositories you installed something from. If there are new versions, a list shows what changed. Untick what you don't want and click <b>Update All</b>, or click <b>Later</b>; the same versions are not offered again at startup.</li>
+<li><b>Script Repositories</b> shows available updates any time, and <b>Check for Updates</b> there looks again. <b>Help &rarr; Check for Updates</b> includes scripts too.</li>
+<li>Nothing is ever updated without a click. To stop the check at startup, turn off update checks in <b>Preferences</b>.</li>
+<li>Pinned icons and workflows keep working after an update. So do files the script saved in its own folder, such as models it downloaded.</li>
+<li>An update replaces the creator's files. If you want to change a script, save your own copy under another name in your Scripts folder.</li>
+</ul>
+
+<h2>Removing</h2>
+<p>Select a script and click <b>Remove</b>. If it saved files of its own, you choose whether to keep them. Select a repository and click <b>Remove Repository</b> to take it off the list, along with the scripts you installed from it.</p>
+
+<h2>If something goes wrong</h2>
+<table>
+<tr><th>Message</th><th>What to do</th></tr>
+<tr><td>Nothing was found at &hellip;</td><td>Check the address. The repository may be private, or may not hold SASpro scripts: it needs a file named <code>saspro.sri</code>.</td></tr>
+<tr><td>&hellip; is not the file the repository describes</td><td>The download differs from what the creator listed, so it was not installed. If they have just uploaded a new version, try again in ten minutes. If it keeps happening, tell them.</td></tr>
+<tr><td>&hellip; is installed, but SASpro could not load it</td><td>The script has an error on your computer. The details are in the log; send them to its creator.</td></tr>
+<tr><td>Could not be read</td><td>The repository can't be reached right now, or its file has a mistake. Scripts you installed from it keep working.</td></tr>
+</table>
+
+<h2>Where things are</h2>
+<p>Installed scripts are in the <code>script_packages</code> folder, next to your own <code>scripts</code> folder:</p>
+<ul>
+<li>Windows: <code>%LOCALAPPDATA%\SASpro\script_packages</code></li>
+<li>macOS: <code>~/Library/Application Support/SASpro/script_packages</code></li>
+<li>Linux: <code>~/.local/share/SASpro/script_packages</code></li>
+</ul>
+
+</body>
+</html>

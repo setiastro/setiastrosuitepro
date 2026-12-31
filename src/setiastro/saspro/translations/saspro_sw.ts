@@ -5435,6 +5435,22 @@ Funga baadhi ya picha kisha ujaribu tena.</translation>
       <source>JPEG XL (.jxl)</source>
       <translation>JPEG XL (.jxl)</translation>
     </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>Chapisha Hati...</translation>
+    </message>
+    <message>
+      <source>Script Repositories...</source>
+      <translation>Hazina za Hati...</translation>
+    </message>
+    <message>
+      <source>Install scripts from their creators' repositories and keep them up to date</source>
+      <translation>Sakinisha hati kutoka kwenye hazina za watayarishi wake na uendelee kuzisasisha</translation>
+    </message>
+    <message>
+      <source>Make the zip and the .sri file that let other people install and update your script</source>
+      <translation>Unda zip na faili la .sri zinazowawezesha watu wengine kusakinisha na kusasisha hati yako</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -58764,6 +58780,14 @@ Idondoshe moja kwa moja kwenye picha kuitumia bila dirisha.</translation>
       <source>Preferences</source>
       <translation>Mapendeleo</translation>
     </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>Hazina za Hati</translation>
+    </message>
+    <message>
+      <source>Publishing Scripts (.sri Files)</source>
+      <translation>Kuchapisha Hati (Faili za .sri)</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -81399,6 +81423,10 @@ Zilikuwepo tayari:
     <message>
       <source>{0}: {1}</source>
       <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>The script's next update replaces anything you change.</source>
+      <translation>Sasisho linalofuata la hati litafuta mabadiliko yoyote utakayofanya.</translation>
     </message>
   </context>
   <context>
@@ -110626,6 +110654,18 @@ Ili kutumia CPU badala yake, fungua Mipangilio &gt; Mapendeleo, weka Upendeleo c
       <source>{0} of {1} files are missing.</source>
       <translation>Faili {0} kati ya {1} zinakosekana.</translation>
     </message>
+    <message>
+      <source>Scripts</source>
+      <translation>Hati</translation>
+    </message>
+    <message>
+      <source>New versions: {0}.</source>
+      <translation>Matoleo mapya: {0}.</translation>
+    </message>
+    <message>
+      <source>These have something new to download:</source>
+      <translation>Hizi zina kitu kipya cha kupakua:</translation>
+    </message>
   </context>
   <context>
     <name>DockTitleButtons</name>
@@ -111584,6 +111624,812 @@ Flux sawa kwa kila mstari — flux sawa ya mstari wa utoaji kupitia kila kichuji
     <message>
       <source>On average {0:.3f} away from the reference, at most {1:.3f} (at {2}), on a scale from 0 (black) to 1 (white).</source>
       <translation>Tofauti na marejeo ni {0:.3f} kwa wastani, na kubwa zaidi ni {1:.3f} (kwenye {2}), kwa kipimo cha 0 (nyeusi) hadi 1 (nyeupe).</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepos</name>
+    <message>
+      <source>Paste the address of a script repository first.</source>
+      <translation>Bandika kwanza anwani ya hazina ya hati.</translation>
+    </message>
+    <message>
+      <source>{0} is not a .sri file.</source>
+      <translation>{0} si faili la .sri.</translation>
+    </message>
+    <message>
+      <source>That is not a web address.</source>
+      <translation>Hiyo si anwani ya wavuti.</translation>
+    </message>
+    <message>
+      <source>Could not read {0}: {1}</source>
+      <translation>Haikuweza kusoma {0}: {1}</translation>
+    </message>
+    <message>
+      <source>The address must start with https://</source>
+      <translation>Anwani lazima ianze na https://</translation>
+    </message>
+    <message>
+      <source>Nothing was found at {0}</source>
+      <translation>Hakuna kilichopatikana kwenye {0}</translation>
+    </message>
+    <message>
+      <source>{0} answered with error {1}.</source>
+      <translation>{0} imejibu kwa hitilafu {1}.</translation>
+    </message>
+    <message>
+      <source>Could not reach {0}. Check your internet connection and the address.</source>
+      <translation>Haikuweza kufikia {0}. Angalia muunganisho wako wa intaneti na anwani.</translation>
+    </message>
+    <message>
+      <source>Only for {0}</source>
+      <translation>Kwa {0} tu</translation>
+    </message>
+    <message>
+      <source>Needs SASpro {0} or newer</source>
+      <translation>Inahitaji SASpro {0} au mpya zaidi</translation>
+    </message>
+    <message>
+      <source>"{0}" must be a list of names</source>
+      <translation>"{0}" lazima iwe orodha ya majina</translation>
+    </message>
+    <message>
+      <source>the id must be 3 to 80 lowercase letters, digits, dots, dashes or underscores, such as yourname.scriptname</source>
+      <translation>kitambulisho lazima kiwe na herufi 3 hadi 80: herufi ndogo, tarakimu, nukta, vistari au vistari vya chini, kama vile yourname.scriptname</translation>
+    </message>
+    <message>
+      <source>the version must be numbers with dots, such as 1.0 or 1.4.2</source>
+      <translation>toleo lazima liwe nambari zenye nukta, kama vile 1.0 au 1.4.2</translation>
+    </message>
+    <message>
+      <source>the path {0} is not allowed</source>
+      <translation>njia {0} hairuhusiwi</translation>
+    </message>
+    <message>
+      <source>the file name {0} is reserved</source>
+      <translation>jina la faili {0} limetengwa kwa matumizi maalum</translation>
+    </message>
+    <message>
+      <source>{0} is a program or compiled file; a package holds Python and data files only</source>
+      <translation>{0} ni programu au faili lililokompailiwa; kifurushi huwa na faili za Python na za data tu</translation>
+    </message>
+    <message>
+      <source>a package entry is not a JSON object</source>
+      <translation>ingizo la kifurushi si objekti ya JSON</translation>
+    </message>
+    <message>
+      <source>"sha256" must be the zip's 64-character SHA-256</source>
+      <translation>"sha256" lazima iwe SHA-256 ya zip, yenye herufi 64</translation>
+    </message>
+    <message>
+      <source>"size" must be the zip's size in bytes</source>
+      <translation>"size" lazima iwe ukubwa wa zip kwa baiti</translation>
+    </message>
+    <message>
+      <source>the zip is larger than {0} MB</source>
+      <translation>zip ni kubwa kuliko {0} MB</translation>
+    </message>
+    <message>
+      <source>"file" must be a file name or an https:// address</source>
+      <translation>"file" lazima iwe jina la faili au anwani ya https://</translation>
+    </message>
+    <message>
+      <source>"scripts" must name at least one .py file in the zip</source>
+      <translation>"scripts" lazima itaje angalau faili moja la .py lililo kwenye zip</translation>
+    </message>
+    <message>
+      <source>"scripts" must name .py files in the zip, not {0}</source>
+      <translation>"scripts" lazima itaje faili za .py zilizo kwenye zip, si {0}</translation>
+    </message>
+    <message>
+      <source>"platforms" can hold windows, macos and linux</source>
+      <translation>"platforms" inaweza kuwa na windows, macos na linux</translation>
+    </message>
+    <message>
+      <source>"min_saspro" must be a SASpro version, such as 2.3.9</source>
+      <translation>"min_saspro" lazima iwe toleo la SASpro, kama vile 2.3.9</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file: it is not valid JSON (line {0}, column {1}).</source>
+      <translation>Faili hilo si faili la hazina ya SASpro: si JSON sahihi (mstari {0}, safu wima {1}).</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file.</source>
+      <translation>Faili hilo si faili la hazina ya SASpro.</translation>
+    </message>
+    <message>
+      <source>This repository was made for a newer SASpro. Update SASpro to use it.</source>
+      <translation>Hazina hii imetengenezwa kwa SASpro mpya zaidi. Sasisha SASpro ili uitumie.</translation>
+    </message>
+    <message>
+      <source>the id is used twice</source>
+      <translation>kitambulisho kimetumika mara mbili</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it (line {1}: {2})</source>
+      <translation>{0}: Python haiwezi kuisoma (mstari {1}: {2})</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it ({1})</source>
+      <translation>{0}: Python haiwezi kuisoma ({1})</translation>
+    </message>
+    <message>
+      <source>{0} has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>{0} haina kitendakazi run(ctx), ambacho ndicho menyu ya Hati huita</translation>
+    </message>
+    <message>
+      <source>The package is not a zip file.</source>
+      <translation>Kifurushi si faili la zip.</translation>
+    </message>
+    <message>
+      <source>The package holds too much to unpack.</source>
+      <translation>Kifurushi kina vitu vingi mno, hakiwezi kufunguliwa.</translation>
+    </message>
+    <message>
+      <source>The package was refused: {0}.</source>
+      <translation>Kifurushi kimekataliwa: {0}.</translation>
+    </message>
+    <message>
+      <source>{0} is a link to another file</source>
+      <translation>{0} ni kiungo cha faili lingine</translation>
+    </message>
+    <message>
+      <source>it is password-protected</source>
+      <translation>kimelindwa kwa nenosiri</translation>
+    </message>
+    <message>
+      <source>{0} is in it twice</source>
+      <translation>{0} imo ndani yake mara mbili</translation>
+    </message>
+    <message>
+      <source>The package can't be unpacked: {0}</source>
+      <translation>Kifurushi hakiwezi kufunguliwa: {0}</translation>
+    </message>
+    <message>
+      <source>{0} is named in the .sri file but is not in the zip</source>
+      <translation>{0} imetajwa kwenye faili la .sri lakini haimo kwenye zip</translation>
+    </message>
+    <message>
+      <source>{0} is stored with Git LFS, so its address holds a pointer and not the zip. Its creator needs to upload it as a normal file.</source>
+      <translation>{0} imehifadhiwa kwa Git LFS, kwa hiyo anwani yake ina kielekezi tu, si zip yenyewe. Mtayarishi wake anahitaji kuipakia kama faili la kawaida.</translation>
+    </message>
+    <message>
+      <source>{0} is not the file the repository describes (its SHA-256 or size differs), so it was not installed. If the creator has just uploaded it, try again in ten minutes.</source>
+      <translation>{0} si faili linaloelezwa na hazina (SHA-256 au ukubwa wake ni tofauti), kwa hiyo halikusakinishwa. Ikiwa mtayarishi amelipakia sasa hivi, jaribu tena baada ya dakika kumi.</translation>
+    </message>
+    <message>
+      <source>{0}: {1}.</source>
+      <translation>{0}: {1}.</translation>
+    </message>
+    <message>
+      <source>{0} is already installed from {1}.</source>
+      <translation>{0} tayari imesakinishwa kutoka {1}.</translation>
+    </message>
+    <message>
+      <source>{0} could not be written: {1}</source>
+      <translation>Haikuweza kuandika {0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be removed: {1}</source>
+      <translation>Haikuweza kuondoa {0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be read: {1}</source>
+      <translation>Haikuweza kusoma {0}: {1}</translation>
+    </message>
+    <message>
+      <source>a relative import (from . import ...)</source>
+      <translation>uingizaji husianishi (from . import ...)</translation>
+    </message>
+    <message>
+      <source>{0}, line {1}: "{2}" is a file in this package, so import it with {3}. Scripts by other people can have a file with the same name.</source>
+      <translation>{0}, mstari {1}: "{2}" ni faili lililo kwenye kifurushi hiki, kwa hiyo liingize kwa {3}. Hati za watu wengine zinaweza kuwa na faili lenye jina hilo hilo.</translation>
+    </message>
+    <message>
+      <source>{0} is there already but can't be read, so it was left alone. Fix or move it first.</source>
+      <translation>{0} tayari ipo lakini haiwezi kusomwa, kwa hiyo imeachwa jinsi ilivyo. Irekebishe au ihamishe kwanza.</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} KB</source>
+      <translation>{0} KB</translation>
+    </message>
+    <message>
+      <source>Downloading {0} {1}…</source>
+      <translation>Inapakua {0} {1}…</translation>
+    </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>Hazina za Hati</translation>
+    </message>
+    <message>
+      <source>{0} is installed, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} imesakinishwa, lakini SASpro haikuweza kuipakia. Hitilafu iko kwenye kumbukumbu.</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include.</source>
+      <translation>Inahitaji {0}, ambayo haimo kwenye SASpro hii.</translation>
+    </message>
+    <message>
+      <source>Older Copy Found</source>
+      <translation>Nakala ya Zamani Imepatikana</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder has its own copy of this script, {0}. With both, {1} is in the Scripts menu twice, and only the installed one gets updates.</source>
+      <translation>Folda yako ya hati ina nakala yake ya hati hii, {0}. Zikiwepo zote mbili, {1} itaonekana mara mbili kwenye menyu ya Hati, na ni ile iliyosakinishwa tu inayopata masasisho.</translation>
+    </message>
+    <message>
+      <source>Move the Old Copy to the Trash</source>
+      <translation>Hamishia Nakala ya Zamani kwenye Tupio</translation>
+    </message>
+    <message>
+      <source>You can still get it back from there.</source>
+      <translation>Bado unaweza kuirejesha kutoka huko.</translation>
+    </message>
+    <message>
+      <source>Keep Both</source>
+      <translation>Baki na Zote</translation>
+    </message>
+    <message>
+      <source>{0} could not be moved to the trash.</source>
+      <translation>Haikuweza kuhamishia {0} kwenye tupio.</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu now: {0}</source>
+      <translation>Sasa kwenye menyu ya Hati: {0}</translation>
+    </message>
+    <message>
+      <source>Install {0} {1} by {2}?</source>
+      <translation>Sakinisha {0} {1} iliyoandikwa na {2}?</translation>
+    </message>
+    <message>
+      <source>Install {0} {1}?</source>
+      <translation>Sakinisha {0} {1}?</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Install scripts only from people you trust.</source>
+      <translation>Hati ni programu ya Python: inaweza kufanya chochote ambacho SASpro inaweza kufanya kwenye kompyuta hii. Sakinisha hati kutoka kwa watu unaowaamini tu.</translation>
+    </message>
+    <message>
+      <source>It is installed already, from a different repository: {0}. Installing replaces that one, and updates then come from this repository.</source>
+      <translation>Tayari imesakinishwa, kutoka hazina tofauti: {0}. Kusakinisha kutaibadilisha, na masasisho yatatoka kwenye hazina hii.</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include, so it may not run.</source>
+      <translation>Inahitaji {0}, ambayo haimo kwenye SASpro hii, kwa hiyo huenda isifanye kazi.</translation>
+    </message>
+    <message>
+      <source>Install Script</source>
+      <translation>Sakinisha Hati</translation>
+    </message>
+    <message>
+      <source>Install Anyway</source>
+      <translation>Sakinisha Hata Hivyo</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>Sakinisha</translation>
+    </message>
+    <message>
+      <source>Downloads {0} and adds it to the Scripts menu.</source>
+      <translation>Inapakua {0} na kuongeza hati kwenye menyu ya Hati.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepositoriesDialog</name>
+    <message>
+      <source>Script Repositories</source>
+      <translation>Hazina za Hati</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>Sakinisha</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>Install scripts straight from the people who write them. SASpro looks for new versions when it starts, and you decide when to update.</source>
+      <translation>Sakinisha hati moja kwa moja kutoka kwa watu wanaoziandika. SASpro hutafuta matoleo mapya inapoanza, na wewe unaamua wakati wa kusasisha.</translation>
+    </message>
+    <message>
+      <source>Repository address, such as github.com/creator/scripts</source>
+      <translation>Anwani ya hazina, kama vile github.com/creator/scripts</translation>
+    </message>
+    <message>
+      <source>Add Repository</source>
+      <translation>Ongeza Hazina</translation>
+    </message>
+    <message>
+      <source>Shows what the repository offers. Nothing is installed until you choose it.</source>
+      <translation>Inaonyesha kilichomo kwenye hazina. Hakuna kinachosakinishwa hadi ukichague.</translation>
+    </message>
+    <message>
+      <source>Script</source>
+      <translation>Hati</translation>
+    </message>
+    <message>
+      <source>Version</source>
+      <translation>Toleo</translation>
+    </message>
+    <message>
+      <source>Status</source>
+      <translation>Hali</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>Ondoa</translation>
+    </message>
+    <message>
+      <source>Update All</source>
+      <translation>Sasisha Zote</translation>
+    </message>
+    <message>
+      <source>Check for Updates</source>
+      <translation>Angalia Masasisho</translation>
+    </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>Chapisha Hati...</translation>
+    </message>
+    <message>
+      <source>For creators: make the zip and the .sri file for your own repository</source>
+      <translation>Kwa watayarishi: unda zip na faili la .sri kwa ajili ya hazina yako mwenyewe</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Funga</translation>
+    </message>
+    <message>
+      <source>Updates available: {0}</source>
+      <translation>Masasisho yanayopatikana: {0}</translation>
+    </message>
+    <message>
+      <source>Your installed scripts are up to date.</source>
+      <translation>Hati zako zilizosakinishwa ziko kisasa.</translation>
+    </message>
+    <message>
+      <source>Reading the repositories…</source>
+      <translation>Inasoma hazina…</translation>
+    </message>
+    <message>
+      <source>Could not be read</source>
+      <translation>Haikuweza kusomwa</translation>
+    </message>
+    <message>
+      <source>Installed: {0}</source>
+      <translation>Imesakinishwa: {0}</translation>
+    </message>
+    <message>
+      <source>Installed from another repository</source>
+      <translation>Imesakinishwa kutoka hazina nyingine</translation>
+    </message>
+    <message>
+      <source>Update available (you have {0})</source>
+      <translation>Sasisho linapatikana (una {0})</translation>
+    </message>
+    <message>
+      <source>Not installed</source>
+      <translation>Haijasakinishwa</translation>
+    </message>
+    <message>
+      <source>No repositories yet. Paste the address a script's creator gave you above and click Add Repository.</source>
+      <translation>Bado hakuna hazina. Bandika hapo juu anwani uliyopewa na mtayarishi wa hati, kisha ubofye Ongeza Hazina.</translation>
+    </message>
+    <message>
+      <source>By {0}</source>
+      <translation>Na {0}</translation>
+    </message>
+    <message>
+      <source>What changed in {0}</source>
+      <translation>Kilichobadilika katika {0}</translation>
+    </message>
+    <message>
+      <source>Needs {0}, which this SASpro does not include.</source>
+      <translation>Inahitaji {0}, ambayo haimo kwenye SASpro hii.</translation>
+    </message>
+    <message>
+      <source>Uses PyTorch, which comes with hardware acceleration (Preferences &gt; Acceleration).</source>
+      <translation>Inatumia PyTorch, ambayo huja na uharakishaji wa maunzi (Mapendeleo &gt; Uharakishaji).</translation>
+    </message>
+    <message>
+      <source>The repository no longer lists this script. It keeps working, without updates.</source>
+      <translation>Hazina haiorodheshi tena hati hii. Itaendelea kufanya kazi, bila masasisho.</translation>
+    </message>
+    <message>
+      <source>Left out, because its entry has a mistake: {0}</source>
+      <translation>Imeachwa nje, kwa sababu ingizo lake lina kosa: {0}</translation>
+    </message>
+    <message>
+      <source>Update</source>
+      <translation>Sasisha</translation>
+    </message>
+    <message>
+      <source>Remove Repository</source>
+      <translation>Ondoa Hazina</translation>
+    </message>
+    <message>
+      <source>Update All ({0})</source>
+      <translation>Sasisha Zote ({0})</translation>
+    </message>
+    <message>
+      <source>Paste the address of a script repository here.</source>
+      <translation>Bandika hapa anwani ya hazina ya hati.</translation>
+    </message>
+    <message>
+      <source>The repository was not added.
+
+{0}</source>
+      <translation>Hazina haikuongezwa.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Added {0}. Choose a script and click Install.</source>
+      <translation>{0} imeongezwa. Chagua hati, kisha ubofye Sakinisha.</translation>
+    </message>
+    <message>
+      <source>Downloading…</source>
+      <translation>Inapakua…</translation>
+    </message>
+    <message>
+      <source>These installed scripts came from this repository, and are removed with it: {0}.</source>
+      <translation>Hati hizi zilizosakinishwa zilitoka kwenye hazina hii, na zitaondolewa pamoja nayo: {0}.</translation>
+    </message>
+    <message>
+      <source>Remove Repository and Scripts</source>
+      <translation>Ondoa Hazina na Hati</translation>
+    </message>
+    <message>
+      <source>You can add the repository again later.</source>
+      <translation>Unaweza kuongeza hazina hii tena baadaye.</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>Hifadhi</translation>
+    </message>
+    <message>
+      <source>Remove {0} from SASpro?</source>
+      <translation>Ondoa {0} kwenye SASpro?</translation>
+    </message>
+    <message>
+      <source>The script saved a file of its own ({0}), such as its settings.</source>
+      <translation>Hati ilihifadhi faili lake yenyewe ({0}), kama vile mipangilio yake.</translation>
+    </message>
+    <message>
+      <source>The script saved {0} files of its own ({1}), such as settings or models.</source>
+      <translation>Hati ilihifadhi faili zake yenyewe {0} ({1}), kama vile mipangilio au modeli.</translation>
+    </message>
+    <message>
+      <source>Remove, Keep Its Files</source>
+      <translation>Ondoa, Hifadhi Faili Zake</translation>
+    </message>
+    <message>
+      <source>They are there again if you install the script again.</source>
+      <translation>Zitakuwepo tena ukisakinisha hati hii tena.</translation>
+    </message>
+    <message>
+      <source>Remove Everything</source>
+      <translation>Ondoa Kila Kitu</translation>
+    </message>
+    <message>
+      <source>This can't be undone.</source>
+      <translation>Hili haliwezi kutenduliwa.</translation>
+    </message>
+    <message>
+      <source>Remove Script</source>
+      <translation>Ondoa Hati</translation>
+    </message>
+    <message>
+      <source>You can install it again from its repository.</source>
+      <translation>Unaweza kuisakinisha tena kutoka kwenye hazina yake.</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptUpdatesDialog</name>
+    <message>
+      <source>Update All</source>
+      <translation>Sasisha Zote</translation>
+    </message>
+    <message>
+      <source>Script Updates</source>
+      <translation>Masasisho ya Hati</translation>
+    </message>
+    <message>
+      <source>New versions of scripts you installed:</source>
+      <translation>Matoleo mapya ya hati ulizosakinisha:</translation>
+    </message>
+    <message>
+      <source>{0}: {1} to {2}</source>
+      <translation>{0}: {1} hadi {2}</translation>
+    </message>
+    <message>
+      <source>Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>Unaweza kuyaona wakati wowote kwenye Hati &gt; Hazina za Hati.</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>Baadaye</translation>
+    </message>
+    <message>
+      <source>Update {0} of {1}</source>
+      <translation>Sasisha {0} kati ya {1}</translation>
+    </message>
+  </context>
+  <context>
+    <name>PublishScriptsDialog</name>
+    <message>
+      <source>Close</source>
+      <translation>Funga</translation>
+    </message>
+    <message>
+      <source>Publish Scripts</source>
+      <translation>Chapisha Hati</translation>
+    </message>
+    <message>
+      <source>Makes the two files that let people install your script and get your updates: a zip, and saspro.sri, which lists it. Put both in your GitHub repository, or on any https web site, and give people the address.</source>
+      <translation>Inaunda faili mbili zinazowawezesha watu kusakinisha hati yako na kupata masasisho yako: zip, na saspro.sri inayoiorodhesha. Weka zote mbili kwenye hazina yako ya GitHub, au kwenye tovuti yoyote ya https, kisha uwape watu anwani.</translation>
+    </message>
+    <message>
+      <source>1. Your script</source>
+      <translation>1. Hati yako</translation>
+    </message>
+    <message>
+      <source>Choose Files...</source>
+      <translation>Chagua Faili...</translation>
+    </message>
+    <message>
+      <source>Choose Folder...</source>
+      <translation>Chagua Folda...</translation>
+    </message>
+    <message>
+      <source>Everything in the folder goes in the zip, subfolders included.</source>
+      <translation>Kila kitu kilicho kwenye folda huingia kwenye zip, pamoja na folda ndogo.</translation>
+    </message>
+    <message>
+      <source>Read Again</source>
+      <translation>Soma Tena</translation>
+    </message>
+    <message>
+      <source>Reads the files again after you change them.</source>
+      <translation>Inasoma faili tena baada ya wewe kuzibadilisha.</translation>
+    </message>
+    <message>
+      <source>File in the zip</source>
+      <translation>Faili kwenye zip</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu</source>
+      <translation>Kwenye menyu ya Hati</translation>
+    </message>
+    <message>
+      <source>2. About this version</source>
+      <translation>2. Kuhusu toleo hili</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>Jina:</translation>
+    </message>
+    <message>
+      <source>Version:</source>
+      <translation>Toleo:</translation>
+    </message>
+    <message>
+      <source>People see this when the update is offered.</source>
+      <translation>Watu huona maandishi haya wanapopewa sasisho.</translation>
+    </message>
+    <message>
+      <source>What changed:</source>
+      <translation>Kilichobadilika:</translation>
+    </message>
+    <message>
+      <source>What the script does, in a sentence or two.</source>
+      <translation>Kile ambacho hati hufanya, kwa sentensi moja au mbili.</translation>
+    </message>
+    <message>
+      <source>Description:</source>
+      <translation>Maelezo:</translation>
+    </message>
+    <message>
+      <source>How SASpro knows an update belongs to this script. Never change it later.</source>
+      <translation>Hivi ndivyo SASpro hujua kwamba sasisho ni la hati hii. Usikibadilishe kamwe baadaye.</translation>
+    </message>
+    <message>
+      <source>Package id:</source>
+      <translation>Kitambulisho cha kifurushi:</translation>
+    </message>
+    <message>
+      <source>The Python modules the script imports, filled in from your files. SASpro tells people before they install if theirs lacks one.</source>
+      <translation>Moduli za Python ambazo hati huingiza, zilizojazwa kutoka kwenye faili zako. SASpro huwajulisha watu kabla hawajasakinisha ikiwa SASpro yao inakosa mojawapo.</translation>
+    </message>
+    <message>
+      <source>Python modules:</source>
+      <translation>Moduli za Python:</translation>
+    </message>
+    <message>
+      <source>People with an older SASpro are not offered this version.</source>
+      <translation>Watu wenye SASpro ya zamani zaidi hawapewi toleo hili.</translation>
+    </message>
+    <message>
+      <source>Oldest SASpro version:</source>
+      <translation>Toleo la chini zaidi la SASpro:</translation>
+    </message>
+    <message>
+      <source>Works on:</source>
+      <translation>Inafanya kazi kwenye:</translation>
+    </message>
+    <message>
+      <source>3. Your repository</source>
+      <translation>3. Hazina yako</translation>
+    </message>
+    <message>
+      <source>The folder you upload from, such as your copy of the GitHub repository</source>
+      <translation>Folda unayotumia kupakia faili zako, kama vile nakala yako ya hazina ya GitHub</translation>
+    </message>
+    <message>
+      <source>Browse...</source>
+      <translation>Vinjari...</translation>
+    </message>
+    <message>
+      <source>Folder:</source>
+      <translation>Folda:</translation>
+    </message>
+    <message>
+      <source>Such as Neven's Scripts</source>
+      <translation>Kama vile Hati za Neven</translation>
+    </message>
+    <message>
+      <source>Repository name:</source>
+      <translation>Jina la hazina:</translation>
+    </message>
+    <message>
+      <source>Your name:</source>
+      <translation>Jina lako:</translation>
+    </message>
+    <message>
+      <source>https:// (optional)</source>
+      <translation>https:// (si lazima)</translation>
+    </message>
+    <message>
+      <source>Web page:</source>
+      <translation>Ukurasa wa wavuti:</translation>
+    </message>
+    <message>
+      <source>Create Files</source>
+      <translation>Unda Faili</translation>
+    </message>
+    <message>
+      <source>Choose Files</source>
+      <translation>Chagua Faili</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Hati za Python (*.py)</translation>
+    </message>
+    <message>
+      <source>All files (*)</source>
+      <translation>Faili zote (*)</translation>
+    </message>
+    <message>
+      <source>Choose Folder</source>
+      <translation>Chagua Folda</translation>
+    </message>
+    <message>
+      <source>None of these files has a run(ctx) function, which is what the Scripts menu calls.</source>
+      <translation>Hakuna faili kati ya hizi lenye kitendakazi run(ctx), ambacho ndicho menyu ya Hati huita.</translation>
+    </message>
+    <message>
+      <source>Your files import {0}, which SASpro does not include. If it is one of your own files, add it; if not, people without it can't run the script.</source>
+      <translation>Faili zako huingiza {0}, ambayo haimo kwenye SASpro. Ikiwa ni faili lako mwenyewe, liongeze; ikiwa sivyo, watu wasio nayo hawataweza kuendesha hati hii.</translation>
+    </message>
+    <message>
+      <source>In your repository now: {0}</source>
+      <translation>Sasa kwenye hazina yako: {0}</translation>
+    </message>
+    <message>
+      <source>Repository Folder</source>
+      <translation>Folda ya Hazina</translation>
+    </message>
+    <message>
+      <source>Choose your script first.</source>
+      <translation>Chagua hati yako kwanza.</translation>
+    </message>
+    <message>
+      <source>Tick at least one script for the Scripts menu.</source>
+      <translation>Weka tiki kwenye angalau hati moja kwa ajili ya menyu ya Hati.</translation>
+    </message>
+    <message>
+      <source>Give the script a name.</source>
+      <translation>Ipe hati jina.</translation>
+    </message>
+    <message>
+      <source>Type a version, such as 1.0 or 1.4.2.</source>
+      <translation>Andika toleo, kama vile 1.0 au 1.4.2.</translation>
+    </message>
+    <message>
+      <source>Type a SASpro version, such as {0}, or leave it empty.</source>
+      <translation>Andika toleo la SASpro, kama vile {0}, au uache wazi.</translation>
+    </message>
+    <message>
+      <source>Tick at least one system.</source>
+      <translation>Weka tiki kwenye angalau mfumo mmoja.</translation>
+    </message>
+    <message>
+      <source>Choose the folder to put the two files in.</source>
+      <translation>Chagua folda ya kuweka faili hizo mbili.</translation>
+    </message>
+    <message>
+      <source>Give your repository a name. People see it in their list.</source>
+      <translation>Ipe hazina yako jina. Watu huliona kwenye orodha yao.</translation>
+    </message>
+    <message>
+      <source>A web page must start with https://</source>
+      <translation>Anwani ya ukurasa wa wavuti lazima ianze na https://</translation>
+    </message>
+    <message>
+      <source>Your repository already has version {0}, and {1} is not newer. People are only offered an update when the version goes up.</source>
+      <translation>Hazina yako tayari ina toleo {0}, na {1} si jipya zaidi. Watu hupewa sasisho pale tu nambari ya toleo inapoongezeka.</translation>
+    </message>
+    <message>
+      <source>Replace It Anyway</source>
+      <translation>Andika Upya Hata Hivyo</translation>
+    </message>
+    <message>
+      <source>Only if you have not uploaded version {0} yet.</source>
+      <translation>Ikiwa tu bado hujapakia toleo {0}.</translation>
+    </message>
+    <message>
+      <source>Change the Version</source>
+      <translation>Badilisha Toleo</translation>
+    </message>
+    <message>
+      <source>The files were not made.
+
+{0}</source>
+      <translation>Faili hazikuundwa.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Made {0} and {1} in
+{2}
+
+Upload both to your repository. People who have the script are offered this version the next time SASpro starts. New people add your repository by its address, such as github.com/yourname/scripts.</source>
+      <translation>{0} na {1} zimeundwa kwenye
+{2}
+
+Pakia zote mbili kwenye hazina yako. Watu walio na hati hii watapewa toleo hili SASpro itakapoanza tena. Watu wapya huongeza hazina yako kwa anwani yake, kama vile github.com/yourname/scripts.</translation>
+    </message>
+    <message>
+      <source>Open Folder</source>
+      <translation>Fungua Folda</translation>
+    </message>
+    <message>
+      <source>Shows the two files to upload.</source>
+      <translation>Inaonyesha faili mbili za kupakia.</translation>
+    </message>
+    <message>
+      <source>Test on This Computer</source>
+      <translation>Jaribu kwenye Kompyuta Hii</translation>
+    </message>
+    <message>
+      <source>Installs the zip here, the way other people will get it.</source>
+      <translation>Inasakinisha zip hapa, jinsi watu wengine watakavyoipata.</translation>
     </message>
   </context>
 </TS>

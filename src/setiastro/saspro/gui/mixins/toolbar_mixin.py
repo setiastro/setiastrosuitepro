@@ -2309,6 +2309,17 @@ class ToolbarMixin:
             "Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same."))
         self.act_add_script.triggered.connect(self._add_script)
 
+        # lambdas: the script manager is made after these actions
+        self.act_script_repositories = QAction(self.tr("Script Repositories..."), self)
+        self.act_script_repositories.setStatusTip(self.tr(
+            "Install scripts from their creators' repositories and keep them up to date"))
+        self.act_script_repositories.triggered.connect(lambda _=False: self.scriptman.open_repositories())
+
+        self.act_publish_scripts = QAction(self.tr("Publish Scripts..."), self)
+        self.act_publish_scripts.setStatusTip(self.tr(
+            "Make the zip and the .sri file that let other people install and update your script"))
+        self.act_publish_scripts.triggered.connect(lambda _=False: self.scriptman.open_publisher())
+
         self.act_open_scripts_folder = QAction(self.tr("Open Scripts Folder..."), self)
         self.act_open_scripts_folder.setStatusTip(self.tr("Open the SASpro user scripts folder"))
         self.act_open_scripts_folder.triggered.connect(self._open_scripts_folder)

@@ -5726,6 +5726,22 @@ Close some images and try again.</source>
       <source>JPEG XL (.jxl)</source>
       <translation>JPEG XL (.jxl)</translation>
     </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>Публікація скриптів...</translation>
+    </message>
+    <message>
+      <source>Script Repositories...</source>
+      <translation>Репозиторії скриптів...</translation>
+    </message>
+    <message>
+      <source>Install scripts from their creators' repositories and keep them up to date</source>
+      <translation>Встановлення скриптів із репозиторіїв їхніх авторів і оновлення до нових версій</translation>
+    </message>
+    <message>
+      <source>Make the zip and the .sri file that let other people install and update your script</source>
+      <translation>Створення zip-архіву та файлу .sri, з якими інші люди зможуть встановити й оновлювати ваш скрипт</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -59496,6 +59512,14 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Preferences</source>
       <translation>Налаштування</translation>
     </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>Репозиторії скриптів</translation>
+    </message>
+    <message>
+      <source>Publishing Scripts (.sri Files)</source>
+      <translation>Публікація скриптів (файли .sri)</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -82131,6 +82155,10 @@ Already existed:
     <message>
       <source>{0}: {1}</source>
       <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>The script's next update replaces anything you change.</source>
+      <translation>Наступне оновлення скрипта перезапише всі ваші зміни.</translation>
     </message>
   </context>
   <context>
@@ -111393,6 +111421,18 @@ nvidia-smi повідомляє: {1}
       <source>{0} of {1} files are missing.</source>
       <translation>Відсутні файли: {0} з {1}.</translation>
     </message>
+    <message>
+      <source>Scripts</source>
+      <translation>Скрипти</translation>
+    </message>
+    <message>
+      <source>New versions: {0}.</source>
+      <translation>Нові версії: {0}.</translation>
+    </message>
+    <message>
+      <source>These have something new to download:</source>
+      <translation>Тут є що завантажити:</translation>
+    </message>
   </context>
   <context>
     <name>DockTitleButtons</name>
@@ -112351,6 +112391,812 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>On average {0:.3f} away from the reference, at most {1:.3f} (at {2}), on a scale from 0 (black) to 1 (white).</source>
       <translation>Відхилення від еталона: у середньому {0:.3f}, щонайбільше {1:.3f} (на рівні {2}), за шкалою від 0 (чорний) до 1 (білий).</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepos</name>
+    <message>
+      <source>Paste the address of a script repository first.</source>
+      <translation>Спочатку вставте адресу репозиторію скриптів.</translation>
+    </message>
+    <message>
+      <source>{0} is not a .sri file.</source>
+      <translation>{0} не є файлом .sri.</translation>
+    </message>
+    <message>
+      <source>That is not a web address.</source>
+      <translation>Це не вебадреса.</translation>
+    </message>
+    <message>
+      <source>Could not read {0}: {1}</source>
+      <translation>Не вдалося прочитати {0}: {1}</translation>
+    </message>
+    <message>
+      <source>The address must start with https://</source>
+      <translation>Адреса має починатися з https://</translation>
+    </message>
+    <message>
+      <source>Nothing was found at {0}</source>
+      <translation>За адресою {0} нічого не знайдено</translation>
+    </message>
+    <message>
+      <source>{0} answered with error {1}.</source>
+      <translation>Сайт {0} повернув помилку {1}.</translation>
+    </message>
+    <message>
+      <source>Could not reach {0}. Check your internet connection and the address.</source>
+      <translation>Не вдалося підключитися до {0}. Перевірте підключення до інтернету й адресу.</translation>
+    </message>
+    <message>
+      <source>Only for {0}</source>
+      <translation>Лише для {0}</translation>
+    </message>
+    <message>
+      <source>Needs SASpro {0} or newer</source>
+      <translation>Потрібен SASpro {0} або новіший</translation>
+    </message>
+    <message>
+      <source>"{0}" must be a list of names</source>
+      <translation>поле "{0}" має бути списком назв</translation>
+    </message>
+    <message>
+      <source>the id must be 3 to 80 lowercase letters, digits, dots, dashes or underscores, such as yourname.scriptname</source>
+      <translation>ідентифікатор має містити від 3 до 80 символів: малі латинські літери, цифри, крапки, дефіси або підкреслення, наприклад yourname.scriptname</translation>
+    </message>
+    <message>
+      <source>the version must be numbers with dots, such as 1.0 or 1.4.2</source>
+      <translation>версія має складатися з чисел, розділених крапками, наприклад 1.0 або 1.4.2</translation>
+    </message>
+    <message>
+      <source>the path {0} is not allowed</source>
+      <translation>шлях {0} неприпустимий</translation>
+    </message>
+    <message>
+      <source>the file name {0} is reserved</source>
+      <translation>назву файлу {0} зарезервовано</translation>
+    </message>
+    <message>
+      <source>{0} is a program or compiled file; a package holds Python and data files only</source>
+      <translation>{0} — це програма або скомпільований файл, а в пакеті можуть бути лише файли Python і файли даних</translation>
+    </message>
+    <message>
+      <source>a package entry is not a JSON object</source>
+      <translation>запис про пакет не є об’єктом JSON</translation>
+    </message>
+    <message>
+      <source>"sha256" must be the zip's 64-character SHA-256</source>
+      <translation>у полі "sha256" має бути сума SHA-256 zip-архіву з 64 символів</translation>
+    </message>
+    <message>
+      <source>"size" must be the zip's size in bytes</source>
+      <translation>у полі "size" має бути розмір zip-архіву в байтах</translation>
+    </message>
+    <message>
+      <source>the zip is larger than {0} MB</source>
+      <translation>zip-архів більший за {0} MB</translation>
+    </message>
+    <message>
+      <source>"file" must be a file name or an https:// address</source>
+      <translation>у полі "file" має бути назва файлу або адреса, що починається з https://</translation>
+    </message>
+    <message>
+      <source>"scripts" must name at least one .py file in the zip</source>
+      <translation>у полі "scripts" має бути вказано принаймні один файл .py із zip-архіву</translation>
+    </message>
+    <message>
+      <source>"scripts" must name .py files in the zip, not {0}</source>
+      <translation>у полі "scripts" мають бути вказані файли .py із zip-архіву, а не {0}</translation>
+    </message>
+    <message>
+      <source>"platforms" can hold windows, macos and linux</source>
+      <translation>у полі "platforms" допустимі значення windows, macos і linux</translation>
+    </message>
+    <message>
+      <source>"min_saspro" must be a SASpro version, such as 2.3.9</source>
+      <translation>у полі "min_saspro" має бути версія SASpro, наприклад 2.3.9</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file: it is not valid JSON (line {0}, column {1}).</source>
+      <translation>Цей файл не є файлом репозиторію SASpro: у ньому помилка формату JSON (рядок {0}, стовпець {1}).</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file.</source>
+      <translation>Цей файл не є файлом репозиторію SASpro.</translation>
+    </message>
+    <message>
+      <source>This repository was made for a newer SASpro. Update SASpro to use it.</source>
+      <translation>Цей репозиторій створено для новішої версії SASpro. Щоб використовувати його, оновіть SASpro.</translation>
+    </message>
+    <message>
+      <source>the id is used twice</source>
+      <translation>ідентифікатор використано двічі</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it (line {1}: {2})</source>
+      <translation>{0}: Python не може його прочитати (рядок {1}: {2})</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it ({1})</source>
+      <translation>{0}: Python не може його прочитати ({1})</translation>
+    </message>
+    <message>
+      <source>{0} has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>у {0} немає функції run(ctx), яку викликає меню «Скрипти»</translation>
+    </message>
+    <message>
+      <source>The package is not a zip file.</source>
+      <translation>Пакет не є zip-архівом.</translation>
+    </message>
+    <message>
+      <source>The package holds too much to unpack.</source>
+      <translation>Пакет завеликий, його не можна розпакувати.</translation>
+    </message>
+    <message>
+      <source>The package was refused: {0}.</source>
+      <translation>Пакет відхилено: {0}.</translation>
+    </message>
+    <message>
+      <source>{0} is a link to another file</source>
+      <translation>{0} — це посилання на інший файл</translation>
+    </message>
+    <message>
+      <source>it is password-protected</source>
+      <translation>він захищений паролем</translation>
+    </message>
+    <message>
+      <source>{0} is in it twice</source>
+      <translation>{0} трапляється в ньому двічі</translation>
+    </message>
+    <message>
+      <source>The package can't be unpacked: {0}</source>
+      <translation>Не вдалося розпакувати пакет: {0}</translation>
+    </message>
+    <message>
+      <source>{0} is named in the .sri file but is not in the zip</source>
+      <translation>{0} вказано у файлі .sri, але в zip-архіві його немає</translation>
+    </message>
+    <message>
+      <source>{0} is stored with Git LFS, so its address holds a pointer and not the zip. Its creator needs to upload it as a normal file.</source>
+      <translation>{0} зберігається в Git LFS, тому за його адресою розміщено вказівник, а не сам zip-архів. Автор має викласти його як звичайний файл.</translation>
+    </message>
+    <message>
+      <source>{0} is not the file the repository describes (its SHA-256 or size differs), so it was not installed. If the creator has just uploaded it, try again in ten minutes.</source>
+      <translation>{0} — не той файл, який описано в репозиторії (відрізняється SHA-256 або розмір), тому його не встановлено. Якщо автор щойно виклав його, спробуйте ще раз через десять хвилин.</translation>
+    </message>
+    <message>
+      <source>{0}: {1}.</source>
+      <translation>{0}: {1}.</translation>
+    </message>
+    <message>
+      <source>{0} is already installed from {1}.</source>
+      <translation>{0} уже встановлено з репозиторію {1}.</translation>
+    </message>
+    <message>
+      <source>{0} could not be written: {1}</source>
+      <translation>Не вдалося записати {0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be removed: {1}</source>
+      <translation>Не вдалося видалити {0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be read: {1}</source>
+      <translation>Не вдалося прочитати {0}: {1}</translation>
+    </message>
+    <message>
+      <source>a relative import (from . import ...)</source>
+      <translation>відносний імпорт (from . import ...)</translation>
+    </message>
+    <message>
+      <source>{0}, line {1}: "{2}" is a file in this package, so import it with {3}. Scripts by other people can have a file with the same name.</source>
+      <translation>{0}, рядок {1}: «{2}» — це файл із цього пакета, тому імпортуйте його через {3}. У скриптах інших авторів може бути файл із такою самою назвою.</translation>
+    </message>
+    <message>
+      <source>{0} is there already but can't be read, so it was left alone. Fix or move it first.</source>
+      <translation>{0} там уже є, але прочитати його не вдається, тому його залишено без змін. Спочатку виправте або перемістіть його.</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} KB</source>
+      <translation>{0} KB</translation>
+    </message>
+    <message>
+      <source>Downloading {0} {1}…</source>
+      <translation>Завантаження {0} {1}…</translation>
+    </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>Репозиторії скриптів</translation>
+    </message>
+    <message>
+      <source>{0} is installed, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} встановлено, але SASpro не зміг його завантажити. Помилку записано в журнал.</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include.</source>
+      <translation>Йому потрібні модулі, яких немає в цій версії SASpro: {0}.</translation>
+    </message>
+    <message>
+      <source>Older Copy Found</source>
+      <translation>Знайдено стару копію</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder has its own copy of this script, {0}. With both, {1} is in the Scripts menu twice, and only the installed one gets updates.</source>
+      <translation>У вашій папці скриптів є окрема копія цього скрипта, {0}. Якщо залишити обидві, {1} буде в меню «Скрипти» двічі, а оновлюватиметься лише встановлена.</translation>
+    </message>
+    <message>
+      <source>Move the Old Copy to the Trash</source>
+      <translation>Перемістити стару копію до кошика</translation>
+    </message>
+    <message>
+      <source>You can still get it back from there.</source>
+      <translation>Її можна буде повернути звідти.</translation>
+    </message>
+    <message>
+      <source>Keep Both</source>
+      <translation>Залишити обидві</translation>
+    </message>
+    <message>
+      <source>{0} could not be moved to the trash.</source>
+      <translation>Не вдалося перемістити {0} до кошика.</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu now: {0}</source>
+      <translation>Тепер у меню «Скрипти»: {0}</translation>
+    </message>
+    <message>
+      <source>Install {0} {1} by {2}?</source>
+      <translation>Встановити {0} {1} (автор: {2})?</translation>
+    </message>
+    <message>
+      <source>Install {0} {1}?</source>
+      <translation>Встановити {0} {1}?</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Install scripts only from people you trust.</source>
+      <translation>Скрипт — це програма на Python: на цьому комп’ютері він може робити все, що може SASpro. Встановлюйте скрипти лише від тих, кому довіряєте.</translation>
+    </message>
+    <message>
+      <source>It is installed already, from a different repository: {0}. Installing replaces that one, and updates then come from this repository.</source>
+      <translation>Його вже встановлено з іншого репозиторію: {0}. Встановлення замінить його, і оновлення надходитимуть із цього репозиторію.</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include, so it may not run.</source>
+      <translation>Йому потрібні модулі, яких немає в цій версії SASpro ({0}), тому він може не запуститися.</translation>
+    </message>
+    <message>
+      <source>Install Script</source>
+      <translation>Встановити скрипт</translation>
+    </message>
+    <message>
+      <source>Install Anyway</source>
+      <translation>Усе одно встановити</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>Встановити</translation>
+    </message>
+    <message>
+      <source>Downloads {0} and adds it to the Scripts menu.</source>
+      <translation>Завантажує {0} і додає скрипт до меню «Скрипти».</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Скасувати</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepositoriesDialog</name>
+    <message>
+      <source>Script Repositories</source>
+      <translation>Репозиторії скриптів</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>Встановити</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Скасувати</translation>
+    </message>
+    <message>
+      <source>Install scripts straight from the people who write them. SASpro looks for new versions when it starts, and you decide when to update.</source>
+      <translation>Встановлюйте скрипти безпосередньо від їхніх авторів. SASpro шукає нові версії під час запуску, а ви вирішуєте, коли оновлювати.</translation>
+    </message>
+    <message>
+      <source>Repository address, such as github.com/creator/scripts</source>
+      <translation>Адреса репозиторію, наприклад github.com/creator/scripts</translation>
+    </message>
+    <message>
+      <source>Add Repository</source>
+      <translation>Додати репозиторій</translation>
+    </message>
+    <message>
+      <source>Shows what the repository offers. Nothing is installed until you choose it.</source>
+      <translation>Показує, що є в репозиторії. Нічого не встановлюється, доки ви самі цього не виберете.</translation>
+    </message>
+    <message>
+      <source>Script</source>
+      <translation>Скрипт</translation>
+    </message>
+    <message>
+      <source>Version</source>
+      <translation>Версія</translation>
+    </message>
+    <message>
+      <source>Status</source>
+      <translation>Статус</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>Видалити</translation>
+    </message>
+    <message>
+      <source>Update All</source>
+      <translation>Оновити всі</translation>
+    </message>
+    <message>
+      <source>Check for Updates</source>
+      <translation>Перевірити оновлення</translation>
+    </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>Публікація скриптів...</translation>
+    </message>
+    <message>
+      <source>For creators: make the zip and the .sri file for your own repository</source>
+      <translation>Для авторів: створення zip-архіву та файлу .sri для власного репозиторію</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Закрити</translation>
+    </message>
+    <message>
+      <source>Updates available: {0}</source>
+      <translation>Доступно оновлень: {0}</translation>
+    </message>
+    <message>
+      <source>Your installed scripts are up to date.</source>
+      <translation>Ваші встановлені скрипти актуальні.</translation>
+    </message>
+    <message>
+      <source>Reading the repositories…</source>
+      <translation>Читання репозиторіїв…</translation>
+    </message>
+    <message>
+      <source>Could not be read</source>
+      <translation>Не вдалося прочитати</translation>
+    </message>
+    <message>
+      <source>Installed: {0}</source>
+      <translation>Встановлено: {0}</translation>
+    </message>
+    <message>
+      <source>Installed from another repository</source>
+      <translation>Встановлено з іншого репозиторію</translation>
+    </message>
+    <message>
+      <source>Update available (you have {0})</source>
+      <translation>Доступне оновлення (у вас {0})</translation>
+    </message>
+    <message>
+      <source>Not installed</source>
+      <translation>Не встановлено</translation>
+    </message>
+    <message>
+      <source>No repositories yet. Paste the address a script's creator gave you above and click Add Repository.</source>
+      <translation>Репозиторіїв поки немає. Вставте вище адресу, яку вам дав автор скрипта, і натисніть «Додати репозиторій».</translation>
+    </message>
+    <message>
+      <source>By {0}</source>
+      <translation>Автор: {0}</translation>
+    </message>
+    <message>
+      <source>What changed in {0}</source>
+      <translation>Що змінилося у версії {0}</translation>
+    </message>
+    <message>
+      <source>Needs {0}, which this SASpro does not include.</source>
+      <translation>Потрібні модулі, яких немає в цій версії SASpro: {0}.</translation>
+    </message>
+    <message>
+      <source>Uses PyTorch, which comes with hardware acceleration (Preferences &gt; Acceleration).</source>
+      <translation>Використовує PyTorch, який встановлюється разом з апаратним прискоренням (Налаштування &gt; Прискорення).</translation>
+    </message>
+    <message>
+      <source>The repository no longer lists this script. It keeps working, without updates.</source>
+      <translation>У репозиторії цього скрипта більше немає. Він і далі працює, але без оновлень.</translation>
+    </message>
+    <message>
+      <source>Left out, because its entry has a mistake: {0}</source>
+      <translation>Пропущено, бо в його записі є помилка: {0}</translation>
+    </message>
+    <message>
+      <source>Update</source>
+      <translation>Оновити</translation>
+    </message>
+    <message>
+      <source>Remove Repository</source>
+      <translation>Видалити репозиторій</translation>
+    </message>
+    <message>
+      <source>Update All ({0})</source>
+      <translation>Оновити всі ({0})</translation>
+    </message>
+    <message>
+      <source>Paste the address of a script repository here.</source>
+      <translation>Вставте сюди адресу репозиторію скриптів.</translation>
+    </message>
+    <message>
+      <source>The repository was not added.
+
+{0}</source>
+      <translation>Репозиторій не додано.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Added {0}. Choose a script and click Install.</source>
+      <translation>Додано: {0}. Виберіть скрипт і натисніть «Встановити».</translation>
+    </message>
+    <message>
+      <source>Downloading…</source>
+      <translation>Завантаження…</translation>
+    </message>
+    <message>
+      <source>These installed scripts came from this repository, and are removed with it: {0}.</source>
+      <translation>Ці встановлені скрипти отримано з цього репозиторію, і їх буде видалено разом із ним: {0}.</translation>
+    </message>
+    <message>
+      <source>Remove Repository and Scripts</source>
+      <translation>Видалити репозиторій і скрипти</translation>
+    </message>
+    <message>
+      <source>You can add the repository again later.</source>
+      <translation>Пізніше репозиторій можна буде додати знову.</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>Залишити</translation>
+    </message>
+    <message>
+      <source>Remove {0} from SASpro?</source>
+      <translation>Видалити {0} із SASpro?</translation>
+    </message>
+    <message>
+      <source>The script saved a file of its own ({0}), such as its settings.</source>
+      <translation>Скрипт зберіг власний файл ({0}), наприклад зі своїми налаштуваннями.</translation>
+    </message>
+    <message>
+      <source>The script saved {0} files of its own ({1}), such as settings or models.</source>
+      <translation>Скрипт зберіг власні файли, наприклад налаштування або моделі. Файлів: {0} ({1}).</translation>
+    </message>
+    <message>
+      <source>Remove, Keep Its Files</source>
+      <translation>Видалити, але залишити файли</translation>
+    </message>
+    <message>
+      <source>They are there again if you install the script again.</source>
+      <translation>Якщо ви знову встановите скрипт, вони будуть на місці.</translation>
+    </message>
+    <message>
+      <source>Remove Everything</source>
+      <translation>Видалити все</translation>
+    </message>
+    <message>
+      <source>This can't be undone.</source>
+      <translation>Цю дію не можна скасувати.</translation>
+    </message>
+    <message>
+      <source>Remove Script</source>
+      <translation>Видалити скрипт</translation>
+    </message>
+    <message>
+      <source>You can install it again from its repository.</source>
+      <translation>Його можна буде знову встановити з репозиторію.</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptUpdatesDialog</name>
+    <message>
+      <source>Update All</source>
+      <translation>Оновити всі</translation>
+    </message>
+    <message>
+      <source>Script Updates</source>
+      <translation>Оновлення скриптів</translation>
+    </message>
+    <message>
+      <source>New versions of scripts you installed:</source>
+      <translation>Нові версії встановлених вами скриптів:</translation>
+    </message>
+    <message>
+      <source>{0}: {1} to {2}</source>
+      <translation>{0}: з {1} до {2}</translation>
+    </message>
+    <message>
+      <source>Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>Їх завжди можна переглянути в розділі Скрипти &gt; Репозиторії скриптів.</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>Пізніше</translation>
+    </message>
+    <message>
+      <source>Update {0} of {1}</source>
+      <translation>Оновити {0} з {1}</translation>
+    </message>
+  </context>
+  <context>
+    <name>PublishScriptsDialog</name>
+    <message>
+      <source>Close</source>
+      <translation>Закрити</translation>
+    </message>
+    <message>
+      <source>Publish Scripts</source>
+      <translation>Публікація скриптів</translation>
+    </message>
+    <message>
+      <source>Makes the two files that let people install your script and get your updates: a zip, and saspro.sri, which lists it. Put both in your GitHub repository, or on any https web site, and give people the address.</source>
+      <translation>Створює два файли, з якими люди зможуть встановити ваш скрипт і отримувати оновлення: zip-архів і saspro.sri, у якому його вказано. Помістіть обидва файли у свій репозиторій GitHub або на будь-який вебсайт із https і повідомте людям адресу.</translation>
+    </message>
+    <message>
+      <source>1. Your script</source>
+      <translation>1. Ваш скрипт</translation>
+    </message>
+    <message>
+      <source>Choose Files...</source>
+      <translation>Вибрати файли...</translation>
+    </message>
+    <message>
+      <source>Choose Folder...</source>
+      <translation>Вибрати папку...</translation>
+    </message>
+    <message>
+      <source>Everything in the folder goes in the zip, subfolders included.</source>
+      <translation>До zip-архіву потрапить увесь вміст папки, разом із вкладеними папками.</translation>
+    </message>
+    <message>
+      <source>Read Again</source>
+      <translation>Прочитати знову</translation>
+    </message>
+    <message>
+      <source>Reads the files again after you change them.</source>
+      <translation>Читає файли заново після того, як ви їх змінили.</translation>
+    </message>
+    <message>
+      <source>File in the zip</source>
+      <translation>Файл у zip-архіві</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu</source>
+      <translation>У меню «Скрипти»</translation>
+    </message>
+    <message>
+      <source>2. About this version</source>
+      <translation>2. Про цю версію</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>Назва:</translation>
+    </message>
+    <message>
+      <source>Version:</source>
+      <translation>Версія:</translation>
+    </message>
+    <message>
+      <source>People see this when the update is offered.</source>
+      <translation>Люди побачать це, коли їм буде запропоновано оновлення.</translation>
+    </message>
+    <message>
+      <source>What changed:</source>
+      <translation>Що змінилося:</translation>
+    </message>
+    <message>
+      <source>What the script does, in a sentence or two.</source>
+      <translation>Що робить скрипт, одним-двома реченнями.</translation>
+    </message>
+    <message>
+      <source>Description:</source>
+      <translation>Опис:</translation>
+    </message>
+    <message>
+      <source>How SASpro knows an update belongs to this script. Never change it later.</source>
+      <translation>За ним SASpro визначає, що оновлення стосується цього скрипта. Ніколи не змінюйте його згодом.</translation>
+    </message>
+    <message>
+      <source>Package id:</source>
+      <translation>Ідентифікатор пакета:</translation>
+    </message>
+    <message>
+      <source>The Python modules the script imports, filled in from your files. SASpro tells people before they install if theirs lacks one.</source>
+      <translation>Модулі Python, які імпортує скрипт; список заповнено за вашими файлами. SASpro попередить людей до встановлення, якщо якогось модуля в них немає.</translation>
+    </message>
+    <message>
+      <source>Python modules:</source>
+      <translation>Модулі Python:</translation>
+    </message>
+    <message>
+      <source>People with an older SASpro are not offered this version.</source>
+      <translation>Тим, у кого старіша версія SASpro, ця версія скрипта не пропонується.</translation>
+    </message>
+    <message>
+      <source>Oldest SASpro version:</source>
+      <translation>Мінімальна версія SASpro:</translation>
+    </message>
+    <message>
+      <source>Works on:</source>
+      <translation>Працює на:</translation>
+    </message>
+    <message>
+      <source>3. Your repository</source>
+      <translation>3. Ваш репозиторій</translation>
+    </message>
+    <message>
+      <source>The folder you upload from, such as your copy of the GitHub repository</source>
+      <translation>Папка, з якої ви викладаєте файли, наприклад ваша копія репозиторію GitHub</translation>
+    </message>
+    <message>
+      <source>Browse...</source>
+      <translation>Огляд...</translation>
+    </message>
+    <message>
+      <source>Folder:</source>
+      <translation>Папка:</translation>
+    </message>
+    <message>
+      <source>Such as Neven's Scripts</source>
+      <translation>Наприклад, «Скрипти Neven»</translation>
+    </message>
+    <message>
+      <source>Repository name:</source>
+      <translation>Назва репозиторію:</translation>
+    </message>
+    <message>
+      <source>Your name:</source>
+      <translation>Ваше ім’я:</translation>
+    </message>
+    <message>
+      <source>https:// (optional)</source>
+      <translation>https:// (необов’язково)</translation>
+    </message>
+    <message>
+      <source>Web page:</source>
+      <translation>Вебсторінка:</translation>
+    </message>
+    <message>
+      <source>Create Files</source>
+      <translation>Створити файли</translation>
+    </message>
+    <message>
+      <source>Choose Files</source>
+      <translation>Вибрати файли</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Скрипти Python (*.py)</translation>
+    </message>
+    <message>
+      <source>All files (*)</source>
+      <translation>Усі файли (*)</translation>
+    </message>
+    <message>
+      <source>Choose Folder</source>
+      <translation>Вибрати папку</translation>
+    </message>
+    <message>
+      <source>None of these files has a run(ctx) function, which is what the Scripts menu calls.</source>
+      <translation>У жодному з цих файлів немає функції run(ctx), яку викликає меню «Скрипти».</translation>
+    </message>
+    <message>
+      <source>Your files import {0}, which SASpro does not include. If it is one of your own files, add it; if not, people without it can't run the script.</source>
+      <translation>Ваші файли імпортують {0}, але в SASpro цього немає. Якщо це один із ваших власних файлів, додайте його; якщо ні, люди, у яких цього немає, не зможуть запустити скрипт.</translation>
+    </message>
+    <message>
+      <source>In your repository now: {0}</source>
+      <translation>Зараз у вашому репозиторії: {0}</translation>
+    </message>
+    <message>
+      <source>Repository Folder</source>
+      <translation>Папка репозиторію</translation>
+    </message>
+    <message>
+      <source>Choose your script first.</source>
+      <translation>Спочатку виберіть свій скрипт.</translation>
+    </message>
+    <message>
+      <source>Tick at least one script for the Scripts menu.</source>
+      <translation>Позначте принаймні один скрипт для меню «Скрипти».</translation>
+    </message>
+    <message>
+      <source>Give the script a name.</source>
+      <translation>Дайте скрипту назву.</translation>
+    </message>
+    <message>
+      <source>Type a version, such as 1.0 or 1.4.2.</source>
+      <translation>Введіть версію, наприклад 1.0 або 1.4.2.</translation>
+    </message>
+    <message>
+      <source>Type a SASpro version, such as {0}, or leave it empty.</source>
+      <translation>Введіть версію SASpro, наприклад {0}, або залиште поле порожнім.</translation>
+    </message>
+    <message>
+      <source>Tick at least one system.</source>
+      <translation>Позначте принаймні одну систему.</translation>
+    </message>
+    <message>
+      <source>Choose the folder to put the two files in.</source>
+      <translation>Виберіть папку, до якої треба помістити ці два файли.</translation>
+    </message>
+    <message>
+      <source>Give your repository a name. People see it in their list.</source>
+      <translation>Дайте репозиторію назву. Люди бачать її у своєму списку.</translation>
+    </message>
+    <message>
+      <source>A web page must start with https://</source>
+      <translation>Адреса вебсторінки має починатися з https://</translation>
+    </message>
+    <message>
+      <source>Your repository already has version {0}, and {1} is not newer. People are only offered an update when the version goes up.</source>
+      <translation>У вашому репозиторії вже є версія {0}, а {1} не новіша. Оновлення пропонується людям, лише коли номер версії збільшується.</translation>
+    </message>
+    <message>
+      <source>Replace It Anyway</source>
+      <translation>Усе одно замінити</translation>
+    </message>
+    <message>
+      <source>Only if you have not uploaded version {0} yet.</source>
+      <translation>Лише якщо ви ще не виклали версію {0}.</translation>
+    </message>
+    <message>
+      <source>Change the Version</source>
+      <translation>Змінити версію</translation>
+    </message>
+    <message>
+      <source>The files were not made.
+
+{0}</source>
+      <translation>Файли не створено.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Made {0} and {1} in
+{2}
+
+Upload both to your repository. People who have the script are offered this version the next time SASpro starts. New people add your repository by its address, such as github.com/yourname/scripts.</source>
+      <translation>Створено {0} і {1} у папці
+{2}
+
+Викладіть обидва файли у свій репозиторій. Тим, у кого скрипт уже є, цю версію буде запропоновано під час наступного запуску SASpro. Нові користувачі додають ваш репозиторій за його адресою, наприклад github.com/yourname/scripts.</translation>
+    </message>
+    <message>
+      <source>Open Folder</source>
+      <translation>Відкрити папку</translation>
+    </message>
+    <message>
+      <source>Shows the two files to upload.</source>
+      <translation>Показує два файли, які треба викласти.</translation>
+    </message>
+    <message>
+      <source>Test on This Computer</source>
+      <translation>Перевірити на цьому комп’ютері</translation>
+    </message>
+    <message>
+      <source>Installs the zip here, the way other people will get it.</source>
+      <translation>Встановлює zip-архів тут так само, як його отримають інші люди.</translation>
     </message>
   </context>
 </TS>

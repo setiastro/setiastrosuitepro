@@ -5435,6 +5435,22 @@ Close some images and try again.</source>
       <source>JPEG XL (.jxl)</source>
       <translation>JPEG XL (.jxl)</translation>
     </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>स्क्रिप्ट प्रकाशित करें...</translation>
+    </message>
+    <message>
+      <source>Script Repositories...</source>
+      <translation>स्क्रिप्ट रिपॉज़िटरी...</translation>
+    </message>
+    <message>
+      <source>Install scripts from their creators' repositories and keep them up to date</source>
+      <translation>स्क्रिप्ट को उनके निर्माताओं की रिपॉज़िटरी से इंस्टॉल करें और अप-टू-डेट रखें</translation>
+    </message>
+    <message>
+      <source>Make the zip and the .sri file that let other people install and update your script</source>
+      <translation>वह zip और .sri फ़ाइल बनाएँ जिनसे दूसरे लोग आपकी स्क्रिप्ट इंस्टॉल और अपडेट कर सकें</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -58386,6 +58402,14 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Preferences</source>
       <translation>वरीयताएँ</translation>
     </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>स्क्रिप्ट रिपॉज़िटरी</translation>
+    </message>
+    <message>
+      <source>Publishing Scripts (.sri Files)</source>
+      <translation>स्क्रिप्ट प्रकाशित करना (.sri फ़ाइलें)</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -80871,6 +80895,10 @@ Already existed:
     <message>
       <source>{0}: {1}</source>
       <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>The script's next update replaces anything you change.</source>
+      <translation>स्क्रिप्ट का अगला अपडेट आपके किए सभी बदलावों को मिटा देगा।</translation>
     </message>
   </context>
   <context>
@@ -109899,6 +109927,18 @@ NVIDIA ड्राइवर इंस्टॉल या रिपेयर क
       <source>{0} of {1} files are missing.</source>
       <translation>{1} में से {0} फ़ाइलें अनुपलब्ध हैं।</translation>
     </message>
+    <message>
+      <source>Scripts</source>
+      <translation>स्क्रिप्ट</translation>
+    </message>
+    <message>
+      <source>New versions: {0}.</source>
+      <translation>नए संस्करण: {0}।</translation>
+    </message>
+    <message>
+      <source>These have something new to download:</source>
+      <translation>इनके लिए डाउनलोड करने को कुछ नया है:</translation>
+    </message>
   </context>
   <context>
     <name>DockTitleButtons</name>
@@ -110857,6 +110897,812 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>On average {0:.3f} away from the reference, at most {1:.3f} (at {2}), on a scale from 0 (black) to 1 (white).</source>
       <translation>संदर्भ से औसतन {0:.3f} का अंतर, अधिकतम {1:.3f} ({2} पर), 0 (काला) से 1 (सफ़ेद) के पैमाने पर।</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepos</name>
+    <message>
+      <source>Paste the address of a script repository first.</source>
+      <translation>पहले किसी स्क्रिप्ट रिपॉज़िटरी का पता पेस्ट करें।</translation>
+    </message>
+    <message>
+      <source>{0} is not a .sri file.</source>
+      <translation>{0} कोई .sri फ़ाइल नहीं है।</translation>
+    </message>
+    <message>
+      <source>That is not a web address.</source>
+      <translation>यह वेब पता नहीं है।</translation>
+    </message>
+    <message>
+      <source>Could not read {0}: {1}</source>
+      <translation>{0} नहीं पढ़ा जा सका: {1}</translation>
+    </message>
+    <message>
+      <source>The address must start with https://</source>
+      <translation>पता https:// से शुरू होना चाहिए</translation>
+    </message>
+    <message>
+      <source>Nothing was found at {0}</source>
+      <translation>{0} पर कुछ नहीं मिला</translation>
+    </message>
+    <message>
+      <source>{0} answered with error {1}.</source>
+      <translation>{0} से त्रुटि {1} मिली।</translation>
+    </message>
+    <message>
+      <source>Could not reach {0}. Check your internet connection and the address.</source>
+      <translation>{0} तक नहीं पहुँचा जा सका। अपना इंटरनेट कनेक्शन और पता जाँचें।</translation>
+    </message>
+    <message>
+      <source>Only for {0}</source>
+      <translation>केवल {0} के लिए</translation>
+    </message>
+    <message>
+      <source>Needs SASpro {0} or newer</source>
+      <translation>SASpro {0} या उससे नया संस्करण चाहिए</translation>
+    </message>
+    <message>
+      <source>"{0}" must be a list of names</source>
+      <translation>"{0}" नामों की सूची होनी चाहिए</translation>
+    </message>
+    <message>
+      <source>the id must be 3 to 80 lowercase letters, digits, dots, dashes or underscores, such as yourname.scriptname</source>
+      <translation>आईडी में 3 से 80 वर्ण होने चाहिए: अंग्रेज़ी के छोटे अक्षर, अंक, बिंदु, डैश या अंडरस्कोर, जैसे yourname.scriptname</translation>
+    </message>
+    <message>
+      <source>the version must be numbers with dots, such as 1.0 or 1.4.2</source>
+      <translation>संस्करण में बिंदुओं से अलग की गई संख्याएँ होनी चाहिए, जैसे 1.0 या 1.4.2</translation>
+    </message>
+    <message>
+      <source>the path {0} is not allowed</source>
+      <translation>पथ {0} की अनुमति नहीं है</translation>
+    </message>
+    <message>
+      <source>the file name {0} is reserved</source>
+      <translation>फ़ाइल नाम {0} आरक्षित है</translation>
+    </message>
+    <message>
+      <source>{0} is a program or compiled file; a package holds Python and data files only</source>
+      <translation>{0} एक प्रोग्राम या कंपाइल की गई फ़ाइल है; पैकेज में केवल Python और डेटा फ़ाइलें हो सकती हैं</translation>
+    </message>
+    <message>
+      <source>a package entry is not a JSON object</source>
+      <translation>पैकेज की एक प्रविष्टि JSON ऑब्जेक्ट नहीं है</translation>
+    </message>
+    <message>
+      <source>"sha256" must be the zip's 64-character SHA-256</source>
+      <translation>"sha256" में zip का 64 वर्णों वाला SHA-256 होना चाहिए</translation>
+    </message>
+    <message>
+      <source>"size" must be the zip's size in bytes</source>
+      <translation>"size" में zip का आकार बाइट में होना चाहिए</translation>
+    </message>
+    <message>
+      <source>the zip is larger than {0} MB</source>
+      <translation>zip फ़ाइल {0} MB से बड़ी है</translation>
+    </message>
+    <message>
+      <source>"file" must be a file name or an https:// address</source>
+      <translation>"file" में फ़ाइल नाम या https:// वाला पता होना चाहिए</translation>
+    </message>
+    <message>
+      <source>"scripts" must name at least one .py file in the zip</source>
+      <translation>"scripts" में zip की कम से कम एक .py फ़ाइल का नाम होना चाहिए</translation>
+    </message>
+    <message>
+      <source>"scripts" must name .py files in the zip, not {0}</source>
+      <translation>"scripts" में zip की .py फ़ाइलों के नाम होने चाहिए, {0} नहीं</translation>
+    </message>
+    <message>
+      <source>"platforms" can hold windows, macos and linux</source>
+      <translation>"platforms" में windows, macos और linux हो सकते हैं</translation>
+    </message>
+    <message>
+      <source>"min_saspro" must be a SASpro version, such as 2.3.9</source>
+      <translation>"min_saspro" में SASpro का संस्करण होना चाहिए, जैसे 2.3.9</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file: it is not valid JSON (line {0}, column {1}).</source>
+      <translation>यह फ़ाइल SASpro रिपॉज़िटरी फ़ाइल नहीं है: यह मान्य JSON नहीं है (पंक्ति {0}, कॉलम {1})।</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file.</source>
+      <translation>यह फ़ाइल SASpro रिपॉज़िटरी फ़ाइल नहीं है।</translation>
+    </message>
+    <message>
+      <source>This repository was made for a newer SASpro. Update SASpro to use it.</source>
+      <translation>यह रिपॉज़िटरी SASpro के नए संस्करण के लिए बनाई गई है। इसका उपयोग करने के लिए SASpro अपडेट करें।</translation>
+    </message>
+    <message>
+      <source>the id is used twice</source>
+      <translation>आईडी का दो बार उपयोग हुआ है</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it (line {1}: {2})</source>
+      <translation>{0}: Python इसे पढ़ नहीं सकता (पंक्ति {1}: {2})</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it ({1})</source>
+      <translation>{0}: Python इसे पढ़ नहीं सकता ({1})</translation>
+    </message>
+    <message>
+      <source>{0} has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>{0} में run(ctx) फ़ंक्शन नहीं है, जिसे स्क्रिप्ट मेनू कॉल करता है</translation>
+    </message>
+    <message>
+      <source>The package is not a zip file.</source>
+      <translation>पैकेज zip फ़ाइल नहीं है।</translation>
+    </message>
+    <message>
+      <source>The package holds too much to unpack.</source>
+      <translation>अनपैक करने के लिए पैकेज में बहुत अधिक सामग्री है।</translation>
+    </message>
+    <message>
+      <source>The package was refused: {0}.</source>
+      <translation>पैकेज अस्वीकार किया गया: {0}।</translation>
+    </message>
+    <message>
+      <source>{0} is a link to another file</source>
+      <translation>{0} किसी दूसरी फ़ाइल का लिंक है</translation>
+    </message>
+    <message>
+      <source>it is password-protected</source>
+      <translation>यह पासवर्ड से सुरक्षित है</translation>
+    </message>
+    <message>
+      <source>{0} is in it twice</source>
+      <translation>{0} इसमें दो बार है</translation>
+    </message>
+    <message>
+      <source>The package can't be unpacked: {0}</source>
+      <translation>पैकेज को अनपैक नहीं किया जा सकता: {0}</translation>
+    </message>
+    <message>
+      <source>{0} is named in the .sri file but is not in the zip</source>
+      <translation>{0} का नाम .sri फ़ाइल में है, लेकिन वह zip में नहीं है</translation>
+    </message>
+    <message>
+      <source>{0} is stored with Git LFS, so its address holds a pointer and not the zip. Its creator needs to upload it as a normal file.</source>
+      <translation>{0} को Git LFS से संग्रहीत किया गया है, इसलिए इसके पते पर zip की जगह केवल एक पॉइंटर है। इसके निर्माता को इसे सामान्य फ़ाइल के रूप में अपलोड करना होगा।</translation>
+    </message>
+    <message>
+      <source>{0} is not the file the repository describes (its SHA-256 or size differs), so it was not installed. If the creator has just uploaded it, try again in ten minutes.</source>
+      <translation>{0} वह फ़ाइल नहीं है जिसका विवरण रिपॉज़िटरी में है (इसका SHA-256 या आकार अलग है), इसलिए इसे इंस्टॉल नहीं किया गया। अगर निर्माता ने इसे अभी-अभी अपलोड किया है, तो दस मिनट बाद फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+      <source>{0}: {1}.</source>
+      <translation>{0}: {1}।</translation>
+    </message>
+    <message>
+      <source>{0} is already installed from {1}.</source>
+      <translation>{0} पहले से ही {1} से इंस्टॉल है।</translation>
+    </message>
+    <message>
+      <source>{0} could not be written: {1}</source>
+      <translation>{0} को लिखा नहीं जा सका: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be removed: {1}</source>
+      <translation>{0} को हटाया नहीं जा सका: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be read: {1}</source>
+      <translation>{0} को पढ़ा नहीं जा सका: {1}</translation>
+    </message>
+    <message>
+      <source>a relative import (from . import ...)</source>
+      <translation>रिलेटिव इंपोर्ट (from . import ...)</translation>
+    </message>
+    <message>
+      <source>{0}, line {1}: "{2}" is a file in this package, so import it with {3}. Scripts by other people can have a file with the same name.</source>
+      <translation>{0}, पंक्ति {1}: "{2}" इसी पैकेज की एक फ़ाइल है, इसलिए इसे {3} से इंपोर्ट करें। दूसरे लोगों की स्क्रिप्ट में इसी नाम की फ़ाइल हो सकती है।</translation>
+    </message>
+    <message>
+      <source>{0} is there already but can't be read, so it was left alone. Fix or move it first.</source>
+      <translation>{0} पहले से मौजूद है, लेकिन उसे पढ़ा नहीं जा सकता, इसलिए उसे वैसे ही छोड़ दिया गया। पहले उसे ठीक करें या कहीं और ले जाएँ।</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} KB</source>
+      <translation>{0} KB</translation>
+    </message>
+    <message>
+      <source>Downloading {0} {1}…</source>
+      <translation>{0} {1} डाउनलोड हो रहा है…</translation>
+    </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>स्क्रिप्ट रिपॉज़िटरी</translation>
+    </message>
+    <message>
+      <source>{0} is installed, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} इंस्टॉल है, लेकिन SASpro इसे लोड नहीं कर सका। त्रुटि लॉग में है।</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include.</source>
+      <translation>इसके लिए {0} चाहिए, जो इस SASpro में शामिल नहीं है।</translation>
+    </message>
+    <message>
+      <source>Older Copy Found</source>
+      <translation>पुरानी कॉपी मिली</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder has its own copy of this script, {0}. With both, {1} is in the Scripts menu twice, and only the installed one gets updates.</source>
+      <translation>आपके स्क्रिप्ट फ़ोल्डर में इस स्क्रिप्ट की एक अलग कॉपी है, {0}। दोनों के रहने पर {1} स्क्रिप्ट मेनू में दो बार दिखती है, और अपडेट केवल इंस्टॉल की गई कॉपी को मिलते हैं।</translation>
+    </message>
+    <message>
+      <source>Move the Old Copy to the Trash</source>
+      <translation>पुरानी कॉपी को ट्रैश में ले जाएँ</translation>
+    </message>
+    <message>
+      <source>You can still get it back from there.</source>
+      <translation>आप इसे वहाँ से वापस ला सकते हैं।</translation>
+    </message>
+    <message>
+      <source>Keep Both</source>
+      <translation>दोनों रखें</translation>
+    </message>
+    <message>
+      <source>{0} could not be moved to the trash.</source>
+      <translation>{0} को ट्रैश में नहीं ले जाया जा सका।</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu now: {0}</source>
+      <translation>अब स्क्रिप्ट मेनू में: {0}</translation>
+    </message>
+    <message>
+      <source>Install {0} {1} by {2}?</source>
+      <translation>{0} {1} (लेखक: {2}) इंस्टॉल करें?</translation>
+    </message>
+    <message>
+      <source>Install {0} {1}?</source>
+      <translation>{0} {1} इंस्टॉल करें?</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Install scripts only from people you trust.</source>
+      <translation>स्क्रिप्ट एक Python प्रोग्राम है: SASpro इस कंप्यूटर पर जो कुछ भी कर सकता है, वह सब यह कर सकती है। केवल उन लोगों की स्क्रिप्ट इंस्टॉल करें जिन पर आप भरोसा करते हैं।</translation>
+    </message>
+    <message>
+      <source>It is installed already, from a different repository: {0}. Installing replaces that one, and updates then come from this repository.</source>
+      <translation>यह पहले से किसी दूसरी रिपॉज़िटरी से इंस्टॉल है: {0}। इंस्टॉल करने पर यह उसकी जगह ले लेगी, और आगे के अपडेट इस रिपॉज़िटरी से आएँगे।</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include, so it may not run.</source>
+      <translation>इसके लिए {0} चाहिए, जो इस SASpro में शामिल नहीं है, इसलिए हो सकता है कि यह न चले।</translation>
+    </message>
+    <message>
+      <source>Install Script</source>
+      <translation>स्क्रिप्ट इंस्टॉल करें</translation>
+    </message>
+    <message>
+      <source>Install Anyway</source>
+      <translation>फिर भी इंस्टॉल करें</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>इंस्टॉल करें</translation>
+    </message>
+    <message>
+      <source>Downloads {0} and adds it to the Scripts menu.</source>
+      <translation>इसे डाउनलोड करता है ({0}) और स्क्रिप्ट मेनू में जोड़ता है।</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>रद्द करें</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepositoriesDialog</name>
+    <message>
+      <source>Script Repositories</source>
+      <translation>स्क्रिप्ट रिपॉज़िटरी</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>इंस्टॉल करें</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>रद्द करें</translation>
+    </message>
+    <message>
+      <source>Install scripts straight from the people who write them. SASpro looks for new versions when it starts, and you decide when to update.</source>
+      <translation>स्क्रिप्ट सीधे उन्हें लिखने वाले लोगों से इंस्टॉल करें। SASpro शुरू होने पर नए संस्करण खोजता है, और कब अपडेट करना है यह आप तय करते हैं।</translation>
+    </message>
+    <message>
+      <source>Repository address, such as github.com/creator/scripts</source>
+      <translation>रिपॉज़िटरी का पता, जैसे github.com/creator/scripts</translation>
+    </message>
+    <message>
+      <source>Add Repository</source>
+      <translation>रिपॉज़िटरी जोड़ें</translation>
+    </message>
+    <message>
+      <source>Shows what the repository offers. Nothing is installed until you choose it.</source>
+      <translation>दिखाता है कि रिपॉज़िटरी में क्या-क्या है। जब तक आप न चुनें, कुछ भी इंस्टॉल नहीं होता।</translation>
+    </message>
+    <message>
+      <source>Script</source>
+      <translation>स्क्रिप्ट</translation>
+    </message>
+    <message>
+      <source>Version</source>
+      <translation>संस्करण</translation>
+    </message>
+    <message>
+      <source>Status</source>
+      <translation>स्थिति</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>हटाएँ</translation>
+    </message>
+    <message>
+      <source>Update All</source>
+      <translation>सभी अपडेट करें</translation>
+    </message>
+    <message>
+      <source>Check for Updates</source>
+      <translation>अपडेट के लिए जाँच करें</translation>
+    </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>स्क्रिप्ट प्रकाशित करें...</translation>
+    </message>
+    <message>
+      <source>For creators: make the zip and the .sri file for your own repository</source>
+      <translation>निर्माताओं के लिए: अपनी रिपॉज़िटरी के लिए zip और .sri फ़ाइल बनाएँ</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>बंद करें</translation>
+    </message>
+    <message>
+      <source>Updates available: {0}</source>
+      <translation>उपलब्ध अपडेट: {0}</translation>
+    </message>
+    <message>
+      <source>Your installed scripts are up to date.</source>
+      <translation>आपकी इंस्टॉल की गई स्क्रिप्ट अप-टू-डेट हैं।</translation>
+    </message>
+    <message>
+      <source>Reading the repositories…</source>
+      <translation>रिपॉज़िटरी पढ़ी जा रही हैं…</translation>
+    </message>
+    <message>
+      <source>Could not be read</source>
+      <translation>पढ़ी नहीं जा सकी</translation>
+    </message>
+    <message>
+      <source>Installed: {0}</source>
+      <translation>इंस्टॉल: {0}</translation>
+    </message>
+    <message>
+      <source>Installed from another repository</source>
+      <translation>दूसरी रिपॉज़िटरी से इंस्टॉल</translation>
+    </message>
+    <message>
+      <source>Update available (you have {0})</source>
+      <translation>अपडेट उपलब्ध (आपके पास {0} है)</translation>
+    </message>
+    <message>
+      <source>Not installed</source>
+      <translation>इंस्टॉल नहीं</translation>
+    </message>
+    <message>
+      <source>No repositories yet. Paste the address a script's creator gave you above and click Add Repository.</source>
+      <translation>अभी कोई रिपॉज़िटरी नहीं है। स्क्रिप्ट के निर्माता से मिला पता ऊपर पेस्ट करें और रिपॉज़िटरी जोड़ें पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>By {0}</source>
+      <translation>लेखक: {0}</translation>
+    </message>
+    <message>
+      <source>What changed in {0}</source>
+      <translation>{0} में क्या बदला</translation>
+    </message>
+    <message>
+      <source>Needs {0}, which this SASpro does not include.</source>
+      <translation>इसके लिए {0} चाहिए, जो इस SASpro में शामिल नहीं है।</translation>
+    </message>
+    <message>
+      <source>Uses PyTorch, which comes with hardware acceleration (Preferences &gt; Acceleration).</source>
+      <translation>PyTorch का उपयोग करती है, जो हार्डवेयर त्वरण के साथ आता है: वरीयताएँ &gt; त्वरण (Acceleration)।</translation>
+    </message>
+    <message>
+      <source>The repository no longer lists this script. It keeps working, without updates.</source>
+      <translation>यह स्क्रिप्ट अब रिपॉज़िटरी की सूची में नहीं है। यह काम करती रहेगी, लेकिन इसे अपडेट नहीं मिलेंगे।</translation>
+    </message>
+    <message>
+      <source>Left out, because its entry has a mistake: {0}</source>
+      <translation>छोड़ दिया गया, क्योंकि इसकी प्रविष्टि में गलती है: {0}</translation>
+    </message>
+    <message>
+      <source>Update</source>
+      <translation>अपडेट करें</translation>
+    </message>
+    <message>
+      <source>Remove Repository</source>
+      <translation>रिपॉज़िटरी हटाएँ</translation>
+    </message>
+    <message>
+      <source>Update All ({0})</source>
+      <translation>सभी अपडेट करें ({0})</translation>
+    </message>
+    <message>
+      <source>Paste the address of a script repository here.</source>
+      <translation>यहाँ किसी स्क्रिप्ट रिपॉज़िटरी का पता पेस्ट करें।</translation>
+    </message>
+    <message>
+      <source>The repository was not added.
+
+{0}</source>
+      <translation>रिपॉज़िटरी नहीं जोड़ी गई।
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Added {0}. Choose a script and click Install.</source>
+      <translation>{0} को जोड़ा गया। कोई स्क्रिप्ट चुनें और इंस्टॉल करें पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Downloading…</source>
+      <translation>डाउनलोड हो रहा है…</translation>
+    </message>
+    <message>
+      <source>These installed scripts came from this repository, and are removed with it: {0}.</source>
+      <translation>इंस्टॉल की गई ये स्क्रिप्ट इसी रिपॉज़िटरी से आई हैं और इसके साथ हट जाएँगी: {0}।</translation>
+    </message>
+    <message>
+      <source>Remove Repository and Scripts</source>
+      <translation>रिपॉज़िटरी और स्क्रिप्ट हटाएँ</translation>
+    </message>
+    <message>
+      <source>You can add the repository again later.</source>
+      <translation>आप बाद में रिपॉज़िटरी फिर से जोड़ सकते हैं।</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>रखें</translation>
+    </message>
+    <message>
+      <source>Remove {0} from SASpro?</source>
+      <translation>{0} को SASpro से हटाएँ?</translation>
+    </message>
+    <message>
+      <source>The script saved a file of its own ({0}), such as its settings.</source>
+      <translation>स्क्रिप्ट ने अपनी एक फ़ाइल सहेजी है ({0}), जैसे उसकी सेटिंग्स।</translation>
+    </message>
+    <message>
+      <source>The script saved {0} files of its own ({1}), such as settings or models.</source>
+      <translation>स्क्रिप्ट ने अपनी {0} फ़ाइलें सहेजी हैं ({1}), जैसे सेटिंग्स या मॉडल।</translation>
+    </message>
+    <message>
+      <source>Remove, Keep Its Files</source>
+      <translation>हटाएँ, इसकी फ़ाइलें रखें</translation>
+    </message>
+    <message>
+      <source>They are there again if you install the script again.</source>
+      <translation>स्क्रिप्ट फिर से इंस्टॉल करने पर ये वापस मिल जाएँगी।</translation>
+    </message>
+    <message>
+      <source>Remove Everything</source>
+      <translation>सब कुछ हटाएँ</translation>
+    </message>
+    <message>
+      <source>This can't be undone.</source>
+      <translation>इसे पूर्ववत नहीं किया जा सकता।</translation>
+    </message>
+    <message>
+      <source>Remove Script</source>
+      <translation>स्क्रिप्ट हटाएँ</translation>
+    </message>
+    <message>
+      <source>You can install it again from its repository.</source>
+      <translation>आप इसे इसकी रिपॉज़िटरी से फिर से इंस्टॉल कर सकते हैं।</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptUpdatesDialog</name>
+    <message>
+      <source>Update All</source>
+      <translation>सभी अपडेट करें</translation>
+    </message>
+    <message>
+      <source>Script Updates</source>
+      <translation>स्क्रिप्ट अपडेट</translation>
+    </message>
+    <message>
+      <source>New versions of scripts you installed:</source>
+      <translation>आपकी इंस्टॉल की गई स्क्रिप्ट के नए संस्करण:</translation>
+    </message>
+    <message>
+      <source>{0}: {1} to {2}</source>
+      <translation>{0}: {1} से {2}</translation>
+    </message>
+    <message>
+      <source>Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>इन्हें कभी भी स्क्रिप्ट &gt; स्क्रिप्ट रिपॉज़िटरी में देखा जा सकता है।</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>बाद में</translation>
+    </message>
+    <message>
+      <source>Update {0} of {1}</source>
+      <translation>{1} में से {0} अपडेट करें</translation>
+    </message>
+  </context>
+  <context>
+    <name>PublishScriptsDialog</name>
+    <message>
+      <source>Close</source>
+      <translation>बंद करें</translation>
+    </message>
+    <message>
+      <source>Publish Scripts</source>
+      <translation>स्क्रिप्ट प्रकाशित करें</translation>
+    </message>
+    <message>
+      <source>Makes the two files that let people install your script and get your updates: a zip, and saspro.sri, which lists it. Put both in your GitHub repository, or on any https web site, and give people the address.</source>
+      <translation>वे दो फ़ाइलें बनाता है जिनसे लोग आपकी स्क्रिप्ट इंस्टॉल कर सकते हैं और आपके अपडेट पा सकते हैं: एक zip, और saspro.sri, जिसमें उसकी जानकारी होती है। दोनों को अपनी GitHub रिपॉज़िटरी में या किसी भी https वेबसाइट पर रखें, और लोगों को पता दें।</translation>
+    </message>
+    <message>
+      <source>1. Your script</source>
+      <translation>1. आपकी स्क्रिप्ट</translation>
+    </message>
+    <message>
+      <source>Choose Files...</source>
+      <translation>फ़ाइलें चुनें...</translation>
+    </message>
+    <message>
+      <source>Choose Folder...</source>
+      <translation>फ़ोल्डर चुनें...</translation>
+    </message>
+    <message>
+      <source>Everything in the folder goes in the zip, subfolders included.</source>
+      <translation>फ़ोल्डर की हर चीज़ zip में जाती है, सबफ़ोल्डर भी।</translation>
+    </message>
+    <message>
+      <source>Read Again</source>
+      <translation>फिर से पढ़ें</translation>
+    </message>
+    <message>
+      <source>Reads the files again after you change them.</source>
+      <translation>आपके बदलाव करने के बाद फ़ाइलों को फिर से पढ़ता है।</translation>
+    </message>
+    <message>
+      <source>File in the zip</source>
+      <translation>zip में फ़ाइल</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu</source>
+      <translation>स्क्रिप्ट मेनू में</translation>
+    </message>
+    <message>
+      <source>2. About this version</source>
+      <translation>2. इस संस्करण के बारे में</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>नाम:</translation>
+    </message>
+    <message>
+      <source>Version:</source>
+      <translation>संस्करण:</translation>
+    </message>
+    <message>
+      <source>People see this when the update is offered.</source>
+      <translation>अपडेट उपलब्ध होने पर लोगों को यह दिखता है।</translation>
+    </message>
+    <message>
+      <source>What changed:</source>
+      <translation>क्या बदला:</translation>
+    </message>
+    <message>
+      <source>What the script does, in a sentence or two.</source>
+      <translation>स्क्रिप्ट क्या करती है, एक-दो वाक्यों में।</translation>
+    </message>
+    <message>
+      <source>Description:</source>
+      <translation>विवरण:</translation>
+    </message>
+    <message>
+      <source>How SASpro knows an update belongs to this script. Never change it later.</source>
+      <translation>इसी से SASpro जानता है कि कोई अपडेट इस स्क्रिप्ट का है। बाद में इसे कभी न बदलें।</translation>
+    </message>
+    <message>
+      <source>Package id:</source>
+      <translation>पैकेज आईडी:</translation>
+    </message>
+    <message>
+      <source>The Python modules the script imports, filled in from your files. SASpro tells people before they install if theirs lacks one.</source>
+      <translation>वे Python मॉड्यूल जिन्हें स्क्रिप्ट इंपोर्ट करती है; ये आपकी फ़ाइलों से भरे गए हैं। अगर किसी के SASpro में इनमें से कोई मॉड्यूल नहीं है, तो SASpro उन्हें इंस्टॉल करने से पहले बता देता है।</translation>
+    </message>
+    <message>
+      <source>Python modules:</source>
+      <translation>Python मॉड्यूल:</translation>
+    </message>
+    <message>
+      <source>People with an older SASpro are not offered this version.</source>
+      <translation>जिनके पास इससे पुराना SASpro है, उन्हें यह संस्करण नहीं दिया जाता।</translation>
+    </message>
+    <message>
+      <source>Oldest SASpro version:</source>
+      <translation>सबसे पुराना SASpro संस्करण:</translation>
+    </message>
+    <message>
+      <source>Works on:</source>
+      <translation>इन पर चलती है:</translation>
+    </message>
+    <message>
+      <source>3. Your repository</source>
+      <translation>3. आपकी रिपॉज़िटरी</translation>
+    </message>
+    <message>
+      <source>The folder you upload from, such as your copy of the GitHub repository</source>
+      <translation>वह फ़ोल्डर जिससे आप अपलोड करते हैं, जैसे GitHub रिपॉज़िटरी की आपकी कॉपी</translation>
+    </message>
+    <message>
+      <source>Browse...</source>
+      <translation>ब्राउज़ करें...</translation>
+    </message>
+    <message>
+      <source>Folder:</source>
+      <translation>फ़ोल्डर:</translation>
+    </message>
+    <message>
+      <source>Such as Neven's Scripts</source>
+      <translation>जैसे Neven की स्क्रिप्ट</translation>
+    </message>
+    <message>
+      <source>Repository name:</source>
+      <translation>रिपॉज़िटरी का नाम:</translation>
+    </message>
+    <message>
+      <source>Your name:</source>
+      <translation>आपका नाम:</translation>
+    </message>
+    <message>
+      <source>https:// (optional)</source>
+      <translation>https:// (वैकल्पिक)</translation>
+    </message>
+    <message>
+      <source>Web page:</source>
+      <translation>वेब पेज:</translation>
+    </message>
+    <message>
+      <source>Create Files</source>
+      <translation>फ़ाइलें बनाएँ</translation>
+    </message>
+    <message>
+      <source>Choose Files</source>
+      <translation>फ़ाइलें चुनें</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Python स्क्रिप्ट (*.py)</translation>
+    </message>
+    <message>
+      <source>All files (*)</source>
+      <translation>सभी फ़ाइलें (*)</translation>
+    </message>
+    <message>
+      <source>Choose Folder</source>
+      <translation>फ़ोल्डर चुनें</translation>
+    </message>
+    <message>
+      <source>None of these files has a run(ctx) function, which is what the Scripts menu calls.</source>
+      <translation>इनमें से किसी भी फ़ाइल में run(ctx) फ़ंक्शन नहीं है, जिसे स्क्रिप्ट मेनू कॉल करता है।</translation>
+    </message>
+    <message>
+      <source>Your files import {0}, which SASpro does not include. If it is one of your own files, add it; if not, people without it can't run the script.</source>
+      <translation>आपकी फ़ाइलें {0} को इंपोर्ट करती हैं, जो SASpro में शामिल नहीं है। अगर यह आपकी अपनी फ़ाइल है, तो इसे जोड़ें; नहीं तो जिनके पास यह नहीं है, वे स्क्रिप्ट नहीं चला पाएँगे।</translation>
+    </message>
+    <message>
+      <source>In your repository now: {0}</source>
+      <translation>अभी आपकी रिपॉज़िटरी में: {0}</translation>
+    </message>
+    <message>
+      <source>Repository Folder</source>
+      <translation>रिपॉज़िटरी फ़ोल्डर</translation>
+    </message>
+    <message>
+      <source>Choose your script first.</source>
+      <translation>पहले अपनी स्क्रिप्ट चुनें।</translation>
+    </message>
+    <message>
+      <source>Tick at least one script for the Scripts menu.</source>
+      <translation>स्क्रिप्ट मेनू के लिए कम से कम एक स्क्रिप्ट पर टिक करें।</translation>
+    </message>
+    <message>
+      <source>Give the script a name.</source>
+      <translation>स्क्रिप्ट को एक नाम दें।</translation>
+    </message>
+    <message>
+      <source>Type a version, such as 1.0 or 1.4.2.</source>
+      <translation>संस्करण लिखें, जैसे 1.0 या 1.4.2।</translation>
+    </message>
+    <message>
+      <source>Type a SASpro version, such as {0}, or leave it empty.</source>
+      <translation>SASpro का संस्करण लिखें, जैसे {0}, या इसे खाली छोड़ दें।</translation>
+    </message>
+    <message>
+      <source>Tick at least one system.</source>
+      <translation>कम से कम एक सिस्टम पर टिक करें।</translation>
+    </message>
+    <message>
+      <source>Choose the folder to put the two files in.</source>
+      <translation>वह फ़ोल्डर चुनें जिसमें दोनों फ़ाइलें रखनी हैं।</translation>
+    </message>
+    <message>
+      <source>Give your repository a name. People see it in their list.</source>
+      <translation>अपनी रिपॉज़िटरी को एक नाम दें। लोगों को यह अपनी सूची में दिखता है।</translation>
+    </message>
+    <message>
+      <source>A web page must start with https://</source>
+      <translation>वेब पेज का पता https:// से शुरू होना चाहिए</translation>
+    </message>
+    <message>
+      <source>Your repository already has version {0}, and {1} is not newer. People are only offered an update when the version goes up.</source>
+      <translation>आपकी रिपॉज़िटरी में पहले से संस्करण {0} है, और {1} उससे नया नहीं है। लोगों को अपडेट तभी मिलता है जब संस्करण संख्या बढ़ती है।</translation>
+    </message>
+    <message>
+      <source>Replace It Anyway</source>
+      <translation>फिर भी ओवरराइट करें</translation>
+    </message>
+    <message>
+      <source>Only if you have not uploaded version {0} yet.</source>
+      <translation>केवल तभी, जब आपने संस्करण {0} अभी तक अपलोड नहीं किया है।</translation>
+    </message>
+    <message>
+      <source>Change the Version</source>
+      <translation>संस्करण बदलें</translation>
+    </message>
+    <message>
+      <source>The files were not made.
+
+{0}</source>
+      <translation>फ़ाइलें नहीं बनाई गईं।
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Made {0} and {1} in
+{2}
+
+Upload both to your repository. People who have the script are offered this version the next time SASpro starts. New people add your repository by its address, such as github.com/yourname/scripts.</source>
+      <translation>{0} और {1} यहाँ बनाई गईं:
+{2}
+
+दोनों को अपनी रिपॉज़िटरी में अपलोड करें। जिनके पास यह स्क्रिप्ट है, उन्हें अगली बार SASpro शुरू होने पर यह संस्करण मिलेगा। नए लोग आपकी रिपॉज़िटरी को उसके पते से जोड़ते हैं, जैसे github.com/yourname/scripts।</translation>
+    </message>
+    <message>
+      <source>Open Folder</source>
+      <translation>फ़ोल्डर खोलें</translation>
+    </message>
+    <message>
+      <source>Shows the two files to upload.</source>
+      <translation>अपलोड करने वाली दोनों फ़ाइलें दिखाता है।</translation>
+    </message>
+    <message>
+      <source>Test on This Computer</source>
+      <translation>इस कंप्यूटर पर जाँचें</translation>
+    </message>
+    <message>
+      <source>Installs the zip here, the way other people will get it.</source>
+      <translation>zip को यहाँ उसी तरह इंस्टॉल करता है जैसे वह दूसरे लोगों को मिलेगी।</translation>
     </message>
   </context>
 </TS>

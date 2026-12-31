@@ -5435,6 +5435,22 @@ Close some images and try again.</source>
       <source>JPEG XL (.jxl)</source>
       <translation>JPEG XL (.jxl)</translation>
     </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>スクリプトを公開...</translation>
+    </message>
+    <message>
+      <source>Script Repositories...</source>
+      <translation>スクリプトリポジトリ...</translation>
+    </message>
+    <message>
+      <source>Install scripts from their creators' repositories and keep them up to date</source>
+      <translation>作者のリポジトリからスクリプトをインストールし、最新の状態に保ちます</translation>
+    </message>
+    <message>
+      <source>Make the zip and the .sri file that let other people install and update your script</source>
+      <translation>他の人があなたのスクリプトをインストールして更新できるように、zip と .sri ファイルを作成します</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -58471,6 +58487,14 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Preferences</source>
       <translation>環境設定</translation>
     </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>スクリプトリポジトリ</translation>
+    </message>
+    <message>
+      <source>Publishing Scripts (.sri Files)</source>
+      <translation>スクリプトの公開（.sri ファイル）</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -80954,6 +80978,10 @@ Already existed:
     <message>
       <source>{0}: {1}</source>
       <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>The script's next update replaces anything you change.</source>
+      <translation>変更した内容は、スクリプトの次の更新で上書きされます。</translation>
     </message>
   </context>
   <context>
@@ -109982,6 +110010,18 @@ NVIDIA ドライバーをインストールまたは修復し (Ubuntu では sud
       <source>{0} of {1} files are missing.</source>
       <translation>{1} 個中 {0} 個のファイルがありません。</translation>
     </message>
+    <message>
+      <source>Scripts</source>
+      <translation>スクリプト</translation>
+    </message>
+    <message>
+      <source>New versions: {0}.</source>
+      <translation>新しいバージョン: {0}。</translation>
+    </message>
+    <message>
+      <source>These have something new to download:</source>
+      <translation>次の項目に、ダウンロードできる新しいものがあります:</translation>
+    </message>
   </context>
   <context>
     <name>DockTitleButtons</name>
@@ -110940,6 +110980,812 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>On average {0:.3f} away from the reference, at most {1:.3f} (at {2}), on a scale from 0 (black) to 1 (white).</source>
       <translation>参照との差は平均 {0:.3f}、最大 {1:.3f} ({2}のレベル) です。0 (黒) から 1 (白) の尺度での値です。</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepos</name>
+    <message>
+      <source>Paste the address of a script repository first.</source>
+      <translation>先にスクリプトリポジトリのアドレスを貼り付けてください。</translation>
+    </message>
+    <message>
+      <source>{0} is not a .sri file.</source>
+      <translation>{0} は .sri ファイルではありません。</translation>
+    </message>
+    <message>
+      <source>That is not a web address.</source>
+      <translation>Web アドレスではありません。</translation>
+    </message>
+    <message>
+      <source>Could not read {0}: {1}</source>
+      <translation>{0} を読み込めませんでした: {1}</translation>
+    </message>
+    <message>
+      <source>The address must start with https://</source>
+      <translation>アドレスは https:// で始まる必要があります</translation>
+    </message>
+    <message>
+      <source>Nothing was found at {0}</source>
+      <translation>次の場所には何も見つかりませんでした: {0}</translation>
+    </message>
+    <message>
+      <source>{0} answered with error {1}.</source>
+      <translation>{0} がエラー {1} を返しました。</translation>
+    </message>
+    <message>
+      <source>Could not reach {0}. Check your internet connection and the address.</source>
+      <translation>{0} に接続できませんでした。インターネット接続とアドレスを確認してください。</translation>
+    </message>
+    <message>
+      <source>Only for {0}</source>
+      <translation>{0} 専用</translation>
+    </message>
+    <message>
+      <source>Needs SASpro {0} or newer</source>
+      <translation>SASpro {0} 以降が必要です</translation>
+    </message>
+    <message>
+      <source>"{0}" must be a list of names</source>
+      <translation>"{0}" は名前のリストである必要があります</translation>
+    </message>
+    <message>
+      <source>the id must be 3 to 80 lowercase letters, digits, dots, dashes or underscores, such as yourname.scriptname</source>
+      <translation>ID は yourname.scriptname のように、英小文字、数字、ドット、ハイフン、アンダースコアの 3～80 文字にする必要があります</translation>
+    </message>
+    <message>
+      <source>the version must be numbers with dots, such as 1.0 or 1.4.2</source>
+      <translation>バージョンは 1.0 や 1.4.2 のように、数字をドットで区切った形にする必要があります</translation>
+    </message>
+    <message>
+      <source>the path {0} is not allowed</source>
+      <translation>パス {0} は使用できません</translation>
+    </message>
+    <message>
+      <source>the file name {0} is reserved</source>
+      <translation>ファイル名 {0} は予約されています</translation>
+    </message>
+    <message>
+      <source>{0} is a program or compiled file; a package holds Python and data files only</source>
+      <translation>パッケージに入れられるのは Python ファイルとデータファイルだけですが、{0} はプログラムまたはコンパイル済みファイルです</translation>
+    </message>
+    <message>
+      <source>a package entry is not a JSON object</source>
+      <translation>パッケージの項目に JSON オブジェクトでないものがあります</translation>
+    </message>
+    <message>
+      <source>"sha256" must be the zip's 64-character SHA-256</source>
+      <translation>"sha256" は zip の SHA-256（64 文字）である必要があります</translation>
+    </message>
+    <message>
+      <source>"size" must be the zip's size in bytes</source>
+      <translation>"size" は zip のサイズ（バイト単位）である必要があります</translation>
+    </message>
+    <message>
+      <source>the zip is larger than {0} MB</source>
+      <translation>zip が {0} MB を超えています</translation>
+    </message>
+    <message>
+      <source>"file" must be a file name or an https:// address</source>
+      <translation>"file" はファイル名または https:// のアドレスである必要があります</translation>
+    </message>
+    <message>
+      <source>"scripts" must name at least one .py file in the zip</source>
+      <translation>"scripts" には zip 内の .py ファイルを 1 つ以上指定する必要があります</translation>
+    </message>
+    <message>
+      <source>"scripts" must name .py files in the zip, not {0}</source>
+      <translation>"scripts" には {0} ではなく、zip 内の .py ファイルを指定する必要があります</translation>
+    </message>
+    <message>
+      <source>"platforms" can hold windows, macos and linux</source>
+      <translation>"platforms" に指定できるのは windows、macos、linux です</translation>
+    </message>
+    <message>
+      <source>"min_saspro" must be a SASpro version, such as 2.3.9</source>
+      <translation>"min_saspro" は 2.3.9 のような SASpro のバージョンである必要があります</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file: it is not valid JSON (line {0}, column {1}).</source>
+      <translation>このファイルは SASpro のリポジトリファイルではありません。JSON として正しくありません（{0} 行目、{1} 列目）。</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file.</source>
+      <translation>このファイルは SASpro のリポジトリファイルではありません。</translation>
+    </message>
+    <message>
+      <source>This repository was made for a newer SASpro. Update SASpro to use it.</source>
+      <translation>このリポジトリは、より新しい SASpro 向けに作られています。使用するには SASpro を更新してください。</translation>
+    </message>
+    <message>
+      <source>the id is used twice</source>
+      <translation>同じ ID が 2 回使われています</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it (line {1}: {2})</source>
+      <translation>{0}: Python で読み込めません（{1} 行目: {2}）</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it ({1})</source>
+      <translation>{0}: Python で読み込めません（{1}）</translation>
+    </message>
+    <message>
+      <source>{0} has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>{0} には、スクリプトメニューが呼び出す run(ctx) 関数がありません</translation>
+    </message>
+    <message>
+      <source>The package is not a zip file.</source>
+      <translation>パッケージが zip ファイルではありません。</translation>
+    </message>
+    <message>
+      <source>The package holds too much to unpack.</source>
+      <translation>パッケージの内容が大きすぎるため、展開できません。</translation>
+    </message>
+    <message>
+      <source>The package was refused: {0}.</source>
+      <translation>パッケージは受け付けられませんでした: {0}。</translation>
+    </message>
+    <message>
+      <source>{0} is a link to another file</source>
+      <translation>{0} は別のファイルへのリンクです</translation>
+    </message>
+    <message>
+      <source>it is password-protected</source>
+      <translation>パスワードで保護されています</translation>
+    </message>
+    <message>
+      <source>{0} is in it twice</source>
+      <translation>{0} が 2 つ入っています</translation>
+    </message>
+    <message>
+      <source>The package can't be unpacked: {0}</source>
+      <translation>パッケージを展開できません: {0}</translation>
+    </message>
+    <message>
+      <source>{0} is named in the .sri file but is not in the zip</source>
+      <translation>{0} は .sri ファイルに記載されていますが、zip に入っていません</translation>
+    </message>
+    <message>
+      <source>{0} is stored with Git LFS, so its address holds a pointer and not the zip. Its creator needs to upload it as a normal file.</source>
+      <translation>{0} は Git LFS で保存されているため、アドレスにあるのは zip ではなくポインターです。作者が通常のファイルとしてアップロードする必要があります。</translation>
+    </message>
+    <message>
+      <source>{0} is not the file the repository describes (its SHA-256 or size differs), so it was not installed. If the creator has just uploaded it, try again in ten minutes.</source>
+      <translation>{0} はリポジトリに記載されているファイルと一致しないため（SHA-256 またはサイズが異なります）、インストールされませんでした。作者がアップロードしたばかりの場合は、10 分後にもう一度お試しください。</translation>
+    </message>
+    <message>
+      <source>{0}: {1}.</source>
+      <translation>{0}: {1}。</translation>
+    </message>
+    <message>
+      <source>{0} is already installed from {1}.</source>
+      <translation>{0} は既に {1} からインストールされています。</translation>
+    </message>
+    <message>
+      <source>{0} could not be written: {1}</source>
+      <translation>{0} を書き込めませんでした: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be removed: {1}</source>
+      <translation>{0} を削除できませんでした: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be read: {1}</source>
+      <translation>{0} を読み込めませんでした: {1}</translation>
+    </message>
+    <message>
+      <source>a relative import (from . import ...)</source>
+      <translation>相対インポート (from . import ...)</translation>
+    </message>
+    <message>
+      <source>{0}, line {1}: "{2}" is a file in this package, so import it with {3}. Scripts by other people can have a file with the same name.</source>
+      <translation>{0}、{1} 行目: 「{2}」はこのパッケージ内のファイルなので、{3} でインポートしてください。他の人のスクリプトに同じ名前のファイルがあるかもしれません。</translation>
+    </message>
+    <message>
+      <source>{0} is there already but can't be read, so it was left alone. Fix or move it first.</source>
+      <translation>{0} は既にありますが、読み込めないためそのまま残しました。先に修正するか、別の場所に移動してください。</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} KB</source>
+      <translation>{0} KB</translation>
+    </message>
+    <message>
+      <source>Downloading {0} {1}…</source>
+      <translation>{0} {1} をダウンロード中…</translation>
+    </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>スクリプトリポジトリ</translation>
+    </message>
+    <message>
+      <source>{0} is installed, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} はインストールされていますが、SASpro で読み込めませんでした。エラーはログにあります。</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include.</source>
+      <translation>{0} が必要ですが、この SASpro には含まれていません。</translation>
+    </message>
+    <message>
+      <source>Older Copy Found</source>
+      <translation>古いコピーがあります</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder has its own copy of this script, {0}. With both, {1} is in the Scripts menu twice, and only the installed one gets updates.</source>
+      <translation>スクリプトフォルダに、このスクリプトの別のコピー {0} があります。両方あると {1} がスクリプトメニューに 2 つ表示され、更新されるのはインストールしたほうだけです。</translation>
+    </message>
+    <message>
+      <source>Move the Old Copy to the Trash</source>
+      <translation>古いコピーをごみ箱に移動</translation>
+    </message>
+    <message>
+      <source>You can still get it back from there.</source>
+      <translation>後でごみ箱から元に戻せます。</translation>
+    </message>
+    <message>
+      <source>Keep Both</source>
+      <translation>両方を残す</translation>
+    </message>
+    <message>
+      <source>{0} could not be moved to the trash.</source>
+      <translation>{0} をごみ箱に移動できませんでした。</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu now: {0}</source>
+      <translation>スクリプトメニューに追加しました: {0}</translation>
+    </message>
+    <message>
+      <source>Install {0} {1} by {2}?</source>
+      <translation>{0} {1}（作者: {2}）をインストールしますか？</translation>
+    </message>
+    <message>
+      <source>Install {0} {1}?</source>
+      <translation>{0} {1} をインストールしますか？</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Install scripts only from people you trust.</source>
+      <translation>スクリプトは Python プログラムで、SASpro がこのコンピューターでできることは何でも実行できます。信頼できる人のスクリプトだけをインストールしてください。</translation>
+    </message>
+    <message>
+      <source>It is installed already, from a different repository: {0}. Installing replaces that one, and updates then come from this repository.</source>
+      <translation>既に別のリポジトリからインストールされています: {0}。インストールすると置き換えられ、以後の更新はこのリポジトリから届きます。</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include, so it may not run.</source>
+      <translation>{0} が必要ですが、この SASpro には含まれていないため、動作しない可能性があります。</translation>
+    </message>
+    <message>
+      <source>Install Script</source>
+      <translation>スクリプトをインストール</translation>
+    </message>
+    <message>
+      <source>Install Anyway</source>
+      <translation>それでもインストール</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>インストール</translation>
+    </message>
+    <message>
+      <source>Downloads {0} and adds it to the Scripts menu.</source>
+      <translation>ダウンロード（{0}）して、スクリプトメニューに追加します。</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepositoriesDialog</name>
+    <message>
+      <source>Script Repositories</source>
+      <translation>スクリプトリポジトリ</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>インストール</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>Install scripts straight from the people who write them. SASpro looks for new versions when it starts, and you decide when to update.</source>
+      <translation>スクリプトを作者から直接インストールできます。SASpro は起動時に新しいバージョンを確認します。いつ更新するかは自分で決められます。</translation>
+    </message>
+    <message>
+      <source>Repository address, such as github.com/creator/scripts</source>
+      <translation>リポジトリのアドレス（例: github.com/creator/scripts）</translation>
+    </message>
+    <message>
+      <source>Add Repository</source>
+      <translation>リポジトリを追加</translation>
+    </message>
+    <message>
+      <source>Shows what the repository offers. Nothing is installed until you choose it.</source>
+      <translation>リポジトリにあるスクリプトを表示します。自分で選ぶまで、何もインストールされません。</translation>
+    </message>
+    <message>
+      <source>Script</source>
+      <translation>スクリプト</translation>
+    </message>
+    <message>
+      <source>Version</source>
+      <translation>バージョン</translation>
+    </message>
+    <message>
+      <source>Status</source>
+      <translation>ステータス</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>削除</translation>
+    </message>
+    <message>
+      <source>Update All</source>
+      <translation>すべて更新</translation>
+    </message>
+    <message>
+      <source>Check for Updates</source>
+      <translation>アップデートを確認</translation>
+    </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>スクリプトを公開...</translation>
+    </message>
+    <message>
+      <source>For creators: make the zip and the .sri file for your own repository</source>
+      <translation>作者向け: 自分のリポジトリ用の zip と .sri ファイルを作成します</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>閉じる</translation>
+    </message>
+    <message>
+      <source>Updates available: {0}</source>
+      <translation>利用できる更新: {0}</translation>
+    </message>
+    <message>
+      <source>Your installed scripts are up to date.</source>
+      <translation>インストール済みのスクリプトは最新の状態です。</translation>
+    </message>
+    <message>
+      <source>Reading the repositories…</source>
+      <translation>リポジトリを読み込み中…</translation>
+    </message>
+    <message>
+      <source>Could not be read</source>
+      <translation>読み込めませんでした</translation>
+    </message>
+    <message>
+      <source>Installed: {0}</source>
+      <translation>インストール済み: {0}</translation>
+    </message>
+    <message>
+      <source>Installed from another repository</source>
+      <translation>別のリポジトリからインストール済み</translation>
+    </message>
+    <message>
+      <source>Update available (you have {0})</source>
+      <translation>更新があります（お使いのものは {0}）</translation>
+    </message>
+    <message>
+      <source>Not installed</source>
+      <translation>未インストール</translation>
+    </message>
+    <message>
+      <source>No repositories yet. Paste the address a script's creator gave you above and click Add Repository.</source>
+      <translation>リポジトリはまだありません。スクリプトの作者から受け取ったアドレスを上に貼り付けて、[リポジトリを追加] をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>By {0}</source>
+      <translation>作者: {0}</translation>
+    </message>
+    <message>
+      <source>What changed in {0}</source>
+      <translation>{0} の変更点</translation>
+    </message>
+    <message>
+      <source>Needs {0}, which this SASpro does not include.</source>
+      <translation>{0} が必要ですが、この SASpro には含まれていません。</translation>
+    </message>
+    <message>
+      <source>Uses PyTorch, which comes with hardware acceleration (Preferences &gt; Acceleration).</source>
+      <translation>PyTorch を使用します。PyTorch はハードウェアアクセラレーションと一緒にインストールされます（環境設定 &gt; アクセラレーション）。</translation>
+    </message>
+    <message>
+      <source>The repository no longer lists this script. It keeps working, without updates.</source>
+      <translation>このスクリプトはリポジトリの一覧からなくなりました。引き続き使えますが、更新はありません。</translation>
+    </message>
+    <message>
+      <source>Left out, because its entry has a mistake: {0}</source>
+      <translation>項目に誤りがあるため除外しました: {0}</translation>
+    </message>
+    <message>
+      <source>Update</source>
+      <translation>更新</translation>
+    </message>
+    <message>
+      <source>Remove Repository</source>
+      <translation>リポジトリを削除</translation>
+    </message>
+    <message>
+      <source>Update All ({0})</source>
+      <translation>すべて更新 ({0})</translation>
+    </message>
+    <message>
+      <source>Paste the address of a script repository here.</source>
+      <translation>ここにスクリプトリポジトリのアドレスを貼り付けてください。</translation>
+    </message>
+    <message>
+      <source>The repository was not added.
+
+{0}</source>
+      <translation>リポジトリは追加されませんでした。
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Added {0}. Choose a script and click Install.</source>
+      <translation>{0} を追加しました。スクリプトを選んで [インストール] をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>Downloading…</source>
+      <translation>ダウンロード中…</translation>
+    </message>
+    <message>
+      <source>These installed scripts came from this repository, and are removed with it: {0}.</source>
+      <translation>次のインストール済みスクリプトはこのリポジトリのもので、一緒に削除されます: {0}。</translation>
+    </message>
+    <message>
+      <source>Remove Repository and Scripts</source>
+      <translation>リポジトリとスクリプトを削除</translation>
+    </message>
+    <message>
+      <source>You can add the repository again later.</source>
+      <translation>リポジトリは後でもう一度追加できます。</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>保持</translation>
+    </message>
+    <message>
+      <source>Remove {0} from SASpro?</source>
+      <translation>{0} を SASpro から削除しますか？</translation>
+    </message>
+    <message>
+      <source>The script saved a file of its own ({0}), such as its settings.</source>
+      <translation>このスクリプトは、設定などの独自のファイル（{0}）を保存しています。</translation>
+    </message>
+    <message>
+      <source>The script saved {0} files of its own ({1}), such as settings or models.</source>
+      <translation>このスクリプトは、設定やモデルなどの独自のファイルを {0} 個（{1}）保存しています。</translation>
+    </message>
+    <message>
+      <source>Remove, Keep Its Files</source>
+      <translation>ファイルを残して削除</translation>
+    </message>
+    <message>
+      <source>They are there again if you install the script again.</source>
+      <translation>スクリプトをもう一度インストールすると、これらのファイルをまた使えます。</translation>
+    </message>
+    <message>
+      <source>Remove Everything</source>
+      <translation>すべて削除</translation>
+    </message>
+    <message>
+      <source>This can't be undone.</source>
+      <translation>この操作は元に戻せません。</translation>
+    </message>
+    <message>
+      <source>Remove Script</source>
+      <translation>スクリプトを削除</translation>
+    </message>
+    <message>
+      <source>You can install it again from its repository.</source>
+      <translation>リポジトリからもう一度インストールできます。</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptUpdatesDialog</name>
+    <message>
+      <source>Update All</source>
+      <translation>すべて更新</translation>
+    </message>
+    <message>
+      <source>Script Updates</source>
+      <translation>スクリプトの更新</translation>
+    </message>
+    <message>
+      <source>New versions of scripts you installed:</source>
+      <translation>インストール済みスクリプトの新しいバージョン:</translation>
+    </message>
+    <message>
+      <source>{0}: {1} to {2}</source>
+      <translation>{0}: {1} → {2}</translation>
+    </message>
+    <message>
+      <source>Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>スクリプト &gt; スクリプトリポジトリ でいつでも確認できます。</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>後で</translation>
+    </message>
+    <message>
+      <source>Update {0} of {1}</source>
+      <translation>{1} 個中 {0} 個を更新</translation>
+    </message>
+  </context>
+  <context>
+    <name>PublishScriptsDialog</name>
+    <message>
+      <source>Close</source>
+      <translation>閉じる</translation>
+    </message>
+    <message>
+      <source>Publish Scripts</source>
+      <translation>スクリプトを公開</translation>
+    </message>
+    <message>
+      <source>Makes the two files that let people install your script and get your updates: a zip, and saspro.sri, which lists it. Put both in your GitHub repository, or on any https web site, and give people the address.</source>
+      <translation>他の人があなたのスクリプトをインストールし、更新を受け取るために必要な 2 つのファイルを作成します。zip と、その内容を記載した saspro.sri です。両方を自分の GitHub リポジトリか任意の https の Web サイトに置き、そのアドレスを伝えてください。</translation>
+    </message>
+    <message>
+      <source>1. Your script</source>
+      <translation>1. スクリプト</translation>
+    </message>
+    <message>
+      <source>Choose Files...</source>
+      <translation>ファイルを選択...</translation>
+    </message>
+    <message>
+      <source>Choose Folder...</source>
+      <translation>フォルダーを選択...</translation>
+    </message>
+    <message>
+      <source>Everything in the folder goes in the zip, subfolders included.</source>
+      <translation>フォルダー内のすべてが、サブフォルダーも含めて zip に入ります。</translation>
+    </message>
+    <message>
+      <source>Read Again</source>
+      <translation>再読み込み</translation>
+    </message>
+    <message>
+      <source>Reads the files again after you change them.</source>
+      <translation>ファイルを変更した後に、もう一度読み込みます。</translation>
+    </message>
+    <message>
+      <source>File in the zip</source>
+      <translation>zip 内のファイル</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu</source>
+      <translation>スクリプトメニューに表示</translation>
+    </message>
+    <message>
+      <source>2. About this version</source>
+      <translation>2. このバージョンについて</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>名前:</translation>
+    </message>
+    <message>
+      <source>Version:</source>
+      <translation>バージョン:</translation>
+    </message>
+    <message>
+      <source>People see this when the update is offered.</source>
+      <translation>更新が案内されるときに、ユーザーに表示されます。</translation>
+    </message>
+    <message>
+      <source>What changed:</source>
+      <translation>変更点:</translation>
+    </message>
+    <message>
+      <source>What the script does, in a sentence or two.</source>
+      <translation>スクリプトの機能を 1～2 文で説明してください。</translation>
+    </message>
+    <message>
+      <source>Description:</source>
+      <translation>説明:</translation>
+    </message>
+    <message>
+      <source>How SASpro knows an update belongs to this script. Never change it later.</source>
+      <translation>更新がこのスクリプトのものかどうかを、SASpro はこの ID で判断します。後から変更しないでください。</translation>
+    </message>
+    <message>
+      <source>Package id:</source>
+      <translation>パッケージ ID:</translation>
+    </message>
+    <message>
+      <source>The Python modules the script imports, filled in from your files. SASpro tells people before they install if theirs lacks one.</source>
+      <translation>スクリプトがインポートする Python モジュールです。ファイルから自動で入力されます。ユーザーの SASpro に足りないものがあれば、インストール前に知らせます。</translation>
+    </message>
+    <message>
+      <source>Python modules:</source>
+      <translation>Python モジュール:</translation>
+    </message>
+    <message>
+      <source>People with an older SASpro are not offered this version.</source>
+      <translation>これより古い SASpro のユーザーには、このバージョンは案内されません。</translation>
+    </message>
+    <message>
+      <source>Oldest SASpro version:</source>
+      <translation>SASpro の最低バージョン:</translation>
+    </message>
+    <message>
+      <source>Works on:</source>
+      <translation>対応 OS:</translation>
+    </message>
+    <message>
+      <source>3. Your repository</source>
+      <translation>3. リポジトリ</translation>
+    </message>
+    <message>
+      <source>The folder you upload from, such as your copy of the GitHub repository</source>
+      <translation>アップロード元のフォルダー（GitHub リポジトリのローカルコピーなど）</translation>
+    </message>
+    <message>
+      <source>Browse...</source>
+      <translation>参照...</translation>
+    </message>
+    <message>
+      <source>Folder:</source>
+      <translation>フォルダー:</translation>
+    </message>
+    <message>
+      <source>Such as Neven's Scripts</source>
+      <translation>例: Neven のスクリプト</translation>
+    </message>
+    <message>
+      <source>Repository name:</source>
+      <translation>リポジトリ名:</translation>
+    </message>
+    <message>
+      <source>Your name:</source>
+      <translation>作者名:</translation>
+    </message>
+    <message>
+      <source>https:// (optional)</source>
+      <translation>https://（省略可）</translation>
+    </message>
+    <message>
+      <source>Web page:</source>
+      <translation>Web ページ:</translation>
+    </message>
+    <message>
+      <source>Create Files</source>
+      <translation>ファイルを作成</translation>
+    </message>
+    <message>
+      <source>Choose Files</source>
+      <translation>ファイルを選択</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Python スクリプト (*.py)</translation>
+    </message>
+    <message>
+      <source>All files (*)</source>
+      <translation>すべてのファイル (*)</translation>
+    </message>
+    <message>
+      <source>Choose Folder</source>
+      <translation>フォルダーを選択</translation>
+    </message>
+    <message>
+      <source>None of these files has a run(ctx) function, which is what the Scripts menu calls.</source>
+      <translation>スクリプトメニューが呼び出す run(ctx) 関数が、どのファイルにもありません。</translation>
+    </message>
+    <message>
+      <source>Your files import {0}, which SASpro does not include. If it is one of your own files, add it; if not, people without it can't run the script.</source>
+      <translation>ファイルが {0} をインポートしていますが、SASpro には含まれていません。自分のファイルであれば追加してください。そうでない場合、それを持っていない人はスクリプトを実行できません。</translation>
+    </message>
+    <message>
+      <source>In your repository now: {0}</source>
+      <translation>リポジトリにある現在のバージョン: {0}</translation>
+    </message>
+    <message>
+      <source>Repository Folder</source>
+      <translation>リポジトリのフォルダー</translation>
+    </message>
+    <message>
+      <source>Choose your script first.</source>
+      <translation>先にスクリプトを選択してください。</translation>
+    </message>
+    <message>
+      <source>Tick at least one script for the Scripts menu.</source>
+      <translation>スクリプトメニューに表示するスクリプトを 1 つ以上チェックしてください。</translation>
+    </message>
+    <message>
+      <source>Give the script a name.</source>
+      <translation>スクリプトの名前を入力してください。</translation>
+    </message>
+    <message>
+      <source>Type a version, such as 1.0 or 1.4.2.</source>
+      <translation>バージョンを入力してください（例: 1.0、1.4.2）。</translation>
+    </message>
+    <message>
+      <source>Type a SASpro version, such as {0}, or leave it empty.</source>
+      <translation>SASpro のバージョン（例: {0}）を入力するか、空欄のままにしてください。</translation>
+    </message>
+    <message>
+      <source>Tick at least one system.</source>
+      <translation>OS を 1 つ以上チェックしてください。</translation>
+    </message>
+    <message>
+      <source>Choose the folder to put the two files in.</source>
+      <translation>2 つのファイルを保存するフォルダーを選択してください。</translation>
+    </message>
+    <message>
+      <source>Give your repository a name. People see it in their list.</source>
+      <translation>リポジトリの名前を入力してください。ユーザーの一覧に表示されます。</translation>
+    </message>
+    <message>
+      <source>A web page must start with https://</source>
+      <translation>Web ページのアドレスは https:// で始まる必要があります</translation>
+    </message>
+    <message>
+      <source>Your repository already has version {0}, and {1} is not newer. People are only offered an update when the version goes up.</source>
+      <translation>リポジトリには既にバージョン {0} があり、{1} はそれより新しくありません。更新が案内されるのは、バージョンが上がったときだけです。</translation>
+    </message>
+    <message>
+      <source>Replace It Anyway</source>
+      <translation>それでも置き換える</translation>
+    </message>
+    <message>
+      <source>Only if you have not uploaded version {0} yet.</source>
+      <translation>バージョン {0} をまだアップロードしていない場合だけにしてください。</translation>
+    </message>
+    <message>
+      <source>Change the Version</source>
+      <translation>バージョンを変更</translation>
+    </message>
+    <message>
+      <source>The files were not made.
+
+{0}</source>
+      <translation>ファイルは作成されませんでした。
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Made {0} and {1} in
+{2}
+
+Upload both to your repository. People who have the script are offered this version the next time SASpro starts. New people add your repository by its address, such as github.com/yourname/scripts.</source>
+      <translation>{0} と {1} を次の場所に作成しました:
+{2}
+
+両方をリポジトリにアップロードしてください。既にスクリプトを使っている人には、次に SASpro を起動したときにこのバージョンが案内されます。新しく使う人は、github.com/yourname/scripts のようなアドレスでリポジトリを追加します。</translation>
+    </message>
+    <message>
+      <source>Open Folder</source>
+      <translation>フォルダーを開く</translation>
+    </message>
+    <message>
+      <source>Shows the two files to upload.</source>
+      <translation>アップロードする 2 つのファイルを表示します。</translation>
+    </message>
+    <message>
+      <source>Test on This Computer</source>
+      <translation>このコンピューターでテスト</translation>
+    </message>
+    <message>
+      <source>Installs the zip here, the way other people will get it.</source>
+      <translation>他の人が入手するときと同じ方法で、zip をこのコンピューターにインストールします。</translation>
     </message>
   </context>
 </TS>

@@ -5726,6 +5726,22 @@ Cierre algunas imágenes e inténtelo de nuevo.</translation>
       <source>JPEG XL (.jxl)</source>
       <translation>JPEG XL (.jxl)</translation>
     </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>Publicar scripts...</translation>
+    </message>
+    <message>
+      <source>Script Repositories...</source>
+      <translation>Repositorios de scripts...</translation>
+    </message>
+    <message>
+      <source>Install scripts from their creators' repositories and keep them up to date</source>
+      <translation>Instala scripts desde los repositorios de sus creadores y los mantiene al día</translation>
+    </message>
+    <message>
+      <source>Make the zip and the .sri file that let other people install and update your script</source>
+      <translation>Crea el zip y el archivo .sri con los que otras personas pueden instalar y actualizar su script</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -59587,6 +59603,14 @@ Suéltelo directamente sobre una imagen para aplicarla sin interfaz.</translatio
       <source>Preferences</source>
       <translation>Preferencias</translation>
     </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>Repositorios de scripts</translation>
+    </message>
+    <message>
+      <source>Publishing Scripts (.sri Files)</source>
+      <translation>Publicar scripts (archivos .sri)</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -82222,6 +82246,10 @@ Ya existían:
     <message>
       <source>{0}: {1}</source>
       <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>The script's next update replaces anything you change.</source>
+      <translation>La próxima actualización del script reemplazará todo lo que usted cambie.</translation>
     </message>
   </context>
   <context>
@@ -111449,6 +111477,18 @@ Para usar la CPU en su lugar, abra Configuración &gt; Preferencias, ponga Prefe
       <source>{0} of {1} files are missing.</source>
       <translation>Faltan {0} de {1} archivos.</translation>
     </message>
+    <message>
+      <source>Scripts</source>
+      <translation>Scripts</translation>
+    </message>
+    <message>
+      <source>New versions: {0}.</source>
+      <translation>Versiones nuevas: {0}.</translation>
+    </message>
+    <message>
+      <source>These have something new to download:</source>
+      <translation>Estos elementos tienen algo nuevo para descargar:</translation>
+    </message>
   </context>
   <context>
     <name>DockTitleButtons</name>
@@ -112407,6 +112447,812 @@ Igual flujo de línea — el mismo flujo de línea de emisión a través de cada
     <message>
       <source>On average {0:.3f} away from the reference, at most {1:.3f} (at {2}), on a scale from 0 (black) to 1 (white).</source>
       <translation>En promedio, a {0:.3f} de la referencia; como máximo, a {1:.3f} (nivel: {2}), en una escala de 0 (negro) a 1 (blanco).</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepos</name>
+    <message>
+      <source>Paste the address of a script repository first.</source>
+      <translation>Pegue primero la dirección de un repositorio de scripts.</translation>
+    </message>
+    <message>
+      <source>{0} is not a .sri file.</source>
+      <translation>{0} no es un archivo .sri.</translation>
+    </message>
+    <message>
+      <source>That is not a web address.</source>
+      <translation>Eso no es una dirección web.</translation>
+    </message>
+    <message>
+      <source>Could not read {0}: {1}</source>
+      <translation>No se pudo leer {0}: {1}</translation>
+    </message>
+    <message>
+      <source>The address must start with https://</source>
+      <translation>La dirección debe empezar por https://</translation>
+    </message>
+    <message>
+      <source>Nothing was found at {0}</source>
+      <translation>No se encontró nada en {0}</translation>
+    </message>
+    <message>
+      <source>{0} answered with error {1}.</source>
+      <translation>{0} respondió con el error {1}.</translation>
+    </message>
+    <message>
+      <source>Could not reach {0}. Check your internet connection and the address.</source>
+      <translation>No se pudo conectar con {0}. Revise su conexión a internet y la dirección.</translation>
+    </message>
+    <message>
+      <source>Only for {0}</source>
+      <translation>Solo para {0}</translation>
+    </message>
+    <message>
+      <source>Needs SASpro {0} or newer</source>
+      <translation>Necesita SASpro {0} o posterior</translation>
+    </message>
+    <message>
+      <source>"{0}" must be a list of names</source>
+      <translation>"{0}" debe ser una lista de nombres</translation>
+    </message>
+    <message>
+      <source>the id must be 3 to 80 lowercase letters, digits, dots, dashes or underscores, such as yourname.scriptname</source>
+      <translation>el ID debe tener entre 3 y 80 letras minúsculas, dígitos, puntos, guiones o guiones bajos, como yourname.scriptname</translation>
+    </message>
+    <message>
+      <source>the version must be numbers with dots, such as 1.0 or 1.4.2</source>
+      <translation>la versión debe constar de números separados por puntos, como 1.0 o 1.4.2</translation>
+    </message>
+    <message>
+      <source>the path {0} is not allowed</source>
+      <translation>la ruta {0} no está permitida</translation>
+    </message>
+    <message>
+      <source>the file name {0} is reserved</source>
+      <translation>el nombre de archivo {0} está reservado</translation>
+    </message>
+    <message>
+      <source>{0} is a program or compiled file; a package holds Python and data files only</source>
+      <translation>{0} es un programa o un archivo compilado; un paquete solo contiene archivos de Python y de datos</translation>
+    </message>
+    <message>
+      <source>a package entry is not a JSON object</source>
+      <translation>una entrada de paquete no es un objeto JSON</translation>
+    </message>
+    <message>
+      <source>"sha256" must be the zip's 64-character SHA-256</source>
+      <translation>"sha256" debe ser el SHA-256 de 64 caracteres del zip</translation>
+    </message>
+    <message>
+      <source>"size" must be the zip's size in bytes</source>
+      <translation>"size" debe ser el tamaño del zip en bytes</translation>
+    </message>
+    <message>
+      <source>the zip is larger than {0} MB</source>
+      <translation>el zip ocupa más de {0} MB</translation>
+    </message>
+    <message>
+      <source>"file" must be a file name or an https:// address</source>
+      <translation>"file" debe ser un nombre de archivo o una dirección https://</translation>
+    </message>
+    <message>
+      <source>"scripts" must name at least one .py file in the zip</source>
+      <translation>"scripts" debe indicar al menos un archivo .py del zip</translation>
+    </message>
+    <message>
+      <source>"scripts" must name .py files in the zip, not {0}</source>
+      <translation>"scripts" debe indicar archivos .py del zip, no {0}</translation>
+    </message>
+    <message>
+      <source>"platforms" can hold windows, macos and linux</source>
+      <translation>"platforms" puede contener windows, macos y linux</translation>
+    </message>
+    <message>
+      <source>"min_saspro" must be a SASpro version, such as 2.3.9</source>
+      <translation>"min_saspro" debe ser una versión de SASpro, como 2.3.9</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file: it is not valid JSON (line {0}, column {1}).</source>
+      <translation>Ese archivo no es un archivo de repositorio de SASpro: no es JSON válido (línea {0}, columna {1}).</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file.</source>
+      <translation>Ese archivo no es un archivo de repositorio de SASpro.</translation>
+    </message>
+    <message>
+      <source>This repository was made for a newer SASpro. Update SASpro to use it.</source>
+      <translation>Este repositorio se creó para una versión más reciente de SASpro. Actualice SASpro para usarlo.</translation>
+    </message>
+    <message>
+      <source>the id is used twice</source>
+      <translation>el ID se usa dos veces</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it (line {1}: {2})</source>
+      <translation>{0}: Python no puede leerlo (línea {1}: {2})</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it ({1})</source>
+      <translation>{0}: Python no puede leerlo ({1})</translation>
+    </message>
+    <message>
+      <source>{0} has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>{0} no tiene una función run(ctx), que es la que llama el menú Scripts</translation>
+    </message>
+    <message>
+      <source>The package is not a zip file.</source>
+      <translation>El paquete no es un archivo zip.</translation>
+    </message>
+    <message>
+      <source>The package holds too much to unpack.</source>
+      <translation>El paquete contiene demasiados datos para descomprimirlo.</translation>
+    </message>
+    <message>
+      <source>The package was refused: {0}.</source>
+      <translation>Se rechazó el paquete: {0}.</translation>
+    </message>
+    <message>
+      <source>{0} is a link to another file</source>
+      <translation>{0} es un enlace a otro archivo</translation>
+    </message>
+    <message>
+      <source>it is password-protected</source>
+      <translation>está protegido con contraseña</translation>
+    </message>
+    <message>
+      <source>{0} is in it twice</source>
+      <translation>contiene {0} dos veces</translation>
+    </message>
+    <message>
+      <source>The package can't be unpacked: {0}</source>
+      <translation>No se puede descomprimir el paquete: {0}</translation>
+    </message>
+    <message>
+      <source>{0} is named in the .sri file but is not in the zip</source>
+      <translation>{0} figura en el archivo .sri, pero no está en el zip</translation>
+    </message>
+    <message>
+      <source>{0} is stored with Git LFS, so its address holds a pointer and not the zip. Its creator needs to upload it as a normal file.</source>
+      <translation>{0} está almacenado con Git LFS, así que su dirección contiene un puntero y no el zip. Su creador debe subirlo como un archivo normal.</translation>
+    </message>
+    <message>
+      <source>{0} is not the file the repository describes (its SHA-256 or size differs), so it was not installed. If the creator has just uploaded it, try again in ten minutes.</source>
+      <translation>{0} no es el archivo que describe el repositorio (su SHA-256 o su tamaño no coincide), así que no se instaló. Si el creador acaba de subirlo, inténtelo de nuevo en diez minutos.</translation>
+    </message>
+    <message>
+      <source>{0}: {1}.</source>
+      <translation>{0}: {1}.</translation>
+    </message>
+    <message>
+      <source>{0} is already installed from {1}.</source>
+      <translation>{0} ya está instalado desde {1}.</translation>
+    </message>
+    <message>
+      <source>{0} could not be written: {1}</source>
+      <translation>No se pudo escribir {0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be removed: {1}</source>
+      <translation>No se pudo quitar {0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be read: {1}</source>
+      <translation>No se pudo leer {0}: {1}</translation>
+    </message>
+    <message>
+      <source>a relative import (from . import ...)</source>
+      <translation>una importación relativa (from . import ...)</translation>
+    </message>
+    <message>
+      <source>{0}, line {1}: "{2}" is a file in this package, so import it with {3}. Scripts by other people can have a file with the same name.</source>
+      <translation>{0}, línea {1}: "{2}" es un archivo de este paquete, así que impórtelo con {3}. Los scripts de otras personas pueden tener un archivo con el mismo nombre.</translation>
+    </message>
+    <message>
+      <source>{0} is there already but can't be read, so it was left alone. Fix or move it first.</source>
+      <translation>{0} ya existe, pero no se puede leer, así que no se ha modificado. Corríjalo o muévalo primero.</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} KB</source>
+      <translation>{0} KB</translation>
+    </message>
+    <message>
+      <source>Downloading {0} {1}…</source>
+      <translation>Descargando {0} {1}…</translation>
+    </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>Repositorios de scripts</translation>
+    </message>
+    <message>
+      <source>{0} is installed, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} está instalado, pero SASpro no pudo cargarlo. El error está en el registro.</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include.</source>
+      <translation>Necesita {0}, que este SASpro no incluye.</translation>
+    </message>
+    <message>
+      <source>Older Copy Found</source>
+      <translation>Copia antigua encontrada</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder has its own copy of this script, {0}. With both, {1} is in the Scripts menu twice, and only the installed one gets updates.</source>
+      <translation>Su carpeta de scripts ya tiene una copia de este script, {0}. Con ambas, {1} aparece dos veces en el menú Scripts, y solo la instalada recibe actualizaciones.</translation>
+    </message>
+    <message>
+      <source>Move the Old Copy to the Trash</source>
+      <translation>Mover la copia antigua a la papelera</translation>
+    </message>
+    <message>
+      <source>You can still get it back from there.</source>
+      <translation>Podrá recuperarla desde allí.</translation>
+    </message>
+    <message>
+      <source>Keep Both</source>
+      <translation>Conservar ambas</translation>
+    </message>
+    <message>
+      <source>{0} could not be moved to the trash.</source>
+      <translation>No se pudo mover {0} a la papelera.</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu now: {0}</source>
+      <translation>Ahora en el menú Scripts: {0}</translation>
+    </message>
+    <message>
+      <source>Install {0} {1} by {2}?</source>
+      <translation>¿Instalar {0} {1} de {2}?</translation>
+    </message>
+    <message>
+      <source>Install {0} {1}?</source>
+      <translation>¿Instalar {0} {1}?</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Install scripts only from people you trust.</source>
+      <translation>Un script es un programa de Python: puede hacer en este equipo todo lo que puede hacer SASpro. Instale solo scripts de personas de confianza.</translation>
+    </message>
+    <message>
+      <source>It is installed already, from a different repository: {0}. Installing replaces that one, and updates then come from this repository.</source>
+      <translation>Ya está instalado desde otro repositorio: {0}. Al instalar este, se reemplaza el anterior y las actualizaciones pasan a venir de este repositorio.</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include, so it may not run.</source>
+      <translation>Necesita {0}, que este SASpro no incluye, así que es posible que no funcione.</translation>
+    </message>
+    <message>
+      <source>Install Script</source>
+      <translation>Instalar script</translation>
+    </message>
+    <message>
+      <source>Install Anyway</source>
+      <translation>Instalar de todos modos</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>Instalar</translation>
+    </message>
+    <message>
+      <source>Downloads {0} and adds it to the Scripts menu.</source>
+      <translation>Descarga {0} y lo añade al menú Scripts.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Cancelar</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepositoriesDialog</name>
+    <message>
+      <source>Script Repositories</source>
+      <translation>Repositorios de scripts</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>Instalar</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Cancelar</translation>
+    </message>
+    <message>
+      <source>Install scripts straight from the people who write them. SASpro looks for new versions when it starts, and you decide when to update.</source>
+      <translation>Instale scripts directamente de quienes los escriben. SASpro busca versiones nuevas al iniciarse, y usted decide cuándo actualizar.</translation>
+    </message>
+    <message>
+      <source>Repository address, such as github.com/creator/scripts</source>
+      <translation>Dirección del repositorio, como github.com/creator/scripts</translation>
+    </message>
+    <message>
+      <source>Add Repository</source>
+      <translation>Añadir repositorio</translation>
+    </message>
+    <message>
+      <source>Shows what the repository offers. Nothing is installed until you choose it.</source>
+      <translation>Muestra lo que ofrece el repositorio. No se instala nada hasta que usted lo elija.</translation>
+    </message>
+    <message>
+      <source>Script</source>
+      <translation>Script</translation>
+    </message>
+    <message>
+      <source>Version</source>
+      <translation>Versión</translation>
+    </message>
+    <message>
+      <source>Status</source>
+      <translation>Estado</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>Quitar</translation>
+    </message>
+    <message>
+      <source>Update All</source>
+      <translation>Actualizar todo</translation>
+    </message>
+    <message>
+      <source>Check for Updates</source>
+      <translation>Buscar actualizaciones</translation>
+    </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>Publicar scripts...</translation>
+    </message>
+    <message>
+      <source>For creators: make the zip and the .sri file for your own repository</source>
+      <translation>Para creadores: crea el zip y el archivo .sri de su propio repositorio</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Cerrar</translation>
+    </message>
+    <message>
+      <source>Updates available: {0}</source>
+      <translation>Actualizaciones disponibles: {0}</translation>
+    </message>
+    <message>
+      <source>Your installed scripts are up to date.</source>
+      <translation>Sus scripts instalados están al día.</translation>
+    </message>
+    <message>
+      <source>Reading the repositories…</source>
+      <translation>Leyendo los repositorios…</translation>
+    </message>
+    <message>
+      <source>Could not be read</source>
+      <translation>No se pudo leer</translation>
+    </message>
+    <message>
+      <source>Installed: {0}</source>
+      <translation>Instalado: {0}</translation>
+    </message>
+    <message>
+      <source>Installed from another repository</source>
+      <translation>Instalado desde otro repositorio</translation>
+    </message>
+    <message>
+      <source>Update available (you have {0})</source>
+      <translation>Actualización disponible (tiene la {0})</translation>
+    </message>
+    <message>
+      <source>Not installed</source>
+      <translation>No instalado</translation>
+    </message>
+    <message>
+      <source>No repositories yet. Paste the address a script's creator gave you above and click Add Repository.</source>
+      <translation>Aún no hay repositorios. Pegue arriba la dirección que le dio el creador de un script y haga clic en Añadir repositorio.</translation>
+    </message>
+    <message>
+      <source>By {0}</source>
+      <translation>Por {0}</translation>
+    </message>
+    <message>
+      <source>What changed in {0}</source>
+      <translation>Qué ha cambiado en la versión {0}</translation>
+    </message>
+    <message>
+      <source>Needs {0}, which this SASpro does not include.</source>
+      <translation>Necesita {0}, que este SASpro no incluye.</translation>
+    </message>
+    <message>
+      <source>Uses PyTorch, which comes with hardware acceleration (Preferences &gt; Acceleration).</source>
+      <translation>Usa PyTorch, que se instala con la aceleración por hardware (Preferencias &gt; Aceleración).</translation>
+    </message>
+    <message>
+      <source>The repository no longer lists this script. It keeps working, without updates.</source>
+      <translation>El repositorio ya no incluye este script. Sigue funcionando, pero sin actualizaciones.</translation>
+    </message>
+    <message>
+      <source>Left out, because its entry has a mistake: {0}</source>
+      <translation>Omitido porque su entrada tiene un error: {0}</translation>
+    </message>
+    <message>
+      <source>Update</source>
+      <translation>Actualizar</translation>
+    </message>
+    <message>
+      <source>Remove Repository</source>
+      <translation>Quitar repositorio</translation>
+    </message>
+    <message>
+      <source>Update All ({0})</source>
+      <translation>Actualizar todo ({0})</translation>
+    </message>
+    <message>
+      <source>Paste the address of a script repository here.</source>
+      <translation>Pegue aquí la dirección de un repositorio de scripts.</translation>
+    </message>
+    <message>
+      <source>The repository was not added.
+
+{0}</source>
+      <translation>No se añadió el repositorio.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Added {0}. Choose a script and click Install.</source>
+      <translation>Se añadió {0}. Elija un script y haga clic en Instalar.</translation>
+    </message>
+    <message>
+      <source>Downloading…</source>
+      <translation>Descargando…</translation>
+    </message>
+    <message>
+      <source>These installed scripts came from this repository, and are removed with it: {0}.</source>
+      <translation>Scripts instalados desde este repositorio, que se quitarán con él: {0}.</translation>
+    </message>
+    <message>
+      <source>Remove Repository and Scripts</source>
+      <translation>Quitar repositorio y scripts</translation>
+    </message>
+    <message>
+      <source>You can add the repository again later.</source>
+      <translation>Puede volver a añadir el repositorio más adelante.</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>Conservar</translation>
+    </message>
+    <message>
+      <source>Remove {0} from SASpro?</source>
+      <translation>¿Quitar {0} de SASpro?</translation>
+    </message>
+    <message>
+      <source>The script saved a file of its own ({0}), such as its settings.</source>
+      <translation>El script guardó un archivo propio ({0}), por ejemplo con sus ajustes.</translation>
+    </message>
+    <message>
+      <source>The script saved {0} files of its own ({1}), such as settings or models.</source>
+      <translation>El script guardó {0} archivos propios ({1}), como ajustes o modelos.</translation>
+    </message>
+    <message>
+      <source>Remove, Keep Its Files</source>
+      <translation>Quitar y conservar sus archivos</translation>
+    </message>
+    <message>
+      <source>They are there again if you install the script again.</source>
+      <translation>Volverán a estar disponibles si instala de nuevo el script.</translation>
+    </message>
+    <message>
+      <source>Remove Everything</source>
+      <translation>Quitar todo</translation>
+    </message>
+    <message>
+      <source>This can't be undone.</source>
+      <translation>Esta acción no se puede deshacer.</translation>
+    </message>
+    <message>
+      <source>Remove Script</source>
+      <translation>Quitar script</translation>
+    </message>
+    <message>
+      <source>You can install it again from its repository.</source>
+      <translation>Puede volver a instalarlo desde su repositorio.</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptUpdatesDialog</name>
+    <message>
+      <source>Update All</source>
+      <translation>Actualizar todo</translation>
+    </message>
+    <message>
+      <source>Script Updates</source>
+      <translation>Actualizaciones de scripts</translation>
+    </message>
+    <message>
+      <source>New versions of scripts you installed:</source>
+      <translation>Versiones nuevas de scripts que ha instalado:</translation>
+    </message>
+    <message>
+      <source>{0}: {1} to {2}</source>
+      <translation>{0}: de {1} a {2}</translation>
+    </message>
+    <message>
+      <source>Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>Puede verlas cuando quiera en Scripts &gt; Repositorios de scripts.</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>Más tarde</translation>
+    </message>
+    <message>
+      <source>Update {0} of {1}</source>
+      <translation>Actualizar {0} de {1}</translation>
+    </message>
+  </context>
+  <context>
+    <name>PublishScriptsDialog</name>
+    <message>
+      <source>Close</source>
+      <translation>Cerrar</translation>
+    </message>
+    <message>
+      <source>Publish Scripts</source>
+      <translation>Publicar scripts</translation>
+    </message>
+    <message>
+      <source>Makes the two files that let people install your script and get your updates: a zip, and saspro.sri, which lists it. Put both in your GitHub repository, or on any https web site, and give people the address.</source>
+      <translation>Crea los dos archivos con los que otras personas pueden instalar su script y recibir sus actualizaciones: un zip y saspro.sri, que lo incluye en su lista. Ponga ambos en su repositorio de GitHub, o en cualquier sitio web https, y comparta la dirección.</translation>
+    </message>
+    <message>
+      <source>1. Your script</source>
+      <translation>1. Su script</translation>
+    </message>
+    <message>
+      <source>Choose Files...</source>
+      <translation>Elegir archivos...</translation>
+    </message>
+    <message>
+      <source>Choose Folder...</source>
+      <translation>Elegir carpeta...</translation>
+    </message>
+    <message>
+      <source>Everything in the folder goes in the zip, subfolders included.</source>
+      <translation>Todo el contenido de la carpeta va al zip, incluidas las subcarpetas.</translation>
+    </message>
+    <message>
+      <source>Read Again</source>
+      <translation>Leer de nuevo</translation>
+    </message>
+    <message>
+      <source>Reads the files again after you change them.</source>
+      <translation>Vuelve a leer los archivos después de que los modifique.</translation>
+    </message>
+    <message>
+      <source>File in the zip</source>
+      <translation>Archivo en el zip</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu</source>
+      <translation>En el menú Scripts</translation>
+    </message>
+    <message>
+      <source>2. About this version</source>
+      <translation>2. Sobre esta versión</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>Nombre:</translation>
+    </message>
+    <message>
+      <source>Version:</source>
+      <translation>Versión:</translation>
+    </message>
+    <message>
+      <source>People see this when the update is offered.</source>
+      <translation>Los usuarios lo ven cuando se les ofrece la actualización.</translation>
+    </message>
+    <message>
+      <source>What changed:</source>
+      <translation>Qué ha cambiado:</translation>
+    </message>
+    <message>
+      <source>What the script does, in a sentence or two.</source>
+      <translation>Qué hace el script, en una o dos frases.</translation>
+    </message>
+    <message>
+      <source>Description:</source>
+      <translation>Descripción:</translation>
+    </message>
+    <message>
+      <source>How SASpro knows an update belongs to this script. Never change it later.</source>
+      <translation>Así sabe SASpro que una actualización corresponde a este script. No lo cambie nunca más adelante.</translation>
+    </message>
+    <message>
+      <source>Package id:</source>
+      <translation>ID del paquete:</translation>
+    </message>
+    <message>
+      <source>The Python modules the script imports, filled in from your files. SASpro tells people before they install if theirs lacks one.</source>
+      <translation>Los módulos de Python que importa el script, rellenados a partir de sus archivos. SASpro avisa a los usuarios antes de instalar si les falta alguno.</translation>
+    </message>
+    <message>
+      <source>Python modules:</source>
+      <translation>Módulos de Python:</translation>
+    </message>
+    <message>
+      <source>People with an older SASpro are not offered this version.</source>
+      <translation>Esta versión no se ofrece a quienes tienen un SASpro más antiguo.</translation>
+    </message>
+    <message>
+      <source>Oldest SASpro version:</source>
+      <translation>Versión mínima de SASpro:</translation>
+    </message>
+    <message>
+      <source>Works on:</source>
+      <translation>Funciona en:</translation>
+    </message>
+    <message>
+      <source>3. Your repository</source>
+      <translation>3. Su repositorio</translation>
+    </message>
+    <message>
+      <source>The folder you upload from, such as your copy of the GitHub repository</source>
+      <translation>La carpeta desde la que sube los archivos, como su copia del repositorio de GitHub</translation>
+    </message>
+    <message>
+      <source>Browse...</source>
+      <translation>Examinar...</translation>
+    </message>
+    <message>
+      <source>Folder:</source>
+      <translation>Carpeta:</translation>
+    </message>
+    <message>
+      <source>Such as Neven's Scripts</source>
+      <translation>Por ejemplo, Scripts de Neven</translation>
+    </message>
+    <message>
+      <source>Repository name:</source>
+      <translation>Nombre del repositorio:</translation>
+    </message>
+    <message>
+      <source>Your name:</source>
+      <translation>Su nombre:</translation>
+    </message>
+    <message>
+      <source>https:// (optional)</source>
+      <translation>https:// (opcional)</translation>
+    </message>
+    <message>
+      <source>Web page:</source>
+      <translation>Página web:</translation>
+    </message>
+    <message>
+      <source>Create Files</source>
+      <translation>Crear archivos</translation>
+    </message>
+    <message>
+      <source>Choose Files</source>
+      <translation>Elegir archivos</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Scripts de Python (*.py)</translation>
+    </message>
+    <message>
+      <source>All files (*)</source>
+      <translation>Todos los archivos (*)</translation>
+    </message>
+    <message>
+      <source>Choose Folder</source>
+      <translation>Elegir carpeta</translation>
+    </message>
+    <message>
+      <source>None of these files has a run(ctx) function, which is what the Scripts menu calls.</source>
+      <translation>Ninguno de estos archivos tiene una función run(ctx), que es la que llama el menú Scripts.</translation>
+    </message>
+    <message>
+      <source>Your files import {0}, which SASpro does not include. If it is one of your own files, add it; if not, people without it can't run the script.</source>
+      <translation>Sus archivos importan {0}, que SASpro no incluye. Si es uno de sus propios archivos, añádalo; si no, quienes no lo tengan no podrán ejecutar el script.</translation>
+    </message>
+    <message>
+      <source>In your repository now: {0}</source>
+      <translation>Ahora en su repositorio: {0}</translation>
+    </message>
+    <message>
+      <source>Repository Folder</source>
+      <translation>Carpeta del repositorio</translation>
+    </message>
+    <message>
+      <source>Choose your script first.</source>
+      <translation>Elija primero su script.</translation>
+    </message>
+    <message>
+      <source>Tick at least one script for the Scripts menu.</source>
+      <translation>Marque al menos un script para el menú Scripts.</translation>
+    </message>
+    <message>
+      <source>Give the script a name.</source>
+      <translation>Dé un nombre al script.</translation>
+    </message>
+    <message>
+      <source>Type a version, such as 1.0 or 1.4.2.</source>
+      <translation>Escriba una versión, como 1.0 o 1.4.2.</translation>
+    </message>
+    <message>
+      <source>Type a SASpro version, such as {0}, or leave it empty.</source>
+      <translation>Escriba una versión de SASpro, como {0}, o deje el campo vacío.</translation>
+    </message>
+    <message>
+      <source>Tick at least one system.</source>
+      <translation>Marque al menos un sistema.</translation>
+    </message>
+    <message>
+      <source>Choose the folder to put the two files in.</source>
+      <translation>Elija la carpeta donde guardar los dos archivos.</translation>
+    </message>
+    <message>
+      <source>Give your repository a name. People see it in their list.</source>
+      <translation>Dé un nombre a su repositorio. Los usuarios lo ven en su lista.</translation>
+    </message>
+    <message>
+      <source>A web page must start with https://</source>
+      <translation>Una página web debe empezar por https://</translation>
+    </message>
+    <message>
+      <source>Your repository already has version {0}, and {1} is not newer. People are only offered an update when the version goes up.</source>
+      <translation>Su repositorio ya tiene la versión {0}, y la {1} no es más reciente. Solo se ofrece una actualización a los usuarios cuando el número de versión aumenta.</translation>
+    </message>
+    <message>
+      <source>Replace It Anyway</source>
+      <translation>Reemplazar de todos modos</translation>
+    </message>
+    <message>
+      <source>Only if you have not uploaded version {0} yet.</source>
+      <translation>Solo si aún no ha subido la versión {0}.</translation>
+    </message>
+    <message>
+      <source>Change the Version</source>
+      <translation>Cambiar la versión</translation>
+    </message>
+    <message>
+      <source>The files were not made.
+
+{0}</source>
+      <translation>No se crearon los archivos.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Made {0} and {1} in
+{2}
+
+Upload both to your repository. People who have the script are offered this version the next time SASpro starts. New people add your repository by its address, such as github.com/yourname/scripts.</source>
+      <translation>Se crearon {0} y {1} en
+{2}
+
+Suba ambos a su repositorio. A quienes ya tienen el script se les ofrecerá esta versión la próxima vez que se inicie SASpro. Los usuarios nuevos añaden su repositorio mediante la dirección, como github.com/yourname/scripts.</translation>
+    </message>
+    <message>
+      <source>Open Folder</source>
+      <translation>Abrir carpeta</translation>
+    </message>
+    <message>
+      <source>Shows the two files to upload.</source>
+      <translation>Muestra los dos archivos que hay que subir.</translation>
+    </message>
+    <message>
+      <source>Test on This Computer</source>
+      <translation>Probar en este equipo</translation>
+    </message>
+    <message>
+      <source>Installs the zip here, the way other people will get it.</source>
+      <translation>Instala el zip aquí, tal como lo recibirán otras personas.</translation>
     </message>
   </context>
 </TS>

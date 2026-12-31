@@ -5433,6 +5433,22 @@ Close some images and try again.</source>
       <source>JPEG XL (.jxl)</source>
       <translation>JPEG XL (.jxl)</translation>
     </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>نشر النصوص البرمجية...</translation>
+    </message>
+    <message>
+      <source>Script Repositories...</source>
+      <translation>مستودعات النصوص البرمجية...</translation>
+    </message>
+    <message>
+      <source>Install scripts from their creators' repositories and keep them up to date</source>
+      <translation>تثبيت النصوص البرمجية من مستودعات منشئيها وإبقاؤها محدّثة</translation>
+    </message>
+    <message>
+      <source>Make the zip and the .sri file that let other people install and update your script</source>
+      <translation>إنشاء ملف zip وملف .sri اللذين يتيحان للآخرين تثبيت نصك البرمجي وتحديثه</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -59558,6 +59574,14 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Preferences</source>
       <translation>التفضيلات</translation>
     </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>مستودعات النصوص البرمجية</translation>
+    </message>
+    <message>
+      <source>Publishing Scripts (.sri Files)</source>
+      <translation>نشر النصوص البرمجية (ملفات .sri)</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -82007,6 +82031,10 @@ Already existed:
     <message>
       <source>{0}: {1}</source>
       <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>The script's next update replaces anything you change.</source>
+      <translation>سيستبدل التحديث التالي للنص البرمجي أي شيء تغيّره.</translation>
     </message>
   </context>
   <context>
@@ -111017,6 +111045,18 @@ To run on the CPU instead, open Settings &gt; Preferences, set Preference under 
       <source>{0} of {1} files are missing.</source>
       <translation>{0} من {1} ملفات مفقودة.</translation>
     </message>
+    <message>
+      <source>Scripts</source>
+      <translation>نصوص برمجية</translation>
+    </message>
+    <message>
+      <source>New versions: {0}.</source>
+      <translation>إصدارات جديدة: {0}.</translation>
+    </message>
+    <message>
+      <source>These have something new to download:</source>
+      <translation>لهذه العناصر شيء جديد للتنزيل:</translation>
+    </message>
   </context>
   <context>
     <name>DockTitleButtons</name>
@@ -111975,6 +112015,812 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>On average {0:.3f} away from the reference, at most {1:.3f} (at {2}), on a scale from 0 (black) to 1 (white).</source>
       <translation>الفرق عن المرجع {0:.3f} في المتوسط، و{1:.3f} على الأكثر (عند {2})، على مقياس من 0 (أسود) إلى 1 (أبيض).</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepos</name>
+    <message>
+      <source>Paste the address of a script repository first.</source>
+      <translation>الصق عنوان مستودع نصوص برمجية أولًا.</translation>
+    </message>
+    <message>
+      <source>{0} is not a .sri file.</source>
+      <translation>الملف {0} ليس ملف .sri.</translation>
+    </message>
+    <message>
+      <source>That is not a web address.</source>
+      <translation>هذا ليس عنوان ويب.</translation>
+    </message>
+    <message>
+      <source>Could not read {0}: {1}</source>
+      <translation>تعذرت قراءة {0}: {1}</translation>
+    </message>
+    <message>
+      <source>The address must start with https://</source>
+      <translation>يجب أن يبدأ العنوان بـ https://</translation>
+    </message>
+    <message>
+      <source>Nothing was found at {0}</source>
+      <translation>لم يُعثر على أي شيء في {0}</translation>
+    </message>
+    <message>
+      <source>{0} answered with error {1}.</source>
+      <translation>ردّ الموقع {0} بالخطأ {1}.</translation>
+    </message>
+    <message>
+      <source>Could not reach {0}. Check your internet connection and the address.</source>
+      <translation>تعذر الوصول إلى {0}. تحقق من اتصالك بالإنترنت ومن العنوان.</translation>
+    </message>
+    <message>
+      <source>Only for {0}</source>
+      <translation>يعمل على {0} فقط</translation>
+    </message>
+    <message>
+      <source>Needs SASpro {0} or newer</source>
+      <translation>يتطلب SASpro {0} أو أحدث</translation>
+    </message>
+    <message>
+      <source>"{0}" must be a list of names</source>
+      <translation>يجب أن يكون "{0}" قائمة أسماء</translation>
+    </message>
+    <message>
+      <source>the id must be 3 to 80 lowercase letters, digits, dots, dashes or underscores, such as yourname.scriptname</source>
+      <translation>يجب أن يتكون المعرّف من 3 إلى 80 حرفًا: أحرف لاتينية صغيرة أو أرقام أو نقاط أو شرطات أو شرطات سفلية، مثل yourname.scriptname</translation>
+    </message>
+    <message>
+      <source>the version must be numbers with dots, such as 1.0 or 1.4.2</source>
+      <translation>يجب أن يتكون الإصدار من أرقام تفصل بينها نقاط، مثل 1.0 أو 1.4.2</translation>
+    </message>
+    <message>
+      <source>the path {0} is not allowed</source>
+      <translation>المسار {0} غير مسموح به</translation>
+    </message>
+    <message>
+      <source>the file name {0} is reserved</source>
+      <translation>اسم الملف {0} محجوز</translation>
+    </message>
+    <message>
+      <source>{0} is a program or compiled file; a package holds Python and data files only</source>
+      <translation>الملف {0} برنامج أو ملف مُصرَّف؛ لا تحتوي الحزمة إلا على ملفات Python وملفات بيانات</translation>
+    </message>
+    <message>
+      <source>a package entry is not a JSON object</source>
+      <translation>أحد إدخالات الحزم ليس كائن JSON</translation>
+    </message>
+    <message>
+      <source>"sha256" must be the zip's 64-character SHA-256</source>
+      <translation>يجب أن يكون "sha256" قيمة SHA-256 الخاصة بملف zip، وطولها 64 حرفًا</translation>
+    </message>
+    <message>
+      <source>"size" must be the zip's size in bytes</source>
+      <translation>يجب أن يكون "size" حجم ملف zip بالبايت</translation>
+    </message>
+    <message>
+      <source>the zip is larger than {0} MB</source>
+      <translation>حجم ملف zip أكبر من {0} MB</translation>
+    </message>
+    <message>
+      <source>"file" must be a file name or an https:// address</source>
+      <translation>يجب أن يكون "file" اسم ملف أو عنوانًا يبدأ بـ https://</translation>
+    </message>
+    <message>
+      <source>"scripts" must name at least one .py file in the zip</source>
+      <translation>يجب أن يذكر "scripts" ملف .py واحدًا على الأقل داخل ملف zip</translation>
+    </message>
+    <message>
+      <source>"scripts" must name .py files in the zip, not {0}</source>
+      <translation>يجب أن يذكر "scripts" ملفات .py داخل ملف zip، وليس {0}</translation>
+    </message>
+    <message>
+      <source>"platforms" can hold windows, macos and linux</source>
+      <translation>القيم الممكنة في "platforms" هي windows وmacos وlinux</translation>
+    </message>
+    <message>
+      <source>"min_saspro" must be a SASpro version, such as 2.3.9</source>
+      <translation>يجب أن يكون "min_saspro" رقم إصدار من SASpro، مثل 2.3.9</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file: it is not valid JSON (line {0}, column {1}).</source>
+      <translation>هذا الملف ليس ملف مستودع SASpro: محتواه ليس JSON صالحًا (السطر {0}، العمود {1}).</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file.</source>
+      <translation>هذا الملف ليس ملف مستودع SASpro.</translation>
+    </message>
+    <message>
+      <source>This repository was made for a newer SASpro. Update SASpro to use it.</source>
+      <translation>أُنشئ هذا المستودع لإصدار أحدث من SASpro. حدّث SASpro لاستخدامه.</translation>
+    </message>
+    <message>
+      <source>the id is used twice</source>
+      <translation>المعرّف مستخدم مرتين</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it (line {1}: {2})</source>
+      <translation>لا يستطيع Python قراءة {0} (السطر {1}: {2})</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it ({1})</source>
+      <translation>لا يستطيع Python قراءة {0} ({1})</translation>
+    </message>
+    <message>
+      <source>{0} has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>لا يحتوي {0} على الدالة run(ctx)، وهي ما تستدعيه قائمة النصوص البرمجية</translation>
+    </message>
+    <message>
+      <source>The package is not a zip file.</source>
+      <translation>الحزمة ليست ملف zip.</translation>
+    </message>
+    <message>
+      <source>The package holds too much to unpack.</source>
+      <translation>محتوى الحزمة أكبر من أن يُفك ضغطه.</translation>
+    </message>
+    <message>
+      <source>The package was refused: {0}.</source>
+      <translation>رُفضت الحزمة: {0}.</translation>
+    </message>
+    <message>
+      <source>{0} is a link to another file</source>
+      <translation>العنصر {0} هو رابط إلى ملف آخر</translation>
+    </message>
+    <message>
+      <source>it is password-protected</source>
+      <translation>إنها محمية بكلمة مرور</translation>
+    </message>
+    <message>
+      <source>{0} is in it twice</source>
+      <translation>تحتوي على {0} مرتين</translation>
+    </message>
+    <message>
+      <source>The package can't be unpacked: {0}</source>
+      <translation>تعذر فك ضغط الحزمة: {0}</translation>
+    </message>
+    <message>
+      <source>{0} is named in the .sri file but is not in the zip</source>
+      <translation>الملف {0} مذكور في ملف .sri لكنه غير موجود في ملف zip</translation>
+    </message>
+    <message>
+      <source>{0} is stored with Git LFS, so its address holds a pointer and not the zip. Its creator needs to upload it as a normal file.</source>
+      <translation>الملف {0} مخزَّن باستخدام Git LFS، لذا يحتوي عنوانه على مؤشر وليس على ملف zip نفسه. على منشئه رفعه كملف عادي.</translation>
+    </message>
+    <message>
+      <source>{0} is not the file the repository describes (its SHA-256 or size differs), so it was not installed. If the creator has just uploaded it, try again in ten minutes.</source>
+      <translation>الملف {0} ليس الملف الذي يصفه المستودع (تختلف قيمة SHA-256 أو الحجم)، لذا لم يُثبَّت. إذا كان المنشئ قد رفعه للتو، فحاول مرة أخرى بعد عشر دقائق.</translation>
+    </message>
+    <message>
+      <source>{0}: {1}.</source>
+      <translation>{0}: {1}.</translation>
+    </message>
+    <message>
+      <source>{0} is already installed from {1}.</source>
+      <translation>النص البرمجي {0} مثبت بالفعل من {1}.</translation>
+    </message>
+    <message>
+      <source>{0} could not be written: {1}</source>
+      <translation>تعذرت كتابة {0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be removed: {1}</source>
+      <translation>تعذرت إزالة {0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be read: {1}</source>
+      <translation>تعذرت قراءة {0}: {1}</translation>
+    </message>
+    <message>
+      <source>a relative import (from . import ...)</source>
+      <translation>استيراد نسبي (from . import ...)</translation>
+    </message>
+    <message>
+      <source>{0}, line {1}: "{2}" is a file in this package, so import it with {3}. Scripts by other people can have a file with the same name.</source>
+      <translation>الملف {0}، السطر {1}: "{2}" ملف في هذه الحزمة، لذا استورده باستخدام {3}. قد تحتوي نصوص برمجية لأشخاص آخرين على ملف بالاسم نفسه.</translation>
+    </message>
+    <message>
+      <source>{0} is there already but can't be read, so it was left alone. Fix or move it first.</source>
+      <translation>الملف {0} موجود بالفعل لكن تتعذر قراءته، لذا تُرك كما هو. أصلحه أو انقله أولًا.</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} KB</source>
+      <translation>{0} KB</translation>
+    </message>
+    <message>
+      <source>Downloading {0} {1}…</source>
+      <translation>جارٍ تنزيل {0} {1}…</translation>
+    </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>مستودعات النصوص البرمجية</translation>
+    </message>
+    <message>
+      <source>{0} is installed, but SASpro could not load it. The error is in the log.</source>
+      <translation>تم تثبيت {0}، لكن SASpro لم يتمكن من تحميله. الخطأ مسجّل في السجل.</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include.</source>
+      <translation>يحتاج إلى {0}، وهو ما لا تتضمنه نسخة SASpro هذه.</translation>
+    </message>
+    <message>
+      <source>Older Copy Found</source>
+      <translation>عُثر على نسخة أقدم</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder has its own copy of this script, {0}. With both, {1} is in the Scripts menu twice, and only the installed one gets updates.</source>
+      <translation>يحتوي مجلد النصوص البرمجية على نسخة أخرى من هذا النص البرمجي، {0}. مع وجود النسختين، يظهر {1} مرتين في قائمة النصوص البرمجية، ولا تصل التحديثات إلا إلى النسخة المثبتة.</translation>
+    </message>
+    <message>
+      <source>Move the Old Copy to the Trash</source>
+      <translation>نقل النسخة القديمة إلى سلة المهملات</translation>
+    </message>
+    <message>
+      <source>You can still get it back from there.</source>
+      <translation>يمكنك استعادتها من هناك.</translation>
+    </message>
+    <message>
+      <source>Keep Both</source>
+      <translation>الاحتفاظ بالاثنين</translation>
+    </message>
+    <message>
+      <source>{0} could not be moved to the trash.</source>
+      <translation>تعذر نقل {0} إلى سلة المهملات.</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu now: {0}</source>
+      <translation>في قائمة النصوص البرمجية الآن: {0}</translation>
+    </message>
+    <message>
+      <source>Install {0} {1} by {2}?</source>
+      <translation>تثبيت {0} {1} من إعداد {2}؟</translation>
+    </message>
+    <message>
+      <source>Install {0} {1}?</source>
+      <translation>تثبيت {0} {1}؟</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Install scripts only from people you trust.</source>
+      <translation>النص البرمجي برنامج Python: يمكنه فعل أي شيء يستطيع SASpro فعله على هذا الكمبيوتر. لا تثبّت إلا نصوصًا برمجية من أشخاص تثق بهم.</translation>
+    </message>
+    <message>
+      <source>It is installed already, from a different repository: {0}. Installing replaces that one, and updates then come from this repository.</source>
+      <translation>إنه مثبت بالفعل من مستودع آخر: {0}. سيؤدي التثبيت إلى استبداله، وستأتي التحديثات بعد ذلك من هذا المستودع.</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include, so it may not run.</source>
+      <translation>يحتاج إلى {0}، وهو ما لا تتضمنه نسخة SASpro هذه، لذا قد لا يعمل.</translation>
+    </message>
+    <message>
+      <source>Install Script</source>
+      <translation>تثبيت نص برمجي</translation>
+    </message>
+    <message>
+      <source>Install Anyway</source>
+      <translation>تثبيت على أي حال</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>تثبيت</translation>
+    </message>
+    <message>
+      <source>Downloads {0} and adds it to the Scripts menu.</source>
+      <translation>ينزّل النص البرمجي ({0}) ويضيفه إلى قائمة النصوص البرمجية.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepositoriesDialog</name>
+    <message>
+      <source>Script Repositories</source>
+      <translation>مستودعات النصوص البرمجية</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>تثبيت</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
+    </message>
+    <message>
+      <source>Install scripts straight from the people who write them. SASpro looks for new versions when it starts, and you decide when to update.</source>
+      <translation>ثبّت النصوص البرمجية مباشرة من الأشخاص الذين يكتبونها. يبحث SASpro عن إصدارات جديدة عند بدء تشغيله، وأنت تقرر متى تحدّث.</translation>
+    </message>
+    <message>
+      <source>Repository address, such as github.com/creator/scripts</source>
+      <translation>عنوان المستودع، مثل github.com/creator/scripts</translation>
+    </message>
+    <message>
+      <source>Add Repository</source>
+      <translation>إضافة مستودع</translation>
+    </message>
+    <message>
+      <source>Shows what the repository offers. Nothing is installed until you choose it.</source>
+      <translation>يعرض ما يقدمه المستودع. لن يُثبَّت أي شيء حتى تختاره.</translation>
+    </message>
+    <message>
+      <source>Script</source>
+      <translation>النص البرمجي</translation>
+    </message>
+    <message>
+      <source>Version</source>
+      <translation>الإصدار</translation>
+    </message>
+    <message>
+      <source>Status</source>
+      <translation>الحالة</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>إزالة</translation>
+    </message>
+    <message>
+      <source>Update All</source>
+      <translation>تحديث الكل</translation>
+    </message>
+    <message>
+      <source>Check for Updates</source>
+      <translation>التحقق من وجود تحديثات</translation>
+    </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>نشر النصوص البرمجية...</translation>
+    </message>
+    <message>
+      <source>For creators: make the zip and the .sri file for your own repository</source>
+      <translation>للمنشئين: إنشاء ملف zip وملف .sri لمستودعك الخاص</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>إغلاق</translation>
+    </message>
+    <message>
+      <source>Updates available: {0}</source>
+      <translation>التحديثات المتاحة: {0}</translation>
+    </message>
+    <message>
+      <source>Your installed scripts are up to date.</source>
+      <translation>النصوص البرمجية المثبتة لديك محدّثة.</translation>
+    </message>
+    <message>
+      <source>Reading the repositories…</source>
+      <translation>جارٍ قراءة المستودعات…</translation>
+    </message>
+    <message>
+      <source>Could not be read</source>
+      <translation>تعذرت قراءته</translation>
+    </message>
+    <message>
+      <source>Installed: {0}</source>
+      <translation>المثبت: {0}</translation>
+    </message>
+    <message>
+      <source>Installed from another repository</source>
+      <translation>مثبت من مستودع آخر</translation>
+    </message>
+    <message>
+      <source>Update available (you have {0})</source>
+      <translation>يتوفر تحديث (لديك {0})</translation>
+    </message>
+    <message>
+      <source>Not installed</source>
+      <translation>غير مثبت</translation>
+    </message>
+    <message>
+      <source>No repositories yet. Paste the address a script's creator gave you above and click Add Repository.</source>
+      <translation>لا توجد مستودعات بعد. الصق في الأعلى العنوان الذي أعطاك إياه منشئ النص البرمجي، ثم انقر إضافة مستودع.</translation>
+    </message>
+    <message>
+      <source>By {0}</source>
+      <translation>من إعداد {0}</translation>
+    </message>
+    <message>
+      <source>What changed in {0}</source>
+      <translation>التغييرات في {0}</translation>
+    </message>
+    <message>
+      <source>Needs {0}, which this SASpro does not include.</source>
+      <translation>يحتاج إلى {0}، وهو ما لا تتضمنه نسخة SASpro هذه.</translation>
+    </message>
+    <message>
+      <source>Uses PyTorch, which comes with hardware acceleration (Preferences &gt; Acceleration).</source>
+      <translation>يستخدم PyTorch، الذي يأتي مع تسريع العتاد (التفضيلات &gt; تسريع).</translation>
+    </message>
+    <message>
+      <source>The repository no longer lists this script. It keeps working, without updates.</source>
+      <translation>لم يعد هذا النص البرمجي مدرجًا في المستودع. سيستمر في العمل، لكن من دون تحديثات.</translation>
+    </message>
+    <message>
+      <source>Left out, because its entry has a mistake: {0}</source>
+      <translation>استُبعد لوجود خطأ في إدخاله: {0}</translation>
+    </message>
+    <message>
+      <source>Update</source>
+      <translation>تحديث</translation>
+    </message>
+    <message>
+      <source>Remove Repository</source>
+      <translation>إزالة المستودع</translation>
+    </message>
+    <message>
+      <source>Update All ({0})</source>
+      <translation>تحديث الكل ({0})</translation>
+    </message>
+    <message>
+      <source>Paste the address of a script repository here.</source>
+      <translation>الصق عنوان مستودع نصوص برمجية هنا.</translation>
+    </message>
+    <message>
+      <source>The repository was not added.
+
+{0}</source>
+      <translation>لم تتم إضافة المستودع.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Added {0}. Choose a script and click Install.</source>
+      <translation>تمت إضافة {0}. اختر نصًا برمجيًا وانقر تثبيت.</translation>
+    </message>
+    <message>
+      <source>Downloading…</source>
+      <translation>جارٍ التنزيل…</translation>
+    </message>
+    <message>
+      <source>These installed scripts came from this repository, and are removed with it: {0}.</source>
+      <translation>هذه النصوص البرمجية المثبتة جاءت من هذا المستودع، وستُزال معه: {0}.</translation>
+    </message>
+    <message>
+      <source>Remove Repository and Scripts</source>
+      <translation>إزالة المستودع والنصوص البرمجية</translation>
+    </message>
+    <message>
+      <source>You can add the repository again later.</source>
+      <translation>يمكنك إضافة المستودع مرة أخرى لاحقًا.</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>احتفاظ</translation>
+    </message>
+    <message>
+      <source>Remove {0} from SASpro?</source>
+      <translation>إزالة {0} من SASpro؟</translation>
+    </message>
+    <message>
+      <source>The script saved a file of its own ({0}), such as its settings.</source>
+      <translation>حفظ النص البرمجي ملفًا خاصًا به ({0})، مثل إعداداته.</translation>
+    </message>
+    <message>
+      <source>The script saved {0} files of its own ({1}), such as settings or models.</source>
+      <translation>حفظ النص البرمجي ملفات خاصة به (العدد: {0}، الحجم: {1})، مثل الإعدادات أو النماذج.</translation>
+    </message>
+    <message>
+      <source>Remove, Keep Its Files</source>
+      <translation>إزالة مع الاحتفاظ بملفاته</translation>
+    </message>
+    <message>
+      <source>They are there again if you install the script again.</source>
+      <translation>ستجدها كما هي إذا أعدت تثبيت النص البرمجي.</translation>
+    </message>
+    <message>
+      <source>Remove Everything</source>
+      <translation>إزالة كل شيء</translation>
+    </message>
+    <message>
+      <source>This can't be undone.</source>
+      <translation>لا يمكن التراجع عن هذا.</translation>
+    </message>
+    <message>
+      <source>Remove Script</source>
+      <translation>إزالة النص البرمجي</translation>
+    </message>
+    <message>
+      <source>You can install it again from its repository.</source>
+      <translation>يمكنك تثبيته مرة أخرى من مستودعه.</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptUpdatesDialog</name>
+    <message>
+      <source>Update All</source>
+      <translation>تحديث الكل</translation>
+    </message>
+    <message>
+      <source>Script Updates</source>
+      <translation>تحديثات النصوص البرمجية</translation>
+    </message>
+    <message>
+      <source>New versions of scripts you installed:</source>
+      <translation>إصدارات جديدة من النصوص البرمجية المثبتة لديك:</translation>
+    </message>
+    <message>
+      <source>{0}: {1} to {2}</source>
+      <translation>{0}: من {1} إلى {2}</translation>
+    </message>
+    <message>
+      <source>Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>تجد هذه التحديثات في أي وقت في نصوص برمجية &gt; مستودعات النصوص البرمجية.</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>لاحقًا</translation>
+    </message>
+    <message>
+      <source>Update {0} of {1}</source>
+      <translation>تحديث {0} من {1}</translation>
+    </message>
+  </context>
+  <context>
+    <name>PublishScriptsDialog</name>
+    <message>
+      <source>Close</source>
+      <translation>إغلاق</translation>
+    </message>
+    <message>
+      <source>Publish Scripts</source>
+      <translation>نشر النصوص البرمجية</translation>
+    </message>
+    <message>
+      <source>Makes the two files that let people install your script and get your updates: a zip, and saspro.sri, which lists it. Put both in your GitHub repository, or on any https web site, and give people the address.</source>
+      <translation>ينشئ الملفين اللذين يتيحان للآخرين تثبيت نصك البرمجي والحصول على تحديثاتك: ملف zip، وملف saspro.sri الذي يدرجه. ضع الملفين في مستودع GitHub الخاص بك، أو على أي موقع ويب يستخدم https، وأعطِ الآخرين العنوان.</translation>
+    </message>
+    <message>
+      <source>1. Your script</source>
+      <translation>1. نصك البرمجي</translation>
+    </message>
+    <message>
+      <source>Choose Files...</source>
+      <translation>اختيار ملفات...</translation>
+    </message>
+    <message>
+      <source>Choose Folder...</source>
+      <translation>اختيار مجلد...</translation>
+    </message>
+    <message>
+      <source>Everything in the folder goes in the zip, subfolders included.</source>
+      <translation>يُضاف كل ما في المجلد إلى ملف zip، بما في ذلك المجلدات الفرعية.</translation>
+    </message>
+    <message>
+      <source>Read Again</source>
+      <translation>إعادة القراءة</translation>
+    </message>
+    <message>
+      <source>Reads the files again after you change them.</source>
+      <translation>يعيد قراءة الملفات بعد أن تغيّرها.</translation>
+    </message>
+    <message>
+      <source>File in the zip</source>
+      <translation>الملف داخل zip</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu</source>
+      <translation>في قائمة النصوص البرمجية</translation>
+    </message>
+    <message>
+      <source>2. About this version</source>
+      <translation>2. حول هذا الإصدار</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>الاسم:</translation>
+    </message>
+    <message>
+      <source>Version:</source>
+      <translation>الإصدار:</translation>
+    </message>
+    <message>
+      <source>People see this when the update is offered.</source>
+      <translation>يرى المستخدمون هذا عند عرض التحديث عليهم.</translation>
+    </message>
+    <message>
+      <source>What changed:</source>
+      <translation>التغييرات:</translation>
+    </message>
+    <message>
+      <source>What the script does, in a sentence or two.</source>
+      <translation>ما يفعله النص البرمجي، في جملة أو جملتين.</translation>
+    </message>
+    <message>
+      <source>Description:</source>
+      <translation>الوصف:</translation>
+    </message>
+    <message>
+      <source>How SASpro knows an update belongs to this script. Never change it later.</source>
+      <translation>به يعرف SASpro أن التحديث يخص هذا النص البرمجي. لا تغيّره لاحقًا أبدًا.</translation>
+    </message>
+    <message>
+      <source>Package id:</source>
+      <translation>معرّف الحزمة:</translation>
+    </message>
+    <message>
+      <source>The Python modules the script imports, filled in from your files. SASpro tells people before they install if theirs lacks one.</source>
+      <translation>وحدات Python التي يستوردها النص البرمجي، مأخوذة من ملفاتك. يخبر SASpro المستخدمين قبل التثبيت إذا كانت إحداها غير متوفرة لديهم.</translation>
+    </message>
+    <message>
+      <source>Python modules:</source>
+      <translation>وحدات Python:</translation>
+    </message>
+    <message>
+      <source>People with an older SASpro are not offered this version.</source>
+      <translation>لا يُعرض هذا الإصدار على من لديهم إصدار أقدم من SASpro.</translation>
+    </message>
+    <message>
+      <source>Oldest SASpro version:</source>
+      <translation>أقدم إصدار من SASpro:</translation>
+    </message>
+    <message>
+      <source>Works on:</source>
+      <translation>يعمل على:</translation>
+    </message>
+    <message>
+      <source>3. Your repository</source>
+      <translation>3. مستودعك</translation>
+    </message>
+    <message>
+      <source>The folder you upload from, such as your copy of the GitHub repository</source>
+      <translation>المجلد الذي ترفع منه، مثل نسختك من مستودع GitHub</translation>
+    </message>
+    <message>
+      <source>Browse...</source>
+      <translation>استعراض...</translation>
+    </message>
+    <message>
+      <source>Folder:</source>
+      <translation>المجلد:</translation>
+    </message>
+    <message>
+      <source>Such as Neven's Scripts</source>
+      <translation>مثل نصوص Neven البرمجية</translation>
+    </message>
+    <message>
+      <source>Repository name:</source>
+      <translation>اسم المستودع:</translation>
+    </message>
+    <message>
+      <source>Your name:</source>
+      <translation>اسمك:</translation>
+    </message>
+    <message>
+      <source>https:// (optional)</source>
+      <translation>https:// (اختياري)</translation>
+    </message>
+    <message>
+      <source>Web page:</source>
+      <translation>صفحة الويب:</translation>
+    </message>
+    <message>
+      <source>Create Files</source>
+      <translation>إنشاء الملفات</translation>
+    </message>
+    <message>
+      <source>Choose Files</source>
+      <translation>اختيار ملفات</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>نصوص Python البرمجية (*.py)</translation>
+    </message>
+    <message>
+      <source>All files (*)</source>
+      <translation>كل الملفات (*)</translation>
+    </message>
+    <message>
+      <source>Choose Folder</source>
+      <translation>اختيار مجلد</translation>
+    </message>
+    <message>
+      <source>None of these files has a run(ctx) function, which is what the Scripts menu calls.</source>
+      <translation>لا يحتوي أي من هذه الملفات على الدالة run(ctx)، وهي ما تستدعيه قائمة النصوص البرمجية.</translation>
+    </message>
+    <message>
+      <source>Your files import {0}, which SASpro does not include. If it is one of your own files, add it; if not, people without it can't run the script.</source>
+      <translation>تستورد ملفاتك {0}، وهو ما لا يتضمنه SASpro. إذا كان ذلك أحد ملفاتك فأضفه؛ وإلا فلن يتمكن من لا يتوفر لديه من تشغيل النص البرمجي.</translation>
+    </message>
+    <message>
+      <source>In your repository now: {0}</source>
+      <translation>في مستودعك الآن: {0}</translation>
+    </message>
+    <message>
+      <source>Repository Folder</source>
+      <translation>مجلد المستودع</translation>
+    </message>
+    <message>
+      <source>Choose your script first.</source>
+      <translation>اختر نصك البرمجي أولًا.</translation>
+    </message>
+    <message>
+      <source>Tick at least one script for the Scripts menu.</source>
+      <translation>حدّد نصًا برمجيًا واحدًا على الأقل لقائمة النصوص البرمجية.</translation>
+    </message>
+    <message>
+      <source>Give the script a name.</source>
+      <translation>أعطِ النص البرمجي اسمًا.</translation>
+    </message>
+    <message>
+      <source>Type a version, such as 1.0 or 1.4.2.</source>
+      <translation>اكتب رقم إصدار، مثل 1.0 أو 1.4.2.</translation>
+    </message>
+    <message>
+      <source>Type a SASpro version, such as {0}, or leave it empty.</source>
+      <translation>اكتب رقم إصدار من SASpro، مثل {0}، أو اترك الحقل فارغًا.</translation>
+    </message>
+    <message>
+      <source>Tick at least one system.</source>
+      <translation>حدّد نظامًا واحدًا على الأقل.</translation>
+    </message>
+    <message>
+      <source>Choose the folder to put the two files in.</source>
+      <translation>اختر المجلد الذي سيوضع فيه الملفان.</translation>
+    </message>
+    <message>
+      <source>Give your repository a name. People see it in their list.</source>
+      <translation>أعطِ مستودعك اسمًا. يراه المستخدمون في قائمتهم.</translation>
+    </message>
+    <message>
+      <source>A web page must start with https://</source>
+      <translation>يجب أن يبدأ عنوان صفحة الويب بـ https://</translation>
+    </message>
+    <message>
+      <source>Your repository already has version {0}, and {1} is not newer. People are only offered an update when the version goes up.</source>
+      <translation>يحتوي مستودعك بالفعل على الإصدار {0}، والإصدار {1} ليس أحدث منه. لا يُعرض التحديث على المستخدمين إلا عندما يرتفع رقم الإصدار.</translation>
+    </message>
+    <message>
+      <source>Replace It Anyway</source>
+      <translation>استبداله على أي حال</translation>
+    </message>
+    <message>
+      <source>Only if you have not uploaded version {0} yet.</source>
+      <translation>فقط إذا لم ترفع الإصدار {0} بعد.</translation>
+    </message>
+    <message>
+      <source>Change the Version</source>
+      <translation>تغيير رقم الإصدار</translation>
+    </message>
+    <message>
+      <source>The files were not made.
+
+{0}</source>
+      <translation>لم يتم إنشاء الملفات.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Made {0} and {1} in
+{2}
+
+Upload both to your repository. People who have the script are offered this version the next time SASpro starts. New people add your repository by its address, such as github.com/yourname/scripts.</source>
+      <translation>تم إنشاء {0} و{1} في
+{2}
+
+ارفع الملفين إلى مستودعك. سيُعرض هذا الإصدار على من لديهم النص البرمجي عند بدء تشغيل SASpro في المرة القادمة. يضيف المستخدمون الجدد مستودعك بعنوانه، مثل github.com/yourname/scripts.</translation>
+    </message>
+    <message>
+      <source>Open Folder</source>
+      <translation>فتح المجلد</translation>
+    </message>
+    <message>
+      <source>Shows the two files to upload.</source>
+      <translation>يعرض الملفين المطلوب رفعهما.</translation>
+    </message>
+    <message>
+      <source>Test on This Computer</source>
+      <translation>اختبار على هذا الكمبيوتر</translation>
+    </message>
+    <message>
+      <source>Installs the zip here, the way other people will get it.</source>
+      <translation>يثبّت ملف zip هنا، بالطريقة نفسها التي سيحصل عليه بها الآخرون.</translation>
     </message>
   </context>
 </TS>
