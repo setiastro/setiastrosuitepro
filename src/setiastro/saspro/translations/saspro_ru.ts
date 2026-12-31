@@ -5429,6 +5429,26 @@ Close some images and try again.</source>
       <source>Keep Going</source>
       <translation>Продолжить</translation>
     </message>
+    <message>
+      <source>JPEG XL (.jxl)</source>
+      <translation>JPEG XL (.jxl)</translation>
+    </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>Публикация скриптов...</translation>
+    </message>
+    <message>
+      <source>Script Repositories...</source>
+      <translation>Репозитории скриптов...</translation>
+    </message>
+    <message>
+      <source>Install scripts from their creators' repositories and keep them up to date</source>
+      <translation>Установка скриптов из репозиториев их авторов и обновление до новых версий</translation>
+    </message>
+    <message>
+      <source>Make the zip and the .sri file that let other people install and update your script</source>
+      <translation>Создание zip-архива и файла .sri, с которыми другие люди смогут установить и обновлять ваш скрипт</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -12937,6 +12957,10 @@ Lite: меньшая и более быстрая модель для медле
     <message>
       <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
       <translation>Насколько сильно повышать резкость: 1 = убрать всё размытие, меньшее значение = сеть убирает его меньше, 0 = без изменений.</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>Защитить галактики из каталога</translation>
     </message>
   </context>
   <context>
@@ -36569,6 +36593,172 @@ Match statistics: the whole stretch is worked out so that dark, middle and brigh
       <source>Choose a view</source>
       <translation>Выберите вид</translation>
     </message>
+    <message>
+      <source>Stretch</source>
+      <translation>Растяжение</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>Целевая медиана</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>Растяжение + подгонка фона</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>Подгонка к референсу</translation>
+    </message>
+    <message>
+      <source>With your own settings</source>
+      <translation>С вашими настройками</translation>
+    </message>
+    <message>
+      <source>Stretches the image with the settings below.</source>
+      <translation>Растягивает изображение с настройками ниже.</translation>
+    </message>
+    <message>
+      <source>Your settings, a reference's sky</source>
+      <translation>Ваши настройки, небо референса</translation>
+    </message>
+    <message>
+      <source>Stretches with your settings, then moves the sky exactly onto the sky of another open view, for example O III next to Ha. Highlights stay where your stretch put them.</source>
+      <translation>Растягивает с вашими настройками, затем переносит небо точно на уровень неба другого открытого вида, например O III рядом с Ha. Яркие участки остаются такими, какими их сделало ваше растяжение.</translation>
+    </message>
+    <message>
+      <source>Everything from a reference</source>
+      <translation>Все из референса</translation>
+    </message>
+    <message>
+      <source>Works the whole stretch out from another open view that is already stretched, so that dark, middle and bright areas come out like the reference's. Your settings are not used.</source>
+      <translation>Определяет все растяжение по другому открытому виду, который уже растянут, чтобы темные, средние и яркие области получились как в референсе. Ваши настройки не используются.</translation>
+    </message>
+    <message>
+      <source>Reference image</source>
+      <translation>Референсное изображение</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas (σ).
+Lower cuts more: darker background and more contrast, but faint dust can be lost.
+Higher cuts less: faint background is kept, but the image can look gray.
+Tip: start around 2.7–5.0 depending on gradient and noise.</source>
+      <translation>Насколько ниже среднего уровня фона изображение обрезается до черного, в сигмах шума (σ).
+Меньшие значения обрезают сильнее: темнее фон и больше контраста, но может потеряться слабая пыль.
+Большие обрезают слабее: слабый фон сохраняется, но изображение может выглядеть серым.
+Совет: начните примерно с 2.7–5.0 в зависимости от градиента и шума.</translation>
+    </message>
+    <message>
+      <source>No black clipping</source>
+      <translation>Без отсечения черного</translation>
+    </message>
+    <message>
+      <source>Uses the darkest pixel as the black point, so nothing is cut to black (the old Statistical Stretch behavior). Faint background is kept, but the image can look flat and hazy.</source>
+      <translation>Черной точкой становится самый темный пиксель, поэтому ничего не обрезается до черного (старое поведение Statistical Stretch). Слабый фон сохраняется, но изображение может выглядеть плоским и мутным.</translation>
+    </message>
+    <message>
+      <source>Presets</source>
+      <translation>Пресеты</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>Яркость</translation>
+    </message>
+    <message>
+      <source>Black point σ</source>
+      <translation>Черная точка σ</translation>
+    </message>
+    <message>
+      <source>Color</source>
+      <translation>Цвет</translation>
+    </message>
+    <message>
+      <source>Mode</source>
+      <translation>Режим</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>Смешивание</translation>
+    </message>
+    <message>
+      <source>Finishing touches</source>
+      <translation>Финальные штрихи</translation>
+    </message>
+    <message>
+      <source>Amount</source>
+      <translation>Степень</translation>
+    </message>
+    <message>
+      <source>Knee</source>
+      <translation>Колено</translation>
+    </message>
+    <message>
+      <source>Strength</source>
+      <translation>Сила</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference, so there is nothing to set.</source>
+      <translation>Все берется из референса, поэтому настраивать нечего.</translation>
+    </message>
+    <message>
+      <source>The sky stays brighter than the reference's: any darker and its noise would turn black. Stretch + Match Background puts it on the reference exactly.</source>
+      <translation>Небо остается светлее, чем в референсе: иначе его шум стал бы черным. «Растяжение + подгонка фона» ставит его точно на уровень референса.</translation>
+    </message>
+    <message>
+      <source>Waiting for a reference.</source>
+      <translation>Ожидание референса.</translation>
+    </message>
+    <message>
+      <source>The curve and the numbers come with the preview.</source>
+      <translation>Кривая и числа появятся вместе с превью.</translation>
+    </message>
+    <message>
+      <source>Click Preview to see the curve and the numbers.</source>
+      <translation>Нажмите «Превью», чтобы увидеть кривую и числа.</translation>
+    </message>
+    <message>
+      <source>Stored {0}</source>
+      <translation>Сохраненный {0}</translation>
+    </message>
+    <message>
+      <source>Target median {0:.3f}</source>
+      <translation>Целевая медиана {0:.3f}</translation>
+    </message>
+    <message>
+      <source>no black clipping</source>
+      <translation>без отсечения черного</translation>
+    </message>
+    <message>
+      <source>black point {0:.2f} σ</source>
+      <translation>черная точка {0:.2f} σ</translation>
+    </message>
+    <message>
+      <source>luminance-only ({0}, {1:.2f})</source>
+      <translation>только яркость ({0}, {1:.2f})</translation>
+    </message>
+    <message>
+      <source>linked</source>
+      <translation>каналы связаны</translation>
+    </message>
+    <message>
+      <source>HDR {0:.2f}</source>
+      <translation>HDR {0:.2f}</translation>
+    </message>
+    <message>
+      <source>curves {0:.2f}</source>
+      <translation>кривые {0:.2f}</translation>
+    </message>
+    <message>
+      <source>normalized</source>
+      <translation>нормализовано</translation>
+    </message>
+    <message>
+      <source>Nothing is cut to black.</source>
+      <translation>Ничего не обрезается до черного.</translation>
+    </message>
+    <message>
+      <source>{0}% of the pixels turn black.</source>
+      <translation>Черными становятся {0}% пикселей.</translation>
+    </message>
   </context>
   <context>
     <name>StatisticsDialog</name>
@@ -42963,6 +43153,42 @@ Minor-body search, the deep VizieR search and the local Gaia augment do not depe
     <message>
       <source>White dwarfs</source>
       <translation>Белые карлики</translation>
+    </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>Учёт пыли</translation>
+    </message>
+    <message>
+      <source>Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.</source>
+      <translation>Не удалось получить оценки пыли Gaia из архива Gaia ESA. Возможно, он перегружен или недоступен, либо нет подключения к интернету.</translation>
+    </message>
+    <message>
+      <source>Draw Without It</source>
+      <translation>Построить без этого</translation>
+    </message>
+    <message>
+      <source>Draws the stars as observed, dust included.</source>
+      <translation>Показывает звёзды такими, как наблюдались, вместе с влиянием пыли.</translation>
+    </message>
+    <message>
+      <source>Asks the archive once more.</source>
+      <translation>Ещё раз отправляет запрос в архив.</translation>
+    </message>
+    <message>
+      <source>Corrected for dust ({0})</source>
+      <translation>С учётом пыли ({0})</translation>
+    </message>
+    <message>
+      <source>No dust estimate, as observed ({0})</source>
+      <translation>Нет оценки пыли, как наблюдалось ({0})</translation>
+    </message>
+    <message>
+      <source>{0} corrected for dust</source>
+      <translation>С учётом пыли: {0}</translation>
+    </message>
+    <message>
+      <source>Not corrected for dust</source>
+      <translation>Без учёта пыли</translation>
     </message>
   </context>
   <context>
@@ -50780,6 +51006,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>Моно ИИ по каналам: моно-модель на R, G и B (три прохода, медленнее всего). Гибрид: яркость от моно-модели с цветом от цветной модели (два прохода; три с AI5). Только цветной ИИ: цветная модель один раз (быстрее всего).</translation>
     </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>Защитить галактики из каталога</translation>
+    </message>
   </context>
   <context>
     <name>Debayer</name>
@@ -52629,6 +52859,26 @@ FITS (Siril's own files), top-down otherwise.</source>
     <message>
       <source>Length of the longer side in pixels, e.g. 2048 or 4096 for sharing online.</source>
       <translation>Длина длинной стороны в пикселях, например 2048 или 4096 для публикации в интернете.</translation>
+    </message>
+    <message>
+      <source>JPEG XL options</source>
+      <translation>Параметры JPEG XL</translation>
+    </message>
+    <message>
+      <source>Lossless</source>
+      <translation>Без потерь</translation>
+    </message>
+    <message>
+      <source>Lossy (much smaller)</source>
+      <translation>С потерями (намного меньше)</translation>
+    </message>
+    <message>
+      <source>Lossless keeps every pixel value at the chosen bit depth. Lossy makes a much smaller file for sharing a finished image; the open image is not changed.</source>
+      <translation>Без потерь сохраняется значение каждого пикселя при выбранной разрядности. С потерями файл получается намного меньше и подходит для публикации готового изображения; открытое изображение не изменяется.</translation>
+    </message>
+    <message>
+      <source>For lossy files. Higher keeps more detail and makes a larger file. 90 to 95 is typical for sharing finished images.</source>
+      <translation>Для файлов с потерями. Больше — больше деталей и больше файл. Для публикации готовых изображений обычно 90–95.</translation>
     </message>
   </context>
   <context>
@@ -56787,6 +57037,14 @@ Requires the Gaia XP spectral library to be installed.</source>
       <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
       <translation>Отмечать спектральные выбросы (форма спектра не соответствует цвету)</translation>
     </message>
+    <message>
+      <source>Correct for dust (Gaia's estimates, looked up online)</source>
+      <translation>Учесть пыль (оценки Gaia, запрос через интернет)</translation>
+    </message>
+    <message>
+      <source>Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.</source>
+      <translation>Пыль между нами и звездой ослабляет и краснит её свет. Вернуть каждую звезду туда, где она была бы без пыли, по оценке Gaia для этой звезды из архива Gaia ESA (отправляются только положения звёзд на небе). Звезда без оценки остаётся на месте и рисуется пустым кружком. Выключено: звёзды такими, как наблюдались.</translation>
+    </message>
   </context>
   <context>
     <name>HaloBGonDialogPro</name>
@@ -57278,6 +57536,14 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Preferences</source>
       <translation>Настройки</translation>
+    </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>Репозитории скриптов</translation>
+    </message>
+    <message>
+      <source>Publishing Scripts (.sri Files)</source>
+      <translation>Публикация скриптов (файлы .sri)</translation>
     </message>
   </context>
   <context>
@@ -68290,6 +68556,10 @@ Unchecked: show the original (unadjusted) palette.</source>
       <source>In the Perfect Palette Picker window, load at least two of Ha, OIII and SII (or one OSC image) and click Create Palettes. Then click a thumbnail here to build that palette full size in the main preview.</source>
       <translation>В окне Perfect Palette Picker загрузите хотя бы два из Ha, OIII и SII (или одно изображение OSC) и нажмите «Создать палитры». Затем щелкните здесь по миниатюре, чтобы построить эту палитру в полном размере в основном предпросмотре.</translation>
     </message>
+    <message>
+      <source>Every palette of the loaded images. Click one to see it full size in the Perfect Palette Picker window. It takes at least two of Ha, OIII and SII, or one dual-band color image.</source>
+      <translation>Все палитры для загруженных изображений. Щелкните по одной из них, чтобы увидеть ее в полном размере в окне Perfect Palette Picker. Нужны хотя бы два из Ha, OIII и SII или одно цветное изображение, снятое через двухполосный фильтр.</translation>
+    </message>
   </context>
   <context>
     <name>PanelTable</name>
@@ -68816,6 +69086,154 @@ The on-screen preview stays stretched so you can see what you're doing.</source>
     <message>
       <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
       <translation>Разместить все палитры рядом в одной сетке без рамок, каждую с подписью ее названия, в размере для печати (от 8 × 10 in до 20 × 30 in) или для экрана, и открыть результат как новое изображение.</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>Изображения</translation>
+    </message>
+    <message>
+      <source>The mono Ha (hydrogen-alpha) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>Монохромное изображение Ha (водород-альфа). Достаточно любых двух из Ha, OIII и SII.</translation>
+    </message>
+    <message>
+      <source>The mono OIII (oxygen) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>Монохромное изображение OIII (кислород). Достаточно любых двух из Ha, OIII и SII.</translation>
+    </message>
+    <message>
+      <source>The mono SII (sulfur) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>Монохромное изображение SII (сера). Достаточно любых двух из Ha, OIII и SII.</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through a Ha/OIII dual-band filter. Red is used as Ha, the green-blue average as OIII; a mono Ha or OIII chosen above is averaged in 50/50.</source>
+      <translation>Цветное (OSC) изображение, снятое через двухполосный фильтр Ha/OIII. Красный используется как Ha, среднее зеленого и синего — как OIII; монохромные Ha или OIII, выбранные выше, подмешиваются 50/50.</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through an SII/OIII dual-band filter. Red is used as SII, the green-blue average as OIII; a mono SII or OIII chosen above is averaged in 50/50.</source>
+      <translation>Цветное (OSC) изображение, снятое через двухполосный фильтр SII/OIII. Красный используется как SII, среднее зеленого и синего — как OIII; монохромные SII или OIII, выбранные выше, подмешиваются 50/50.</translation>
+    </message>
+    <message>
+      <source>Color camera with a dual-band filter:</source>
+      <translation>Цветная камера с двухполосным фильтром:</translation>
+    </message>
+    <message>
+      <source>Reload from Views</source>
+      <translation>Обновить из видов</translation>
+    </message>
+    <message>
+      <source>Reads the chosen views again, for example after you changed one, and looks for Ha, OIII and SII among the open views for the slots that are empty.</source>
+      <translation>Заново читает выбранные виды, например после изменения одного из них, и ищет среди открытых видов Ha, OIII и SII для пустых полей.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Очистить</translation>
+    </message>
+    <message>
+      <source>Unload all images and clear the thumbnails and preview.</source>
+      <translation>Выгрузить все изображения и очистить миниатюры и предпросмотр.</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>Растяжение</translation>
+    </message>
+    <message>
+      <source>Linear images: stretch them first</source>
+      <translation>Линейные изображения: сначала растянуть</translation>
+    </message>
+    <message>
+      <source>On for unstretched stacks: one line is stretched, and the others are matched to it, so their skies and brightness agree. Off for images you have already stretched. It is set by itself from the images you load, until you change it.</source>
+      <translation>Включайте для нерастянутых стеков: одна линия растягивается, а остальные подгоняются к ней, чтобы их небо и яркость совпадали. Выключайте для уже растянутых изображений. Параметр выставляется сам по загруженным изображениям, пока вы его не измените.</translation>
+    </message>
+    <message>
+      <source>Ha (automatic)</source>
+      <translation>Ha (автоматически)</translation>
+    </message>
+    <message>
+      <source>The line that gets the normal statistical stretch (target median 0.25). The others are stretched to match it, as Statistical Stretch does with Match to Reference Image. Automatic takes Ha, or OIII when there is no Ha. Choose the line with the strongest signal.</source>
+      <translation>Линия, которая получает обычное статистическое растяжение (целевая медиана 0.25). Остальные растягиваются так, чтобы совпасть с ней, как это делает Statistical Stretch в режиме «Подгонка к референсу». Автоматически берется Ha или, если Ha нет, OIII. Выберите линию с самым сильным сигналом.</translation>
+    </message>
+    <message>
+      <source>Match the others to</source>
+      <translation>Подогнать остальные к</translation>
+    </message>
+    <message>
+      <source>New view</source>
+      <translation>Новый вид</translation>
+    </message>
+    <message>
+      <source>Balance the lines before pushing</source>
+      <translation>Сбалансировать линии перед отправкой</translation>
+    </message>
+    <message>
+      <source>Make it linear again</source>
+      <translation>Снова сделать линейным</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>Целевая медиана</translation>
+    </message>
+    <message>
+      <source>Open the palette shown in the preview as a new image window (through the balancing dialog when that option is ticked).</source>
+      <translation>Открыть палитру, показанную в предпросмотре, как новое окно изображения (через диалог балансировки, если этот параметр отмечен).</translation>
+    </message>
+    <message>
+      <source>Choose at least two of Ha, OIII and SII, or one dual-band color image: open the list and pick an open view, or a file.</source>
+      <translation>Выберите хотя бы два из Ha, OIII и SII или одно цветное изображение, снятое через двухполосный фильтр: откройте список и укажите открытый вид или файл.</translation>
+    </message>
+    <message>
+      <source>The palettes are still being built…</source>
+      <translation>Палитры еще строятся…</translation>
+    </message>
+    <message>
+      <source>Choose your Ha, OIII and SII images on the left.</source>
+      <translation>Выберите слева изображения Ha, OIII и SII.</translation>
+    </message>
+    <message>
+      <source>Click a palette in the Palette Gallery to see it here.</source>
+      <translation>Щелкните по палитре в окне «Галерея палитр», чтобы увидеть ее здесь.</translation>
+    </message>
+    <message>
+      <source>{0}: looks stretched already.</source>
+      <translation>{0}: похоже, уже растянуто.</translation>
+    </message>
+    <message>
+      <source>{0}: looks linear, so it will be dark unless you tick this.</source>
+      <translation>{0}: похоже, данные линейные, поэтому без этого флажка результат будет темным.</translation>
+    </message>
+    <message>
+      <source>{0} matched to {1}.</source>
+      <translation>{0}: подогнано к {1}.</translation>
+    </message>
+    <message>
+      <source>{0}: could not be matched, so it was stretched on its own.</source>
+      <translation>{0}: подогнать не удалось, поэтому растянуто отдельно.</translation>
+    </message>
+    <message>
+      <source>— none —</source>
+      <translation>— нет —</translation>
+    </message>
+    <message>
+      <source>{0} (closed)</source>
+      <translation>{0} (закрыт)</translation>
+    </message>
+    <message>
+      <source>From a file…</source>
+      <translation>Из файла…</translation>
+    </message>
+    <message>
+      <source>No open view names Ha, OIII or SII in its FILTER keyword or its name. Pick them from the lists.</source>
+      <translation>Ни у одного открытого вида нет Ha, OIII или SII в ключевом слове FILTER или в имени. Выберите их из списков.</translation>
+    </message>
+    <message>
+      <source>Stretching the images…</source>
+      <translation>Растяжение изображений…</translation>
+    </message>
+    <message>
+      <source>Could not stretch the images: {0}</source>
+      <translation>Не удалось растянуть изображения: {0}</translation>
+    </message>
+    <message>
+      <source>Hide Palette Gallery</source>
+      <translation>Скрыть галерею палитр</translation>
     </message>
   </context>
   <context>
@@ -73207,6 +73625,14 @@ No: the image goes to StarNet as it is.</source>
       <source>removing stars</source>
       <translation>удаление звезд</translation>
     </message>
+    <message>
+      <source>protecting galaxies</source>
+      <translation>защита галактик</translation>
+    </message>
+    <message>
+      <source>Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.</source>
+      <translation>Не даёт удалить маленькие галактики как звёзды. Какие объекты являются галактиками, сообщает каталог галактик HyperLEDA, поэтому для изображения нужно астрометрическое решение. Список загружается вместе с моделями ИИ. Без астрометрического решения Dark Star работает без этой защиты и сообщает об этом в журнале.</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -73484,6 +73910,10 @@ Run the interactive SyQon tool once to install it.</source>
     <message>
       <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
       <translation>Запускает Dark Star с моделями Cosmic Clarity 5. Нужны лицензия AI5 и модели на этом компьютере. AI5 сам задает размер тайла, поэтому «Шаг» не используется.</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>Защитить галактики из каталога</translation>
     </message>
   </context>
   <context>
@@ -79917,6 +80347,10 @@ Already existed:
     <message>
       <source>{0}: {1}</source>
       <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>The script's next update replaces anything you change.</source>
+      <translation>Следующее обновление скрипта перезапишет все ваши изменения.</translation>
     </message>
   </context>
   <context>
@@ -86378,6 +86812,58 @@ as others keep completing. Raise for very large frames
     <message>
       <source>Open the notes for the latest release on GitHub, in your web browser.</source>
       <translation>Открыть в браузере примечания к последнему выпуску на GitHub.</translation>
+    </message>
+    <message>
+      <source>Select {0}</source>
+      <translation>Выбрать {0}</translation>
+    </message>
+    <message>
+      <source>Select it, to open it together with others</source>
+      <translation>Выбрать, чтобы открыть вместе с другими</translation>
+    </message>
+    <message>
+      <source>{0}+click to pick several</source>
+      <translation>{0}+щелчок — выбрать несколько</translation>
+    </message>
+    <message>
+      <source>Open Selected</source>
+      <translation>Открыть выбранные</translation>
+    </message>
+    <message>
+      <source>Open the selected images, each in its own window.</source>
+      <translation>Открыть выбранные изображения, каждое в своём окне.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Сбросить</translation>
+    </message>
+    <message>
+      <source>Deselect them all.</source>
+      <translation>Снять выбор со всех.</translation>
+    </message>
+    <message>
+      <source>{0} selected</source>
+      <translation>Выбрано: {0}</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>Открыть</translation>
+    </message>
+    <message>
+      <source>Deselect</source>
+      <translation>Снять выбор</translation>
+    </message>
+    <message>
+      <source>Select</source>
+      <translation>Выбрать</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>Выбрать все</translation>
+    </message>
+    <message>
+      <source>Clear Selection</source>
+      <translation>Очистить выделение</translation>
     </message>
   </context>
   <context>
@@ -96538,6 +97024,10 @@ Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
 
 Совет: установите FFmpeg или выполните `pip install imageio[ffmpeg]`.</translation>
     </message>
+    <message>
+      <source>Placing the stars in depth…</source>
+      <translation>Размещение звезд по глубине…</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -97107,6 +97597,10 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
       <translation>Слегка смягчает ядра звезд, рендерит их в 2× и затем уменьшает усреднением по площади. Снижает мерцание от кадра к кадру, вызванное билинейной передискретизацией звезд размером меньше пикселя. Звезды чуть мягче; снимите флажок, чтобы звезды были резче, но мерцали сильнее.</translation>
+    </message>
+    <message>
+      <source>Zoom at the last frame. Give the stars layer less zoom than the starless layer (for example 3.5 against 6) and the stars appear to drift behind the nebula. With Star Depth on, use the same zoom for both: stars at your subject's distance then stay on it.</source>
+      <translation>Масштаб на последнем кадре. Дайте слою звезд меньший масштаб, чем беззвездному слою (например, 3.5 против 6), и звезды будут словно проплывать позади туманности. Если включена «Глубина звезд», задайте обоим слоям одинаковый масштаб: тогда звезды на расстоянии вашего объекта не будут смещаться относительно него.</translation>
     </message>
   </context>
   <context>
@@ -99297,6 +99791,30 @@ detected</source>
     <message>
       <source>Reference view:</source>
       <translation>Референсный вид:</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>Растяжение</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas. Lower cuts more (darker background, more contrast) but can lose faint dust; higher keeps faint background but can leave the image gray.</source>
+      <translation>Насколько ниже среднего уровня фона изображение обрезается до черного, в сигмах шума. Меньшие значения обрезают сильнее (темнее фон, больше контраста), но может потеряться слабая пыль; большие сохраняют слабый фон, но изображение может остаться серым.</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>Растяжение + подгонка фона</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>Подгонка к референсу</translation>
+    </message>
+    <message>
+      <source>Stretch: the settings here. Stretch + Match Background: the settings here, then the sky is moved onto the reference's sky. Match to Reference Image: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).</source>
+      <translation>«Растяжение»: настройки отсюда. «Растяжение + подгонка фона»: настройки отсюда, затем небо переносится на уровень неба референса. «Подгонка к референсу»: все растяжение берется из референса; из настроек здесь используется только «Связанные каналы RGB», для цветных изображений (вкл.: изображение сохраняет свои цвета).</translation>
+    </message>
+    <message>
+      <source>What to do:</source>
+      <translation>Что сделать:</translation>
     </message>
   </context>
   <context>
@@ -105646,6 +106164,10 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>Коллаж ({0} × {1} px) открыт как новое изображение.</translation>
     </message>
+    <message>
+      <source>Layout preview, made from the Palette Gallery's thumbnails; the collage itself is built from the full-resolution palettes.</source>
+      <translation>Предпросмотр раскладки, составленный из миниатюр окна «Галерея палитр»; сам коллаж строится из палитр в полном разрешении.</translation>
+    </message>
   </context>
   <context>
     <name>StackingPreRun</name>
@@ -108897,6 +109419,18 @@ nvidia-smi сообщает: {1}
       <source>{0} of {1} files are missing.</source>
       <translation>Отсутствует файлов: {0} из {1}.</translation>
     </message>
+    <message>
+      <source>Scripts</source>
+      <translation>Скрипты</translation>
+    </message>
+    <message>
+      <source>New versions: {0}.</source>
+      <translation>Новые версии: {0}.</translation>
+    </message>
+    <message>
+      <source>These have something new to download:</source>
+      <translation>Здесь есть что скачать:</translation>
+    </message>
   </context>
   <context>
     <name>DockTitleButtons</name>
@@ -109532,6 +110066,1195 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>Сохранить рисунок как PNG 300 dpi или как векторный PDF или SVG.</translation>
+    </message>
+    <message>
+      <source>Looking up Gaia's dust estimates…</source>
+      <translation>Получение оценок пыли Gaia…</translation>
+    </message>
+    <message>
+      <source>Skip</source>
+      <translation>Пропустить</translation>
+    </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>Учёт пыли</translation>
+    </message>
+  </context>
+  <context>
+    <name>_StarDepthBox</name>
+    <message>
+      <source>Star Depth</source>
+      <translation>Глубина звезд</translation>
+    </message>
+    <message>
+      <source>Distances:</source>
+      <translation>Расстояния:</translation>
+    </message>
+    <message>
+      <source>Gaia (real)</source>
+      <translation>Gaia (реальные)</translation>
+    </message>
+    <message>
+      <source>Random</source>
+      <translation>Случайные</translation>
+    </message>
+    <message>
+      <source>Off (one flat layer)</source>
+      <translation>Выкл (один плоский слой)</translation>
+    </message>
+    <message>
+      <source>Gaia: each star moves by its real distance, from its Gaia parallax. The image needs a plate solution; without one the depths are random. Random: made-up distances, bright stars nearer on average. Off: all stars move together.</source>
+      <translation>Gaia: каждая звезда движется согласно своему реальному расстоянию, вычисленному по параллаксу Gaia. Изображению нужно астрометрическое решение; без него глубина случайная. Случайные: придуманные расстояния, яркие звезды в среднем ближе. Выкл: все звезды движутся вместе.</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>Сила:</translation>
+    </message>
+    <message>
+      <source>How much the distances show. 1 = as they are, 0 = one flat layer. Lower it if too many bright stars fly past, raise it for a deeper field.</source>
+      <translation>Насколько заметна разница в расстояниях. 1 = как есть, 0 = один плоский слой. Уменьшите, если мимо пролетает слишком много ярких звезд; увеличьте, чтобы поле стало глубже.</translation>
+    </message>
+    <message>
+      <source>Subject distance:</source>
+      <translation>Расстояние до объекта:</translation>
+    </message>
+    <message>
+      <source> ly</source>
+      <translation> св. лет</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Авто</translation>
+    </message>
+    <message>
+      <source>The distance of your nebula, cluster or galaxy: the point the camera flies toward. Stars at this distance follow the Zoom above, nearer ones rush past and farther ones hang back. Auto takes the distance of the image's brightest stars. Type the real one if you know it, for example 1344 for the Orion Nebula.</source>
+      <translation>Расстояние до вашей туманности, скопления или галактики — точка, к которой летит камера. Звезды на этом расстоянии движутся точно по масштабу, заданному выше; более близкие проносятся мимо, а более далекие отстают. «Авто» берет расстояние самых ярких звезд изображения. Введите настоящее, если знаете его, например 1344 для туманности Ориона.</translation>
+    </message>
+    <message>
+      <source>Measuring star depths…</source>
+      <translation>Измерение глубины звезд…</translation>
+    </message>
+    <message>
+      <source>Auto ({0} ly)</source>
+      <translation>Авто ({0} св. лет)</translation>
+    </message>
+    <message>
+      <source>The star depths could not be measured, so all stars move together: {0}</source>
+      <translation>Не удалось измерить глубину звезд, поэтому все звезды движутся вместе: {0}</translation>
+    </message>
+    <message>
+      <source>No stars found in this image.</source>
+      <translation>В этом изображении не найдено звезд.</translation>
+    </message>
+    <message>
+      <source>Real distances for {0} of {1} stars, {2} to {3} ly. The others get a likely one.</source>
+      <translation>Реальные расстояния есть для {0} из {1} звезд: от {2} до {3} св. лет. Остальным назначено правдоподобное расстояние.</translation>
+    </message>
+    <message>
+      <source>Random depths: this image has no plate solution. Plate solve it for real distances.</source>
+      <translation>Случайная глубина: у этого изображения нет астрометрического решения. Выполните Plate Solve, чтобы получить реальные расстояния.</translation>
+    </message>
+    <message>
+      <source>Random depths: no Gaia data for this field right now. Install the Gaia library, or try again later.</source>
+      <translation>Случайная глубина: сейчас нет данных Gaia для этого поля. Установите библиотеку Gaia или повторите попытку позже.</translation>
+    </message>
+    <message>
+      <source>Random depths: the plate solution does not fit this image. Plate solve it again.</source>
+      <translation>Случайная глубина: астрометрическое решение не подходит к этому изображению. Выполните Plate Solve еще раз.</translation>
+    </message>
+    <message>
+      <source>Random depths for {0} stars.</source>
+      <translation>Звезд со случайной глубиной: {0}.</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchDetails</name>
+    <message>
+      <source>Strength</source>
+      <translation>Сила</translation>
+    </message>
+    <message>
+      <source>How it was matched</source>
+      <translation>Как выполнена подгонка</translation>
+    </message>
+    <message>
+      <source>From black (0) to white (1), the levels are {0:.3f} away from the reference on average, and {1:.3f} at most (at {2}).</source>
+      <translation>По шкале от черного (0) до белого (1) уровни отличаются от референса в среднем на {0:.3f}, максимум на {1:.3f} (на уровне {2}).</translation>
+    </message>
+    <message>
+      <source>One smooth curve cannot give an image more contrast than its own light has, so a faint image does not reach all levels of a strong one.</source>
+      <translation>Одна плавная кривая не может дать изображению больше контраста, чем есть в его собственном свете, поэтому слабое изображение не достигает всех уровней сильного.</translation>
+    </message>
+    <message>
+      <source>Level</source>
+      <translation>Уровень</translation>
+    </message>
+    <message>
+      <source>Before</source>
+      <translation>До</translation>
+    </message>
+    <message>
+      <source>Reference</source>
+      <translation>Референс</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>Результат</translation>
+    </message>
+    <message>
+      <source>Difference</source>
+      <translation>Разность</translation>
+    </message>
+    <message>
+      <source>Darkest 0.1%</source>
+      <translation>Самые темные 0.1%</translation>
+    </message>
+    <message>
+      <source>Median</source>
+      <translation>Медиана</translation>
+    </message>
+    <message>
+      <source>Brightest 0.1%</source>
+      <translation>Самые яркие 0.1%</translation>
+    </message>
+    <message>
+      <source>Black point {0:.6f}: {1:.2f}% of this image turns black, and {2:.2f}% of the reference is black.</source>
+      <translation>Черная точка {0:.6f}: черным становится {1:.2f}% этого изображения, а в референсе черного {2:.2f}%.</translation>
+    </message>
+    <message>
+      <source>The reference was cut hard at black, so the same share was cut here.</source>
+      <translation>Референс сильно обрезан по черному, поэтому здесь обрезана такая же доля.</translation>
+    </message>
+    <message>
+      <source>The reference was cut a little at black, and part of that was copied.</source>
+      <translation>Референс слегка обрезан по черному, и часть этой обрезки повторена здесь.</translation>
+    </message>
+    <message>
+      <source>It stays below the noise of the sky, so the sky is not cut.</source>
+      <translation>Она остается ниже шума неба, поэтому небо не обрезается.</translation>
+    </message>
+    <message>
+      <source>Measured</source>
+      <translation>Измерено</translation>
+    </message>
+    <message>
+      <source>Both images were read at nine levels. The 5% level, for example, is the brightness that 5% of the image stays below. Small blocks were compared instead of single pixels, so stars and noise hardly count.</source>
+      <translation>Оба изображения измерены на девяти уровнях. Уровень 5%, например, — это яркость, ниже которой находятся 5% изображения. Сравнивались небольшие блоки, а не отдельные пиксели, поэтому звезды и шум почти не влияют.</translation>
+    </message>
+    <message>
+      <source>The images have the same size, so the same places were compared.</source>
+      <translation>Изображения одинакового размера, поэтому сравнивались одни и те же места.</translation>
+    </message>
+    <message>
+      <source>The images differ in size, so each was measured on its own.</source>
+      <translation>Изображения разного размера, поэтому каждое измерено отдельно.</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>Небо</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}) that is dark in both images.</source>
+      <translation>Измерено по участку {0} × {1} пикселей в точке ({2}, {3}), темному на обоих изображениях.</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}), and from the reference's own darkest patch.</source>
+      <translation>Измерено по участку {0} × {1} пикселей в точке ({2}, {3}), а в референсе — по его собственному самому темному участку.</translation>
+    </message>
+    <message>
+      <source>It came out at {0:.3f}; the reference has {1:.3f}. The sky counts four times as much as a level.</source>
+      <translation>Получилось {0:.3f}, в референсе {1:.3f}. Небо учитывается с вчетверо большим весом, чем один уровень.</translation>
+    </message>
+    <message>
+      <source>Black point</source>
+      <translation>Черная точка</translation>
+    </message>
+    <message>
+      <source>{0:,.0f}×. That is how much the faintest light just above the black point was brightened.</source>
+      <translation>{0:,.0f}×. Во столько раз стал ярче самый слабый свет сразу над черной точкой.</translation>
+    </message>
+    <message>
+      <source>Formula</source>
+      <translation>Формула</translation>
+    </message>
+  </context>
+  <context>
+    <name>PresetButtons</name>
+    <message>
+      <source>Save settings you like and they stay here as a button.</source>
+      <translation>Сохраните понравившиеся настройки, и они останутся здесь в виде кнопки.</translation>
+    </message>
+    <message>
+      <source>+ Save…</source>
+      <translation>+ Сохранить…</translation>
+    </message>
+    <message>
+      <source>Saves the current settings as a preset with a name of your choice.</source>
+      <translation>Сохраняет текущие настройки как пресет с именем на ваш выбор.</translation>
+    </message>
+    <message>
+      <source>Replace with the current settings</source>
+      <translation>Заменить текущими настройками</translation>
+    </message>
+    <message>
+      <source>Rename…</source>
+      <translation>Переименовать…</translation>
+    </message>
+    <message>
+      <source>Delete…</source>
+      <translation>Удалить…</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>Имя:</translation>
+    </message>
+    <message>
+      <source>Preset {0}</source>
+      <translation>Пресет {0}</translation>
+    </message>
+    <message>
+      <source>Save preset</source>
+      <translation>Сохранить пресет</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'. Replace it?</source>
+      <translation>Пресет с именем «{0}» уже есть. Заменить его?</translation>
+    </message>
+    <message>
+      <source>Rename preset</source>
+      <translation>Переименовать пресет</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'.</source>
+      <translation>Пресет с именем «{0}» уже есть.</translation>
+    </message>
+    <message>
+      <source>Delete preset</source>
+      <translation>Удалить пресет</translation>
+    </message>
+    <message>
+      <source>Delete the preset '{0}'?</source>
+      <translation>Удалить пресет «{0}»?</translation>
+    </message>
+  </context>
+  <context>
+    <name>StretchCurvePlot</name>
+    <message>
+      <source>Each circle is a brightness level of the reference. On the line, this image matches it there. Above the line, the reference is brighter; below, it is darker.</source>
+      <translation>Каждый кружок — уровень яркости референса. Если он на линии, это изображение совпадает с референсом на этом уровне. Если выше линии, референс ярче; если ниже — темнее.</translation>
+    </message>
+    <message>
+      <source>the median</source>
+      <translation>медианы</translation>
+    </message>
+    <message>
+      <source>median</source>
+      <translation>медиана</translation>
+    </message>
+    <message>
+      <source>darkest</source>
+      <translation>самый темный</translation>
+    </message>
+    <message>
+      <source>brightest</source>
+      <translation>самый яркий</translation>
+    </message>
+    <message>
+      <source>After the stretch</source>
+      <translation>После растяжения</translation>
+    </message>
+    <message>
+      <source>black</source>
+      <translation>черный</translation>
+    </message>
+    <message>
+      <source>Before the stretch, above the black point</source>
+      <translation>До растяжения, выше черной точки</translation>
+    </message>
+    <message>
+      <source>this stretch</source>
+      <translation>это растяжение</translation>
+    </message>
+    <message>
+      <source>the reference</source>
+      <translation>референс</translation>
+    </message>
+    <message>
+      <source>sky</source>
+      <translation>небо</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchReport</name>
+    <message>
+      <source>How it was matched</source>
+      <translation>Как выполнена подгонка</translation>
+    </message>
+    <message>
+      <source>Show all numbers…</source>
+      <translation>Показать все числа…</translation>
+    </message>
+    <message>
+      <source>Opens a window with every level, where the sky was measured, how the black point was chosen, and the formula.</source>
+      <translation>Открывает окно, в котором видны все уровни, где измерялось небо, как выбрана черная точка и какова формула.</translation>
+    </message>
+    <message>
+      <source>On average {0:.3f} away from the reference, at most {1:.3f} (at {2}), on a scale from 0 (black) to 1 (white).</source>
+      <translation>Отклонение от референса: в среднем {0:.3f}, максимум {1:.3f} (на уровне {2}), по шкале от 0 (черный) до 1 (белый).</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepos</name>
+    <message>
+      <source>Paste the address of a script repository first.</source>
+      <translation>Сначала вставьте адрес репозитория скриптов.</translation>
+    </message>
+    <message>
+      <source>{0} is not a .sri file.</source>
+      <translation>{0} не является файлом .sri.</translation>
+    </message>
+    <message>
+      <source>That is not a web address.</source>
+      <translation>Это не веб-адрес.</translation>
+    </message>
+    <message>
+      <source>Could not read {0}: {1}</source>
+      <translation>Не удалось прочитать {0}: {1}</translation>
+    </message>
+    <message>
+      <source>The address must start with https://</source>
+      <translation>Адрес должен начинаться с https://</translation>
+    </message>
+    <message>
+      <source>Nothing was found at {0}</source>
+      <translation>По адресу {0} ничего не найдено</translation>
+    </message>
+    <message>
+      <source>{0} answered with error {1}.</source>
+      <translation>Сайт {0} вернул ошибку {1}.</translation>
+    </message>
+    <message>
+      <source>Could not reach {0}. Check your internet connection and the address.</source>
+      <translation>Не удалось подключиться к {0}. Проверьте подключение к интернету и адрес.</translation>
+    </message>
+    <message>
+      <source>Only for {0}</source>
+      <translation>Только для {0}</translation>
+    </message>
+    <message>
+      <source>Needs SASpro {0} or newer</source>
+      <translation>Нужен SASpro {0} или новее</translation>
+    </message>
+    <message>
+      <source>"{0}" must be a list of names</source>
+      <translation>поле "{0}" должно быть списком имён</translation>
+    </message>
+    <message>
+      <source>the id must be 3 to 80 lowercase letters, digits, dots, dashes or underscores, such as yourname.scriptname</source>
+      <translation>идентификатор должен содержать от 3 до 80 символов: строчные латинские буквы, цифры, точки, дефисы или подчёркивания, например yourname.scriptname</translation>
+    </message>
+    <message>
+      <source>the version must be numbers with dots, such as 1.0 or 1.4.2</source>
+      <translation>версия должна состоять из чисел, разделённых точками, например 1.0 или 1.4.2</translation>
+    </message>
+    <message>
+      <source>the path {0} is not allowed</source>
+      <translation>путь {0} недопустим</translation>
+    </message>
+    <message>
+      <source>the file name {0} is reserved</source>
+      <translation>имя файла {0} зарезервировано</translation>
+    </message>
+    <message>
+      <source>{0} is a program or compiled file; a package holds Python and data files only</source>
+      <translation>{0} — это программа или скомпилированный файл, а в пакете могут быть только файлы Python и файлы данных</translation>
+    </message>
+    <message>
+      <source>a package entry is not a JSON object</source>
+      <translation>запись о пакете не является объектом JSON</translation>
+    </message>
+    <message>
+      <source>"sha256" must be the zip's 64-character SHA-256</source>
+      <translation>в поле "sha256" должна быть сумма SHA-256 zip-архива из 64 символов</translation>
+    </message>
+    <message>
+      <source>"size" must be the zip's size in bytes</source>
+      <translation>в поле "size" должен быть размер zip-архива в байтах</translation>
+    </message>
+    <message>
+      <source>the zip is larger than {0} MB</source>
+      <translation>zip-архив больше {0} MB</translation>
+    </message>
+    <message>
+      <source>"file" must be a file name or an https:// address</source>
+      <translation>в поле "file" должно быть имя файла или адрес, начинающийся с https://</translation>
+    </message>
+    <message>
+      <source>"scripts" must name at least one .py file in the zip</source>
+      <translation>в поле "scripts" должен быть указан хотя бы один файл .py из zip-архива</translation>
+    </message>
+    <message>
+      <source>"scripts" must name .py files in the zip, not {0}</source>
+      <translation>в поле "scripts" должны быть указаны файлы .py из zip-архива, а не {0}</translation>
+    </message>
+    <message>
+      <source>"platforms" can hold windows, macos and linux</source>
+      <translation>в поле "platforms" допустимы значения windows, macos и linux</translation>
+    </message>
+    <message>
+      <source>"min_saspro" must be a SASpro version, such as 2.3.9</source>
+      <translation>в поле "min_saspro" должна быть версия SASpro, например 2.3.9</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file: it is not valid JSON (line {0}, column {1}).</source>
+      <translation>Этот файл не является файлом репозитория SASpro: в нём ошибка формата JSON (строка {0}, столбец {1}).</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file.</source>
+      <translation>Этот файл не является файлом репозитория SASpro.</translation>
+    </message>
+    <message>
+      <source>This repository was made for a newer SASpro. Update SASpro to use it.</source>
+      <translation>Этот репозиторий создан для более новой версии SASpro. Чтобы использовать его, обновите SASpro.</translation>
+    </message>
+    <message>
+      <source>the id is used twice</source>
+      <translation>идентификатор использован дважды</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it (line {1}: {2})</source>
+      <translation>{0}: Python не может его прочитать (строка {1}: {2})</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it ({1})</source>
+      <translation>{0}: Python не может его прочитать ({1})</translation>
+    </message>
+    <message>
+      <source>{0} has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>в {0} нет функции run(ctx), которую вызывает меню «Скрипты»</translation>
+    </message>
+    <message>
+      <source>The package is not a zip file.</source>
+      <translation>Пакет не является zip-архивом.</translation>
+    </message>
+    <message>
+      <source>The package holds too much to unpack.</source>
+      <translation>Пакет слишком большой, его нельзя распаковать.</translation>
+    </message>
+    <message>
+      <source>The package was refused: {0}.</source>
+      <translation>Пакет отклонён: {0}.</translation>
+    </message>
+    <message>
+      <source>{0} is a link to another file</source>
+      <translation>{0} — это ссылка на другой файл</translation>
+    </message>
+    <message>
+      <source>it is password-protected</source>
+      <translation>он защищён паролем</translation>
+    </message>
+    <message>
+      <source>{0} is in it twice</source>
+      <translation>{0} встречается в нём дважды</translation>
+    </message>
+    <message>
+      <source>The package can't be unpacked: {0}</source>
+      <translation>Не удалось распаковать пакет: {0}</translation>
+    </message>
+    <message>
+      <source>{0} is named in the .sri file but is not in the zip</source>
+      <translation>{0} указан в файле .sri, но в zip-архиве его нет</translation>
+    </message>
+    <message>
+      <source>{0} is stored with Git LFS, so its address holds a pointer and not the zip. Its creator needs to upload it as a normal file.</source>
+      <translation>{0} хранится в Git LFS, поэтому по его адресу находится указатель, а не сам zip-архив. Автору нужно выложить его как обычный файл.</translation>
+    </message>
+    <message>
+      <source>{0} is not the file the repository describes (its SHA-256 or size differs), so it was not installed. If the creator has just uploaded it, try again in ten minutes.</source>
+      <translation>{0} — не тот файл, который описан в репозитории (отличается SHA-256 или размер), поэтому он не установлен. Если автор только что выложил его, повторите попытку через десять минут.</translation>
+    </message>
+    <message>
+      <source>{0}: {1}.</source>
+      <translation>{0}: {1}.</translation>
+    </message>
+    <message>
+      <source>{0} is already installed from {1}.</source>
+      <translation>{0} уже установлен из репозитория {1}.</translation>
+    </message>
+    <message>
+      <source>{0} could not be written: {1}</source>
+      <translation>Не удалось записать {0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be removed: {1}</source>
+      <translation>Не удалось удалить {0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be read: {1}</source>
+      <translation>Не удалось прочитать {0}: {1}</translation>
+    </message>
+    <message>
+      <source>a relative import (from . import ...)</source>
+      <translation>относительный импорт (from . import ...)</translation>
+    </message>
+    <message>
+      <source>{0}, line {1}: "{2}" is a file in this package, so import it with {3}. Scripts by other people can have a file with the same name.</source>
+      <translation>{0}, строка {1}: «{2}» — это файл из этого пакета, поэтому импортируйте его через {3}. В скриптах других авторов может быть файл с таким же именем.</translation>
+    </message>
+    <message>
+      <source>{0} is there already but can't be read, so it was left alone. Fix or move it first.</source>
+      <translation>{0} там уже есть, но прочитать его не удаётся, поэтому он оставлен без изменений. Сначала исправьте или переместите его.</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} KB</source>
+      <translation>{0} KB</translation>
+    </message>
+    <message>
+      <source>Downloading {0} {1}…</source>
+      <translation>Скачивание {0} {1}…</translation>
+    </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>Репозитории скриптов</translation>
+    </message>
+    <message>
+      <source>{0} is installed, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} установлен, но SASpro не смог его загрузить. Ошибка записана в журнал.</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include.</source>
+      <translation>Ему нужны модули, которых нет в этой версии SASpro: {0}.</translation>
+    </message>
+    <message>
+      <source>Older Copy Found</source>
+      <translation>Найдена старая копия</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder has its own copy of this script, {0}. With both, {1} is in the Scripts menu twice, and only the installed one gets updates.</source>
+      <translation>В вашей папке скриптов есть отдельная копия этого скрипта, {0}. Если оставить обе, {1} будет в меню «Скрипты» дважды, а обновляться будет только установленная.</translation>
+    </message>
+    <message>
+      <source>Move the Old Copy to the Trash</source>
+      <translation>Переместить старую копию в корзину</translation>
+    </message>
+    <message>
+      <source>You can still get it back from there.</source>
+      <translation>Её можно будет вернуть оттуда.</translation>
+    </message>
+    <message>
+      <source>Keep Both</source>
+      <translation>Оставить обе</translation>
+    </message>
+    <message>
+      <source>{0} could not be moved to the trash.</source>
+      <translation>Не удалось переместить {0} в корзину.</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu now: {0}</source>
+      <translation>Теперь в меню «Скрипты»: {0}</translation>
+    </message>
+    <message>
+      <source>Install {0} {1} by {2}?</source>
+      <translation>Установить {0} {1} (автор: {2})?</translation>
+    </message>
+    <message>
+      <source>Install {0} {1}?</source>
+      <translation>Установить {0} {1}?</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Install scripts only from people you trust.</source>
+      <translation>Скрипт — это программа на Python: на этом компьютере он может делать всё, что может SASpro. Устанавливайте скрипты только от тех, кому доверяете.</translation>
+    </message>
+    <message>
+      <source>It is installed already, from a different repository: {0}. Installing replaces that one, and updates then come from this repository.</source>
+      <translation>Он уже установлен из другого репозитория: {0}. Установка заменит его, и обновления будут приходить из этого репозитория.</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include, so it may not run.</source>
+      <translation>Ему нужны модули, которых нет в этой версии SASpro ({0}), поэтому он может не запуститься.</translation>
+    </message>
+    <message>
+      <source>Install Script</source>
+      <translation>Установить скрипт</translation>
+    </message>
+    <message>
+      <source>Install Anyway</source>
+      <translation>Всё равно установить</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>Установить</translation>
+    </message>
+    <message>
+      <source>Downloads {0} and adds it to the Scripts menu.</source>
+      <translation>Скачивает {0} и добавляет скрипт в меню «Скрипты».</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Отмена</translation>
+    </message>
+    <message>
+      <source>That repository is already in your list.</source>
+      <translation>Этот репозиторий уже есть в списке.</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepositoriesDialog</name>
+    <message>
+      <source>Script Repositories</source>
+      <translation>Репозитории скриптов</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>Установить</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Отмена</translation>
+    </message>
+    <message>
+      <source>Install scripts straight from the people who write them. SASpro looks for new versions when it starts, and you decide when to update.</source>
+      <translation>Устанавливайте скрипты прямо от их авторов. SASpro ищет новые версии при запуске, а вы решаете, когда обновлять.</translation>
+    </message>
+    <message>
+      <source>Repository address, such as github.com/creator/scripts</source>
+      <translation>Адрес репозитория, например github.com/creator/scripts</translation>
+    </message>
+    <message>
+      <source>Add Repository</source>
+      <translation>Добавить репозиторий</translation>
+    </message>
+    <message>
+      <source>Shows what the repository offers. Nothing is installed until you choose it.</source>
+      <translation>Показывает, что есть в репозитории. Ничего не устанавливается, пока вы сами это не выберете.</translation>
+    </message>
+    <message>
+      <source>Script</source>
+      <translation>Скрипт</translation>
+    </message>
+    <message>
+      <source>Version</source>
+      <translation>Версия</translation>
+    </message>
+    <message>
+      <source>Status</source>
+      <translation>Статус</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>Удалить</translation>
+    </message>
+    <message>
+      <source>Update All</source>
+      <translation>Обновить все</translation>
+    </message>
+    <message>
+      <source>Check for Updates</source>
+      <translation>Проверить обновления</translation>
+    </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>Публикация скриптов...</translation>
+    </message>
+    <message>
+      <source>For creators: make the zip and the .sri file for your own repository</source>
+      <translation>Для авторов: создание zip-архива и файла .sri для собственного репозитория</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Закрыть</translation>
+    </message>
+    <message>
+      <source>Updates available: {0}</source>
+      <translation>Доступно обновлений: {0}</translation>
+    </message>
+    <message>
+      <source>Your installed scripts are up to date.</source>
+      <translation>Ваши установленные скрипты актуальны.</translation>
+    </message>
+    <message>
+      <source>Reading the repositories…</source>
+      <translation>Чтение репозиториев…</translation>
+    </message>
+    <message>
+      <source>Could not be read</source>
+      <translation>Не удалось прочитать</translation>
+    </message>
+    <message>
+      <source>Installed: {0}</source>
+      <translation>Установлено: {0}</translation>
+    </message>
+    <message>
+      <source>Installed from another repository</source>
+      <translation>Установлено из другого репозитория</translation>
+    </message>
+    <message>
+      <source>Update available (you have {0})</source>
+      <translation>Доступно обновление (у вас {0})</translation>
+    </message>
+    <message>
+      <source>Not installed</source>
+      <translation>Не установлено</translation>
+    </message>
+    <message>
+      <source>No repositories yet. Paste the address a script's creator gave you above and click Add Repository.</source>
+      <translation>Репозиториев пока нет. Вставьте выше адрес, который вам дал автор скрипта, и нажмите «Добавить репозиторий».</translation>
+    </message>
+    <message>
+      <source>By {0}</source>
+      <translation>Автор: {0}</translation>
+    </message>
+    <message>
+      <source>What changed in {0}</source>
+      <translation>Что изменилось в версии {0}</translation>
+    </message>
+    <message>
+      <source>Needs {0}, which this SASpro does not include.</source>
+      <translation>Нужны модули, которых нет в этой версии SASpro: {0}.</translation>
+    </message>
+    <message>
+      <source>Uses PyTorch, which comes with hardware acceleration (Preferences &gt; Acceleration).</source>
+      <translation>Использует PyTorch, который устанавливается вместе с аппаратным ускорением (Настройки &gt; Ускорение).</translation>
+    </message>
+    <message>
+      <source>The repository no longer lists this script. It keeps working, without updates.</source>
+      <translation>В репозитории этого скрипта больше нет. Он продолжает работать, но без обновлений.</translation>
+    </message>
+    <message>
+      <source>Left out, because its entry has a mistake: {0}</source>
+      <translation>Пропущен, потому что в его записи есть ошибка: {0}</translation>
+    </message>
+    <message>
+      <source>Update</source>
+      <translation>Обновить</translation>
+    </message>
+    <message>
+      <source>Remove Repository</source>
+      <translation>Удалить репозиторий</translation>
+    </message>
+    <message>
+      <source>Update All ({0})</source>
+      <translation>Обновить все ({0})</translation>
+    </message>
+    <message>
+      <source>Paste the address of a script repository here.</source>
+      <translation>Вставьте сюда адрес репозитория скриптов.</translation>
+    </message>
+    <message>
+      <source>The repository was not added.
+
+{0}</source>
+      <translation>Репозиторий не добавлен.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Added {0}. Choose a script and click Install.</source>
+      <translation>Добавлено: {0}. Выберите скрипт и нажмите «Установить».</translation>
+    </message>
+    <message>
+      <source>Downloading…</source>
+      <translation>Скачивание…</translation>
+    </message>
+    <message>
+      <source>These installed scripts came from this repository, and are removed with it: {0}.</source>
+      <translation>Эти установленные скрипты получены из этого репозитория и будут удалены вместе с ним: {0}.</translation>
+    </message>
+    <message>
+      <source>Remove Repository and Scripts</source>
+      <translation>Удалить репозиторий и скрипты</translation>
+    </message>
+    <message>
+      <source>You can add the repository again later.</source>
+      <translation>Позже репозиторий можно будет добавить снова.</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>Оставить</translation>
+    </message>
+    <message>
+      <source>Remove {0} from SASpro?</source>
+      <translation>Удалить {0} из SASpro?</translation>
+    </message>
+    <message>
+      <source>The script saved a file of its own ({0}), such as its settings.</source>
+      <translation>Скрипт сохранил собственный файл ({0}), например со своими настройками.</translation>
+    </message>
+    <message>
+      <source>The script saved {0} files of its own ({1}), such as settings or models.</source>
+      <translation>Скрипт сохранил собственные файлы, например настройки или модели. Файлов: {0} ({1}).</translation>
+    </message>
+    <message>
+      <source>Remove, Keep Its Files</source>
+      <translation>Удалить, но оставить файлы</translation>
+    </message>
+    <message>
+      <source>They are there again if you install the script again.</source>
+      <translation>Если вы снова установите скрипт, они будут на месте.</translation>
+    </message>
+    <message>
+      <source>Remove Everything</source>
+      <translation>Удалить всё</translation>
+    </message>
+    <message>
+      <source>This can't be undone.</source>
+      <translation>Это действие нельзя отменить.</translation>
+    </message>
+    <message>
+      <source>Remove Script</source>
+      <translation>Удалить скрипт</translation>
+    </message>
+    <message>
+      <source>You can install it again from its repository.</source>
+      <translation>Его можно будет снова установить из репозитория.</translation>
+    </message>
+    <message>
+      <source>Copy</source>
+      <translation>Копировать</translation>
+    </message>
+    <message>
+      <source>Copies the address, to give it to someone else.</source>
+      <translation>Копирует адрес, чтобы передать его кому-то ещё.</translation>
+    </message>
+    <message>
+      <source>Edit</source>
+      <translation>Изменить</translation>
+    </message>
+    <message>
+      <source>For a repository that has moved to another address.</source>
+      <translation>Для репозитория, который переехал на другой адрес.</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>Сохранить</translation>
+    </message>
+    <message>
+      <source>Repository address:</source>
+      <translation>Адрес репозитория:</translation>
+    </message>
+    <message>
+      <source>Copied {0}</source>
+      <translation>Скопировано: {0}</translation>
+    </message>
+    <message>
+      <source>The address was not changed.
+
+{0}</source>
+      <translation>Адрес не изменён.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The address was changed. Updates for these scripts now come from it: {0}.</source>
+      <translation>Адрес изменён. Обновления этих скриптов теперь приходят с него: {0}.</translation>
+    </message>
+    <message>
+      <source>The address was changed.</source>
+      <translation>Адрес изменён.</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptUpdatesDialog</name>
+    <message>
+      <source>Update All</source>
+      <translation>Обновить все</translation>
+    </message>
+    <message>
+      <source>Script Updates</source>
+      <translation>Обновления скриптов</translation>
+    </message>
+    <message>
+      <source>New versions of scripts you installed:</source>
+      <translation>Новые версии установленных вами скриптов:</translation>
+    </message>
+    <message>
+      <source>{0}: {1} to {2}</source>
+      <translation>{0}: с {1} до {2}</translation>
+    </message>
+    <message>
+      <source>Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>Их всегда можно посмотреть в разделе Скрипты &gt; Репозитории скриптов.</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>Позже</translation>
+    </message>
+    <message>
+      <source>Update {0} of {1}</source>
+      <translation>Обновить {0} из {1}</translation>
+    </message>
+  </context>
+  <context>
+    <name>PublishScriptsDialog</name>
+    <message>
+      <source>Close</source>
+      <translation>Закрыть</translation>
+    </message>
+    <message>
+      <source>Publish Scripts</source>
+      <translation>Публикация скриптов</translation>
+    </message>
+    <message>
+      <source>Makes the two files that let people install your script and get your updates: a zip, and saspro.sri, which lists it. Put both in your GitHub repository, or on any https web site, and give people the address.</source>
+      <translation>Создаёт два файла, с которыми люди смогут установить ваш скрипт и получать обновления: zip-архив и saspro.sri, в котором он указан. Поместите оба файла в свой репозиторий GitHub или на любой веб-сайт с https и сообщите людям адрес.</translation>
+    </message>
+    <message>
+      <source>1. Your script</source>
+      <translation>1. Ваш скрипт</translation>
+    </message>
+    <message>
+      <source>Choose Files...</source>
+      <translation>Выбрать файлы...</translation>
+    </message>
+    <message>
+      <source>Choose Folder...</source>
+      <translation>Выбрать папку...</translation>
+    </message>
+    <message>
+      <source>Everything in the folder goes in the zip, subfolders included.</source>
+      <translation>В zip-архив попадёт всё содержимое папки, включая вложенные папки.</translation>
+    </message>
+    <message>
+      <source>Read Again</source>
+      <translation>Прочитать снова</translation>
+    </message>
+    <message>
+      <source>Reads the files again after you change them.</source>
+      <translation>Читает файлы заново после того, как вы их изменили.</translation>
+    </message>
+    <message>
+      <source>File in the zip</source>
+      <translation>Файл в zip-архиве</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu</source>
+      <translation>В меню «Скрипты»</translation>
+    </message>
+    <message>
+      <source>2. About this version</source>
+      <translation>2. Об этой версии</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>Имя:</translation>
+    </message>
+    <message>
+      <source>Version:</source>
+      <translation>Версия:</translation>
+    </message>
+    <message>
+      <source>People see this when the update is offered.</source>
+      <translation>Люди увидят это, когда им будет предложено обновление.</translation>
+    </message>
+    <message>
+      <source>What changed:</source>
+      <translation>Что изменилось:</translation>
+    </message>
+    <message>
+      <source>What the script does, in a sentence or two.</source>
+      <translation>Что делает скрипт, одним-двумя предложениями.</translation>
+    </message>
+    <message>
+      <source>Description:</source>
+      <translation>Описание:</translation>
+    </message>
+    <message>
+      <source>How SASpro knows an update belongs to this script. Never change it later.</source>
+      <translation>По нему SASpro определяет, что обновление относится к этому скрипту. Никогда не меняйте его впоследствии.</translation>
+    </message>
+    <message>
+      <source>Package id:</source>
+      <translation>Идентификатор пакета:</translation>
+    </message>
+    <message>
+      <source>The Python modules the script imports, filled in from your files. SASpro tells people before they install if theirs lacks one.</source>
+      <translation>Модули Python, которые импортирует скрипт; список заполнен по вашим файлам. SASpro предупредит людей до установки, если какого-то модуля у них нет.</translation>
+    </message>
+    <message>
+      <source>Python modules:</source>
+      <translation>Модули Python:</translation>
+    </message>
+    <message>
+      <source>People with an older SASpro are not offered this version.</source>
+      <translation>Тем, у кого более старая версия SASpro, эта версия скрипта не предлагается.</translation>
+    </message>
+    <message>
+      <source>Oldest SASpro version:</source>
+      <translation>Минимальная версия SASpro:</translation>
+    </message>
+    <message>
+      <source>Works on:</source>
+      <translation>Работает на:</translation>
+    </message>
+    <message>
+      <source>3. Your repository</source>
+      <translation>3. Ваш репозиторий</translation>
+    </message>
+    <message>
+      <source>The folder you upload from, such as your copy of the GitHub repository</source>
+      <translation>Папка, из которой вы выкладываете файлы, например ваша копия репозитория GitHub</translation>
+    </message>
+    <message>
+      <source>Browse...</source>
+      <translation>Обзор...</translation>
+    </message>
+    <message>
+      <source>Folder:</source>
+      <translation>Папка:</translation>
+    </message>
+    <message>
+      <source>Such as Neven's Scripts</source>
+      <translation>Например, «Скрипты Neven»</translation>
+    </message>
+    <message>
+      <source>Repository name:</source>
+      <translation>Имя репозитория:</translation>
+    </message>
+    <message>
+      <source>Your name:</source>
+      <translation>Ваше имя:</translation>
+    </message>
+    <message>
+      <source>https:// (optional)</source>
+      <translation>https:// (необязательно)</translation>
+    </message>
+    <message>
+      <source>Web page:</source>
+      <translation>Веб-страница:</translation>
+    </message>
+    <message>
+      <source>Create Files</source>
+      <translation>Создать файлы</translation>
+    </message>
+    <message>
+      <source>Choose Files</source>
+      <translation>Выбрать файлы</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Скрипты Python (*.py)</translation>
+    </message>
+    <message>
+      <source>All files (*)</source>
+      <translation>Все файлы (*)</translation>
+    </message>
+    <message>
+      <source>Choose Folder</source>
+      <translation>Выбрать папку</translation>
+    </message>
+    <message>
+      <source>None of these files has a run(ctx) function, which is what the Scripts menu calls.</source>
+      <translation>Ни в одном из этих файлов нет функции run(ctx), которую вызывает меню «Скрипты».</translation>
+    </message>
+    <message>
+      <source>Your files import {0}, which SASpro does not include. If it is one of your own files, add it; if not, people without it can't run the script.</source>
+      <translation>Ваши файлы импортируют {0}, но в SASpro этого нет. Если это один из ваших собственных файлов, добавьте его; если нет, люди, у которых этого нет, не смогут запустить скрипт.</translation>
+    </message>
+    <message>
+      <source>In your repository now: {0}</source>
+      <translation>Сейчас в вашем репозитории: {0}</translation>
+    </message>
+    <message>
+      <source>Repository Folder</source>
+      <translation>Папка репозитория</translation>
+    </message>
+    <message>
+      <source>Choose your script first.</source>
+      <translation>Сначала выберите свой скрипт.</translation>
+    </message>
+    <message>
+      <source>Tick at least one script for the Scripts menu.</source>
+      <translation>Отметьте хотя бы один скрипт для меню «Скрипты».</translation>
+    </message>
+    <message>
+      <source>Give the script a name.</source>
+      <translation>Дайте скрипту имя.</translation>
+    </message>
+    <message>
+      <source>Type a version, such as 1.0 or 1.4.2.</source>
+      <translation>Введите версию, например 1.0 или 1.4.2.</translation>
+    </message>
+    <message>
+      <source>Type a SASpro version, such as {0}, or leave it empty.</source>
+      <translation>Введите версию SASpro, например {0}, или оставьте поле пустым.</translation>
+    </message>
+    <message>
+      <source>Tick at least one system.</source>
+      <translation>Отметьте хотя бы одну систему.</translation>
+    </message>
+    <message>
+      <source>Choose the folder to put the two files in.</source>
+      <translation>Выберите папку, в которую нужно поместить эти два файла.</translation>
+    </message>
+    <message>
+      <source>Give your repository a name. People see it in their list.</source>
+      <translation>Дайте репозиторию имя. Люди видят его в своём списке.</translation>
+    </message>
+    <message>
+      <source>A web page must start with https://</source>
+      <translation>Адрес веб-страницы должен начинаться с https://</translation>
+    </message>
+    <message>
+      <source>Your repository already has version {0}, and {1} is not newer. People are only offered an update when the version goes up.</source>
+      <translation>В вашем репозитории уже есть версия {0}, а {1} не новее. Обновление предлагается людям, только когда номер версии увеличивается.</translation>
+    </message>
+    <message>
+      <source>Replace It Anyway</source>
+      <translation>Всё равно заменить</translation>
+    </message>
+    <message>
+      <source>Only if you have not uploaded version {0} yet.</source>
+      <translation>Только если вы ещё не выложили версию {0}.</translation>
+    </message>
+    <message>
+      <source>Change the Version</source>
+      <translation>Изменить версию</translation>
+    </message>
+    <message>
+      <source>The files were not made.
+
+{0}</source>
+      <translation>Файлы не созданы.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Made {0} and {1} in
+{2}
+
+Upload both to your repository. People who have the script are offered this version the next time SASpro starts. New people add your repository by its address, such as github.com/yourname/scripts.</source>
+      <translation>Созданы {0} и {1} в папке
+{2}
+
+Выложите оба файла в свой репозиторий. Тем, у кого скрипт уже есть, эта версия будет предложена при следующем запуске SASpro. Новые пользователи добавляют ваш репозиторий по его адресу, например github.com/yourname/scripts.</translation>
+    </message>
+    <message>
+      <source>Open Folder</source>
+      <translation>Открыть папку</translation>
+    </message>
+    <message>
+      <source>Shows the two files to upload.</source>
+      <translation>Показывает два файла, которые нужно выложить.</translation>
+    </message>
+    <message>
+      <source>Test on This Computer</source>
+      <translation>Проверить на этом компьютере</translation>
+    </message>
+    <message>
+      <source>Installs the zip here, the way other people will get it.</source>
+      <translation>Устанавливает zip-архив здесь так же, как его получат другие люди.</translation>
     </message>
   </context>
 </TS>

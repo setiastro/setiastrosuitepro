@@ -11,6 +11,7 @@ button that starts the download its own window offers.
                         computer lacks (the same test the AI5 download uses)
   Minor-body catalog    installed only: the published version differs
   Gaia libraries        groups still holding files from an older release
+  Scripts               installed from script repositories: a newer version
 
 check() runs on a worker thread and returns plain data; DataUpdatesDialog words
 it. Nothing here raises: an item whose server can't be reached goes in
@@ -108,8 +109,14 @@ def _check_gaia() -> list[dict]:
     return out
 
 
+def _check_scripts() -> dict | None:
+    from setiastro.saspro.ops import script_repos
+    ups = script_repos.find_updates()
+    return {"key": "scripts", "updates": ups} if ups else None
+
+
 _CHECKS = (("ai4", _check_ai4), ("correct", _check_correct), ("ai5", _check_ai5),
-           ("minorbody", _check_minorbody), ("gaia", _check_gaia))
+           ("minorbody", _check_minorbody), ("gaia", _check_gaia), ("scripts", _check_scripts))
 
 
 def check() -> dict:
@@ -150,7 +157,8 @@ def start_check(on_done) -> _Relay:
     # Import here, on the GUI thread, what the checks use: Qt modules are
     # safest imported there, and it is a one-off cost on an explicit click.
     import importlib
-    for mod in ("model_manager", "ai5_license", "gaia_database", "minorbodycatalog", "ops.settings"):
+    for mod in ("model_manager", "ai5_license", "gaia_database", "minorbodycatalog", "ops.settings",
+                "ops.script_repos"):
         try:
             importlib.import_module("setiastro.saspro." + mod)
         except Exception as e:
@@ -170,6 +178,31 @@ def start_check(on_done) -> _Relay:
             pass                                    # SASpro closed meanwhile
 
     threading.Thread(target=_run, name="saspro-data-update-check", daemon=True).start()
+    return relay
+
+
+def start_script_check(on_done) -> _Relay | None:
+    """New versions of installed scripts, for the startup check: calls
+    on_done(list) on the GUI thread. None, and no server asked, when nothing is
+    installed from a script repository."""
+    from setiastro.saspro.ops import script_repos
+    if not script_repos.installed():
+        return None
+    relay = _Relay()
+    relay.done.connect(on_done, Qt.ConnectionType.QueuedConnection)
+
+    def _run():
+        try:
+            ups = script_repos.find_updates()
+        except Exception as e:
+            print(f"[updates] script check failed: {type(e).__name__}: {e}")
+            ups = []
+        try:
+            relay.done.emit(ups)
+        except RuntimeError:
+            pass                                    # SASpro closed meanwhile
+
+    threading.Thread(target=_run, name="saspro-script-update-check", daemon=True).start()
     return relay
 
 
@@ -270,6 +303,10 @@ def _row_words(it: dict) -> tuple[str, str, str, str]:
         return name, status, _tr("Open Gaia Library…"), _tr(
             "Opens the Gaia Local Library at the first group to update. Each group "
             "updates with its own Update button.")
+    if key == "scripts":
+        return (_tr("Scripts"),
+                _tr("New versions: {0}.").format(", ".join(f"{p.name} {p.version}" for p in it["updates"])),
+                _tr("Update…"), "")
     return key, "", "", ""
 
 
@@ -290,7 +327,7 @@ class DataUpdatesDialog(QDialog):
             h = QLabel(header)
             h.setWordWrap(True)
             lay.addWidget(h)
-        intro = QLabel(self.tr("These AI models and data libraries have something new to download:"))
+        intro = QLabel(self.tr("These have something new to download:"))
         intro.setWordWrap(True)
         lay.addWidget(intro)
 

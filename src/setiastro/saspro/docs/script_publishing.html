@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { background:#1b1b1b; color:#dcdcdc; font-family:"Segoe UI",sans-serif;
+         font-size:13px; line-height:1.55; margin:18px; }
+  h1 { color:#3dbf9f; font-size:21px; margin:0 0 4px 0; }
+  h2 { color:#3dbf9f; font-size:16px; margin:22px 0 6px 0;
+       border-bottom:1px solid #333; padding-bottom:3px; }
+  h3 { color:#8fd7c6; font-size:14px; margin:14px 0 4px 0; }
+  p, li, td, th { color:#dcdcdc; }
+  b, strong { color:#ffffff; }
+  code { background:#2a2a2a; color:#9fe0cf; padding:1px 4px; border-radius:3px;
+         font-family:Consolas,"DejaVu Sans Mono",monospace; }
+  .eq { background:#141414; border:1px solid #333; border-left:3px solid #3dbf9f;
+        padding:9px 13px; margin:9px 0; color:#e6e6e6;
+        font-family:Consolas,"DejaVu Sans Mono",monospace; font-size:13px;
+        white-space:pre-wrap; }
+  ul { margin:4px 0; } li { margin:3px 0; }
+  table { border-collapse:collapse; margin:8px 0; }
+  th, td { border:1px solid #333; padding:5px 10px; text-align:left; vertical-align:top; }
+  th { background:#262626; color:#3dbf9f; }
+  .sub { color:#9a9a9a; font-size:12px; margin-top:0; }
+  .tip { background:#20302c; border-left:3px solid #3dbf9f; padding:8px 12px;
+         margin:10px 0; color:#cfe8e0; }
+  .warn { background:#302820; border-left:3px solid #d4a037; padding:8px 12px;
+          margin:10px 0; color:#e8d9b8; }
+  .workflow { background:#17202a; border:1px solid #2c4860; border-left:3px solid #4aa0d4;
+              padding:8px 12px; margin:10px 0; color:#cde3f0; }
+</style>
+</head>
+<body>
+
+<h1>Publishing Scripts (.sri Files)</h1>
+<p class="sub">For people who write SASpro scripts: how to share one so that anyone can install it and get your updates. You host it yourself, on GitHub or any https web site. There is no approval step.</p>
+
+<div class="workflow"><b>In short</b><br>
+1. In SASpro, open <b>Scripts &rarr; Publish Scripts&hellip;</b>, choose your script, type a version and click <b>Create Files</b>.<br>
+2. Upload the two files it makes, a zip and <code>saspro.sri</code>, to your GitHub repository.<br>
+3. Give people your repository's address, such as <code>github.com/yourname/scripts</code>.<br>
+For an update, raise the version and do the same again. Everyone who installed the script is offered the new version.
+</div>
+
+<h2>How it works</h2>
+<p>A repository is a folder on the internet that holds one <code>saspro.sri</code> file and the zips it lists. The <code>.sri</code> (SASpro Repository Information) is a small text file that says which scripts you offer, their versions, and the SHA-256 of each zip. SASpro reads it, compares versions, and installs a zip only if its SHA-256 matches.</p>
+<div class="eq">github.com/yourname/scripts
+├── saspro.sri                              the list, always this name
+├── yourname.star-tool-1.2.zip              one zip per script package
+├── yourname.star-tool-1.1.zip              older zips can stay
+├── yourname.flat-checker-1.0.zip
+└── README.md                               anything else is ignored</div>
+<p>For a working example, look at <code>github.com/setiastro/saspro-scripts</code>.</p>
+
+<h2>What goes in the zip</h2>
+<p>A package can be a single script:</p>
+<div class="eq">yourname.star-tool-1.2.zip
+└── star_tool.py                            has run(ctx)</div>
+<p>or several files with their own folders:</p>
+<div class="eq">yourname.star-tool-1.2.zip
+├── star_tool.py                            has run(ctx): listed in "scripts"
+├── star_report.py                          has run(ctx): listed in "scripts"
+├── helpers.py                              code both of them use
+├── lib/
+│   └── measure.py
+├── data/
+│   └── catalog.csv
+└── README.txt</div>
+<ul>
+<li><b>Allowed:</b> Python files (<code>.py</code>) and data files of any kind: tables, images, text, model weights.</li>
+<li><b>Refused:</b> programs and compiled files (<code>.exe .dll .pyd .so .dylib .bat .cmd .ps1 .sh .msi .jar .pyc</code> and similar), links, password-protected zips, and paths that lead outside the package.</li>
+<li><b>Left out for you:</b> <code>__pycache__</code>, <code>__MACOSX</code>, <code>.DS_Store</code>, <code>.git</code> and other leftovers.</li>
+<li><b>Size:</b> up to 200 MB zipped, 1 GB unpacked and 5,000 files. GitHub itself refuses files over 100 MB in a repository; attach larger ones to a GitHub Release (see <i>file</i> below).</li>
+<li><b>Names:</b> use letters, digits, dashes and underscores, and never two names that differ only in capitals. Windows and macOS treat those as one file.</li>
+</ul>
+
+<h2>Writing the script</h2>
+<p>Each script in the menu needs a <code>run(ctx)</code> function. These lines near the top are optional, and the Publish window reads them:</p>
+<div class="eq">SCRIPT_NAME = "Star Tool"            # the name in the Scripts menu
+SCRIPT_GROUP = "Measuring"           # the submenu it goes in
+SCRIPT_ID = "yourname.star_tool"     # keep it the same forever
+SCRIPT_VERSION = "1.2"
+SCRIPT_AUTHOR = "Your Name"
+
+import numpy as np
+from . import helpers                # helpers.py in the same folder
+from .lib import measure             # lib/measure.py
+
+def run(ctx):
+    img = ctx.get_image()
+    ctx.log(measure.describe(img))</div>
+
+<h3>Importing your own files</h3>
+<p>Write <code>from . import helpers</code>, with the dot. A plain <code>import helpers</code> does not work: two creators can both ship a <code>helpers.py</code>, and the dot is what tells Python to use yours. No <code>__init__.py</code> is needed.</p>
+<p>To write a script of several files, put them in a subfolder of your Scripts folder. The dot imports work there too, so you can test before you publish. Start the names of helper files there with an underscore (<code>_helpers.py</code>), and SASpro doesn't try to load them as scripts.</p>
+
+<h3>Reading your data files</h3>
+<div class="eq">from pathlib import Path
+HERE = Path(__file__).parent
+table = HERE / "data" / "catalog.csv"</div>
+
+<h3>Saving files</h3>
+<p>A script may save settings or downloaded models in its own folder (<code>HERE</code>). Files you did not ship survive updates. Don't write to a file that is in your zip: the next update replaces it.</p>
+
+<h3>Python modules</h3>
+<p>Use what SASpro ships, such as numpy, scipy, astropy, OpenCV (<code>cv2</code>), numba, sep, requests and PyQt6. SASpro does not install other modules. If your script needs one, people are told before they install. PyTorch comes with hardware acceleration, which people turn on in Preferences, so check for it in your script.</p>
+<p>A script is loaded when SASpro starts, so keep the top of the file light. Import big modules inside <code>run</code>, and never call <code>sys.exit()</code> at the top level.</p>
+
+<h2>The saspro.sri file</h2>
+<p>The Publish window writes this file for you. It is JSON, so any text editor can open it. This is the one from <code>setiastro/saspro-scripts</code>:</p>
+<div class="eq">{
+  "sri": 1,
+  "name": "SetiAstro Scripts",
+  "author": "Franklin Marek",
+  "homepage": "https://www.setiastro.com",
+  "description": "Scripts for SetiAstro Suite Pro by its author.",
+  "packages": [
+    {
+      "id": "setiastro.roman-space-telescope-data",
+      "name": "Roman Space Telescope Data",
+      "version": "1.0",
+      "date": "2026-12-31",
+      "description": "Finds Nancy Grace Roman Space Telescope images ...",
+      "notes": "First version in the script repository.",
+      "scripts": ["roman_space_telescope_data.py"],
+      "requires": ["PyQt6", "asdf", "astropy", "astroquery", "cv2", "numpy", "requests"],
+      "min_saspro": "2.3.9",
+      "file": "setiastro.roman-space-telescope-data-1.0.zip",
+      "sha256": "51b27a2ad14ea247766f19438349ca3e8a8db981eceda3d3d107328c1f847206",
+      "size": 17251
+    }
+  ]
+}</div>
+
+<h3>About the repository</h3>
+<table>
+<tr><th>Field</th><th>Needed</th><th>What it holds</th></tr>
+<tr><td><code>sri</code></td><td>Yes</td><td>The format version. Always <code>1</code>, without quotes.</td></tr>
+<tr><td><code>name</code></td><td>Yes</td><td>The name people see in their list.</td></tr>
+<tr><td><code>packages</code></td><td>Yes</td><td>The list of packages, in square brackets.</td></tr>
+<tr><td><code>author</code></td><td>No</td><td>Your name.</td></tr>
+<tr><td><code>homepage</code></td><td>No</td><td>A web page. Must start with <code>https://</code>.</td></tr>
+<tr><td><code>description</code></td><td>No</td><td>A sentence about the repository.</td></tr>
+</table>
+
+<h3>About each package</h3>
+<table>
+<tr><th>Field</th><th>Needed</th><th>What it holds</th></tr>
+<tr><td><code>id</code></td><td>Yes</td><td>3 to 80 lowercase letters, digits, dots, dashes or underscores: <code>yourname.scriptname</code>. It ties an update to the script people installed, so never change it.</td></tr>
+<tr><td><code>name</code></td><td>Yes</td><td>The name people see.</td></tr>
+<tr><td><code>version</code></td><td>Yes</td><td>Numbers with dots: <code>1.0</code>, <code>1.4.2</code>. An update is offered only when it goes up. 1.10 is newer than 1.9.</td></tr>
+<tr><td><code>scripts</code></td><td>Yes</td><td>The <code>.py</code> files to show in the Scripts menu, with their folder inside the zip: <code>["star_tool.py", "extra/report.py"]</code>. Each needs a <code>run(ctx)</code>. Leave helper files out.</td></tr>
+<tr><td><code>file</code></td><td>Yes</td><td>The zip's name, next to the <code>.sri</code>, with its folder if it is in one (<code>zips/star-tool-1.2.zip</code>). It can also be a full <code>https://</code> address: see <b>Hosting it somewhere else</b> below.</td></tr>
+<tr><td><code>sha256</code></td><td>Yes</td><td>The zip's SHA-256, 64 characters.</td></tr>
+<tr><td><code>size</code></td><td>Yes</td><td>The zip's exact size in bytes, without quotes.</td></tr>
+<tr><td><code>description</code></td><td>No</td><td>What the script does.</td></tr>
+<tr><td><code>notes</code></td><td>No</td><td>What changed in this version. People see it when the update is offered.</td></tr>
+<tr><td><code>date</code></td><td>No</td><td>The release date, <code>2026-12-31</code>.</td></tr>
+<tr><td><code>requires</code></td><td>No</td><td>The Python modules it imports, by import name (<code>cv2</code>, not opencv). SASpro names any it lacks before the install.</td></tr>
+<tr><td><code>min_saspro</code></td><td>No</td><td>The oldest SASpro version it runs on.</td></tr>
+<tr><td><code>platforms</code></td><td>No</td><td>Leave it out when the script runs everywhere. Otherwise any of <code>["windows", "macos", "linux"]</code>.</td></tr>
+<tr><td><code>author</code></td><td>No</td><td>When it isn't the repository's author.</td></tr>
+<tr><td><code>homepage</code></td><td>No</td><td>A page about this script.</td></tr>
+</table>
+<p>SASpro ignores fields it doesn't know, and the Publish window keeps them. If one package has a mistake, only that one is left out; select the repository in Script Repositories to read why.</p>
+
+<h2>Putting it on GitHub</h2>
+<ol>
+<li>Make a free account on github.com and click <b>New repository</b>. Give it a name such as <code>saspro-scripts</code> and choose <b>Public</b>.</li>
+<li>On the repository's page, choose <b>Add file &rarr; Upload files</b>. Drop in <code>saspro.sri</code> and the zip, and click <b>Commit changes</b>.</li>
+<li>In SASpro, open <b>Script Repositories</b>, type <code>yourname/saspro-scripts</code> and install your own script, to see what other people get.</li>
+</ol>
+<ul>
+<li><code>saspro.sri</code> goes at the top level of the default branch. If you keep it in a subfolder, give people the address of that folder.</li>
+<li>Don't store the zip with Git LFS, and don't use GitHub's automatic <i>Source code</i> zips. Neither gives SASpro the file you listed.</li>
+</ul>
+
+<h2>Hosting it somewhere else</h2>
+<p>GitHub is only one choice. Any web site works when its address starts with <code>https://</code> and the files download without signing in.</p>
+<ul>
+<li><b>A folder on your own web site.</b> Upload <code>saspro.sri</code> and the zip to one folder, such as <code>https://yoursite.com/scripts</code>, and give people that address. SASpro looks for <code>saspro.sri</code> in it. If your list has another name, give people its full address.</li>
+<li><b>Your address, with the files on GitHub.</b> Some web site builders don't let you put files in a folder. Keep both files on GitHub and forward <code>https://yoursite.com/scripts/saspro.sri</code> (a 301 or 302 redirect) to <code>https://raw.githubusercontent.com/yourname/saspro-scripts/HEAD/saspro.sri</code>. SASpro finds the zip next to the forwarded file, and people only need <code>yoursite.com/scripts</code>.</li>
+<li><b>The zip at an address of its own.</b> The zip doesn't have to be next to the list. Open <code>saspro.sri</code> in a text editor and replace the name in <code>file</code> with the zip's full address, for example a GitHub Release:</li>
+</ul>
+<div class="eq">"file": "https://github.com/yourname/saspro-scripts/releases/download/v1.2/yourname.star-tool-1.2.zip",</div>
+<ul>
+<li>Leave <code>sha256</code> and <code>size</code> as they are: they describe the zip, wherever it is. Upload the same zip that <b>Create Files</b> made.</li>
+<li>The address must download the zip itself. A link to a page with a download button doesn't work.</li>
+<li><b>Create Files</b> writes the plain file name again for each new version, so change <code>file</code> again before you upload.</li>
+</ul>
+
+<h2>Publishing an update</h2>
+<ol>
+<li>Change your script and raise its version.</li>
+<li>In <b>Publish Scripts</b>, choose the same repository folder as before. The new version replaces the old one's entry and your other packages stay as they are.</li>
+<li>Write what changed, click <b>Create Files</b>, and upload both files.</li>
+</ol>
+<div class="tip"><b>Every version gets its own zip name.</b> GitHub can serve an old copy of a file for about five minutes after you replace it. With a new name for each version, nobody gets a zip that doesn't match the list. Leave the previous zip in place for a day.</div>
+<p>To withdraw a script, delete its entry from <code>saspro.sri</code>. People who have it keep it, without updates.</p>
+
+<h2>Making the files by hand</h2>
+<p>You don't need the Publish window. Make the zip with any program, write <code>saspro.sri</code> in a text editor, and get the SHA-256 like this:</p>
+<div class="eq"># Windows (Command Prompt)
+certutil -hashfile yourname.star-tool-1.2.zip SHA256
+
+# macOS
+shasum -a 256 yourname.star-tool-1.2.zip
+
+# Linux
+sha256sum yourname.star-tool-1.2.zip</div>
+<p>If your zip program puts everything inside one folder, include that folder in <code>scripts</code>: <code>["star-tool/star_tool.py"]</code>. To test before you upload, paste the path of your <code>saspro.sri</code> into Script Repositories.</p>
+
+<h2>Trust</h2>
+<p>The SHA-256 proves that a download is complete and is the file your list names. It doesn't prove who made it: someone who gets into your GitHub account could change both files. Turn on two-factor sign-in there. SASpro always asks before it installs or updates anything, and only the repository a script came from can update it.</p>
+
+</body>
+</html>

@@ -53,6 +53,7 @@ FORMAT_CHOICES = (
     ("PNG (.png)",      "png"),
     ("JPEG (.jpg)",     "jpeg"),
     ("WebP (.webp)",    "webp"),
+    ("JPEG XL (.jxl)",  "jxl"),
     ("PSB (.psb)",      "psb"),
 )
 
@@ -64,6 +65,7 @@ _FORMAT_EXT = {
     "png": ".png",
     "jpeg": ".jpg", "jpg": ".jpg",
     "webp": ".webp",
+    "jxl": ".jxl",
     "psb": ".psb",
 }
 
@@ -750,7 +752,8 @@ def run_checkpoint_now(mw):
 # names, which is also how format_options is keyed in a preset.
 _OPTION_FORMATS = (
     ("FITS", "fits"), ("XISF", "xisf"), ("SYQ", "syq"), ("TIFF", "tif"),
-    ("PNG", "png"), ("JPEG", "jpg"), ("WebP", "webp"), ("PSB", "psb"),
+    ("PNG", "png"), ("JPEG", "jpg"), ("WebP", "webp"), ("JPEG XL", "jxl"),
+    ("PSB", "psb"),
 )
 
 

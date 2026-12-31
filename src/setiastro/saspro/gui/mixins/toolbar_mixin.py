@@ -102,6 +102,7 @@ class ToolbarMixin:
             save_menu.addAction(self.act_save_png)
             save_menu.addAction(self.act_save_jpeg)
             save_menu.addAction(self.act_save_webp)
+            save_menu.addAction(self.act_save_jxl)
             save_menu.addAction(self.act_save_psb)
             btn_save.setMenu(save_menu)
             btn_save.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)        
@@ -1393,6 +1394,7 @@ class ToolbarMixin:
                 save_menu.addAction(self.act_save_png)
                 save_menu.addAction(self.act_save_jpeg)
                 save_menu.addAction(self.act_save_webp)
+                save_menu.addAction(self.act_save_jxl)
                 save_menu.addAction(self.act_save_psb)
                 btn_save.setMenu(save_menu)
                 btn_save.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
@@ -1528,6 +1530,7 @@ class ToolbarMixin:
         self.act_save_png   = QAction(self.tr("PNG (.png)"),    self)
         self.act_save_jpeg  = QAction(self.tr("JPEG (.jpg)"),   self)
         self.act_save_webp  = QAction(self.tr("WebP (.webp)"),  self)
+        self.act_save_jxl   = QAction(self.tr("JPEG XL (.jxl)"), self)
         self.act_save_psb = QAction(self.tr("Photoshop Large Doc (.psb)"), self)
 
         self.act_save_fits.triggered.connect(lambda: self.save_active_as_format("fits"))
@@ -1537,6 +1540,7 @@ class ToolbarMixin:
         self.act_save_png.triggered.connect(lambda:  self.save_active_as_format("png"))
         self.act_save_jpeg.triggered.connect(lambda: self.save_active_as_format("jpeg"))
         self.act_save_webp.triggered.connect(lambda: self.save_active_as_format("webp"))
+        self.act_save_jxl.triggered.connect(lambda: self.save_active_as_format("jxl"))
         self.act_save_psb.triggered.connect(lambda: self.save_active_as_format("psb"))
 
         self.act_export_fits_bundle = QAction(self.tr("Export FITS Bundle..."), self)
@@ -2304,6 +2308,17 @@ class ToolbarMixin:
         self.act_add_script.setStatusTip(self.tr(
             "Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same."))
         self.act_add_script.triggered.connect(self._add_script)
+
+        # lambdas: the script manager is made after these actions
+        self.act_script_repositories = QAction(self.tr("Script Repositories..."), self)
+        self.act_script_repositories.setStatusTip(self.tr(
+            "Install scripts from their creators' repositories and keep them up to date"))
+        self.act_script_repositories.triggered.connect(lambda _=False: self.scriptman.open_repositories())
+
+        self.act_publish_scripts = QAction(self.tr("Publish Scripts..."), self)
+        self.act_publish_scripts.setStatusTip(self.tr(
+            "Make the zip and the .sri file that let other people install and update your script"))
+        self.act_publish_scripts.triggered.connect(lambda _=False: self.scriptman.open_publisher())
 
         self.act_open_scripts_folder = QAction(self.tr("Open Scripts Folder..."), self)
         self.act_open_scripts_folder.setStatusTip(self.tr("Open the SASpro user scripts folder"))

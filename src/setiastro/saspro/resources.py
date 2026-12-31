@@ -180,6 +180,9 @@ class Icons:
     LUNARSOLVER = property(lambda self: _resource_path('lunarsolver.png'))
     MOSAIC_PANELS = property(lambda self: _resource_path('mosaic_panels.png'))
     MOSAIC_ROBOTIC = property(lambda self: _resource_path('mosaic_robotic.png'))
+    STRETCH_OWN = property(lambda self: _resource_path('stretch_own.png'))
+    STRETCH_MATCHBG = property(lambda self: _resource_path('stretch_matchbg.png'))
+    STRETCH_MATCHREF = property(lambda self: _resource_path('stretch_matchref.png'))
     PLATE_SOLVE = property(lambda self: _resource_path('platesolve.png'))
     UNWARP = property(lambda self: _resource_path('unwarp.png'))
     PSF = property(lambda self: _resource_path('psf.png'))
@@ -456,6 +459,9 @@ _LEGACY_ICON_MAP = {
     'lunarsolver_path': 'lunarsolver.png',
     'mosaic_panels_path': 'mosaic_panels.png',
     'mosaic_robotic_path': 'mosaic_robotic.png',
+    'stretch_own_path': 'stretch_own.png',
+    'stretch_matchbg_path': 'stretch_matchbg.png',
+    'stretch_matchref_path': 'stretch_matchref.png',
     'cosmeticcorrection_path': 'cosmeticcorrection.png',
     'bandingblaster_path': 'bandingblaster.png',
     'starspike_path': 'starspike.png',

@@ -2,7 +2,8 @@ import numpy as np
 from PIL import Image
 from setiastro.saspro.file_utils import WEBP_MAX_DIM
 
-def save_webp(path, img, *, lossless=True, quality=95, method=4, icc_profile=None):
+def save_webp(path, img, *, lossless=True, quality=95, method=4, icc_profile=None,
+              metadata_text=None):
     arr = np.asarray(img)
 
     h, w = arr.shape[:2]
@@ -28,4 +29,7 @@ def save_webp(path, img, *, lossless=True, quality=95, method=4, icc_profile=Non
                        quality=int(quality), method=int(method))
     if icc_profile:
         save_kwargs["icc_profile"] = icc_profile
+    if metadata_text:       # SASpro's header sidecar (encode_metadata_sidecar)
+        from setiastro.saspro.imageops.jxl_io import xmp_packet
+        save_kwargs["xmp"] = xmp_packet(metadata_text)
     Image.fromarray(arr, mode).save(path, **save_kwargs)

@@ -35,7 +35,7 @@ MENU_CONTENTS: dict[str, List[str]] = {
         "act_open", "act_create_table",
         "act_save",
         "act_save_fits", "act_save_xisf", "act_save_tiff", "act_save_png",
-        "act_save_jpeg", "act_save_webp", "act_save_psb",
+        "act_save_jpeg", "act_save_webp", "act_save_jxl", "act_save_psb",
         "act_export_fits_bundle", "act_export_fits",
         "act_clear_views",
         "act_project_new", "act_project_save", "act_project_load",

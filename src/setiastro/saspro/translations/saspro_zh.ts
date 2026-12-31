@@ -5431,6 +5431,26 @@ Close some images and try again.</source>
       <source>Keep Going</source>
       <translation>继续</translation>
     </message>
+    <message>
+      <source>JPEG XL (.jxl)</source>
+      <translation>JPEG XL (.jxl)</translation>
+    </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>发布脚本...</translation>
+    </message>
+    <message>
+      <source>Script Repositories...</source>
+      <translation>脚本仓库...</translation>
+    </message>
+    <message>
+      <source>Install scripts from their creators' repositories and keep them up to date</source>
+      <translation>从作者的仓库安装脚本，并使其保持最新</translation>
+    </message>
+    <message>
+      <source>Make the zip and the .sri file that let other people install and update your script</source>
+      <translation>制作 zip 和 .sri 文件，让其他人可以安装和更新你的脚本</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -15318,6 +15338,10 @@ Lite：更小更快的模型，适合较慢的电脑（在 CPU 上约快一倍�
     <message>
       <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
       <translation>锐化强度：1 = 去除全部模糊，数值越低 = 网络去除的模糊越少，0 = 不改变。</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>保护星表中的星系</translation>
     </message>
   </context>
   <context>
@@ -39633,6 +39657,172 @@ Match statistics: the whole stretch is worked out so that dark, middle and brigh
       <source>Choose a view</source>
       <translation>选择视图</translation>
     </message>
+    <message>
+      <source>Stretch</source>
+      <translation>拉伸</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>目标中值</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>拉伸 + 匹配背景</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>匹配到参考图像</translation>
+    </message>
+    <message>
+      <source>With your own settings</source>
+      <translation>使用您自己的设置</translation>
+    </message>
+    <message>
+      <source>Stretches the image with the settings below.</source>
+      <translation>用下方的设置拉伸图像。</translation>
+    </message>
+    <message>
+      <source>Your settings, a reference's sky</source>
+      <translation>您的设置，参考的天空</translation>
+    </message>
+    <message>
+      <source>Stretches with your settings, then moves the sky exactly onto the sky of another open view, for example O III next to Ha. Highlights stay where your stretch put them.</source>
+      <translation>先用您的设置拉伸，然后把天空精确移到另一个已打开视图的天空亮度，例如让 O III 与 Ha 一致。高光保持在您的拉伸所确定的位置。</translation>
+    </message>
+    <message>
+      <source>Everything from a reference</source>
+      <translation>一切都来自参考</translation>
+    </message>
+    <message>
+      <source>Works the whole stretch out from another open view that is already stretched, so that dark, middle and bright areas come out like the reference's. Your settings are not used.</source>
+      <translation>根据另一个已打开且已拉伸的视图计算出整个拉伸，使暗部、中间调和亮部都与参考相近。不使用您的设置。</translation>
+    </message>
+    <message>
+      <source>Reference image</source>
+      <translation>参考图像</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas (σ).
+Lower cuts more: darker background and more contrast, but faint dust can be lost.
+Higher cuts less: faint background is kept, but the image can look gray.
+Tip: start around 2.7–5.0 depending on gradient and noise.</source>
+      <translation>图像在背景中值以下多远处被裁剪为黑色，以噪声 sigma (σ) 为单位。
+越低裁剪越多：背景更暗、对比度更高，但可能丢失暗弱尘埃。
+越高裁剪越少：保留暗弱背景，但图像可能发灰。
+提示：根据梯度和噪声情况，从 2.7–5.0 左右开始。</translation>
+    </message>
+    <message>
+      <source>No black clipping</source>
+      <translation>不裁剪黑点</translation>
+    </message>
+    <message>
+      <source>Uses the darkest pixel as the black point, so nothing is cut to black (the old Statistical Stretch behavior). Faint background is kept, but the image can look flat and hazy.</source>
+      <translation>使用最暗的像素作为黑点，因此没有任何内容被裁剪为黑色（旧版 Statistical Stretch 的行为）。可保留暗弱背景，但图像可能显得平淡、朦胧。</translation>
+    </message>
+    <message>
+      <source>Presets</source>
+      <translation>预设</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>亮度</translation>
+    </message>
+    <message>
+      <source>Black point σ</source>
+      <translation>黑点 σ</translation>
+    </message>
+    <message>
+      <source>Color</source>
+      <translation>颜色</translation>
+    </message>
+    <message>
+      <source>Mode</source>
+      <translation>模式</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>混合</translation>
+    </message>
+    <message>
+      <source>Finishing touches</source>
+      <translation>收尾调整</translation>
+    </message>
+    <message>
+      <source>Amount</source>
+      <translation>强度</translation>
+    </message>
+    <message>
+      <source>Knee</source>
+      <translation>拐点</translation>
+    </message>
+    <message>
+      <source>Strength</source>
+      <translation>强度</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference, so there is nothing to set.</source>
+      <translation>一切都来自参考，因此无需进行任何设置。</translation>
+    </message>
+    <message>
+      <source>The sky stays brighter than the reference's: any darker and its noise would turn black. Stretch + Match Background puts it on the reference exactly.</source>
+      <translation>天空仍比参考的亮：再暗一些，其噪声就会变黑。“拉伸 + 匹配背景”会把它精确地放到参考的亮度。</translation>
+    </message>
+    <message>
+      <source>Waiting for a reference.</source>
+      <translation>等待选择参考。</translation>
+    </message>
+    <message>
+      <source>The curve and the numbers come with the preview.</source>
+      <translation>曲线和数值会随预览一起显示。</translation>
+    </message>
+    <message>
+      <source>Click Preview to see the curve and the numbers.</source>
+      <translation>单击“预览”可查看曲线和数值。</translation>
+    </message>
+    <message>
+      <source>Stored {0}</source>
+      <translation>已存储 {0}</translation>
+    </message>
+    <message>
+      <source>Target median {0:.3f}</source>
+      <translation>目标中值 {0:.3f}</translation>
+    </message>
+    <message>
+      <source>no black clipping</source>
+      <translation>不裁剪黑点</translation>
+    </message>
+    <message>
+      <source>black point {0:.2f} σ</source>
+      <translation>黑点 {0:.2f} σ</translation>
+    </message>
+    <message>
+      <source>luminance-only ({0}, {1:.2f})</source>
+      <translation>仅亮度（{0}，{1:.2f}）</translation>
+    </message>
+    <message>
+      <source>linked</source>
+      <translation>链接通道</translation>
+    </message>
+    <message>
+      <source>HDR {0:.2f}</source>
+      <translation>HDR {0:.2f}</translation>
+    </message>
+    <message>
+      <source>curves {0:.2f}</source>
+      <translation>曲线 {0:.2f}</translation>
+    </message>
+    <message>
+      <source>normalized</source>
+      <translation>已归一化</translation>
+    </message>
+    <message>
+      <source>Nothing is cut to black.</source>
+      <translation>没有任何内容被裁剪为黑色。</translation>
+    </message>
+    <message>
+      <source>{0}% of the pixels turn black.</source>
+      <translation>{0}% 的像素变为黑色。</translation>
+    </message>
   </context>
   <context>
     <name>StatisticsDialog</name>
@@ -46030,6 +46220,42 @@ CDS（斯特拉斯堡）有计划内和计划外的停机；请查看 https://cd
       <source>White dwarfs</source>
       <translation>白矮星</translation>
     </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>校正尘埃</translation>
+    </message>
+    <message>
+      <source>Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.</source>
+      <translation>无法从欧空局 Gaia 档案获取 Gaia 的尘埃估计值。档案可能繁忙或停机，或者没有网络连接。</translation>
+    </message>
+    <message>
+      <source>Draw Without It</source>
+      <translation>不校正直接绘制</translation>
+    </message>
+    <message>
+      <source>Draws the stars as observed, dust included.</source>
+      <translation>按观测值绘制恒星，包含尘埃的影响。</translation>
+    </message>
+    <message>
+      <source>Asks the archive once more.</source>
+      <translation>再次查询档案。</translation>
+    </message>
+    <message>
+      <source>Corrected for dust ({0})</source>
+      <translation>已校正尘埃（{0}）</translation>
+    </message>
+    <message>
+      <source>No dust estimate, as observed ({0})</source>
+      <translation>无尘埃估计值，按观测值（{0}）</translation>
+    </message>
+    <message>
+      <source>{0} corrected for dust</source>
+      <translation>{0} 颗已校正尘埃</translation>
+    </message>
+    <message>
+      <source>Not corrected for dust</source>
+      <translation>未校正尘埃</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -52041,6 +52267,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>逐通道单色 AI：在 R、G 和 B 上运行单色模型（三遍，最慢）。混合：单色模型的亮度加彩色模型的颜色（两遍；使用 AI5 时为三遍）。仅彩色 AI：彩色模型运行一次（最快）。</translation>
     </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>保护星表中的星系</translation>
+    </message>
   </context>
   <context>
     <name>Debayer</name>
@@ -53826,6 +54056,26 @@ FITS (Siril's own files), top-down otherwise.</source>
     <message>
       <source>Length of the longer side in pixels, e.g. 2048 or 4096 for sharing online.</source>
       <translation>长边的像素长度，例如在线分享时用 2048 或 4096。</translation>
+    </message>
+    <message>
+      <source>JPEG XL options</source>
+      <translation>JPEG XL 选项</translation>
+    </message>
+    <message>
+      <source>Lossless</source>
+      <translation>无损</translation>
+    </message>
+    <message>
+      <source>Lossy (much smaller)</source>
+      <translation>有损（文件小得多）</translation>
+    </message>
+    <message>
+      <source>Lossless keeps every pixel value at the chosen bit depth. Lossy makes a much smaller file for sharing a finished image; the open image is not changed.</source>
+      <translation>无损会按所选位深度保留每个像素值。有损会生成小得多的文件，适合分享成品图像；打开的图像不会更改。</translation>
+    </message>
+    <message>
+      <source>For lossy files. Higher keeps more detail and makes a larger file. 90 to 95 is typical for sharing finished images.</source>
+      <translation>用于有损文件。越高保留的细节越多，文件也越大。分享成品图像时通常使用 90 到 95。</translation>
     </message>
   </context>
   <context>
@@ -57974,6 +58224,14 @@ Requires the Gaia XP spectral library to be installed.</source>
       <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
       <translation>标记光谱异常源（光谱形状与颜色不符）</translation>
     </message>
+    <message>
+      <source>Correct for dust (Gaia's estimates, looked up online)</source>
+      <translation>校正尘埃（使用 Gaia 的估计值，需联网查询）</translation>
+    </message>
+    <message>
+      <source>Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.</source>
+      <translation>我们与恒星之间的尘埃会使恒星变暗、变红。使用欧空局 Gaia 档案中 Gaia 对每颗恒星的估计值，将其移回没有尘埃时应在的位置（只发送恒星的天球位置）。没有估计值的恒星留在原处，以空心圆表示。关闭时：按观测值显示恒星。</translation>
+    </message>
   </context>
   <context>
     <name>HaloBGonDialogPro</name>
@@ -58465,6 +58723,14 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Preferences</source>
       <translation>首选项</translation>
+    </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>脚本仓库</translation>
+    </message>
+    <message>
+      <source>Publishing Scripts (.sri Files)</source>
+      <translation>发布脚本（.sri 文件）</translation>
     </message>
   </context>
   <context>
@@ -69477,6 +69743,10 @@ Unchecked: show the original (unadjusted) palette.</source>
       <source>In the Perfect Palette Picker window, load at least two of Ha, OIII and SII (or one OSC image) and click Create Palettes. Then click a thumbnail here to build that palette full size in the main preview.</source>
       <translation>在 Perfect Palette Picker 窗口中，至少加载 Ha、OIII 和 SII 中的两个（或一幅 OSC 图像），然后单击“创建调色板”。之后在此单击缩略图，即可在主预览中以全尺寸构建该调色板。</translation>
     </message>
+    <message>
+      <source>Every palette of the loaded images. Click one to see it full size in the Perfect Palette Picker window. It takes at least two of Ha, OIII and SII, or one dual-band color image.</source>
+      <translation>已加载图像的所有调色板。单击其中一个，即可在 Perfect Palette Picker 窗口中查看其全尺寸效果。需要 Ha、OIII 和 SII 中的至少两个，或一幅双波段彩色图像。</translation>
+    </message>
   </context>
   <context>
     <name>PanelTable</name>
@@ -70003,6 +70273,154 @@ The on-screen preview stays stretched so you can see what you're doing.</source>
     <message>
       <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
       <translation>将所有调色板并排放入一个无边框网格，每个都标注其名称，尺寸适合打印（8 × 10 in 至 20 × 30 in）或屏幕，并作为新图像打开。</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>图像</translation>
+    </message>
+    <message>
+      <source>The mono Ha (hydrogen-alpha) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>单色 Ha（氢 α）图像。Ha、OIII 和 SII 中任意两个即可。</translation>
+    </message>
+    <message>
+      <source>The mono OIII (oxygen) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>单色 OIII（氧）图像。Ha、OIII 和 SII 中任意两个即可。</translation>
+    </message>
+    <message>
+      <source>The mono SII (sulfur) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>单色 SII（硫）图像。Ha、OIII 和 SII 中任意两个即可。</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through a Ha/OIII dual-band filter. Red is used as Ha, the green-blue average as OIII; a mono Ha or OIII chosen above is averaged in 50/50.</source>
+      <translation>通过 Ha/OIII 双波段滤镜拍摄的彩色（OSC）图像。红色用作 Ha，绿蓝平均用作 OIII；上方选择的单色 Ha 或 OIII 会以 50/50 平均混入。</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through an SII/OIII dual-band filter. Red is used as SII, the green-blue average as OIII; a mono SII or OIII chosen above is averaged in 50/50.</source>
+      <translation>通过 SII/OIII 双波段滤镜拍摄的彩色（OSC）图像。红色用作 SII，绿蓝平均用作 OIII；上方选择的单色 SII 或 OIII 会以 50/50 平均混入。</translation>
+    </message>
+    <message>
+      <source>Color camera with a dual-band filter:</source>
+      <translation>彩色相机配双波段滤镜：</translation>
+    </message>
+    <message>
+      <source>Reload from Views</source>
+      <translation>从视图重新加载</translation>
+    </message>
+    <message>
+      <source>Reads the chosen views again, for example after you changed one, and looks for Ha, OIII and SII among the open views for the slots that are empty.</source>
+      <translation>重新读取所选的视图（例如您更改了其中一个之后），并在已打开的视图中为空缺的位置查找 Ha、OIII 和 SII。</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>清除</translation>
+    </message>
+    <message>
+      <source>Unload all images and clear the thumbnails and preview.</source>
+      <translation>卸载所有图像，并清除缩略图和预览。</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>拉伸</translation>
+    </message>
+    <message>
+      <source>Linear images: stretch them first</source>
+      <translation>线性图像：先进行拉伸</translation>
+    </message>
+    <message>
+      <source>On for unstretched stacks: one line is stretched, and the others are matched to it, so their skies and brightness agree. Off for images you have already stretched. It is set by itself from the images you load, until you change it.</source>
+      <translation>对于未拉伸的叠加结果请开启：先拉伸一条谱线，再让其他谱线与它匹配，使它们的天空和亮度一致。对于您已经拉伸过的图像请关闭。在您更改之前，它会根据您加载的图像自动设置。</translation>
+    </message>
+    <message>
+      <source>Ha (automatic)</source>
+      <translation>Ha（自动）</translation>
+    </message>
+    <message>
+      <source>The line that gets the normal statistical stretch (target median 0.25). The others are stretched to match it, as Statistical Stretch does with Match to Reference Image. Automatic takes Ha, or OIII when there is no Ha. Choose the line with the strongest signal.</source>
+      <translation>采用常规统计拉伸（目标中值 0.25）的谱线。其他谱线会拉伸到与它匹配，做法与 Statistical Stretch 的“匹配到参考图像”相同。“自动”选用 Ha，没有 Ha 时选用 OIII。请选择信号最强的谱线。</translation>
+    </message>
+    <message>
+      <source>Match the others to</source>
+      <translation>将其他谱线匹配到</translation>
+    </message>
+    <message>
+      <source>New view</source>
+      <translation>新视图</translation>
+    </message>
+    <message>
+      <source>Balance the lines before pushing</source>
+      <translation>推送前平衡各谱线</translation>
+    </message>
+    <message>
+      <source>Make it linear again</source>
+      <translation>恢复为线性</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>目标中值</translation>
+    </message>
+    <message>
+      <source>Open the palette shown in the preview as a new image window (through the balancing dialog when that option is ticked).</source>
+      <translation>将预览中显示的调色板作为新的图像窗口打开（勾选该选项时会先经过平衡对话框）。</translation>
+    </message>
+    <message>
+      <source>Choose at least two of Ha, OIII and SII, or one dual-band color image: open the list and pick an open view, or a file.</source>
+      <translation>请选择 Ha、OIII 和 SII 中的至少两个，或一幅双波段彩色图像：打开列表，然后选取一个已打开的视图或一个文件。</translation>
+    </message>
+    <message>
+      <source>The palettes are still being built…</source>
+      <translation>调色板仍在构建中…</translation>
+    </message>
+    <message>
+      <source>Choose your Ha, OIII and SII images on the left.</source>
+      <translation>请在左侧选择您的 Ha、OIII 和 SII 图像。</translation>
+    </message>
+    <message>
+      <source>Click a palette in the Palette Gallery to see it here.</source>
+      <translation>单击“调色板图库”中的一个调色板，即可在此处查看。</translation>
+    </message>
+    <message>
+      <source>{0}: looks stretched already.</source>
+      <translation>{0}：看起来已拉伸。</translation>
+    </message>
+    <message>
+      <source>{0}: looks linear, so it will be dark unless you tick this.</source>
+      <translation>{0}：看起来是线性的，如果不勾选此项，画面会很暗。</translation>
+    </message>
+    <message>
+      <source>{0} matched to {1}.</source>
+      <translation>{0} 已匹配到 {1}。</translation>
+    </message>
+    <message>
+      <source>{0}: could not be matched, so it was stretched on its own.</source>
+      <translation>{0}：无法匹配，因此已单独拉伸。</translation>
+    </message>
+    <message>
+      <source>— none —</source>
+      <translation>— 无 —</translation>
+    </message>
+    <message>
+      <source>{0} (closed)</source>
+      <translation>{0}（已关闭）</translation>
+    </message>
+    <message>
+      <source>From a file…</source>
+      <translation>从文件…</translation>
+    </message>
+    <message>
+      <source>No open view names Ha, OIII or SII in its FILTER keyword or its name. Pick them from the lists.</source>
+      <translation>已打开的视图中，没有一个在 FILTER 关键字或名称里标明 Ha、OIII 或 SII。请从列表中选择。</translation>
+    </message>
+    <message>
+      <source>Stretching the images…</source>
+      <translation>正在拉伸图像…</translation>
+    </message>
+    <message>
+      <source>Could not stretch the images: {0}</source>
+      <translation>无法拉伸图像：{0}</translation>
+    </message>
+    <message>
+      <source>Hide Palette Gallery</source>
+      <translation>隐藏调色板图库</translation>
     </message>
   </context>
   <context>
@@ -74197,6 +74615,14 @@ No: the image goes to StarNet as it is.</source>
       <source>removing stars</source>
       <translation>正在移除星点</translation>
     </message>
+    <message>
+      <source>protecting galaxies</source>
+      <translation>正在保护星系</translation>
+    </message>
+    <message>
+      <source>Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.</source>
+      <translation>防止小星系被当作恒星去除。星系星表 HyperLEDA 会指出哪些天体是星系，因此图像必须已完成天体测量解析。该列表随 AI 模型一起下载。如果没有解析结果，Dark Star 将在没有此保护的情况下运行，并在日志中说明。</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -74474,6 +74900,10 @@ Run the interactive SyQon tool once to install it.</source>
     <message>
       <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
       <translation>使用 Cosmic Clarity 5 模型运行 Dark Star。需要本计算机上有 AI5 许可证和模型。AI5 会自行设置分块大小，因此不使用“步幅”。</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>保护星表中的星系</translation>
     </message>
   </context>
   <context>
@@ -80798,6 +81228,10 @@ Already existed:
     <message>
       <source>{0}: {1}</source>
       <translation>{0}：{1}</translation>
+    </message>
+    <message>
+      <source>The script's next update replaces anything you change.</source>
+      <translation>脚本下次更新时，会覆盖你所做的任何更改。</translation>
     </message>
   </context>
   <context>
@@ -87247,6 +87681,58 @@ as others keep completing. Raise for very large frames
     <message>
       <source>Open the notes for the latest release on GitHub, in your web browser.</source>
       <translation>在网页浏览器中打开 GitHub 上最新版本的发行说明。</translation>
+    </message>
+    <message>
+      <source>Select {0}</source>
+      <translation>选择 {0}</translation>
+    </message>
+    <message>
+      <source>Select it, to open it together with others</source>
+      <translation>选中它，以便与其他图像一起打开</translation>
+    </message>
+    <message>
+      <source>{0}+click to pick several</source>
+      <translation>{0}+单击可选择多个</translation>
+    </message>
+    <message>
+      <source>Open Selected</source>
+      <translation>打开所选</translation>
+    </message>
+    <message>
+      <source>Open the selected images, each in its own window.</source>
+      <translation>打开所选图像，每个图像在各自的窗口中。</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>清除</translation>
+    </message>
+    <message>
+      <source>Deselect them all.</source>
+      <translation>全部取消选择。</translation>
+    </message>
+    <message>
+      <source>{0} selected</source>
+      <translation>已选择 {0} 个</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>打开</translation>
+    </message>
+    <message>
+      <source>Deselect</source>
+      <translation>取消选择</translation>
+    </message>
+    <message>
+      <source>Select</source>
+      <translation>选择</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>全选</translation>
+    </message>
+    <message>
+      <source>Clear Selection</source>
+      <translation>清除选择</translation>
     </message>
   </context>
   <context>
@@ -97308,6 +97794,10 @@ Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
 
 提示：请安装 FFmpeg 或运行 `pip install imageio[ffmpeg]`。</translation>
     </message>
+    <message>
+      <source>Placing the stars in depth…</source>
+      <translation>正在按深度放置恒星…</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -97877,6 +98367,10 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
       <translation>略微柔化星点核心，以 2× 渲染后再按面积平均缩小。可减少亚像素星点在双线性重采样下产生的逐帧闪烁。星点会稍软；取消勾选可获得更锐利但闪烁更明显的星点。</translation>
+    </message>
+    <message>
+      <source>Zoom at the last frame. Give the stars layer less zoom than the starless layer (for example 3.5 against 6) and the stars appear to drift behind the nebula. With Star Depth on, use the same zoom for both: stars at your subject's distance then stay on it.</source>
+      <translation>最后一帧的缩放。给星点图层设置比无星图层更小的缩放（例如 3.5 对 6），星点看起来就会在星云后方漂移。开启“恒星深度”时，请为两个图层使用相同的缩放：这样，与主体距离相同的恒星就会始终停留在主体上。</translation>
     </message>
   </context>
   <context>
@@ -100067,6 +100561,30 @@ detected</source>
     <message>
       <source>Reference view:</source>
       <translation>参考视图：</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>拉伸</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas. Lower cuts more (darker background, more contrast) but can lose faint dust; higher keeps faint background but can leave the image gray.</source>
+      <translation>图像在背景中值以下多远处被裁剪为黑色，以噪声 sigma 为单位。越低裁剪越多（背景更暗、对比度更高），但可能丢失暗弱尘埃；越高越能保留暗弱背景，但图像可能发灰。</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>拉伸 + 匹配背景</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>匹配到参考图像</translation>
+    </message>
+    <message>
+      <source>Stretch: the settings here. Stretch + Match Background: the settings here, then the sky is moved onto the reference's sky. Match to Reference Image: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).</source>
+      <translation>拉伸：使用此处的设置。拉伸 + 匹配背景：先使用此处的设置，然后把天空移到参考的天空亮度。匹配到参考图像：整个拉伸都来自参考；此处的设置只用到“链接 RGB 通道”，且仅用于彩色图像（开启：图像保留自己的颜色）。</translation>
+    </message>
+    <message>
+      <source>What to do:</source>
+      <translation>要执行的操作：</translation>
     </message>
   </context>
   <context>
@@ -106328,6 +106846,10 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>已将拼贴图（{0} × {1} px）作为新图像打开。</translation>
     </message>
+    <message>
+      <source>Layout preview, made from the Palette Gallery's thumbnails; the collage itself is built from the full-resolution palettes.</source>
+      <translation>布局预览，由调色板图库的缩略图拼成；拼贴图本身由全分辨率调色板构建。</translation>
+    </message>
   </context>
   <context>
     <name>StackingPreRun</name>
@@ -109738,6 +110260,18 @@ nvidia-smi 显示：{1}
       <source>{0} of {1} files are missing.</source>
       <translation>缺少 {0} 个文件（共 {1} 个）。</translation>
     </message>
+    <message>
+      <source>Scripts</source>
+      <translation>脚本</translation>
+    </message>
+    <message>
+      <source>New versions: {0}.</source>
+      <translation>新版本：{0}。</translation>
+    </message>
+    <message>
+      <source>These have something new to download:</source>
+      <translation>以下各项有新内容可下载：</translation>
+    </message>
   </context>
   <context>
     <name>DockTitleButtons</name>
@@ -110373,6 +110907,1195 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>将图表保存为 300 dpi 的 PNG，或矢量 PDF 或 SVG。</translation>
+    </message>
+    <message>
+      <source>Looking up Gaia's dust estimates…</source>
+      <translation>正在查询 Gaia 的尘埃估计值…</translation>
+    </message>
+    <message>
+      <source>Skip</source>
+      <translation>跳过</translation>
+    </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>校正尘埃</translation>
+    </message>
+  </context>
+  <context>
+    <name>_StarDepthBox</name>
+    <message>
+      <source>Star Depth</source>
+      <translation>恒星深度</translation>
+    </message>
+    <message>
+      <source>Distances:</source>
+      <translation>距离：</translation>
+    </message>
+    <message>
+      <source>Gaia (real)</source>
+      <translation>Gaia（真实）</translation>
+    </message>
+    <message>
+      <source>Random</source>
+      <translation>随机</translation>
+    </message>
+    <message>
+      <source>Off (one flat layer)</source>
+      <translation>关闭（单一平面图层）</translation>
+    </message>
+    <message>
+      <source>Gaia: each star moves by its real distance, from its Gaia parallax. The image needs a plate solution; without one the depths are random. Random: made-up distances, bright stars nearer on average. Off: all stars move together.</source>
+      <translation>Gaia：每颗恒星按其真实距离移动，距离由 Gaia 视差得出。图像需要有解析结果；没有解析结果时，深度是随机的。随机：虚构的距离，平均而言亮星更近。关闭：所有恒星一起移动。</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>强度：</translation>
+    </message>
+    <message>
+      <source>How much the distances show. 1 = as they are, 0 = one flat layer. Lower it if too many bright stars fly past, raise it for a deeper field.</source>
+      <translation>距离差异的明显程度。1 = 按实际距离，0 = 单一平面图层。如果飞掠而过的亮星太多，请调低；想要更有纵深的星场，请调高。</translation>
+    </message>
+    <message>
+      <source>Subject distance:</source>
+      <translation>主体距离：</translation>
+    </message>
+    <message>
+      <source> ly</source>
+      <translation> 光年</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>自动</translation>
+    </message>
+    <message>
+      <source>The distance of your nebula, cluster or galaxy: the point the camera flies toward. Stars at this distance follow the Zoom above, nearer ones rush past and farther ones hang back. Auto takes the distance of the image's brightest stars. Type the real one if you know it, for example 1344 for the Orion Nebula.</source>
+      <translation>您的星云、星团或星系的距离，也就是镜头飞向的目标点。处于此距离的恒星跟随上方的缩放，更近的恒星飞掠而过，更远的恒星则落在后面。“自动”采用图像中最亮恒星的距离。如果您知道真实距离，请直接输入，例如猎户座大星云为 1344。</translation>
+    </message>
+    <message>
+      <source>Measuring star depths…</source>
+      <translation>正在测量恒星深度…</translation>
+    </message>
+    <message>
+      <source>Auto ({0} ly)</source>
+      <translation>自动（{0} 光年）</translation>
+    </message>
+    <message>
+      <source>The star depths could not be measured, so all stars move together: {0}</source>
+      <translation>无法测量恒星深度，因此所有恒星一起移动：{0}</translation>
+    </message>
+    <message>
+      <source>No stars found in this image.</source>
+      <translation>此图像中未找到恒星。</translation>
+    </message>
+    <message>
+      <source>Real distances for {0} of {1} stars, {2} to {3} ly. The others get a likely one.</source>
+      <translation>{1} 颗恒星中有 {0} 颗使用真实距离，范围为 {2} 至 {3} 光年。其余恒星使用推测的合理距离。</translation>
+    </message>
+    <message>
+      <source>Random depths: this image has no plate solution. Plate solve it for real distances.</source>
+      <translation>随机深度：此图像没有解析结果。请解析图像以获得真实距离。</translation>
+    </message>
+    <message>
+      <source>Random depths: no Gaia data for this field right now. Install the Gaia library, or try again later.</source>
+      <translation>随机深度：目前没有此天区的 Gaia 数据。请安装 Gaia 库，或稍后再试。</translation>
+    </message>
+    <message>
+      <source>Random depths: the plate solution does not fit this image. Plate solve it again.</source>
+      <translation>随机深度：解析结果与此图像不符。请重新解析图像。</translation>
+    </message>
+    <message>
+      <source>Random depths for {0} stars.</source>
+      <translation>{0} 颗恒星使用随机深度。</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchDetails</name>
+    <message>
+      <source>Strength</source>
+      <translation>强度</translation>
+    </message>
+    <message>
+      <source>How it was matched</source>
+      <translation>匹配详情</translation>
+    </message>
+    <message>
+      <source>From black (0) to white (1), the levels are {0:.3f} away from the reference on average, and {1:.3f} at most (at {2}).</source>
+      <translation>在黑（0）到白（1）的范围内，各亮度级与参考平均相差 {0:.3f}，最多相差 {1:.3f}（在{2}处）。</translation>
+    </message>
+    <message>
+      <source>One smooth curve cannot give an image more contrast than its own light has, so a faint image does not reach all levels of a strong one.</source>
+      <translation>一条平滑的曲线无法让图像的对比度超出其自身光线所含有的程度，因此暗弱的图像无法达到强信号图像的所有亮度级。</translation>
+    </message>
+    <message>
+      <source>Level</source>
+      <translation>亮度级</translation>
+    </message>
+    <message>
+      <source>Before</source>
+      <translation>拉伸前</translation>
+    </message>
+    <message>
+      <source>Reference</source>
+      <translation>参考</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>结果</translation>
+    </message>
+    <message>
+      <source>Difference</source>
+      <translation>差异</translation>
+    </message>
+    <message>
+      <source>Darkest 0.1%</source>
+      <translation>最暗 0.1%</translation>
+    </message>
+    <message>
+      <source>Median</source>
+      <translation>中值</translation>
+    </message>
+    <message>
+      <source>Brightest 0.1%</source>
+      <translation>最亮 0.1%</translation>
+    </message>
+    <message>
+      <source>Black point {0:.6f}: {1:.2f}% of this image turns black, and {2:.2f}% of the reference is black.</source>
+      <translation>黑点 {0:.6f}：此图像有 {1:.2f}% 变为黑色，参考中有 {2:.2f}% 为黑色。</translation>
+    </message>
+    <message>
+      <source>The reference was cut hard at black, so the same share was cut here.</source>
+      <translation>参考在黑色端裁剪得很重，因此这里也裁剪了相同的比例。</translation>
+    </message>
+    <message>
+      <source>The reference was cut a little at black, and part of that was copied.</source>
+      <translation>参考在黑色端有少量裁剪，这里沿用了其中的一部分。</translation>
+    </message>
+    <message>
+      <source>It stays below the noise of the sky, so the sky is not cut.</source>
+      <translation>黑点保持在天空噪声以下，因此天空不会被裁剪。</translation>
+    </message>
+    <message>
+      <source>Measured</source>
+      <translation>测量</translation>
+    </message>
+    <message>
+      <source>Both images were read at nine levels. The 5% level, for example, is the brightness that 5% of the image stays below. Small blocks were compared instead of single pixels, so stars and noise hardly count.</source>
+      <translation>两幅图像都在九个亮度级上读取。例如，5% 亮度级是指图像中有 5% 低于该亮度。比较的是小区块而不是单个像素，因此恒星和噪声几乎不影响结果。</translation>
+    </message>
+    <message>
+      <source>The images have the same size, so the same places were compared.</source>
+      <translation>两幅图像尺寸相同，因此比较的是相同的位置。</translation>
+    </message>
+    <message>
+      <source>The images differ in size, so each was measured on its own.</source>
+      <translation>两幅图像尺寸不同，因此分别单独测量。</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>天空</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}) that is dark in both images.</source>
+      <translation>取自位于 ({2}, {3}) 的一块 {0} × {1} 像素的区域，该区域在两幅图像中都是暗的。</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}), and from the reference's own darkest patch.</source>
+      <translation>取自位于 ({2}, {3}) 的一块 {0} × {1} 像素的区域，以及参考自身最暗的区域。</translation>
+    </message>
+    <message>
+      <source>It came out at {0:.3f}; the reference has {1:.3f}. The sky counts four times as much as a level.</source>
+      <translation>天空的结果为 {0:.3f}；参考为 {1:.3f}。天空的权重是单个亮度级的四倍。</translation>
+    </message>
+    <message>
+      <source>Black point</source>
+      <translation>黑点</translation>
+    </message>
+    <message>
+      <source>{0:,.0f}×. That is how much the faintest light just above the black point was brightened.</source>
+      <translation>{0:,.0f}×。这是刚好高于黑点的最暗弱光线被提亮的倍数。</translation>
+    </message>
+    <message>
+      <source>Formula</source>
+      <translation>公式</translation>
+    </message>
+  </context>
+  <context>
+    <name>PresetButtons</name>
+    <message>
+      <source>Save settings you like and they stay here as a button.</source>
+      <translation>保存您喜欢的设置，它们会作为按钮留在这里。</translation>
+    </message>
+    <message>
+      <source>+ Save…</source>
+      <translation>+ 保存…</translation>
+    </message>
+    <message>
+      <source>Saves the current settings as a preset with a name of your choice.</source>
+      <translation>将当前设置保存为预设，名称由您自定。</translation>
+    </message>
+    <message>
+      <source>Replace with the current settings</source>
+      <translation>替换为当前设置</translation>
+    </message>
+    <message>
+      <source>Rename…</source>
+      <translation>重命名…</translation>
+    </message>
+    <message>
+      <source>Delete…</source>
+      <translation>删除…</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>名称：</translation>
+    </message>
+    <message>
+      <source>Preset {0}</source>
+      <translation>预设 {0}</translation>
+    </message>
+    <message>
+      <source>Save preset</source>
+      <translation>保存预设</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'. Replace it?</source>
+      <translation>已有名为“{0}”的预设。要替换它吗？</translation>
+    </message>
+    <message>
+      <source>Rename preset</source>
+      <translation>重命名预设</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'.</source>
+      <translation>已有名为“{0}”的预设。</translation>
+    </message>
+    <message>
+      <source>Delete preset</source>
+      <translation>删除预设</translation>
+    </message>
+    <message>
+      <source>Delete the preset '{0}'?</source>
+      <translation>删除预设“{0}”？</translation>
+    </message>
+  </context>
+  <context>
+    <name>StretchCurvePlot</name>
+    <message>
+      <source>Each circle is a brightness level of the reference. On the line, this image matches it there. Above the line, the reference is brighter; below, it is darker.</source>
+      <translation>每个圆圈代表参考的一个亮度级。圆圈落在线上时，此图像在该处与参考一致。圆圈高于线时，参考更亮；低于线时，参考更暗。</translation>
+    </message>
+    <message>
+      <source>the median</source>
+      <translation>中值</translation>
+    </message>
+    <message>
+      <source>median</source>
+      <translation>中值</translation>
+    </message>
+    <message>
+      <source>darkest</source>
+      <translation>最暗</translation>
+    </message>
+    <message>
+      <source>brightest</source>
+      <translation>最亮</translation>
+    </message>
+    <message>
+      <source>After the stretch</source>
+      <translation>拉伸后</translation>
+    </message>
+    <message>
+      <source>black</source>
+      <translation>黑</translation>
+    </message>
+    <message>
+      <source>Before the stretch, above the black point</source>
+      <translation>拉伸前，高于黑点的部分</translation>
+    </message>
+    <message>
+      <source>this stretch</source>
+      <translation>本次拉伸</translation>
+    </message>
+    <message>
+      <source>the reference</source>
+      <translation>参考</translation>
+    </message>
+    <message>
+      <source>sky</source>
+      <translation>天空</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchReport</name>
+    <message>
+      <source>How it was matched</source>
+      <translation>匹配详情</translation>
+    </message>
+    <message>
+      <source>Show all numbers…</source>
+      <translation>显示所有数值…</translation>
+    </message>
+    <message>
+      <source>Opens a window with every level, where the sky was measured, how the black point was chosen, and the formula.</source>
+      <translation>打开一个窗口，显示每个亮度级、天空的测量位置、黑点的选取方式以及公式。</translation>
+    </message>
+    <message>
+      <source>On average {0:.3f} away from the reference, at most {1:.3f} (at {2}), on a scale from 0 (black) to 1 (white).</source>
+      <translation>与参考平均相差 {0:.3f}，最多相差 {1:.3f}（在{2}处），范围为 0（黑）到 1（白）。</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepos</name>
+    <message>
+      <source>Paste the address of a script repository first.</source>
+      <translation>请先粘贴脚本仓库的地址。</translation>
+    </message>
+    <message>
+      <source>{0} is not a .sri file.</source>
+      <translation>{0} 不是 .sri 文件。</translation>
+    </message>
+    <message>
+      <source>That is not a web address.</source>
+      <translation>这不是网址。</translation>
+    </message>
+    <message>
+      <source>Could not read {0}: {1}</source>
+      <translation>无法读取 {0}：{1}</translation>
+    </message>
+    <message>
+      <source>The address must start with https://</source>
+      <translation>地址必须以 https:// 开头</translation>
+    </message>
+    <message>
+      <source>Nothing was found at {0}</source>
+      <translation>在 {0} 未找到任何内容</translation>
+    </message>
+    <message>
+      <source>{0} answered with error {1}.</source>
+      <translation>{0} 返回错误 {1}。</translation>
+    </message>
+    <message>
+      <source>Could not reach {0}. Check your internet connection and the address.</source>
+      <translation>无法连接到 {0}。请检查网络连接和地址。</translation>
+    </message>
+    <message>
+      <source>Only for {0}</source>
+      <translation>仅适用于 {0}</translation>
+    </message>
+    <message>
+      <source>Needs SASpro {0} or newer</source>
+      <translation>需要 SASpro {0} 或更高版本</translation>
+    </message>
+    <message>
+      <source>"{0}" must be a list of names</source>
+      <translation>"{0}" 必须是名称列表</translation>
+    </message>
+    <message>
+      <source>the id must be 3 to 80 lowercase letters, digits, dots, dashes or underscores, such as yourname.scriptname</source>
+      <translation>ID 必须由 3 到 80 个小写字母、数字、点、连字符或下划线组成，例如 yourname.scriptname</translation>
+    </message>
+    <message>
+      <source>the version must be numbers with dots, such as 1.0 or 1.4.2</source>
+      <translation>版本号必须是用点分隔的数字，例如 1.0 或 1.4.2</translation>
+    </message>
+    <message>
+      <source>the path {0} is not allowed</source>
+      <translation>不允许使用路径 {0}</translation>
+    </message>
+    <message>
+      <source>the file name {0} is reserved</source>
+      <translation>文件名 {0} 是保留名称</translation>
+    </message>
+    <message>
+      <source>{0} is a program or compiled file; a package holds Python and data files only</source>
+      <translation>{0} 是程序或已编译的文件；软件包只能包含 Python 文件和数据文件</translation>
+    </message>
+    <message>
+      <source>a package entry is not a JSON object</source>
+      <translation>有一个软件包条目不是 JSON 对象</translation>
+    </message>
+    <message>
+      <source>"sha256" must be the zip's 64-character SHA-256</source>
+      <translation>"sha256" 必须是该 zip 的 SHA-256 值（64 个字符）</translation>
+    </message>
+    <message>
+      <source>"size" must be the zip's size in bytes</source>
+      <translation>"size" 必须是该 zip 的大小（以字节为单位）</translation>
+    </message>
+    <message>
+      <source>the zip is larger than {0} MB</source>
+      <translation>该 zip 大于 {0} MB</translation>
+    </message>
+    <message>
+      <source>"file" must be a file name or an https:// address</source>
+      <translation>"file" 必须是文件名或 https:// 地址</translation>
+    </message>
+    <message>
+      <source>"scripts" must name at least one .py file in the zip</source>
+      <translation>"scripts" 必须至少列出 zip 中的一个 .py 文件</translation>
+    </message>
+    <message>
+      <source>"scripts" must name .py files in the zip, not {0}</source>
+      <translation>"scripts" 必须列出 zip 中的 .py 文件，而不是 {0}</translation>
+    </message>
+    <message>
+      <source>"platforms" can hold windows, macos and linux</source>
+      <translation>"platforms" 只能包含 windows、macos 和 linux</translation>
+    </message>
+    <message>
+      <source>"min_saspro" must be a SASpro version, such as 2.3.9</source>
+      <translation>"min_saspro" 必须是 SASpro 版本号，例如 2.3.9</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file: it is not valid JSON (line {0}, column {1}).</source>
+      <translation>该文件不是 SASpro 仓库文件：它不是有效的 JSON（第 {0} 行，第 {1} 列）。</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file.</source>
+      <translation>该文件不是 SASpro 仓库文件。</translation>
+    </message>
+    <message>
+      <source>This repository was made for a newer SASpro. Update SASpro to use it.</source>
+      <translation>此仓库是为较新版本的 SASpro 制作的。请更新 SASpro 后再使用。</translation>
+    </message>
+    <message>
+      <source>the id is used twice</source>
+      <translation>该 ID 使用了两次</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}：{1}</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it (line {1}: {2})</source>
+      <translation>{0}：Python 无法读取（第 {1} 行：{2}）</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it ({1})</source>
+      <translation>{0}：Python 无法读取（{1}）</translation>
+    </message>
+    <message>
+      <source>{0} has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>{0} 中没有 run(ctx) 函数，而“脚本”菜单调用的正是它</translation>
+    </message>
+    <message>
+      <source>The package is not a zip file.</source>
+      <translation>该软件包不是 zip 文件。</translation>
+    </message>
+    <message>
+      <source>The package holds too much to unpack.</source>
+      <translation>软件包的内容过大，无法解压。</translation>
+    </message>
+    <message>
+      <source>The package was refused: {0}.</source>
+      <translation>软件包被拒绝：{0}。</translation>
+    </message>
+    <message>
+      <source>{0} is a link to another file</source>
+      <translation>{0} 是指向另一个文件的链接</translation>
+    </message>
+    <message>
+      <source>it is password-protected</source>
+      <translation>它受密码保护</translation>
+    </message>
+    <message>
+      <source>{0} is in it twice</source>
+      <translation>其中有两个 {0}</translation>
+    </message>
+    <message>
+      <source>The package can't be unpacked: {0}</source>
+      <translation>无法解压软件包：{0}</translation>
+    </message>
+    <message>
+      <source>{0} is named in the .sri file but is not in the zip</source>
+      <translation>.sri 文件中列出了 {0}，但 zip 中没有该文件</translation>
+    </message>
+    <message>
+      <source>{0} is stored with Git LFS, so its address holds a pointer and not the zip. Its creator needs to upload it as a normal file.</source>
+      <translation>{0} 是用 Git LFS 存储的，因此其地址提供的是指针文件，而不是 zip。需要由作者将其作为普通文件上传。</translation>
+    </message>
+    <message>
+      <source>{0} is not the file the repository describes (its SHA-256 or size differs), so it was not installed. If the creator has just uploaded it, try again in ten minutes.</source>
+      <translation>{0} 与仓库中描述的文件不符（SHA-256 或大小不同），因此未安装。如果作者刚刚上传了它，请十分钟后重试。</translation>
+    </message>
+    <message>
+      <source>{0}: {1}.</source>
+      <translation>{0}：{1}。</translation>
+    </message>
+    <message>
+      <source>{0} is already installed from {1}.</source>
+      <translation>{0} 已从 {1} 安装。</translation>
+    </message>
+    <message>
+      <source>{0} could not be written: {1}</source>
+      <translation>无法写入 {0}：{1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be removed: {1}</source>
+      <translation>无法移除 {0}：{1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be read: {1}</source>
+      <translation>无法读取 {0}：{1}</translation>
+    </message>
+    <message>
+      <source>a relative import (from . import ...)</source>
+      <translation>相对导入 (from . import ...)</translation>
+    </message>
+    <message>
+      <source>{0}, line {1}: "{2}" is a file in this package, so import it with {3}. Scripts by other people can have a file with the same name.</source>
+      <translation>{0}，第 {1} 行：“{2}”是此软件包中的文件，因此请用 {3} 导入。其他人的脚本可能有同名文件。</translation>
+    </message>
+    <message>
+      <source>{0} is there already but can't be read, so it was left alone. Fix or move it first.</source>
+      <translation>{0} 已存在但无法读取，因此未作改动。请先修复或移走它。</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} KB</source>
+      <translation>{0} KB</translation>
+    </message>
+    <message>
+      <source>Downloading {0} {1}…</source>
+      <translation>正在下载 {0} {1}…</translation>
+    </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>脚本仓库</translation>
+    </message>
+    <message>
+      <source>{0} is installed, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} 已安装，但 SASpro 无法加载它。错误信息见日志。</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include.</source>
+      <translation>它需要 {0}，但当前的 SASpro 中未包含。</translation>
+    </message>
+    <message>
+      <source>Older Copy Found</source>
+      <translation>发现旧副本</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder has its own copy of this script, {0}. With both, {1} is in the Scripts menu twice, and only the installed one gets updates.</source>
+      <translation>你的脚本文件夹中有此脚本的另一个副本 {0}。两者并存时，{1} 会在“脚本”菜单中出现两次，而且只有已安装的那个会获得更新。</translation>
+    </message>
+    <message>
+      <source>Move the Old Copy to the Trash</source>
+      <translation>将旧副本移到回收站</translation>
+    </message>
+    <message>
+      <source>You can still get it back from there.</source>
+      <translation>之后仍可从回收站恢复。</translation>
+    </message>
+    <message>
+      <source>Keep Both</source>
+      <translation>两者都保留</translation>
+    </message>
+    <message>
+      <source>{0} could not be moved to the trash.</source>
+      <translation>无法将 {0} 移到回收站。</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu now: {0}</source>
+      <translation>现已在“脚本”菜单中：{0}</translation>
+    </message>
+    <message>
+      <source>Install {0} {1} by {2}?</source>
+      <translation>安装 {0} {1}（作者：{2}）？</translation>
+    </message>
+    <message>
+      <source>Install {0} {1}?</source>
+      <translation>安装 {0} {1}？</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Install scripts only from people you trust.</source>
+      <translation>脚本是 Python 程序：凡是 SASpro 能在这台计算机上做的事，它都能做。只安装你信任的人提供的脚本。</translation>
+    </message>
+    <message>
+      <source>It is installed already, from a different repository: {0}. Installing replaces that one, and updates then come from this repository.</source>
+      <translation>它已从另一个仓库安装：{0}。继续安装将替换原来的脚本，之后的更新将来自此仓库。</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include, so it may not run.</source>
+      <translation>它需要 {0}，但当前的 SASpro 中未包含，因此可能无法运行。</translation>
+    </message>
+    <message>
+      <source>Install Script</source>
+      <translation>安装脚本</translation>
+    </message>
+    <message>
+      <source>Install Anyway</source>
+      <translation>仍要安装</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>安装</translation>
+    </message>
+    <message>
+      <source>Downloads {0} and adds it to the Scripts menu.</source>
+      <translation>下载（{0}）并添加到“脚本”菜单。</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>取消</translation>
+    </message>
+    <message>
+      <source>That repository is already in your list.</source>
+      <translation>该仓库已在列表中。</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepositoriesDialog</name>
+    <message>
+      <source>Script Repositories</source>
+      <translation>脚本仓库</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>安装</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>取消</translation>
+    </message>
+    <message>
+      <source>Install scripts straight from the people who write them. SASpro looks for new versions when it starts, and you decide when to update.</source>
+      <translation>直接从脚本作者那里安装脚本。SASpro 会在启动时检查新版本，何时更新由你决定。</translation>
+    </message>
+    <message>
+      <source>Repository address, such as github.com/creator/scripts</source>
+      <translation>仓库地址，例如 github.com/creator/scripts</translation>
+    </message>
+    <message>
+      <source>Add Repository</source>
+      <translation>添加仓库</translation>
+    </message>
+    <message>
+      <source>Shows what the repository offers. Nothing is installed until you choose it.</source>
+      <translation>显示该仓库提供的脚本。在你选择之前，不会安装任何内容。</translation>
+    </message>
+    <message>
+      <source>Script</source>
+      <translation>脚本</translation>
+    </message>
+    <message>
+      <source>Version</source>
+      <translation>版本</translation>
+    </message>
+    <message>
+      <source>Status</source>
+      <translation>状态</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>移除</translation>
+    </message>
+    <message>
+      <source>Update All</source>
+      <translation>全部更新</translation>
+    </message>
+    <message>
+      <source>Check for Updates</source>
+      <translation>检查更新</translation>
+    </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>发布脚本...</translation>
+    </message>
+    <message>
+      <source>For creators: make the zip and the .sri file for your own repository</source>
+      <translation>面向作者：为你自己的仓库制作 zip 和 .sri 文件</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>关闭</translation>
+    </message>
+    <message>
+      <source>Updates available: {0}</source>
+      <translation>可用更新：{0}</translation>
+    </message>
+    <message>
+      <source>Your installed scripts are up to date.</source>
+      <translation>已安装的脚本都是最新的。</translation>
+    </message>
+    <message>
+      <source>Reading the repositories…</source>
+      <translation>正在读取仓库…</translation>
+    </message>
+    <message>
+      <source>Could not be read</source>
+      <translation>无法读取</translation>
+    </message>
+    <message>
+      <source>Installed: {0}</source>
+      <translation>已安装：{0}</translation>
+    </message>
+    <message>
+      <source>Installed from another repository</source>
+      <translation>已从另一个仓库安装</translation>
+    </message>
+    <message>
+      <source>Update available (you have {0})</source>
+      <translation>有可用更新（你的是 {0}）</translation>
+    </message>
+    <message>
+      <source>Not installed</source>
+      <translation>未安装</translation>
+    </message>
+    <message>
+      <source>No repositories yet. Paste the address a script's creator gave you above and click Add Repository.</source>
+      <translation>还没有仓库。请将脚本作者给你的地址粘贴到上方，然后点击“添加仓库”。</translation>
+    </message>
+    <message>
+      <source>By {0}</source>
+      <translation>作者：{0}</translation>
+    </message>
+    <message>
+      <source>What changed in {0}</source>
+      <translation>{0} 的更新内容</translation>
+    </message>
+    <message>
+      <source>Needs {0}, which this SASpro does not include.</source>
+      <translation>需要 {0}，但当前的 SASpro 中未包含。</translation>
+    </message>
+    <message>
+      <source>Uses PyTorch, which comes with hardware acceleration (Preferences &gt; Acceleration).</source>
+      <translation>使用 PyTorch，它随硬件加速一起安装（首选项 &gt; 加速）。</translation>
+    </message>
+    <message>
+      <source>The repository no longer lists this script. It keeps working, without updates.</source>
+      <translation>该仓库不再列出此脚本。脚本仍可使用，但不会再有更新。</translation>
+    </message>
+    <message>
+      <source>Left out, because its entry has a mistake: {0}</source>
+      <translation>已略过，因为其条目有错误：{0}</translation>
+    </message>
+    <message>
+      <source>Update</source>
+      <translation>更新</translation>
+    </message>
+    <message>
+      <source>Remove Repository</source>
+      <translation>移除仓库</translation>
+    </message>
+    <message>
+      <source>Update All ({0})</source>
+      <translation>全部更新 ({0})</translation>
+    </message>
+    <message>
+      <source>Paste the address of a script repository here.</source>
+      <translation>请在此处粘贴脚本仓库的地址。</translation>
+    </message>
+    <message>
+      <source>The repository was not added.
+
+{0}</source>
+      <translation>未添加该仓库。
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Added {0}. Choose a script and click Install.</source>
+      <translation>已添加 {0}。请选择一个脚本，然后点击“安装”。</translation>
+    </message>
+    <message>
+      <source>Downloading…</source>
+      <translation>正在下载…</translation>
+    </message>
+    <message>
+      <source>These installed scripts came from this repository, and are removed with it: {0}.</source>
+      <translation>以下已安装的脚本来自此仓库，将随仓库一起移除：{0}。</translation>
+    </message>
+    <message>
+      <source>Remove Repository and Scripts</source>
+      <translation>移除仓库和脚本</translation>
+    </message>
+    <message>
+      <source>You can add the repository again later.</source>
+      <translation>以后可以重新添加该仓库。</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>保留</translation>
+    </message>
+    <message>
+      <source>Remove {0} from SASpro?</source>
+      <translation>从 SASpro 中移除 {0}？</translation>
+    </message>
+    <message>
+      <source>The script saved a file of its own ({0}), such as its settings.</source>
+      <translation>该脚本保存了一个自己的文件（{0}），例如其设置。</translation>
+    </message>
+    <message>
+      <source>The script saved {0} files of its own ({1}), such as settings or models.</source>
+      <translation>该脚本保存了 {0} 个自己的文件（{1}），例如设置或模型。</translation>
+    </message>
+    <message>
+      <source>Remove, Keep Its Files</source>
+      <translation>移除，但保留其文件</translation>
+    </message>
+    <message>
+      <source>They are there again if you install the script again.</source>
+      <translation>再次安装该脚本后，这些文件仍可使用。</translation>
+    </message>
+    <message>
+      <source>Remove Everything</source>
+      <translation>全部移除</translation>
+    </message>
+    <message>
+      <source>This can't be undone.</source>
+      <translation>此操作无法撤销。</translation>
+    </message>
+    <message>
+      <source>Remove Script</source>
+      <translation>移除脚本</translation>
+    </message>
+    <message>
+      <source>You can install it again from its repository.</source>
+      <translation>可以从其仓库重新安装。</translation>
+    </message>
+    <message>
+      <source>Copy</source>
+      <translation>复制</translation>
+    </message>
+    <message>
+      <source>Copies the address, to give it to someone else.</source>
+      <translation>复制地址，以便发给其他人。</translation>
+    </message>
+    <message>
+      <source>Edit</source>
+      <translation>编辑</translation>
+    </message>
+    <message>
+      <source>For a repository that has moved to another address.</source>
+      <translation>用于已迁移到其他地址的仓库。</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>保存</translation>
+    </message>
+    <message>
+      <source>Repository address:</source>
+      <translation>仓库地址:</translation>
+    </message>
+    <message>
+      <source>Copied {0}</source>
+      <translation>已复制 {0}</translation>
+    </message>
+    <message>
+      <source>The address was not changed.
+
+{0}</source>
+      <translation>地址未更改。
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The address was changed. Updates for these scripts now come from it: {0}.</source>
+      <translation>地址已更改。以下脚本的更新现在来自该地址：{0}。</translation>
+    </message>
+    <message>
+      <source>The address was changed.</source>
+      <translation>地址已更改。</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptUpdatesDialog</name>
+    <message>
+      <source>Update All</source>
+      <translation>全部更新</translation>
+    </message>
+    <message>
+      <source>Script Updates</source>
+      <translation>脚本更新</translation>
+    </message>
+    <message>
+      <source>New versions of scripts you installed:</source>
+      <translation>你安装的脚本有新版本：</translation>
+    </message>
+    <message>
+      <source>{0}: {1} to {2}</source>
+      <translation>{0}：{1} → {2}</translation>
+    </message>
+    <message>
+      <source>Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>可随时在 脚本 &gt; 脚本仓库 中查看这些更新。</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>稍后</translation>
+    </message>
+    <message>
+      <source>Update {0} of {1}</source>
+      <translation>更新 {0} 个（共 {1} 个）</translation>
+    </message>
+  </context>
+  <context>
+    <name>PublishScriptsDialog</name>
+    <message>
+      <source>Close</source>
+      <translation>关闭</translation>
+    </message>
+    <message>
+      <source>Publish Scripts</source>
+      <translation>发布脚本</translation>
+    </message>
+    <message>
+      <source>Makes the two files that let people install your script and get your updates: a zip, and saspro.sri, which lists it. Put both in your GitHub repository, or on any https web site, and give people the address.</source>
+      <translation>制作两个文件，让其他人可以安装你的脚本并获取更新：一个 zip，以及列出该 zip 的 saspro.sri。将两个文件都放到你的 GitHub 仓库或任意 https 网站上，然后把地址告诉大家。</translation>
+    </message>
+    <message>
+      <source>1. Your script</source>
+      <translation>1. 你的脚本</translation>
+    </message>
+    <message>
+      <source>Choose Files...</source>
+      <translation>选择文件...</translation>
+    </message>
+    <message>
+      <source>Choose Folder...</source>
+      <translation>选择文件夹...</translation>
+    </message>
+    <message>
+      <source>Everything in the folder goes in the zip, subfolders included.</source>
+      <translation>文件夹中的所有内容都会放入 zip，包括子文件夹。</translation>
+    </message>
+    <message>
+      <source>Read Again</source>
+      <translation>重新读取</translation>
+    </message>
+    <message>
+      <source>Reads the files again after you change them.</source>
+      <translation>更改文件后，重新读取这些文件。</translation>
+    </message>
+    <message>
+      <source>File in the zip</source>
+      <translation>zip 中的文件</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu</source>
+      <translation>显示在“脚本”菜单中</translation>
+    </message>
+    <message>
+      <source>2. About this version</source>
+      <translation>2. 关于此版本</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>名称：</translation>
+    </message>
+    <message>
+      <source>Version:</source>
+      <translation>版本：</translation>
+    </message>
+    <message>
+      <source>People see this when the update is offered.</source>
+      <translation>提示更新时，用户会看到此内容。</translation>
+    </message>
+    <message>
+      <source>What changed:</source>
+      <translation>更新内容：</translation>
+    </message>
+    <message>
+      <source>What the script does, in a sentence or two.</source>
+      <translation>用一两句话说明脚本的功能。</translation>
+    </message>
+    <message>
+      <source>Description:</source>
+      <translation>描述：</translation>
+    </message>
+    <message>
+      <source>How SASpro knows an update belongs to this script. Never change it later.</source>
+      <translation>SASpro 靠它判断更新是否属于此脚本。以后切勿更改。</translation>
+    </message>
+    <message>
+      <source>Package id:</source>
+      <translation>软件包 ID：</translation>
+    </message>
+    <message>
+      <source>The Python modules the script imports, filled in from your files. SASpro tells people before they install if theirs lacks one.</source>
+      <translation>脚本导入的 Python 模块，根据你的文件自动填写。如果用户的 SASpro 缺少其中某个模块，会在安装前告知用户。</translation>
+    </message>
+    <message>
+      <source>Python modules:</source>
+      <translation>Python 模块：</translation>
+    </message>
+    <message>
+      <source>People with an older SASpro are not offered this version.</source>
+      <translation>不会向使用更早版本 SASpro 的用户提供此版本。</translation>
+    </message>
+    <message>
+      <source>Oldest SASpro version:</source>
+      <translation>最低 SASpro 版本：</translation>
+    </message>
+    <message>
+      <source>Works on:</source>
+      <translation>适用系统：</translation>
+    </message>
+    <message>
+      <source>3. Your repository</source>
+      <translation>3. 你的仓库</translation>
+    </message>
+    <message>
+      <source>The folder you upload from, such as your copy of the GitHub repository</source>
+      <translation>你用来上传的文件夹，例如 GitHub 仓库的本地副本</translation>
+    </message>
+    <message>
+      <source>Browse...</source>
+      <translation>浏览...</translation>
+    </message>
+    <message>
+      <source>Folder:</source>
+      <translation>文件夹：</translation>
+    </message>
+    <message>
+      <source>Such as Neven's Scripts</source>
+      <translation>例如 Neven 的脚本</translation>
+    </message>
+    <message>
+      <source>Repository name:</source>
+      <translation>仓库名称：</translation>
+    </message>
+    <message>
+      <source>Your name:</source>
+      <translation>你的名字：</translation>
+    </message>
+    <message>
+      <source>https:// (optional)</source>
+      <translation>https://（可选）</translation>
+    </message>
+    <message>
+      <source>Web page:</source>
+      <translation>网页：</translation>
+    </message>
+    <message>
+      <source>Create Files</source>
+      <translation>创建文件</translation>
+    </message>
+    <message>
+      <source>Choose Files</source>
+      <translation>选择文件</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Python 脚本 (*.py)</translation>
+    </message>
+    <message>
+      <source>All files (*)</source>
+      <translation>所有文件 (*)</translation>
+    </message>
+    <message>
+      <source>Choose Folder</source>
+      <translation>选择文件夹</translation>
+    </message>
+    <message>
+      <source>None of these files has a run(ctx) function, which is what the Scripts menu calls.</source>
+      <translation>这些文件中都没有 run(ctx) 函数，而“脚本”菜单调用的正是它。</translation>
+    </message>
+    <message>
+      <source>Your files import {0}, which SASpro does not include. If it is one of your own files, add it; if not, people without it can't run the script.</source>
+      <translation>你的文件导入了 {0}，但 SASpro 中未包含。如果它是你自己的文件，请将其添加进来；如果不是，没有它的用户将无法运行此脚本。</translation>
+    </message>
+    <message>
+      <source>In your repository now: {0}</source>
+      <translation>仓库中的当前版本：{0}</translation>
+    </message>
+    <message>
+      <source>Repository Folder</source>
+      <translation>仓库文件夹</translation>
+    </message>
+    <message>
+      <source>Choose your script first.</source>
+      <translation>请先选择你的脚本。</translation>
+    </message>
+    <message>
+      <source>Tick at least one script for the Scripts menu.</source>
+      <translation>请至少勾选一个要显示在“脚本”菜单中的脚本。</translation>
+    </message>
+    <message>
+      <source>Give the script a name.</source>
+      <translation>请为脚本命名。</translation>
+    </message>
+    <message>
+      <source>Type a version, such as 1.0 or 1.4.2.</source>
+      <translation>请输入版本号，例如 1.0 或 1.4.2。</translation>
+    </message>
+    <message>
+      <source>Type a SASpro version, such as {0}, or leave it empty.</source>
+      <translation>请输入 SASpro 版本号，例如 {0}，或留空。</translation>
+    </message>
+    <message>
+      <source>Tick at least one system.</source>
+      <translation>请至少勾选一个系统。</translation>
+    </message>
+    <message>
+      <source>Choose the folder to put the two files in.</source>
+      <translation>请选择用于存放这两个文件的文件夹。</translation>
+    </message>
+    <message>
+      <source>Give your repository a name. People see it in their list.</source>
+      <translation>请为你的仓库命名。用户会在列表中看到该名称。</translation>
+    </message>
+    <message>
+      <source>A web page must start with https://</source>
+      <translation>网页地址必须以 https:// 开头</translation>
+    </message>
+    <message>
+      <source>Your repository already has version {0}, and {1} is not newer. People are only offered an update when the version goes up.</source>
+      <translation>你的仓库中已有版本 {0}，而 {1} 并不比它新。只有版本号升高时，用户才会收到更新提示。</translation>
+    </message>
+    <message>
+      <source>Replace It Anyway</source>
+      <translation>仍要替换</translation>
+    </message>
+    <message>
+      <source>Only if you have not uploaded version {0} yet.</source>
+      <translation>仅适用于你尚未上传版本 {0} 的情况。</translation>
+    </message>
+    <message>
+      <source>Change the Version</source>
+      <translation>更改版本</translation>
+    </message>
+    <message>
+      <source>The files were not made.
+
+{0}</source>
+      <translation>未创建文件。
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Made {0} and {1} in
+{2}
+
+Upload both to your repository. People who have the script are offered this version the next time SASpro starts. New people add your repository by its address, such as github.com/yourname/scripts.</source>
+      <translation>已创建 {0} 和 {1}，位于
+{2}
+
+请将两个文件都上传到你的仓库。已有该脚本的用户会在下次启动 SASpro 时收到此版本的更新提示。新用户可通过地址添加你的仓库，例如 github.com/yourname/scripts。</translation>
+    </message>
+    <message>
+      <source>Open Folder</source>
+      <translation>打开文件夹</translation>
+    </message>
+    <message>
+      <source>Shows the two files to upload.</source>
+      <translation>显示要上传的两个文件。</translation>
+    </message>
+    <message>
+      <source>Test on This Computer</source>
+      <translation>在这台计算机上测试</translation>
+    </message>
+    <message>
+      <source>Installs the zip here, the way other people will get it.</source>
+      <translation>在本机安装该 zip，方式与其他用户安装时相同。</translation>
     </message>
   </context>
 </TS>

@@ -5,6 +5,8 @@ import os
 import sys
 import uuid
 import traceback
+import types
+import hashlib
 import importlib.util
 from dataclasses import dataclass
 from pathlib import Path
@@ -752,8 +754,9 @@ class ScriptContext:
 
         Returns:
             True if the document now points at the new file. False if the file
-            is a lower-fidelity copy (JPEG/WebP or a lower bit depth): like
-            Save As, the open document then keeps its full-depth source.
+            is a lower-fidelity copy (JPEG, WebP, lossy JPEG XL or a lower bit
+            depth): like Save As, the open document then keeps its full-depth
+            source.
         """
         dm = self._docman()
         if dm is None:
@@ -838,6 +841,7 @@ class ScriptEntry:
     shortcut: Optional[str] = None   # default shortcut from script
     module: Any = None
     run: Optional[Callable[[ScriptContext], None]] = None
+    package: str = ""                # id of the installed package it came in (script_repos.py)
 
 
 
@@ -870,6 +874,8 @@ class ScriptManager(QObject):
         migrate_old_scripts_if_needed()
         scripts_dir = get_scripts_dir()
         self.registry = []
+        # helper files that scripts imported: read them again too
+        self._forget_modules("saspro_pkg_", "saspro_user_dir_")
 
         try:
             candidates = sorted(scripts_dir.rglob("*.py"))
@@ -894,14 +900,123 @@ class ScriptManager(QObject):
                     self.registry.append(entry)
             except Exception:
                 self._log(f"[Scripts] Failed to load {path.name}:\n{traceback.format_exc()}")
+        self._load_packages()
         # what the folder watch compares against
         self._snapshot = self._folder_snapshot()
 
+    def _load_packages(self):
+        """The scripts installed from script repositories (script_repos.py)."""
+        try:
+            from setiastro.saspro.ops import script_repos
+            root = script_repos.packages_dir()
+            packages = script_repos.installed()
+        except Exception:
+            self._log(f"[Scripts] Could not list the installed script packages:\n{traceback.format_exc()}")
+            return
+        for pid, rec in packages.items():
+            for rel in rec["scripts"]:
+                try:
+                    entry = self._load_one_script(root / pid / rel, root / pid, package=rec)
+                except Exception:
+                    self._log(f"[Scripts] Failed to load {pid}/{rel}:\n{traceback.format_exc()}")
+                    continue
+                if entry is None:
+                    continue
+                # A script id is what pinned icons and workflows point at. The
+                # loose copy a package replaces shares it on purpose; another
+                # package must not take it over.
+                if any(e.package and e.script_id == entry.script_id for e in self.registry):
+                    entry.script_id = f"{pid}/{rel}"
+                self.registry.append(entry)
+
+    def loose_copies_of(self, pid: str) -> list[ScriptEntry]:
+        """Scripts in the user's own Scripts folder that package `pid` also
+        brings (same id or same name), so both would be in the menu."""
+        mine = [e for e in self.registry if e.package == pid]
+        ids = {e.script_id for e in mine}
+        names = {e.name.strip().casefold() for e in mine}
+        return [e for e in self.registry if not e.package
+                and (e.script_id in ids or e.name.strip().casefold() in names)]
+
+    # ---- helper files: "from . import helper" -------------------------------
+    # A script in a package, or in a subfolder of the Scripts folder, can import
+    # the files next to it with a relative import. Each package or subfolder is
+    # its own Python package, so two scripts can both have a helpers.py. A plain
+    # "import helpers" can't tell them apart and does not work.
+    @staticmethod
+    def _forget_modules(*prefixes: str):
+        for m in [m for m in sys.modules if m.startswith(prefixes)]:
+            sys.modules.pop(m, None)
+
+    @staticmethod
+    def _user_dir_module(path: Path, scripts_root: Path) -> tuple[str, Path] | None:
+        """(module name, folder) for a script in a subfolder of the Scripts folder."""
+        try:
+            parts = path.relative_to(scripts_root).parts
+        except ValueError:
+            return None
+        if len(parts) < 2:
+            return None
+        return "saspro_user_dir_" + hashlib.sha1(parts[0].encode("utf-8")).hexdigest()[:10], scripts_root / parts[0]
+
+    @staticmethod
+    def _make_python_package(name: str, folder: Path, run_init: bool):
+        if name in sys.modules:
+            return
+        init = folder / "__init__.py"
+        if run_init and init.is_file():
+            spec = importlib.util.spec_from_file_location(name, init, submodule_search_locations=[str(folder)])
+            mod = importlib.util.module_from_spec(spec)
+            sys.modules[name] = mod
+            try:
+                spec.loader.exec_module(mod)
+            except BaseException:
+                sys.modules.pop(name, None)
+                raise
+        else:
+            mod = types.ModuleType(name)
+            mod.__path__ = [str(folder)]
+            sys.modules[name] = mod
+
+    def _exec_in_package(self, path: Path, name: str, folder: Path, run_init: bool):
+        """Import `path` as a module of the Python package `name` (= `folder`)."""
+        self._make_python_package(name, folder, run_init)
+        here = folder
+        for sub in path.relative_to(folder).parts[:-1]:
+            here = here / sub
+            name = f"{name}.{sub.replace('.', '_')}"
+            self._make_python_package(name, here, run_init)
+        name = f"{name}.{path.stem.replace('.', '_')}"
+        spec = importlib.util.spec_from_file_location(name, path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[name] = mod
+        try:
+            spec.loader.exec_module(mod)
+        except BaseException:
+            sys.modules.pop(name, None)
+            raise
+        return mod
+
     def load_script_from_path(self, path: Path) -> ScriptEntry | None:
         scripts_root = get_scripts_dir()
+        path = Path(path)
+        try:
+            from setiastro.saspro.ops import script_repos
+            root = script_repos.packages_dir()
+            if path.is_relative_to(root):           # an installed script, open in the editor
+                pid = path.relative_to(root).parts[0]
+                rec = script_repos.installed().get(pid)
+                if rec:
+                    self._forget_modules(script_repos.script_module_name(pid))
+                    return self._load_one_script(path, root / pid, package=rec)
+        except Exception:
+            self._log(f"[Scripts] {path.name}:\n{traceback.format_exc()}")
+        own = self._user_dir_module(path, scripts_root)
+        if own:
+            self._forget_modules(own[0])
         return self._load_one_script(path, scripts_root)
 
-    def _load_one_script(self, path: Path, scripts_root: Path) -> ScriptEntry | None:
+    def _load_one_script(self, path: Path, scripts_root: Path, *, package: dict | None = None) -> ScriptEntry | None:
         """
         Load a single user script from disk.
 
@@ -910,6 +1025,9 @@ class ScriptManager(QObject):
         - Determines stable script_id (prefer SCRIPT_ID in module, else persisted id).
         - Pulls metadata: SCRIPT_NAME/GROUP/SHORTCUT.
         Group defaults to relative folder under scripts_root.
+
+        `package` is the record of the installed package the script is in
+        (script_repos.py); scripts_root is then that package's folder.
         """
         # Unique module name so reloading actually re-imports
         try:
@@ -918,11 +1036,18 @@ class ScriptManager(QObject):
             mtime_ns = 0
         module_name = f"saspro_user_script_{path.stem}_{mtime_ns}"
 
-        spec = importlib.util.spec_from_file_location(module_name, path)
-        if not spec or not spec.loader:
-            return None
+        if package is not None:
+            from setiastro.saspro.ops.script_repos import script_module_name
+            in_package = script_module_name(package["id"]), scripts_root
+        else:
+            in_package = self._user_dir_module(path, scripts_root)
 
-        mod = importlib.util.module_from_spec(spec)
+        mod = None
+        if in_package is None:
+            spec = importlib.util.spec_from_file_location(module_name, path)
+            if not spec or not spec.loader:
+                return None
+            mod = importlib.util.module_from_spec(spec)
 
         # Import module first (so SCRIPT_ID / metadata exists).
         # A script that calls sys.exit()/exit() at import ("PyTorch is not
@@ -931,7 +1056,10 @@ class ScriptManager(QObject):
         # that closed SASpro before it ever appeared. Skip it like any other
         # script that fails to import.
         try:
-            spec.loader.exec_module(mod)  # type: ignore
+            if in_package is None:
+                spec.loader.exec_module(mod)  # type: ignore
+            else:
+                mod = self._exec_in_package(path, *in_package, run_init=package is not None)
         except SystemExit as e:
             self._log(f"[Scripts] {path.name} called sys.exit({e.code!r}) while loading; "
                       f"skipped. A script must not exit when it is imported.")
@@ -966,11 +1094,19 @@ class ScriptManager(QObject):
                 group = "" if str(rel_parent) in ("", ".") else rel_parent.as_posix()
             except Exception:
                 group = ""
+            if package is not None:
+                # several scripts in one package share a submenu named after it
+                group = str(package.get("name") or "") if len(package["scripts"]) > 1 else ""
 
         shortcut = _pick("SCRIPT_SHORTCUT", "script_shortcut", default=None)
 
         # Stable script id (prefer explicit SCRIPT_ID; else persisted by rel-path)
-        script_id = self._script_id_for_path(path, scripts_root, mod)
+        if package is not None:
+            sid = _pick("SCRIPT_ID", "script_id")
+            script_id = (sid.strip() if isinstance(sid, str) and sid.strip() else
+                         f"{package['id']}/{path.relative_to(scripts_root).as_posix()}")
+        else:
+            script_id = self._script_id_for_path(path, scripts_root, mod)
 
         entry = ScriptEntry(
             script_id=str(script_id),
@@ -980,6 +1116,7 @@ class ScriptManager(QObject):
             shortcut=str(shortcut) if shortcut else None,
             module=mod,
             run=run_func,
+            package=str(package["id"]) if package is not None else "",
         )
         return entry
 
@@ -992,7 +1129,8 @@ class ScriptManager(QObject):
 
         Expects base actions already created on app window:
         act_script_editor, act_open_scripts_folder, act_reload_scripts, act_create_sample_script
-        (optionally) act_open_user_scripts_github, act_open_scripts_discord
+        (optionally) act_script_repositories, act_publish_scripts,
+        act_open_user_scripts_github, act_open_scripts_discord
 
         Integrates scripts into ShortcutManager using command ids:
         "script:<script_id>"
@@ -1008,8 +1146,12 @@ class ScriptManager(QObject):
         # --- fixed top actions ---
         if getattr(self.app, "act_add_script", None):
             menu_scripts.addAction(self.app.act_add_script)
+        if getattr(self.app, "act_script_repositories", None):
+            menu_scripts.addAction(self.app.act_script_repositories)
         if getattr(self.app, "act_script_editor", None):
             menu_scripts.addAction(self.app.act_script_editor)
+        if getattr(self.app, "act_publish_scripts", None):
+            menu_scripts.addAction(self.app.act_publish_scripts)
         menu_scripts.addSeparator()
 
         if getattr(self.app, "act_open_user_scripts_github", None):
@@ -1177,12 +1319,14 @@ class ScriptManager(QObject):
                 except Exception:
                     lineno = None
                 from setiastro.saspro.widgets.action_prompt import Action, ask_action
+                detail = (self.tr("Opens {0} at line {1}, where it failed.").format(
+                              entry.path.name, lineno) if lineno else
+                          self.tr("Opens {0}, to fix it.").format(entry.path.name))
+                if entry.package:
+                    detail += " " + self.tr("The script's next update replaces anything you change.")
                 ask_action(self.app, self.tr("Script Error"),
                            self.tr("{0} failed:\n\n{1}").format(entry.name, e), [
-                    Action("edit", self.tr("Open in Script Editor"), "recommended",
-                           (self.tr("Opens {0} at line {1}, where it failed.").format(
-                                entry.path.name, lineno) if lineno else
-                            self.tr("Opens {0}, to fix it.").format(entry.path.name)),
+                    Action("edit", self.tr("Open in Script Editor"), "recommended", detail,
                            run=lambda: self._open_in_editor(entry.path, lineno)),
                 ], details=tb, icon="error", cancel_label=self.tr("Close"))
             except Exception:
@@ -1225,6 +1369,31 @@ class ScriptManager(QObject):
                     os.system(f'xdg-open "{folder}"')
             except Exception:
                 self._log(f"[Scripts] Couldn't open scripts folder: {folder}")
+
+    # ---- script repositories: install, update, publish (script_repos.py) ----
+    def _show_tool_window(self, attr: str, make):
+        """One of each window; asking again brings it forward."""
+        win = getattr(self, attr, None)
+        try:
+            if win is not None and win.isVisible():
+                win.raise_()
+                win.activateWindow()
+                return win
+        except RuntimeError:                        # closed and deleted meanwhile
+            pass
+        win = make()
+        win.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        setattr(self, attr, win)
+        win.show()
+        return win
+
+    def open_repositories(self):
+        from setiastro.saspro.ops.script_repos_dialog import ScriptRepositoriesDialog
+        return self._show_tool_window("_repos_window", lambda: ScriptRepositoriesDialog(self, self.app))
+
+    def open_publisher(self):
+        from setiastro.saspro.ops.script_repos_dialog import PublishScriptsDialog
+        return self._show_tool_window("_publish_window", lambda: PublishScriptsDialog(self, self.app))
 
     # ---- adding scripts: Scripts > Add Script..., or a .py dropped on SASpro ----
     @staticmethod

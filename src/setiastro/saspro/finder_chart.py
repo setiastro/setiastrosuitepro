@@ -186,7 +186,9 @@ def get_doc_wcs_from_metadata(meta: dict) -> WCS | None:
         w2 = WCS(hdr, relax=True)
         return w2.celestial if getattr(w2, "celestial", None) is not None else w2
     except Exception:
-        return None
+        # astropy refuses distortion terms (SIP) in the header of a colour image (3 axes)
+        from setiastro.saspro.subwindow import build_celestial_wcs
+        return build_celestial_wcs(hdr)
 
 @dataclass
 class FinderChartRequest:

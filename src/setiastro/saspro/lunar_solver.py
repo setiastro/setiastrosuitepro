@@ -1403,8 +1403,8 @@ def _opt_str(g, key) -> str:
 # what a save writes when it is a fits.Header), fits_header (as loaded from a
 # FITS / TIFF / PNG / JPEG file) or an XISF property dict. The LUN* cards go
 # where a save reads them, so FITS keeps them natively and TIFF / PNG / JPEG /
-# XISF in their embedded header (WebP drops metadata); the reader looks in the
-# same order.
+# WebP / JPEG XL / XISF in their embedded header; the reader looks in the same
+# order.
 
 def _card_text(v):
     if isinstance(v, str):

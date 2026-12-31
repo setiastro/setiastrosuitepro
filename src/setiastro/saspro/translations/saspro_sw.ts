@@ -5431,6 +5431,26 @@ Funga baadhi ya picha kisha ujaribu tena.</translation>
       <source>Keep Going</source>
       <translation>Endelea</translation>
     </message>
+    <message>
+      <source>JPEG XL (.jxl)</source>
+      <translation>JPEG XL (.jxl)</translation>
+    </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>Chapisha Hati...</translation>
+    </message>
+    <message>
+      <source>Script Repositories...</source>
+      <translation>Hazina za Hati...</translation>
+    </message>
+    <message>
+      <source>Install scripts from their creators' repositories and keep them up to date</source>
+      <translation>Sakinisha hati kutoka kwenye hazina za watayarishi wake na uendelee kuzisasisha</translation>
+    </message>
+    <message>
+      <source>Make the zip and the .sri file that let other people install and update your script</source>
+      <translation>Unda zip na faili la .sri zinazowawezesha watu wengine kusakinisha na kusasisha hati yako</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -15282,6 +15302,10 @@ Lite: modeli ndogo na ya haraka zaidi kwa kompyuta za polepole (karibu mara mbil
     <message>
       <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
       <translation>Nguvu ya kunoa: 1 = ondoa ukungu wote, thamani ndogo = mtandao unaondoa ukungu kidogo zaidi, 0 = hakuna mabadiliko.</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>Linda galaksi zilizo kwenye katalogi</translation>
     </message>
   </context>
   <context>
@@ -39667,6 +39691,172 @@ Linganisha takwimu: stretch nzima hukokotolewa ili maeneo meusi, ya kati na anga
       <source>Choose a view</source>
       <translation>Chagua mwonekano</translation>
     </message>
+    <message>
+      <source>Stretch</source>
+      <translation>Stretch</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>Median lengwa</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>Stretch + Linganisha mandharinyuma</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>Linganisha na picha ya marejeo</translation>
+    </message>
+    <message>
+      <source>With your own settings</source>
+      <translation>Kwa mipangilio yako mwenyewe</translation>
+    </message>
+    <message>
+      <source>Stretches the image with the settings below.</source>
+      <translation>Hufanya stretch ya picha kwa mipangilio iliyo hapa chini.</translation>
+    </message>
+    <message>
+      <source>Your settings, a reference's sky</source>
+      <translation>Mipangilio yako, anga la marejeo</translation>
+    </message>
+    <message>
+      <source>Stretches with your settings, then moves the sky exactly onto the sky of another open view, for example O III next to Ha. Highlights stay where your stretch put them.</source>
+      <translation>Hufanya stretch kwa mipangilio yako, kisha husogeza anga hadi lilingane sawasawa na anga la mwonekano mwingine ulio wazi, kwa mfano O III kando ya Ha. Maeneo angavu hubaki pale stretch yako ilipoyaweka.</translation>
+    </message>
+    <message>
+      <source>Everything from a reference</source>
+      <translation>Kila kitu kutoka kwenye marejeo</translation>
+    </message>
+    <message>
+      <source>Works the whole stretch out from another open view that is already stretched, so that dark, middle and bright areas come out like the reference's. Your settings are not used.</source>
+      <translation>Hukokotoa stretch nzima kutoka kwenye mwonekano mwingine ulio wazi ambao tayari umefanyiwa stretch, ili maeneo ya giza, ya kati na angavu yatoke kama ya marejeo. Mipangilio yako haitumiki.</translation>
+    </message>
+    <message>
+      <source>Reference image</source>
+      <translation>Picha ya marejeo</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas (σ).
+Lower cuts more: darker background and more contrast, but faint dust can be lost.
+Higher cuts less: faint background is kept, but the image can look gray.
+Tip: start around 2.7–5.0 depending on gradient and noise.</source>
+      <translation>Umbali chini ya katikati ya mandharinyuma ambapo picha hukatwa kuwa nyeusi, kwa sigma za kelele (σ).
+Chini hukata zaidi: mandharinyuma nyeusi zaidi na utofautishaji zaidi, lakini vumbi hafifu linaweza kupotea.
+Juu hukata kidogo: mandharinyuma hafifu hubaki, lakini picha inaweza kuonekana ya kijivu.
+Kidokezo: anza karibu 2.7–5.0 kulingana na gradient na kelele.</translation>
+    </message>
+    <message>
+      <source>No black clipping</source>
+      <translation>Bila black clip</translation>
+    </message>
+    <message>
+      <source>Uses the darkest pixel as the black point, so nothing is cut to black (the old Statistical Stretch behavior). Faint background is kept, but the image can look flat and hazy.</source>
+      <translation>Hutumia pixel yenye giza zaidi kama black point, kwa hiyo hakuna kinachokatwa kuwa nyeusi (tabia ya Statistical Stretch ya zamani). Mandharinyuma hafifu hubaki, lakini picha inaweza kuonekana bapa na yenye ukungu.</translation>
+    </message>
+    <message>
+      <source>Presets</source>
+      <translation>Presets</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>Mwangaza</translation>
+    </message>
+    <message>
+      <source>Black point σ</source>
+      <translation>Black point σ</translation>
+    </message>
+    <message>
+      <source>Color</source>
+      <translation>Rangi</translation>
+    </message>
+    <message>
+      <source>Mode</source>
+      <translation>Hali</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>Mchanganyiko</translation>
+    </message>
+    <message>
+      <source>Finishing touches</source>
+      <translation>Marekebisho ya mwisho</translation>
+    </message>
+    <message>
+      <source>Amount</source>
+      <translation>Kiasi</translation>
+    </message>
+    <message>
+      <source>Knee</source>
+      <translation>Goti</translation>
+    </message>
+    <message>
+      <source>Strength</source>
+      <translation>Nguvu</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference, so there is nothing to set.</source>
+      <translation>Kila kitu hutoka kwenye marejeo, kwa hiyo hakuna cha kuweka.</translation>
+    </message>
+    <message>
+      <source>The sky stays brighter than the reference's: any darker and its noise would turn black. Stretch + Match Background puts it on the reference exactly.</source>
+      <translation>Anga hubaki angavu kuliko la marejeo: likiwa jeusi zaidi, kelele yake ingegeuka nyeusi kabisa. "Stretch + Linganisha mandharinyuma" huliweka sawasawa kwenye marejeo.</translation>
+    </message>
+    <message>
+      <source>Waiting for a reference.</source>
+      <translation>Inasubiri marejeo.</translation>
+    </message>
+    <message>
+      <source>The curve and the numbers come with the preview.</source>
+      <translation>Mkunjo na namba huja pamoja na muhtasari.</translation>
+    </message>
+    <message>
+      <source>Click Preview to see the curve and the numbers.</source>
+      <translation>Bofya Muhtasari ili kuona mkunjo na namba.</translation>
+    </message>
+    <message>
+      <source>Stored {0}</source>
+      <translation>Iliyohifadhiwa {0}</translation>
+    </message>
+    <message>
+      <source>Target median {0:.3f}</source>
+      <translation>Median lengwa {0:.3f}</translation>
+    </message>
+    <message>
+      <source>no black clipping</source>
+      <translation>bila black clip</translation>
+    </message>
+    <message>
+      <source>black point {0:.2f} σ</source>
+      <translation>black point {0:.2f} σ</translation>
+    </message>
+    <message>
+      <source>luminance-only ({0}, {1:.2f})</source>
+      <translation>luminance pekee ({0}, {1:.2f})</translation>
+    </message>
+    <message>
+      <source>linked</source>
+      <translation>zimeunganishwa</translation>
+    </message>
+    <message>
+      <source>HDR {0:.2f}</source>
+      <translation>HDR {0:.2f}</translation>
+    </message>
+    <message>
+      <source>curves {0:.2f}</source>
+      <translation>curves {0:.2f}</translation>
+    </message>
+    <message>
+      <source>normalized</source>
+      <translation>imenormalizwa</translation>
+    </message>
+    <message>
+      <source>Nothing is cut to black.</source>
+      <translation>Hakuna kinachokatwa kuwa nyeusi.</translation>
+    </message>
+    <message>
+      <source>{0}% of the pixels turn black.</source>
+      <translation>{0}% ya pixel huwa nyeusi.</translation>
+    </message>
   </context>
   <context>
     <name>StatisticsDialog</name>
@@ -46064,6 +46254,42 @@ Utafutaji wa minor-body, utafutaji wa kina wa VizieR na uongezaji wa Gaia ya nda
       <source>White dwarfs</source>
       <translation>Vibete weupe</translation>
     </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>Sahihisha kwa Vumbi</translation>
+    </message>
+    <message>
+      <source>Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.</source>
+      <translation>Makadirio ya vumbi ya Gaia hayakuweza kupatikana kutoka kumbukumbu ya Gaia ya ESA. Huenda ina shughuli nyingi au haipatikani, au hakuna muunganisho wa intaneti.</translation>
+    </message>
+    <message>
+      <source>Draw Without It</source>
+      <translation>Chora Bila Kusahihisha</translation>
+    </message>
+    <message>
+      <source>Draws the stars as observed, dust included.</source>
+      <translation>Huchora nyota kama zilivyoonekana, pamoja na vumbi.</translation>
+    </message>
+    <message>
+      <source>Asks the archive once more.</source>
+      <translation>Huuliza kumbukumbu mara nyingine.</translation>
+    </message>
+    <message>
+      <source>Corrected for dust ({0})</source>
+      <translation>Zimesahihishwa kwa vumbi ({0})</translation>
+    </message>
+    <message>
+      <source>No dust estimate, as observed ({0})</source>
+      <translation>Hakuna makadirio ya vumbi, kama zilivyoonekana ({0})</translation>
+    </message>
+    <message>
+      <source>{0} corrected for dust</source>
+      <translation>{0} zimesahihishwa kwa vumbi</translation>
+    </message>
+    <message>
+      <source>Not corrected for dust</source>
+      <translation>Hazijasahihishwa kwa vumbi</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -52075,6 +52301,10 @@ Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>AI ya Mono kwa kila chaneli: modeli ya mono kwenye R, G na B (mizunguko mitatu, polepole zaidi). Mseto: mwangaza wa modeli ya mono pamoja na rangi ya modeli ya rangi (mizunguko miwili; mitatu kwa AI5). AI ya Rangi pekee: modeli ya rangi mara moja (haraka zaidi).</translation>
     </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>Linda galaksi zilizo kwenye katalogi</translation>
+    </message>
   </context>
   <context>
     <name>Debayer</name>
@@ -53924,6 +54154,26 @@ Kama faili chanzo: chini kwenda juu picha ikitoka kwenye FITS ya chini kwenda ju
     <message>
       <source>Length of the longer side in pixels, e.g. 2048 or 4096 for sharing online.</source>
       <translation>Urefu wa upande mrefu kwa pixel, k.m. 2048 au 4096 kwa kushiriki mtandaoni.</translation>
+    </message>
+    <message>
+      <source>JPEG XL options</source>
+      <translation>Chaguo za JPEG XL</translation>
+    </message>
+    <message>
+      <source>Lossless</source>
+      <translation>Bila upotevu</translation>
+    </message>
+    <message>
+      <source>Lossy (much smaller)</source>
+      <translation>Yenye upotevu (ndogo zaidi sana)</translation>
+    </message>
+    <message>
+      <source>Lossless keeps every pixel value at the chosen bit depth. Lossy makes a much smaller file for sharing a finished image; the open image is not changed.</source>
+      <translation>Bila upotevu huhifadhi thamani ya kila pikseli kwa kina cha biti kilichochaguliwa. Yenye upotevu hutengeneza faili ndogo zaidi sana kwa kushiriki picha iliyokamilika; picha iliyo wazi haibadilishwi.</translation>
+    </message>
+    <message>
+      <source>For lossy files. Higher keeps more detail and makes a larger file. 90 to 95 is typical for sharing finished images.</source>
+      <translation>Kwa faili zenye upotevu. Juu zaidi huhifadhi undani zaidi na hutengeneza faili kubwa zaidi. 90 hadi 95 ni kawaida kwa kushiriki picha zilizokamilika.</translation>
     </message>
   </context>
   <context>
@@ -58082,6 +58332,14 @@ Inahitaji maktaba ya spectra ya Gaia XP iwe imesakinishwa.</translation>
       <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
       <translation>Weka alama kwa spectral outliers (umbo la spectrum halilingani na rangi)</translation>
     </message>
+    <message>
+      <source>Correct for dust (Gaia's estimates, looked up online)</source>
+      <translation>Sahihisha kwa vumbi (makadirio ya Gaia, hutafutwa mtandaoni)</translation>
+    </message>
+    <message>
+      <source>Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.</source>
+      <translation>Vumbi kati yetu na nyota huifanya ififie na iwe nyekundu zaidi. Rudisha kila nyota mahali ambapo ingekuwa bila vumbi, kwa kutumia makadirio ya Gaia ya nyota hiyo kutoka kumbukumbu ya Gaia ya ESA (nafasi za nyota angani pekee ndizo hutumwa). Nyota isiyo na makadirio hubaki ilipo, ikichorwa kama duara tupu. Imezimwa: nyota kama zilivyoonekana.</translation>
+    </message>
   </context>
   <context>
     <name>HaloBGonDialogPro</name>
@@ -58573,6 +58831,14 @@ Idondoshe moja kwa moja kwenye picha kuitumia bila dirisha.</translation>
     <message>
       <source>Preferences</source>
       <translation>Mapendeleo</translation>
+    </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>Hazina za Hati</translation>
+    </message>
+    <message>
+      <source>Publishing Scripts (.sri Files)</source>
+      <translation>Kuchapisha Hati (Faili za .sri)</translation>
     </message>
   </context>
   <context>
@@ -69585,6 +69851,10 @@ Ikiondolewa alama: onyesha palette asili (isiyorekebishwa).</translation>
       <source>In the Perfect Palette Picker window, load at least two of Ha, OIII and SII (or one OSC image) and click Create Palettes. Then click a thumbnail here to build that palette full size in the main preview.</source>
       <translation>Katika dirisha la Perfect Palette Picker, pakia angalau mbili kati ya Ha, OIII na SII (au picha moja ya OSC) na ubofye Unda Palette. Kisha bofya picha ndogo hapa ili kujenga paleti hiyo kwa ukubwa kamili kwenye muhtasari mkuu.</translation>
     </message>
+    <message>
+      <source>Every palette of the loaded images. Click one to see it full size in the Perfect Palette Picker window. It takes at least two of Ha, OIII and SII, or one dual-band color image.</source>
+      <translation>Kila paleti ya picha zilizopakiwa. Bofya moja ili kuiona kwa ukubwa kamili katika dirisha la Perfect Palette Picker. Zinahitajika angalau mbili kati ya Ha, OIII na SII, au picha moja ya rangi ya dual-band.</translation>
+    </message>
   </context>
   <context>
     <name>PanelTable</name>
@@ -70111,6 +70381,154 @@ Muhtasari wa skrini unabaki umefanyiwa stretch ili uone unachofanya.</translatio
     <message>
       <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
       <translation>Weka kila paleti kando kwa kando katika gridi moja isiyo na mipaka, kila moja ikiwa na jina lake, kwa ukubwa wa kuchapisha (8 × 10 in hadi 20 × 30 in) au wa skrini, na uifungue kama picha mpya.</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>Picha</translation>
+    </message>
+    <message>
+      <source>The mono Ha (hydrogen-alpha) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>Picha ya mono ya Ha (hydrogen-alpha). Mbili zozote kati ya Ha, OIII na SII zinatosha.</translation>
+    </message>
+    <message>
+      <source>The mono OIII (oxygen) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>Picha ya mono ya OIII (oksijeni). Mbili zozote kati ya Ha, OIII na SII zinatosha.</translation>
+    </message>
+    <message>
+      <source>The mono SII (sulfur) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>Picha ya mono ya SII (salfa). Mbili zozote kati ya Ha, OIII na SII zinatosha.</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through a Ha/OIII dual-band filter. Red is used as Ha, the green-blue average as OIII; a mono Ha or OIII chosen above is averaged in 50/50.</source>
+      <translation>Picha ya rangi (OSC) iliyopigwa kupitia kichujio cha dual-band cha Ha/OIII. Nyekundu hutumika kama Ha, wastani wa kijani-bluu kama OIII; Ha au OIII ya mono iliyochaguliwa hapo juu huchanganywa 50/50.</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through an SII/OIII dual-band filter. Red is used as SII, the green-blue average as OIII; a mono SII or OIII chosen above is averaged in 50/50.</source>
+      <translation>Picha ya rangi (OSC) iliyopigwa kupitia kichujio cha dual-band cha SII/OIII. Nyekundu hutumika kama SII, wastani wa kijani-bluu kama OIII; SII au OIII ya mono iliyochaguliwa hapo juu huchanganywa 50/50.</translation>
+    </message>
+    <message>
+      <source>Color camera with a dual-band filter:</source>
+      <translation>Kamera ya rangi yenye kichujio cha dual-band:</translation>
+    </message>
+    <message>
+      <source>Reload from Views</source>
+      <translation>Pakia upya kutoka mionekano</translation>
+    </message>
+    <message>
+      <source>Reads the chosen views again, for example after you changed one, and looks for Ha, OIII and SII among the open views for the slots that are empty.</source>
+      <translation>Husoma tena mionekano iliyochaguliwa, kwa mfano baada ya kubadilisha mmoja wao, na hutafuta Ha, OIII na SII kati ya mionekano iliyo wazi kwa nafasi zilizo tupu.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Futa</translation>
+    </message>
+    <message>
+      <source>Unload all images and clear the thumbnails and preview.</source>
+      <translation>Ondoa picha zote zilizopakiwa na ufute picha ndogo na muhtasari.</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>Stretch</translation>
+    </message>
+    <message>
+      <source>Linear images: stretch them first</source>
+      <translation>Picha za linear: zifanyie stretch kwanza</translation>
+    </message>
+    <message>
+      <source>On for unstretched stacks: one line is stretched, and the others are matched to it, so their skies and brightness agree. Off for images you have already stretched. It is set by itself from the images you load, until you change it.</source>
+      <translation>Iwashe kwa stacks zisizofanyiwa stretch: mstari mmoja hufanyiwa stretch, na mingine hulinganishwa nao, ili anga na mwangaza wake vilingane. Izime kwa picha ambazo tayari umezifanyia stretch. Hujiweka yenyewe kulingana na picha unazopakia, hadi uibadilishe.</translation>
+    </message>
+    <message>
+      <source>Ha (automatic)</source>
+      <translation>Ha (kiotomatiki)</translation>
+    </message>
+    <message>
+      <source>The line that gets the normal statistical stretch (target median 0.25). The others are stretched to match it, as Statistical Stretch does with Match to Reference Image. Automatic takes Ha, or OIII when there is no Ha. Choose the line with the strongest signal.</source>
+      <translation>Mstari unaopata statistical stretch ya kawaida (median lengwa 0.25). Mingine hufanyiwa stretch ili ilingane nao, kama Statistical Stretch inavyofanya kwa "Linganisha na picha ya marejeo". Chaguo la kiotomatiki huchukua Ha, au OIII ikiwa hakuna Ha. Chagua mstari wenye ishara yenye nguvu zaidi.</translation>
+    </message>
+    <message>
+      <source>Match the others to</source>
+      <translation>Linganisha mingine na</translation>
+    </message>
+    <message>
+      <source>New view</source>
+      <translation>Mwonekano mpya</translation>
+    </message>
+    <message>
+      <source>Balance the lines before pushing</source>
+      <translation>Sawazisha mistari kabla ya kutuma</translation>
+    </message>
+    <message>
+      <source>Make it linear again</source>
+      <translation>Irudishe kuwa linear</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>Median lengwa</translation>
+    </message>
+    <message>
+      <source>Open the palette shown in the preview as a new image window (through the balancing dialog when that option is ticked).</source>
+      <translation>Fungua paleti inayoonyeshwa kwenye muhtasari kama dirisha jipya la picha (kupitia dirisha la kusawazisha chaguo hilo likiwa limewekwa alama).</translation>
+    </message>
+    <message>
+      <source>Choose at least two of Ha, OIII and SII, or one dual-band color image: open the list and pick an open view, or a file.</source>
+      <translation>Chagua angalau mbili kati ya Ha, OIII na SII, au picha moja ya rangi ya dual-band: fungua orodha na uchague mwonekano ulio wazi, au faili.</translation>
+    </message>
+    <message>
+      <source>The palettes are still being built…</source>
+      <translation>Paleti bado zinajengwa…</translation>
+    </message>
+    <message>
+      <source>Choose your Ha, OIII and SII images on the left.</source>
+      <translation>Chagua picha zako za Ha, OIII na SII upande wa kushoto.</translation>
+    </message>
+    <message>
+      <source>Click a palette in the Palette Gallery to see it here.</source>
+      <translation>Bofya paleti katika Matunzio ya Palette ili kuiona hapa.</translation>
+    </message>
+    <message>
+      <source>{0}: looks stretched already.</source>
+      <translation>{0}: inaonekana stretch tayari imefanyika.</translation>
+    </message>
+    <message>
+      <source>{0}: looks linear, so it will be dark unless you tick this.</source>
+      <translation>{0}: inaonekana ni linear, kwa hiyo matokeo yatakuwa na giza usipoweka alama hapa.</translation>
+    </message>
+    <message>
+      <source>{0} matched to {1}.</source>
+      <translation>{0}: imelinganishwa na {1}.</translation>
+    </message>
+    <message>
+      <source>{0}: could not be matched, so it was stretched on its own.</source>
+      <translation>{0}: kulinganisha hakukuwezekana, kwa hiyo stretch imefanywa peke yake.</translation>
+    </message>
+    <message>
+      <source>— none —</source>
+      <translation>— hakuna —</translation>
+    </message>
+    <message>
+      <source>{0} (closed)</source>
+      <translation>{0} (umefungwa)</translation>
+    </message>
+    <message>
+      <source>From a file…</source>
+      <translation>Kutoka faili…</translation>
+    </message>
+    <message>
+      <source>No open view names Ha, OIII or SII in its FILTER keyword or its name. Pick them from the lists.</source>
+      <translation>Hakuna mwonekano ulio wazi unaotaja Ha, OIII au SII katika neno lake msingi la FILTER au katika jina lake. Zichague kutoka kwenye orodha.</translation>
+    </message>
+    <message>
+      <source>Stretching the images…</source>
+      <translation>Inafanya stretch ya picha…</translation>
+    </message>
+    <message>
+      <source>Could not stretch the images: {0}</source>
+      <translation>Haikuweza kufanya stretch ya picha: {0}</translation>
+    </message>
+    <message>
+      <source>Hide Palette Gallery</source>
+      <translation>Ficha Matunzio ya Palette</translation>
     </message>
   </context>
   <context>
@@ -74347,6 +74765,14 @@ Hapana: picha huenda kwa StarNet kama ilivyo.</translation>
       <source>removing stars</source>
       <translation>inaondoa nyota</translation>
     </message>
+    <message>
+      <source>protecting galaxies</source>
+      <translation>inalinda galaksi</translation>
+    </message>
+    <message>
+      <source>Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.</source>
+      <translation>Huzuia galaksi ndogo zisiondolewe kana kwamba ni nyota. HyperLEDA, katalogi ya galaksi, huonyesha zipi ni galaksi, kwa hiyo picha lazima iwe imetatuliwa kwa plate solve. Orodha hupakuliwa pamoja na modeli za AI. Bila suluhisho la plate solve, Dark Star hufanya kazi bila ulinzi huu na husema hivyo kwenye kumbukumbu.</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -74624,6 +75050,10 @@ Endesha zana shirikishi ya SyQon mara moja ili kuisakinisha.</translation>
     <message>
       <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
       <translation>Huendesha Dark Star kwa modeli za Cosmic Clarity 5. Inahitaji leseni na modeli za AI5 kwenye kompyuta hii. AI5 huweka ukubwa wake wa kigae, kwa hivyo Hatua (stride) haitumiki.</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>Linda galaksi zilizo kwenye katalogi</translation>
     </message>
   </context>
   <context>
@@ -81057,6 +81487,10 @@ Zilikuwepo tayari:
     <message>
       <source>{0}: {1}</source>
       <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>The script's next update replaces anything you change.</source>
+      <translation>Sasisho linalofuata la hati litafuta mabadiliko yoyote utakayofanya.</translation>
     </message>
   </context>
   <context>
@@ -87518,6 +87952,58 @@ nyingine zinaendelea kukamilika. Ongeza kwa fremu kubwa sana
     <message>
       <source>Open the notes for the latest release on GitHub, in your web browser.</source>
       <translation>Fungua maelezo ya toleo la hivi karibuni kwenye GitHub, katika kivinjari chako.</translation>
+    </message>
+    <message>
+      <source>Select {0}</source>
+      <translation>Chagua {0}</translation>
+    </message>
+    <message>
+      <source>Select it, to open it together with others</source>
+      <translation>Ichague, ili uifungue pamoja na nyingine</translation>
+    </message>
+    <message>
+      <source>{0}+click to pick several</source>
+      <translation>{0}+bofya ili kuchagua kadhaa</translation>
+    </message>
+    <message>
+      <source>Open Selected</source>
+      <translation>Fungua Zilizochaguliwa</translation>
+    </message>
+    <message>
+      <source>Open the selected images, each in its own window.</source>
+      <translation>Fungua picha zilizochaguliwa, kila moja katika dirisha lake.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Futa</translation>
+    </message>
+    <message>
+      <source>Deselect them all.</source>
+      <translation>Ondoa uteuzi wa zote.</translation>
+    </message>
+    <message>
+      <source>{0} selected</source>
+      <translation>{0} zimechaguliwa</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>Fungua</translation>
+    </message>
+    <message>
+      <source>Deselect</source>
+      <translation>Ondoa uteuzi</translation>
+    </message>
+    <message>
+      <source>Select</source>
+      <translation>Chagua</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>Chagua Zote</translation>
+    </message>
+    <message>
+      <source>Clear Selection</source>
+      <translation>Futa Uteuzi</translation>
     </message>
   </context>
   <context>
@@ -97678,6 +98164,10 @@ Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
 
 Kidokezo: sakinisha FFmpeg au endesha `pip install imageio[ffmpeg]`.</translation>
     </message>
+    <message>
+      <source>Placing the stars in depth…</source>
+      <translation>Inapanga nyota kwa kina…</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -98247,6 +98737,10 @@ Faili {2}/{3} zilikamilika kabla ya kushindwa.</translation>
     <message>
       <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
       <translation>Hulainisha kidogo viini vya nyota, huzichora kwa 2× kisha hupunguza kwa wastani wa eneo. Hupunguza kumetameta kwa fremu hadi fremu kunakotokana na sampuli upya ya bilinear ya nyota ndogo kuliko pikseli. Nyota laini kidogo; ondoa alama kwa nyota kali zaidi zinazometameta zaidi.</translation>
+    </message>
+    <message>
+      <source>Zoom at the last frame. Give the stars layer less zoom than the starless layer (for example 3.5 against 6) and the stars appear to drift behind the nebula. With Star Depth on, use the same zoom for both: stars at your subject's distance then stay on it.</source>
+      <translation>Ukuzaji katika fremu ya mwisho. Lipe tabaka la nyota ukuzaji mdogo kuliko tabaka lisilo na nyota (kwa mfano 3.5 dhidi ya 6) na nyota huonekana kuteleza nyuma ya nebula. Kina cha Nyota kikiwa kimewashwa, tumia ukuzaji uleule kwa tabaka zote mbili: hapo nyota zilizo katika umbali wa kitu chako kikuu hubaki mahali pake juu ya kitu hicho.</translation>
     </message>
   </context>
   <context>
@@ -100437,6 +100931,30 @@ zilizogunduliwa</translation>
     <message>
       <source>Reference view:</source>
       <translation>Mwonekano wa marejeo:</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>Stretch</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas. Lower cuts more (darker background, more contrast) but can lose faint dust; higher keeps faint background but can leave the image gray.</source>
+      <translation>Umbali chini ya katikati ya mandharinyuma ambapo picha hukatwa kuwa nyeusi, kwa sigma za kelele. Chini hukata zaidi (mandharinyuma nyeusi zaidi, utofautishaji zaidi) lakini inaweza kupoteza vumbi hafifu; juu hubakiza mandharinyuma hafifu lakini inaweza kuacha picha ikiwa kijivu.</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>Stretch + Linganisha mandharinyuma</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>Linganisha na picha ya marejeo</translation>
+    </message>
+    <message>
+      <source>Stretch: the settings here. Stretch + Match Background: the settings here, then the sky is moved onto the reference's sky. Match to Reference Image: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).</source>
+      <translation>Stretch: mipangilio ya hapa. Stretch + Linganisha mandharinyuma: mipangilio ya hapa, kisha anga husogezwa hadi anga la marejeo. Linganisha na picha ya marejeo: stretch nzima hutoka kwenye marejeo; kati ya mipangilio ya hapa ni "Chaneli za RGB zilizounganishwa" pekee inayotumika, kwa picha za rangi (ikiwa imewashwa: picha hubaki na rangi zake).</translation>
+    </message>
+    <message>
+      <source>What to do:</source>
+      <translation>Cha kufanya:</translation>
     </message>
   </context>
   <context>
@@ -106786,6 +107304,10 @@ nyota inayopiga, wa chini kabisa kwa eclipsing binary).</translation>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>Kolaji ({0} × {1} px) imefunguliwa kama picha mpya.</translation>
     </message>
+    <message>
+      <source>Layout preview, made from the Palette Gallery's thumbnails; the collage itself is built from the full-resolution palettes.</source>
+      <translation>Muhtasari wa mpangilio, uliotengenezwa kutoka kwa picha ndogo za Matunzio ya Palette; kolaji yenyewe hujengwa kutoka kwa paleti za resolution kamili.</translation>
+    </message>
   </context>
   <context>
     <name>StackingPreRun</name>
@@ -110196,6 +110718,18 @@ Ili kutumia CPU badala yake, fungua Mipangilio &gt; Mapendeleo, weka Upendeleo c
       <source>{0} of {1} files are missing.</source>
       <translation>Faili {0} kati ya {1} zinakosekana.</translation>
     </message>
+    <message>
+      <source>Scripts</source>
+      <translation>Hati</translation>
+    </message>
+    <message>
+      <source>New versions: {0}.</source>
+      <translation>Matoleo mapya: {0}.</translation>
+    </message>
+    <message>
+      <source>These have something new to download:</source>
+      <translation>Hizi zina kitu kipya cha kupakua:</translation>
+    </message>
   </context>
   <context>
     <name>DockTitleButtons</name>
@@ -110831,6 +111365,1195 @@ Flux sawa kwa kila mstari — flux sawa ya mstari wa utoaji kupitia kila kichuji
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>Hifadhi mchoro kama PNG ya dpi 300, au kama PDF au SVG ya vekta.</translation>
+    </message>
+    <message>
+      <source>Looking up Gaia's dust estimates…</source>
+      <translation>Inatafuta makadirio ya vumbi ya Gaia…</translation>
+    </message>
+    <message>
+      <source>Skip</source>
+      <translation>Ruka</translation>
+    </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>Sahihisha kwa Vumbi</translation>
+    </message>
+  </context>
+  <context>
+    <name>_StarDepthBox</name>
+    <message>
+      <source>Star Depth</source>
+      <translation>Kina cha Nyota</translation>
+    </message>
+    <message>
+      <source>Distances:</source>
+      <translation>Umbali:</translation>
+    </message>
+    <message>
+      <source>Gaia (real)</source>
+      <translation>Gaia (halisi)</translation>
+    </message>
+    <message>
+      <source>Random</source>
+      <translation>Nasibu</translation>
+    </message>
+    <message>
+      <source>Off (one flat layer)</source>
+      <translation>Imezimwa (tabaka moja bapa)</translation>
+    </message>
+    <message>
+      <source>Gaia: each star moves by its real distance, from its Gaia parallax. The image needs a plate solution; without one the depths are random. Random: made-up distances, bright stars nearer on average. Off: all stars move together.</source>
+      <translation>Gaia: kila nyota husogea kulingana na umbali wake halisi, kutoka kwa parallax yake ya Gaia. Picha inahitaji suluhisho la plate solve; bila hilo, vina huwa vya nasibu. Nasibu: umbali wa kubuni, nyota angavu zikiwa karibu zaidi kwa wastani. Imezimwa: nyota zote husogea pamoja.</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>Nguvu:</translation>
+    </message>
+    <message>
+      <source>How much the distances show. 1 = as they are, 0 = one flat layer. Lower it if too many bright stars fly past, raise it for a deeper field.</source>
+      <translation>Kiasi ambacho umbali huonekana. 1 = kama ulivyo, 0 = tabaka moja bapa. Punguza ikiwa nyota angavu nyingi mno hupita kwa kasi, ongeza ili uga wa nyota uwe na kina zaidi.</translation>
+    </message>
+    <message>
+      <source>Subject distance:</source>
+      <translation>Umbali wa kitu kikuu:</translation>
+    </message>
+    <message>
+      <source> ly</source>
+      <translation> miaka ya mwanga</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Otomatiki</translation>
+    </message>
+    <message>
+      <source>The distance of your nebula, cluster or galaxy: the point the camera flies toward. Stars at this distance follow the Zoom above, nearer ones rush past and farther ones hang back. Auto takes the distance of the image's brightest stars. Type the real one if you know it, for example 1344 for the Orion Nebula.</source>
+      <translation>Umbali wa nebula, kundi la nyota au galaksi yako: sehemu ambayo kamera huruka kuielekea. Nyota zilizo katika umbali huu hufuata ukuzaji ulio hapo juu, zilizo karibu zaidi hupita kwa kasi na zilizo mbali zaidi hubaki nyuma. Otomatiki huchukua umbali wa nyota angavu zaidi za picha. Andika umbali halisi ikiwa unaujua, kwa mfano 1344 kwa Nebula ya Orion.</translation>
+    </message>
+    <message>
+      <source>Measuring star depths…</source>
+      <translation>Inapima vina vya nyota…</translation>
+    </message>
+    <message>
+      <source>Auto ({0} ly)</source>
+      <translation>Otomatiki ({0} miaka ya mwanga)</translation>
+    </message>
+    <message>
+      <source>The star depths could not be measured, so all stars move together: {0}</source>
+      <translation>Vina vya nyota havikuweza kupimwa, kwa hiyo nyota zote husogea pamoja: {0}</translation>
+    </message>
+    <message>
+      <source>No stars found in this image.</source>
+      <translation>Hakuna nyota zilizopatikana katika picha hii.</translation>
+    </message>
+    <message>
+      <source>Real distances for {0} of {1} stars, {2} to {3} ly. The others get a likely one.</source>
+      <translation>Umbali halisi kwa nyota {0} kati ya {1}, miaka ya mwanga {2} hadi {3}. Nyingine hupewa umbali unaoelekea kuwa sahihi.</translation>
+    </message>
+    <message>
+      <source>Random depths: this image has no plate solution. Plate solve it for real distances.</source>
+      <translation>Vina vya nasibu: picha hii haina suluhisho la plate solve. Ifanyie plate solve ili kupata umbali halisi.</translation>
+    </message>
+    <message>
+      <source>Random depths: no Gaia data for this field right now. Install the Gaia library, or try again later.</source>
+      <translation>Vina vya nasibu: hakuna data ya Gaia kwa eneo hili la anga kwa sasa. Sakinisha maktaba ya Gaia, au jaribu tena baadaye.</translation>
+    </message>
+    <message>
+      <source>Random depths: the plate solution does not fit this image. Plate solve it again.</source>
+      <translation>Vina vya nasibu: suluhisho la plate solve halilingani na picha hii. Ifanyie plate solve tena.</translation>
+    </message>
+    <message>
+      <source>Random depths for {0} stars.</source>
+      <translation>Vina vya nasibu kwa nyota {0}.</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchDetails</name>
+    <message>
+      <source>Strength</source>
+      <translation>Nguvu</translation>
+    </message>
+    <message>
+      <source>How it was matched</source>
+      <translation>Jinsi ilivyolinganishwa</translation>
+    </message>
+    <message>
+      <source>From black (0) to white (1), the levels are {0:.3f} away from the reference on average, and {1:.3f} at most (at {2}).</source>
+      <translation>Kwa kipimo cha nyeusi (0) hadi nyeupe (1), viwango vinatofautiana na marejeo kwa {0:.3f} kwa wastani, na tofauti kubwa zaidi ni {1:.3f} (kwenye {2}).</translation>
+    </message>
+    <message>
+      <source>One smooth curve cannot give an image more contrast than its own light has, so a faint image does not reach all levels of a strong one.</source>
+      <translation>Mkunjo mmoja laini hauwezi kuipa picha utofautishaji zaidi ya ule ulio katika mwanga wake yenyewe, kwa hiyo picha hafifu haifikii viwango vyote vya picha yenye nguvu.</translation>
+    </message>
+    <message>
+      <source>Level</source>
+      <translation>Kiwango</translation>
+    </message>
+    <message>
+      <source>Before</source>
+      <translation>Kabla</translation>
+    </message>
+    <message>
+      <source>Reference</source>
+      <translation>Marejeo</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>Matokeo</translation>
+    </message>
+    <message>
+      <source>Difference</source>
+      <translation>Tofauti</translation>
+    </message>
+    <message>
+      <source>Darkest 0.1%</source>
+      <translation>0.1% nyeusi zaidi</translation>
+    </message>
+    <message>
+      <source>Median</source>
+      <translation>Median</translation>
+    </message>
+    <message>
+      <source>Brightest 0.1%</source>
+      <translation>0.1% angavu zaidi</translation>
+    </message>
+    <message>
+      <source>Black point {0:.6f}: {1:.2f}% of this image turns black, and {2:.2f}% of the reference is black.</source>
+      <translation>Black point {0:.6f}: {1:.2f}% ya picha hii huwa nyeusi, na {2:.2f}% ya marejeo ni nyeusi.</translation>
+    </message>
+    <message>
+      <source>The reference was cut hard at black, so the same share was cut here.</source>
+      <translation>Marejeo yalikatwa sana kwenye nyeusi, kwa hiyo kiasi kilekile kilikatwa hapa.</translation>
+    </message>
+    <message>
+      <source>The reference was cut a little at black, and part of that was copied.</source>
+      <translation>Marejeo yalikatwa kidogo kwenye nyeusi, na sehemu ya ukataji huo ilinakiliwa.</translation>
+    </message>
+    <message>
+      <source>It stays below the noise of the sky, so the sky is not cut.</source>
+      <translation>Black point hubaki chini ya kelele ya anga, kwa hiyo anga halikatwi.</translation>
+    </message>
+    <message>
+      <source>Measured</source>
+      <translation>Vipimo</translation>
+    </message>
+    <message>
+      <source>Both images were read at nine levels. The 5% level, for example, is the brightness that 5% of the image stays below. Small blocks were compared instead of single pixels, so stars and noise hardly count.</source>
+      <translation>Picha zote mbili zilisomwa katika viwango tisa. Kiwango cha 5%, kwa mfano, ni mwangaza ambao 5% ya picha iko chini yake. Vipande vidogo vililinganishwa badala ya pixel mojamoja, kwa hiyo nyota na kelele karibu hazihesabiki.</translation>
+    </message>
+    <message>
+      <source>The images have the same size, so the same places were compared.</source>
+      <translation>Picha zina ukubwa sawa, kwa hiyo mahali palepale palilinganishwa.</translation>
+    </message>
+    <message>
+      <source>The images differ in size, so each was measured on its own.</source>
+      <translation>Picha zina ukubwa tofauti, kwa hiyo kila moja ilipimwa peke yake.</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>Anga</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}) that is dark in both images.</source>
+      <translation>Lilipimwa katika kipande cha pixel {0} × {1} kilicho kwenye ({2}, {3}), ambacho kina giza katika picha zote mbili.</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}), and from the reference's own darkest patch.</source>
+      <translation>Lilipimwa katika kipande cha pixel {0} × {1} kilicho kwenye ({2}, {3}), na katika kipande chenye giza zaidi cha marejeo yenyewe.</translation>
+    </message>
+    <message>
+      <source>It came out at {0:.3f}; the reference has {1:.3f}. The sky counts four times as much as a level.</source>
+      <translation>Matokeo yake ni {0:.3f}; marejeo yana {1:.3f}. Anga lina uzito mara nne ya kiwango kimoja.</translation>
+    </message>
+    <message>
+      <source>Black point</source>
+      <translation>Black point</translation>
+    </message>
+    <message>
+      <source>{0:,.0f}×. That is how much the faintest light just above the black point was brightened.</source>
+      <translation>{0:,.0f}×. Hicho ndicho kiasi ambacho mwanga hafifu zaidi, ulio juu kidogo tu ya black point, uliongezewa mwangaza.</translation>
+    </message>
+    <message>
+      <source>Formula</source>
+      <translation>Fomula</translation>
+    </message>
+  </context>
+  <context>
+    <name>PresetButtons</name>
+    <message>
+      <source>Save settings you like and they stay here as a button.</source>
+      <translation>Hifadhi mipangilio unayoipenda nayo itabaki hapa kama kitufe.</translation>
+    </message>
+    <message>
+      <source>+ Save…</source>
+      <translation>+ Hifadhi…</translation>
+    </message>
+    <message>
+      <source>Saves the current settings as a preset with a name of your choice.</source>
+      <translation>Huhifadhi mipangilio ya sasa kama preset yenye jina unalochagua.</translation>
+    </message>
+    <message>
+      <source>Replace with the current settings</source>
+      <translation>Badilisha kwa mipangilio ya sasa</translation>
+    </message>
+    <message>
+      <source>Rename…</source>
+      <translation>Badilisha jina…</translation>
+    </message>
+    <message>
+      <source>Delete…</source>
+      <translation>Futa…</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>Jina:</translation>
+    </message>
+    <message>
+      <source>Preset {0}</source>
+      <translation>Preset {0}</translation>
+    </message>
+    <message>
+      <source>Save preset</source>
+      <translation>Hifadhi preset</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'. Replace it?</source>
+      <translation>Tayari kuna preset inayoitwa '{0}'. Ungependa kuibadilisha na hii mpya?</translation>
+    </message>
+    <message>
+      <source>Rename preset</source>
+      <translation>Badilisha jina la preset</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'.</source>
+      <translation>Tayari kuna preset inayoitwa '{0}'.</translation>
+    </message>
+    <message>
+      <source>Delete preset</source>
+      <translation>Futa preset</translation>
+    </message>
+    <message>
+      <source>Delete the preset '{0}'?</source>
+      <translation>Futa preset '{0}'?</translation>
+    </message>
+  </context>
+  <context>
+    <name>StretchCurvePlot</name>
+    <message>
+      <source>Each circle is a brightness level of the reference. On the line, this image matches it there. Above the line, the reference is brighter; below, it is darker.</source>
+      <translation>Kila duara ni kiwango cha mwangaza cha marejeo. Likiwa kwenye mstari, picha hii inalingana nayo hapo. Likiwa juu ya mstari, marejeo yana mwangaza zaidi; likiwa chini yake, yana giza zaidi.</translation>
+    </message>
+    <message>
+      <source>the median</source>
+      <translation>median</translation>
+    </message>
+    <message>
+      <source>median</source>
+      <translation>median</translation>
+    </message>
+    <message>
+      <source>darkest</source>
+      <translation>nyeusi zaidi</translation>
+    </message>
+    <message>
+      <source>brightest</source>
+      <translation>angavu zaidi</translation>
+    </message>
+    <message>
+      <source>After the stretch</source>
+      <translation>Baada ya stretch</translation>
+    </message>
+    <message>
+      <source>black</source>
+      <translation>nyeusi</translation>
+    </message>
+    <message>
+      <source>Before the stretch, above the black point</source>
+      <translation>Kabla ya stretch, juu ya black point</translation>
+    </message>
+    <message>
+      <source>this stretch</source>
+      <translation>stretch hii</translation>
+    </message>
+    <message>
+      <source>the reference</source>
+      <translation>marejeo</translation>
+    </message>
+    <message>
+      <source>sky</source>
+      <translation>anga</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchReport</name>
+    <message>
+      <source>How it was matched</source>
+      <translation>Jinsi ilivyolinganishwa</translation>
+    </message>
+    <message>
+      <source>Show all numbers…</source>
+      <translation>Onyesha namba zote…</translation>
+    </message>
+    <message>
+      <source>Opens a window with every level, where the sky was measured, how the black point was chosen, and the formula.</source>
+      <translation>Hufungua dirisha lenye kila kiwango, mahali anga lilipopimwa, jinsi black point ilivyochaguliwa, na fomula.</translation>
+    </message>
+    <message>
+      <source>On average {0:.3f} away from the reference, at most {1:.3f} (at {2}), on a scale from 0 (black) to 1 (white).</source>
+      <translation>Tofauti na marejeo ni {0:.3f} kwa wastani, na kubwa zaidi ni {1:.3f} (kwenye {2}), kwa kipimo cha 0 (nyeusi) hadi 1 (nyeupe).</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepos</name>
+    <message>
+      <source>Paste the address of a script repository first.</source>
+      <translation>Bandika kwanza anwani ya hazina ya hati.</translation>
+    </message>
+    <message>
+      <source>{0} is not a .sri file.</source>
+      <translation>{0} si faili la .sri.</translation>
+    </message>
+    <message>
+      <source>That is not a web address.</source>
+      <translation>Hiyo si anwani ya wavuti.</translation>
+    </message>
+    <message>
+      <source>Could not read {0}: {1}</source>
+      <translation>Haikuweza kusoma {0}: {1}</translation>
+    </message>
+    <message>
+      <source>The address must start with https://</source>
+      <translation>Anwani lazima ianze na https://</translation>
+    </message>
+    <message>
+      <source>Nothing was found at {0}</source>
+      <translation>Hakuna kilichopatikana kwenye {0}</translation>
+    </message>
+    <message>
+      <source>{0} answered with error {1}.</source>
+      <translation>{0} imejibu kwa hitilafu {1}.</translation>
+    </message>
+    <message>
+      <source>Could not reach {0}. Check your internet connection and the address.</source>
+      <translation>Haikuweza kufikia {0}. Angalia muunganisho wako wa intaneti na anwani.</translation>
+    </message>
+    <message>
+      <source>Only for {0}</source>
+      <translation>Kwa {0} tu</translation>
+    </message>
+    <message>
+      <source>Needs SASpro {0} or newer</source>
+      <translation>Inahitaji SASpro {0} au mpya zaidi</translation>
+    </message>
+    <message>
+      <source>"{0}" must be a list of names</source>
+      <translation>"{0}" lazima iwe orodha ya majina</translation>
+    </message>
+    <message>
+      <source>the id must be 3 to 80 lowercase letters, digits, dots, dashes or underscores, such as yourname.scriptname</source>
+      <translation>kitambulisho lazima kiwe na herufi 3 hadi 80: herufi ndogo, tarakimu, nukta, vistari au vistari vya chini, kama vile yourname.scriptname</translation>
+    </message>
+    <message>
+      <source>the version must be numbers with dots, such as 1.0 or 1.4.2</source>
+      <translation>toleo lazima liwe nambari zenye nukta, kama vile 1.0 au 1.4.2</translation>
+    </message>
+    <message>
+      <source>the path {0} is not allowed</source>
+      <translation>njia {0} hairuhusiwi</translation>
+    </message>
+    <message>
+      <source>the file name {0} is reserved</source>
+      <translation>jina la faili {0} limetengwa kwa matumizi maalum</translation>
+    </message>
+    <message>
+      <source>{0} is a program or compiled file; a package holds Python and data files only</source>
+      <translation>{0} ni programu au faili lililokompailiwa; kifurushi huwa na faili za Python na za data tu</translation>
+    </message>
+    <message>
+      <source>a package entry is not a JSON object</source>
+      <translation>ingizo la kifurushi si objekti ya JSON</translation>
+    </message>
+    <message>
+      <source>"sha256" must be the zip's 64-character SHA-256</source>
+      <translation>"sha256" lazima iwe SHA-256 ya zip, yenye herufi 64</translation>
+    </message>
+    <message>
+      <source>"size" must be the zip's size in bytes</source>
+      <translation>"size" lazima iwe ukubwa wa zip kwa baiti</translation>
+    </message>
+    <message>
+      <source>the zip is larger than {0} MB</source>
+      <translation>zip ni kubwa kuliko {0} MB</translation>
+    </message>
+    <message>
+      <source>"file" must be a file name or an https:// address</source>
+      <translation>"file" lazima iwe jina la faili au anwani ya https://</translation>
+    </message>
+    <message>
+      <source>"scripts" must name at least one .py file in the zip</source>
+      <translation>"scripts" lazima itaje angalau faili moja la .py lililo kwenye zip</translation>
+    </message>
+    <message>
+      <source>"scripts" must name .py files in the zip, not {0}</source>
+      <translation>"scripts" lazima itaje faili za .py zilizo kwenye zip, si {0}</translation>
+    </message>
+    <message>
+      <source>"platforms" can hold windows, macos and linux</source>
+      <translation>"platforms" inaweza kuwa na windows, macos na linux</translation>
+    </message>
+    <message>
+      <source>"min_saspro" must be a SASpro version, such as 2.3.9</source>
+      <translation>"min_saspro" lazima iwe toleo la SASpro, kama vile 2.3.9</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file: it is not valid JSON (line {0}, column {1}).</source>
+      <translation>Faili hilo si faili la hazina ya SASpro: si JSON sahihi (mstari {0}, safu wima {1}).</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file.</source>
+      <translation>Faili hilo si faili la hazina ya SASpro.</translation>
+    </message>
+    <message>
+      <source>This repository was made for a newer SASpro. Update SASpro to use it.</source>
+      <translation>Hazina hii imetengenezwa kwa SASpro mpya zaidi. Sasisha SASpro ili uitumie.</translation>
+    </message>
+    <message>
+      <source>the id is used twice</source>
+      <translation>kitambulisho kimetumika mara mbili</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it (line {1}: {2})</source>
+      <translation>{0}: Python haiwezi kuisoma (mstari {1}: {2})</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it ({1})</source>
+      <translation>{0}: Python haiwezi kuisoma ({1})</translation>
+    </message>
+    <message>
+      <source>{0} has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>{0} haina kitendakazi run(ctx), ambacho ndicho menyu ya Hati huita</translation>
+    </message>
+    <message>
+      <source>The package is not a zip file.</source>
+      <translation>Kifurushi si faili la zip.</translation>
+    </message>
+    <message>
+      <source>The package holds too much to unpack.</source>
+      <translation>Kifurushi kina vitu vingi mno, hakiwezi kufunguliwa.</translation>
+    </message>
+    <message>
+      <source>The package was refused: {0}.</source>
+      <translation>Kifurushi kimekataliwa: {0}.</translation>
+    </message>
+    <message>
+      <source>{0} is a link to another file</source>
+      <translation>{0} ni kiungo cha faili lingine</translation>
+    </message>
+    <message>
+      <source>it is password-protected</source>
+      <translation>kimelindwa kwa nenosiri</translation>
+    </message>
+    <message>
+      <source>{0} is in it twice</source>
+      <translation>{0} imo ndani yake mara mbili</translation>
+    </message>
+    <message>
+      <source>The package can't be unpacked: {0}</source>
+      <translation>Kifurushi hakiwezi kufunguliwa: {0}</translation>
+    </message>
+    <message>
+      <source>{0} is named in the .sri file but is not in the zip</source>
+      <translation>{0} imetajwa kwenye faili la .sri lakini haimo kwenye zip</translation>
+    </message>
+    <message>
+      <source>{0} is stored with Git LFS, so its address holds a pointer and not the zip. Its creator needs to upload it as a normal file.</source>
+      <translation>{0} imehifadhiwa kwa Git LFS, kwa hiyo anwani yake ina kielekezi tu, si zip yenyewe. Mtayarishi wake anahitaji kuipakia kama faili la kawaida.</translation>
+    </message>
+    <message>
+      <source>{0} is not the file the repository describes (its SHA-256 or size differs), so it was not installed. If the creator has just uploaded it, try again in ten minutes.</source>
+      <translation>{0} si faili linaloelezwa na hazina (SHA-256 au ukubwa wake ni tofauti), kwa hiyo halikusakinishwa. Ikiwa mtayarishi amelipakia sasa hivi, jaribu tena baada ya dakika kumi.</translation>
+    </message>
+    <message>
+      <source>{0}: {1}.</source>
+      <translation>{0}: {1}.</translation>
+    </message>
+    <message>
+      <source>{0} is already installed from {1}.</source>
+      <translation>{0} tayari imesakinishwa kutoka {1}.</translation>
+    </message>
+    <message>
+      <source>{0} could not be written: {1}</source>
+      <translation>Haikuweza kuandika {0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be removed: {1}</source>
+      <translation>Haikuweza kuondoa {0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be read: {1}</source>
+      <translation>Haikuweza kusoma {0}: {1}</translation>
+    </message>
+    <message>
+      <source>a relative import (from . import ...)</source>
+      <translation>uingizaji husianishi (from . import ...)</translation>
+    </message>
+    <message>
+      <source>{0}, line {1}: "{2}" is a file in this package, so import it with {3}. Scripts by other people can have a file with the same name.</source>
+      <translation>{0}, mstari {1}: "{2}" ni faili lililo kwenye kifurushi hiki, kwa hiyo liingize kwa {3}. Hati za watu wengine zinaweza kuwa na faili lenye jina hilo hilo.</translation>
+    </message>
+    <message>
+      <source>{0} is there already but can't be read, so it was left alone. Fix or move it first.</source>
+      <translation>{0} tayari ipo lakini haiwezi kusomwa, kwa hiyo imeachwa jinsi ilivyo. Irekebishe au ihamishe kwanza.</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} KB</source>
+      <translation>{0} KB</translation>
+    </message>
+    <message>
+      <source>Downloading {0} {1}…</source>
+      <translation>Inapakua {0} {1}…</translation>
+    </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>Hazina za Hati</translation>
+    </message>
+    <message>
+      <source>{0} is installed, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} imesakinishwa, lakini SASpro haikuweza kuipakia. Hitilafu iko kwenye kumbukumbu.</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include.</source>
+      <translation>Inahitaji {0}, ambayo haimo kwenye SASpro hii.</translation>
+    </message>
+    <message>
+      <source>Older Copy Found</source>
+      <translation>Nakala ya Zamani Imepatikana</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder has its own copy of this script, {0}. With both, {1} is in the Scripts menu twice, and only the installed one gets updates.</source>
+      <translation>Folda yako ya hati ina nakala yake ya hati hii, {0}. Zikiwepo zote mbili, {1} itaonekana mara mbili kwenye menyu ya Hati, na ni ile iliyosakinishwa tu inayopata masasisho.</translation>
+    </message>
+    <message>
+      <source>Move the Old Copy to the Trash</source>
+      <translation>Hamishia Nakala ya Zamani kwenye Tupio</translation>
+    </message>
+    <message>
+      <source>You can still get it back from there.</source>
+      <translation>Bado unaweza kuirejesha kutoka huko.</translation>
+    </message>
+    <message>
+      <source>Keep Both</source>
+      <translation>Baki na Zote</translation>
+    </message>
+    <message>
+      <source>{0} could not be moved to the trash.</source>
+      <translation>Haikuweza kuhamishia {0} kwenye tupio.</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu now: {0}</source>
+      <translation>Sasa kwenye menyu ya Hati: {0}</translation>
+    </message>
+    <message>
+      <source>Install {0} {1} by {2}?</source>
+      <translation>Sakinisha {0} {1} iliyoandikwa na {2}?</translation>
+    </message>
+    <message>
+      <source>Install {0} {1}?</source>
+      <translation>Sakinisha {0} {1}?</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Install scripts only from people you trust.</source>
+      <translation>Hati ni programu ya Python: inaweza kufanya chochote ambacho SASpro inaweza kufanya kwenye kompyuta hii. Sakinisha hati kutoka kwa watu unaowaamini tu.</translation>
+    </message>
+    <message>
+      <source>It is installed already, from a different repository: {0}. Installing replaces that one, and updates then come from this repository.</source>
+      <translation>Tayari imesakinishwa, kutoka hazina tofauti: {0}. Kusakinisha kutaibadilisha, na masasisho yatatoka kwenye hazina hii.</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include, so it may not run.</source>
+      <translation>Inahitaji {0}, ambayo haimo kwenye SASpro hii, kwa hiyo huenda isifanye kazi.</translation>
+    </message>
+    <message>
+      <source>Install Script</source>
+      <translation>Sakinisha Hati</translation>
+    </message>
+    <message>
+      <source>Install Anyway</source>
+      <translation>Sakinisha Hata Hivyo</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>Sakinisha</translation>
+    </message>
+    <message>
+      <source>Downloads {0} and adds it to the Scripts menu.</source>
+      <translation>Inapakua {0} na kuongeza hati kwenye menyu ya Hati.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>That repository is already in your list.</source>
+      <translation>Hazina hiyo tayari ipo kwenye orodha yako.</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepositoriesDialog</name>
+    <message>
+      <source>Script Repositories</source>
+      <translation>Hazina za Hati</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>Sakinisha</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>Install scripts straight from the people who write them. SASpro looks for new versions when it starts, and you decide when to update.</source>
+      <translation>Sakinisha hati moja kwa moja kutoka kwa watu wanaoziandika. SASpro hutafuta matoleo mapya inapoanza, na wewe unaamua wakati wa kusasisha.</translation>
+    </message>
+    <message>
+      <source>Repository address, such as github.com/creator/scripts</source>
+      <translation>Anwani ya hazina, kama vile github.com/creator/scripts</translation>
+    </message>
+    <message>
+      <source>Add Repository</source>
+      <translation>Ongeza Hazina</translation>
+    </message>
+    <message>
+      <source>Shows what the repository offers. Nothing is installed until you choose it.</source>
+      <translation>Inaonyesha kilichomo kwenye hazina. Hakuna kinachosakinishwa hadi ukichague.</translation>
+    </message>
+    <message>
+      <source>Script</source>
+      <translation>Hati</translation>
+    </message>
+    <message>
+      <source>Version</source>
+      <translation>Toleo</translation>
+    </message>
+    <message>
+      <source>Status</source>
+      <translation>Hali</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>Ondoa</translation>
+    </message>
+    <message>
+      <source>Update All</source>
+      <translation>Sasisha Zote</translation>
+    </message>
+    <message>
+      <source>Check for Updates</source>
+      <translation>Angalia Masasisho</translation>
+    </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>Chapisha Hati...</translation>
+    </message>
+    <message>
+      <source>For creators: make the zip and the .sri file for your own repository</source>
+      <translation>Kwa watayarishi: unda zip na faili la .sri kwa ajili ya hazina yako mwenyewe</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Funga</translation>
+    </message>
+    <message>
+      <source>Updates available: {0}</source>
+      <translation>Masasisho yanayopatikana: {0}</translation>
+    </message>
+    <message>
+      <source>Your installed scripts are up to date.</source>
+      <translation>Hati zako zilizosakinishwa ziko kisasa.</translation>
+    </message>
+    <message>
+      <source>Reading the repositories…</source>
+      <translation>Inasoma hazina…</translation>
+    </message>
+    <message>
+      <source>Could not be read</source>
+      <translation>Haikuweza kusomwa</translation>
+    </message>
+    <message>
+      <source>Installed: {0}</source>
+      <translation>Imesakinishwa: {0}</translation>
+    </message>
+    <message>
+      <source>Installed from another repository</source>
+      <translation>Imesakinishwa kutoka hazina nyingine</translation>
+    </message>
+    <message>
+      <source>Update available (you have {0})</source>
+      <translation>Sasisho linapatikana (una {0})</translation>
+    </message>
+    <message>
+      <source>Not installed</source>
+      <translation>Haijasakinishwa</translation>
+    </message>
+    <message>
+      <source>No repositories yet. Paste the address a script's creator gave you above and click Add Repository.</source>
+      <translation>Bado hakuna hazina. Bandika hapo juu anwani uliyopewa na mtayarishi wa hati, kisha ubofye Ongeza Hazina.</translation>
+    </message>
+    <message>
+      <source>By {0}</source>
+      <translation>Na {0}</translation>
+    </message>
+    <message>
+      <source>What changed in {0}</source>
+      <translation>Kilichobadilika katika {0}</translation>
+    </message>
+    <message>
+      <source>Needs {0}, which this SASpro does not include.</source>
+      <translation>Inahitaji {0}, ambayo haimo kwenye SASpro hii.</translation>
+    </message>
+    <message>
+      <source>Uses PyTorch, which comes with hardware acceleration (Preferences &gt; Acceleration).</source>
+      <translation>Inatumia PyTorch, ambayo huja na uharakishaji wa maunzi (Mapendeleo &gt; Uharakishaji).</translation>
+    </message>
+    <message>
+      <source>The repository no longer lists this script. It keeps working, without updates.</source>
+      <translation>Hazina haiorodheshi tena hati hii. Itaendelea kufanya kazi, bila masasisho.</translation>
+    </message>
+    <message>
+      <source>Left out, because its entry has a mistake: {0}</source>
+      <translation>Imeachwa nje, kwa sababu ingizo lake lina kosa: {0}</translation>
+    </message>
+    <message>
+      <source>Update</source>
+      <translation>Sasisha</translation>
+    </message>
+    <message>
+      <source>Remove Repository</source>
+      <translation>Ondoa Hazina</translation>
+    </message>
+    <message>
+      <source>Update All ({0})</source>
+      <translation>Sasisha Zote ({0})</translation>
+    </message>
+    <message>
+      <source>Paste the address of a script repository here.</source>
+      <translation>Bandika hapa anwani ya hazina ya hati.</translation>
+    </message>
+    <message>
+      <source>The repository was not added.
+
+{0}</source>
+      <translation>Hazina haikuongezwa.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Added {0}. Choose a script and click Install.</source>
+      <translation>{0} imeongezwa. Chagua hati, kisha ubofye Sakinisha.</translation>
+    </message>
+    <message>
+      <source>Downloading…</source>
+      <translation>Inapakua…</translation>
+    </message>
+    <message>
+      <source>These installed scripts came from this repository, and are removed with it: {0}.</source>
+      <translation>Hati hizi zilizosakinishwa zilitoka kwenye hazina hii, na zitaondolewa pamoja nayo: {0}.</translation>
+    </message>
+    <message>
+      <source>Remove Repository and Scripts</source>
+      <translation>Ondoa Hazina na Hati</translation>
+    </message>
+    <message>
+      <source>You can add the repository again later.</source>
+      <translation>Unaweza kuongeza hazina hii tena baadaye.</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>Hifadhi</translation>
+    </message>
+    <message>
+      <source>Remove {0} from SASpro?</source>
+      <translation>Ondoa {0} kwenye SASpro?</translation>
+    </message>
+    <message>
+      <source>The script saved a file of its own ({0}), such as its settings.</source>
+      <translation>Hati ilihifadhi faili lake yenyewe ({0}), kama vile mipangilio yake.</translation>
+    </message>
+    <message>
+      <source>The script saved {0} files of its own ({1}), such as settings or models.</source>
+      <translation>Hati ilihifadhi faili zake yenyewe {0} ({1}), kama vile mipangilio au modeli.</translation>
+    </message>
+    <message>
+      <source>Remove, Keep Its Files</source>
+      <translation>Ondoa, Hifadhi Faili Zake</translation>
+    </message>
+    <message>
+      <source>They are there again if you install the script again.</source>
+      <translation>Zitakuwepo tena ukisakinisha hati hii tena.</translation>
+    </message>
+    <message>
+      <source>Remove Everything</source>
+      <translation>Ondoa Kila Kitu</translation>
+    </message>
+    <message>
+      <source>This can't be undone.</source>
+      <translation>Hili haliwezi kutenduliwa.</translation>
+    </message>
+    <message>
+      <source>Remove Script</source>
+      <translation>Ondoa Hati</translation>
+    </message>
+    <message>
+      <source>You can install it again from its repository.</source>
+      <translation>Unaweza kuisakinisha tena kutoka kwenye hazina yake.</translation>
+    </message>
+    <message>
+      <source>Copy</source>
+      <translation>Nakili</translation>
+    </message>
+    <message>
+      <source>Copies the address, to give it to someone else.</source>
+      <translation>Hunakili anwani ili kumpa mtu mwingine.</translation>
+    </message>
+    <message>
+      <source>Edit</source>
+      <translation>Hariri</translation>
+    </message>
+    <message>
+      <source>For a repository that has moved to another address.</source>
+      <translation>Kwa hazina iliyohamia anwani nyingine.</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>Hifadhi</translation>
+    </message>
+    <message>
+      <source>Repository address:</source>
+      <translation>Anwani ya hazina:</translation>
+    </message>
+    <message>
+      <source>Copied {0}</source>
+      <translation>Imenakiliwa: {0}</translation>
+    </message>
+    <message>
+      <source>The address was not changed.
+
+{0}</source>
+      <translation>Anwani haikubadilishwa.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The address was changed. Updates for these scripts now come from it: {0}.</source>
+      <translation>Anwani imebadilishwa. Masasisho ya hati hizi sasa yanatoka hapo: {0}.</translation>
+    </message>
+    <message>
+      <source>The address was changed.</source>
+      <translation>Anwani imebadilishwa.</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptUpdatesDialog</name>
+    <message>
+      <source>Update All</source>
+      <translation>Sasisha Zote</translation>
+    </message>
+    <message>
+      <source>Script Updates</source>
+      <translation>Masasisho ya Hati</translation>
+    </message>
+    <message>
+      <source>New versions of scripts you installed:</source>
+      <translation>Matoleo mapya ya hati ulizosakinisha:</translation>
+    </message>
+    <message>
+      <source>{0}: {1} to {2}</source>
+      <translation>{0}: {1} hadi {2}</translation>
+    </message>
+    <message>
+      <source>Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>Unaweza kuyaona wakati wowote kwenye Hati &gt; Hazina za Hati.</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>Baadaye</translation>
+    </message>
+    <message>
+      <source>Update {0} of {1}</source>
+      <translation>Sasisha {0} kati ya {1}</translation>
+    </message>
+  </context>
+  <context>
+    <name>PublishScriptsDialog</name>
+    <message>
+      <source>Close</source>
+      <translation>Funga</translation>
+    </message>
+    <message>
+      <source>Publish Scripts</source>
+      <translation>Chapisha Hati</translation>
+    </message>
+    <message>
+      <source>Makes the two files that let people install your script and get your updates: a zip, and saspro.sri, which lists it. Put both in your GitHub repository, or on any https web site, and give people the address.</source>
+      <translation>Inaunda faili mbili zinazowawezesha watu kusakinisha hati yako na kupata masasisho yako: zip, na saspro.sri inayoiorodhesha. Weka zote mbili kwenye hazina yako ya GitHub, au kwenye tovuti yoyote ya https, kisha uwape watu anwani.</translation>
+    </message>
+    <message>
+      <source>1. Your script</source>
+      <translation>1. Hati yako</translation>
+    </message>
+    <message>
+      <source>Choose Files...</source>
+      <translation>Chagua Faili...</translation>
+    </message>
+    <message>
+      <source>Choose Folder...</source>
+      <translation>Chagua Folda...</translation>
+    </message>
+    <message>
+      <source>Everything in the folder goes in the zip, subfolders included.</source>
+      <translation>Kila kitu kilicho kwenye folda huingia kwenye zip, pamoja na folda ndogo.</translation>
+    </message>
+    <message>
+      <source>Read Again</source>
+      <translation>Soma Tena</translation>
+    </message>
+    <message>
+      <source>Reads the files again after you change them.</source>
+      <translation>Inasoma faili tena baada ya wewe kuzibadilisha.</translation>
+    </message>
+    <message>
+      <source>File in the zip</source>
+      <translation>Faili kwenye zip</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu</source>
+      <translation>Kwenye menyu ya Hati</translation>
+    </message>
+    <message>
+      <source>2. About this version</source>
+      <translation>2. Kuhusu toleo hili</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>Jina:</translation>
+    </message>
+    <message>
+      <source>Version:</source>
+      <translation>Toleo:</translation>
+    </message>
+    <message>
+      <source>People see this when the update is offered.</source>
+      <translation>Watu huona maandishi haya wanapopewa sasisho.</translation>
+    </message>
+    <message>
+      <source>What changed:</source>
+      <translation>Kilichobadilika:</translation>
+    </message>
+    <message>
+      <source>What the script does, in a sentence or two.</source>
+      <translation>Kile ambacho hati hufanya, kwa sentensi moja au mbili.</translation>
+    </message>
+    <message>
+      <source>Description:</source>
+      <translation>Maelezo:</translation>
+    </message>
+    <message>
+      <source>How SASpro knows an update belongs to this script. Never change it later.</source>
+      <translation>Hivi ndivyo SASpro hujua kwamba sasisho ni la hati hii. Usikibadilishe kamwe baadaye.</translation>
+    </message>
+    <message>
+      <source>Package id:</source>
+      <translation>Kitambulisho cha kifurushi:</translation>
+    </message>
+    <message>
+      <source>The Python modules the script imports, filled in from your files. SASpro tells people before they install if theirs lacks one.</source>
+      <translation>Moduli za Python ambazo hati huingiza, zilizojazwa kutoka kwenye faili zako. SASpro huwajulisha watu kabla hawajasakinisha ikiwa SASpro yao inakosa mojawapo.</translation>
+    </message>
+    <message>
+      <source>Python modules:</source>
+      <translation>Moduli za Python:</translation>
+    </message>
+    <message>
+      <source>People with an older SASpro are not offered this version.</source>
+      <translation>Watu wenye SASpro ya zamani zaidi hawapewi toleo hili.</translation>
+    </message>
+    <message>
+      <source>Oldest SASpro version:</source>
+      <translation>Toleo la chini zaidi la SASpro:</translation>
+    </message>
+    <message>
+      <source>Works on:</source>
+      <translation>Inafanya kazi kwenye:</translation>
+    </message>
+    <message>
+      <source>3. Your repository</source>
+      <translation>3. Hazina yako</translation>
+    </message>
+    <message>
+      <source>The folder you upload from, such as your copy of the GitHub repository</source>
+      <translation>Folda unayotumia kupakia faili zako, kama vile nakala yako ya hazina ya GitHub</translation>
+    </message>
+    <message>
+      <source>Browse...</source>
+      <translation>Vinjari...</translation>
+    </message>
+    <message>
+      <source>Folder:</source>
+      <translation>Folda:</translation>
+    </message>
+    <message>
+      <source>Such as Neven's Scripts</source>
+      <translation>Kama vile Hati za Neven</translation>
+    </message>
+    <message>
+      <source>Repository name:</source>
+      <translation>Jina la hazina:</translation>
+    </message>
+    <message>
+      <source>Your name:</source>
+      <translation>Jina lako:</translation>
+    </message>
+    <message>
+      <source>https:// (optional)</source>
+      <translation>https:// (si lazima)</translation>
+    </message>
+    <message>
+      <source>Web page:</source>
+      <translation>Ukurasa wa wavuti:</translation>
+    </message>
+    <message>
+      <source>Create Files</source>
+      <translation>Unda Faili</translation>
+    </message>
+    <message>
+      <source>Choose Files</source>
+      <translation>Chagua Faili</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Hati za Python (*.py)</translation>
+    </message>
+    <message>
+      <source>All files (*)</source>
+      <translation>Faili zote (*)</translation>
+    </message>
+    <message>
+      <source>Choose Folder</source>
+      <translation>Chagua Folda</translation>
+    </message>
+    <message>
+      <source>None of these files has a run(ctx) function, which is what the Scripts menu calls.</source>
+      <translation>Hakuna faili kati ya hizi lenye kitendakazi run(ctx), ambacho ndicho menyu ya Hati huita.</translation>
+    </message>
+    <message>
+      <source>Your files import {0}, which SASpro does not include. If it is one of your own files, add it; if not, people without it can't run the script.</source>
+      <translation>Faili zako huingiza {0}, ambayo haimo kwenye SASpro. Ikiwa ni faili lako mwenyewe, liongeze; ikiwa sivyo, watu wasio nayo hawataweza kuendesha hati hii.</translation>
+    </message>
+    <message>
+      <source>In your repository now: {0}</source>
+      <translation>Sasa kwenye hazina yako: {0}</translation>
+    </message>
+    <message>
+      <source>Repository Folder</source>
+      <translation>Folda ya Hazina</translation>
+    </message>
+    <message>
+      <source>Choose your script first.</source>
+      <translation>Chagua hati yako kwanza.</translation>
+    </message>
+    <message>
+      <source>Tick at least one script for the Scripts menu.</source>
+      <translation>Weka tiki kwenye angalau hati moja kwa ajili ya menyu ya Hati.</translation>
+    </message>
+    <message>
+      <source>Give the script a name.</source>
+      <translation>Ipe hati jina.</translation>
+    </message>
+    <message>
+      <source>Type a version, such as 1.0 or 1.4.2.</source>
+      <translation>Andika toleo, kama vile 1.0 au 1.4.2.</translation>
+    </message>
+    <message>
+      <source>Type a SASpro version, such as {0}, or leave it empty.</source>
+      <translation>Andika toleo la SASpro, kama vile {0}, au uache wazi.</translation>
+    </message>
+    <message>
+      <source>Tick at least one system.</source>
+      <translation>Weka tiki kwenye angalau mfumo mmoja.</translation>
+    </message>
+    <message>
+      <source>Choose the folder to put the two files in.</source>
+      <translation>Chagua folda ya kuweka faili hizo mbili.</translation>
+    </message>
+    <message>
+      <source>Give your repository a name. People see it in their list.</source>
+      <translation>Ipe hazina yako jina. Watu huliona kwenye orodha yao.</translation>
+    </message>
+    <message>
+      <source>A web page must start with https://</source>
+      <translation>Anwani ya ukurasa wa wavuti lazima ianze na https://</translation>
+    </message>
+    <message>
+      <source>Your repository already has version {0}, and {1} is not newer. People are only offered an update when the version goes up.</source>
+      <translation>Hazina yako tayari ina toleo {0}, na {1} si jipya zaidi. Watu hupewa sasisho pale tu nambari ya toleo inapoongezeka.</translation>
+    </message>
+    <message>
+      <source>Replace It Anyway</source>
+      <translation>Andika Upya Hata Hivyo</translation>
+    </message>
+    <message>
+      <source>Only if you have not uploaded version {0} yet.</source>
+      <translation>Ikiwa tu bado hujapakia toleo {0}.</translation>
+    </message>
+    <message>
+      <source>Change the Version</source>
+      <translation>Badilisha Toleo</translation>
+    </message>
+    <message>
+      <source>The files were not made.
+
+{0}</source>
+      <translation>Faili hazikuundwa.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Made {0} and {1} in
+{2}
+
+Upload both to your repository. People who have the script are offered this version the next time SASpro starts. New people add your repository by its address, such as github.com/yourname/scripts.</source>
+      <translation>{0} na {1} zimeundwa kwenye
+{2}
+
+Pakia zote mbili kwenye hazina yako. Watu walio na hati hii watapewa toleo hili SASpro itakapoanza tena. Watu wapya huongeza hazina yako kwa anwani yake, kama vile github.com/yourname/scripts.</translation>
+    </message>
+    <message>
+      <source>Open Folder</source>
+      <translation>Fungua Folda</translation>
+    </message>
+    <message>
+      <source>Shows the two files to upload.</source>
+      <translation>Inaonyesha faili mbili za kupakia.</translation>
+    </message>
+    <message>
+      <source>Test on This Computer</source>
+      <translation>Jaribu kwenye Kompyuta Hii</translation>
+    </message>
+    <message>
+      <source>Installs the zip here, the way other people will get it.</source>
+      <translation>Inasakinisha zip hapa, jinsi watu wengine watakavyoipata.</translation>
     </message>
   </context>
 </TS>

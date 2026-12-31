@@ -69,9 +69,9 @@ SASpro works in 32-bit floating point from start to finish, and opens FITS, XISF
 | **Workspace** | Masks, layers, Pixel Math, View Bundles, Function Bundles, the Workflow Assistant, projects, undo history, checkpoints, command search and desktop shortcuts. |
 
 **File formats:**
-- **Open:** FITS (including compressed `.fz`), XISF, TIFF, PNG, JPEG, WebP, Photoshop (PSD and PSB), PDF, SyQon (`.syq`), and camera raws (CR2, CR3, NEF, ARW, DNG, RAF, ORF, RW2 and PEF).
+- **Open:** FITS (including compressed `.fz`), XISF, TIFF, PNG, JPEG, WebP, JPEG XL, Photoshop (PSD and PSB), PDF, SyQon (`.syq`), and camera raws (CR2, CR3, NEF, ARW, DNG, RAF, ORF, RW2 and PEF).
 - **Planetary captures:** the Planetary Stacker reads SER and AVI files.
-- **Save:** FITS, XISF, TIFF, PNG, JPEG, WebP, and Photoshop Large Document (.psb).
+- **Save:** FITS, XISF, TIFF, PNG, JPEG, WebP, JPEG XL, and Photoshop Large Document (.psb).
 
 **Languages:** English, Arabic, Chinese (Simplified), French, German, Hindi, Italian, Japanese, Portuguese, Russian, Spanish, Swahili and Ukrainian.
 

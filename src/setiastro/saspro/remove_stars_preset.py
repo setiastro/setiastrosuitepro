@@ -14,7 +14,6 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import QThread, pyqtSignal, QSettings, QCoreApplication
 from setiastro.saspro.legacy.image_manager import save_image, load_image
 from setiastro.saspro.cosmicclarity_engines.darkstar_engine import (
-    darkstar_starremoval_rgb01,
     DarkStarParams,
 )
 # Reuse helpers & plumbing from the interactive module
@@ -23,7 +22,8 @@ from .remove_stars import (
     _mtf_params_unlinked, _apply_mtf_unlinked_rgb, _invert_mtf_unlinked_rgb,
     _active_mask3_from_doc, _mask_blend_with_doc_mask, _push_as_new_doc,
     _ensure_exec_bit, _pad_reflect, _crop_unpad, _extract_stars_only,
-    _detect_starnet_version, _safe_rmdir, _DarkStarAI5Thread,
+    _detect_starnet_version, _safe_rmdir, _DarkStarAI5Thread, _DarkStarThread,
+    _darkstar_saved_values, protect_galaxies_tip,
 )
 from setiastro.saspro.starless_engines.syqon_nafnet_engine import nafnet_starless_rgb01
 # Worker QThreads have no Qt parent (CLAUDE.md); this holds them until they finish.
@@ -287,6 +287,8 @@ def _run_darkstar_headless(main, doc, p):
     # the licence window: without the licence or the models it says what is missing and stops.
     ai5         = bool(p.get("ai5", False))
     proc_path   = str(p.get("processing_path", "hybrid_luma_color"))
+    # (A shortcut made before this option follows Dark Star's saved setting.)
+    protect     = bool(p.get("protect_galaxies", _darkstar_saved_values()["protect_galaxies"]))
     if ai5:
         from setiastro.saspro.cosmicclarity_engines import ai5_engine
         ok5, why5 = ai5_engine.ready(ai5_engine.needs("darkstar"))
@@ -303,14 +305,23 @@ def _run_darkstar_headless(main, doc, p):
     )
 
     dlg = _ProcDialog(main, title=_tr("Dark Star Progress"))
+    shield = None
+    if protect:
+        from setiastro.saspro.galaxy_protect import Shield
+        shield = Shield(doc)
     # No Qt parent (CLAUDE.md); start_owned_thread holds it until it finishes.
     if ai5:
         dlg.append_text("Starting Dark Star (Cosmic Clarity 5 models)…\n")
-        thr = _DarkStarAI5Thread(x, proc_path, mode, (not disable_gpu), show, parent=None)
-        thr.note_signal.connect(lambda s: dlg.append_text(str(s) + "\n"))
+        thr = _DarkStarAI5Thread(x, proc_path, mode, (not disable_gpu), show, shield=shield, parent=None)
     else:
         dlg.append_text("Starting Dark Star (integrated engine)…\n")
-        thr = _DarkStarEngineThread(x, params, parent=None)
+        thr = _DarkStarThread(x, params, shield=shield, parent=None)
+
+    def _on_note(text):
+        dlg.append_text(str(text) + "\n")
+        if str(text).startswith("Galaxy protection") and hasattr(main, "_log"):
+            main._log("Dark Star: " + str(text))
+    thr.note_signal.connect(_on_note)
 
     def _on_prog(done, total, stage):
         dlg.set_progress(done, total, stage)
@@ -349,7 +360,8 @@ def _run_darkstar_headless(main, doc, p):
             meta = {"step_name": "Stars Removed (Dark Star)", "bit_depth": "32-bit floating point", "is_mono": bool(orig_was_mono),
                     "command_id": "remove_stars",
                     "preset": {"tool": "darkstar", "mode": mode, "stride": stride,
-                               "disable_gpu": disable_gpu, "show_extracted_stars": show}}
+                               "disable_gpu": disable_gpu, "show_extracted_stars": show,
+                               "protect_galaxies": protect}}
             if ai5:
                 meta["preset"]["ai5"] = True
                 meta["preset"]["processing_path"] = proc_path
@@ -482,6 +494,9 @@ class RemoveStarsPresetDialog(QDialog):
         self.chk_ai5.setToolTip(self.tr(
             "Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models "
             "on this computer. AI5 sets its own tile size, so Stride is not used."))
+        self.chk_galaxies = QCheckBox(self.tr("Protect catalogued galaxies"))
+        self.chk_galaxies.setChecked(bool(p.get("protect_galaxies", _darkstar_saved_values()["protect_galaxies"])))
+        self.chk_galaxies.setToolTip(protect_galaxies_tip())
         self._processing_path = p.get("processing_path")    # kept as it came (no control here)
 
         # SyQon options
@@ -623,6 +638,7 @@ class RemoveStarsPresetDialog(QDialog):
         form.addRow(self.tr("Stride:"), self.cmb_stride)
         form.addRow("", self.chk_disable_gpu)
         form.addRow("", self.chk_show)
+        form.addRow("", self.chk_galaxies)
         form.addRow(QLabel("— SyQon —"))
         form.addRow(self.tr("Engine:"), self.syq_engine)
         form.addRow(self.lbl_cli_path, self.syq_cli_row)
@@ -651,7 +667,8 @@ class RemoveStarsPresetDialog(QDialog):
             is_darkstar = (idx == 1)
             is_syqon    = (idx == 2)
             self.chk_linear.setEnabled(is_starnet)
-            for w in (self.cmb_mode, self.cmb_stride, self.chk_disable_gpu, self.chk_show, self.chk_ai5):
+            for w in (self.cmb_mode, self.cmb_stride, self.chk_disable_gpu, self.chk_show, self.chk_ai5,
+                      self.chk_galaxies):
                 w.setEnabled(is_darkstar)
             self.cmb_stride.setEnabled(is_darkstar and not self.chk_ai5.isChecked())
             for w in (self.syq_engine, self.syq_model, self.syq_tile, self.syq_overlap,
@@ -710,6 +727,7 @@ class RemoveStarsPresetDialog(QDialog):
                 "show_extracted_stars":  bool(self.chk_show.isChecked()),
                 "stride":                int(self.cmb_stride.currentData()),
                 "ai5":                   bool(self.chk_ai5.isChecked()),
+                "protect_galaxies":      bool(self.chk_galaxies.isChecked()),
             }
             if self._processing_path:
                 out["processing_path"] = str(self._processing_path)
@@ -729,27 +747,6 @@ class RemoveStarsPresetDialog(QDialog):
             "pad_pixels":         int(self.syq_pad_px.value()),
             "stars_extract":      str(self.syq_extract.currentText()),
         }
-
-
-class _DarkStarEngineThread(QThread):
-    progress_signal = pyqtSignal(int, int, str)
-    finished_signal = pyqtSignal(object, object, bool, str)
-
-    def __init__(self, img_rgb01: np.ndarray, params: DarkStarParams, parent=None):
-        super().__init__(parent)
-        self._img    = img_rgb01
-        self._params = params
-
-    def run(self):
-        try:
-            def prog(done, total, stage):
-                self.progress_signal.emit(int(done), int(total), str(stage))
-            starless, stars_only, was_mono = darkstar_starremoval_rgb01(
-                self._img, params=self._params, progress_cb=prog, status_cb=lambda s: None,
-            )
-            self.finished_signal.emit(starless, stars_only, bool(was_mono), "")
-        except Exception as e:
-            self.finished_signal.emit(None, None, False, str(e))
 
 
 class _SyQonEngineThread(QThread):

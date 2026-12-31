@@ -121,6 +121,8 @@ _DOC_TITLES: dict[str, str] = {
     "view_bundles": QT_TRANSLATE_NOOP("HelpSupport", "View Bundles"),
     "whats_in_my_image": QT_TRANSLATE_NOOP("HelpSupport", "What's In My Image"),
     "workflow_assistant": QT_TRANSLATE_NOOP("HelpSupport", "Workflow Assistant"),
+    "script_repositories": QT_TRANSLATE_NOOP("HelpSupport", "Script Repositories"),
+    "script_publishing": QT_TRANSLATE_NOOP("HelpSupport", "Publishing Scripts (.sri Files)"),
     "layers": QT_TRANSLATE_NOOP("HelpSupport", "Layers Dock"),
     "debayer": QT_TRANSLATE_NOOP("HelpSupport", "Debayer"),
     "aberration_ai": QT_TRANSLATE_NOOP("HelpSupport", "R.A.'s Aberration Correction (AI)"),

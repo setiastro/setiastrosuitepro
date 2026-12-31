@@ -2608,9 +2608,9 @@ def _hr_xp_lookup(lib, coords, want_flux=False):
 #  • Curtis et al. (2020): Gaia (BP-RP)_0 → Teff, 7th-order polynomial.
 #    Valid 0.55 < BP-RP < 3.20  (3070–6470 K), ~50 K precision. This is the
 #    modern, Gaia-native relation — preferred whenever a BP-RP colour exists
-#    (i.e. the XP path). Calibrated on DEREDDENED colour; we feed observed
-#    colour, so for reddened fields the Teff is biased cool. No extinction
-#    handling here yet — flagged for a future pass.
+#    (i.e. the XP path). Calibrated on DEREDDENED colour: fed the observed
+#    colour, a dusty field's Teff comes out cool. The H-R diagram's "Correct
+#    for dust" feeds it the corrected one.
 #
 #  • Ballesteros (2012): Johnson B-V → Teff. Used for catalog-only stars that
 #    have B-V but no BP-RP. Has a pole near B-V ≈ -0.674; clamped to a sane
@@ -2811,6 +2811,15 @@ class HRSettingsDialog(QDialog):
             "the error (Gaia). A poor parallax scatters a star far up or down the diagram."))
         layout.addWidget(self.plx_cut_chk)
 
+        self.dust_chk = QCheckBox(self.tr("Correct for dust (Gaia's estimates, looked up online)"))
+        self.dust_chk.setChecked(False)
+        self.dust_chk.setToolTip(self.tr(
+            "Dust between us and a star dims and reddens it. Move each star back to where it would "
+            "be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive "
+            "(only the stars' sky positions are sent). A star Gaia has no estimate for stays where it "
+            "is, drawn as an open circle. Off: the stars as observed."))
+        layout.addWidget(self.dust_chk)
+
         out_lbl = QLabel(self.tr("Output:"))
         layout.addWidget(out_lbl)
         self.output_cb = QComboBox()
@@ -3002,6 +3011,7 @@ class HRSettingsDialog(QDialog):
         idx = self.bg_mode_cb.findData(s.value("HR/background", "gaia"))
         if idx >= 0: self.bg_mode_cb.setCurrentIndex(idx)
         self.plx_cut_chk.setChecked(s.value("HR/plx_cut", True, type=bool))
+        self.dust_chk.setChecked(s.value("HR/dust_correct", False, type=bool))
         idx = self.output_cb.findData(s.value("HR/output", "page"))
         if idx >= 0: self.output_cb.setCurrentIndex(idx)
         idx = self.marker_size_mode_cb.findText(s.value("HR/marker_size_mode", ""))
@@ -3032,6 +3042,7 @@ class HRSettingsDialog(QDialog):
         s.setValue("HR/flag_outliers",     self.flag_outliers_chk.isChecked())
         s.setValue("HR/background",        self.bg_mode_cb.currentData())
         s.setValue("HR/plx_cut",           self.plx_cut_chk.isChecked())
+        s.setValue("HR/dust_correct",      self.dust_chk.isChecked())
         s.setValue("HR/output",            self.output_cb.currentData())
         s.setValue("HR/marker_size_mode",  self.marker_size_mode_cb.currentText())
         s.setValue("HR/marker_size",       self.marker_size_spin.value())
@@ -3064,6 +3075,7 @@ class HRSettingsDialog(QDialog):
                 "flag_outliers":   self.flag_outliers_chk.isChecked(),
                 "bg_mode":         self.bg_mode_cb.currentData(),     # "gaia" | "image" | "black"
                 "plx_cut":         self.plx_cut_chk.isChecked(),
+                "dust":            self.dust_chk.isChecked(),
                 "output":          self.output_cb.currentData(),      # "page" | "figure"
                 "marker_size_mode": self.marker_size_mode_cb.currentText(),
                 "marker_size":     self.marker_size_spin.value(),
@@ -7591,6 +7603,8 @@ class WIMIDialog(QDialog):
         names_list, teff_list, spec_list = [], [], []
         is_outlier = []
         used_xp_list = []
+        dust_in = []        # (ra, dec, Gaia G or None): who to ask the archive about
+        dm_list = []        # distance modulus
         n_plx_cut = 0
         # Stars rejected for unphysical colour (bluer than the stellar locus /
         # past the Ballesteros pole). Kept aside so we can list them for the
@@ -7774,6 +7788,7 @@ class WIMIDialog(QDialog):
                 teff_list.append(Teff);  names_list.append(name)
                 spec_list.append(spec_class);  is_outlier.append(outlier)
                 used_xp_list.append(xp_used)
+                dust_in.append((ra, dec, g_gaia));  dm_list.append(dm)
 
         finally:
             QApplication.restoreOverrideCursor()
@@ -7808,6 +7823,40 @@ class WIMIDialog(QDialog):
                 QMessageBox.warning(self, self.tr("Insufficient Data"), text)
             return
     
+        # ── Correct for dust ──────────────────────────────────────────────────
+        # Gaia's own A_G and E(BP-RP) per star. A corrected star's Teff is that
+        # of its corrected colour, in the Blackbody mode too: the fit was to the
+        # reddened spectrum.
+        dust = None         # per star: gaia_dust.fetch's answer, or None
+        if settings.get("dust"):
+            while True:
+                dust, err = hrg.dust_estimates(self, dust_in)
+                if not err:
+                    break
+                choice = ask_action(
+                    self, self.tr("Correct for Dust"),
+                    self.tr("Gaia's dust estimates could not be fetched from the ESA Gaia archive. "
+                            "It may be busy or down, or there is no internet connection."),
+                    [Action("plain", self.tr("Draw Without It"), "recommended",
+                            self.tr("Draws the stars as observed, dust included.")),
+                     Action("again", self.tr("Try Again"), "neutral",
+                            self.tr("Asks the archive once more."))],
+                    details=err)
+                if choice is None:
+                    return
+                if choice == "plain":
+                    break
+        past_blue_end = set()
+        for k, est in enumerate(dust or []):
+            if est is None:
+                continue
+            x_list[k], y_list[k], bprp_c, bv_c = hrg.without_dust(est, dm_list[k], gaia_axes)
+            T = (_teff_from_bp_rp_curtis(bprp_c) or hrg.teff_from_bp_rp_table(bprp_c)
+                 or _ballesteros_teff(bv_c))
+            if bprp_c < -0.3:       # hotter than the colour relations reach
+                past_blue_end.add(k)
+            teff_list[k], spec_list[k] = T, _spectral_class_from_teff(T)
+
         x_arr    = np.array(x_list, dtype=float)    # B-V, or BP-RP on the Gaia axes
         y_arr    = np.array(y_list, dtype=float)    # absolute V, or absolute G
         teff_arr = np.array(teff_list)
@@ -7849,6 +7898,7 @@ class WIMIDialog(QDialog):
                 "x": x_arr, "y": y_arr, "names": names_list, "colors": colors,
                 "outlier": is_outlier, "backdrop": backdrop, "show_sun": show_sun,
                 "x_range": (x0, x1), "y_range": (y0, y1), "label_stars": True,
+                "dust": dust,
             })
             dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
             return
@@ -7873,7 +7923,14 @@ class WIMIDialog(QDialog):
                 lines.append(f"Abs G: {m:.2f}")
             else:
                 lines.append(f"Abs V: {m:.2f}")
-            lines.append(f"Teff: {int(T):,} K  ({sc})")
+            if dust is not None:
+                if dust[k] is None:
+                    lines.append("Dust: no Gaia estimate, not corrected")
+                else:
+                    a_g, e_c, rel = dust[k][:3]
+                    lines[-1] += f" without dust  ({'BP-RP' if gaia_axes else 'B-V'}: {x_arr[k]:.3f})"
+                    lines.append(f"Dust (Gaia {rel}): A_G {a_g:.2f}, E(BP-RP) {e_c:.2f}")
+            lines.append(f"Teff: {'over ' if k in past_blue_end else ''}{int(T):,} K  ({sc})")
             lines.append(f"Source: {_src_text.get(col_src_list[k], 'catalog')}")
             hover_texts.append("<br>".join(lines))
             enc = urllib.parse.quote(nm)
@@ -7911,7 +7968,14 @@ class WIMIDialog(QDialog):
                 name=name_legend,
             ))
     
-        _subset(norm_idx, "circle",           self.tr("Stars ({0})").format(len(norm_idx)))
+        if dust is None:
+            _subset(norm_idx, "circle", self.tr("Stars ({0})").format(len(norm_idx)))
+        else:
+            fixed = [i for i in norm_idx if dust[i] is not None]
+            as_is = [i for i in norm_idx if dust[i] is None]
+            _subset(fixed, "circle", self.tr("Corrected for dust ({0})").format(len(fixed)))
+            _subset(as_is, "circle-open",
+                    self.tr("No dust estimate, as observed ({0})").format(len(as_is)))
         _subset(out_idx,  "triangle-up-open", self.tr("Outliers ({0})").format(len(out_idx)), size_mult=1.4)
     
         fig = go.Figure(traces)
@@ -8068,12 +8132,18 @@ class WIMIDialog(QDialog):
             title_text += self.tr("  ·  {0} rejected (unphysical colour)").format(len(rejected_color))
         if n_plx_cut:
             title_text += self.tr("  ·  {0} left out (parallax under 5σ)").format(n_plx_cut)
+        if dust is not None:
+            title_text += "<br>" + self.tr("{0} corrected for dust").format(
+                sum(d is not None for d in dust))
+        elif settings.get("dust"):
+            title_text += "<br>" + self.tr("Not corrected for dust")
         fig.update_layout(
             title=dict(text=title_text, font_color="white"),
             plot_bgcolor=("rgba(0,0,0,0)" if (use_image_bg or (gaia_axes and backdrop is not None))
                           else "black"),
             paper_bgcolor="black",
-            margin=dict(l=40, r=20, t=80 if gaia_axes else 60, b=60),
+            margin=dict(l=40, r=20, b=60,
+                        t=(80 if gaia_axes else 60) + (30 if settings.get("dust") else 0)),
             legend=dict(font=dict(color="#dddddd")),
         )
     

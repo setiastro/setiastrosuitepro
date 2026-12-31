@@ -5429,6 +5429,26 @@ Close some images and try again.</source>
       <source>Keep Going</source>
       <translation>متابعة</translation>
     </message>
+    <message>
+      <source>JPEG XL (.jxl)</source>
+      <translation>JPEG XL (.jxl)</translation>
+    </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>نشر النصوص البرمجية...</translation>
+    </message>
+    <message>
+      <source>Script Repositories...</source>
+      <translation>مستودعات النصوص البرمجية...</translation>
+    </message>
+    <message>
+      <source>Install scripts from their creators' repositories and keep them up to date</source>
+      <translation>تثبيت النصوص البرمجية من مستودعات منشئيها وإبقاؤها محدّثة</translation>
+    </message>
+    <message>
+      <source>Make the zip and the .sri file that let other people install and update your script</source>
+      <translation>إنشاء ملف zip وملف .sri اللذين يتيحان للآخرين تثبيت نصك البرمجي وتحديثه</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -15242,6 +15262,10 @@ Lite: نموذج أصغر وأسرع لأجهزة الكمبيوتر الأبط�
     <message>
       <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
       <translation>مدى قوة زيادة الحدة: 1 = إزالة كل الضبابية، قيمة أقل = تزيل الشبكة قدرًا أقل منها، 0 = دون تغيير.</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>حماية المجرات المفهرسة</translation>
     </message>
   </context>
   <context>
@@ -40589,6 +40613,172 @@ Match statistics: the whole stretch is worked out so that dark, middle and brigh
       <source>Choose a view</source>
       <translation>اختر عرضاً</translation>
     </message>
+    <message>
+      <source>Stretch</source>
+      <translation>التمدد</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>الوسيط المستهدف</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>التمدد + مطابقة الخلفية</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>مطابقة مع الصورة المرجعية</translation>
+    </message>
+    <message>
+      <source>With your own settings</source>
+      <translation>بإعداداتك الخاصة</translation>
+    </message>
+    <message>
+      <source>Stretches the image with the settings below.</source>
+      <translation>يمدّد الصورة بالإعدادات أدناه.</translation>
+    </message>
+    <message>
+      <source>Your settings, a reference's sky</source>
+      <translation>إعداداتك مع سماء المرجع</translation>
+    </message>
+    <message>
+      <source>Stretches with your settings, then moves the sky exactly onto the sky of another open view, for example O III next to Ha. Highlights stay where your stretch put them.</source>
+      <translation>يمدّد بإعداداتك، ثم ينقل السماء تمامًا إلى مستوى سماء عرض مفتوح آخر، مثلًا O III إلى جانب Ha. تبقى الإضاءات العالية حيث وضعها التمدد.</translation>
+    </message>
+    <message>
+      <source>Everything from a reference</source>
+      <translation>كل شيء من المرجع</translation>
+    </message>
+    <message>
+      <source>Works the whole stretch out from another open view that is already stretched, so that dark, middle and bright areas come out like the reference's. Your settings are not used.</source>
+      <translation>يستخرج التمدد كله من عرض مفتوح آخر ممدد بالفعل، بحيث تخرج المناطق الداكنة والمتوسطة والساطعة كما في المرجع. لا تُستخدم إعداداتك.</translation>
+    </message>
+    <message>
+      <source>Reference image</source>
+      <translation>الصورة المرجعية</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas (σ).
+Lower cuts more: darker background and more contrast, but faint dust can be lost.
+Higher cuts less: faint background is kept, but the image can look gray.
+Tip: start around 2.7–5.0 depending on gradient and noise.</source>
+      <translation>مقدار النزول تحت منتصف الخلفية الذي تُقص عنده الصورة إلى الأسود، بوحدات سيجما الضجيج (σ).
+القيمة الأقل تقص أكثر: خلفية أعتم وتباين أكبر، لكن قد يضيع الغبار الخافت.
+القيمة الأعلى تقص أقل: تبقى الخلفية الخافتة، لكن الصورة قد تبدو رمادية.
+نصيحة: ابدأ بنحو 2.7–5.0 حسب التدرج والضجيج.</translation>
+    </message>
+    <message>
+      <source>No black clipping</source>
+      <translation>بدون قص للأسود</translation>
+    </message>
+    <message>
+      <source>Uses the darkest pixel as the black point, so nothing is cut to black (the old Statistical Stretch behavior). Faint background is kept, but the image can look flat and hazy.</source>
+      <translation>يستخدم أعتم بكسل كنقطة سوداء، فلا يُقص شيء إلى الأسود (سلوك Statistical Stretch القديم). تبقى الخلفية الخافتة، لكن الصورة قد تبدو مسطحة وضبابية.</translation>
+    </message>
+    <message>
+      <source>Presets</source>
+      <translation>الإعدادات المسبقة</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>السطوع</translation>
+    </message>
+    <message>
+      <source>Black point σ</source>
+      <translation>σ النقطة السوداء</translation>
+    </message>
+    <message>
+      <source>Color</source>
+      <translation>اللون</translation>
+    </message>
+    <message>
+      <source>Mode</source>
+      <translation>الوضع</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>المزج</translation>
+    </message>
+    <message>
+      <source>Finishing touches</source>
+      <translation>اللمسات الأخيرة</translation>
+    </message>
+    <message>
+      <source>Amount</source>
+      <translation>المقدار</translation>
+    </message>
+    <message>
+      <source>Knee</source>
+      <translation>الركبة</translation>
+    </message>
+    <message>
+      <source>Strength</source>
+      <translation>القوة</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference, so there is nothing to set.</source>
+      <translation>كل شيء يأتي من المرجع، لذلك لا يوجد ما يُضبط.</translation>
+    </message>
+    <message>
+      <source>The sky stays brighter than the reference's: any darker and its noise would turn black. Stretch + Match Background puts it on the reference exactly.</source>
+      <translation>تبقى السماء أفتح من سماء المرجع: لو كانت أغمق لصار ضجيجها أسود. يضعها «التمدد + مطابقة الخلفية» على مستوى المرجع تمامًا.</translation>
+    </message>
+    <message>
+      <source>Waiting for a reference.</source>
+      <translation>في انتظار مرجع.</translation>
+    </message>
+    <message>
+      <source>The curve and the numbers come with the preview.</source>
+      <translation>يظهر المنحنى والقيم مع المعاينة.</translation>
+    </message>
+    <message>
+      <source>Click Preview to see the curve and the numbers.</source>
+      <translation>انقر «معاينة» لرؤية المنحنى والقيم.</translation>
+    </message>
+    <message>
+      <source>Stored {0}</source>
+      <translation>مخزَّن {0}</translation>
+    </message>
+    <message>
+      <source>Target median {0:.3f}</source>
+      <translation>الوسيط المستهدف {0:.3f}</translation>
+    </message>
+    <message>
+      <source>no black clipping</source>
+      <translation>بدون قص للأسود</translation>
+    </message>
+    <message>
+      <source>black point {0:.2f} σ</source>
+      <translation>النقطة السوداء {0:.2f} σ</translation>
+    </message>
+    <message>
+      <source>luminance-only ({0}, {1:.2f})</source>
+      <translation>النصوع فقط ({0}، {1:.2f})</translation>
+    </message>
+    <message>
+      <source>linked</source>
+      <translation>قنوات مرتبطة</translation>
+    </message>
+    <message>
+      <source>HDR {0:.2f}</source>
+      <translation>HDR {0:.2f}</translation>
+    </message>
+    <message>
+      <source>curves {0:.2f}</source>
+      <translation>المنحنيات {0:.2f}</translation>
+    </message>
+    <message>
+      <source>normalized</source>
+      <translation>مُطبَّع</translation>
+    </message>
+    <message>
+      <source>Nothing is cut to black.</source>
+      <translation>لا يُقص شيء إلى الأسود.</translation>
+    </message>
+    <message>
+      <source>{0}% of the pixels turn black.</source>
+      <translation>يتحول {0}% من البكسلات إلى الأسود.</translation>
+    </message>
   </context>
   <context>
     <name>StatisticsDialog</name>
@@ -46970,6 +47160,42 @@ Minor-body search, the deep VizieR search and the local Gaia augment do not depe
       <source>White dwarfs</source>
       <translation>الأقزام البيضاء</translation>
     </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>تصحيح أثر الغبار</translation>
+    </message>
+    <message>
+      <source>Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.</source>
+      <translation>تعذّر جلب تقديرات Gaia للغبار من أرشيف Gaia التابع لوكالة ESA. قد يكون مشغولًا أو متوقفًا، أو لا يوجد اتصال بالإنترنت.</translation>
+    </message>
+    <message>
+      <source>Draw Without It</source>
+      <translation>الرسم بدون تصحيح</translation>
+    </message>
+    <message>
+      <source>Draws the stars as observed, dust included.</source>
+      <translation>يرسم النجوم كما رُصدت، بما في ذلك أثر الغبار.</translation>
+    </message>
+    <message>
+      <source>Asks the archive once more.</source>
+      <translation>يستعلم من الأرشيف مرة أخرى.</translation>
+    </message>
+    <message>
+      <source>Corrected for dust ({0})</source>
+      <translation>مصحّحة من أثر الغبار ({0})</translation>
+    </message>
+    <message>
+      <source>No dust estimate, as observed ({0})</source>
+      <translation>لا تقدير للغبار، كما رُصدت ({0})</translation>
+    </message>
+    <message>
+      <source>{0} corrected for dust</source>
+      <translation>{0} مصحّحة من أثر الغبار</translation>
+    </message>
+    <message>
+      <source>Not corrected for dust</source>
+      <translation>غير مصحّح من أثر الغبار</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -52943,6 +53169,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>ذكاء اصطناعي أحادي لكل قناة: النموذج الأحادي على R وG وB (ثلاث تمريرات، الأبطأ). هجين: سطوع النموذج الأحادي مع لون النموذج اللوني (تمريرتان؛ وثلاث مع AI5). ذكاء اصطناعي للون فقط: النموذج اللوني مرة واحدة (الأسرع).</translation>
     </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>حماية المجرات المفهرسة</translation>
+    </message>
   </context>
   <context>
     <name>Debayer</name>
@@ -54728,6 +54958,26 @@ FITS (Siril's own files), top-down otherwise.</source>
     <message>
       <source>Length of the longer side in pixels, e.g. 2048 or 4096 for sharing online.</source>
       <translation>طول الضلع الأطول بالبكسل، مثلاً 2048 أو 4096 للمشاركة عبر الإنترنت.</translation>
+    </message>
+    <message>
+      <source>JPEG XL options</source>
+      <translation>خيارات JPEG XL</translation>
+    </message>
+    <message>
+      <source>Lossless</source>
+      <translation>بدون فقدان</translation>
+    </message>
+    <message>
+      <source>Lossy (much smaller)</source>
+      <translation>مع فقدان (أصغر بكثير)</translation>
+    </message>
+    <message>
+      <source>Lossless keeps every pixel value at the chosen bit depth. Lossy makes a much smaller file for sharing a finished image; the open image is not changed.</source>
+      <translation>الضغط بدون فقدان يحتفظ بقيمة كل بكسل عند عمق البت المختار. الضغط مع فقدان يصنع ملفاً أصغر بكثير لمشاركة صورة نهائية؛ ولا تتغير الصورة المفتوحة.</translation>
+    </message>
+    <message>
+      <source>For lossy files. Higher keeps more detail and makes a larger file. 90 to 95 is typical for sharing finished images.</source>
+      <translation>للملفات المضغوطة مع فقدان. الأعلى يحتفظ بتفاصيل أكثر ويصنع ملفاً أكبر. القيمة المعتادة لمشاركة الصور النهائية من 90 إلى 95.</translation>
     </message>
   </context>
   <context>
@@ -58876,6 +59126,14 @@ Requires the Gaia XP spectral library to be installed.</source>
       <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
       <translation>تعليم الشواذ الطيفية (شكل الطيف لا يطابق اللون)</translation>
     </message>
+    <message>
+      <source>Correct for dust (Gaia's estimates, looked up online)</source>
+      <translation>تصحيح أثر الغبار (تقديرات Gaia، يُبحث عنها عبر الإنترنت)</translation>
+    </message>
+    <message>
+      <source>Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.</source>
+      <translation>الغبار بيننا وبين النجم يُضعف ضوءه ويجعله أكثر احمرارًا. يُعاد كل نجم إلى الموضع الذي كان سيشغله لولا الغبار، باستخدام تقدير Gaia لذلك النجم من أرشيف Gaia التابع لوكالة ESA (لا تُرسل سوى مواضع النجوم في السماء). النجم الذي لا تقدير له يبقى مكانه ويُرسم كدائرة مفرغة. عند الإيقاف: النجوم كما رُصدت.</translation>
+    </message>
   </context>
   <context>
     <name>HaloBGonDialogPro</name>
@@ -59367,6 +59625,14 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Preferences</source>
       <translation>التفضيلات</translation>
+    </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>مستودعات النصوص البرمجية</translation>
+    </message>
+    <message>
+      <source>Publishing Scripts (.sri Files)</source>
+      <translation>نشر النصوص البرمجية (ملفات .sri)</translation>
     </message>
   </context>
   <context>
@@ -70351,6 +70617,10 @@ Unchecked: show the original (unadjusted) palette.</source>
       <source>In the Perfect Palette Picker window, load at least two of Ha, OIII and SII (or one OSC image) and click Create Palettes. Then click a thumbnail here to build that palette full size in the main preview.</source>
       <translation>في نافذة Perfect Palette Picker، حمّل اثنين على الأقل من Ha وOIII وSII (أو صورة OSC واحدة) وانقر «إنشاء لوحات الألوان». ثم انقر صورة مصغرة هنا لبناء لوحة الألوان تلك بالحجم الكامل في المعاينة الرئيسية.</translation>
     </message>
+    <message>
+      <source>Every palette of the loaded images. Click one to see it full size in the Perfect Palette Picker window. It takes at least two of Ha, OIII and SII, or one dual-band color image.</source>
+      <translation>كل لوحات الألوان للصور المحمّلة. انقر إحداها لرؤيتها بالحجم الكامل في نافذة Perfect Palette Picker. يلزم اثنان على الأقل من Ha وOIII وSII، أو صورة ملونة واحدة ثنائية النطاق.</translation>
+    </message>
   </context>
   <context>
     <name>PanelTable</name>
@@ -70877,6 +71147,154 @@ The on-screen preview stays stretched so you can see what you're doing.</source>
     <message>
       <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
       <translation>وضع كل لوحات الألوان جنبًا إلى جنب في شبكة واحدة دون حدود فاصلة، كلٌّ منها موسوم باسمه، بحجم مناسب للطباعة (من 8 × 10 in حتى 20 × 30 in) أو للشاشة، وفتحها كصورة جديدة.</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>الصور</translation>
+    </message>
+    <message>
+      <source>The mono Ha (hydrogen-alpha) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>صورة Ha (الهيدروجين ألفا) الأحادية. يكفي أي اثنين من Ha وOIII وSII.</translation>
+    </message>
+    <message>
+      <source>The mono OIII (oxygen) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>صورة OIII (الأكسجين) الأحادية. يكفي أي اثنين من Ha وOIII وSII.</translation>
+    </message>
+    <message>
+      <source>The mono SII (sulfur) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>صورة SII (الكبريت) الأحادية. يكفي أي اثنين من Ha وOIII وSII.</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through a Ha/OIII dual-band filter. Red is used as Ha, the green-blue average as OIII; a mono Ha or OIII chosen above is averaged in 50/50.</source>
+      <translation>صورة ملونة (OSC) ملتقطة عبر مرشح ثنائي النطاق Ha/OIII. يُستخدم الأحمر كـ Ha، ومتوسط الأخضر والأزرق كـ OIII؛ ويؤخذ متوسط 50/50 مع صورة Ha أو OIII الأحادية المختارة أعلاه.</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through an SII/OIII dual-band filter. Red is used as SII, the green-blue average as OIII; a mono SII or OIII chosen above is averaged in 50/50.</source>
+      <translation>صورة ملونة (OSC) ملتقطة عبر مرشح ثنائي النطاق SII/OIII. يُستخدم الأحمر كـ SII، ومتوسط الأخضر والأزرق كـ OIII؛ ويؤخذ متوسط 50/50 مع صورة SII أو OIII الأحادية المختارة أعلاه.</translation>
+    </message>
+    <message>
+      <source>Color camera with a dual-band filter:</source>
+      <translation>كاميرا ملونة مع مرشح ثنائي النطاق:</translation>
+    </message>
+    <message>
+      <source>Reload from Views</source>
+      <translation>إعادة التحميل من العروض</translation>
+    </message>
+    <message>
+      <source>Reads the chosen views again, for example after you changed one, and looks for Ha, OIII and SII among the open views for the slots that are empty.</source>
+      <translation>يقرأ العروض المختارة من جديد، مثلًا بعد أن تغيّر أحدها، ويبحث بين العروض المفتوحة عن Ha وOIII وSII للخانات الفارغة.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>مسح</translation>
+    </message>
+    <message>
+      <source>Unload all images and clear the thumbnails and preview.</source>
+      <translation>إلغاء تحميل كل الصور ومسح الصور المصغرة والمعاينة.</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>التمدد</translation>
+    </message>
+    <message>
+      <source>Linear images: stretch them first</source>
+      <translation>الصور الخطية: تمديدها أولًا</translation>
+    </message>
+    <message>
+      <source>On for unstretched stacks: one line is stretched, and the others are matched to it, so their skies and brightness agree. Off for images you have already stretched. It is set by itself from the images you load, until you change it.</source>
+      <translation>مفعّل للتكديسات غير الممددة: يُمدَّد خط واحد وتُطابَق الخطوط الأخرى معه، فتتوافق سماؤها وسطوعها. معطّل للصور التي مددتها بالفعل. يُضبط هذا الخيار من تلقاء نفسه حسب الصور التي تحمّلها، إلى أن تغيّره.</translation>
+    </message>
+    <message>
+      <source>Ha (automatic)</source>
+      <translation>Ha (تلقائي)</translation>
+    </message>
+    <message>
+      <source>The line that gets the normal statistical stretch (target median 0.25). The others are stretched to match it, as Statistical Stretch does with Match to Reference Image. Automatic takes Ha, or OIII when there is no Ha. Choose the line with the strongest signal.</source>
+      <translation>الخط الذي يحصل على التمدد الإحصائي العادي (الوسيط المستهدف 0.25). وتُمدَّد الخطوط الأخرى لتطابقه، كما يفعل Statistical Stretch في وضع «مطابقة مع الصورة المرجعية». يأخذ الخيار التلقائي Ha، أو OIII عند عدم وجود Ha. اختر الخط ذا الإشارة الأقوى.</translation>
+    </message>
+    <message>
+      <source>Match the others to</source>
+      <translation>مطابقة البقية مع</translation>
+    </message>
+    <message>
+      <source>New view</source>
+      <translation>عرض جديد</translation>
+    </message>
+    <message>
+      <source>Balance the lines before pushing</source>
+      <translation>موازنة الخطوط قبل الإرسال</translation>
+    </message>
+    <message>
+      <source>Make it linear again</source>
+      <translation>جعل النتيجة خطية من جديد</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>الوسيط المستهدف</translation>
+    </message>
+    <message>
+      <source>Open the palette shown in the preview as a new image window (through the balancing dialog when that option is ticked).</source>
+      <translation>فتح لوحة الألوان المعروضة في المعاينة كنافذة صورة جديدة (عبر نافذة الموازنة عند تحديد خيار الموازنة).</translation>
+    </message>
+    <message>
+      <source>Choose at least two of Ha, OIII and SII, or one dual-band color image: open the list and pick an open view, or a file.</source>
+      <translation>اختر اثنين على الأقل من Ha وOIII وSII، أو صورة ملونة واحدة ثنائية النطاق: افتح القائمة واختر عرضًا مفتوحًا أو ملفًا.</translation>
+    </message>
+    <message>
+      <source>The palettes are still being built…</source>
+      <translation>لا تزال لوحات الألوان قيد البناء…</translation>
+    </message>
+    <message>
+      <source>Choose your Ha, OIII and SII images on the left.</source>
+      <translation>اختر صور Ha وOIII وSII على اليسار.</translation>
+    </message>
+    <message>
+      <source>Click a palette in the Palette Gallery to see it here.</source>
+      <translation>انقر لوحة ألوان في «معرض لوحات الألوان» لرؤيتها هنا.</translation>
+    </message>
+    <message>
+      <source>{0}: looks stretched already.</source>
+      <translation>{0}: يبدو أن التمدد مُطبَّق بالفعل.</translation>
+    </message>
+    <message>
+      <source>{0}: looks linear, so it will be dark unless you tick this.</source>
+      <translation>{0}: تبدو البيانات خطية، لذلك ستكون النتيجة داكنة ما لم تحدد هذا الخيار.</translation>
+    </message>
+    <message>
+      <source>{0} matched to {1}.</source>
+      <translation>تمت مطابقة {0} مع {1}.</translation>
+    </message>
+    <message>
+      <source>{0}: could not be matched, so it was stretched on its own.</source>
+      <translation>{0}: تعذرت المطابقة، لذلك جرى التمديد على حدة.</translation>
+    </message>
+    <message>
+      <source>— none —</source>
+      <translation>— لا شيء —</translation>
+    </message>
+    <message>
+      <source>{0} (closed)</source>
+      <translation>{0} (مغلق)</translation>
+    </message>
+    <message>
+      <source>From a file…</source>
+      <translation>من ملف…</translation>
+    </message>
+    <message>
+      <source>No open view names Ha, OIII or SII in its FILTER keyword or its name. Pick them from the lists.</source>
+      <translation>لا يوجد عرض مفتوح يذكر Ha أو OIII أو SII في الكلمة المفتاحية FILTER أو في اسمه. اخترها من القوائم.</translation>
+    </message>
+    <message>
+      <source>Stretching the images…</source>
+      <translation>جارٍ تمديد الصور…</translation>
+    </message>
+    <message>
+      <source>Could not stretch the images: {0}</source>
+      <translation>تعذر تمديد الصور: {0}</translation>
+    </message>
+    <message>
+      <source>Hide Palette Gallery</source>
+      <translation>إخفاء معرض لوحات الألوان</translation>
     </message>
   </context>
   <context>
@@ -75067,6 +75485,14 @@ No: the image goes to StarNet as it is.</source>
       <source>removing stars</source>
       <translation>إزالة النجوم</translation>
     </message>
+    <message>
+      <source>protecting galaxies</source>
+      <translation>جارٍ حماية المجرات</translation>
+    </message>
+    <message>
+      <source>Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.</source>
+      <translation>يمنع إزالة المجرات الصغيرة على أنها نجوم. يحدد HyperLEDA، وهو فهرس للمجرات، أيّ الأجرام مجرات، لذلك يجب أن تكون الصورة محلولة فلكيًا. تُنزَّل القائمة مع نماذج الذكاء الاصطناعي. من دون حل فلكي، يعمل Dark Star من دون هذه الحماية ويذكر ذلك في السجل.</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -75344,6 +75770,10 @@ Run the interactive SyQon tool once to install it.</source>
     <message>
       <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
       <translation>يشغّل Dark Star بنماذج Cosmic Clarity 5. يتطلب ترخيص AI5 ونماذجه على هذا الحاسوب. يحدد AI5 حجم البلاطة بنفسه، لذا لا تُستخدم «الخطوة».</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>حماية المجرات المفهرسة</translation>
     </message>
   </context>
   <context>
@@ -81665,6 +82095,10 @@ Already existed:
     <message>
       <source>{0}: {1}</source>
       <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>The script's next update replaces anything you change.</source>
+      <translation>سيستبدل التحديث التالي للنص البرمجي أي شيء تغيّره.</translation>
     </message>
   </context>
   <context>
@@ -88096,6 +88530,58 @@ as others keep completing. Raise for very large frames
     <message>
       <source>Open the notes for the latest release on GitHub, in your web browser.</source>
       <translation>فتح ملاحظات أحدث إصدار على GitHub، في متصفح الويب.</translation>
+    </message>
+    <message>
+      <source>Select {0}</source>
+      <translation>تحديد {0}</translation>
+    </message>
+    <message>
+      <source>Select it, to open it together with others</source>
+      <translation>حدّدها لفتحها مع غيرها</translation>
+    </message>
+    <message>
+      <source>{0}+click to pick several</source>
+      <translation>{0}+نقرة لاختيار عدة صور</translation>
+    </message>
+    <message>
+      <source>Open Selected</source>
+      <translation>فتح المحدد</translation>
+    </message>
+    <message>
+      <source>Open the selected images, each in its own window.</source>
+      <translation>فتح الصور المحددة، كل منها في نافذتها الخاصة.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>مسح</translation>
+    </message>
+    <message>
+      <source>Deselect them all.</source>
+      <translation>إلغاء تحديد الكل.</translation>
+    </message>
+    <message>
+      <source>{0} selected</source>
+      <translation>{0} محددة</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>فتح</translation>
+    </message>
+    <message>
+      <source>Deselect</source>
+      <translation>إلغاء التحديد</translation>
+    </message>
+    <message>
+      <source>Select</source>
+      <translation>تحديد</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>تحديد الكل</translation>
+    </message>
+    <message>
+      <source>Clear Selection</source>
+      <translation>مسح التحديد</translation>
     </message>
   </context>
   <context>
@@ -98157,6 +98643,10 @@ Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
 
 تلميح: ثبّت FFmpeg أو نفّذ `pip install imageio[ffmpeg]`.</translation>
     </message>
+    <message>
+      <source>Placing the stars in depth…</source>
+      <translation>جارٍ توزيع النجوم في العمق…</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -98726,6 +99216,10 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
       <translation>ينعّم أنوية النجوم قليلًا، ويعرضها بدقة 2× ثم يصغّرها بمتوسط المساحة. يقلل الوميض من إطار إلى آخر الناتج عن إعادة أخذ العينات ثنائية الخطية للنجوم الأصغر من بكسل. النجوم أنعم قليلًا؛ ألغِ التحديد للحصول على نجوم أحدّ يزداد وميضها.</translation>
+    </message>
+    <message>
+      <source>Zoom at the last frame. Give the stars layer less zoom than the starless layer (for example 3.5 against 6) and the stars appear to drift behind the nebula. With Star Depth on, use the same zoom for both: stars at your subject's distance then stay on it.</source>
+      <translation>التكبير عند الإطار الأخير. امنح طبقة النجوم تكبيرًا أقل من الطبقة بدون نجوم (مثلًا 3.5 مقابل 6) فتبدو النجوم وكأنها تنجرف خلف السديم. وعند تشغيل «عمق النجوم»، استخدم التكبير نفسه للطبقتين: عندها تبقى النجوم الواقعة على مسافة الهدف ثابتة عليه.</translation>
     </message>
   </context>
   <context>
@@ -100916,6 +101410,30 @@ detected</source>
     <message>
       <source>Reference view:</source>
       <translation>العرض المرجعي:</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>التمدد</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas. Lower cuts more (darker background, more contrast) but can lose faint dust; higher keeps faint background but can leave the image gray.</source>
+      <translation>مقدار النزول تحت منتصف الخلفية الذي تُقص عنده الصورة إلى الأسود، بوحدات سيجما الضجيج. القيمة الأقل تقص أكثر (خلفية أعتم، تباين أكبر) لكنها قد تُفقد الغبار الخافت؛ والأعلى تحتفظ بالخلفية الخافتة لكنها قد تترك الصورة رمادية.</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>التمدد + مطابقة الخلفية</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>مطابقة مع الصورة المرجعية</translation>
+    </message>
+    <message>
+      <source>Stretch: the settings here. Stretch + Match Background: the settings here, then the sky is moved onto the reference's sky. Match to Reference Image: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).</source>
+      <translation>التمدد: الإعدادات هنا. التمدد + مطابقة الخلفية: الإعدادات هنا، ثم تُنقل السماء إلى مستوى سماء المرجع. مطابقة مع الصورة المرجعية: يأتي التمدد كله من المرجع؛ ولا يُستخدم من الإعدادات هنا إلا «قنوات RGB مرتبطة»، للصور الملونة (عند التشغيل: تحتفظ الصورة بألوانها).</translation>
+    </message>
+    <message>
+      <source>What to do:</source>
+      <translation>ما المطلوب:</translation>
     </message>
   </context>
   <context>
@@ -107177,6 +107695,10 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>تم فتح الكولاج ({0} × {1} px) كصورة جديدة.</translation>
     </message>
+    <message>
+      <source>Layout preview, made from the Palette Gallery's thumbnails; the collage itself is built from the full-resolution palettes.</source>
+      <translation>معاينة التخطيط، مُعدّة من الصور المصغرة في «معرض لوحات الألوان»؛ أما الكولاج نفسه فيُبنى من لوحات الألوان بالدقة الكاملة.</translation>
+    </message>
   </context>
   <context>
     <name>StackingPreRun</name>
@@ -110587,6 +111109,18 @@ To run on the CPU instead, open Settings &gt; Preferences, set Preference under 
       <source>{0} of {1} files are missing.</source>
       <translation>{0} من {1} ملفات مفقودة.</translation>
     </message>
+    <message>
+      <source>Scripts</source>
+      <translation>نصوص برمجية</translation>
+    </message>
+    <message>
+      <source>New versions: {0}.</source>
+      <translation>إصدارات جديدة: {0}.</translation>
+    </message>
+    <message>
+      <source>These have something new to download:</source>
+      <translation>لهذه العناصر شيء جديد للتنزيل:</translation>
+    </message>
   </context>
   <context>
     <name>DockTitleButtons</name>
@@ -111222,6 +111756,1195 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>حفظ الشكل بصيغة PNG بدقة 300 dpi، أو PDF أو SVG متجهي.</translation>
+    </message>
+    <message>
+      <source>Looking up Gaia's dust estimates…</source>
+      <translation>جارٍ البحث عن تقديرات Gaia للغبار…</translation>
+    </message>
+    <message>
+      <source>Skip</source>
+      <translation>تخطٍّ</translation>
+    </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>تصحيح أثر الغبار</translation>
+    </message>
+  </context>
+  <context>
+    <name>_StarDepthBox</name>
+    <message>
+      <source>Star Depth</source>
+      <translation>عمق النجوم</translation>
+    </message>
+    <message>
+      <source>Distances:</source>
+      <translation>المسافات:</translation>
+    </message>
+    <message>
+      <source>Gaia (real)</source>
+      <translation>Gaia (حقيقية)</translation>
+    </message>
+    <message>
+      <source>Random</source>
+      <translation>عشوائية</translation>
+    </message>
+    <message>
+      <source>Off (one flat layer)</source>
+      <translation>إيقاف (طبقة واحدة مسطحة)</translation>
+    </message>
+    <message>
+      <source>Gaia: each star moves by its real distance, from its Gaia parallax. The image needs a plate solution; without one the depths are random. Random: made-up distances, bright stars nearer on average. Off: all stars move together.</source>
+      <translation>Gaia: يتحرك كل نجم حسب مسافته الحقيقية، المأخوذة من اختلاف منظره في Gaia. تحتاج الصورة إلى حل اللوحة؛ ومن دونه تكون الأعماق عشوائية. عشوائية: مسافات مختلَقة، والنجوم الساطعة أقرب في المتوسط. إيقاف: تتحرك كل النجوم معًا.</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>القوة:</translation>
+    </message>
+    <message>
+      <source>How much the distances show. 1 = as they are, 0 = one flat layer. Lower it if too many bright stars fly past, raise it for a deeper field.</source>
+      <translation>مدى ظهور المسافات. 1 = كما هي، 0 = طبقة واحدة مسطحة. اخفض القيمة إذا مرّ عدد كبير جدًا من النجوم الساطعة بجوارك، وارفعها للحصول على مشهد أعمق.</translation>
+    </message>
+    <message>
+      <source>Subject distance:</source>
+      <translation>مسافة الهدف:</translation>
+    </message>
+    <message>
+      <source> ly</source>
+      <translation> سنة ضوئية</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>تلقائي</translation>
+    </message>
+    <message>
+      <source>The distance of your nebula, cluster or galaxy: the point the camera flies toward. Stars at this distance follow the Zoom above, nearer ones rush past and farther ones hang back. Auto takes the distance of the image's brightest stars. Type the real one if you know it, for example 1344 for the Orion Nebula.</source>
+      <translation>مسافة السديم أو العنقود أو المجرة في صورتك: النقطة التي تحلّق الكاميرا نحوها. النجوم الواقعة على هذه المسافة تتبع التكبير أعلاه، والأقرب تمرّ مسرعة، والأبعد تتأخر في الخلف. يأخذ «تلقائي» مسافة أسطع نجوم الصورة. اكتب المسافة الحقيقية إن كنت تعرفها، مثلًا 1344 لسديم الجبار.</translation>
+    </message>
+    <message>
+      <source>Measuring star depths…</source>
+      <translation>جارٍ قياس أعماق النجوم…</translation>
+    </message>
+    <message>
+      <source>Auto ({0} ly)</source>
+      <translation>تلقائي ({0} سنة ضوئية)</translation>
+    </message>
+    <message>
+      <source>The star depths could not be measured, so all stars move together: {0}</source>
+      <translation>تعذر قياس أعماق النجوم، لذلك تتحرك كل النجوم معًا: {0}</translation>
+    </message>
+    <message>
+      <source>No stars found in this image.</source>
+      <translation>لم يُعثر على نجوم في هذه الصورة.</translation>
+    </message>
+    <message>
+      <source>Real distances for {0} of {1} stars, {2} to {3} ly. The others get a likely one.</source>
+      <translation>مسافات حقيقية لـ {0} من أصل {1} نجم، من {2} إلى {3} سنة ضوئية. وتُعطى النجوم الأخرى مسافة مرجّحة.</translation>
+    </message>
+    <message>
+      <source>Random depths: this image has no plate solution. Plate solve it for real distances.</source>
+      <translation>أعماق عشوائية: ليس لهذه الصورة حل لوحة. حُلّ لوحتها للحصول على مسافات حقيقية.</translation>
+    </message>
+    <message>
+      <source>Random depths: no Gaia data for this field right now. Install the Gaia library, or try again later.</source>
+      <translation>أعماق عشوائية: لا تتوفر بيانات Gaia لهذا الحقل حاليًا. ثبّت مكتبة Gaia، أو حاول مرة أخرى لاحقًا.</translation>
+    </message>
+    <message>
+      <source>Random depths: the plate solution does not fit this image. Plate solve it again.</source>
+      <translation>أعماق عشوائية: حل اللوحة لا يناسب هذه الصورة. حُلّ لوحتها من جديد.</translation>
+    </message>
+    <message>
+      <source>Random depths for {0} stars.</source>
+      <translation>أعماق عشوائية لـ {0} نجم.</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchDetails</name>
+    <message>
+      <source>Strength</source>
+      <translation>القوة</translation>
+    </message>
+    <message>
+      <source>How it was matched</source>
+      <translation>كيف تمت المطابقة</translation>
+    </message>
+    <message>
+      <source>From black (0) to white (1), the levels are {0:.3f} away from the reference on average, and {1:.3f} at most (at {2}).</source>
+      <translation>على مقياس من الأسود (0) إلى الأبيض (1)، تبعد المستويات عن المرجع بمقدار {0:.3f} في المتوسط، و{1:.3f} على الأكثر (عند {2}).</translation>
+    </message>
+    <message>
+      <source>One smooth curve cannot give an image more contrast than its own light has, so a faint image does not reach all levels of a strong one.</source>
+      <translation>لا يمكن لمنحنى واحد سلس أن يمنح الصورة تباينًا أكبر مما يحمله ضوؤها، لذلك لا تبلغ الصورة الخافتة كل مستويات الصورة القوية.</translation>
+    </message>
+    <message>
+      <source>Level</source>
+      <translation>المستوى</translation>
+    </message>
+    <message>
+      <source>Before</source>
+      <translation>قبل</translation>
+    </message>
+    <message>
+      <source>Reference</source>
+      <translation>المرجع</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>النتيجة</translation>
+    </message>
+    <message>
+      <source>Difference</source>
+      <translation>الفرق</translation>
+    </message>
+    <message>
+      <source>Darkest 0.1%</source>
+      <translation>أعتم 0.1%</translation>
+    </message>
+    <message>
+      <source>Median</source>
+      <translation>الوسيط</translation>
+    </message>
+    <message>
+      <source>Brightest 0.1%</source>
+      <translation>أسطع 0.1%</translation>
+    </message>
+    <message>
+      <source>Black point {0:.6f}: {1:.2f}% of this image turns black, and {2:.2f}% of the reference is black.</source>
+      <translation>النقطة السوداء {0:.6f}: يتحول {1:.2f}% من هذه الصورة إلى الأسود، و{2:.2f}% من المرجع أسود.</translation>
+    </message>
+    <message>
+      <source>The reference was cut hard at black, so the same share was cut here.</source>
+      <translation>قُصّ المرجع بشدة عند الأسود، لذلك قُصّت النسبة نفسها هنا.</translation>
+    </message>
+    <message>
+      <source>The reference was cut a little at black, and part of that was copied.</source>
+      <translation>قُصّ المرجع قليلًا عند الأسود، ونُقل جزء من ذلك القص إلى هنا.</translation>
+    </message>
+    <message>
+      <source>It stays below the noise of the sky, so the sky is not cut.</source>
+      <translation>تبقى النقطة السوداء دون ضجيج السماء، لذلك لا تُقص السماء.</translation>
+    </message>
+    <message>
+      <source>Measured</source>
+      <translation>القياس</translation>
+    </message>
+    <message>
+      <source>Both images were read at nine levels. The 5% level, for example, is the brightness that 5% of the image stays below. Small blocks were compared instead of single pixels, so stars and noise hardly count.</source>
+      <translation>قُرئت الصورتان عند تسعة مستويات. فمستوى 5% مثلًا هو السطوع الذي يبقى 5% من الصورة دونه. وقورنت كتل صغيرة بدلًا من بكسلات منفردة، لذلك يكاد لا يكون للنجوم والضجيج أي تأثير.</translation>
+    </message>
+    <message>
+      <source>The images have the same size, so the same places were compared.</source>
+      <translation>للصورتين الحجم نفسه، لذلك قورنت المواضع نفسها.</translation>
+    </message>
+    <message>
+      <source>The images differ in size, so each was measured on its own.</source>
+      <translation>تختلف الصورتان في الحجم، لذلك قيست كل منهما على حدة.</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>السماء</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}) that is dark in both images.</source>
+      <translation>أُخذت من رقعة بحجم {0} × {1} بكسل عند ({2}، {3})، وهي داكنة في الصورتين.</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}), and from the reference's own darkest patch.</source>
+      <translation>أُخذت من رقعة بحجم {0} × {1} بكسل عند ({2}، {3})، ومن أعتم رقعة في المرجع نفسه.</translation>
+    </message>
+    <message>
+      <source>It came out at {0:.3f}; the reference has {1:.3f}. The sky counts four times as much as a level.</source>
+      <translation>خرجت السماء عند {0:.3f}، وهي في المرجع {1:.3f}. وزن السماء في المطابقة أربعة أضعاف وزن المستوى الواحد.</translation>
+    </message>
+    <message>
+      <source>Black point</source>
+      <translation>النقطة السوداء</translation>
+    </message>
+    <message>
+      <source>{0:,.0f}×. That is how much the faintest light just above the black point was brightened.</source>
+      <translation>{0:,.0f}×. هذا مقدار تفتيح أخفت ضوء يقع فوق النقطة السوداء مباشرة.</translation>
+    </message>
+    <message>
+      <source>Formula</source>
+      <translation>الصيغة</translation>
+    </message>
+  </context>
+  <context>
+    <name>PresetButtons</name>
+    <message>
+      <source>Save settings you like and they stay here as a button.</source>
+      <translation>احفظ الإعدادات التي تعجبك فتبقى هنا على شكل زر.</translation>
+    </message>
+    <message>
+      <source>+ Save…</source>
+      <translation>+ حفظ…</translation>
+    </message>
+    <message>
+      <source>Saves the current settings as a preset with a name of your choice.</source>
+      <translation>يحفظ الإعدادات الحالية كإعداد مسبق بالاسم الذي تختاره.</translation>
+    </message>
+    <message>
+      <source>Replace with the current settings</source>
+      <translation>الاستبدال بالإعدادات الحالية</translation>
+    </message>
+    <message>
+      <source>Rename…</source>
+      <translation>إعادة تسمية…</translation>
+    </message>
+    <message>
+      <source>Delete…</source>
+      <translation>حذف…</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>الاسم:</translation>
+    </message>
+    <message>
+      <source>Preset {0}</source>
+      <translation>إعداد مسبق {0}</translation>
+    </message>
+    <message>
+      <source>Save preset</source>
+      <translation>حفظ الإعداد المسبق</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'. Replace it?</source>
+      <translation>يوجد إعداد مسبق باسم «{0}» بالفعل. هل تريد استبداله؟</translation>
+    </message>
+    <message>
+      <source>Rename preset</source>
+      <translation>إعادة تسمية الإعداد المسبق</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'.</source>
+      <translation>يوجد إعداد مسبق باسم «{0}» بالفعل.</translation>
+    </message>
+    <message>
+      <source>Delete preset</source>
+      <translation>حذف الإعداد المسبق</translation>
+    </message>
+    <message>
+      <source>Delete the preset '{0}'?</source>
+      <translation>هل تريد حذف الإعداد المسبق «{0}»؟</translation>
+    </message>
+  </context>
+  <context>
+    <name>StretchCurvePlot</name>
+    <message>
+      <source>Each circle is a brightness level of the reference. On the line, this image matches it there. Above the line, the reference is brighter; below, it is darker.</source>
+      <translation>كل دائرة هي أحد مستويات السطوع في المرجع. إذا وقعت على الخط، فهذه الصورة تطابق المرجع عندها. وإذا كانت فوق الخط فالمرجع أسطع، وإذا كانت تحته فهو أعتم.</translation>
+    </message>
+    <message>
+      <source>the median</source>
+      <translation>الوسيط</translation>
+    </message>
+    <message>
+      <source>median</source>
+      <translation>الوسيط</translation>
+    </message>
+    <message>
+      <source>darkest</source>
+      <translation>الأعتم</translation>
+    </message>
+    <message>
+      <source>brightest</source>
+      <translation>الأسطع</translation>
+    </message>
+    <message>
+      <source>After the stretch</source>
+      <translation>بعد التمدد</translation>
+    </message>
+    <message>
+      <source>black</source>
+      <translation>أسود</translation>
+    </message>
+    <message>
+      <source>Before the stretch, above the black point</source>
+      <translation>قبل التمدد، فوق النقطة السوداء</translation>
+    </message>
+    <message>
+      <source>this stretch</source>
+      <translation>هذا التمدد</translation>
+    </message>
+    <message>
+      <source>the reference</source>
+      <translation>المرجع</translation>
+    </message>
+    <message>
+      <source>sky</source>
+      <translation>السماء</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchReport</name>
+    <message>
+      <source>How it was matched</source>
+      <translation>كيف تمت المطابقة</translation>
+    </message>
+    <message>
+      <source>Show all numbers…</source>
+      <translation>إظهار كل القيم…</translation>
+    </message>
+    <message>
+      <source>Opens a window with every level, where the sky was measured, how the black point was chosen, and the formula.</source>
+      <translation>يفتح نافذة تعرض كل المستويات، وموضع قياس السماء، وكيفية اختيار النقطة السوداء، والصيغة.</translation>
+    </message>
+    <message>
+      <source>On average {0:.3f} away from the reference, at most {1:.3f} (at {2}), on a scale from 0 (black) to 1 (white).</source>
+      <translation>الفرق عن المرجع {0:.3f} في المتوسط، و{1:.3f} على الأكثر (عند {2})، على مقياس من 0 (أسود) إلى 1 (أبيض).</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepos</name>
+    <message>
+      <source>Paste the address of a script repository first.</source>
+      <translation>الصق عنوان مستودع نصوص برمجية أولًا.</translation>
+    </message>
+    <message>
+      <source>{0} is not a .sri file.</source>
+      <translation>الملف {0} ليس ملف .sri.</translation>
+    </message>
+    <message>
+      <source>That is not a web address.</source>
+      <translation>هذا ليس عنوان ويب.</translation>
+    </message>
+    <message>
+      <source>Could not read {0}: {1}</source>
+      <translation>تعذرت قراءة {0}: {1}</translation>
+    </message>
+    <message>
+      <source>The address must start with https://</source>
+      <translation>يجب أن يبدأ العنوان بـ https://</translation>
+    </message>
+    <message>
+      <source>Nothing was found at {0}</source>
+      <translation>لم يُعثر على أي شيء في {0}</translation>
+    </message>
+    <message>
+      <source>{0} answered with error {1}.</source>
+      <translation>ردّ الموقع {0} بالخطأ {1}.</translation>
+    </message>
+    <message>
+      <source>Could not reach {0}. Check your internet connection and the address.</source>
+      <translation>تعذر الوصول إلى {0}. تحقق من اتصالك بالإنترنت ومن العنوان.</translation>
+    </message>
+    <message>
+      <source>Only for {0}</source>
+      <translation>يعمل على {0} فقط</translation>
+    </message>
+    <message>
+      <source>Needs SASpro {0} or newer</source>
+      <translation>يتطلب SASpro {0} أو أحدث</translation>
+    </message>
+    <message>
+      <source>"{0}" must be a list of names</source>
+      <translation>يجب أن يكون "{0}" قائمة أسماء</translation>
+    </message>
+    <message>
+      <source>the id must be 3 to 80 lowercase letters, digits, dots, dashes or underscores, such as yourname.scriptname</source>
+      <translation>يجب أن يتكون المعرّف من 3 إلى 80 حرفًا: أحرف لاتينية صغيرة أو أرقام أو نقاط أو شرطات أو شرطات سفلية، مثل yourname.scriptname</translation>
+    </message>
+    <message>
+      <source>the version must be numbers with dots, such as 1.0 or 1.4.2</source>
+      <translation>يجب أن يتكون الإصدار من أرقام تفصل بينها نقاط، مثل 1.0 أو 1.4.2</translation>
+    </message>
+    <message>
+      <source>the path {0} is not allowed</source>
+      <translation>المسار {0} غير مسموح به</translation>
+    </message>
+    <message>
+      <source>the file name {0} is reserved</source>
+      <translation>اسم الملف {0} محجوز</translation>
+    </message>
+    <message>
+      <source>{0} is a program or compiled file; a package holds Python and data files only</source>
+      <translation>الملف {0} برنامج أو ملف مُصرَّف؛ لا تحتوي الحزمة إلا على ملفات Python وملفات بيانات</translation>
+    </message>
+    <message>
+      <source>a package entry is not a JSON object</source>
+      <translation>أحد إدخالات الحزم ليس كائن JSON</translation>
+    </message>
+    <message>
+      <source>"sha256" must be the zip's 64-character SHA-256</source>
+      <translation>يجب أن يكون "sha256" قيمة SHA-256 الخاصة بملف zip، وطولها 64 حرفًا</translation>
+    </message>
+    <message>
+      <source>"size" must be the zip's size in bytes</source>
+      <translation>يجب أن يكون "size" حجم ملف zip بالبايت</translation>
+    </message>
+    <message>
+      <source>the zip is larger than {0} MB</source>
+      <translation>حجم ملف zip أكبر من {0} MB</translation>
+    </message>
+    <message>
+      <source>"file" must be a file name or an https:// address</source>
+      <translation>يجب أن يكون "file" اسم ملف أو عنوانًا يبدأ بـ https://</translation>
+    </message>
+    <message>
+      <source>"scripts" must name at least one .py file in the zip</source>
+      <translation>يجب أن يذكر "scripts" ملف .py واحدًا على الأقل داخل ملف zip</translation>
+    </message>
+    <message>
+      <source>"scripts" must name .py files in the zip, not {0}</source>
+      <translation>يجب أن يذكر "scripts" ملفات .py داخل ملف zip، وليس {0}</translation>
+    </message>
+    <message>
+      <source>"platforms" can hold windows, macos and linux</source>
+      <translation>القيم الممكنة في "platforms" هي windows وmacos وlinux</translation>
+    </message>
+    <message>
+      <source>"min_saspro" must be a SASpro version, such as 2.3.9</source>
+      <translation>يجب أن يكون "min_saspro" رقم إصدار من SASpro، مثل 2.3.9</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file: it is not valid JSON (line {0}, column {1}).</source>
+      <translation>هذا الملف ليس ملف مستودع SASpro: محتواه ليس JSON صالحًا (السطر {0}، العمود {1}).</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file.</source>
+      <translation>هذا الملف ليس ملف مستودع SASpro.</translation>
+    </message>
+    <message>
+      <source>This repository was made for a newer SASpro. Update SASpro to use it.</source>
+      <translation>أُنشئ هذا المستودع لإصدار أحدث من SASpro. حدّث SASpro لاستخدامه.</translation>
+    </message>
+    <message>
+      <source>the id is used twice</source>
+      <translation>المعرّف مستخدم مرتين</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it (line {1}: {2})</source>
+      <translation>لا يستطيع Python قراءة {0} (السطر {1}: {2})</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it ({1})</source>
+      <translation>لا يستطيع Python قراءة {0} ({1})</translation>
+    </message>
+    <message>
+      <source>{0} has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>لا يحتوي {0} على الدالة run(ctx)، وهي ما تستدعيه قائمة النصوص البرمجية</translation>
+    </message>
+    <message>
+      <source>The package is not a zip file.</source>
+      <translation>الحزمة ليست ملف zip.</translation>
+    </message>
+    <message>
+      <source>The package holds too much to unpack.</source>
+      <translation>محتوى الحزمة أكبر من أن يُفك ضغطه.</translation>
+    </message>
+    <message>
+      <source>The package was refused: {0}.</source>
+      <translation>رُفضت الحزمة: {0}.</translation>
+    </message>
+    <message>
+      <source>{0} is a link to another file</source>
+      <translation>العنصر {0} هو رابط إلى ملف آخر</translation>
+    </message>
+    <message>
+      <source>it is password-protected</source>
+      <translation>إنها محمية بكلمة مرور</translation>
+    </message>
+    <message>
+      <source>{0} is in it twice</source>
+      <translation>تحتوي على {0} مرتين</translation>
+    </message>
+    <message>
+      <source>The package can't be unpacked: {0}</source>
+      <translation>تعذر فك ضغط الحزمة: {0}</translation>
+    </message>
+    <message>
+      <source>{0} is named in the .sri file but is not in the zip</source>
+      <translation>الملف {0} مذكور في ملف .sri لكنه غير موجود في ملف zip</translation>
+    </message>
+    <message>
+      <source>{0} is stored with Git LFS, so its address holds a pointer and not the zip. Its creator needs to upload it as a normal file.</source>
+      <translation>الملف {0} مخزَّن باستخدام Git LFS، لذا يحتوي عنوانه على مؤشر وليس على ملف zip نفسه. على منشئه رفعه كملف عادي.</translation>
+    </message>
+    <message>
+      <source>{0} is not the file the repository describes (its SHA-256 or size differs), so it was not installed. If the creator has just uploaded it, try again in ten minutes.</source>
+      <translation>الملف {0} ليس الملف الذي يصفه المستودع (تختلف قيمة SHA-256 أو الحجم)، لذا لم يُثبَّت. إذا كان المنشئ قد رفعه للتو، فحاول مرة أخرى بعد عشر دقائق.</translation>
+    </message>
+    <message>
+      <source>{0}: {1}.</source>
+      <translation>{0}: {1}.</translation>
+    </message>
+    <message>
+      <source>{0} is already installed from {1}.</source>
+      <translation>النص البرمجي {0} مثبت بالفعل من {1}.</translation>
+    </message>
+    <message>
+      <source>{0} could not be written: {1}</source>
+      <translation>تعذرت كتابة {0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be removed: {1}</source>
+      <translation>تعذرت إزالة {0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be read: {1}</source>
+      <translation>تعذرت قراءة {0}: {1}</translation>
+    </message>
+    <message>
+      <source>a relative import (from . import ...)</source>
+      <translation>استيراد نسبي (from . import ...)</translation>
+    </message>
+    <message>
+      <source>{0}, line {1}: "{2}" is a file in this package, so import it with {3}. Scripts by other people can have a file with the same name.</source>
+      <translation>الملف {0}، السطر {1}: "{2}" ملف في هذه الحزمة، لذا استورده باستخدام {3}. قد تحتوي نصوص برمجية لأشخاص آخرين على ملف بالاسم نفسه.</translation>
+    </message>
+    <message>
+      <source>{0} is there already but can't be read, so it was left alone. Fix or move it first.</source>
+      <translation>الملف {0} موجود بالفعل لكن تتعذر قراءته، لذا تُرك كما هو. أصلحه أو انقله أولًا.</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} KB</source>
+      <translation>{0} KB</translation>
+    </message>
+    <message>
+      <source>Downloading {0} {1}…</source>
+      <translation>جارٍ تنزيل {0} {1}…</translation>
+    </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>مستودعات النصوص البرمجية</translation>
+    </message>
+    <message>
+      <source>{0} is installed, but SASpro could not load it. The error is in the log.</source>
+      <translation>تم تثبيت {0}، لكن SASpro لم يتمكن من تحميله. الخطأ مسجّل في السجل.</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include.</source>
+      <translation>يحتاج إلى {0}، وهو ما لا تتضمنه نسخة SASpro هذه.</translation>
+    </message>
+    <message>
+      <source>Older Copy Found</source>
+      <translation>عُثر على نسخة أقدم</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder has its own copy of this script, {0}. With both, {1} is in the Scripts menu twice, and only the installed one gets updates.</source>
+      <translation>يحتوي مجلد النصوص البرمجية على نسخة أخرى من هذا النص البرمجي، {0}. مع وجود النسختين، يظهر {1} مرتين في قائمة النصوص البرمجية، ولا تصل التحديثات إلا إلى النسخة المثبتة.</translation>
+    </message>
+    <message>
+      <source>Move the Old Copy to the Trash</source>
+      <translation>نقل النسخة القديمة إلى سلة المهملات</translation>
+    </message>
+    <message>
+      <source>You can still get it back from there.</source>
+      <translation>يمكنك استعادتها من هناك.</translation>
+    </message>
+    <message>
+      <source>Keep Both</source>
+      <translation>الاحتفاظ بالاثنين</translation>
+    </message>
+    <message>
+      <source>{0} could not be moved to the trash.</source>
+      <translation>تعذر نقل {0} إلى سلة المهملات.</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu now: {0}</source>
+      <translation>في قائمة النصوص البرمجية الآن: {0}</translation>
+    </message>
+    <message>
+      <source>Install {0} {1} by {2}?</source>
+      <translation>تثبيت {0} {1} من إعداد {2}؟</translation>
+    </message>
+    <message>
+      <source>Install {0} {1}?</source>
+      <translation>تثبيت {0} {1}؟</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Install scripts only from people you trust.</source>
+      <translation>النص البرمجي برنامج Python: يمكنه فعل أي شيء يستطيع SASpro فعله على هذا الكمبيوتر. لا تثبّت إلا نصوصًا برمجية من أشخاص تثق بهم.</translation>
+    </message>
+    <message>
+      <source>It is installed already, from a different repository: {0}. Installing replaces that one, and updates then come from this repository.</source>
+      <translation>إنه مثبت بالفعل من مستودع آخر: {0}. سيؤدي التثبيت إلى استبداله، وستأتي التحديثات بعد ذلك من هذا المستودع.</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include, so it may not run.</source>
+      <translation>يحتاج إلى {0}، وهو ما لا تتضمنه نسخة SASpro هذه، لذا قد لا يعمل.</translation>
+    </message>
+    <message>
+      <source>Install Script</source>
+      <translation>تثبيت نص برمجي</translation>
+    </message>
+    <message>
+      <source>Install Anyway</source>
+      <translation>تثبيت على أي حال</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>تثبيت</translation>
+    </message>
+    <message>
+      <source>Downloads {0} and adds it to the Scripts menu.</source>
+      <translation>ينزّل النص البرمجي ({0}) ويضيفه إلى قائمة النصوص البرمجية.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
+    </message>
+    <message>
+      <source>That repository is already in your list.</source>
+      <translation>هذا المستودع موجود بالفعل في قائمتك.</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepositoriesDialog</name>
+    <message>
+      <source>Script Repositories</source>
+      <translation>مستودعات النصوص البرمجية</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>تثبيت</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
+    </message>
+    <message>
+      <source>Install scripts straight from the people who write them. SASpro looks for new versions when it starts, and you decide when to update.</source>
+      <translation>ثبّت النصوص البرمجية مباشرة من الأشخاص الذين يكتبونها. يبحث SASpro عن إصدارات جديدة عند بدء تشغيله، وأنت تقرر متى تحدّث.</translation>
+    </message>
+    <message>
+      <source>Repository address, such as github.com/creator/scripts</source>
+      <translation>عنوان المستودع، مثل github.com/creator/scripts</translation>
+    </message>
+    <message>
+      <source>Add Repository</source>
+      <translation>إضافة مستودع</translation>
+    </message>
+    <message>
+      <source>Shows what the repository offers. Nothing is installed until you choose it.</source>
+      <translation>يعرض ما يقدمه المستودع. لن يُثبَّت أي شيء حتى تختاره.</translation>
+    </message>
+    <message>
+      <source>Script</source>
+      <translation>النص البرمجي</translation>
+    </message>
+    <message>
+      <source>Version</source>
+      <translation>الإصدار</translation>
+    </message>
+    <message>
+      <source>Status</source>
+      <translation>الحالة</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>إزالة</translation>
+    </message>
+    <message>
+      <source>Update All</source>
+      <translation>تحديث الكل</translation>
+    </message>
+    <message>
+      <source>Check for Updates</source>
+      <translation>التحقق من وجود تحديثات</translation>
+    </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>نشر النصوص البرمجية...</translation>
+    </message>
+    <message>
+      <source>For creators: make the zip and the .sri file for your own repository</source>
+      <translation>للمنشئين: إنشاء ملف zip وملف .sri لمستودعك الخاص</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>إغلاق</translation>
+    </message>
+    <message>
+      <source>Updates available: {0}</source>
+      <translation>التحديثات المتاحة: {0}</translation>
+    </message>
+    <message>
+      <source>Your installed scripts are up to date.</source>
+      <translation>النصوص البرمجية المثبتة لديك محدّثة.</translation>
+    </message>
+    <message>
+      <source>Reading the repositories…</source>
+      <translation>جارٍ قراءة المستودعات…</translation>
+    </message>
+    <message>
+      <source>Could not be read</source>
+      <translation>تعذرت قراءته</translation>
+    </message>
+    <message>
+      <source>Installed: {0}</source>
+      <translation>المثبت: {0}</translation>
+    </message>
+    <message>
+      <source>Installed from another repository</source>
+      <translation>مثبت من مستودع آخر</translation>
+    </message>
+    <message>
+      <source>Update available (you have {0})</source>
+      <translation>يتوفر تحديث (لديك {0})</translation>
+    </message>
+    <message>
+      <source>Not installed</source>
+      <translation>غير مثبت</translation>
+    </message>
+    <message>
+      <source>No repositories yet. Paste the address a script's creator gave you above and click Add Repository.</source>
+      <translation>لا توجد مستودعات بعد. الصق في الأعلى العنوان الذي أعطاك إياه منشئ النص البرمجي، ثم انقر إضافة مستودع.</translation>
+    </message>
+    <message>
+      <source>By {0}</source>
+      <translation>من إعداد {0}</translation>
+    </message>
+    <message>
+      <source>What changed in {0}</source>
+      <translation>التغييرات في {0}</translation>
+    </message>
+    <message>
+      <source>Needs {0}, which this SASpro does not include.</source>
+      <translation>يحتاج إلى {0}، وهو ما لا تتضمنه نسخة SASpro هذه.</translation>
+    </message>
+    <message>
+      <source>Uses PyTorch, which comes with hardware acceleration (Preferences &gt; Acceleration).</source>
+      <translation>يستخدم PyTorch، الذي يأتي مع تسريع العتاد (التفضيلات &gt; تسريع).</translation>
+    </message>
+    <message>
+      <source>The repository no longer lists this script. It keeps working, without updates.</source>
+      <translation>لم يعد هذا النص البرمجي مدرجًا في المستودع. سيستمر في العمل، لكن من دون تحديثات.</translation>
+    </message>
+    <message>
+      <source>Left out, because its entry has a mistake: {0}</source>
+      <translation>استُبعد لوجود خطأ في إدخاله: {0}</translation>
+    </message>
+    <message>
+      <source>Update</source>
+      <translation>تحديث</translation>
+    </message>
+    <message>
+      <source>Remove Repository</source>
+      <translation>إزالة المستودع</translation>
+    </message>
+    <message>
+      <source>Update All ({0})</source>
+      <translation>تحديث الكل ({0})</translation>
+    </message>
+    <message>
+      <source>Paste the address of a script repository here.</source>
+      <translation>الصق عنوان مستودع نصوص برمجية هنا.</translation>
+    </message>
+    <message>
+      <source>The repository was not added.
+
+{0}</source>
+      <translation>لم تتم إضافة المستودع.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Added {0}. Choose a script and click Install.</source>
+      <translation>تمت إضافة {0}. اختر نصًا برمجيًا وانقر تثبيت.</translation>
+    </message>
+    <message>
+      <source>Downloading…</source>
+      <translation>جارٍ التنزيل…</translation>
+    </message>
+    <message>
+      <source>These installed scripts came from this repository, and are removed with it: {0}.</source>
+      <translation>هذه النصوص البرمجية المثبتة جاءت من هذا المستودع، وستُزال معه: {0}.</translation>
+    </message>
+    <message>
+      <source>Remove Repository and Scripts</source>
+      <translation>إزالة المستودع والنصوص البرمجية</translation>
+    </message>
+    <message>
+      <source>You can add the repository again later.</source>
+      <translation>يمكنك إضافة المستودع مرة أخرى لاحقًا.</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>احتفاظ</translation>
+    </message>
+    <message>
+      <source>Remove {0} from SASpro?</source>
+      <translation>إزالة {0} من SASpro؟</translation>
+    </message>
+    <message>
+      <source>The script saved a file of its own ({0}), such as its settings.</source>
+      <translation>حفظ النص البرمجي ملفًا خاصًا به ({0})، مثل إعداداته.</translation>
+    </message>
+    <message>
+      <source>The script saved {0} files of its own ({1}), such as settings or models.</source>
+      <translation>حفظ النص البرمجي ملفات خاصة به (العدد: {0}، الحجم: {1})، مثل الإعدادات أو النماذج.</translation>
+    </message>
+    <message>
+      <source>Remove, Keep Its Files</source>
+      <translation>إزالة مع الاحتفاظ بملفاته</translation>
+    </message>
+    <message>
+      <source>They are there again if you install the script again.</source>
+      <translation>ستجدها كما هي إذا أعدت تثبيت النص البرمجي.</translation>
+    </message>
+    <message>
+      <source>Remove Everything</source>
+      <translation>إزالة كل شيء</translation>
+    </message>
+    <message>
+      <source>This can't be undone.</source>
+      <translation>لا يمكن التراجع عن هذا.</translation>
+    </message>
+    <message>
+      <source>Remove Script</source>
+      <translation>إزالة النص البرمجي</translation>
+    </message>
+    <message>
+      <source>You can install it again from its repository.</source>
+      <translation>يمكنك تثبيته مرة أخرى من مستودعه.</translation>
+    </message>
+    <message>
+      <source>Copy</source>
+      <translation>نسخ</translation>
+    </message>
+    <message>
+      <source>Copies the address, to give it to someone else.</source>
+      <translation>ينسخ العنوان لإعطائه لشخص آخر.</translation>
+    </message>
+    <message>
+      <source>Edit</source>
+      <translation>تعديل</translation>
+    </message>
+    <message>
+      <source>For a repository that has moved to another address.</source>
+      <translation>للمستودع الذي انتقل إلى عنوان آخر.</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>حفظ</translation>
+    </message>
+    <message>
+      <source>Repository address:</source>
+      <translation>عنوان المستودع:</translation>
+    </message>
+    <message>
+      <source>Copied {0}</source>
+      <translation>تم نسخ {0}</translation>
+    </message>
+    <message>
+      <source>The address was not changed.
+
+{0}</source>
+      <translation>لم يتغير العنوان.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The address was changed. Updates for these scripts now come from it: {0}.</source>
+      <translation>تم تغيير العنوان. تأتي تحديثات هذه النصوص البرمجية منه الآن: {0}.</translation>
+    </message>
+    <message>
+      <source>The address was changed.</source>
+      <translation>تم تغيير العنوان.</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptUpdatesDialog</name>
+    <message>
+      <source>Update All</source>
+      <translation>تحديث الكل</translation>
+    </message>
+    <message>
+      <source>Script Updates</source>
+      <translation>تحديثات النصوص البرمجية</translation>
+    </message>
+    <message>
+      <source>New versions of scripts you installed:</source>
+      <translation>إصدارات جديدة من النصوص البرمجية المثبتة لديك:</translation>
+    </message>
+    <message>
+      <source>{0}: {1} to {2}</source>
+      <translation>{0}: من {1} إلى {2}</translation>
+    </message>
+    <message>
+      <source>Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>تجد هذه التحديثات في أي وقت في نصوص برمجية &gt; مستودعات النصوص البرمجية.</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>لاحقًا</translation>
+    </message>
+    <message>
+      <source>Update {0} of {1}</source>
+      <translation>تحديث {0} من {1}</translation>
+    </message>
+  </context>
+  <context>
+    <name>PublishScriptsDialog</name>
+    <message>
+      <source>Close</source>
+      <translation>إغلاق</translation>
+    </message>
+    <message>
+      <source>Publish Scripts</source>
+      <translation>نشر النصوص البرمجية</translation>
+    </message>
+    <message>
+      <source>Makes the two files that let people install your script and get your updates: a zip, and saspro.sri, which lists it. Put both in your GitHub repository, or on any https web site, and give people the address.</source>
+      <translation>ينشئ الملفين اللذين يتيحان للآخرين تثبيت نصك البرمجي والحصول على تحديثاتك: ملف zip، وملف saspro.sri الذي يدرجه. ضع الملفين في مستودع GitHub الخاص بك، أو على أي موقع ويب يستخدم https، وأعطِ الآخرين العنوان.</translation>
+    </message>
+    <message>
+      <source>1. Your script</source>
+      <translation>1. نصك البرمجي</translation>
+    </message>
+    <message>
+      <source>Choose Files...</source>
+      <translation>اختيار ملفات...</translation>
+    </message>
+    <message>
+      <source>Choose Folder...</source>
+      <translation>اختيار مجلد...</translation>
+    </message>
+    <message>
+      <source>Everything in the folder goes in the zip, subfolders included.</source>
+      <translation>يُضاف كل ما في المجلد إلى ملف zip، بما في ذلك المجلدات الفرعية.</translation>
+    </message>
+    <message>
+      <source>Read Again</source>
+      <translation>إعادة القراءة</translation>
+    </message>
+    <message>
+      <source>Reads the files again after you change them.</source>
+      <translation>يعيد قراءة الملفات بعد أن تغيّرها.</translation>
+    </message>
+    <message>
+      <source>File in the zip</source>
+      <translation>الملف داخل zip</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu</source>
+      <translation>في قائمة النصوص البرمجية</translation>
+    </message>
+    <message>
+      <source>2. About this version</source>
+      <translation>2. حول هذا الإصدار</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>الاسم:</translation>
+    </message>
+    <message>
+      <source>Version:</source>
+      <translation>الإصدار:</translation>
+    </message>
+    <message>
+      <source>People see this when the update is offered.</source>
+      <translation>يرى المستخدمون هذا عند عرض التحديث عليهم.</translation>
+    </message>
+    <message>
+      <source>What changed:</source>
+      <translation>التغييرات:</translation>
+    </message>
+    <message>
+      <source>What the script does, in a sentence or two.</source>
+      <translation>ما يفعله النص البرمجي، في جملة أو جملتين.</translation>
+    </message>
+    <message>
+      <source>Description:</source>
+      <translation>الوصف:</translation>
+    </message>
+    <message>
+      <source>How SASpro knows an update belongs to this script. Never change it later.</source>
+      <translation>به يعرف SASpro أن التحديث يخص هذا النص البرمجي. لا تغيّره لاحقًا أبدًا.</translation>
+    </message>
+    <message>
+      <source>Package id:</source>
+      <translation>معرّف الحزمة:</translation>
+    </message>
+    <message>
+      <source>The Python modules the script imports, filled in from your files. SASpro tells people before they install if theirs lacks one.</source>
+      <translation>وحدات Python التي يستوردها النص البرمجي، مأخوذة من ملفاتك. يخبر SASpro المستخدمين قبل التثبيت إذا كانت إحداها غير متوفرة لديهم.</translation>
+    </message>
+    <message>
+      <source>Python modules:</source>
+      <translation>وحدات Python:</translation>
+    </message>
+    <message>
+      <source>People with an older SASpro are not offered this version.</source>
+      <translation>لا يُعرض هذا الإصدار على من لديهم إصدار أقدم من SASpro.</translation>
+    </message>
+    <message>
+      <source>Oldest SASpro version:</source>
+      <translation>أقدم إصدار من SASpro:</translation>
+    </message>
+    <message>
+      <source>Works on:</source>
+      <translation>يعمل على:</translation>
+    </message>
+    <message>
+      <source>3. Your repository</source>
+      <translation>3. مستودعك</translation>
+    </message>
+    <message>
+      <source>The folder you upload from, such as your copy of the GitHub repository</source>
+      <translation>المجلد الذي ترفع منه، مثل نسختك من مستودع GitHub</translation>
+    </message>
+    <message>
+      <source>Browse...</source>
+      <translation>استعراض...</translation>
+    </message>
+    <message>
+      <source>Folder:</source>
+      <translation>المجلد:</translation>
+    </message>
+    <message>
+      <source>Such as Neven's Scripts</source>
+      <translation>مثل نصوص Neven البرمجية</translation>
+    </message>
+    <message>
+      <source>Repository name:</source>
+      <translation>اسم المستودع:</translation>
+    </message>
+    <message>
+      <source>Your name:</source>
+      <translation>اسمك:</translation>
+    </message>
+    <message>
+      <source>https:// (optional)</source>
+      <translation>https:// (اختياري)</translation>
+    </message>
+    <message>
+      <source>Web page:</source>
+      <translation>صفحة الويب:</translation>
+    </message>
+    <message>
+      <source>Create Files</source>
+      <translation>إنشاء الملفات</translation>
+    </message>
+    <message>
+      <source>Choose Files</source>
+      <translation>اختيار ملفات</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>نصوص Python البرمجية (*.py)</translation>
+    </message>
+    <message>
+      <source>All files (*)</source>
+      <translation>كل الملفات (*)</translation>
+    </message>
+    <message>
+      <source>Choose Folder</source>
+      <translation>اختيار مجلد</translation>
+    </message>
+    <message>
+      <source>None of these files has a run(ctx) function, which is what the Scripts menu calls.</source>
+      <translation>لا يحتوي أي من هذه الملفات على الدالة run(ctx)، وهي ما تستدعيه قائمة النصوص البرمجية.</translation>
+    </message>
+    <message>
+      <source>Your files import {0}, which SASpro does not include. If it is one of your own files, add it; if not, people without it can't run the script.</source>
+      <translation>تستورد ملفاتك {0}، وهو ما لا يتضمنه SASpro. إذا كان ذلك أحد ملفاتك فأضفه؛ وإلا فلن يتمكن من لا يتوفر لديه من تشغيل النص البرمجي.</translation>
+    </message>
+    <message>
+      <source>In your repository now: {0}</source>
+      <translation>في مستودعك الآن: {0}</translation>
+    </message>
+    <message>
+      <source>Repository Folder</source>
+      <translation>مجلد المستودع</translation>
+    </message>
+    <message>
+      <source>Choose your script first.</source>
+      <translation>اختر نصك البرمجي أولًا.</translation>
+    </message>
+    <message>
+      <source>Tick at least one script for the Scripts menu.</source>
+      <translation>حدّد نصًا برمجيًا واحدًا على الأقل لقائمة النصوص البرمجية.</translation>
+    </message>
+    <message>
+      <source>Give the script a name.</source>
+      <translation>أعطِ النص البرمجي اسمًا.</translation>
+    </message>
+    <message>
+      <source>Type a version, such as 1.0 or 1.4.2.</source>
+      <translation>اكتب رقم إصدار، مثل 1.0 أو 1.4.2.</translation>
+    </message>
+    <message>
+      <source>Type a SASpro version, such as {0}, or leave it empty.</source>
+      <translation>اكتب رقم إصدار من SASpro، مثل {0}، أو اترك الحقل فارغًا.</translation>
+    </message>
+    <message>
+      <source>Tick at least one system.</source>
+      <translation>حدّد نظامًا واحدًا على الأقل.</translation>
+    </message>
+    <message>
+      <source>Choose the folder to put the two files in.</source>
+      <translation>اختر المجلد الذي سيوضع فيه الملفان.</translation>
+    </message>
+    <message>
+      <source>Give your repository a name. People see it in their list.</source>
+      <translation>أعطِ مستودعك اسمًا. يراه المستخدمون في قائمتهم.</translation>
+    </message>
+    <message>
+      <source>A web page must start with https://</source>
+      <translation>يجب أن يبدأ عنوان صفحة الويب بـ https://</translation>
+    </message>
+    <message>
+      <source>Your repository already has version {0}, and {1} is not newer. People are only offered an update when the version goes up.</source>
+      <translation>يحتوي مستودعك بالفعل على الإصدار {0}، والإصدار {1} ليس أحدث منه. لا يُعرض التحديث على المستخدمين إلا عندما يرتفع رقم الإصدار.</translation>
+    </message>
+    <message>
+      <source>Replace It Anyway</source>
+      <translation>استبداله على أي حال</translation>
+    </message>
+    <message>
+      <source>Only if you have not uploaded version {0} yet.</source>
+      <translation>فقط إذا لم ترفع الإصدار {0} بعد.</translation>
+    </message>
+    <message>
+      <source>Change the Version</source>
+      <translation>تغيير رقم الإصدار</translation>
+    </message>
+    <message>
+      <source>The files were not made.
+
+{0}</source>
+      <translation>لم يتم إنشاء الملفات.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Made {0} and {1} in
+{2}
+
+Upload both to your repository. People who have the script are offered this version the next time SASpro starts. New people add your repository by its address, such as github.com/yourname/scripts.</source>
+      <translation>تم إنشاء {0} و{1} في
+{2}
+
+ارفع الملفين إلى مستودعك. سيُعرض هذا الإصدار على من لديهم النص البرمجي عند بدء تشغيل SASpro في المرة القادمة. يضيف المستخدمون الجدد مستودعك بعنوانه، مثل github.com/yourname/scripts.</translation>
+    </message>
+    <message>
+      <source>Open Folder</source>
+      <translation>فتح المجلد</translation>
+    </message>
+    <message>
+      <source>Shows the two files to upload.</source>
+      <translation>يعرض الملفين المطلوب رفعهما.</translation>
+    </message>
+    <message>
+      <source>Test on This Computer</source>
+      <translation>اختبار على هذا الكمبيوتر</translation>
+    </message>
+    <message>
+      <source>Installs the zip here, the way other people will get it.</source>
+      <translation>يثبّت ملف zip هنا، بالطريقة نفسها التي سيحصل عليه بها الآخرون.</translation>
     </message>
   </context>
 </TS>

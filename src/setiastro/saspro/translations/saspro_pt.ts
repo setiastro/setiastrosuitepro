@@ -5431,6 +5431,26 @@ Feche algumas imagens e tente novamente.</translation>
       <source>Keep Going</source>
       <translation>Continuar</translation>
     </message>
+    <message>
+      <source>JPEG XL (.jxl)</source>
+      <translation>JPEG XL (.jxl)</translation>
+    </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>Publicar Scripts...</translation>
+    </message>
+    <message>
+      <source>Script Repositories...</source>
+      <translation>Repositórios de Scripts...</translation>
+    </message>
+    <message>
+      <source>Install scripts from their creators' repositories and keep them up to date</source>
+      <translation>Instalar scripts dos repositórios de seus criadores e mantê-los atualizados</translation>
+    </message>
+    <message>
+      <source>Make the zip and the .sri file that let other people install and update your script</source>
+      <translation>Criar o zip e o arquivo .sri que permitem a outras pessoas instalar e atualizar seu script</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -15138,6 +15158,10 @@ Lite: um modelo menor e mais rápido para computadores mais lentos (cerca de dua
     <message>
       <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
       <translation>Com que força aumentar a nitidez: 1 = remover todo o desfoque, um valor menor = a rede remove menos, 0 = sem alteração.</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>Proteger galáxias catalogadas</translation>
     </message>
   </context>
   <context>
@@ -39473,6 +39497,172 @@ Igualar as estatísticas: todo o stretch é calculado para que as áreas escuras
       <source>Choose a view</source>
       <translation>Escolha uma visualização</translation>
     </message>
+    <message>
+      <source>Stretch</source>
+      <translation>Stretch</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>Mediana alvo</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>Stretch + igualar o fundo</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>Igualar à imagem de referência</translation>
+    </message>
+    <message>
+      <source>With your own settings</source>
+      <translation>Com suas próprias configurações</translation>
+    </message>
+    <message>
+      <source>Stretches the image with the settings below.</source>
+      <translation>Aplica o stretch à imagem com as configurações abaixo.</translation>
+    </message>
+    <message>
+      <source>Your settings, a reference's sky</source>
+      <translation>Suas configurações, o céu de uma referência</translation>
+    </message>
+    <message>
+      <source>Stretches with your settings, then moves the sky exactly onto the sky of another open view, for example O III next to Ha. Highlights stay where your stretch put them.</source>
+      <translation>Aplica o stretch com suas configurações e depois leva o céu exatamente ao de outra visualização aberta, por exemplo O III junto com Ha. As altas luzes ficam onde o seu stretch as colocou.</translation>
+    </message>
+    <message>
+      <source>Everything from a reference</source>
+      <translation>Tudo de uma referência</translation>
+    </message>
+    <message>
+      <source>Works the whole stretch out from another open view that is already stretched, so that dark, middle and bright areas come out like the reference's. Your settings are not used.</source>
+      <translation>Calcula todo o stretch a partir de outra visualização aberta que já tenha stretch, para que as áreas escuras, médias e claras fiquem como as da referência. Suas configurações não são usadas.</translation>
+    </message>
+    <message>
+      <source>Reference image</source>
+      <translation>Imagem de referência</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas (σ).
+Lower cuts more: darker background and more contrast, but faint dust can be lost.
+Higher cuts less: faint background is kept, but the image can look gray.
+Tip: start around 2.7–5.0 depending on gradient and noise.</source>
+      <translation>A que distância abaixo do valor central do fundo a imagem é cortada para preto, em sigmas de ruído (σ).
+Menor corta mais: fundo mais escuro e mais contraste, mas a poeira tênue pode se perder.
+Maior corta menos: o fundo tênue é mantido, mas a imagem pode ficar acinzentada.
+Dica: comece por volta de 2.7–5.0, dependendo do gradiente e do ruído.</translation>
+    </message>
+    <message>
+      <source>No black clipping</source>
+      <translation>Sem corte de preto</translation>
+    </message>
+    <message>
+      <source>Uses the darkest pixel as the black point, so nothing is cut to black (the old Statistical Stretch behavior). Faint background is kept, but the image can look flat and hazy.</source>
+      <translation>Usa o pixel mais escuro como ponto preto, por isso nada é cortado para preto (o comportamento antigo do Statistical Stretch). O fundo tênue é mantido, mas a imagem pode ficar plana e enevoada.</translation>
+    </message>
+    <message>
+      <source>Presets</source>
+      <translation>Predefinições</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>Brilho</translation>
+    </message>
+    <message>
+      <source>Black point σ</source>
+      <translation>σ do ponto preto</translation>
+    </message>
+    <message>
+      <source>Color</source>
+      <translation>Cor</translation>
+    </message>
+    <message>
+      <source>Mode</source>
+      <translation>Modo</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>Mistura</translation>
+    </message>
+    <message>
+      <source>Finishing touches</source>
+      <translation>Toques finais</translation>
+    </message>
+    <message>
+      <source>Amount</source>
+      <translation>Quantidade</translation>
+    </message>
+    <message>
+      <source>Knee</source>
+      <translation>Joelho</translation>
+    </message>
+    <message>
+      <source>Strength</source>
+      <translation>Intensidade</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference, so there is nothing to set.</source>
+      <translation>Tudo vem da referência, por isso não há nada para ajustar.</translation>
+    </message>
+    <message>
+      <source>The sky stays brighter than the reference's: any darker and its noise would turn black. Stretch + Match Background puts it on the reference exactly.</source>
+      <translation>O céu fica mais claro que o da referência: se fosse mais escuro, o ruído dele viraria preto. “Stretch + igualar o fundo” o coloca exatamente na referência.</translation>
+    </message>
+    <message>
+      <source>Waiting for a reference.</source>
+      <translation>Aguardando uma referência.</translation>
+    </message>
+    <message>
+      <source>The curve and the numbers come with the preview.</source>
+      <translation>A curva e os valores chegam com a pré-visualização.</translation>
+    </message>
+    <message>
+      <source>Click Preview to see the curve and the numbers.</source>
+      <translation>Clique em Pré-visualização para ver a curva e os valores.</translation>
+    </message>
+    <message>
+      <source>Stored {0}</source>
+      <translation>Armazenada {0}</translation>
+    </message>
+    <message>
+      <source>Target median {0:.3f}</source>
+      <translation>Mediana alvo {0:.3f}</translation>
+    </message>
+    <message>
+      <source>no black clipping</source>
+      <translation>sem corte de preto</translation>
+    </message>
+    <message>
+      <source>black point {0:.2f} σ</source>
+      <translation>ponto preto {0:.2f} σ</translation>
+    </message>
+    <message>
+      <source>luminance-only ({0}, {1:.2f})</source>
+      <translation>apenas luminância ({0}, {1:.2f})</translation>
+    </message>
+    <message>
+      <source>linked</source>
+      <translation>canais vinculados</translation>
+    </message>
+    <message>
+      <source>HDR {0:.2f}</source>
+      <translation>HDR {0:.2f}</translation>
+    </message>
+    <message>
+      <source>curves {0:.2f}</source>
+      <translation>curvas {0:.2f}</translation>
+    </message>
+    <message>
+      <source>normalized</source>
+      <translation>normalizado</translation>
+    </message>
+    <message>
+      <source>Nothing is cut to black.</source>
+      <translation>Nada é cortado para preto.</translation>
+    </message>
+    <message>
+      <source>{0}% of the pixels turn black.</source>
+      <translation>{0}% dos pixels ficam pretos.</translation>
+    </message>
   </context>
   <context>
     <name>StatisticsDialog</name>
@@ -45901,6 +46091,42 @@ A busca de corpos menores, a busca profunda no VizieR e a ampliação com o Gaia
       <source>White dwarfs</source>
       <translation>Anãs brancas</translation>
     </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>Corrigir a poeira</translation>
+    </message>
+    <message>
+      <source>Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.</source>
+      <translation>Não foi possível obter as estimativas de poeira do Gaia no arquivo Gaia da ESA. Ele pode estar sobrecarregado ou fora do ar, ou não há conexão com a Internet.</translation>
+    </message>
+    <message>
+      <source>Draw Without It</source>
+      <translation>Desenhar sem correção</translation>
+    </message>
+    <message>
+      <source>Draws the stars as observed, dust included.</source>
+      <translation>Desenha as estrelas como observadas, com a poeira.</translation>
+    </message>
+    <message>
+      <source>Asks the archive once more.</source>
+      <translation>Consulta o arquivo mais uma vez.</translation>
+    </message>
+    <message>
+      <source>Corrected for dust ({0})</source>
+      <translation>Corrigidas pela poeira ({0})</translation>
+    </message>
+    <message>
+      <source>No dust estimate, as observed ({0})</source>
+      <translation>Sem estimativa, como observadas ({0})</translation>
+    </message>
+    <message>
+      <source>{0} corrected for dust</source>
+      <translation>{0} corrigidas pela poeira</translation>
+    </message>
+    <message>
+      <source>Not corrected for dust</source>
+      <translation>Sem correção da poeira</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -51912,6 +52138,10 @@ Solte diretamente sobre uma imagem para aplicá-las sem abrir o diálogo.</trans
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>IA mono por canal: o modelo mono em R, G e B (três passadas, o mais lento). Híbrido: brilho do modelo mono com a cor do modelo de cor (duas passadas; três com AI5). Apenas IA de cor: o modelo de cor uma vez (o mais rápido).</translation>
     </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>Proteger galáxias catalogadas</translation>
+    </message>
   </context>
   <context>
     <name>Debayer</name>
@@ -53761,6 +53991,26 @@ para cima (os arquivos do próprio Siril), de cima para baixo nos demais casos.<
     <message>
       <source>Length of the longer side in pixels, e.g. 2048 or 4096 for sharing online.</source>
       <translation>Comprimento do lado maior em pixels, por ex. 2048 ou 4096 para compartilhar online.</translation>
+    </message>
+    <message>
+      <source>JPEG XL options</source>
+      <translation>Opções de JPEG XL</translation>
+    </message>
+    <message>
+      <source>Lossless</source>
+      <translation>Sem perdas</translation>
+    </message>
+    <message>
+      <source>Lossy (much smaller)</source>
+      <translation>Com perdas (bem menor)</translation>
+    </message>
+    <message>
+      <source>Lossless keeps every pixel value at the chosen bit depth. Lossy makes a much smaller file for sharing a finished image; the open image is not changed.</source>
+      <translation>Sem perdas mantém o valor de cada pixel na profundidade de bits escolhida. Com perdas gera um arquivo bem menor para compartilhar uma imagem finalizada; a imagem aberta não é alterada.</translation>
+    </message>
+    <message>
+      <source>For lossy files. Higher keeps more detail and makes a larger file. 90 to 95 is typical for sharing finished images.</source>
+      <translation>Para arquivos com perdas. Maior mantém mais detalhes e gera um arquivo maior. 90 a 95 é o típico para compartilhar imagens finalizadas.</translation>
     </message>
   </context>
   <context>
@@ -57919,6 +58169,14 @@ Requer a biblioteca espectral Gaia XP instalada.</translation>
       <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
       <translation>Marcar outliers espectrais (forma do espectro não combina com a cor)</translation>
     </message>
+    <message>
+      <source>Correct for dust (Gaia's estimates, looked up online)</source>
+      <translation>Corrigir a poeira (estimativas do Gaia, consultadas online)</translation>
+    </message>
+    <message>
+      <source>Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.</source>
+      <translation>A poeira entre nós e uma estrela a enfraquece e a avermelha. Levar cada estrela de volta para onde estaria sem a poeira, com a estimativa do Gaia para essa estrela, do arquivo Gaia da ESA (só são enviadas as posições das estrelas no céu). Uma estrela sem estimativa fica onde está, desenhada como um círculo vazio. Desativado: as estrelas como observadas.</translation>
+    </message>
   </context>
   <context>
     <name>HaloBGonDialogPro</name>
@@ -58410,6 +58668,14 @@ Solte diretamente sobre uma imagem para aplicá-las sem abrir a janela.</transla
     <message>
       <source>Preferences</source>
       <translation>Preferências</translation>
+    </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>Repositórios de Scripts</translation>
+    </message>
+    <message>
+      <source>Publishing Scripts (.sri Files)</source>
+      <translation>Publicação de Scripts (Arquivos .sri)</translation>
     </message>
   </context>
   <context>
@@ -69422,6 +69688,10 @@ Desmarcado: mostrar a paleta original (sem ajuste).</translation>
       <source>In the Perfect Palette Picker window, load at least two of Ha, OIII and SII (or one OSC image) and click Create Palettes. Then click a thumbnail here to build that palette full size in the main preview.</source>
       <translation>Na janela do Perfect Palette Picker, carregue pelo menos dois entre Ha, OIII e SII (ou uma imagem OSC) e clique em Criar Paletas. Depois clique aqui em uma miniatura para construir essa paleta em tamanho completo na visualização principal.</translation>
     </message>
+    <message>
+      <source>Every palette of the loaded images. Click one to see it full size in the Perfect Palette Picker window. It takes at least two of Ha, OIII and SII, or one dual-band color image.</source>
+      <translation>Todas as paletas das imagens carregadas. Clique em uma para vê-la em tamanho completo na janela do Perfect Palette Picker. São necessários pelo menos dois entre Ha, OIII e SII, ou uma imagem colorida de banda dupla.</translation>
+    </message>
   </context>
   <context>
     <name>PanelTable</name>
@@ -69948,6 +70218,154 @@ A visualização na tela permanece com stretch para que você veja o que está f
     <message>
       <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
       <translation>Coloca todas as paletas lado a lado em uma única grade sem bordas, cada uma identificada com seu nome, no tamanho de uma impressão (de 8 × 10 in a 20 × 30 in) ou de uma tela, e a abre como uma nova imagem.</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>Imagens</translation>
+    </message>
+    <message>
+      <source>The mono Ha (hydrogen-alpha) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>A imagem mono de Ha (hidrogênio-alfa). Quaisquer dois entre Ha, OIII e SII bastam.</translation>
+    </message>
+    <message>
+      <source>The mono OIII (oxygen) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>A imagem mono de OIII (oxigênio). Quaisquer dois entre Ha, OIII e SII bastam.</translation>
+    </message>
+    <message>
+      <source>The mono SII (sulfur) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>A imagem mono de SII (enxofre). Quaisquer dois entre Ha, OIII e SII bastam.</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through a Ha/OIII dual-band filter. Red is used as Ha, the green-blue average as OIII; a mono Ha or OIII chosen above is averaged in 50/50.</source>
+      <translation>Uma imagem colorida (OSC) feita com um filtro de banda dupla Ha/OIII. O vermelho é usado como Ha, a média verde-azul como OIII; um Ha ou OIII mono escolhido acima entra na média 50/50.</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through an SII/OIII dual-band filter. Red is used as SII, the green-blue average as OIII; a mono SII or OIII chosen above is averaged in 50/50.</source>
+      <translation>Uma imagem colorida (OSC) feita com um filtro de banda dupla SII/OIII. O vermelho é usado como SII, a média verde-azul como OIII; um SII ou OIII mono escolhido acima entra na média 50/50.</translation>
+    </message>
+    <message>
+      <source>Color camera with a dual-band filter:</source>
+      <translation>Câmera colorida com filtro de banda dupla:</translation>
+    </message>
+    <message>
+      <source>Reload from Views</source>
+      <translation>Recarregar das visualizações</translation>
+    </message>
+    <message>
+      <source>Reads the chosen views again, for example after you changed one, and looks for Ha, OIII and SII among the open views for the slots that are empty.</source>
+      <translation>Lê de novo as visualizações escolhidas, por exemplo depois que você alterou uma delas, e procura Ha, OIII e SII entre as visualizações abertas para os canais que ainda não têm imagem.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Limpar</translation>
+    </message>
+    <message>
+      <source>Unload all images and clear the thumbnails and preview.</source>
+      <translation>Descarrega todas as imagens e limpa as miniaturas e a visualização.</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>Stretch</translation>
+    </message>
+    <message>
+      <source>Linear images: stretch them first</source>
+      <translation>Imagens lineares: aplicar stretch primeiro</translation>
+    </message>
+    <message>
+      <source>On for unstretched stacks: one line is stretched, and the others are matched to it, so their skies and brightness agree. Off for images you have already stretched. It is set by itself from the images you load, until you change it.</source>
+      <translation>Ligue para empilhamentos sem stretch: uma linha recebe o stretch e as outras são igualadas a ela, para que o céu e o brilho de todas coincidam. Desligue para imagens que já têm stretch. A opção se ajusta sozinha conforme as imagens que você carrega, até você mudá-la.</translation>
+    </message>
+    <message>
+      <source>Ha (automatic)</source>
+      <translation>Ha (automático)</translation>
+    </message>
+    <message>
+      <source>The line that gets the normal statistical stretch (target median 0.25). The others are stretched to match it, as Statistical Stretch does with Match to Reference Image. Automatic takes Ha, or OIII when there is no Ha. Choose the line with the strongest signal.</source>
+      <translation>A linha que recebe o stretch estatístico normal (mediana alvo 0.25). As outras recebem um stretch que as iguala a ela, como o Statistical Stretch faz com “Igualar à imagem de referência”. No automático é usado o Ha, ou o OIII quando não há Ha. Escolha a linha com o sinal mais forte.</translation>
+    </message>
+    <message>
+      <source>Match the others to</source>
+      <translation>Igualar as outras a</translation>
+    </message>
+    <message>
+      <source>New view</source>
+      <translation>Nova visualização</translation>
+    </message>
+    <message>
+      <source>Balance the lines before pushing</source>
+      <translation>Balancear as linhas antes de enviar</translation>
+    </message>
+    <message>
+      <source>Make it linear again</source>
+      <translation>Torná-la linear de novo</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>Mediana alvo</translation>
+    </message>
+    <message>
+      <source>Open the palette shown in the preview as a new image window (through the balancing dialog when that option is ticked).</source>
+      <translation>Abre a paleta mostrada na visualização como uma nova janela de imagem (passando pela caixa de diálogo de balanceamento quando essa opção estiver marcada).</translation>
+    </message>
+    <message>
+      <source>Choose at least two of Ha, OIII and SII, or one dual-band color image: open the list and pick an open view, or a file.</source>
+      <translation>Escolha pelo menos dois entre Ha, OIII e SII, ou uma imagem colorida de banda dupla: abra a lista e selecione uma visualização aberta ou um arquivo.</translation>
+    </message>
+    <message>
+      <source>The palettes are still being built…</source>
+      <translation>As paletas ainda estão sendo criadas…</translation>
+    </message>
+    <message>
+      <source>Choose your Ha, OIII and SII images on the left.</source>
+      <translation>Escolha suas imagens de Ha, OIII e SII à esquerda.</translation>
+    </message>
+    <message>
+      <source>Click a palette in the Palette Gallery to see it here.</source>
+      <translation>Clique em uma paleta na Galeria de Paletas para vê-la aqui.</translation>
+    </message>
+    <message>
+      <source>{0}: looks stretched already.</source>
+      <translation>{0}: os dados já parecem ter stretch.</translation>
+    </message>
+    <message>
+      <source>{0}: looks linear, so it will be dark unless you tick this.</source>
+      <translation>{0}: os dados parecem lineares, por isso vão ficar escuros se você não marcar esta opção.</translation>
+    </message>
+    <message>
+      <source>{0} matched to {1}.</source>
+      <translation>{0}: brilho igualado ao de {1}.</translation>
+    </message>
+    <message>
+      <source>{0}: could not be matched, so it was stretched on its own.</source>
+      <translation>{0}: não foi possível igualar os dados, por isso o stretch foi aplicado separadamente.</translation>
+    </message>
+    <message>
+      <source>— none —</source>
+      <translation>— nenhuma —</translation>
+    </message>
+    <message>
+      <source>{0} (closed)</source>
+      <translation>{0} (fechada)</translation>
+    </message>
+    <message>
+      <source>From a file…</source>
+      <translation>De um arquivo…</translation>
+    </message>
+    <message>
+      <source>No open view names Ha, OIII or SII in its FILTER keyword or its name. Pick them from the lists.</source>
+      <translation>Nenhuma visualização aberta menciona Ha, OIII ou SII na palavra-chave FILTER ou no nome. Escolha as imagens nas listas.</translation>
+    </message>
+    <message>
+      <source>Stretching the images…</source>
+      <translation>Aplicando stretch às imagens…</translation>
+    </message>
+    <message>
+      <source>Could not stretch the images: {0}</source>
+      <translation>Não foi possível aplicar o stretch às imagens: {0}</translation>
+    </message>
+    <message>
+      <source>Hide Palette Gallery</source>
+      <translation>Ocultar Galeria de Paletas</translation>
     </message>
   </context>
   <context>
@@ -74184,6 +74602,14 @@ Não: a imagem vai para o StarNet como está.</translation>
       <source>removing stars</source>
       <translation>removendo estrelas</translation>
     </message>
+    <message>
+      <source>protecting galaxies</source>
+      <translation>protegendo galáxias</translation>
+    </message>
+    <message>
+      <source>Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.</source>
+      <translation>Evita que galáxias pequenas sejam removidas como estrelas. O HyperLEDA, um catálogo de galáxias, indica quais objetos são galáxias; por isso, a imagem precisa estar resolvida astrometricamente. A lista é baixada junto com os modelos de IA. Sem solução astrométrica, o Dark Star funciona sem esta proteção e informa isso no log.</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -74461,6 +74887,10 @@ Execute a ferramenta SyQon interativa uma vez para instalá-lo.</translation>
     <message>
       <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
       <translation>Executa o Dark Star com os modelos do Cosmic Clarity 5. Requer a licença e os modelos AI5 neste computador. O AI5 define o próprio tamanho de tile, então Passo não é usado.</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>Proteger galáxias catalogadas</translation>
     </message>
   </context>
   <context>
@@ -80894,6 +81324,10 @@ Já existiam:
     <message>
       <source>{0}: {1}</source>
       <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>The script's next update replaces anything you change.</source>
+      <translation>A próxima atualização do script substitui tudo o que você alterar.</translation>
     </message>
   </context>
   <context>
@@ -87355,6 +87789,58 @@ os outros continuem terminando. Aumente para frames muito grandes
     <message>
       <source>Open the notes for the latest release on GitHub, in your web browser.</source>
       <translation>Abre as notas da versão mais recente no GitHub, no seu navegador.</translation>
+    </message>
+    <message>
+      <source>Select {0}</source>
+      <translation>Selecionar {0}</translation>
+    </message>
+    <message>
+      <source>Select it, to open it together with others</source>
+      <translation>Selecioná-la, para abri-la junto com outras</translation>
+    </message>
+    <message>
+      <source>{0}+click to pick several</source>
+      <translation>{0}+clique para escolher várias</translation>
+    </message>
+    <message>
+      <source>Open Selected</source>
+      <translation>Abrir seleção</translation>
+    </message>
+    <message>
+      <source>Open the selected images, each in its own window.</source>
+      <translation>Abrir as imagens selecionadas, cada uma em sua própria janela.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Desmarcar</translation>
+    </message>
+    <message>
+      <source>Deselect them all.</source>
+      <translation>Desmarcar todas.</translation>
+    </message>
+    <message>
+      <source>{0} selected</source>
+      <translation>{0} selecionadas</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>Abrir</translation>
+    </message>
+    <message>
+      <source>Deselect</source>
+      <translation>Desmarcar</translation>
+    </message>
+    <message>
+      <source>Select</source>
+      <translation>Selecionar</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>Selecionar tudo</translation>
+    </message>
+    <message>
+      <source>Clear Selection</source>
+      <translation>Limpar seleção</translation>
     </message>
   </context>
   <context>
@@ -97515,6 +98001,10 @@ Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
 
 Dica: instale o FFmpeg ou `pip install imageio[ffmpeg]`.</translation>
     </message>
+    <message>
+      <source>Placing the stars in depth…</source>
+      <translation>Posicionando as estrelas em profundidade…</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -98084,6 +98574,10 @@ Você pode tentar novamente — os arquivos já baixados serão ignorados.</tran
     <message>
       <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
       <translation>Suaviza levemente os núcleos das estrelas, renderiza-as em 2× e depois reduz por média de área. Diminui a cintilação de um quadro para outro causada pela reamostragem bilinear de estrelas menores que um pixel. Estrelas um pouco mais suaves; desmarque para estrelas mais nítidas que cintilam mais.</translation>
+    </message>
+    <message>
+      <source>Zoom at the last frame. Give the stars layer less zoom than the starless layer (for example 3.5 against 6) and the stars appear to drift behind the nebula. With Star Depth on, use the same zoom for both: stars at your subject's distance then stay on it.</source>
+      <translation>Zoom no último frame. Dê à camada de estrelas menos zoom que à camada sem estrelas (por exemplo 3.5 contra 6) e as estrelas parecem deslizar por trás da nebulosa. Com “Profundidade das estrelas” ligada, use o mesmo zoom nas duas: assim as estrelas à distância do seu objeto permanecem sobre ele.</translation>
     </message>
   </context>
   <context>
@@ -100274,6 +100768,30 @@ detectada</translation>
     <message>
       <source>Reference view:</source>
       <translation>Visualização de referência:</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>Stretch</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas. Lower cuts more (darker background, more contrast) but can lose faint dust; higher keeps faint background but can leave the image gray.</source>
+      <translation>A que distância abaixo do valor central do fundo a imagem é cortada para preto, em sigmas de ruído. Menor corta mais (fundo mais escuro, mais contraste), mas pode perder poeira tênue; maior mantém o fundo tênue, mas pode deixar a imagem acinzentada.</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>Stretch + igualar o fundo</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>Igualar à imagem de referência</translation>
+    </message>
+    <message>
+      <source>Stretch: the settings here. Stretch + Match Background: the settings here, then the sky is moved onto the reference's sky. Match to Reference Image: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).</source>
+      <translation>Stretch: as configurações daqui. Stretch + igualar o fundo: as configurações daqui e depois o céu é levado ao da referência. Igualar à imagem de referência: todo o stretch vem da referência; das configurações daqui só é usada “Canais RGB vinculados”, em imagens coloridas (ligado: a imagem mantém as próprias cores).</translation>
+    </message>
+    <message>
+      <source>What to do:</source>
+      <translation>O que fazer:</translation>
     </message>
   </context>
   <context>
@@ -106623,6 +107141,10 @@ estrela pulsante, mínimo para uma binária eclipsante).</translation>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>Colagem ({0} × {1} px) aberta como uma nova imagem.</translation>
     </message>
+    <message>
+      <source>Layout preview, made from the Palette Gallery's thumbnails; the collage itself is built from the full-resolution palettes.</source>
+      <translation>Visualização do layout, feita com as miniaturas da Galeria de Paletas; a colagem em si é criada a partir das paletas em resolução total.</translation>
+    </message>
   </context>
   <context>
     <name>StackingPreRun</name>
@@ -110033,6 +110555,18 @@ Para usar a CPU em vez disso, abra Configurações &gt; Preferências, defina Pr
       <source>{0} of {1} files are missing.</source>
       <translation>Faltam {0} de {1} arquivos.</translation>
     </message>
+    <message>
+      <source>Scripts</source>
+      <translation>Scripts</translation>
+    </message>
+    <message>
+      <source>New versions: {0}.</source>
+      <translation>Novas versões: {0}.</translation>
+    </message>
+    <message>
+      <source>These have something new to download:</source>
+      <translation>Estes itens têm algo novo para baixar:</translation>
+    </message>
   </context>
   <context>
     <name>DockTitleButtons</name>
@@ -110668,6 +111202,1195 @@ Fluxo de linha igual — o mesmo fluxo de linha de emissão através de cada fil
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>Salvar a figura como PNG de 300 dpi, ou como PDF ou SVG vetorial.</translation>
+    </message>
+    <message>
+      <source>Looking up Gaia's dust estimates…</source>
+      <translation>Buscando as estimativas de poeira do Gaia…</translation>
+    </message>
+    <message>
+      <source>Skip</source>
+      <translation>Pular</translation>
+    </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>Corrigir a poeira</translation>
+    </message>
+  </context>
+  <context>
+    <name>_StarDepthBox</name>
+    <message>
+      <source>Star Depth</source>
+      <translation>Profundidade das estrelas</translation>
+    </message>
+    <message>
+      <source>Distances:</source>
+      <translation>Distâncias:</translation>
+    </message>
+    <message>
+      <source>Gaia (real)</source>
+      <translation>Gaia (reais)</translation>
+    </message>
+    <message>
+      <source>Random</source>
+      <translation>Aleatórias</translation>
+    </message>
+    <message>
+      <source>Off (one flat layer)</source>
+      <translation>Desligadas (uma única camada plana)</translation>
+    </message>
+    <message>
+      <source>Gaia: each star moves by its real distance, from its Gaia parallax. The image needs a plate solution; without one the depths are random. Random: made-up distances, bright stars nearer on average. Off: all stars move together.</source>
+      <translation>Gaia: cada estrela se move de acordo com sua distância real, obtida da paralaxe do Gaia. A imagem precisa de uma solução de plate solve; sem ela, as profundidades são aleatórias. Aleatórias: distâncias inventadas, com as estrelas brilhantes mais perto em média. Desligadas: todas as estrelas se movem juntas.</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>Intensidade:</translation>
+    </message>
+    <message>
+      <source>How much the distances show. 1 = as they are, 0 = one flat layer. Lower it if too many bright stars fly past, raise it for a deeper field.</source>
+      <translation>Quanto as distâncias aparecem. 1 = como elas são, 0 = uma única camada plana. Diminua se muitas estrelas brilhantes passarem voando; aumente para um campo mais profundo.</translation>
+    </message>
+    <message>
+      <source>Subject distance:</source>
+      <translation>Distância do objeto:</translation>
+    </message>
+    <message>
+      <source> ly</source>
+      <translation> al</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Auto</translation>
+    </message>
+    <message>
+      <source>The distance of your nebula, cluster or galaxy: the point the camera flies toward. Stars at this distance follow the Zoom above, nearer ones rush past and farther ones hang back. Auto takes the distance of the image's brightest stars. Type the real one if you know it, for example 1344 for the Orion Nebula.</source>
+      <translation>A distância da sua nebulosa, aglomerado ou galáxia: o ponto para o qual a câmera voa. As estrelas a essa distância acompanham o Zoom acima; as mais próximas passam em disparada e as mais distantes ficam para trás. Auto usa a distância das estrelas mais brilhantes da imagem. Digite a real se você souber, por exemplo 1344 para a Nebulosa de Órion.</translation>
+    </message>
+    <message>
+      <source>Measuring star depths…</source>
+      <translation>Medindo as profundidades das estrelas…</translation>
+    </message>
+    <message>
+      <source>Auto ({0} ly)</source>
+      <translation>Auto ({0} al)</translation>
+    </message>
+    <message>
+      <source>The star depths could not be measured, so all stars move together: {0}</source>
+      <translation>Não foi possível medir as profundidades das estrelas, por isso todas se movem juntas: {0}</translation>
+    </message>
+    <message>
+      <source>No stars found in this image.</source>
+      <translation>Nenhuma estrela encontrada nesta imagem.</translation>
+    </message>
+    <message>
+      <source>Real distances for {0} of {1} stars, {2} to {3} ly. The others get a likely one.</source>
+      <translation>Distâncias reais para {0} de {1} estrelas, entre {2} e {3} al. As outras recebem uma provável.</translation>
+    </message>
+    <message>
+      <source>Random depths: this image has no plate solution. Plate solve it for real distances.</source>
+      <translation>Profundidades aleatórias: esta imagem não tem solução de plate solve. Faça o plate solve dela para ter distâncias reais.</translation>
+    </message>
+    <message>
+      <source>Random depths: no Gaia data for this field right now. Install the Gaia library, or try again later.</source>
+      <translation>Profundidades aleatórias: não há dados do Gaia para este campo no momento. Instale a biblioteca Gaia ou tente de novo mais tarde.</translation>
+    </message>
+    <message>
+      <source>Random depths: the plate solution does not fit this image. Plate solve it again.</source>
+      <translation>Profundidades aleatórias: a solução de plate solve não corresponde a esta imagem. Faça o plate solve dela de novo.</translation>
+    </message>
+    <message>
+      <source>Random depths for {0} stars.</source>
+      <translation>Profundidades aleatórias para {0} estrelas.</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchDetails</name>
+    <message>
+      <source>Strength</source>
+      <translation>Intensidade</translation>
+    </message>
+    <message>
+      <source>How it was matched</source>
+      <translation>Como foi igualada</translation>
+    </message>
+    <message>
+      <source>From black (0) to white (1), the levels are {0:.3f} away from the reference on average, and {1:.3f} at most (at {2}).</source>
+      <translation>Do preto (0) ao branco (1), os níveis se afastam da referência {0:.3f} em média e {1:.3f} no máximo (nível: {2}).</translation>
+    </message>
+    <message>
+      <source>One smooth curve cannot give an image more contrast than its own light has, so a faint image does not reach all levels of a strong one.</source>
+      <translation>Uma única curva suave não pode dar a uma imagem mais contraste do que a própria luz dela permite, por isso uma imagem fraca não alcança todos os níveis de uma forte.</translation>
+    </message>
+    <message>
+      <source>Level</source>
+      <translation>Nível</translation>
+    </message>
+    <message>
+      <source>Before</source>
+      <translation>Antes</translation>
+    </message>
+    <message>
+      <source>Reference</source>
+      <translation>Referência</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>Resultado</translation>
+    </message>
+    <message>
+      <source>Difference</source>
+      <translation>Diferença</translation>
+    </message>
+    <message>
+      <source>Darkest 0.1%</source>
+      <translation>0.1% mais escuro</translation>
+    </message>
+    <message>
+      <source>Median</source>
+      <translation>Mediana</translation>
+    </message>
+    <message>
+      <source>Brightest 0.1%</source>
+      <translation>0.1% mais claro</translation>
+    </message>
+    <message>
+      <source>Black point {0:.6f}: {1:.2f}% of this image turns black, and {2:.2f}% of the reference is black.</source>
+      <translation>Ponto preto {0:.6f}: {1:.2f}% desta imagem fica preto, e {2:.2f}% da referência é preto.</translation>
+    </message>
+    <message>
+      <source>The reference was cut hard at black, so the same share was cut here.</source>
+      <translation>A referência tinha um corte forte no preto, por isso a mesma proporção foi cortada aqui.</translation>
+    </message>
+    <message>
+      <source>The reference was cut a little at black, and part of that was copied.</source>
+      <translation>A referência tinha um pequeno corte no preto, e parte dele foi copiada.</translation>
+    </message>
+    <message>
+      <source>It stays below the noise of the sky, so the sky is not cut.</source>
+      <translation>Ele fica abaixo do ruído do céu, por isso o céu não é cortado.</translation>
+    </message>
+    <message>
+      <source>Measured</source>
+      <translation>Medição</translation>
+    </message>
+    <message>
+      <source>Both images were read at nine levels. The 5% level, for example, is the brightness that 5% of the image stays below. Small blocks were compared instead of single pixels, so stars and noise hardly count.</source>
+      <translation>As duas imagens foram lidas em nove níveis. O nível 5%, por exemplo, é o brilho abaixo do qual ficam 5% da imagem. Foram comparados blocos pequenos em vez de pixels isolados, por isso as estrelas e o ruído quase não contam.</translation>
+    </message>
+    <message>
+      <source>The images have the same size, so the same places were compared.</source>
+      <translation>As imagens têm o mesmo tamanho, por isso os mesmos lugares foram comparados.</translation>
+    </message>
+    <message>
+      <source>The images differ in size, so each was measured on its own.</source>
+      <translation>As imagens têm tamanhos diferentes, por isso cada uma foi medida separadamente.</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>Céu</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}) that is dark in both images.</source>
+      <translation>Obtido de uma área de {0} × {1} pixels em ({2}, {3}) que é escura nas duas imagens.</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}), and from the reference's own darkest patch.</source>
+      <translation>Obtido de uma área de {0} × {1} pixels em ({2}, {3}) e da área mais escura da própria referência.</translation>
+    </message>
+    <message>
+      <source>It came out at {0:.3f}; the reference has {1:.3f}. The sky counts four times as much as a level.</source>
+      <translation>Ficou em {0:.3f}; a referência tem {1:.3f}. O céu tem quatro vezes o peso de um nível.</translation>
+    </message>
+    <message>
+      <source>Black point</source>
+      <translation>Ponto preto</translation>
+    </message>
+    <message>
+      <source>{0:,.0f}×. That is how much the faintest light just above the black point was brightened.</source>
+      <translation>{0:,.0f}×. É o fator com que foi aumentado o brilho da luz mais fraca, logo acima do ponto preto.</translation>
+    </message>
+    <message>
+      <source>Formula</source>
+      <translation>Fórmula</translation>
+    </message>
+  </context>
+  <context>
+    <name>PresetButtons</name>
+    <message>
+      <source>Save settings you like and they stay here as a button.</source>
+      <translation>Salve as configurações de que você gosta e elas ficam aqui como um botão.</translation>
+    </message>
+    <message>
+      <source>+ Save…</source>
+      <translation>+ Salvar…</translation>
+    </message>
+    <message>
+      <source>Saves the current settings as a preset with a name of your choice.</source>
+      <translation>Salva as configurações atuais como uma predefinição com o nome que você escolher.</translation>
+    </message>
+    <message>
+      <source>Replace with the current settings</source>
+      <translation>Substituir pelas configurações atuais</translation>
+    </message>
+    <message>
+      <source>Rename…</source>
+      <translation>Renomear…</translation>
+    </message>
+    <message>
+      <source>Delete…</source>
+      <translation>Excluir…</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>Nome:</translation>
+    </message>
+    <message>
+      <source>Preset {0}</source>
+      <translation>Predefinição {0}</translation>
+    </message>
+    <message>
+      <source>Save preset</source>
+      <translation>Salvar predefinição</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'. Replace it?</source>
+      <translation>Já existe uma predefinição chamada “{0}”. Deseja substituí-la?</translation>
+    </message>
+    <message>
+      <source>Rename preset</source>
+      <translation>Renomear predefinição</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'.</source>
+      <translation>Já existe uma predefinição chamada “{0}”.</translation>
+    </message>
+    <message>
+      <source>Delete preset</source>
+      <translation>Excluir predefinição</translation>
+    </message>
+    <message>
+      <source>Delete the preset '{0}'?</source>
+      <translation>Excluir a predefinição “{0}”?</translation>
+    </message>
+  </context>
+  <context>
+    <name>StretchCurvePlot</name>
+    <message>
+      <source>Each circle is a brightness level of the reference. On the line, this image matches it there. Above the line, the reference is brighter; below, it is darker.</source>
+      <translation>Cada círculo é um nível de brilho da referência. Se está na linha, esta imagem coincide com ela nesse nível. Acima da linha, a referência é mais clara; abaixo, mais escura.</translation>
+    </message>
+    <message>
+      <source>the median</source>
+      <translation>mediana</translation>
+    </message>
+    <message>
+      <source>median</source>
+      <translation>mediana</translation>
+    </message>
+    <message>
+      <source>darkest</source>
+      <translation>mais escuro</translation>
+    </message>
+    <message>
+      <source>brightest</source>
+      <translation>mais claro</translation>
+    </message>
+    <message>
+      <source>After the stretch</source>
+      <translation>Após o stretch</translation>
+    </message>
+    <message>
+      <source>black</source>
+      <translation>preto</translation>
+    </message>
+    <message>
+      <source>Before the stretch, above the black point</source>
+      <translation>Antes do stretch, acima do ponto preto</translation>
+    </message>
+    <message>
+      <source>this stretch</source>
+      <translation>este stretch</translation>
+    </message>
+    <message>
+      <source>the reference</source>
+      <translation>a referência</translation>
+    </message>
+    <message>
+      <source>sky</source>
+      <translation>céu</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchReport</name>
+    <message>
+      <source>How it was matched</source>
+      <translation>Como foi igualada</translation>
+    </message>
+    <message>
+      <source>Show all numbers…</source>
+      <translation>Mostrar todos os valores…</translation>
+    </message>
+    <message>
+      <source>Opens a window with every level, where the sky was measured, how the black point was chosen, and the formula.</source>
+      <translation>Abre uma janela com todos os níveis, onde o céu foi medido, como o ponto preto foi escolhido e a fórmula.</translation>
+    </message>
+    <message>
+      <source>On average {0:.3f} away from the reference, at most {1:.3f} (at {2}), on a scale from 0 (black) to 1 (white).</source>
+      <translation>Em média, a {0:.3f} da referência; no máximo, a {1:.3f} (nível: {2}), em uma escala de 0 (preto) a 1 (branco).</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepos</name>
+    <message>
+      <source>Paste the address of a script repository first.</source>
+      <translation>Cole primeiro o endereço de um repositório de scripts.</translation>
+    </message>
+    <message>
+      <source>{0} is not a .sri file.</source>
+      <translation>{0} não é um arquivo .sri.</translation>
+    </message>
+    <message>
+      <source>That is not a web address.</source>
+      <translation>Isso não é um endereço da web.</translation>
+    </message>
+    <message>
+      <source>Could not read {0}: {1}</source>
+      <translation>Não foi possível ler {0}: {1}</translation>
+    </message>
+    <message>
+      <source>The address must start with https://</source>
+      <translation>O endereço deve começar com https://</translation>
+    </message>
+    <message>
+      <source>Nothing was found at {0}</source>
+      <translation>Nada foi encontrado em {0}</translation>
+    </message>
+    <message>
+      <source>{0} answered with error {1}.</source>
+      <translation>{0} respondeu com o erro {1}.</translation>
+    </message>
+    <message>
+      <source>Could not reach {0}. Check your internet connection and the address.</source>
+      <translation>Não foi possível acessar {0}. Verifique sua conexão com a internet e o endereço.</translation>
+    </message>
+    <message>
+      <source>Only for {0}</source>
+      <translation>Somente para {0}</translation>
+    </message>
+    <message>
+      <source>Needs SASpro {0} or newer</source>
+      <translation>Requer o SASpro {0} ou mais recente</translation>
+    </message>
+    <message>
+      <source>"{0}" must be a list of names</source>
+      <translation>"{0}" deve ser uma lista de nomes</translation>
+    </message>
+    <message>
+      <source>the id must be 3 to 80 lowercase letters, digits, dots, dashes or underscores, such as yourname.scriptname</source>
+      <translation>o id deve ter de 3 a 80 letras minúsculas, dígitos, pontos, hifens ou sublinhados, como yourname.scriptname</translation>
+    </message>
+    <message>
+      <source>the version must be numbers with dots, such as 1.0 or 1.4.2</source>
+      <translation>a versão deve ser formada por números com pontos, como 1.0 ou 1.4.2</translation>
+    </message>
+    <message>
+      <source>the path {0} is not allowed</source>
+      <translation>o caminho {0} não é permitido</translation>
+    </message>
+    <message>
+      <source>the file name {0} is reserved</source>
+      <translation>o nome de arquivo {0} é reservado</translation>
+    </message>
+    <message>
+      <source>{0} is a program or compiled file; a package holds Python and data files only</source>
+      <translation>{0} é um programa ou arquivo compilado; um pacote contém apenas arquivos Python e de dados</translation>
+    </message>
+    <message>
+      <source>a package entry is not a JSON object</source>
+      <translation>uma entrada de pacote não é um objeto JSON</translation>
+    </message>
+    <message>
+      <source>"sha256" must be the zip's 64-character SHA-256</source>
+      <translation>"sha256" deve ser o SHA-256 do zip, com 64 caracteres</translation>
+    </message>
+    <message>
+      <source>"size" must be the zip's size in bytes</source>
+      <translation>"size" deve ser o tamanho do zip em bytes</translation>
+    </message>
+    <message>
+      <source>the zip is larger than {0} MB</source>
+      <translation>o zip é maior que {0} MB</translation>
+    </message>
+    <message>
+      <source>"file" must be a file name or an https:// address</source>
+      <translation>"file" deve ser um nome de arquivo ou um endereço https://</translation>
+    </message>
+    <message>
+      <source>"scripts" must name at least one .py file in the zip</source>
+      <translation>"scripts" deve indicar pelo menos um arquivo .py do zip</translation>
+    </message>
+    <message>
+      <source>"scripts" must name .py files in the zip, not {0}</source>
+      <translation>"scripts" deve indicar arquivos .py do zip, não {0}</translation>
+    </message>
+    <message>
+      <source>"platforms" can hold windows, macos and linux</source>
+      <translation>"platforms" pode conter windows, macos e linux</translation>
+    </message>
+    <message>
+      <source>"min_saspro" must be a SASpro version, such as 2.3.9</source>
+      <translation>"min_saspro" deve ser uma versão do SASpro, como 2.3.9</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file: it is not valid JSON (line {0}, column {1}).</source>
+      <translation>Esse arquivo não é um arquivo de repositório do SASpro: não é um JSON válido (linha {0}, coluna {1}).</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file.</source>
+      <translation>Esse arquivo não é um arquivo de repositório do SASpro.</translation>
+    </message>
+    <message>
+      <source>This repository was made for a newer SASpro. Update SASpro to use it.</source>
+      <translation>Este repositório foi feito para um SASpro mais recente. Atualize o SASpro para usá-lo.</translation>
+    </message>
+    <message>
+      <source>the id is used twice</source>
+      <translation>o id é usado duas vezes</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it (line {1}: {2})</source>
+      <translation>{0}: o Python não consegue lê-lo (linha {1}: {2})</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it ({1})</source>
+      <translation>{0}: o Python não consegue lê-lo ({1})</translation>
+    </message>
+    <message>
+      <source>{0} has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>{0} não tem uma função run(ctx), que é a que o menu Scripts chama</translation>
+    </message>
+    <message>
+      <source>The package is not a zip file.</source>
+      <translation>O pacote não é um arquivo zip.</translation>
+    </message>
+    <message>
+      <source>The package holds too much to unpack.</source>
+      <translation>O pacote tem conteúdo demais para ser descompactado.</translation>
+    </message>
+    <message>
+      <source>The package was refused: {0}.</source>
+      <translation>O pacote foi recusado: {0}.</translation>
+    </message>
+    <message>
+      <source>{0} is a link to another file</source>
+      <translation>{0} é um link para outro arquivo</translation>
+    </message>
+    <message>
+      <source>it is password-protected</source>
+      <translation>ele está protegido por senha</translation>
+    </message>
+    <message>
+      <source>{0} is in it twice</source>
+      <translation>{0} aparece duas vezes nele</translation>
+    </message>
+    <message>
+      <source>The package can't be unpacked: {0}</source>
+      <translation>Não foi possível descompactar o pacote: {0}</translation>
+    </message>
+    <message>
+      <source>{0} is named in the .sri file but is not in the zip</source>
+      <translation>{0} é citado no arquivo .sri, mas não está no zip</translation>
+    </message>
+    <message>
+      <source>{0} is stored with Git LFS, so its address holds a pointer and not the zip. Its creator needs to upload it as a normal file.</source>
+      <translation>{0} está armazenado com Git LFS, então o endereço contém um ponteiro, e não o zip. O criador precisa enviá-lo como um arquivo normal.</translation>
+    </message>
+    <message>
+      <source>{0} is not the file the repository describes (its SHA-256 or size differs), so it was not installed. If the creator has just uploaded it, try again in ten minutes.</source>
+      <translation>{0} não é o arquivo que o repositório descreve (o SHA-256 ou o tamanho é diferente), por isso não foi instalado. Se o criador acabou de enviá-lo, tente novamente em dez minutos.</translation>
+    </message>
+    <message>
+      <source>{0}: {1}.</source>
+      <translation>{0}: {1}.</translation>
+    </message>
+    <message>
+      <source>{0} is already installed from {1}.</source>
+      <translation>{0} já está instalado a partir de {1}.</translation>
+    </message>
+    <message>
+      <source>{0} could not be written: {1}</source>
+      <translation>Não foi possível gravar {0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be removed: {1}</source>
+      <translation>Não foi possível remover {0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be read: {1}</source>
+      <translation>Não foi possível ler {0}: {1}</translation>
+    </message>
+    <message>
+      <source>a relative import (from . import ...)</source>
+      <translation>uma importação relativa (from . import ...)</translation>
+    </message>
+    <message>
+      <source>{0}, line {1}: "{2}" is a file in this package, so import it with {3}. Scripts by other people can have a file with the same name.</source>
+      <translation>{0}, linha {1}: "{2}" é um arquivo deste pacote, então importe-o com {3}. Scripts de outras pessoas podem ter um arquivo com o mesmo nome.</translation>
+    </message>
+    <message>
+      <source>{0} is there already but can't be read, so it was left alone. Fix or move it first.</source>
+      <translation>{0} já existe, mas não pode ser lido, por isso não foi alterado. Corrija-o ou mova-o primeiro.</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} KB</source>
+      <translation>{0} KB</translation>
+    </message>
+    <message>
+      <source>Downloading {0} {1}…</source>
+      <translation>Baixando {0} {1}…</translation>
+    </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>Repositórios de Scripts</translation>
+    </message>
+    <message>
+      <source>{0} is installed, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} está instalado, mas o SASpro não conseguiu carregá-lo. O erro está no log.</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include.</source>
+      <translation>Ele precisa de {0}, que este SASpro não inclui.</translation>
+    </message>
+    <message>
+      <source>Older Copy Found</source>
+      <translation>Cópia Mais Antiga Encontrada</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder has its own copy of this script, {0}. With both, {1} is in the Scripts menu twice, and only the installed one gets updates.</source>
+      <translation>Sua pasta de scripts tem uma cópia própria deste script, {0}. Com as duas, {1} aparece duas vezes no menu Scripts, e só a instalada recebe atualizações.</translation>
+    </message>
+    <message>
+      <source>Move the Old Copy to the Trash</source>
+      <translation>Mover a Cópia Antiga para a Lixeira</translation>
+    </message>
+    <message>
+      <source>You can still get it back from there.</source>
+      <translation>Você ainda pode recuperá-la de lá.</translation>
+    </message>
+    <message>
+      <source>Keep Both</source>
+      <translation>Manter ambas</translation>
+    </message>
+    <message>
+      <source>{0} could not be moved to the trash.</source>
+      <translation>Não foi possível mover {0} para a lixeira.</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu now: {0}</source>
+      <translation>Agora no menu Scripts: {0}</translation>
+    </message>
+    <message>
+      <source>Install {0} {1} by {2}?</source>
+      <translation>Instalar {0} {1}, de {2}?</translation>
+    </message>
+    <message>
+      <source>Install {0} {1}?</source>
+      <translation>Instalar {0} {1}?</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Install scripts only from people you trust.</source>
+      <translation>Um script é um programa Python: ele pode fazer neste computador tudo o que o SASpro pode fazer. Instale apenas scripts de pessoas em quem você confia.</translation>
+    </message>
+    <message>
+      <source>It is installed already, from a different repository: {0}. Installing replaces that one, and updates then come from this repository.</source>
+      <translation>Ele já está instalado, a partir de outro repositório: {0}. Instalar substitui o existente, e as atualizações passam a vir deste repositório.</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include, so it may not run.</source>
+      <translation>Ele precisa de {0}, que este SASpro não inclui, por isso pode não funcionar.</translation>
+    </message>
+    <message>
+      <source>Install Script</source>
+      <translation>Instalar Script</translation>
+    </message>
+    <message>
+      <source>Install Anyway</source>
+      <translation>Instalar Mesmo Assim</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>Instalar</translation>
+    </message>
+    <message>
+      <source>Downloads {0} and adds it to the Scripts menu.</source>
+      <translation>Baixa {0} e adiciona o script ao menu Scripts.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Cancelar</translation>
+    </message>
+    <message>
+      <source>That repository is already in your list.</source>
+      <translation>Esse repositório já está na sua lista.</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepositoriesDialog</name>
+    <message>
+      <source>Script Repositories</source>
+      <translation>Repositórios de Scripts</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>Instalar</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Cancelar</translation>
+    </message>
+    <message>
+      <source>Install scripts straight from the people who write them. SASpro looks for new versions when it starts, and you decide when to update.</source>
+      <translation>Instale scripts diretamente de quem os escreve. O SASpro procura novas versões ao iniciar, e você decide quando atualizar.</translation>
+    </message>
+    <message>
+      <source>Repository address, such as github.com/creator/scripts</source>
+      <translation>Endereço do repositório, como github.com/creator/scripts</translation>
+    </message>
+    <message>
+      <source>Add Repository</source>
+      <translation>Adicionar Repositório</translation>
+    </message>
+    <message>
+      <source>Shows what the repository offers. Nothing is installed until you choose it.</source>
+      <translation>Mostra o que o repositório oferece. Nada é instalado até você escolher.</translation>
+    </message>
+    <message>
+      <source>Script</source>
+      <translation>Script</translation>
+    </message>
+    <message>
+      <source>Version</source>
+      <translation>Versão</translation>
+    </message>
+    <message>
+      <source>Status</source>
+      <translation>Status</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>Remover</translation>
+    </message>
+    <message>
+      <source>Update All</source>
+      <translation>Atualizar Tudo</translation>
+    </message>
+    <message>
+      <source>Check for Updates</source>
+      <translation>Verificar Atualizações</translation>
+    </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>Publicar Scripts...</translation>
+    </message>
+    <message>
+      <source>For creators: make the zip and the .sri file for your own repository</source>
+      <translation>Para criadores: crie o zip e o arquivo .sri do seu próprio repositório</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Fechar</translation>
+    </message>
+    <message>
+      <source>Updates available: {0}</source>
+      <translation>Atualizações disponíveis: {0}</translation>
+    </message>
+    <message>
+      <source>Your installed scripts are up to date.</source>
+      <translation>Seus scripts instalados estão atualizados.</translation>
+    </message>
+    <message>
+      <source>Reading the repositories…</source>
+      <translation>Lendo os repositórios…</translation>
+    </message>
+    <message>
+      <source>Could not be read</source>
+      <translation>Não foi possível ler</translation>
+    </message>
+    <message>
+      <source>Installed: {0}</source>
+      <translation>Instalado: {0}</translation>
+    </message>
+    <message>
+      <source>Installed from another repository</source>
+      <translation>Instalado de outro repositório</translation>
+    </message>
+    <message>
+      <source>Update available (you have {0})</source>
+      <translation>Atualização disponível (você tem a {0})</translation>
+    </message>
+    <message>
+      <source>Not installed</source>
+      <translation>Não instalado</translation>
+    </message>
+    <message>
+      <source>No repositories yet. Paste the address a script's creator gave you above and click Add Repository.</source>
+      <translation>Nenhum repositório ainda. Cole acima o endereço que o criador de um script lhe deu e clique em Adicionar Repositório.</translation>
+    </message>
+    <message>
+      <source>By {0}</source>
+      <translation>Por {0}</translation>
+    </message>
+    <message>
+      <source>What changed in {0}</source>
+      <translation>O que mudou na {0}</translation>
+    </message>
+    <message>
+      <source>Needs {0}, which this SASpro does not include.</source>
+      <translation>Precisa de {0}, que este SASpro não inclui.</translation>
+    </message>
+    <message>
+      <source>Uses PyTorch, which comes with hardware acceleration (Preferences &gt; Acceleration).</source>
+      <translation>Usa o PyTorch, que vem com a aceleração de hardware (Preferências &gt; Aceleração).</translation>
+    </message>
+    <message>
+      <source>The repository no longer lists this script. It keeps working, without updates.</source>
+      <translation>O repositório não lista mais este script. Ele continua funcionando, sem atualizações.</translation>
+    </message>
+    <message>
+      <source>Left out, because its entry has a mistake: {0}</source>
+      <translation>Deixado de fora, porque sua entrada tem um erro: {0}</translation>
+    </message>
+    <message>
+      <source>Update</source>
+      <translation>Atualizar</translation>
+    </message>
+    <message>
+      <source>Remove Repository</source>
+      <translation>Remover Repositório</translation>
+    </message>
+    <message>
+      <source>Update All ({0})</source>
+      <translation>Atualizar Tudo ({0})</translation>
+    </message>
+    <message>
+      <source>Paste the address of a script repository here.</source>
+      <translation>Cole aqui o endereço de um repositório de scripts.</translation>
+    </message>
+    <message>
+      <source>The repository was not added.
+
+{0}</source>
+      <translation>O repositório não foi adicionado.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Added {0}. Choose a script and click Install.</source>
+      <translation>{0} adicionado. Escolha um script e clique em Instalar.</translation>
+    </message>
+    <message>
+      <source>Downloading…</source>
+      <translation>Baixando…</translation>
+    </message>
+    <message>
+      <source>These installed scripts came from this repository, and are removed with it: {0}.</source>
+      <translation>Estes scripts instalados vieram deste repositório e serão removidos com ele: {0}.</translation>
+    </message>
+    <message>
+      <source>Remove Repository and Scripts</source>
+      <translation>Remover Repositório e Scripts</translation>
+    </message>
+    <message>
+      <source>You can add the repository again later.</source>
+      <translation>Você pode adicionar o repositório novamente mais tarde.</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>Manter</translation>
+    </message>
+    <message>
+      <source>Remove {0} from SASpro?</source>
+      <translation>Remover {0} do SASpro?</translation>
+    </message>
+    <message>
+      <source>The script saved a file of its own ({0}), such as its settings.</source>
+      <translation>O script salvou um arquivo próprio ({0}), como suas configurações.</translation>
+    </message>
+    <message>
+      <source>The script saved {0} files of its own ({1}), such as settings or models.</source>
+      <translation>O script salvou {0} arquivos próprios ({1}), como configurações ou modelos.</translation>
+    </message>
+    <message>
+      <source>Remove, Keep Its Files</source>
+      <translation>Remover e Manter os Arquivos</translation>
+    </message>
+    <message>
+      <source>They are there again if you install the script again.</source>
+      <translation>Eles estarão lá novamente se você reinstalar o script.</translation>
+    </message>
+    <message>
+      <source>Remove Everything</source>
+      <translation>Remover Tudo</translation>
+    </message>
+    <message>
+      <source>This can't be undone.</source>
+      <translation>Isso não pode ser desfeito.</translation>
+    </message>
+    <message>
+      <source>Remove Script</source>
+      <translation>Remover Script</translation>
+    </message>
+    <message>
+      <source>You can install it again from its repository.</source>
+      <translation>Você pode instalá-lo novamente a partir do repositório dele.</translation>
+    </message>
+    <message>
+      <source>Copy</source>
+      <translation>Copiar</translation>
+    </message>
+    <message>
+      <source>Copies the address, to give it to someone else.</source>
+      <translation>Copia o endereço para passá-lo a outra pessoa.</translation>
+    </message>
+    <message>
+      <source>Edit</source>
+      <translation>Editar</translation>
+    </message>
+    <message>
+      <source>For a repository that has moved to another address.</source>
+      <translation>Para um repositório que mudou de endereço.</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>Salvar</translation>
+    </message>
+    <message>
+      <source>Repository address:</source>
+      <translation>Endereço do repositório:</translation>
+    </message>
+    <message>
+      <source>Copied {0}</source>
+      <translation>Copiado: {0}</translation>
+    </message>
+    <message>
+      <source>The address was not changed.
+
+{0}</source>
+      <translation>O endereço não foi alterado.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The address was changed. Updates for these scripts now come from it: {0}.</source>
+      <translation>O endereço foi alterado. As atualizações destes scripts agora vêm dele: {0}.</translation>
+    </message>
+    <message>
+      <source>The address was changed.</source>
+      <translation>O endereço foi alterado.</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptUpdatesDialog</name>
+    <message>
+      <source>Update All</source>
+      <translation>Atualizar Tudo</translation>
+    </message>
+    <message>
+      <source>Script Updates</source>
+      <translation>Atualizações de Scripts</translation>
+    </message>
+    <message>
+      <source>New versions of scripts you installed:</source>
+      <translation>Novas versões de scripts que você instalou:</translation>
+    </message>
+    <message>
+      <source>{0}: {1} to {2}</source>
+      <translation>{0}: {1} para {2}</translation>
+    </message>
+    <message>
+      <source>Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>Você pode vê-las a qualquer momento em Scripts &gt; Repositórios de Scripts.</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>Depois</translation>
+    </message>
+    <message>
+      <source>Update {0} of {1}</source>
+      <translation>Atualizar {0} de {1}</translation>
+    </message>
+  </context>
+  <context>
+    <name>PublishScriptsDialog</name>
+    <message>
+      <source>Close</source>
+      <translation>Fechar</translation>
+    </message>
+    <message>
+      <source>Publish Scripts</source>
+      <translation>Publicar Scripts</translation>
+    </message>
+    <message>
+      <source>Makes the two files that let people install your script and get your updates: a zip, and saspro.sri, which lists it. Put both in your GitHub repository, or on any https web site, and give people the address.</source>
+      <translation>Cria os dois arquivos que permitem às pessoas instalar seu script e receber suas atualizações: um zip e o saspro.sri, que o lista. Coloque ambos no seu repositório do GitHub, ou em qualquer site https, e passe o endereço às pessoas.</translation>
+    </message>
+    <message>
+      <source>1. Your script</source>
+      <translation>1. Seu script</translation>
+    </message>
+    <message>
+      <source>Choose Files...</source>
+      <translation>Escolher Arquivos...</translation>
+    </message>
+    <message>
+      <source>Choose Folder...</source>
+      <translation>Escolher Pasta...</translation>
+    </message>
+    <message>
+      <source>Everything in the folder goes in the zip, subfolders included.</source>
+      <translation>Tudo o que está na pasta vai para o zip, incluindo as subpastas.</translation>
+    </message>
+    <message>
+      <source>Read Again</source>
+      <translation>Ler Novamente</translation>
+    </message>
+    <message>
+      <source>Reads the files again after you change them.</source>
+      <translation>Lê os arquivos novamente depois que você os altera.</translation>
+    </message>
+    <message>
+      <source>File in the zip</source>
+      <translation>Arquivo no zip</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu</source>
+      <translation>No menu Scripts</translation>
+    </message>
+    <message>
+      <source>2. About this version</source>
+      <translation>2. Sobre esta versão</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>Nome:</translation>
+    </message>
+    <message>
+      <source>Version:</source>
+      <translation>Versão:</translation>
+    </message>
+    <message>
+      <source>People see this when the update is offered.</source>
+      <translation>As pessoas veem isto quando a atualização é oferecida.</translation>
+    </message>
+    <message>
+      <source>What changed:</source>
+      <translation>O que mudou:</translation>
+    </message>
+    <message>
+      <source>What the script does, in a sentence or two.</source>
+      <translation>O que o script faz, em uma ou duas frases.</translation>
+    </message>
+    <message>
+      <source>Description:</source>
+      <translation>Descrição:</translation>
+    </message>
+    <message>
+      <source>How SASpro knows an update belongs to this script. Never change it later.</source>
+      <translation>É assim que o SASpro sabe que uma atualização pertence a este script. Nunca o altere depois.</translation>
+    </message>
+    <message>
+      <source>Package id:</source>
+      <translation>Id do pacote:</translation>
+    </message>
+    <message>
+      <source>The Python modules the script imports, filled in from your files. SASpro tells people before they install if theirs lacks one.</source>
+      <translation>Os módulos Python que o script importa, preenchidos a partir dos seus arquivos. O SASpro avisa as pessoas, antes de instalarem, se faltar algum no SASpro delas.</translation>
+    </message>
+    <message>
+      <source>Python modules:</source>
+      <translation>Módulos Python:</translation>
+    </message>
+    <message>
+      <source>People with an older SASpro are not offered this version.</source>
+      <translation>Esta versão não é oferecida a quem tem um SASpro mais antigo.</translation>
+    </message>
+    <message>
+      <source>Oldest SASpro version:</source>
+      <translation>Versão mínima do SASpro:</translation>
+    </message>
+    <message>
+      <source>Works on:</source>
+      <translation>Funciona em:</translation>
+    </message>
+    <message>
+      <source>3. Your repository</source>
+      <translation>3. Seu repositório</translation>
+    </message>
+    <message>
+      <source>The folder you upload from, such as your copy of the GitHub repository</source>
+      <translation>A pasta de onde você envia os arquivos, como sua cópia do repositório do GitHub</translation>
+    </message>
+    <message>
+      <source>Browse...</source>
+      <translation>Procurar...</translation>
+    </message>
+    <message>
+      <source>Folder:</source>
+      <translation>Pasta:</translation>
+    </message>
+    <message>
+      <source>Such as Neven's Scripts</source>
+      <translation>Por exemplo, Scripts de Neven</translation>
+    </message>
+    <message>
+      <source>Repository name:</source>
+      <translation>Nome do repositório:</translation>
+    </message>
+    <message>
+      <source>Your name:</source>
+      <translation>Seu nome:</translation>
+    </message>
+    <message>
+      <source>https:// (optional)</source>
+      <translation>https:// (opcional)</translation>
+    </message>
+    <message>
+      <source>Web page:</source>
+      <translation>Página da web:</translation>
+    </message>
+    <message>
+      <source>Create Files</source>
+      <translation>Criar Arquivos</translation>
+    </message>
+    <message>
+      <source>Choose Files</source>
+      <translation>Escolher Arquivos</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Scripts Python (*.py)</translation>
+    </message>
+    <message>
+      <source>All files (*)</source>
+      <translation>Todos os arquivos (*)</translation>
+    </message>
+    <message>
+      <source>Choose Folder</source>
+      <translation>Escolher Pasta</translation>
+    </message>
+    <message>
+      <source>None of these files has a run(ctx) function, which is what the Scripts menu calls.</source>
+      <translation>Nenhum destes arquivos tem uma função run(ctx), que é a que o menu Scripts chama.</translation>
+    </message>
+    <message>
+      <source>Your files import {0}, which SASpro does not include. If it is one of your own files, add it; if not, people without it can't run the script.</source>
+      <translation>Seus arquivos importam {0}, que o SASpro não inclui. Se for um dos seus próprios arquivos, adicione-o; se não for, quem não o tiver não poderá executar o script.</translation>
+    </message>
+    <message>
+      <source>In your repository now: {0}</source>
+      <translation>Agora no seu repositório: {0}</translation>
+    </message>
+    <message>
+      <source>Repository Folder</source>
+      <translation>Pasta do Repositório</translation>
+    </message>
+    <message>
+      <source>Choose your script first.</source>
+      <translation>Escolha primeiro o seu script.</translation>
+    </message>
+    <message>
+      <source>Tick at least one script for the Scripts menu.</source>
+      <translation>Marque pelo menos um script para o menu Scripts.</translation>
+    </message>
+    <message>
+      <source>Give the script a name.</source>
+      <translation>Dê um nome ao script.</translation>
+    </message>
+    <message>
+      <source>Type a version, such as 1.0 or 1.4.2.</source>
+      <translation>Digite uma versão, como 1.0 ou 1.4.2.</translation>
+    </message>
+    <message>
+      <source>Type a SASpro version, such as {0}, or leave it empty.</source>
+      <translation>Digite uma versão do SASpro, como {0}, ou deixe em branco.</translation>
+    </message>
+    <message>
+      <source>Tick at least one system.</source>
+      <translation>Marque pelo menos um sistema.</translation>
+    </message>
+    <message>
+      <source>Choose the folder to put the two files in.</source>
+      <translation>Escolha a pasta onde colocar os dois arquivos.</translation>
+    </message>
+    <message>
+      <source>Give your repository a name. People see it in their list.</source>
+      <translation>Dê um nome ao seu repositório. As pessoas o veem na lista delas.</translation>
+    </message>
+    <message>
+      <source>A web page must start with https://</source>
+      <translation>O endereço de uma página da web deve começar com https://</translation>
+    </message>
+    <message>
+      <source>Your repository already has version {0}, and {1} is not newer. People are only offered an update when the version goes up.</source>
+      <translation>Seu repositório já tem a versão {0}, e a {1} não é mais recente. Uma atualização só é oferecida às pessoas quando o número da versão aumenta.</translation>
+    </message>
+    <message>
+      <source>Replace It Anyway</source>
+      <translation>Substituir Mesmo Assim</translation>
+    </message>
+    <message>
+      <source>Only if you have not uploaded version {0} yet.</source>
+      <translation>Somente se você ainda não enviou a versão {0}.</translation>
+    </message>
+    <message>
+      <source>Change the Version</source>
+      <translation>Alterar a Versão</translation>
+    </message>
+    <message>
+      <source>The files were not made.
+
+{0}</source>
+      <translation>Os arquivos não foram criados.
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Made {0} and {1} in
+{2}
+
+Upload both to your repository. People who have the script are offered this version the next time SASpro starts. New people add your repository by its address, such as github.com/yourname/scripts.</source>
+      <translation>{0} e {1} foram criados em
+{2}
+
+Envie ambos para o seu repositório. Esta versão será oferecida a quem já tem o script na próxima vez que o SASpro iniciar. Novas pessoas adicionam seu repositório pelo endereço, como github.com/yourname/scripts.</translation>
+    </message>
+    <message>
+      <source>Open Folder</source>
+      <translation>Abrir pasta</translation>
+    </message>
+    <message>
+      <source>Shows the two files to upload.</source>
+      <translation>Mostra os dois arquivos a enviar.</translation>
+    </message>
+    <message>
+      <source>Test on This Computer</source>
+      <translation>Testar Neste Computador</translation>
+    </message>
+    <message>
+      <source>Installs the zip here, the way other people will get it.</source>
+      <translation>Instala o zip aqui, do mesmo modo que outras pessoas o receberão.</translation>
     </message>
   </context>
 </TS>

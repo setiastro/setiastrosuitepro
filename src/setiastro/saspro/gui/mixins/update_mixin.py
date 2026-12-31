@@ -182,11 +182,53 @@ class UpdateMixin:
             if win is not None and hasattr(win, "_point_at_install"):
                 QTimer.singleShot(0, lambda: win._point_at_install(
                     it.get("kind"), keys[0], gaia_point_text(it)))
+        elif key == "scripts":
+            self._show_script_updates(it["updates"])
 
     def check_for_updates_startup(self):
         """Check for updates silently at startup."""
         self._kick_update_check(interactive=False)
         self._start_ai5_startup_check()
+        self._start_script_startup_check()
+
+    # ---- scripts from script repositories (ops/script_repos.py) ----------------
+    # Same rules as the AI5 models below: asked once per set of new versions,
+    # never two prompts at a time, and nothing downloads without a click.
+    def _start_script_startup_check(self):
+        if getattr(self, "_script_check_relay", None) is not None:
+            return                                  # one already running
+        try:
+            from setiastro.saspro.gui import data_updates
+            self._script_check_relay = data_updates.start_script_check(self._on_script_startup_check)
+        except Exception as e:
+            print(f"[updates] script check not started: {type(e).__name__}: {e}")
+            self._script_check_relay = None
+
+    def _on_script_startup_check(self, updates):
+        self._script_check_relay = None
+        if not updates:
+            return
+        mark = "|".join(sorted(f"{p.id} {p.version}" for p in updates))
+        if self.settings.value("updates/scripts_notified", "", type=str) != mark:
+            self._offer_script_updates(updates, mark)
+
+    def _offer_script_updates(self, updates, mark: str, tries: int = 0):
+        from PyQt6.QtCore import QTimer
+        if QApplication.activeModalWidget() is not None:
+            if tries < 60:                          # as _show_ai5_startup_notice does
+                QTimer.singleShot(3000, lambda: self._offer_script_updates(updates, mark, tries + 1))
+            return
+        self.settings.setValue("updates/scripts_notified", mark)
+        try:
+            self._show_script_updates(updates)
+        except Exception as e:
+            print(f"[updates] script updates could not be shown: {type(e).__name__}: {e}")
+
+    def _show_script_updates(self, updates):
+        from setiastro.saspro.ops.script_repos_dialog import ScriptUpdatesDialog
+        dlg = ScriptUpdatesDialog(self.scriptman, updates, self)
+        dlg.exec()
+        dlg.deleteLater()
 
     # ---- Cosmic Clarity 5 models, at startup ----------------------------------
     # The startup check never looked at the AI5 models: a buyer learned of a new

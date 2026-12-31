@@ -45,6 +45,91 @@ def _tr(text: str) -> str:
     return QCoreApplication.translate("WIMIHRGaia", text)
 
 
+# ═══════════════════════════ dust correction ═══════════════════════════
+
+# Pecaut & Mamajek's dwarfs redder than the relations below reach: (BP-RP, value)
+_RED_BV = ((1.8, 1.42), (1.97, 1.445), (2.09, 1.485), (2.23, 1.505), (2.5, 1.53), (2.78, 1.60),
+           (2.94, 1.65), (3.16, 1.69), (3.35, 1.83), (3.71, 1.94), (4.16, 2.01), (4.65, 2.12),
+           (5.1, 2.16))
+_RED_GV = ((2.75, -1.32), (2.94, -1.40), (3.16, -1.54), (3.35, -1.70), (3.71, -1.95),
+           (4.16, -2.37), (4.65, -2.98), (5.1, -3.09))
+
+
+def without_dust(est, dm, gaia_axes):
+    """Where a star would sit without its dust: est is gaia_dust.fetch's
+    (A_G, E(BP-RP), release, G, BP-RP), dm its distance modulus. -> (x, y,
+    BP-RP, B-V). B-V and M_V are converted from the dust-free Gaia colour, not
+    measured and then corrected: behind 5 mag of dust an XP spectrum has next
+    to no blue light left, and its B is worth nothing."""
+    c = float(est[4]) - float(est[1])
+    m_g = float(est[3]) - dm - float(est[0])
+    bv = bv_from_bp_rp(max(c, -0.3))
+    if bv is None:
+        bv = float(np.interp(c, *zip(*_RED_BV)))
+    if gaia_axes:
+        return c, m_g, c, bv
+    gv = g_minus_v(max(c, -0.5))
+    if gv is None:
+        gv = float(np.interp(c, *zip(*_RED_GV)))
+    return bv, m_g - gv, c, bv
+
+
+def dust_estimates(parent, stars):
+    """gaia_dust.fetch(stars) on a worker thread, behind a progress window.
+    -> (estimates, "") when it worked, (None, "") when skipped, (None, reason)
+    when the archive didn't answer. The thread is a daemon and touches no Qt: a
+    skipped one runs out its last request on its own."""
+    import threading
+    from PyQt6.QtCore import Qt, QTimer
+    from PyQt6.QtWidgets import QProgressDialog
+    from setiastro.saspro import gaia_dust
+
+    stop = threading.Event()
+    state = {"done": 0, "total": max(1, len(stars)), "out": None, "err": ""}
+
+    def _progress(done, total):
+        state["done"], state["total"] = done, max(1, total)
+
+    def _work():
+        try:
+            state["out"] = gaia_dust.fetch(stars, cancelled=stop.is_set, progress=_progress)
+        except Exception as e:                   # noqa: BLE001
+            state["err"] = str(e) or type(e).__name__
+
+    th = threading.Thread(target=_work, name="hr-dust", daemon=True)
+    th.start()
+    th.join(0.15)                                # all known from earlier: no window
+    if th.is_alive():
+        dlg = QProgressDialog(_tr("Looking up Gaia's dust estimates…"), _tr("Skip"),
+                              0, 0, parent)      # one query: a busy bar, no steps
+        dlg.setWindowTitle(_tr("Correct for Dust"))
+        dlg.setWindowModality(Qt.WindowModality.ApplicationModal)
+        dlg.setAutoClose(False)
+        dlg.setAutoReset(False)
+        dlg.setMinimumWidth(380)
+        tick = QTimer(dlg)
+
+        def _poll():
+            if not th.is_alive():
+                tick.stop()
+                dlg.accept()
+                return
+            if state["total"] > gaia_dust.CHUNK:
+                dlg.setMaximum(state["total"])
+                dlg.setValue(state["done"])
+
+        tick.timeout.connect(_poll)
+        tick.start(100)
+        dlg.exec()
+        tick.stop()
+        skipped = th.is_alive()
+        dlg.deleteLater()
+        if skipped:
+            stop.set()
+            return None, ""
+    return (None, state["err"]) if state["err"] else (state["out"], "")
+
+
 def _finite(v) -> Optional[float]:
     try:
         v = float(v)
@@ -245,8 +330,10 @@ def backdrop_caption(bd: dict) -> str:
         bd.get("release", "DR4"), int(bd.get("n_stars", 0)))
 
 
-# Where the sequences are labelled on the background (BP-RP, M_G)
-SEQUENCE_LABELS = (("Main sequence", 3.2, 8.6), ("Giants", 1.55, -0.4), ("White dwarfs", 0.05, 15.2))
+# Where the sequences are labelled on the background (BP-RP, M_G). The main
+# sequence from just under its band: dust and youth put field stars above it,
+# so a label up there reads as naming them.
+SEQUENCE_LABELS = (("Main sequence", 1.5, 9.9), ("Giants", 1.55, -0.4), ("White dwarfs", 0.05, 15.2))
 
 
 # ═══════════════════════════ publication figure ═══════════════════════════
@@ -265,7 +352,8 @@ def _mpl_color(c):
 def draw_publication(fig, d: dict):
     """The diagram in the publication style (exoplanet_sciplot.STYLE) on a
     matplotlib Figure. d: axes ('gaia' | 'bv'), x, y, names, colors, outlier,
-    backdrop (dict or None), show_sun, x_range, y_range, label_stars."""
+    backdrop (dict or None), show_sun, x_range, y_range, label_stars, dust (an
+    estimate or None per star; None when the stars are drawn as observed)."""
     import matplotlib as mpl
     from matplotlib.colors import LinearSegmentedColormap
     from matplotlib.patches import Patch
@@ -303,11 +391,19 @@ def draw_publication(fig, d: dict):
                             ha="center", va="center", zorder=1)
         size = max(9.0, min(40.0, 400.0 / math.sqrt(max(1, x.size))))
         norm = ~out
-        if norm.any():
-            handles.append(ax.scatter(x[norm], y[norm], s=size,
-                                      c=[colors[i] for i in np.nonzero(norm)[0]],
-                                      edgecolors=INK, linewidths=0.45, zorder=3,
-                                      label=f"Field stars (N = {int(norm.sum())})"))
+        dust = d.get("dust")                     # None: not asked for
+        fixed = norm if dust is None else norm & np.array([e is not None for e in dust], dtype=bool)
+        as_is = norm & ~fixed
+        if fixed.any():
+            handles.append(ax.scatter(
+                x[fixed], y[fixed], s=size, c=[colors[i] for i in np.nonzero(fixed)[0]],
+                edgecolors=INK, linewidths=0.45, zorder=3,
+                label=("Field stars" if dust is None else "Corrected for dust")
+                      + f" (N = {int(fixed.sum())})"))
+        if as_is.any():
+            handles.append(ax.scatter(x[as_is], y[as_is], s=size, facecolors="none",
+                                      edgecolors=INK, linewidths=0.7, zorder=3,
+                                      label=f"No dust estimate (N = {int(as_is.sum())})"))
         if out.any():
             handles.append(ax.scatter(x[out], y[out], s=size * 1.6, marker="^", facecolors="none",
                                       edgecolors="#d62f2f", linewidths=0.9, zorder=3,
@@ -341,7 +437,15 @@ def draw_publication(fig, d: dict):
         ax.set_xlim(x_lo, x_hi)
         ax.set_ylim(max(y_lo, y_hi), min(y_lo, y_hi))       # bright at the top
         if handles:
-            ax.legend(handles=handles, loc="upper right", markerscale=1.0)
+            leg = ax.legend(handles=handles, loc="upper right", markerscale=1.0)
+            # A star behind the legend: raise the top of the axis until it clears.
+            box = leg.get_window_extent(fig.canvas.get_renderer()).transformed(
+                ax.transAxes.inverted())
+            low, top = ax.get_ylim()                        # faint, bright
+            tall = 1.0 - box.y0                             # the legend, in axis heights
+            under = y[(x >= x_lo + box.x0 * (x_hi - x_lo)) & (y < top + tall * (low - top))]
+            if under.size and 0.0 < tall < 0.5:
+                ax.set_ylim(low, (float(under.min()) - 0.4 - tall * low) / (1.0 - tall))
 
 
 def show_publication_dialog(parent, d: dict):

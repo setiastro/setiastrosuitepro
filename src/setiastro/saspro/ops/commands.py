@@ -2137,6 +2137,9 @@ register(CommandSpec(
         PresetSpec("ai5", "bool", default=False,
                    desc="DarkStar with the Cosmic Clarity 5 models (needs the AI5 licence and "
                         "models on this computer). Stride is then not used."),
+        PresetSpec("protect_galaxies", "bool", default=True,
+                   desc="DarkStar: keep the galaxies HyperLEDA lists out of star removal. The image "
+                        "must be plate-solved; the galaxy list (7 MB) is downloaded once if missing."),
     ],
     supports_mono=True,
     supports_rgb=True,

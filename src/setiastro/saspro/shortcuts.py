@@ -130,7 +130,7 @@ def toolbar_slot(act: QAction) -> str:
 # What a file dropped on the workspace or on a view may be: everything File >
 # Open lists (file_mixin.open_files) plus .fts.gz, which load_image reads.
 OPENABLE_ENDINGS = (
-    ".png", ".jpg", ".jpeg", ".webp",
+    ".png", ".jpg", ".jpeg", ".webp", ".jxl",
     ".tif", ".tiff",
     ".fits", ".fit", ".fts",
     ".fits.gz", ".fit.gz", ".fts.gz", ".fz",
@@ -4547,9 +4547,9 @@ class _StatStretchPresetDialog(QDialog):
         self.spin_bp.setSingleStep(0.1)
         self.spin_bp.setValue(float(init.get("blackpoint_sigma", 5.0)))
         self.spin_bp.setToolTip(self.tr(
-            "How aggressively the dark background is clipped, in noise sigmas. Higher clips "
-            "more (darker background, more contrast) but can crush faint dust; lower keeps "
-            "faint background but may leave the image gray."))
+            "How far below the background's middle the image is cut to black, in noise sigmas. Lower "
+            "cuts more (darker background, more contrast) but can lose faint dust; higher keeps "
+            "faint background but can leave the image gray."))
 
         self.chk_no_black_clip = QCheckBox(self.tr("No black clip"))
         self.chk_no_black_clip.setChecked(bool(init.get("no_black_clip", False)))
@@ -4627,17 +4627,17 @@ class _StatStretchPresetDialog(QDialog):
         _set_luma_enabled(self.chk_luma_only.isChecked())
         self.chk_luma_only.toggled.connect(_set_luma_enabled)
 
-        # --- Match to reference ---
+        # --- What to do: the tool's three cards ---
         self.cmb_match = QComboBox()
-        self.cmb_match.addItem(self.tr("Off"), "off")
-        self.cmb_match.addItem(self.tr("Match background"), "background")
-        self.cmb_match.addItem(self.tr("Match statistics"), "statistics")
+        self.cmb_match.addItem(self.tr("Stretch"), "off")
+        self.cmb_match.addItem(self.tr("Stretch + Match Background"), "background")
+        self.cmb_match.addItem(self.tr("Match to Reference Image"), "statistics")
         self.cmb_match.setCurrentIndex(max(0, self.cmb_match.findData(
             str(init.get("match_mode") or "off").strip().lower())))
         self.cmb_match.setToolTip(self.tr(
-            "Match background: stretches with the settings here, then moves the sky onto the reference's "
-            "sky. Match statistics: the whole stretch comes from the reference; of the settings here only "
-            "Linked is used, for color images (on: the image keeps its own colors)."))
+            "Stretch: the settings here. Stretch + Match Background: the settings here, then the sky is moved "
+            "onto the reference's sky. Match to Reference Image: the whole stretch comes from the reference; of "
+            "the settings here only Linked is used, for color images (on: the image keeps its own colors)."))
         self.edit_match_ref = QLineEdit(str(init.get("match_reference") or ""))
         self.edit_match_ref.setPlaceholderText(self.tr("name of the view, e.g. Ha"))
         self.edit_match_ref.setToolTip(self.tr(
@@ -4646,7 +4646,7 @@ class _StatStretchPresetDialog(QDialog):
             "message says so."))
 
         def _sync_match(*_):
-            """As in the tool: Match statistics uses none of the settings but Linked."""
+            """As in the tool: Match to Reference Image uses none of the settings but Linked."""
             mode = self.cmb_match.currentData()
             free = mode != "statistics"
             self.edit_match_ref.setEnabled(mode != "off")
@@ -4663,7 +4663,7 @@ class _StatStretchPresetDialog(QDialog):
         # --- Layout ---
         form = QFormLayout()
 
-        form.addRow(self.tr("Match to reference:"), self.cmb_match)
+        form.addRow(self.tr("What to do:"), self.cmb_match)
         form.addRow(self.tr("Reference view:"), self.edit_match_ref)
         form.addRow(self.tr("Target median:"), self.spin_target)
         form.addRow("", self.chk_linked)

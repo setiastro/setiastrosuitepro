@@ -386,7 +386,7 @@ class PopArtCollageDialog(QDialog):
         self.preview.setMinimumSize(_PREVIEW_W, _PREVIEW_H)
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview.setToolTip(self.tr(
-            "Layout preview. It shows the gallery thumbnails once Create Palettes has been run; "
+            "Layout preview, made from the Palette Gallery's thumbnails; "
             "the collage itself is built from the full-resolution palettes."))
         right.addWidget(self.preview, 1)
         self.info = QLabel(self)

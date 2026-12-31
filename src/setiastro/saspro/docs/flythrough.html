@@ -56,6 +56,8 @@
 
 <p>Because each layer can have its own zoom speed, you get parallax for free: zoom the starless layer from 1× to 6× and the stars layer from 1× to 4×, and the stars appear to drift <i>behind</i> the nebula as you fly through it. Add the "Nebula depth warp" effect and bright structures actually come forward on the Z axis.</p>
 
+<p>The stars go further: with <a href="#star-depth"><b>Star Depth</b></a> every single star sits at its own distance, taken from Gaia when your image is plate solved. Near stars rush past the camera, far ones hang in the background.</p>
+
 <h2>2. The three-layer system</h2>
 
 <table>
@@ -77,7 +79,7 @@ final  = blend( base, stars, stars_blend, stars_opacity )</div>
   <li><b>Open Nebula Flythrough</b> from the Tools menu.</li>
   <li><b>Pick sources</b> for each layer from the three Source dropdowns. Starless is required; Mid is "-- none --" by default; Stars is "-- select --". You can also drag an image's &#x29C9; tab onto a Source dropdown to choose it.</li>
   <li><b>Set the camera for the starless layer</b>: Zoom start 1.0, Zoom end 6.0 is a reliable "fly in" setting. Click a point on the picker image to set the Start center, then click somewhere else for the End center (or just leave both at 0.5).</li>
-  <li><b>Set the camera for the stars layer</b>: usually a slower zoom (e.g. 1.0 to 3.0) and the same center points. The zoom difference creates parallax.</li>
+  <li><b>Set the camera for the stars layer</b>: the same zoom and center points as the starless layer. <a href="#star-depth">Star Depth</a> (on by default) spreads the stars around your nebula. With Star Depth off, use a slower zoom instead (e.g. 1.0 to 3.0): the difference creates parallax.</li>
   <li><b>Set the output size, FPS, and duration</b> in the Output panel. 1920×1080 at 30 fps for 10 s is a solid default (300 frames).</li>
   <li><b>Scrub the preview slider</b> to inspect intermediate frames. Hit Play Preview to see the whole motion at low res.</li>
   <li><b>Enable effects</b> as desired: Nebula depth warp for 3D feel, Zoom blur for warp speed, Chromatic aberration for sci-fi vibe.</li>
@@ -96,13 +98,39 @@ final  = blend( base, stars, stars_blend, stars_opacity )</div>
 <br><b>Opacity</b> (mid and stars) — 0.0 to 1.0 blend of this layer into the composite.
 </div>
 
+<a id="star-depth"></a>
+<h3>Star Depth (stars layer)</h3>
+
+<p>Moves every star by its own distance instead of sliding all of them as one flat picture. The first frame is still your photo.</p>
+
+<div class="keys">
+<b>Distances</b>
+<br>&bull; <b>Gaia (real)</b> &mdash; the default. The stars are found in your stars image, matched to Gaia through the image's plate solution, and placed at the distance their Gaia parallax gives. Stars Gaia has no distance for get a likely one, drawn from stars of similar brightness in the same image.
+<br>&bull; <b>Random</b> &mdash; made-up distances, bright stars nearer on average. Good for images you cannot plate solve. The same image always gets the same distances.
+<br>&bull; <b>Off (one flat layer)</b> &mdash; all stars move together. Nebula depth warp is available for the stars layer again.
+<br><b>Strength</b> &mdash; 1 shows the distances as they are, 0 is the flat layer. Lower it if too many bright stars fly past; raise it for a deeper field.
+<br><b>Subject distance</b> &mdash; how far away your nebula, cluster or galaxy is, in light years. This is the point the camera flies toward: stars at this distance follow the zoom you set, nearer ones run ahead and pass you, farther ones lag behind. <b>Auto</b> takes the typical distance of the 100 brightest stars in the image. That is right for a star cluster and a fair guess elsewhere. If you know the real value, type it in, for example 1344 for the Orion Nebula.
+</div>
+
+<p>The line below the controls tells you what you got: how many stars have a real distance and the range they cover, or why the depths are random.</p>
+
+<div class="tip">
+<b>For real distances the image needs a plate solution.</b> Plate solve the picture before you remove its stars: the starless view keeps the solution, and the stars layer uses it as long as both images are the same size. You can also plate solve either image while this window is open: come back to the window and the distances are measured again. Small errors in the solution (a few pixels) are corrected by lining up the brightest stars.
+</div>
+
+<div class="tip">
+<b>Give the stars and starless layers the same zoom.</b> The stars that belong to your nebula or cluster then stay on it through the whole flight. In the Pleiades the blue stars keep sitting in their dust, while the thousands of background stars behind them hardly move.
+</div>
+
+<p>Distances come from the <b>Gaia astrometric library</b> if you have installed it (fast, works offline). Otherwise SASpro asks the online Gaia archive, then VizieR, which can take a minute or fail when they are busy; the depths are random then.</p>
+
 <h2>5. Lens effects</h2>
 
 <p>Each layer has an identical "Lens Effects" box with four optional effects, plus a master "Ramp effects with zoom speed" checkbox that controls when they kick in. The Stars layer's box also has <b>Stabilize star cores</b>, described below the table.</p>
 
 <table>
 <tr><th>Effect</th><th>What it does</th><th>Good for</th></tr>
-<tr><td><b>Nebula depth warp</b></td><td>Treats image luminance as a 3D height field and shifts bright pixels toward you as you zoom. Includes separate Depth blur (smooth the heightmap) and Invert depth (dark = closer) controls.</td><td>Any nebula where the bright structures should feel "in front of" the dim backdrop. Dusty structures become visibly volumetric.</td></tr>
+<tr><td><b>Nebula depth warp</b></td><td>Treats image luminance as a 3D height field and shifts bright pixels toward you as you zoom. Includes separate Depth blur (smooth the heightmap) and Invert depth (dark = closer) controls.</td><td>Any nebula where the bright structures should feel "in front of" the dim backdrop. Dusty structures become visibly volumetric. On the stars layer it shows only while <a href="#star-depth">Star Depth</a> is off, since real distances replace the guess from brightness.</td></tr>
 <tr><td><b>Radial edge stretch</b></td><td>Pincushion / barrel distortion. Positive values stretch the edges outward; negative values compress them inward.</td><td>Fisheye-ish immersion, exaggerating the "flying through a tunnel" sensation.</td></tr>
 <tr><td><b>Zoom blur</b></td><td>Multi-sample streaking along the radial direction from the zoom center.</td><td>Warp-speed stars. Pair with high zoom and Ease In for a dramatic acceleration.</td></tr>
 <tr><td><b>Chromatic aberration</b></td><td>Shifts the red channel inward and blue channel outward, each by a few percent per unit strength.</td><td>Sci-fi aesthetic, lens-realism look, "cheap telescope" feel. Subtle values (0.1-0.3) sell it; higher is comic-book.</td></tr>
@@ -139,7 +167,11 @@ final  = blend( base, stars, stars_blend, stars_opacity )</div>
 <h2>7. Workflow recipes</h2>
 
 <div class="workflow">
-<b>Classic nebula flythrough with parallax.</b> Starless zoom 1 → 6, Stars zoom 1 → 3.5, both centered on the same bright region. Easing: Ease In-Out. Stars blend: Screen. Duration 12 s at 30 fps. The 1.7× zoom gap between layers creates genuine parallax — stars appear to drift behind the nebula as you dive in.
+<b>Real 3D flythrough.</b> Plate solve your image before you remove the stars. Starless zoom 1 &rarr; 3.5, Stars zoom 1 &rarr; 3.5, the same centers, Star Depth on Gaia (real) at strength 1, and the distance of your object as Subject distance. Easing: Ease In-Out. Duration 12-15 s at 30 fps. Foreground stars sweep past, the stars of your nebula stay with it, and the deep background barely moves.
+</div>
+
+<div class="workflow">
+<b>Classic nebula flythrough with flat layers.</b> Star Depth: Off. Starless zoom 1 → 6, Stars zoom 1 → 3.5, both centered on the same bright region. Easing: Ease In-Out. Stars blend: Screen. Duration 12 s at 30 fps. The 1.7× zoom gap between layers creates genuine parallax — stars appear to drift behind the nebula as you dive in.
 </div>
 
 <div class="workflow">
@@ -347,8 +379,28 @@ final  = blend( base, stars, stars_blend, stars_opacity )</div>
 
 <p>Depth warp, when it is on for the stars layer, runs inside the 2&times; render. The starless and mid layers are not affected. Every frame, preview and export, is converted to 8 bits by rounding to the nearest level rather than truncating, which removes a one-level chatter on star peaks that sit near a level boundary.</p>
 
+<h3>10.13 Star depth</h3>
+
+<p><b>Taking the stars apart.</b> The brightest star is measured first: its brightness by distance from its center, as the 75th percentile of each ring, so that neighbors do not count. That light is taken out of a working copy before the next star is measured, so a small star on the glow of a big one is told apart from it. Diffraction spikes are followed as narrow lines that leave the core on two opposite sides. Every pixel's light is then shared among the stars that claim it. What no star claims stays behind as a flat layer. Cut-outs and flat layer add up to the original image.</p>
+
+<p><b>Distance.</b> One over the parallax fails for faint, far stars, whose parallax is about as large as its error. SASpro uses the most likely distance d for a parallax &varpi; with error &sigma;, given that the stars of the Milky Way thin out with distance:</p>
+
+<div class="matheq">P(d) \propto d^2 \, e^{-d/L} \, \exp\!\left(-\frac{(\varpi - 1/d)^2}{2\sigma^2}\right), \quad L = 1.35\ \mathrm{kpc}</div>
+
+<p><b>The flight.</b> Let z<sub>0</sub> be the widest zoom of the move and z the current one. The camera has then covered a share f of the way to the subject:</p>
+
+<div class="matheq">f = 1 - \frac{z_0}{z}</div>
+
+<p>A star at distance d, with the subject at distance d<sub>s</sub> and strength s, is magnified by</p>
+
+<div class="matheq">m = \frac{z_0}{1 - f\,(d_s / d)^{\,s}}</div>
+
+<p>about the zoom center. At d = d<sub>s</sub> this is the zoom itself. A star whose denominator reaches zero has been passed; it fades out just before. The star's picture grows with m up to the zoom, and more slowly beyond it, so near stars do not turn into large blurs.</p>
+
+<p>The stars are drawn on the CPU, on all cores, and added to the GPU's frame.</p>
+
 <div class="credit">
-<b>Credits.</b> Nebula Flythrough — the three-layer compositor with mid-layer blend modes, the motion-coupled effect ramp, the torus-wrapped zoom crop, the luminance-driven depth-parallax warp, the warp-speed zoom blur, the Threshold Mask alpha-cutout mode, the preview-vs-export resolution system, and the unified CPU/GPU render pipeline — is original work by <b>Franklin Marek</b> for SetiAstro Suite Pro. Star-core stabilization and the video-writer fallback chain were contributed by <b>Jérémie Klein</b>. Standard components credited to the community: OpenCV (<code>cv2.remap</code> with <code>BORDER_WRAP</code>, <code>cv2.VideoWriter</code> with H.264, mp4v or MJPG) for CPU warping and video output, with imageio-ffmpeg as a last-resort writer; PyTorch (<code>grid_sample</code>) for GPU warping with CUDA / MPS backends; the cubic easing curves (Ease In / Out / In-Out) are the standard animation-industry formulas; the Pegtop Soft Light formula is widely used as a more stable alternative to the Photoshop recipe; the Rec.709 luminance weights (0.2126, 0.7152, 0.0722) are the standard color-space constants; chromatic aberration via per-channel radial zoom is a classical lens-simulation approach.
+<b>Credits.</b> Nebula Flythrough — the three-layer compositor with mid-layer blend modes, the motion-coupled effect ramp, the torus-wrapped zoom crop, the luminance-driven depth-parallax warp, the warp-speed zoom blur, the Threshold Mask alpha-cutout mode, the preview-vs-export resolution system, and the unified CPU/GPU render pipeline — is original work by <b>Franklin Marek</b> for SetiAstro Suite Pro. Star Depth uses data from the European Space Agency (ESA) mission <i>Gaia</i>, processed by the Gaia Data Processing and Analysis Consortium (DPAC), and the distance estimate of Bailer-Jones (2015, PASP 127, 994). Star-core stabilization and the video-writer fallback chain were contributed by <b>Jérémie Klein</b>. Standard components credited to the community: OpenCV (<code>cv2.remap</code> with <code>BORDER_WRAP</code>, <code>cv2.VideoWriter</code> with H.264, mp4v or MJPG) for CPU warping and video output, with imageio-ffmpeg as a last-resort writer; PyTorch (<code>grid_sample</code>) for GPU warping with CUDA / MPS backends; the cubic easing curves (Ease In / Out / In-Out) are the standard animation-industry formulas; the Pegtop Soft Light formula is widely used as a more stable alternative to the Photoshop recipe; the Rec.709 luminance weights (0.2126, 0.7152, 0.0722) are the standard color-space constants; chromatic aberration via per-channel radial zoom is a classical lens-simulation approach.
 </div>
 
 </body>

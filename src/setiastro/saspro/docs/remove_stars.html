@@ -140,7 +140,30 @@ starless result.</p>
   <tr><td>Disable GPU / GPU Compatibility Mode</td><td>Fall back to CPU, or use a
       more conservative GPU path.</td></tr>
   <tr><td>Show Extracted Stars</td><td>Also push the stars-only image.</td></tr>
+  <tr><td>Protect catalogued galaxies</td><td>On by default. Keeps small galaxies
+      from being removed as stars. Needs a plate-solved image; see below.</td></tr>
 </table>
+
+<h4>Protect catalogued galaxies</h4>
+<p>A small round galaxy looks much like a star, so a star remover can take its
+core, or all of it. When the image is plate-solved, Dark Star looks up
+HyperLEDA, a catalogue of galaxies, and keeps the galaxies it lists in the
+starless image. Stars in front of a galaxy are still removed.</p>
+<ul>
+  <li><b>What it needs:</b> a plate solution. The galaxy list covers the whole sky
+      in one file of 7 MB; it comes with the AI models, and Dark Star downloads
+      it by itself if it is missing. After that it works offline.</li>
+  <li><b>If something is missing,</b> Dark Star runs exactly as it does with the
+      box off, and the log says why: no plate solution, no galaxy list, or a plate
+      solution that does not match the stars in the image (plate solve again).</li>
+  <li><b>With a Gaia star library installed</b> it tells a star that sits right on
+      a galaxy from the galaxy's own core without asking online. Without one it
+      asks for the field's Gaia stars online, once per field. That request holds the
+      field's position on the sky.</li>
+  <li><b>What it leaves alone:</b> galaxies larger than 3 arcminutes, galaxies
+      smaller than 4 pixels in your image, and galaxies HyperLEDA does not list.
+      Dark Star treats those as before.</li>
+</ul>
 <p>Both config dialogs carry a <b>grip</b> (bottom-left) to mint a Remove-Stars
 shortcut with the current engine and settings, or drop on an image to run
 headlessly.</p>
@@ -208,7 +231,25 @@ returns all of them at 0.80. The starless image is the same either way.</p>
       weights are unchanged.</li>
 </ul>
 
-<h3>2.4 Notes</h3>
+<h3>2.4 Galaxy protection (Dark Star)</h3>
+<p>For each listed galaxy SASpro measures the galaxy's light in the image: the
+median brightness of each ring around its centre, falling outwards, plus the light
+that has a twin on the opposite side of the centre (arms, bars), plus the innermost
+pixels. A foreground star has neither a ring nor a twin, so it is not part of that
+light. Dark Star then runs on the image without it, and the light is added back:</p>
+<div class="matheq">\mathrm{starless}=\min\left(\mathrm{DarkStar}(\mathrm{orig}-g)+g,\;\mathrm{orig}\right)</div>
+<p>On a galaxy with a clipped star in front of it, the light is unscreened instead,
+(orig &minus; g) / (1 &minus; g), and screened back in, so that the star stays at 1.0,
+which is how Dark Star knows it. No second pass is needed, and it works the same with AI4 and AI5 and on linear
+and stretched images. Where a star sits on the core, the galaxy's own slope is
+carried inwards in its place. Where the rings around a galaxy become lopsided, the
+light belongs to a bright neighbour's glare, and the galaxy ends there.</p>
+<p class="cap">The galaxy list is the HyperLEDA catalogue of galaxies (Paturel et al.
+2003, A&amp;A 412, 45), catalogue VII/237 of the VizieR service at CDS, Strasbourg,
+983,261 galaxies, unchanged. The stars are data from the European Space Agency's Gaia mission, processed by the Gaia Data Processing and
+Analysis Consortium (DPAC).</p>
+
+<h3>2.5 Notes</h3>
 <ul>
   <li>StarNet and the SyQon Standalone CLI are external programs; SyQon's models
       are obtained from SyQon. Dark Star runs in-process but needs its mono AI

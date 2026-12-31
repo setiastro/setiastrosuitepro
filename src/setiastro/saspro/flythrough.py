@@ -14,6 +14,7 @@
 #    • Zoom blur (warp-speed star streaks)
 #    • Chromatic aberration (R/G/B channel split)
 #    • Stars stabilize — soft cores + supersampled remap to reduce flicker
+#    • Star depth — every star at its own distance, from Gaia or drawn (star_depth.py)
 #
 #  Written by Franklin Marek  |  www.setiastro.com
 #
@@ -24,20 +25,22 @@ import os
 import numpy as np
 
 from PyQt6.QtCore import (
-    Qt, QThread, pyqtSignal, QSettings, QTimer, QCoreApplication,
+    Qt, QThread, pyqtSignal, QSettings, QSize, QTimer, QCoreApplication,
 )
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLabel,
     QPushButton, QComboBox, QDoubleSpinBox, QSpinBox,
     QGroupBox, QSlider, QFileDialog, QMessageBox, QProgressBar,
-    QWidget, QSizePolicy, QCheckBox,
+    QWidget, QSizePolicy,
 )
 from PyQt6.QtGui import QColor, QImage, QPixmap
 from setiastro.saspro.help_support import make_help_button
-from setiastro.saspro.widgets.theme_colors import keep_themed, mix, theme_colors
+from setiastro.saspro.widgets.theme_colors import keep_themed, mix, soft_text, theme_colors
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
+from setiastro.saspro.widgets.settings_scroll import SettingsScroll
+from setiastro.saspro.widgets.wrap_checkbox import WrapCheckBox
 from setiastro.saspro.view_drop import install_combo_view_drop
 try:
     import cv2
@@ -260,6 +263,13 @@ def _ensure_rgb(arr: np.ndarray) -> np.ndarray:
     if a.ndim == 3 and a.shape[2] >= 3:
         return a[:, :, :3]
     raise ValueError(f"Unsupported image shape: {a.shape}")
+
+
+def _same_image(a, b) -> bool:
+    """The same pixels in memory (a document can hand out a new view of them at every read)."""
+    if a is None or b is None or a is b:
+        return a is b
+    return a.shape == b.shape and a.strides == b.strides and a.ctypes.data == b.ctypes.data
 
 
 def _downsize_to_fit(arr: np.ndarray, max_w: int, max_h: int) -> np.ndarray:
@@ -558,6 +568,13 @@ def _apply_layer_effects(frame: np.ndarray,
 # GPU helpers
 # ---------------------------------------------------------------------------
 
+def _stars_with_depth(scene, depth, flat, zoom, zoom_wide, cx, cy, supersample):
+    """`flat` (the part of the stars layer that belongs to no star, already cropped, H x W x 3) with
+    every star of the StarScene added at its own depth. depth: (strength, subject's distance)."""
+    return scene.draw(np.ascontiguousarray(flat, dtype=np.float32), zoom, zoom_wide, cx, cy,
+                      depth[0], depth[1], supersample)
+
+
 def _get_torch_device():
     try:
         import torch
@@ -833,6 +850,9 @@ def render_frame(
     mid_blend_mode: str = "Screen",
     mid_opacity: float = 1.0,
     mid_depth_map: np.ndarray | None = None,
+    # ── star depth: a StarScene made from `stars`, and (strength, subject's distance)
+    st_scene=None,
+    st_depth: tuple = (1.0, 1.0),
 ) -> np.ndarray:
     """
     Render one composited frame at normalised time t ∈ [0,1].
@@ -861,7 +881,7 @@ def render_frame(
     st_zoom_vel = float(np.clip(st_vel_raw / 3.0, 0.0, 1.0))
 
     dw_sl = float(sl_fx.get("depth_warp", 0.0))
-    dw_st = float(st_fx.get("depth_warp", 0.0))
+    dw_st = float(st_fx.get("depth_warp", 0.0)) if st_scene is None else 0.0
 
     if sl_depth_map is not None and dw_sl > 1e-4:
         sl_frame = _zoom_crop_depth(starless, sl_depth_map, sl_zoom, dw_sl,
@@ -877,8 +897,8 @@ def render_frame(
         # Stars: optional soft + supersample path to curb sub-pixel scintillation.
         stabilize = bool((st_fx or {}).get("stabilize_stars", True))
         ss = int((st_fx or {}).get("stars_supersample", 2 if stabilize else 1))
-        stars_src = stars
-        if stabilize and float((st_fx or {}).get("stabilize_sigma", 0.55)) > 1e-4:
+        stars_src = stars if st_scene is None else st_scene.rest
+        if st_scene is None and stabilize and float((st_fx or {}).get("stabilize_sigma", 0.55)) > 1e-4:
             # Softening is expected to be pre-applied by the worker/preview for
             # full-res export; re-check via a cheap marker to avoid double-blur.
             if not bool((st_fx or {}).get("_stars_pre_softened", False)):
@@ -896,6 +916,9 @@ def render_frame(
                                          st_cx, st_cy, out_h, out_w)
         else:
             st_frame = _zoom_crop(stars_src, st_zoom, st_cx, st_cy, out_h, out_w)
+        if st_scene is not None:
+            st_frame = _stars_with_depth(st_scene, st_depth, st_frame, st_zoom,
+                                         min(st_zoom_start, st_zoom_end), st_cx, st_cy, ss)
         st_fx_post = {k: v for k, v in st_fx.items() if k != "depth_warp"}
         st_fx_post["zoom_velocity"] = st_zoom_vel
         st_rgb = _apply_layer_effects(_ensure_rgb(st_frame), t, st_cx, st_cy, st_fx_post)
@@ -974,6 +997,9 @@ def render_frame_gpu(
     mid_blend_mode: str = "Screen",
     mid_opacity: float = 1.0,
     mid_depth_t=None,
+    # ── star depth: the StarScene whose `rest` is stars_t, and (strength, subject's distance)
+    st_scene=None,
+    st_depth: tuple = (1.0, 1.0),
 ) -> np.ndarray:
     import torch
 
@@ -987,7 +1013,7 @@ def render_frame_gpu(
     st_cy   = st_cy_start   + (st_cy_end   - st_cy_start)   * te_st
 
     dw_sl = float(sl_fx.get("depth_warp", 0.0))
-    dw_st = float(st_fx.get("depth_warp", 0.0))
+    dw_st = float(st_fx.get("depth_warp", 0.0)) if st_scene is None else 0.0
 
     if sl_depth_t is not None and dw_sl > 1e-4:
         sl_frame = _zoom_crop_depth_gpu(starless_t, sl_depth_t, sl_zoom, dw_sl,
@@ -1031,6 +1057,10 @@ def render_frame_gpu(
                                              st_cx, st_cy, out_h, out_w)
         else:
             st_frame = _zoom_crop_gpu(stars_t, st_zoom, st_cx, st_cy, out_h, out_w)
+        if st_scene is not None:
+            own = _stars_with_depth(st_scene, st_depth, np.zeros((out_h, out_w, 3), np.float32), st_zoom,
+                                    min(st_zoom_start, st_zoom_end), st_cx, st_cy, ss)
+            st_frame = torch.clamp(st_frame + _np_to_tensor(own, st_frame.device), 0.0, 1.0)
         st_vel_raw = (st_ease_fn(t_hi) - st_ease_fn(t_lo)) / max(t_hi - t_lo, 1e-9)
         animate_st = bool(st_fx.get("animate_effects", True))
         ramp_st = float(np.clip(st_vel_raw / 3.0, 0.0, 1.0)) if animate_st else 1.0
@@ -1150,6 +1180,44 @@ def _frame_to_u8(frame_f32: np.ndarray) -> np.ndarray:
 
 
 # ---------------------------------------------------------------------------
+# Star depth thread
+# ---------------------------------------------------------------------------
+
+_LIVE_DEPTH_WORKERS: set = set()    # one still measuring outlives its closed window until it finishes
+
+
+class _StarDepthWorker(QThread):
+    """Finds the stars of the full-size stars image and their distances (or takes `fld` if they are
+    known), then takes the working-size image apart for the preview."""
+    done = pyqtSignal(object, object, object, str)      # this worker, StarField, StarScene, error
+
+    def __init__(self, full, work, want, fld=None, wcs=None, year=None, use_gaia=True, soften=0.0):
+        super().__init__(None)
+        self.full, self.work, self.want = full, work, want
+        self._fld, self._wcs, self._year = fld, wcs, year
+        self._use_gaia, self._soften = use_gaia, soften
+        for w in list(_LIVE_DEPTH_WORKERS):
+            if w.isFinished():
+                _LIVE_DEPTH_WORKERS.discard(w)
+        _LIVE_DEPTH_WORKERS.add(self)
+
+    def run(self):
+        fld = scene = None
+        err = ""
+        try:
+            from setiastro.saspro import star_depth
+            fld = self._fld or star_depth.build_field(self.full, self._wcs, self._year, self._use_gaia)
+            if fld.x.size:
+                scene = star_depth.StarScene(_soften_stars(self.work, self._soften), fld)
+                # compiles the drawing code here, not in the preview
+                scene.draw(np.zeros((8, 8, 3), np.float32), 1.0, 1.0, 0.5, 0.5, 1.0)
+        except Exception as e:
+            print(f"[Flythrough] star depth failed: {e}")
+            err = str(e) or type(e).__name__
+        self.done.emit(self, fld, scene, err)
+
+
+# ---------------------------------------------------------------------------
 # Render worker thread
 # ---------------------------------------------------------------------------
 
@@ -1204,6 +1272,24 @@ class _FlythroughWorker(QThread):
             st_fx.setdefault("stabilize_stars", True)
             if st_fx.get("stabilize_stars", True):
                 st_fx.setdefault("stars_supersample", 2)
+
+            # Every star at its own depth: the stars layer becomes a scene
+            st_scene, st_depth = None, (1.0, 1.0)
+            sd = p.get("star_depth")
+            if stars_np is not None and sd:
+                try:
+                    from setiastro.saspro import star_depth
+                    self.progress.emit(0, n_frames, self.tr("Placing the stars in depth…"))
+                    fld = sd.get("field") or star_depth.build_field(
+                        _ensure_rgb(p["stars"]), sd.get("wcs"), sd.get("year"), sd.get("use_gaia", True))
+                    if fld.x.size:
+                        st_scene = star_depth.StarScene(stars_np, fld)
+                        stars_np = st_scene.rest
+                        st_depth = (float(sd.get("strength", 1.0)), fld.subject_rel(sd.get("subject_ly", 0)))
+                        st_fx.pop("depth_warp", None)
+                except Exception as e:
+                    print(f"[Flythrough] star depth failed, the stars stay in one layer: {e}")
+                    st_scene = None
 
             # Pre-compute depth maps
             sl_depth_map = None
@@ -1308,6 +1394,7 @@ class _FlythroughWorker(QThread):
                             mid_blend_mode=mid_blend_mode,
                             mid_opacity=mid_opacity,
                             mid_depth_t=mid_depth_t,
+                            st_scene=st_scene, st_depth=st_depth,
                         )
                     except Exception as e:
                         print(f"[Flythrough] GPU frame {i} failed, switching to CPU: {e}")
@@ -1341,6 +1428,7 @@ class _FlythroughWorker(QThread):
                         mid_blend_mode=mid_blend_mode,
                         mid_opacity=mid_opacity,
                         mid_depth_map=mid_depth_map,
+                        st_scene=st_scene, st_depth=st_depth,
                     )
 
                 frame_u8 = _frame_to_u8(frame_f32)
@@ -1518,6 +1606,126 @@ def _panel_sheet(accent: str) -> str:
     """
 
 
+def _inner_box_sheet(accent: str) -> str:
+    # the accent at alpha 0x88 as rgba(): Qt reads "#rrggbb" + "88" as
+    # #AARRGGBB, which drew this border in some other colour
+    ac = QColor(accent)
+    return f"""
+            QGroupBox {{
+                border: 1px solid rgba({ac.red()},{ac.green()},{ac.blue()},136);
+                border-radius: 4px;
+                margin-top: 8px;
+                padding-top: 4px;
+                font-weight: normal;
+                color: {_accent_text(accent)};
+            }}
+            QGroupBox::title {{
+                subcontrol-origin: margin; subcontrol-position: top left; padding: 0 4px;
+            }}
+        """
+
+
+class _StarDepthBox(QGroupBox):
+    """Stars layer only: where each star's distance comes from, and how strongly it shows."""
+    modeChanged = pyqtSignal()      # the distances have to be measured again
+    lookChanged = pyqtSignal()      # only the picture changes
+
+    def __init__(self, accent: str, parent=None):
+        super().__init__(parent)
+        self.setTitle(self.tr("Star Depth"))
+        keep_themed(self, lambda: _inner_box_sheet(accent))
+        v = QVBoxLayout(self)
+        v.setSpacing(4)
+        row = QHBoxLayout()
+        row.addWidget(QLabel(self.tr("Distances:")))
+        self.cmb_mode = QComboBox()
+        self.cmb_mode.addItem(self.tr("Gaia (real)"), "gaia")
+        self.cmb_mode.addItem(self.tr("Random"), "random")
+        self.cmb_mode.addItem(self.tr("Off (one flat layer)"), "flat")
+        self.cmb_mode.setToolTip(self.tr(
+            "Gaia: each star moves by its real distance, from its Gaia parallax. The image needs a plate "
+            "solution; without one the depths are random. Random: made-up distances, bright stars nearer on "
+            "average. Off: all stars move together."))
+        row.addWidget(self.cmb_mode, 1)
+        v.addLayout(row)
+        self.row_strength, self.sld_strength, _ = _slider_row(self.tr("Strength:"), 0.0, 1.5, 1.0)
+        self.row_strength.setToolTip(self.tr(
+            "How much the distances show. 1 = as they are, 0 = one flat layer. Lower it if too many bright "
+            "stars fly past, raise it for a deeper field."))
+        v.addWidget(self.row_strength)
+        self.row_subject = QWidget()
+        h = QHBoxLayout(self.row_subject)
+        h.setContentsMargins(0, 0, 0, 0)
+        h.addWidget(QLabel(self.tr("Subject distance:")))
+        self.sp_subject = QSpinBox()
+        self.sp_subject.setRange(0, 200000)
+        self.sp_subject.setSingleStep(50)
+        self.sp_subject.setSuffix(self.tr(" ly"))
+        self.sp_subject.setSpecialValueText(self.tr("Auto"))
+        self.row_subject.setToolTip(self.tr(
+            "The distance of your nebula, cluster or galaxy: the point the camera flies toward. Stars at this "
+            "distance follow the Zoom above, nearer ones rush past and farther ones hang back. Auto takes the "
+            "distance of the image's brightest stars. Type the real one if you know it, for example 1344 for "
+            "the Orion Nebula."))
+        h.addWidget(self.sp_subject, 1)
+        v.addWidget(self.row_subject)
+        self.lbl_state = QLabel("")
+        self.lbl_state.setWordWrap(True)
+        soft_text(self.lbl_state, "font-size: 11px;")
+        v.addWidget(self.lbl_state)
+        self.cmb_mode.currentIndexChanged.connect(self._on_mode)
+        self.sld_strength.valueChanged.connect(lambda _v: self.lookChanged.emit())
+        self.sp_subject.valueChanged.connect(lambda _v: self.lookChanged.emit())
+        self.show_field(None)
+
+    def _on_mode(self):
+        self.show_field(None)
+        self.modeChanged.emit()
+
+    def mode(self) -> str:
+        return self.cmb_mode.currentData()
+
+    def strength(self) -> float:
+        return self.sld_strength.value() / 100.0
+
+    def subject_ly(self) -> int:
+        """0 = automatic."""
+        return self.sp_subject.value()
+
+    def show_measuring(self):
+        self.lbl_state.setText(self.tr("Measuring star depths…"))
+        self.lbl_state.setVisible(True)
+
+    def show_field(self, fld, error: str = ""):
+        """What the stars got: a StarField, or None while there is nothing to tell."""
+        flat = self.mode() == "flat"
+        self.row_strength.setVisible(not flat)
+        self.row_subject.setVisible(self.mode() == "gaia")
+        gaia = fld is not None and fld.source == "gaia"
+        self.sp_subject.setEnabled(fld is None or gaia)
+        self.sp_subject.setSpecialValueText(
+            self.tr("Auto ({0} ly)").format(f"{fld.subject_ly:,.0f}") if gaia else self.tr("Auto"))
+        if error:
+            text = self.tr("The star depths could not be measured, so all stars move together: {0}").format(error)
+        elif flat or fld is None:
+            text = ""
+        elif not fld.x.size:
+            text = self.tr("No stars found in this image.")
+        elif gaia:
+            text = self.tr("Real distances for {0} of {1} stars, {2} to {3} ly. The others get a likely one.").format(
+                f"{fld.n_gaia:,}", f"{fld.x.size:,}", f"{fld.near_ly:,.0f}", f"{fld.far_ly:,.0f}")
+        elif fld.problem == "no_wcs":
+            text = self.tr("Random depths: this image has no plate solution. Plate solve it for real distances.")
+        elif fld.problem == "no_catalogue":
+            text = self.tr("Random depths: no Gaia data for this field right now. Install the Gaia library, or try again later.")
+        elif fld.problem == "no_match":
+            text = self.tr("Random depths: the plate solution does not fit this image. Plate solve it again.")
+        else:
+            text = self.tr("Random depths for {0} stars.").format(f"{fld.x.size:,}")
+        self.lbl_state.setText(text)
+        self.lbl_state.setVisible(bool(text))
+
+
 class _LayerPanel(QGroupBox):
     def __init__(self, title: str, accent_colour: str, parent=None,
                  has_source: bool = False, has_blend: bool = True,
@@ -1538,7 +1746,7 @@ class _LayerPanel(QGroupBox):
         self.cmb_source = QComboBox()
         self.cmb_source.setSizeAdjustPolicy(
             QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-        self.cmb_source.setMinimumContentsLength(22)
+        self.cmb_source.setMinimumContentsLength(12)
         self._src_label = QLabel(self.tr("Source image:"))
         src_tip = self.tr("The image this layer animates, from the images open in SASpro. The list "
                           "updates when you come back to this window.")
@@ -1561,7 +1769,8 @@ class _LayerPanel(QGroupBox):
             "Zoom at the first frame: 1 shows the whole image, 2 shows half its width. Range 1 to 50."))
         self.sp_zoom_end.setToolTip(self.tr(
             "Zoom at the last frame. Give the stars layer less zoom than the starless layer "
-            "(for example 3.5 against 6) and the stars appear to drift behind the nebula."))
+            "(for example 3.5 against 6) and the stars appear to drift behind the nebula. With Star Depth "
+            "on, use the same zoom for both: stars at your subject's distance then stay on it."))
         zoom_row = QHBoxLayout()
         zoom_row.addWidget(QLabel(self.tr("Start:"))); zoom_row.addWidget(self.sp_zoom_start)
         zoom_row.addSpacing(12)
@@ -1610,32 +1819,23 @@ class _LayerPanel(QGroupBox):
             "last frame. Right-click the image to cancel."))
         self.btn_pick_start.setCheckable(True); self.btn_pick_end.setCheckable(True)
         pick_row.addWidget(self.btn_pick_start); pick_row.addWidget(self.btn_pick_end)
-        form.addRow("", pick_row)
+        form.addRow(pick_row)       # the whole width: two long labels in most languages
         self.btn_pick_start.clicked.connect(self._on_pick_start)
         self.btn_pick_end.clicked.connect(self._on_pick_end)
 
+        # Stars only: every star at its own distance
+        self.depth = None
+        if self._star_stabilize and HAS_CV2:
+            self.depth = _StarDepthBox(accent_colour)
+            self.depth.cmb_mode.currentIndexChanged.connect(self._sync_star_depth)
+            form.addRow(self.depth)
+
         # Effects group
         fx_box = QGroupBox(self.tr("Lens Effects"))
-        # the accent at alpha 0x88 as rgba(): Qt reads "#rrggbb" + "88" as
-        # #AARRGGBB, which drew this border in some other colour
-        _ac = QColor(accent_colour)
-        fx_border = f"rgba({_ac.red()},{_ac.green()},{_ac.blue()},136)"
-        keep_themed(fx_box, lambda: f"""
-            QGroupBox {{
-                border: 1px solid {fx_border};
-                border-radius: 4px;
-                margin-top: 8px;
-                padding-top: 4px;
-                font-weight: normal;
-                color: {_accent_text(accent_colour)};
-            }}
-            QGroupBox::title {{
-                subcontrol-origin: margin; subcontrol-position: top left; padding: 0 4px;
-            }}
-        """)
+        keep_themed(fx_box, lambda: _inner_box_sheet(accent_colour))
         fx_v = QVBoxLayout(fx_box); fx_v.setSpacing(4)
 
-        self.chk_animate_fx = QCheckBox(self.tr("Ramp effects with zoom speed (full when fastest)"))
+        self.chk_animate_fx = WrapCheckBox(self.tr("Ramp effects with zoom speed (full when fastest)"))
         self.chk_animate_fx.setChecked(True)
         self.chk_animate_fx.setToolTip(self.tr(
             "Scales radial stretch, zoom blur and chromatic aberration by this layer's speed along its "
@@ -1644,7 +1844,7 @@ class _LayerPanel(QGroupBox):
         fx_v.addWidget(self.chk_animate_fx)
 
         # Stars-only: soft cores + supersampled remap to reduce temporal scintillation.
-        self.chk_stabilize = QCheckBox(self.tr("Stabilize star cores (reduce flicker)"))
+        self.chk_stabilize = WrapCheckBox(self.tr("Stabilize star cores (reduce flicker)"))
         self.chk_stabilize.setChecked(True)
         self.chk_stabilize.setToolTip(self.tr(
             "Softens star cores slightly and renders them at 2× then area-downsamples. "
@@ -1655,7 +1855,7 @@ class _LayerPanel(QGroupBox):
         else:
             self.chk_stabilize.setVisible(False)
 
-        self.chk_depth_warp = QCheckBox(self.tr("Nebula depth warp  (bright = closer)"))
+        self.chk_depth_warp = WrapCheckBox(self.tr("Nebula depth warp  (bright = closer)"))
         self.chk_depth_warp.setToolTip(self.tr(
             "Treats brightness as height, so bright structures come toward you as the camera zooms in. "
             "It needs zoom to show: nothing happens at 1×."))
@@ -1681,12 +1881,13 @@ class _LayerPanel(QGroupBox):
         fx_v.addWidget(dblur_row)
         self._dblur_row = dblur_row
 
-        self.chk_depth_invert = QCheckBox(self.tr("  Invert depth  (dark = closer)"))
+        self.chk_depth_invert = WrapCheckBox(self.tr("  Invert depth  (dark = closer)"))
         self.chk_depth_invert.setEnabled(False)
         self.chk_depth_warp.toggled.connect(self.chk_depth_invert.setEnabled)
         fx_v.addWidget(self.chk_depth_invert)
+        self._sync_star_depth()
 
-        self.chk_barrel = QCheckBox(self.tr("Radial edge stretch"))
+        self.chk_barrel = WrapCheckBox(self.tr("Radial edge stretch"))
         self.chk_barrel.setToolTip(self.tr(
             "Bends the frame like a wide-angle lens around the zoom center, for a tunnel feel."))
         fx_v.addWidget(self.chk_barrel)
@@ -1699,7 +1900,7 @@ class _LayerPanel(QGroupBox):
         fx_v.addWidget(barrel_row)
         self._barrel_row = barrel_row
 
-        self.chk_zoom_blur = QCheckBox(self.tr("Zoom blur  (warp-speed streaks)"))
+        self.chk_zoom_blur = WrapCheckBox(self.tr("Zoom blur  (warp-speed streaks)"))
         fx_v.addWidget(self.chk_zoom_blur)
         zb_row, self.sld_zoom_blur, self.lbl_zoom_blur = _slider_row(
             self.tr("  Strength:"), 0.0, 1.0, 0.4, decimals=2, scale=100)
@@ -1711,7 +1912,7 @@ class _LayerPanel(QGroupBox):
         fx_v.addWidget(zb_row)
         self._zb_row = zb_row
 
-        self.chk_chroma = QCheckBox(self.tr("Chromatic aberration"))
+        self.chk_chroma = WrapCheckBox(self.tr("Chromatic aberration"))
         self.chk_chroma.setToolTip(self.tr(
             "Splits red and blue apart around the zoom center, like color fringing in a simple lens."))
         fx_v.addWidget(self.chk_chroma)
@@ -1786,6 +1987,14 @@ class _LayerPanel(QGroupBox):
             self.cmb_blend.currentTextChanged.connect(_on_blend_changed)
             _on_blend_changed(self.cmb_blend.currentText())
 
+    def star_depth_on(self) -> bool:
+        return self.depth is not None and self.depth.mode() != "flat"
+
+    def _sync_star_depth(self):
+        """Real depths replace the depth warp, which guesses them from brightness."""
+        for w in (self.chk_depth_warp, self._dw_row, self._dblur_row, self.chk_depth_invert):
+            w.setVisible(not self.star_depth_on())
+
     def set_plain(self):
         """No frame or coloured title: the panel sits inside another one
         (the Mid layer). Stays plain across a theme switch."""
@@ -1845,7 +2054,7 @@ class _LayerPanel(QGroupBox):
             fx["stabilize_stars"] = stabilize
             fx["stabilize_sigma"] = 0.55 if stabilize else 0.0
             fx["stars_supersample"] = 2 if stabilize else 1
-        if self.chk_depth_warp.isChecked():
+        if self.chk_depth_warp.isChecked() and not self.star_depth_on():
             fx["depth_warp"]       = (self.sld_depth_warp.value() / 100.0) * 10.0
             fx["depth_blur_sigma"] = self.sld_depth_blur.value() / 10.0
             fx["depth_invert"]     = self.chk_depth_invert.isChecked()
@@ -1874,6 +2083,9 @@ class _LayerPanel(QGroupBox):
         s.setValue(f"flythrough/{key}_animate_fx", self.chk_animate_fx.isChecked())
         if self._star_stabilize:
             s.setValue(f"flythrough/{key}_stabilize", self.chk_stabilize.isChecked())
+        if self.depth is not None:      # not the subject distance: it belongs to one image
+            s.setValue(f"flythrough/{key}_depth_mode", self.depth.mode())
+            s.setValue(f"flythrough/{key}_depth_strength", self.depth.sld_strength.value())
         s.setValue(f"flythrough/{key}_dw_on",      self.chk_depth_warp.isChecked())
         s.setValue(f"flythrough/{key}_dw",         self.sld_depth_warp.value())
         s.setValue(f"flythrough/{key}_dblur",      self.sld_depth_blur.value())
@@ -1901,6 +2113,10 @@ class _LayerPanel(QGroupBox):
         if self._star_stabilize:
             self.chk_stabilize.setChecked(
                 bool(s.value(f"flythrough/{key}_stabilize", True, type=bool)))
+        if self.depth is not None:
+            i = self.depth.cmb_mode.findData(str(s.value(f"flythrough/{key}_depth_mode", "gaia")))
+            self.depth.cmb_mode.setCurrentIndex(max(0, i))
+            self.depth.sld_strength.setValue(int(s.value(f"flythrough/{key}_depth_strength", 100)))
         self.chk_depth_warp.setChecked(bool(s.value(f"flythrough/{key}_dw_on",    False, type=bool)))
         self.sld_depth_warp.setValue(   int( s.value(f"flythrough/{key}_dw",      30)))
         self.sld_depth_blur.setValue(   int( s.value(f"flythrough/{key}_dblur",   80)))
@@ -2032,6 +2248,28 @@ class _MidLayerPanel(QGroupBox):
 # Main dialog
 # ---------------------------------------------------------------------------
 
+class _LayersScroll(SettingsScroll):
+    """The three layer panels. In a panel too narrow for a label beside its control,
+    the control goes under the label. Below _MIN_W the panels scroll sideways: the
+    longest translations need more width than a small laptop screen has."""
+
+    _MIN_W = 790
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+
+    def setWidget(self, w):
+        for form in w.findChildren(QFormLayout):
+            form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        super().setWidget(w)
+
+    def minimumSizeHint(self):
+        # with room for the scroll bar, so it never covers the last panel
+        s = super().minimumSizeHint()
+        return QSize(min(s.width() + self.verticalScrollBar().sizeHint().width(), self._MIN_W), s.height())
+
+
 class FlythroughDialog(QDialog):
     def __init__(self, parent, list_open_docs_fn=None, doc_manager=None):
         super().__init__(parent)
@@ -2042,7 +2280,8 @@ class FlythroughDialog(QDialog):
             self.setWindowFlag(Qt.WindowType.Tool, True)
         self.setWindowModality(Qt.WindowModality.NonModal)
         self.setModal(False)
-        self.setMinimumWidth(1100)   # wider to accommodate 3 columns
+        room = self.screen().availableGeometry()
+        self.resize(min(1560, room.width() - 60), min(1020, room.height() - 60))
 
         self._list_open_docs  = list_open_docs_fn or (lambda: [])
         self._docman          = doc_manager
@@ -2063,6 +2302,12 @@ class FlythroughDialog(QDialog):
         self._starless_full: np.ndarray | None = None
         self._stars_full:    np.ndarray | None = None
         self._mid_full:      np.ndarray | None = None
+
+        self._depth_worker: _StarDepthWorker | None = None
+        self._depth_field = None        # StarField of _depth_for = (the document's image, mode, solution)
+        self._depth_for = (None, "", "")
+        self._stars_doc_image = None
+        self._depth_scene = None        # StarScene of the working-size stars image
 
         self._build_ui()
         self._populate_combos()
@@ -2102,7 +2347,9 @@ class FlythroughDialog(QDialog):
         left = QVBoxLayout()
 
         # Three layer panels side by side — each has its own source combo
-        layers_row = QHBoxLayout()
+        layers = QWidget()
+        layers_row = QHBoxLayout(layers)
+        layers_row.setContentsMargins(0, 0, 0, 0)
         self.panel_sl  = _LayerPanel(self.tr("Starless Layer"), "#88aaff", has_source=True, has_blend=False)
         self.panel_mid = _MidLayerPanel("#88cc88")   # mid already embeds has_source=True
         self.panel_st  = _LayerPanel(self.tr("Stars Layer"),    "#ffcc66",
@@ -2128,7 +2375,9 @@ class FlythroughDialog(QDialog):
         layers_row.addWidget(self.panel_sl,  1)
         layers_row.addWidget(self.panel_mid, 1)
         layers_row.addWidget(self.panel_st,  1)
-        left.addLayout(layers_row)
+        self.layers_scroll = _LayersScroll()        # scrolls when the window is too short for the panels
+        self.layers_scroll.setWidget(layers)
+        left.addWidget(self.layers_scroll)
 
         # Mutual pick deactivation across all three panels
         all_panels = [self.panel_sl, self.panel_mid, self.panel_st]
@@ -2160,7 +2409,6 @@ class FlythroughDialog(QDialog):
             "Right-click cancels picking. S and E mark each layer's centers."))
         self.picker.pointPicked.connect(self._on_point_picked)
         picker_v.addWidget(self.picker)
-        from setiastro.saspro.widgets.theme_colors import soft_text
         pick_hint = QLabel(self.tr(
             "Click Pick Start center or Pick End center in a layer above, then left-click this image "
             "where the zoom should be centered. Right-click the image to cancel."))
@@ -2168,7 +2416,7 @@ class FlythroughDialog(QDialog):
         soft_text(pick_hint)
         picker_v.addWidget(pick_hint)
         left.addWidget(picker_box, 1)
-        body.addLayout(left, 3)
+        body.addLayout(left, 5)
 
         # ── right column ───────────────────────────────────────────────
         right = QVBoxLayout()
@@ -2178,7 +2426,8 @@ class FlythroughDialog(QDialog):
         self.preview_lbl = QLabel()
         self.preview_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview_lbl.setMinimumSize(320, 220)
-        self.preview_lbl.setStyleSheet("background:#111;")
+        self.preview_lbl.setStyleSheet("background:#111; color:#aaa;")
+        self.preview_lbl.setWordWrap(True)      # the hint shown before there is a picture
         prev_v.addWidget(self.preview_lbl, 1)
 
         scrub_row = QHBoxLayout()
@@ -2318,6 +2567,11 @@ class FlythroughDialog(QDialog):
                 chk.toggled.connect(self._schedule_preview)
             panel.cmb_blend.currentTextChanged.connect(self._schedule_preview)
 
+        if self.panel_st.depth is not None:
+            self.panel_st.depth.lookChanged.connect(self._schedule_preview)
+            self.panel_st.depth.modeChanged.connect(self._update_star_depth)
+            self.panel_st.chk_stabilize.toggled.connect(self._update_star_depth)
+
         # Mid panel wiring — all controls now live on panel_mid._layer
         ml = self.panel_mid._layer   # shorthand
         for sp in (ml.sp_cx_start, ml.sp_cy_start, ml.sp_cx_end, ml.sp_cy_end,
@@ -2445,6 +2699,7 @@ class FlythroughDialog(QDialog):
     def event(self, ev):
         if ev.type() == ev.Type.WindowActivate:
             self._refresh_source_lists()
+            self._look_for_new_solution()
         return super().event(ev)
 
     def _offer_open_sources(self):
@@ -2483,6 +2738,7 @@ class FlythroughDialog(QDialog):
 
         self._starless_full = sl_raw
         self._stars_full    = st_raw
+        self._stars_doc_image = doc_st.image if st_raw is not None else None
 
         if sl_raw is not None:
             self._starless_arr = (_downsize_to_fit(sl_raw, preset[0], preset[1])
@@ -2508,7 +2764,90 @@ class FlythroughDialog(QDialog):
 
         # Refresh mid if it had data
         self._on_mid_source_changed()
+        self._update_star_depth()
         self._update_markers(); self._schedule_preview()
+
+    # ── star depth ────────────────────────────────────────
+
+    def _star_solution(self):
+        """(WCS or None, year of the photo or None) of the stars image, or of the starless one when
+        only that is plate solved and it is the same size."""
+        from setiastro.saspro.finder_chart import _best_header_from_meta, get_doc_wcs_from_metadata
+        year = None
+        for cmb in (self.cmb_stars, self.cmb_starless):
+            doc = cmb.currentData()
+            img = getattr(doc, "image", None)
+            if img is None or self._stars_full is None or img.shape[:2] != self._stars_full.shape[:2]:
+                continue
+            meta = getattr(doc, "metadata", None) or {}
+            if year is None:
+                try:
+                    d = str(_best_header_from_meta(meta).get("DATE-OBS", ""))
+                    year = int(d[:4]) + (int(d[5:7]) - 0.5) / 12.0
+                except Exception:
+                    year = None
+            try:
+                w = get_doc_wcs_from_metadata(meta)
+                if w is not None and w.has_celestial:
+                    return w, year
+            except Exception:
+                pass
+        return None, year
+
+    @staticmethod
+    def _solution_text(wcs) -> str:
+        try:
+            return wcs.to_header_string() if wcs is not None else ""
+        except Exception:
+            return repr(wcs)
+
+    def _depth_known(self, want) -> bool:
+        return (self._depth_field is not None and self._depth_for[1:] == want[1:]
+                and _same_image(self._depth_for[0], want[0]))
+
+    def _look_for_new_solution(self):
+        """The depths are random for want of a plate solution: use one made since."""
+        fld = self._depth_field
+        if fld is None or self._depth_worker is not None or fld.problem not in ("no_wcs", "no_match"):
+            return
+        text = self._solution_text(self._star_solution()[0])
+        if text and text != self._depth_for[2]:
+            self._update_star_depth()
+
+    def _update_star_depth(self):
+        """Measure the star distances in the background, if they are wanted and not known yet. The
+        preview shows one flat layer until they are."""
+        box = self.panel_st.depth
+        if box is None:
+            return
+        mode, full, work = box.mode(), self._stars_full, self._stars_arr
+        self._depth_scene, self._depth_worker = None, None      # a worker still running is ignored
+        if full is None or mode == "flat":
+            box.show_field(None)
+            self._schedule_preview()
+            return
+        if not _same_image(self._depth_for[0], self._stars_doc_image):
+            box.sp_subject.setValue(0)      # another image, another subject
+        wcs, year = self._star_solution() if mode == "gaia" else (None, None)
+        want = (self._stars_doc_image, mode, self._solution_text(wcs))
+        if not self._depth_known(want):
+            self._depth_field = None
+            box.show_field(None)
+        box.show_measuring()
+        soften = 0.55 if self.panel_st.chk_stabilize.isChecked() else 0.0
+        w = _StarDepthWorker(full, work, want, self._depth_field, wcs, year, mode == "gaia", soften)
+        w.done.connect(self._on_star_depth)
+        self._depth_worker = w
+        w.start()
+
+    def _on_star_depth(self, worker, fld, scene, error):
+        if worker is not self._depth_worker:
+            return                          # the image or the choice has changed since
+        self._depth_worker = None
+        self._depth_field, self._depth_for = fld, worker.want
+        self._depth_scene = scene
+        self.panel_st.depth.show_field(fld, error)
+        self._schedule_preview()
 
     def _update_frame_count(self):
         n = max(1, int(round(self.sp_fps.value() * self.sp_duration.value())))
@@ -2550,6 +2889,13 @@ class FlythroughDialog(QDialog):
         if "depth_blur_sigma" in fx:
             fx["depth_blur_sigma"] = float(fx["depth_blur_sigma"]) * k
         return fx
+
+    def _star_depth_look(self) -> tuple:
+        """(strength, the subject's distance relative to the one the field was measured with)."""
+        box, fld = self.panel_st.depth, self._depth_field
+        if box is None or fld is None:
+            return 1.0, 1.0
+        return box.strength(), fld.subject_rel(box.subject_ly())
 
     def _refresh_preview(self):
         if self._starless_arr is None:
@@ -2623,6 +2969,8 @@ class FlythroughDialog(QDialog):
                 mid_blend_mode=self.panel_mid.blend_mode(),
                 mid_opacity=self.panel_mid.opacity(),
                 mid_depth_map=mid_dm,
+                st_scene=self._depth_scene if self._stars_arr is not None else None,
+                st_depth=self._star_depth_look(),
             )
             buf8 = np.ascontiguousarray(_frame_to_u8(frame))
             h, w, _ = buf8.shape
@@ -2721,6 +3069,15 @@ class FlythroughDialog(QDialog):
             "mid_ease":      mid_p["ease"],         "mid_fx":      mid_fx,
         }
 
+        box = self.panel_st.depth
+        if self._stars_full is not None and self.panel_st.star_depth_on():
+            wcs, year = self._star_solution() if box.mode() == "gaia" else (None, None)
+            known = self._depth_known((self._stars_doc_image, box.mode(), self._solution_text(wcs)))
+            params["star_depth"] = {        # without a field (still being measured) the export finds it
+                "field": self._depth_field if known else None, "wcs": wcs, "year": year,
+                "use_gaia": box.mode() == "gaia",
+                "strength": box.strength(), "subject_ly": box.subject_ly()}
+
         n_frames = max(1, int(round(params["fps"] * params["duration"])))
         self.pbar.setRange(0, n_frames); self.pbar.setValue(0); self.pbar.setVisible(True)
         self.btn_export.setEnabled(False); self.btn_cancel_export.setVisible(True)
@@ -2758,6 +3115,7 @@ class FlythroughDialog(QDialog):
                 QMessageBox.critical(self, self.tr("Flythrough"), self.tr("Export failed:\n{0}").format(msg))
 
     def _stop_worker(self):
+        self._depth_worker = None           # finishes by itself (_LIVE_DEPTH_WORKERS)
         if self._worker and self._worker.isRunning():
             self._worker.cancel()
             self._worker.wait(2000)

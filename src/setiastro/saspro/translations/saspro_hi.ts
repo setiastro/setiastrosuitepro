@@ -5431,6 +5431,26 @@ Close some images and try again.</source>
       <source>Keep Going</source>
       <translation>जारी रखें</translation>
     </message>
+    <message>
+      <source>JPEG XL (.jxl)</source>
+      <translation>JPEG XL (.jxl)</translation>
+    </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>स्क्रिप्ट प्रकाशित करें...</translation>
+    </message>
+    <message>
+      <source>Script Repositories...</source>
+      <translation>स्क्रिप्ट रिपॉज़िटरी...</translation>
+    </message>
+    <message>
+      <source>Install scripts from their creators' repositories and keep them up to date</source>
+      <translation>स्क्रिप्ट को उनके निर्माताओं की रिपॉज़िटरी से इंस्टॉल करें और अप-टू-डेट रखें</translation>
+    </message>
+    <message>
+      <source>Make the zip and the .sri file that let other people install and update your script</source>
+      <translation>वह zip और .sri फ़ाइल बनाएँ जिनसे दूसरे लोग आपकी स्क्रिप्ट इंस्टॉल और अपडेट कर सकें</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -15306,6 +15326,10 @@ Lite: धीमे कंप्यूटरों के लिए छोटा 
     <message>
       <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
       <translation>कितना तेज़ शार्प करना है: 1 = सारा धुंधलापन हटाएँ, कम मान = नेटवर्क उसका कम हिस्सा हटाता है, 0 = कोई बदलाव नहीं।</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>सूचीबद्ध आकाशगंगाओं को सुरक्षित रखें</translation>
     </message>
   </context>
   <context>
@@ -39363,6 +39387,172 @@ Match statistics: the whole stretch is worked out so that dark, middle and brigh
       <source>Choose a view</source>
       <translation>एक दृश्य चुनें</translation>
     </message>
+    <message>
+      <source>Stretch</source>
+      <translation>स्ट्रेच</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>लक्ष्य माध्यिका</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>स्ट्रेच + पृष्ठभूमि मिलाएं</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>संदर्भ छवि से मिलाएं</translation>
+    </message>
+    <message>
+      <source>With your own settings</source>
+      <translation>आपकी अपनी सेटिंग्स से</translation>
+    </message>
+    <message>
+      <source>Stretches the image with the settings below.</source>
+      <translation>छवि को नीचे की सेटिंग्स से स्ट्रेच करता है।</translation>
+    </message>
+    <message>
+      <source>Your settings, a reference's sky</source>
+      <translation>आपकी सेटिंग्स, संदर्भ का आकाश</translation>
+    </message>
+    <message>
+      <source>Stretches with your settings, then moves the sky exactly onto the sky of another open view, for example O III next to Ha. Highlights stay where your stretch put them.</source>
+      <translation>आपकी सेटिंग्स से स्ट्रेच करता है, फिर आकाश को ठीक किसी दूसरे खुले दृश्य के आकाश पर ले जाता है, उदाहरण के लिए Ha के साथ O III। हाइलाइट्स वहीं रहते हैं जहाँ आपके स्ट्रेच ने उन्हें रखा है।</translation>
+    </message>
+    <message>
+      <source>Everything from a reference</source>
+      <translation>सब कुछ संदर्भ से</translation>
+    </message>
+    <message>
+      <source>Works the whole stretch out from another open view that is already stretched, so that dark, middle and bright areas come out like the reference's. Your settings are not used.</source>
+      <translation>पूरा स्ट्रेच किसी दूसरे खुले दृश्य से निकालता है, जो पहले से स्ट्रेच किया हुआ हो, ताकि गहरे, मध्यम और चमकीले हिस्से संदर्भ जैसे ही आएं। आपकी सेटिंग्स का उपयोग नहीं होता।</translation>
+    </message>
+    <message>
+      <source>Reference image</source>
+      <translation>संदर्भ छवि</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas (σ).
+Lower cuts more: darker background and more contrast, but faint dust can be lost.
+Higher cuts less: faint background is kept, but the image can look gray.
+Tip: start around 2.7–5.0 depending on gradient and noise.</source>
+      <translation>पृष्ठभूमि के मध्य से कितना नीचे छवि को काटकर काला किया जाए, नॉइज़ सिग्मा (σ) में।
+कम मान अधिक काटता है: अधिक गहरी पृष्ठभूमि और अधिक कंट्रास्ट, लेकिन धुंधली धूल खो सकती है।
+अधिक मान कम काटता है: धुंधली पृष्ठभूमि बनी रहती है, लेकिन छवि धूसर दिख सकती है।
+सुझाव: ग्रेडिएंट और नॉइज़ के अनुसार लगभग 2.7–5.0 से शुरू करें।</translation>
+    </message>
+    <message>
+      <source>No black clipping</source>
+      <translation>कोई ब्लैक क्लिपिंग नहीं</translation>
+    </message>
+    <message>
+      <source>Uses the darkest pixel as the black point, so nothing is cut to black (the old Statistical Stretch behavior). Faint background is kept, but the image can look flat and hazy.</source>
+      <translation>सबसे गहरे पिक्सेल को ब्लैक पॉइंट के रूप में उपयोग करता है, ताकि कुछ भी काटकर काला न किया जाए (Statistical Stretch का पुराना व्यवहार)। धुंधली पृष्ठभूमि बनी रहती है, लेकिन छवि सपाट और कुहासे जैसी दिख सकती है।</translation>
+    </message>
+    <message>
+      <source>Presets</source>
+      <translation>प्रीसेट</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>चमक</translation>
+    </message>
+    <message>
+      <source>Black point σ</source>
+      <translation>ब्लैक पॉइंट σ</translation>
+    </message>
+    <message>
+      <source>Color</source>
+      <translation>रंग</translation>
+    </message>
+    <message>
+      <source>Mode</source>
+      <translation>मोड</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>ब्लेंड</translation>
+    </message>
+    <message>
+      <source>Finishing touches</source>
+      <translation>अंतिम निखार</translation>
+    </message>
+    <message>
+      <source>Amount</source>
+      <translation>मात्रा</translation>
+    </message>
+    <message>
+      <source>Knee</source>
+      <translation>नी</translation>
+    </message>
+    <message>
+      <source>Strength</source>
+      <translation>शक्ति</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference, so there is nothing to set.</source>
+      <translation>सब कुछ संदर्भ से आता है, इसलिए यहाँ सेट करने के लिए कुछ नहीं है।</translation>
+    </message>
+    <message>
+      <source>The sky stays brighter than the reference's: any darker and its noise would turn black. Stretch + Match Background puts it on the reference exactly.</source>
+      <translation>आकाश संदर्भ के आकाश से अधिक चमकीला रहता है: और गहरा होने पर उसका नॉइज़ काला हो जाएगा। "स्ट्रेच + पृष्ठभूमि मिलाएं" उसे ठीक संदर्भ पर रखता है।</translation>
+    </message>
+    <message>
+      <source>Waiting for a reference.</source>
+      <translation>संदर्भ की प्रतीक्षा है।</translation>
+    </message>
+    <message>
+      <source>The curve and the numbers come with the preview.</source>
+      <translation>कर्व और मान पूर्वावलोकन के साथ आते हैं।</translation>
+    </message>
+    <message>
+      <source>Click Preview to see the curve and the numbers.</source>
+      <translation>कर्व और मान देखने के लिए "पूर्वावलोकन" पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Stored {0}</source>
+      <translation>संग्रहीत {0}</translation>
+    </message>
+    <message>
+      <source>Target median {0:.3f}</source>
+      <translation>लक्ष्य माध्यिका {0:.3f}</translation>
+    </message>
+    <message>
+      <source>no black clipping</source>
+      <translation>कोई ब्लैक क्लिपिंग नहीं</translation>
+    </message>
+    <message>
+      <source>black point {0:.2f} σ</source>
+      <translation>ब्लैक पॉइंट {0:.2f} σ</translation>
+    </message>
+    <message>
+      <source>luminance-only ({0}, {1:.2f})</source>
+      <translation>केवल-ल्यूमिनेंस ({0}, {1:.2f})</translation>
+    </message>
+    <message>
+      <source>linked</source>
+      <translation>लिंक्ड</translation>
+    </message>
+    <message>
+      <source>HDR {0:.2f}</source>
+      <translation>HDR {0:.2f}</translation>
+    </message>
+    <message>
+      <source>curves {0:.2f}</source>
+      <translation>कर्व्स {0:.2f}</translation>
+    </message>
+    <message>
+      <source>normalized</source>
+      <translation>सामान्यीकृत</translation>
+    </message>
+    <message>
+      <source>Nothing is cut to black.</source>
+      <translation>कुछ भी काटकर काला नहीं किया जाता।</translation>
+    </message>
+    <message>
+      <source>{0}% of the pixels turn black.</source>
+      <translation>{0}% पिक्सेल काले हो जाते हैं।</translation>
+    </message>
   </context>
   <context>
     <name>StatisticsDialog</name>
@@ -45760,6 +45950,42 @@ CDS (Strasbourg) में निर्धारित और अनिर्ध
       <source>White dwarfs</source>
       <translation>श्वेत वामन</translation>
     </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>धूल के लिए सुधार</translation>
+    </message>
+    <message>
+      <source>Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.</source>
+      <translation>ESA Gaia अभिलेखागार से Gaia के धूल के अनुमान नहीं मिल सके। वह व्यस्त या बंद हो सकता है, या इंटरनेट कनेक्शन नहीं है।</translation>
+    </message>
+    <message>
+      <source>Draw Without It</source>
+      <translation>बिना सुधार के बनाएँ</translation>
+    </message>
+    <message>
+      <source>Draws the stars as observed, dust included.</source>
+      <translation>तारों को जैसे देखे गए वैसे ही बनाता है, धूल सहित।</translation>
+    </message>
+    <message>
+      <source>Asks the archive once more.</source>
+      <translation>अभिलेखागार से एक बार फिर पूछता है।</translation>
+    </message>
+    <message>
+      <source>Corrected for dust ({0})</source>
+      <translation>धूल के लिए सुधारे गए ({0})</translation>
+    </message>
+    <message>
+      <source>No dust estimate, as observed ({0})</source>
+      <translation>धूल का अनुमान नहीं, जैसे देखे गए ({0})</translation>
+    </message>
+    <message>
+      <source>{0} corrected for dust</source>
+      <translation>{0} धूल के लिए सुधारे गए</translation>
+    </message>
+    <message>
+      <source>Not corrected for dust</source>
+      <translation>धूल के लिए सुधार नहीं किया गया</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -51771,6 +51997,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>प्रति चैनल मोनो AI: R, G और B पर मोनो मॉडल (तीन पास, सबसे धीमा)। हाइब्रिड: मोनो-मॉडल की चमक के साथ कलर मॉडल का रंग (दो पास; AI5 के साथ तीन)। केवल कलर AI: कलर मॉडल एक बार (सबसे तेज़)।</translation>
     </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>सूचीबद्ध आकाशगंगाओं को सुरक्षित रखें</translation>
+    </message>
   </context>
   <context>
     <name>Debayer</name>
@@ -53556,6 +53786,26 @@ Siril के लिए फ़ाइलों में नीचे से ऊ�
     <message>
       <source>Length of the longer side in pixels, e.g. 2048 or 4096 for sharing online.</source>
       <translation>लंबी भुजा की लंबाई पिक्सेल में, उदा. ऑनलाइन साझा करने के लिए 2048 या 4096।</translation>
+    </message>
+    <message>
+      <source>JPEG XL options</source>
+      <translation>JPEG XL विकल्प</translation>
+    </message>
+    <message>
+      <source>Lossless</source>
+      <translation>दोषरहित</translation>
+    </message>
+    <message>
+      <source>Lossy (much smaller)</source>
+      <translation>हानिपूर्ण (बहुत छोटी फ़ाइल)</translation>
+    </message>
+    <message>
+      <source>Lossless keeps every pixel value at the chosen bit depth. Lossy makes a much smaller file for sharing a finished image; the open image is not changed.</source>
+      <translation>दोषरहित चुनी गई बिट डेप्थ पर हर पिक्सेल का मान बनाए रखता है। हानिपूर्ण तैयार छवि साझा करने के लिए बहुत छोटी फ़ाइल बनाता है; खुली छवि नहीं बदलती।</translation>
+    </message>
+    <message>
+      <source>For lossy files. Higher keeps more detail and makes a larger file. 90 to 95 is typical for sharing finished images.</source>
+      <translation>हानिपूर्ण फ़ाइलों के लिए। अधिक मान अधिक विवरण रखता है और फ़ाइल बड़ी बनाता है। तैयार छवियाँ साझा करने के लिए 90 से 95 सामान्य है।</translation>
     </message>
   </context>
   <context>
@@ -57704,6 +57954,14 @@ Gaia XP स्पेक्ट्रल लाइब्रेरी इंस्�
       <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
       <translation>स्पेक्ट्रल आउटलायर चिह्नित करें (स्पेक्ट्रम का आकार रंग से मेल नहीं खाता)</translation>
     </message>
+    <message>
+      <source>Correct for dust (Gaia's estimates, looked up online)</source>
+      <translation>धूल के लिए सुधार करें (Gaia के अनुमान, ऑनलाइन खोजे गए)</translation>
+    </message>
+    <message>
+      <source>Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.</source>
+      <translation>हमारे और तारे के बीच की धूल उसे मंद और लाल कर देती है। ESA Gaia अभिलेखागार से उस तारे के लिए Gaia के अपने अनुमान का उपयोग करके हर तारे को वहाँ वापस ले जाएँ जहाँ वह धूल के बिना होता (केवल तारों की आकाशीय स्थितियाँ भेजी जाती हैं)। जिस तारे का अनुमान नहीं है वह अपनी जगह पर रहता है और खाली वृत्त के रूप में दिखता है। बंद: तारे जैसे देखे गए।</translation>
+    </message>
   </context>
   <context>
     <name>HaloBGonDialogPro</name>
@@ -58195,6 +58453,14 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Preferences</source>
       <translation>वरीयताएँ</translation>
+    </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>स्क्रिप्ट रिपॉज़िटरी</translation>
+    </message>
+    <message>
+      <source>Publishing Scripts (.sri Files)</source>
+      <translation>स्क्रिप्ट प्रकाशित करना (.sri फ़ाइलें)</translation>
     </message>
   </context>
   <context>
@@ -69207,6 +69473,10 @@ Unchecked: show the original (unadjusted) palette.</source>
       <source>In the Perfect Palette Picker window, load at least two of Ha, OIII and SII (or one OSC image) and click Create Palettes. Then click a thumbnail here to build that palette full size in the main preview.</source>
       <translation>Perfect Palette Picker विंडो में Ha, OIII और SII में से कम से कम दो (या एक OSC छवि) लोड करें और "पैलेट बनाएं" पर क्लिक करें। फिर मुख्य पूर्वावलोकन में वह पैलेट पूरे आकार में बनाने के लिए यहाँ किसी थंबनेल पर क्लिक करें।</translation>
     </message>
+    <message>
+      <source>Every palette of the loaded images. Click one to see it full size in the Perfect Palette Picker window. It takes at least two of Ha, OIII and SII, or one dual-band color image.</source>
+      <translation>लोड की गई छवियों के सभी पैलेट। Perfect Palette Picker विंडो में पूरे आकार में देखने के लिए किसी एक पर क्लिक करें। इसके लिए Ha, OIII और SII में से कम से कम दो, या एक ड्यूल-बैंड रंगीन छवि चाहिए।</translation>
+    </message>
   </context>
   <context>
     <name>PanelTable</name>
@@ -69733,6 +70003,154 @@ Foraxx और Dynamic Inverse के लिए भी काम करता ह
     <message>
       <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
       <translation>हर पैलेट को एक बिना बॉर्डर वाले ग्रिड में साथ-साथ रखें, हर एक पर उसका नाम लिखा हो, प्रिंट (8 × 10 in से 20 × 30 in तक) या स्क्रीन के आकार में, और इसे नई छवि के रूप में खोलें।</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>छवियाँ</translation>
+    </message>
+    <message>
+      <source>The mono Ha (hydrogen-alpha) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>मोनो Ha (हाइड्रोजन-अल्फ़ा) छवि। Ha, OIII और SII में से कोई भी दो पर्याप्त हैं।</translation>
+    </message>
+    <message>
+      <source>The mono OIII (oxygen) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>मोनो OIII (ऑक्सीजन) छवि। Ha, OIII और SII में से कोई भी दो पर्याप्त हैं।</translation>
+    </message>
+    <message>
+      <source>The mono SII (sulfur) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>मोनो SII (सल्फ़र) छवि। Ha, OIII और SII में से कोई भी दो पर्याप्त हैं।</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through a Ha/OIII dual-band filter. Red is used as Ha, the green-blue average as OIII; a mono Ha or OIII chosen above is averaged in 50/50.</source>
+      <translation>Ha/OIII ड्यूल-बैंड फ़िल्टर से ली गई रंगीन (OSC) छवि। लाल Ha के रूप में, हरे-नीले का औसत OIII के रूप में उपयोग होता है; ऊपर चुनी गई मोनो Ha या OIII छवि 50/50 औसत में मिलाई जाती है।</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through an SII/OIII dual-band filter. Red is used as SII, the green-blue average as OIII; a mono SII or OIII chosen above is averaged in 50/50.</source>
+      <translation>SII/OIII ड्यूल-बैंड फ़िल्टर से ली गई रंगीन (OSC) छवि। लाल SII के रूप में, हरे-नीले का औसत OIII के रूप में उपयोग होता है; ऊपर चुनी गई मोनो SII या OIII छवि 50/50 औसत में मिलाई जाती है।</translation>
+    </message>
+    <message>
+      <source>Color camera with a dual-band filter:</source>
+      <translation>ड्यूल-बैंड फ़िल्टर वाला रंगीन कैमरा:</translation>
+    </message>
+    <message>
+      <source>Reload from Views</source>
+      <translation>दृश्यों से फिर लोड करें</translation>
+    </message>
+    <message>
+      <source>Reads the chosen views again, for example after you changed one, and looks for Ha, OIII and SII among the open views for the slots that are empty.</source>
+      <translation>चुने गए दृश्यों को फिर से पढ़ता है, उदाहरण के लिए जब आपने किसी को बदला हो, और खाली स्लॉट के लिए खुले दृश्यों में Ha, OIII और SII ढूँढता है।</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>साफ़ करें</translation>
+    </message>
+    <message>
+      <source>Unload all images and clear the thumbnails and preview.</source>
+      <translation>सभी छवियाँ अनलोड करें और थंबनेल व पूर्वावलोकन साफ़ करें।</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>स्ट्रेच</translation>
+    </message>
+    <message>
+      <source>Linear images: stretch them first</source>
+      <translation>लीनियर छवियाँ: पहले स्ट्रेच करें</translation>
+    </message>
+    <message>
+      <source>On for unstretched stacks: one line is stretched, and the others are matched to it, so their skies and brightness agree. Off for images you have already stretched. It is set by itself from the images you load, until you change it.</source>
+      <translation>बिना स्ट्रेच के स्टैक के लिए चालू: एक लाइन को स्ट्रेच किया जाता है और बाकी को उससे मिलाया जाता है, ताकि उनका आकाश और चमक एक जैसे हों। पहले से स्ट्रेच की गई छवियों के लिए बंद। जब तक आप इसे नहीं बदलते, यह आपकी लोड की गई छवियों के अनुसार अपने आप सेट होता है।</translation>
+    </message>
+    <message>
+      <source>Ha (automatic)</source>
+      <translation>Ha (स्वचालित)</translation>
+    </message>
+    <message>
+      <source>The line that gets the normal statistical stretch (target median 0.25). The others are stretched to match it, as Statistical Stretch does with Match to Reference Image. Automatic takes Ha, or OIII when there is no Ha. Choose the line with the strongest signal.</source>
+      <translation>वह लाइन जिसे सामान्य सांख्यिकीय स्ट्रेच मिलता है (लक्ष्य माध्यिका 0.25)। बाकी को उससे मेल खाने के लिए स्ट्रेच किया जाता है, जैसे Statistical Stretch "संदर्भ छवि से मिलाएं" में करता है। स्वचालित विकल्प Ha लेता है, या Ha न होने पर OIII। सबसे मज़बूत सिग्नल वाली लाइन चुनें।</translation>
+    </message>
+    <message>
+      <source>Match the others to</source>
+      <translation>बाकी को इससे मिलाएं</translation>
+    </message>
+    <message>
+      <source>New view</source>
+      <translation>नया दृश्य</translation>
+    </message>
+    <message>
+      <source>Balance the lines before pushing</source>
+      <translation>भेजने से पहले लाइनों को संतुलित करें</translation>
+    </message>
+    <message>
+      <source>Make it linear again</source>
+      <translation>इसे फिर से लीनियर बनाएं</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>लक्ष्य माध्यिका</translation>
+    </message>
+    <message>
+      <source>Open the palette shown in the preview as a new image window (through the balancing dialog when that option is ticked).</source>
+      <translation>पूर्वावलोकन में दिखाए गए पैलेट को नई छवि विंडो के रूप में खोलें (संतुलन वाला विकल्प चेक होने पर संतुलन संवाद के ज़रिए)।</translation>
+    </message>
+    <message>
+      <source>Choose at least two of Ha, OIII and SII, or one dual-band color image: open the list and pick an open view, or a file.</source>
+      <translation>Ha, OIII और SII में से कम से कम दो, या एक ड्यूल-बैंड रंगीन छवि चुनें: सूची खोलें और कोई खुला दृश्य या फ़ाइल चुनें।</translation>
+    </message>
+    <message>
+      <source>The palettes are still being built…</source>
+      <translation>पैलेट अभी बनाए जा रहे हैं…</translation>
+    </message>
+    <message>
+      <source>Choose your Ha, OIII and SII images on the left.</source>
+      <translation>बाईं ओर अपनी Ha, OIII और SII छवियाँ चुनें।</translation>
+    </message>
+    <message>
+      <source>Click a palette in the Palette Gallery to see it here.</source>
+      <translation>किसी पैलेट को यहाँ देखने के लिए पैलेट गैलरी में उस पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>{0}: looks stretched already.</source>
+      <translation>{0}: लगता है स्ट्रेच पहले ही हो चुका है।</translation>
+    </message>
+    <message>
+      <source>{0}: looks linear, so it will be dark unless you tick this.</source>
+      <translation>{0}: डेटा लीनियर लगता है, इसलिए इसे चेक किए बिना परिणाम गहरा रहेगा।</translation>
+    </message>
+    <message>
+      <source>{0} matched to {1}.</source>
+      <translation>{0} का मिलान {1} से किया गया।</translation>
+    </message>
+    <message>
+      <source>{0}: could not be matched, so it was stretched on its own.</source>
+      <translation>{0}: मिलान नहीं हो सका, इसलिए स्ट्रेच अलग से किया गया।</translation>
+    </message>
+    <message>
+      <source>— none —</source>
+      <translation>— कोई नहीं —</translation>
+    </message>
+    <message>
+      <source>{0} (closed)</source>
+      <translation>{0} (बंद हो चुका)</translation>
+    </message>
+    <message>
+      <source>From a file…</source>
+      <translation>फ़ाइल से…</translation>
+    </message>
+    <message>
+      <source>No open view names Ha, OIII or SII in its FILTER keyword or its name. Pick them from the lists.</source>
+      <translation>किसी भी खुले दृश्य के FILTER कीवर्ड या नाम में Ha, OIII या SII नहीं है। उन्हें सूचियों से चुनें।</translation>
+    </message>
+    <message>
+      <source>Stretching the images…</source>
+      <translation>छवियों को स्ट्रेच किया जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Could not stretch the images: {0}</source>
+      <translation>छवियों को स्ट्रेच नहीं किया जा सका: {0}</translation>
+    </message>
+    <message>
+      <source>Hide Palette Gallery</source>
+      <translation>पैलेट गैलरी छिपाएं</translation>
     </message>
   </context>
   <context>
@@ -73927,6 +74345,14 @@ No: the image goes to StarNet as it is.</source>
       <source>removing stars</source>
       <translation>तारे हटाए जा रहे हैं</translation>
     </message>
+    <message>
+      <source>protecting galaxies</source>
+      <translation>आकाशगंगाओं को सुरक्षित किया जा रहा है</translation>
+    </message>
+    <message>
+      <source>Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.</source>
+      <translation>छोटी आकाशगंगाओं को तारे समझकर हटाए जाने से बचाता है। कौन-सी वस्तुएँ आकाशगंगाएँ हैं, यह आकाशगंगा सूची HyperLEDA बताती है, इसलिए छवि का प्लेट सॉल्व होना आवश्यक है। यह सूची AI मॉडल के साथ डाउनलोड होती है। प्लेट समाधान न होने पर Dark Star इस सुरक्षा के बिना चलता है और लॉग में यह बताता है।</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -74204,6 +74630,10 @@ Run the interactive SyQon tool once to install it.</source>
     <message>
       <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
       <translation>Cosmic Clarity 5 मॉडलों के साथ Dark Star चलाता है। इस कंप्यूटर पर AI5 लाइसेंस और मॉडल आवश्यक हैं। AI5 अपना टाइल आकार स्वयं तय करता है, इसलिए "स्ट्राइड" उपयोग नहीं होता।</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>सूचीबद्ध आकाशगंगाओं को सुरक्षित रखें</translation>
     </message>
   </context>
   <context>
@@ -80529,6 +80959,10 @@ Already existed:
     <message>
       <source>{0}: {1}</source>
       <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>The script's next update replaces anything you change.</source>
+      <translation>स्क्रिप्ट का अगला अपडेट आपके किए सभी बदलावों को मिटा देगा।</translation>
     </message>
   </context>
   <context>
@@ -86978,6 +87412,58 @@ as others keep completing. Raise for very large frames
     <message>
       <source>Open the notes for the latest release on GitHub, in your web browser.</source>
       <translation>अपने वेब ब्राउज़र में GitHub पर नवीनतम रिलीज़ के नोट्स खोलें।</translation>
+    </message>
+    <message>
+      <source>Select {0}</source>
+      <translation>{0} चुनें</translation>
+    </message>
+    <message>
+      <source>Select it, to open it together with others</source>
+      <translation>इसे चुनें, ताकि यह दूसरों के साथ एक साथ खुले</translation>
+    </message>
+    <message>
+      <source>{0}+click to pick several</source>
+      <translation>कई चुनने के लिए {0}+क्लिक करें</translation>
+    </message>
+    <message>
+      <source>Open Selected</source>
+      <translation>चुनी हुई खोलें</translation>
+    </message>
+    <message>
+      <source>Open the selected images, each in its own window.</source>
+      <translation>चुनी हुई छवियाँ खोलें, हर एक अपनी अलग विंडो में।</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>साफ़ करें</translation>
+    </message>
+    <message>
+      <source>Deselect them all.</source>
+      <translation>सभी का चयन हटाएँ।</translation>
+    </message>
+    <message>
+      <source>{0} selected</source>
+      <translation>{0} चुनी गईं</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>खोलें</translation>
+    </message>
+    <message>
+      <source>Deselect</source>
+      <translation>चयन हटाएँ</translation>
+    </message>
+    <message>
+      <source>Select</source>
+      <translation>चुनें</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>सभी चुनें</translation>
+    </message>
+    <message>
+      <source>Clear Selection</source>
+      <translation>चयन साफ़ करें</translation>
     </message>
   </context>
   <context>
@@ -97039,6 +97525,10 @@ Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
 
 सुझाव: FFmpeg इंस्टॉल करें या `pip install imageio[ffmpeg]` चलाएँ।</translation>
     </message>
+    <message>
+      <source>Placing the stars in depth…</source>
+      <translation>तारों को गहराई में रखा जा रहा है…</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -97608,6 +98098,10 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
       <translation>तारों के केंद्रों को थोड़ा नरम करता है, उन्हें 2× पर रेंडर करता है और फिर क्षेत्र-औसत से छोटा करता है। उप-पिक्सेल तारों की बाइलीनियर रीसैंपलिंग से होने वाली फ़्रेम-दर-फ़्रेम झिलमिलाहट घटाता है। तारे थोड़े नरम होंगे; अधिक तीखे पर ज़्यादा झिलमिलाते तारों के लिए इसे अनचेक करें।</translation>
+    </message>
+    <message>
+      <source>Zoom at the last frame. Give the stars layer less zoom than the starless layer (for example 3.5 against 6) and the stars appear to drift behind the nebula. With Star Depth on, use the same zoom for both: stars at your subject's distance then stay on it.</source>
+      <translation>अंतिम फ़्रेम पर ज़ूम। तारों की परत को तारारहित परत से कम ज़ूम दें (उदाहरण के लिए 6 के मुकाबले 3.5) और तारे नीहारिका के पीछे बहते हुए दिखेंगे। "तारों की गहराई" चालू होने पर दोनों के लिए समान ज़ूम रखें: तब आपके विषय की दूरी वाले तारे उसी पर टिके रहते हैं।</translation>
     </message>
   </context>
   <context>
@@ -99798,6 +100292,30 @@ detected</source>
     <message>
       <source>Reference view:</source>
       <translation>संदर्भ दृश्य:</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>स्ट्रेच</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas. Lower cuts more (darker background, more contrast) but can lose faint dust; higher keeps faint background but can leave the image gray.</source>
+      <translation>पृष्ठभूमि के मध्य से कितना नीचे छवि को काटकर काला किया जाए, नॉइज़ सिग्मा में। कम मान अधिक काटता है (अधिक गहरी पृष्ठभूमि, अधिक कंट्रास्ट) लेकिन धुंधली धूल खो सकती है; अधिक मान धुंधली पृष्ठभूमि को बनाए रखता है लेकिन छवि धूसर रह सकती है।</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>स्ट्रेच + पृष्ठभूमि मिलाएं</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>संदर्भ छवि से मिलाएं</translation>
+    </message>
+    <message>
+      <source>Stretch: the settings here. Stretch + Match Background: the settings here, then the sky is moved onto the reference's sky. Match to Reference Image: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).</source>
+      <translation>स्ट्रेच: यहाँ की सेटिंग्स। स्ट्रेच + पृष्ठभूमि मिलाएं: यहाँ की सेटिंग्स, फिर आकाश को संदर्भ के आकाश पर ले जाया जाता है। संदर्भ छवि से मिलाएं: पूरा स्ट्रेच संदर्भ से आता है; यहाँ की सेटिंग्स में से केवल "लिंक्ड RGB चैनल" का उपयोग होता है, रंगीन छवियों के लिए (चालू: छवि अपने रंग बनाए रखती है)।</translation>
+    </message>
+    <message>
+      <source>What to do:</source>
+      <translation>क्या करना है:</translation>
     </message>
   </context>
   <context>
@@ -106059,6 +106577,10 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>कोलाज ({0} × {1} px) नई छवि के रूप में खोला गया।</translation>
     </message>
+    <message>
+      <source>Layout preview, made from the Palette Gallery's thumbnails; the collage itself is built from the full-resolution palettes.</source>
+      <translation>लेआउट पूर्वावलोकन, पैलेट गैलरी के थंबनेल से बना हुआ; कोलाज स्वयं पूर्ण रिज़ॉल्यूशन वाले पैलेट से बनता है।</translation>
+    </message>
   </context>
   <context>
     <name>StackingPreRun</name>
@@ -109469,6 +109991,18 @@ NVIDIA ड्राइवर इंस्टॉल या रिपेयर क
       <source>{0} of {1} files are missing.</source>
       <translation>{1} में से {0} फ़ाइलें अनुपलब्ध हैं।</translation>
     </message>
+    <message>
+      <source>Scripts</source>
+      <translation>स्क्रिप्ट</translation>
+    </message>
+    <message>
+      <source>New versions: {0}.</source>
+      <translation>नए संस्करण: {0}।</translation>
+    </message>
+    <message>
+      <source>These have something new to download:</source>
+      <translation>इनके लिए डाउनलोड करने को कुछ नया है:</translation>
+    </message>
   </context>
   <context>
     <name>DockTitleButtons</name>
@@ -110104,6 +110638,1195 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>चित्र को 300 dpi PNG, या वेक्टर PDF या SVG के रूप में सहेजें।</translation>
+    </message>
+    <message>
+      <source>Looking up Gaia's dust estimates…</source>
+      <translation>Gaia के धूल के अनुमान खोजे जा रहे हैं…</translation>
+    </message>
+    <message>
+      <source>Skip</source>
+      <translation>छोड़ें</translation>
+    </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>धूल के लिए सुधार</translation>
+    </message>
+  </context>
+  <context>
+    <name>_StarDepthBox</name>
+    <message>
+      <source>Star Depth</source>
+      <translation>तारों की गहराई</translation>
+    </message>
+    <message>
+      <source>Distances:</source>
+      <translation>दूरियाँ:</translation>
+    </message>
+    <message>
+      <source>Gaia (real)</source>
+      <translation>Gaia (वास्तविक)</translation>
+    </message>
+    <message>
+      <source>Random</source>
+      <translation>यादृच्छिक</translation>
+    </message>
+    <message>
+      <source>Off (one flat layer)</source>
+      <translation>बंद (एक सपाट परत)</translation>
+    </message>
+    <message>
+      <source>Gaia: each star moves by its real distance, from its Gaia parallax. The image needs a plate solution; without one the depths are random. Random: made-up distances, bright stars nearer on average. Off: all stars move together.</source>
+      <translation>Gaia: हर तारा अपनी वास्तविक दूरी के अनुसार चलता है, जो उसके Gaia पैरलैक्स से मिलती है। छवि में प्लेट सॉल्यूशन होना चाहिए; उसके बिना गहराइयाँ यादृच्छिक होती हैं। यादृच्छिक: काल्पनिक दूरियाँ, चमकीले तारे औसतन निकट। बंद: सभी तारे एक साथ चलते हैं।</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>शक्ति:</translation>
+    </message>
+    <message>
+      <source>How much the distances show. 1 = as they are, 0 = one flat layer. Lower it if too many bright stars fly past, raise it for a deeper field.</source>
+      <translation>दूरियाँ कितनी दिखें। 1 = जैसी हैं वैसी, 0 = एक सपाट परत। अगर बहुत सारे चमकीले तारे पास से उड़ जाते हैं तो इसे घटाएं, तारों में अधिक गहराई के लिए इसे बढ़ाएं।</translation>
+    </message>
+    <message>
+      <source>Subject distance:</source>
+      <translation>विषय की दूरी:</translation>
+    </message>
+    <message>
+      <source> ly</source>
+      <translation> प्रकाश-वर्ष</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>स्वचालित</translation>
+    </message>
+    <message>
+      <source>The distance of your nebula, cluster or galaxy: the point the camera flies toward. Stars at this distance follow the Zoom above, nearer ones rush past and farther ones hang back. Auto takes the distance of the image's brightest stars. Type the real one if you know it, for example 1344 for the Orion Nebula.</source>
+      <translation>आपकी नीहारिका, तारागुच्छ या आकाशगंगा की दूरी: वह बिंदु जिसकी ओर कैमरा उड़ता है। इस दूरी के तारे ऊपर दिए गए ज़ूम के अनुसार चलते हैं, निकट वाले तेज़ी से पास से निकल जाते हैं और दूर वाले पीछे रह जाते हैं। "स्वचालित" छवि के सबसे चमकीले तारों की दूरी लेता है। यदि आपको वास्तविक दूरी पता है तो उसे लिखें, उदाहरण के लिए ओरायन नीहारिका के लिए 1344।</translation>
+    </message>
+    <message>
+      <source>Measuring star depths…</source>
+      <translation>तारों की गहराई मापी जा रही है…</translation>
+    </message>
+    <message>
+      <source>Auto ({0} ly)</source>
+      <translation>स्वचालित ({0} प्रकाश-वर्ष)</translation>
+    </message>
+    <message>
+      <source>The star depths could not be measured, so all stars move together: {0}</source>
+      <translation>तारों की गहराई मापी नहीं जा सकी, इसलिए सभी तारे एक साथ चलते हैं: {0}</translation>
+    </message>
+    <message>
+      <source>No stars found in this image.</source>
+      <translation>इस छवि में कोई तारा नहीं मिला।</translation>
+    </message>
+    <message>
+      <source>Real distances for {0} of {1} stars, {2} to {3} ly. The others get a likely one.</source>
+      <translation>{1} में से {0} तारों की वास्तविक दूरियाँ, {2} से {3} प्रकाश-वर्ष। बाकी को एक संभावित दूरी दी जाती है।</translation>
+    </message>
+    <message>
+      <source>Random depths: this image has no plate solution. Plate solve it for real distances.</source>
+      <translation>यादृच्छिक गहराइयाँ: इस छवि में प्लेट सॉल्यूशन नहीं है। वास्तविक दूरियों के लिए इसे प्लेट-सॉल्व करें।</translation>
+    </message>
+    <message>
+      <source>Random depths: no Gaia data for this field right now. Install the Gaia library, or try again later.</source>
+      <translation>यादृच्छिक गहराइयाँ: इस क्षेत्र के लिए अभी Gaia डेटा उपलब्ध नहीं है। Gaia लाइब्रेरी इंस्टॉल करें, या बाद में फिर कोशिश करें।</translation>
+    </message>
+    <message>
+      <source>Random depths: the plate solution does not fit this image. Plate solve it again.</source>
+      <translation>यादृच्छिक गहराइयाँ: प्लेट सॉल्यूशन इस छवि से मेल नहीं खाता। इसे फिर से प्लेट-सॉल्व करें।</translation>
+    </message>
+    <message>
+      <source>Random depths for {0} stars.</source>
+      <translation>{0} तारों के लिए यादृच्छिक गहराइयाँ।</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchDetails</name>
+    <message>
+      <source>Strength</source>
+      <translation>शक्ति</translation>
+    </message>
+    <message>
+      <source>How it was matched</source>
+      <translation>मिलान कैसे हुआ</translation>
+    </message>
+    <message>
+      <source>From black (0) to white (1), the levels are {0:.3f} away from the reference on average, and {1:.3f} at most (at {2}).</source>
+      <translation>काले (0) से सफ़ेद (1) के पैमाने पर, स्तर संदर्भ से औसतन {0:.3f} और अधिकतम {1:.3f} ({2} पर) दूर हैं।</translation>
+    </message>
+    <message>
+      <source>One smooth curve cannot give an image more contrast than its own light has, so a faint image does not reach all levels of a strong one.</source>
+      <translation>एक अकेला सहज कर्व किसी छवि को उसके अपने प्रकाश में मौजूद कंट्रास्ट से अधिक नहीं दे सकता, इसलिए धुंधली छवि किसी मज़बूत छवि के सभी स्तरों तक नहीं पहुँचती।</translation>
+    </message>
+    <message>
+      <source>Level</source>
+      <translation>स्तर</translation>
+    </message>
+    <message>
+      <source>Before</source>
+      <translation>पहले</translation>
+    </message>
+    <message>
+      <source>Reference</source>
+      <translation>संदर्भ</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>परिणाम</translation>
+    </message>
+    <message>
+      <source>Difference</source>
+      <translation>अंतर</translation>
+    </message>
+    <message>
+      <source>Darkest 0.1%</source>
+      <translation>सबसे गहरा 0.1%</translation>
+    </message>
+    <message>
+      <source>Median</source>
+      <translation>माध्यिका</translation>
+    </message>
+    <message>
+      <source>Brightest 0.1%</source>
+      <translation>सबसे चमकीला 0.1%</translation>
+    </message>
+    <message>
+      <source>Black point {0:.6f}: {1:.2f}% of this image turns black, and {2:.2f}% of the reference is black.</source>
+      <translation>ब्लैक पॉइंट {0:.6f}: इस छवि का {1:.2f}% हिस्सा काला हो जाता है, और संदर्भ का {2:.2f}% हिस्सा काला है।</translation>
+    </message>
+    <message>
+      <source>The reference was cut hard at black, so the same share was cut here.</source>
+      <translation>संदर्भ में काले पर काफ़ी हिस्सा काटा गया था, इसलिए यहाँ भी उतना ही हिस्सा काटा गया।</translation>
+    </message>
+    <message>
+      <source>The reference was cut a little at black, and part of that was copied.</source>
+      <translation>संदर्भ में काले पर थोड़ा हिस्सा काटा गया था, और उसका कुछ भाग यहाँ भी अपनाया गया।</translation>
+    </message>
+    <message>
+      <source>It stays below the noise of the sky, so the sky is not cut.</source>
+      <translation>ब्लैक पॉइंट आकाश के नॉइज़ से नीचे रहता है, इसलिए आकाश नहीं कटता।</translation>
+    </message>
+    <message>
+      <source>Measured</source>
+      <translation>मापा गया</translation>
+    </message>
+    <message>
+      <source>Both images were read at nine levels. The 5% level, for example, is the brightness that 5% of the image stays below. Small blocks were compared instead of single pixels, so stars and noise hardly count.</source>
+      <translation>दोनों छवियों को नौ स्तरों पर पढ़ा गया। उदाहरण के लिए, 5% स्तर वह चमक है जिससे छवि का 5% हिस्सा नीचे रहता है। अलग-अलग पिक्सेल के बजाय छोटे ब्लॉकों की तुलना की गई, इसलिए तारों और नॉइज़ का असर न के बराबर है।</translation>
+    </message>
+    <message>
+      <source>The images have the same size, so the same places were compared.</source>
+      <translation>दोनों छवियों का आकार समान है, इसलिए एक ही जगहों की तुलना की गई।</translation>
+    </message>
+    <message>
+      <source>The images differ in size, so each was measured on its own.</source>
+      <translation>छवियों के आकार अलग हैं, इसलिए हर एक को अलग से मापा गया।</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>आकाश</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}) that is dark in both images.</source>
+      <translation>({2}, {3}) पर {0} × {1} पिक्सेल के एक क्षेत्र से लिया गया, जो दोनों छवियों में गहरा है।</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}), and from the reference's own darkest patch.</source>
+      <translation>({2}, {3}) पर {0} × {1} पिक्सेल के एक क्षेत्र से, और संदर्भ के अपने सबसे गहरे क्षेत्र से लिया गया।</translation>
+    </message>
+    <message>
+      <source>It came out at {0:.3f}; the reference has {1:.3f}. The sky counts four times as much as a level.</source>
+      <translation>आकाश {0:.3f} पर आया; संदर्भ में यह {1:.3f} है। मिलान में आकाश का भार एक स्तर से चार गुना होता है।</translation>
+    </message>
+    <message>
+      <source>Black point</source>
+      <translation>ब्लैक पॉइंट</translation>
+    </message>
+    <message>
+      <source>{0:,.0f}×. That is how much the faintest light just above the black point was brightened.</source>
+      <translation>{0:,.0f}×। ब्लैक पॉइंट के ठीक ऊपर का सबसे धुंधला प्रकाश इतने गुना चमकीला किया गया।</translation>
+    </message>
+    <message>
+      <source>Formula</source>
+      <translation>सूत्र</translation>
+    </message>
+  </context>
+  <context>
+    <name>PresetButtons</name>
+    <message>
+      <source>Save settings you like and they stay here as a button.</source>
+      <translation>अपनी पसंद की सेटिंग्स सहेजें, वे यहाँ एक बटन के रूप में बनी रहेंगी।</translation>
+    </message>
+    <message>
+      <source>+ Save…</source>
+      <translation>+ सहेजें…</translation>
+    </message>
+    <message>
+      <source>Saves the current settings as a preset with a name of your choice.</source>
+      <translation>वर्तमान सेटिंग्स को आपके चुने हुए नाम से प्रीसेट के रूप में सहेजता है।</translation>
+    </message>
+    <message>
+      <source>Replace with the current settings</source>
+      <translation>वर्तमान सेटिंग्स से बदलें</translation>
+    </message>
+    <message>
+      <source>Rename…</source>
+      <translation>नाम बदलें…</translation>
+    </message>
+    <message>
+      <source>Delete…</source>
+      <translation>हटाएँ…</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>नाम:</translation>
+    </message>
+    <message>
+      <source>Preset {0}</source>
+      <translation>प्रीसेट {0}</translation>
+    </message>
+    <message>
+      <source>Save preset</source>
+      <translation>प्रीसेट सहेजें</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'. Replace it?</source>
+      <translation>'{0}' नाम का प्रीसेट पहले से मौजूद है। उसे बदल दें?</translation>
+    </message>
+    <message>
+      <source>Rename preset</source>
+      <translation>प्रीसेट का नाम बदलें</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'.</source>
+      <translation>'{0}' नाम का प्रीसेट पहले से मौजूद है।</translation>
+    </message>
+    <message>
+      <source>Delete preset</source>
+      <translation>प्रीसेट हटाएँ</translation>
+    </message>
+    <message>
+      <source>Delete the preset '{0}'?</source>
+      <translation>प्रीसेट '{0}' हटाएँ?</translation>
+    </message>
+  </context>
+  <context>
+    <name>StretchCurvePlot</name>
+    <message>
+      <source>Each circle is a brightness level of the reference. On the line, this image matches it there. Above the line, the reference is brighter; below, it is darker.</source>
+      <translation>हर वृत्त संदर्भ का एक चमक स्तर है। वृत्त रेखा पर हो तो वहाँ यह छवि संदर्भ से मेल खाती है। रेखा के ऊपर हो तो संदर्भ अधिक चमकीला है; नीचे हो तो अधिक गहरा।</translation>
+    </message>
+    <message>
+      <source>the median</source>
+      <translation>माध्यिका</translation>
+    </message>
+    <message>
+      <source>median</source>
+      <translation>माध्यिका</translation>
+    </message>
+    <message>
+      <source>darkest</source>
+      <translation>सबसे गहरा</translation>
+    </message>
+    <message>
+      <source>brightest</source>
+      <translation>सबसे चमकीला</translation>
+    </message>
+    <message>
+      <source>After the stretch</source>
+      <translation>स्ट्रेच के बाद</translation>
+    </message>
+    <message>
+      <source>black</source>
+      <translation>काला</translation>
+    </message>
+    <message>
+      <source>Before the stretch, above the black point</source>
+      <translation>स्ट्रेच से पहले, ब्लैक पॉइंट से ऊपर</translation>
+    </message>
+    <message>
+      <source>this stretch</source>
+      <translation>यह स्ट्रेच</translation>
+    </message>
+    <message>
+      <source>the reference</source>
+      <translation>संदर्भ</translation>
+    </message>
+    <message>
+      <source>sky</source>
+      <translation>आकाश</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchReport</name>
+    <message>
+      <source>How it was matched</source>
+      <translation>मिलान कैसे हुआ</translation>
+    </message>
+    <message>
+      <source>Show all numbers…</source>
+      <translation>सभी मान दिखाएं…</translation>
+    </message>
+    <message>
+      <source>Opens a window with every level, where the sky was measured, how the black point was chosen, and the formula.</source>
+      <translation>एक विंडो खोलता है जिसमें हर स्तर, आकाश कहाँ मापा गया, ब्लैक पॉइंट कैसे चुना गया और सूत्र दिखाया जाता है।</translation>
+    </message>
+    <message>
+      <source>On average {0:.3f} away from the reference, at most {1:.3f} (at {2}), on a scale from 0 (black) to 1 (white).</source>
+      <translation>संदर्भ से औसतन {0:.3f} का अंतर, अधिकतम {1:.3f} ({2} पर), 0 (काला) से 1 (सफ़ेद) के पैमाने पर।</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepos</name>
+    <message>
+      <source>Paste the address of a script repository first.</source>
+      <translation>पहले किसी स्क्रिप्ट रिपॉज़िटरी का पता पेस्ट करें।</translation>
+    </message>
+    <message>
+      <source>{0} is not a .sri file.</source>
+      <translation>{0} कोई .sri फ़ाइल नहीं है।</translation>
+    </message>
+    <message>
+      <source>That is not a web address.</source>
+      <translation>यह वेब पता नहीं है।</translation>
+    </message>
+    <message>
+      <source>Could not read {0}: {1}</source>
+      <translation>{0} नहीं पढ़ा जा सका: {1}</translation>
+    </message>
+    <message>
+      <source>The address must start with https://</source>
+      <translation>पता https:// से शुरू होना चाहिए</translation>
+    </message>
+    <message>
+      <source>Nothing was found at {0}</source>
+      <translation>{0} पर कुछ नहीं मिला</translation>
+    </message>
+    <message>
+      <source>{0} answered with error {1}.</source>
+      <translation>{0} से त्रुटि {1} मिली।</translation>
+    </message>
+    <message>
+      <source>Could not reach {0}. Check your internet connection and the address.</source>
+      <translation>{0} तक नहीं पहुँचा जा सका। अपना इंटरनेट कनेक्शन और पता जाँचें।</translation>
+    </message>
+    <message>
+      <source>Only for {0}</source>
+      <translation>केवल {0} के लिए</translation>
+    </message>
+    <message>
+      <source>Needs SASpro {0} or newer</source>
+      <translation>SASpro {0} या उससे नया संस्करण चाहिए</translation>
+    </message>
+    <message>
+      <source>"{0}" must be a list of names</source>
+      <translation>"{0}" नामों की सूची होनी चाहिए</translation>
+    </message>
+    <message>
+      <source>the id must be 3 to 80 lowercase letters, digits, dots, dashes or underscores, such as yourname.scriptname</source>
+      <translation>आईडी में 3 से 80 वर्ण होने चाहिए: अंग्रेज़ी के छोटे अक्षर, अंक, बिंदु, डैश या अंडरस्कोर, जैसे yourname.scriptname</translation>
+    </message>
+    <message>
+      <source>the version must be numbers with dots, such as 1.0 or 1.4.2</source>
+      <translation>संस्करण में बिंदुओं से अलग की गई संख्याएँ होनी चाहिए, जैसे 1.0 या 1.4.2</translation>
+    </message>
+    <message>
+      <source>the path {0} is not allowed</source>
+      <translation>पथ {0} की अनुमति नहीं है</translation>
+    </message>
+    <message>
+      <source>the file name {0} is reserved</source>
+      <translation>फ़ाइल नाम {0} आरक्षित है</translation>
+    </message>
+    <message>
+      <source>{0} is a program or compiled file; a package holds Python and data files only</source>
+      <translation>{0} एक प्रोग्राम या कंपाइल की गई फ़ाइल है; पैकेज में केवल Python और डेटा फ़ाइलें हो सकती हैं</translation>
+    </message>
+    <message>
+      <source>a package entry is not a JSON object</source>
+      <translation>पैकेज की एक प्रविष्टि JSON ऑब्जेक्ट नहीं है</translation>
+    </message>
+    <message>
+      <source>"sha256" must be the zip's 64-character SHA-256</source>
+      <translation>"sha256" में zip का 64 वर्णों वाला SHA-256 होना चाहिए</translation>
+    </message>
+    <message>
+      <source>"size" must be the zip's size in bytes</source>
+      <translation>"size" में zip का आकार बाइट में होना चाहिए</translation>
+    </message>
+    <message>
+      <source>the zip is larger than {0} MB</source>
+      <translation>zip फ़ाइल {0} MB से बड़ी है</translation>
+    </message>
+    <message>
+      <source>"file" must be a file name or an https:// address</source>
+      <translation>"file" में फ़ाइल नाम या https:// वाला पता होना चाहिए</translation>
+    </message>
+    <message>
+      <source>"scripts" must name at least one .py file in the zip</source>
+      <translation>"scripts" में zip की कम से कम एक .py फ़ाइल का नाम होना चाहिए</translation>
+    </message>
+    <message>
+      <source>"scripts" must name .py files in the zip, not {0}</source>
+      <translation>"scripts" में zip की .py फ़ाइलों के नाम होने चाहिए, {0} नहीं</translation>
+    </message>
+    <message>
+      <source>"platforms" can hold windows, macos and linux</source>
+      <translation>"platforms" में windows, macos और linux हो सकते हैं</translation>
+    </message>
+    <message>
+      <source>"min_saspro" must be a SASpro version, such as 2.3.9</source>
+      <translation>"min_saspro" में SASpro का संस्करण होना चाहिए, जैसे 2.3.9</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file: it is not valid JSON (line {0}, column {1}).</source>
+      <translation>यह फ़ाइल SASpro रिपॉज़िटरी फ़ाइल नहीं है: यह मान्य JSON नहीं है (पंक्ति {0}, कॉलम {1})।</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file.</source>
+      <translation>यह फ़ाइल SASpro रिपॉज़िटरी फ़ाइल नहीं है।</translation>
+    </message>
+    <message>
+      <source>This repository was made for a newer SASpro. Update SASpro to use it.</source>
+      <translation>यह रिपॉज़िटरी SASpro के नए संस्करण के लिए बनाई गई है। इसका उपयोग करने के लिए SASpro अपडेट करें।</translation>
+    </message>
+    <message>
+      <source>the id is used twice</source>
+      <translation>आईडी का दो बार उपयोग हुआ है</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it (line {1}: {2})</source>
+      <translation>{0}: Python इसे पढ़ नहीं सकता (पंक्ति {1}: {2})</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it ({1})</source>
+      <translation>{0}: Python इसे पढ़ नहीं सकता ({1})</translation>
+    </message>
+    <message>
+      <source>{0} has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>{0} में run(ctx) फ़ंक्शन नहीं है, जिसे स्क्रिप्ट मेनू कॉल करता है</translation>
+    </message>
+    <message>
+      <source>The package is not a zip file.</source>
+      <translation>पैकेज zip फ़ाइल नहीं है।</translation>
+    </message>
+    <message>
+      <source>The package holds too much to unpack.</source>
+      <translation>अनपैक करने के लिए पैकेज में बहुत अधिक सामग्री है।</translation>
+    </message>
+    <message>
+      <source>The package was refused: {0}.</source>
+      <translation>पैकेज अस्वीकार किया गया: {0}।</translation>
+    </message>
+    <message>
+      <source>{0} is a link to another file</source>
+      <translation>{0} किसी दूसरी फ़ाइल का लिंक है</translation>
+    </message>
+    <message>
+      <source>it is password-protected</source>
+      <translation>यह पासवर्ड से सुरक्षित है</translation>
+    </message>
+    <message>
+      <source>{0} is in it twice</source>
+      <translation>{0} इसमें दो बार है</translation>
+    </message>
+    <message>
+      <source>The package can't be unpacked: {0}</source>
+      <translation>पैकेज को अनपैक नहीं किया जा सकता: {0}</translation>
+    </message>
+    <message>
+      <source>{0} is named in the .sri file but is not in the zip</source>
+      <translation>{0} का नाम .sri फ़ाइल में है, लेकिन वह zip में नहीं है</translation>
+    </message>
+    <message>
+      <source>{0} is stored with Git LFS, so its address holds a pointer and not the zip. Its creator needs to upload it as a normal file.</source>
+      <translation>{0} को Git LFS से संग्रहीत किया गया है, इसलिए इसके पते पर zip की जगह केवल एक पॉइंटर है। इसके निर्माता को इसे सामान्य फ़ाइल के रूप में अपलोड करना होगा।</translation>
+    </message>
+    <message>
+      <source>{0} is not the file the repository describes (its SHA-256 or size differs), so it was not installed. If the creator has just uploaded it, try again in ten minutes.</source>
+      <translation>{0} वह फ़ाइल नहीं है जिसका विवरण रिपॉज़िटरी में है (इसका SHA-256 या आकार अलग है), इसलिए इसे इंस्टॉल नहीं किया गया। अगर निर्माता ने इसे अभी-अभी अपलोड किया है, तो दस मिनट बाद फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+      <source>{0}: {1}.</source>
+      <translation>{0}: {1}।</translation>
+    </message>
+    <message>
+      <source>{0} is already installed from {1}.</source>
+      <translation>{0} पहले से ही {1} से इंस्टॉल है।</translation>
+    </message>
+    <message>
+      <source>{0} could not be written: {1}</source>
+      <translation>{0} को लिखा नहीं जा सका: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be removed: {1}</source>
+      <translation>{0} को हटाया नहीं जा सका: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be read: {1}</source>
+      <translation>{0} को पढ़ा नहीं जा सका: {1}</translation>
+    </message>
+    <message>
+      <source>a relative import (from . import ...)</source>
+      <translation>रिलेटिव इंपोर्ट (from . import ...)</translation>
+    </message>
+    <message>
+      <source>{0}, line {1}: "{2}" is a file in this package, so import it with {3}. Scripts by other people can have a file with the same name.</source>
+      <translation>{0}, पंक्ति {1}: "{2}" इसी पैकेज की एक फ़ाइल है, इसलिए इसे {3} से इंपोर्ट करें। दूसरे लोगों की स्क्रिप्ट में इसी नाम की फ़ाइल हो सकती है।</translation>
+    </message>
+    <message>
+      <source>{0} is there already but can't be read, so it was left alone. Fix or move it first.</source>
+      <translation>{0} पहले से मौजूद है, लेकिन उसे पढ़ा नहीं जा सकता, इसलिए उसे वैसे ही छोड़ दिया गया। पहले उसे ठीक करें या कहीं और ले जाएँ।</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} KB</source>
+      <translation>{0} KB</translation>
+    </message>
+    <message>
+      <source>Downloading {0} {1}…</source>
+      <translation>{0} {1} डाउनलोड हो रहा है…</translation>
+    </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>स्क्रिप्ट रिपॉज़िटरी</translation>
+    </message>
+    <message>
+      <source>{0} is installed, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} इंस्टॉल है, लेकिन SASpro इसे लोड नहीं कर सका। त्रुटि लॉग में है।</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include.</source>
+      <translation>इसके लिए {0} चाहिए, जो इस SASpro में शामिल नहीं है।</translation>
+    </message>
+    <message>
+      <source>Older Copy Found</source>
+      <translation>पुरानी कॉपी मिली</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder has its own copy of this script, {0}. With both, {1} is in the Scripts menu twice, and only the installed one gets updates.</source>
+      <translation>आपके स्क्रिप्ट फ़ोल्डर में इस स्क्रिप्ट की एक अलग कॉपी है, {0}। दोनों के रहने पर {1} स्क्रिप्ट मेनू में दो बार दिखती है, और अपडेट केवल इंस्टॉल की गई कॉपी को मिलते हैं।</translation>
+    </message>
+    <message>
+      <source>Move the Old Copy to the Trash</source>
+      <translation>पुरानी कॉपी को ट्रैश में ले जाएँ</translation>
+    </message>
+    <message>
+      <source>You can still get it back from there.</source>
+      <translation>आप इसे वहाँ से वापस ला सकते हैं।</translation>
+    </message>
+    <message>
+      <source>Keep Both</source>
+      <translation>दोनों रखें</translation>
+    </message>
+    <message>
+      <source>{0} could not be moved to the trash.</source>
+      <translation>{0} को ट्रैश में नहीं ले जाया जा सका।</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu now: {0}</source>
+      <translation>अब स्क्रिप्ट मेनू में: {0}</translation>
+    </message>
+    <message>
+      <source>Install {0} {1} by {2}?</source>
+      <translation>{0} {1} (लेखक: {2}) इंस्टॉल करें?</translation>
+    </message>
+    <message>
+      <source>Install {0} {1}?</source>
+      <translation>{0} {1} इंस्टॉल करें?</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Install scripts only from people you trust.</source>
+      <translation>स्क्रिप्ट एक Python प्रोग्राम है: SASpro इस कंप्यूटर पर जो कुछ भी कर सकता है, वह सब यह कर सकती है। केवल उन लोगों की स्क्रिप्ट इंस्टॉल करें जिन पर आप भरोसा करते हैं।</translation>
+    </message>
+    <message>
+      <source>It is installed already, from a different repository: {0}. Installing replaces that one, and updates then come from this repository.</source>
+      <translation>यह पहले से किसी दूसरी रिपॉज़िटरी से इंस्टॉल है: {0}। इंस्टॉल करने पर यह उसकी जगह ले लेगी, और आगे के अपडेट इस रिपॉज़िटरी से आएँगे।</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include, so it may not run.</source>
+      <translation>इसके लिए {0} चाहिए, जो इस SASpro में शामिल नहीं है, इसलिए हो सकता है कि यह न चले।</translation>
+    </message>
+    <message>
+      <source>Install Script</source>
+      <translation>स्क्रिप्ट इंस्टॉल करें</translation>
+    </message>
+    <message>
+      <source>Install Anyway</source>
+      <translation>फिर भी इंस्टॉल करें</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>इंस्टॉल करें</translation>
+    </message>
+    <message>
+      <source>Downloads {0} and adds it to the Scripts menu.</source>
+      <translation>इसे डाउनलोड करता है ({0}) और स्क्रिप्ट मेनू में जोड़ता है।</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>रद्द करें</translation>
+    </message>
+    <message>
+      <source>That repository is already in your list.</source>
+      <translation>यह रिपॉज़िटरी पहले से आपकी सूची में है।</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepositoriesDialog</name>
+    <message>
+      <source>Script Repositories</source>
+      <translation>स्क्रिप्ट रिपॉज़िटरी</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>इंस्टॉल करें</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>रद्द करें</translation>
+    </message>
+    <message>
+      <source>Install scripts straight from the people who write them. SASpro looks for new versions when it starts, and you decide when to update.</source>
+      <translation>स्क्रिप्ट सीधे उन्हें लिखने वाले लोगों से इंस्टॉल करें। SASpro शुरू होने पर नए संस्करण खोजता है, और कब अपडेट करना है यह आप तय करते हैं।</translation>
+    </message>
+    <message>
+      <source>Repository address, such as github.com/creator/scripts</source>
+      <translation>रिपॉज़िटरी का पता, जैसे github.com/creator/scripts</translation>
+    </message>
+    <message>
+      <source>Add Repository</source>
+      <translation>रिपॉज़िटरी जोड़ें</translation>
+    </message>
+    <message>
+      <source>Shows what the repository offers. Nothing is installed until you choose it.</source>
+      <translation>दिखाता है कि रिपॉज़िटरी में क्या-क्या है। जब तक आप न चुनें, कुछ भी इंस्टॉल नहीं होता।</translation>
+    </message>
+    <message>
+      <source>Script</source>
+      <translation>स्क्रिप्ट</translation>
+    </message>
+    <message>
+      <source>Version</source>
+      <translation>संस्करण</translation>
+    </message>
+    <message>
+      <source>Status</source>
+      <translation>स्थिति</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>हटाएँ</translation>
+    </message>
+    <message>
+      <source>Update All</source>
+      <translation>सभी अपडेट करें</translation>
+    </message>
+    <message>
+      <source>Check for Updates</source>
+      <translation>अपडेट के लिए जाँच करें</translation>
+    </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>स्क्रिप्ट प्रकाशित करें...</translation>
+    </message>
+    <message>
+      <source>For creators: make the zip and the .sri file for your own repository</source>
+      <translation>निर्माताओं के लिए: अपनी रिपॉज़िटरी के लिए zip और .sri फ़ाइल बनाएँ</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>बंद करें</translation>
+    </message>
+    <message>
+      <source>Updates available: {0}</source>
+      <translation>उपलब्ध अपडेट: {0}</translation>
+    </message>
+    <message>
+      <source>Your installed scripts are up to date.</source>
+      <translation>आपकी इंस्टॉल की गई स्क्रिप्ट अप-टू-डेट हैं।</translation>
+    </message>
+    <message>
+      <source>Reading the repositories…</source>
+      <translation>रिपॉज़िटरी पढ़ी जा रही हैं…</translation>
+    </message>
+    <message>
+      <source>Could not be read</source>
+      <translation>पढ़ी नहीं जा सकी</translation>
+    </message>
+    <message>
+      <source>Installed: {0}</source>
+      <translation>इंस्टॉल: {0}</translation>
+    </message>
+    <message>
+      <source>Installed from another repository</source>
+      <translation>दूसरी रिपॉज़िटरी से इंस्टॉल</translation>
+    </message>
+    <message>
+      <source>Update available (you have {0})</source>
+      <translation>अपडेट उपलब्ध (आपके पास {0} है)</translation>
+    </message>
+    <message>
+      <source>Not installed</source>
+      <translation>इंस्टॉल नहीं</translation>
+    </message>
+    <message>
+      <source>No repositories yet. Paste the address a script's creator gave you above and click Add Repository.</source>
+      <translation>अभी कोई रिपॉज़िटरी नहीं है। स्क्रिप्ट के निर्माता से मिला पता ऊपर पेस्ट करें और रिपॉज़िटरी जोड़ें पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>By {0}</source>
+      <translation>लेखक: {0}</translation>
+    </message>
+    <message>
+      <source>What changed in {0}</source>
+      <translation>{0} में क्या बदला</translation>
+    </message>
+    <message>
+      <source>Needs {0}, which this SASpro does not include.</source>
+      <translation>इसके लिए {0} चाहिए, जो इस SASpro में शामिल नहीं है।</translation>
+    </message>
+    <message>
+      <source>Uses PyTorch, which comes with hardware acceleration (Preferences &gt; Acceleration).</source>
+      <translation>PyTorch का उपयोग करती है, जो हार्डवेयर त्वरण के साथ आता है: वरीयताएँ &gt; त्वरण (Acceleration)।</translation>
+    </message>
+    <message>
+      <source>The repository no longer lists this script. It keeps working, without updates.</source>
+      <translation>यह स्क्रिप्ट अब रिपॉज़िटरी की सूची में नहीं है। यह काम करती रहेगी, लेकिन इसे अपडेट नहीं मिलेंगे।</translation>
+    </message>
+    <message>
+      <source>Left out, because its entry has a mistake: {0}</source>
+      <translation>छोड़ दिया गया, क्योंकि इसकी प्रविष्टि में गलती है: {0}</translation>
+    </message>
+    <message>
+      <source>Update</source>
+      <translation>अपडेट करें</translation>
+    </message>
+    <message>
+      <source>Remove Repository</source>
+      <translation>रिपॉज़िटरी हटाएँ</translation>
+    </message>
+    <message>
+      <source>Update All ({0})</source>
+      <translation>सभी अपडेट करें ({0})</translation>
+    </message>
+    <message>
+      <source>Paste the address of a script repository here.</source>
+      <translation>यहाँ किसी स्क्रिप्ट रिपॉज़िटरी का पता पेस्ट करें।</translation>
+    </message>
+    <message>
+      <source>The repository was not added.
+
+{0}</source>
+      <translation>रिपॉज़िटरी नहीं जोड़ी गई।
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Added {0}. Choose a script and click Install.</source>
+      <translation>{0} को जोड़ा गया। कोई स्क्रिप्ट चुनें और इंस्टॉल करें पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Downloading…</source>
+      <translation>डाउनलोड हो रहा है…</translation>
+    </message>
+    <message>
+      <source>These installed scripts came from this repository, and are removed with it: {0}.</source>
+      <translation>इंस्टॉल की गई ये स्क्रिप्ट इसी रिपॉज़िटरी से आई हैं और इसके साथ हट जाएँगी: {0}।</translation>
+    </message>
+    <message>
+      <source>Remove Repository and Scripts</source>
+      <translation>रिपॉज़िटरी और स्क्रिप्ट हटाएँ</translation>
+    </message>
+    <message>
+      <source>You can add the repository again later.</source>
+      <translation>आप बाद में रिपॉज़िटरी फिर से जोड़ सकते हैं।</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>रखें</translation>
+    </message>
+    <message>
+      <source>Remove {0} from SASpro?</source>
+      <translation>{0} को SASpro से हटाएँ?</translation>
+    </message>
+    <message>
+      <source>The script saved a file of its own ({0}), such as its settings.</source>
+      <translation>स्क्रिप्ट ने अपनी एक फ़ाइल सहेजी है ({0}), जैसे उसकी सेटिंग्स।</translation>
+    </message>
+    <message>
+      <source>The script saved {0} files of its own ({1}), such as settings or models.</source>
+      <translation>स्क्रिप्ट ने अपनी {0} फ़ाइलें सहेजी हैं ({1}), जैसे सेटिंग्स या मॉडल।</translation>
+    </message>
+    <message>
+      <source>Remove, Keep Its Files</source>
+      <translation>हटाएँ, इसकी फ़ाइलें रखें</translation>
+    </message>
+    <message>
+      <source>They are there again if you install the script again.</source>
+      <translation>स्क्रिप्ट फिर से इंस्टॉल करने पर ये वापस मिल जाएँगी।</translation>
+    </message>
+    <message>
+      <source>Remove Everything</source>
+      <translation>सब कुछ हटाएँ</translation>
+    </message>
+    <message>
+      <source>This can't be undone.</source>
+      <translation>इसे पूर्ववत नहीं किया जा सकता।</translation>
+    </message>
+    <message>
+      <source>Remove Script</source>
+      <translation>स्क्रिप्ट हटाएँ</translation>
+    </message>
+    <message>
+      <source>You can install it again from its repository.</source>
+      <translation>आप इसे इसकी रिपॉज़िटरी से फिर से इंस्टॉल कर सकते हैं।</translation>
+    </message>
+    <message>
+      <source>Copy</source>
+      <translation>कॉपी करें</translation>
+    </message>
+    <message>
+      <source>Copies the address, to give it to someone else.</source>
+      <translation>किसी और को देने के लिए पता कॉपी करता है।</translation>
+    </message>
+    <message>
+      <source>Edit</source>
+      <translation>संपादित करें</translation>
+    </message>
+    <message>
+      <source>For a repository that has moved to another address.</source>
+      <translation>ऐसी रिपॉज़िटरी के लिए जो किसी दूसरे पते पर चली गई है।</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>सहेजें</translation>
+    </message>
+    <message>
+      <source>Repository address:</source>
+      <translation>रिपॉज़िटरी का पता:</translation>
+    </message>
+    <message>
+      <source>Copied {0}</source>
+      <translation>कॉपी किया गया: {0}</translation>
+    </message>
+    <message>
+      <source>The address was not changed.
+
+{0}</source>
+      <translation>पता नहीं बदला गया।
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The address was changed. Updates for these scripts now come from it: {0}.</source>
+      <translation>पता बदल दिया गया। इन स्क्रिप्ट के अपडेट अब इसी पते से आएँगे: {0}।</translation>
+    </message>
+    <message>
+      <source>The address was changed.</source>
+      <translation>पता बदल दिया गया।</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptUpdatesDialog</name>
+    <message>
+      <source>Update All</source>
+      <translation>सभी अपडेट करें</translation>
+    </message>
+    <message>
+      <source>Script Updates</source>
+      <translation>स्क्रिप्ट अपडेट</translation>
+    </message>
+    <message>
+      <source>New versions of scripts you installed:</source>
+      <translation>आपकी इंस्टॉल की गई स्क्रिप्ट के नए संस्करण:</translation>
+    </message>
+    <message>
+      <source>{0}: {1} to {2}</source>
+      <translation>{0}: {1} से {2}</translation>
+    </message>
+    <message>
+      <source>Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>इन्हें कभी भी स्क्रिप्ट &gt; स्क्रिप्ट रिपॉज़िटरी में देखा जा सकता है।</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>बाद में</translation>
+    </message>
+    <message>
+      <source>Update {0} of {1}</source>
+      <translation>{1} में से {0} अपडेट करें</translation>
+    </message>
+  </context>
+  <context>
+    <name>PublishScriptsDialog</name>
+    <message>
+      <source>Close</source>
+      <translation>बंद करें</translation>
+    </message>
+    <message>
+      <source>Publish Scripts</source>
+      <translation>स्क्रिप्ट प्रकाशित करें</translation>
+    </message>
+    <message>
+      <source>Makes the two files that let people install your script and get your updates: a zip, and saspro.sri, which lists it. Put both in your GitHub repository, or on any https web site, and give people the address.</source>
+      <translation>वे दो फ़ाइलें बनाता है जिनसे लोग आपकी स्क्रिप्ट इंस्टॉल कर सकते हैं और आपके अपडेट पा सकते हैं: एक zip, और saspro.sri, जिसमें उसकी जानकारी होती है। दोनों को अपनी GitHub रिपॉज़िटरी में या किसी भी https वेबसाइट पर रखें, और लोगों को पता दें।</translation>
+    </message>
+    <message>
+      <source>1. Your script</source>
+      <translation>1. आपकी स्क्रिप्ट</translation>
+    </message>
+    <message>
+      <source>Choose Files...</source>
+      <translation>फ़ाइलें चुनें...</translation>
+    </message>
+    <message>
+      <source>Choose Folder...</source>
+      <translation>फ़ोल्डर चुनें...</translation>
+    </message>
+    <message>
+      <source>Everything in the folder goes in the zip, subfolders included.</source>
+      <translation>फ़ोल्डर की हर चीज़ zip में जाती है, सबफ़ोल्डर भी।</translation>
+    </message>
+    <message>
+      <source>Read Again</source>
+      <translation>फिर से पढ़ें</translation>
+    </message>
+    <message>
+      <source>Reads the files again after you change them.</source>
+      <translation>आपके बदलाव करने के बाद फ़ाइलों को फिर से पढ़ता है।</translation>
+    </message>
+    <message>
+      <source>File in the zip</source>
+      <translation>zip में फ़ाइल</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu</source>
+      <translation>स्क्रिप्ट मेनू में</translation>
+    </message>
+    <message>
+      <source>2. About this version</source>
+      <translation>2. इस संस्करण के बारे में</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>नाम:</translation>
+    </message>
+    <message>
+      <source>Version:</source>
+      <translation>संस्करण:</translation>
+    </message>
+    <message>
+      <source>People see this when the update is offered.</source>
+      <translation>अपडेट उपलब्ध होने पर लोगों को यह दिखता है।</translation>
+    </message>
+    <message>
+      <source>What changed:</source>
+      <translation>क्या बदला:</translation>
+    </message>
+    <message>
+      <source>What the script does, in a sentence or two.</source>
+      <translation>स्क्रिप्ट क्या करती है, एक-दो वाक्यों में।</translation>
+    </message>
+    <message>
+      <source>Description:</source>
+      <translation>विवरण:</translation>
+    </message>
+    <message>
+      <source>How SASpro knows an update belongs to this script. Never change it later.</source>
+      <translation>इसी से SASpro जानता है कि कोई अपडेट इस स्क्रिप्ट का है। बाद में इसे कभी न बदलें।</translation>
+    </message>
+    <message>
+      <source>Package id:</source>
+      <translation>पैकेज आईडी:</translation>
+    </message>
+    <message>
+      <source>The Python modules the script imports, filled in from your files. SASpro tells people before they install if theirs lacks one.</source>
+      <translation>वे Python मॉड्यूल जिन्हें स्क्रिप्ट इंपोर्ट करती है; ये आपकी फ़ाइलों से भरे गए हैं। अगर किसी के SASpro में इनमें से कोई मॉड्यूल नहीं है, तो SASpro उन्हें इंस्टॉल करने से पहले बता देता है।</translation>
+    </message>
+    <message>
+      <source>Python modules:</source>
+      <translation>Python मॉड्यूल:</translation>
+    </message>
+    <message>
+      <source>People with an older SASpro are not offered this version.</source>
+      <translation>जिनके पास इससे पुराना SASpro है, उन्हें यह संस्करण नहीं दिया जाता।</translation>
+    </message>
+    <message>
+      <source>Oldest SASpro version:</source>
+      <translation>सबसे पुराना SASpro संस्करण:</translation>
+    </message>
+    <message>
+      <source>Works on:</source>
+      <translation>इन पर चलती है:</translation>
+    </message>
+    <message>
+      <source>3. Your repository</source>
+      <translation>3. आपकी रिपॉज़िटरी</translation>
+    </message>
+    <message>
+      <source>The folder you upload from, such as your copy of the GitHub repository</source>
+      <translation>वह फ़ोल्डर जिससे आप अपलोड करते हैं, जैसे GitHub रिपॉज़िटरी की आपकी कॉपी</translation>
+    </message>
+    <message>
+      <source>Browse...</source>
+      <translation>ब्राउज़ करें...</translation>
+    </message>
+    <message>
+      <source>Folder:</source>
+      <translation>फ़ोल्डर:</translation>
+    </message>
+    <message>
+      <source>Such as Neven's Scripts</source>
+      <translation>जैसे Neven की स्क्रिप्ट</translation>
+    </message>
+    <message>
+      <source>Repository name:</source>
+      <translation>रिपॉज़िटरी का नाम:</translation>
+    </message>
+    <message>
+      <source>Your name:</source>
+      <translation>आपका नाम:</translation>
+    </message>
+    <message>
+      <source>https:// (optional)</source>
+      <translation>https:// (वैकल्पिक)</translation>
+    </message>
+    <message>
+      <source>Web page:</source>
+      <translation>वेब पेज:</translation>
+    </message>
+    <message>
+      <source>Create Files</source>
+      <translation>फ़ाइलें बनाएँ</translation>
+    </message>
+    <message>
+      <source>Choose Files</source>
+      <translation>फ़ाइलें चुनें</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Python स्क्रिप्ट (*.py)</translation>
+    </message>
+    <message>
+      <source>All files (*)</source>
+      <translation>सभी फ़ाइलें (*)</translation>
+    </message>
+    <message>
+      <source>Choose Folder</source>
+      <translation>फ़ोल्डर चुनें</translation>
+    </message>
+    <message>
+      <source>None of these files has a run(ctx) function, which is what the Scripts menu calls.</source>
+      <translation>इनमें से किसी भी फ़ाइल में run(ctx) फ़ंक्शन नहीं है, जिसे स्क्रिप्ट मेनू कॉल करता है।</translation>
+    </message>
+    <message>
+      <source>Your files import {0}, which SASpro does not include. If it is one of your own files, add it; if not, people without it can't run the script.</source>
+      <translation>आपकी फ़ाइलें {0} को इंपोर्ट करती हैं, जो SASpro में शामिल नहीं है। अगर यह आपकी अपनी फ़ाइल है, तो इसे जोड़ें; नहीं तो जिनके पास यह नहीं है, वे स्क्रिप्ट नहीं चला पाएँगे।</translation>
+    </message>
+    <message>
+      <source>In your repository now: {0}</source>
+      <translation>अभी आपकी रिपॉज़िटरी में: {0}</translation>
+    </message>
+    <message>
+      <source>Repository Folder</source>
+      <translation>रिपॉज़िटरी फ़ोल्डर</translation>
+    </message>
+    <message>
+      <source>Choose your script first.</source>
+      <translation>पहले अपनी स्क्रिप्ट चुनें।</translation>
+    </message>
+    <message>
+      <source>Tick at least one script for the Scripts menu.</source>
+      <translation>स्क्रिप्ट मेनू के लिए कम से कम एक स्क्रिप्ट पर टिक करें।</translation>
+    </message>
+    <message>
+      <source>Give the script a name.</source>
+      <translation>स्क्रिप्ट को एक नाम दें।</translation>
+    </message>
+    <message>
+      <source>Type a version, such as 1.0 or 1.4.2.</source>
+      <translation>संस्करण लिखें, जैसे 1.0 या 1.4.2।</translation>
+    </message>
+    <message>
+      <source>Type a SASpro version, such as {0}, or leave it empty.</source>
+      <translation>SASpro का संस्करण लिखें, जैसे {0}, या इसे खाली छोड़ दें।</translation>
+    </message>
+    <message>
+      <source>Tick at least one system.</source>
+      <translation>कम से कम एक सिस्टम पर टिक करें।</translation>
+    </message>
+    <message>
+      <source>Choose the folder to put the two files in.</source>
+      <translation>वह फ़ोल्डर चुनें जिसमें दोनों फ़ाइलें रखनी हैं।</translation>
+    </message>
+    <message>
+      <source>Give your repository a name. People see it in their list.</source>
+      <translation>अपनी रिपॉज़िटरी को एक नाम दें। लोगों को यह अपनी सूची में दिखता है।</translation>
+    </message>
+    <message>
+      <source>A web page must start with https://</source>
+      <translation>वेब पेज का पता https:// से शुरू होना चाहिए</translation>
+    </message>
+    <message>
+      <source>Your repository already has version {0}, and {1} is not newer. People are only offered an update when the version goes up.</source>
+      <translation>आपकी रिपॉज़िटरी में पहले से संस्करण {0} है, और {1} उससे नया नहीं है। लोगों को अपडेट तभी मिलता है जब संस्करण संख्या बढ़ती है।</translation>
+    </message>
+    <message>
+      <source>Replace It Anyway</source>
+      <translation>फिर भी ओवरराइट करें</translation>
+    </message>
+    <message>
+      <source>Only if you have not uploaded version {0} yet.</source>
+      <translation>केवल तभी, जब आपने संस्करण {0} अभी तक अपलोड नहीं किया है।</translation>
+    </message>
+    <message>
+      <source>Change the Version</source>
+      <translation>संस्करण बदलें</translation>
+    </message>
+    <message>
+      <source>The files were not made.
+
+{0}</source>
+      <translation>फ़ाइलें नहीं बनाई गईं।
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Made {0} and {1} in
+{2}
+
+Upload both to your repository. People who have the script are offered this version the next time SASpro starts. New people add your repository by its address, such as github.com/yourname/scripts.</source>
+      <translation>{0} और {1} यहाँ बनाई गईं:
+{2}
+
+दोनों को अपनी रिपॉज़िटरी में अपलोड करें। जिनके पास यह स्क्रिप्ट है, उन्हें अगली बार SASpro शुरू होने पर यह संस्करण मिलेगा। नए लोग आपकी रिपॉज़िटरी को उसके पते से जोड़ते हैं, जैसे github.com/yourname/scripts।</translation>
+    </message>
+    <message>
+      <source>Open Folder</source>
+      <translation>फ़ोल्डर खोलें</translation>
+    </message>
+    <message>
+      <source>Shows the two files to upload.</source>
+      <translation>अपलोड करने वाली दोनों फ़ाइलें दिखाता है।</translation>
+    </message>
+    <message>
+      <source>Test on This Computer</source>
+      <translation>इस कंप्यूटर पर जाँचें</translation>
+    </message>
+    <message>
+      <source>Installs the zip here, the way other people will get it.</source>
+      <translation>zip को यहाँ उसी तरह इंस्टॉल करता है जैसे वह दूसरे लोगों को मिलेगी।</translation>
     </message>
   </context>
 </TS>

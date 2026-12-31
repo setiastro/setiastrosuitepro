@@ -1392,11 +1392,17 @@ class CosmicClarityDialogPro(QDialog):
             "later with Add Stars."))
         ds.addWidget(self.chk_ds_stars, 2, 0, 1, 2)
 
+        from setiastro.saspro.remove_stars import protect_galaxies_tip
+        self.chk_ds_galaxies = QCheckBox(self.tr("Protect catalogued galaxies"))
+        self.chk_ds_galaxies.setChecked(True)
+        self.chk_ds_galaxies.setToolTip(protect_galaxies_tip())
+        ds.addWidget(self.chk_ds_galaxies, 3, 0, 1, 2)
+
         self.chk_ds_compat = QCheckBox(self.tr("GPU Compatibility Mode (slower, safer)"))
         self.chk_ds_compat.setToolTip(self.tr(
             "Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a "
             "run fails with a GPU or out-of-memory error."))
-        ds.addWidget(self.chk_ds_compat, 3, 0, 1, 2)
+        ds.addWidget(self.chk_ds_compat, 4, 0, 1, 2)
 
         ds.setColumnStretch(1, 1)
         left_col.addWidget(grp_ds)
@@ -1876,7 +1882,7 @@ class CosmicClarityDialogPro(QDialog):
                      + tuple(_s.valueChanged for _s in self._ai5_freq.values())):
             _sig.connect(self._save_ai5_settings)
         for _sig in (self.cmb_ds_mode.currentIndexChanged, self.cmb_ds_path.currentIndexChanged,
-                     self.chk_ds_stars.toggled, self.chk_ds_compat.toggled,
+                     self.chk_ds_stars.toggled, self.chk_ds_galaxies.toggled, self.chk_ds_compat.toggled,
                      self.cmb_ds_chunk.currentIndexChanged, self.cmb_ds_ov.currentIndexChanged,
                      self.cmb_ds_pad.currentIndexChanged):
             _sig.connect(self._save_darkstar_settings)
@@ -2179,7 +2185,7 @@ class CosmicClarityDialogPro(QDialog):
     def _load_darkstar_settings(self):
         from setiastro.saspro.remove_stars import _darkstar_saved_values
         v = _darkstar_saved_values()
-        widgets = (self.cmb_ds_mode, self.cmb_ds_path, self.chk_ds_stars, self.chk_ds_compat,
+        widgets = (self.cmb_ds_mode, self.cmb_ds_path, self.chk_ds_stars, self.chk_ds_galaxies, self.chk_ds_compat,
                    self.cmb_ds_chunk, self.cmb_ds_ov, self.cmb_ds_pad)
         for w in widgets:
             w.blockSignals(True)
@@ -2191,6 +2197,7 @@ class CosmicClarityDialogPro(QDialog):
             if i >= 0:
                 self.cmb_ds_path.setCurrentIndex(i)
             self.chk_ds_stars.setChecked(bool(v["show_extracted_stars"]))
+            self.chk_ds_galaxies.setChecked(bool(v["protect_galaxies"]))
             self.chk_ds_compat.setChecked(bool(v["compatibility_mode"]))
             i = self.cmb_ds_chunk.findData(int(v["chunk_size"]))
             if i >= 0:
@@ -2219,6 +2226,7 @@ class CosmicClarityDialogPro(QDialog):
             "edge_padding": int(self.cmb_ds_pad.currentData()),
             "compatibility_mode": self.chk_ds_compat.isChecked(),
             "ai5": self.ai_picker.is_ai5(),      # Cosmic Clarity 5's Dark Star models
+            "protect_galaxies": self.chk_ds_galaxies.isChecked(),
         }
 
     def _save_darkstar_settings(self, *_):
@@ -2236,6 +2244,7 @@ class CosmicClarityDialogPro(QDialog):
             "show_extracted_stars": bool(v["show_extracted_stars"]),
             "stride": int(v["chunk_size"]),
             "ai5": bool(v.get("ai5", False)),
+            "protect_galaxies": bool(v["protect_galaxies"]),
         }
 
     def _run_darkstar(self):

@@ -3,14 +3,13 @@ from __future__ import annotations
 import weakref
 from PyQt6.QtCore import QCoreApplication, Qt, QSize, QEvent
 from PyQt6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLabel, QDoubleSpinBox,
-    QCheckBox, QPushButton, QScrollArea, QWidget, QMessageBox, QSlider, QToolBar, QToolButton, QComboBox, QProgressBar, QApplication
+    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QDoubleSpinBox, QButtonGroup,
+    QCheckBox, QPushButton, QScrollArea, QWidget, QMessageBox, QSlider, QComboBox, QProgressBar, QApplication
 )
-from PyQt6.QtGui import QImage, QPixmap, QMouseEvent, QCursor, QIcon, QDrag
+from PyQt6.QtGui import QImage, QPixmap, QIcon
 import numpy as np
 from PyQt6 import sip
-from PyQt6.QtCore import QObject, QThread, pyqtSignal, pyqtSlot, Qt, QSize, QEvent, QTimer, QSettings, QByteArray, QMimeData, QPoint
-from PyQt6.QtWidgets import QProgressDialog, QApplication
+from PyQt6.QtCore import QObject, QThread, pyqtSignal, pyqtSlot, QTimer, QSettings, QByteArray
 from .doc_manager import ImageDocument
 from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
 # use your existing stretch code
@@ -26,9 +25,8 @@ from setiastro.saspro.memory_utils import same_pixels
 
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 from setiastro.saspro.luminancerecombine import LUMA_PROFILES
-from setiastro.saspro.shortcuts import PresetDragHandle, _pack_cmd_payload
+from setiastro.saspro.shortcuts import PresetDragHandle
 from setiastro.saspro.resources import statstretch_path
-from setiastro.saspro.dnd_mime import MIME_VIEWSTATE, MIME_CMD, MIME_MASK, MIME_ACTION
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Workers
@@ -230,13 +228,13 @@ class StatisticalStretchDialog(QDialog):
     """
     Non-destructive preview; Apply commits to the document image.
 
-    Auto-refresh pipeline (when enabled):
-      • Any control change → _fast_timer (150 ms) → downsampled preview
-      • Any control change → _full_timer  (800 ms) → full-res preview
-    """
+    Three cards at the top choose what is done (`_match_mode()`): "off" = the user's own
+    stretch, "background" = that and then the sky moved onto a reference's, "statistics" =
+    everything from the reference. Only the settings the chosen one uses are shown; with
+    "statistics" their place is taken by a report of what was measured and done.
 
-    # Maximum longest-side dimension used for the fast-preview downsample
-    _FAST_PREVIEW_MAX_DIM = 512
+    With auto-refresh on, any change starts _full_timer (800 ms), which runs the preview.
+    """
 
     # The match last applied in this session, as (mode, weak reference to the document):
     # the next filter's dialog opens with it while that view is still open. Not a saved
@@ -346,51 +344,54 @@ class StatisticalStretchDialog(QDialog):
         self.spin_target.setToolTip(target_tip)
         tr_lay.addWidget(self.spin_target)
 
-        # ── Match to reference ────────────────────────────────────────────
-        self.cmb_match = QComboBox()
-        self.cmb_match.addItem(self.tr("Off"), "off")
-        self.cmb_match.addItem(self.tr("Match background"), "background")
-        self.cmb_match.addItem(self.tr("Match statistics"), "statistics")
-        match_tip = self.tr(
-            "Stretches this image to sit next to another open view that is already stretched, for "
-            "example O III next to Ha.\n"
-            "Match background: stretches with your settings, then moves the sky exactly onto the "
-            "reference's sky. Highlights stay where your stretch put them.\n"
-            "Match statistics: the whole stretch is worked out so that dark, middle and bright "
-            "areas come out like the reference's. Your settings are not used."
-        )
-        self.cmb_match.setToolTip(match_tip)
+        # ── What to do: three picture cards ───────────────────────────────
+        from setiastro.saspro.mosaic_master_ui import ModeCardButton
+        from setiastro.saspro.resources import stretch_own_path, stretch_matchbg_path, stretch_matchref_path
+        from setiastro.saspro.widgets.settings_scroll import SettingsScroll
+        from setiastro.saspro.widgets.theme_colors import soft_text
+        from setiastro.saspro.stat_stretch_ui import (
+            MatchReport, PresetButtons, SettingsCard, number_box, primary_button)
+        self._mode_btns = {}
+        self._mode_group = QButtonGroup(self)
+        self._mode_group.setExclusive(True)
+        for mode, icon, title, line, tip in (
+            ("off", stretch_own_path, self.tr("Stretch"), self.tr("With your own settings"),
+             self.tr("Stretches the image with the settings below.")),
+            ("background", stretch_matchbg_path, self.tr("Stretch + Match Background"),
+             self.tr("Your settings, a reference's sky"),
+             self.tr("Stretches with your settings, then moves the sky exactly onto the sky of another open "
+                     "view, for example O III next to Ha. Highlights stay where your stretch put them.")),
+            ("statistics", stretch_matchref_path, self.tr("Match to Reference Image"),
+             self.tr("Everything from a reference"),
+             self.tr("Works the whole stretch out from another open view that is already stretched, so that "
+                     "dark, middle and bright areas come out like the reference's. Your settings are not used.")),
+        ):
+            b = ModeCardButton(icon, title, line, self)
+            b.setToolTip(tip)
+            self._mode_btns[mode] = b
+            self._mode_group.addButton(b)
+        self._mode_btns["off"].setChecked(True)
 
-        self.match_box = QWidget()
-        mb_lay = QVBoxLayout(self.match_box)
-        mb_lay.setContentsMargins(0, 0, 0, 0)
-        mb_lay.setSpacing(4)
-        ref_lay = QHBoxLayout()
-        ref_lay.setSpacing(6)
+        # ── The reference image ───────────────────────────────────────────
+        self.match_box = SettingsCard(self.tr("Reference image"))
         ref_tip = self.tr("The view to match. It should be stretched already; this tool never changes it.")
-        lbl_ref = QLabel(self.tr("Reference:"))
-        lbl_ref.setToolTip(ref_tip)
-        ref_lay.addWidget(lbl_ref)
+        self.match_box.title.setToolTip(ref_tip)
         self.cmb_match_ref = _ReferenceCombo()
         self.cmb_match_ref.setToolTip(ref_tip)
         self.cmb_match_ref.setPlaceholderText(self.tr("Choose a view"))
         self.cmb_match_ref.setSizeAdjustPolicy(
             QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.cmb_match_ref.setMinimumContentsLength(14)
-        ref_lay.addWidget(self.cmb_match_ref, 1)
-        mb_lay.addLayout(ref_lay)
-        self.lbl_match_hint = QLabel("")
+        self.match_box.body.addWidget(self.cmb_match_ref)
+        self.lbl_match_hint = soft_text(QLabel(""))
         self.lbl_match_hint.setWordWrap(True)
-        self.lbl_match_hint.setStyleSheet("color:#888;")
-        mb_lay.addWidget(self.lbl_match_hint)
+        self.match_box.body.addWidget(self.lbl_match_hint)
         self.lbl_match = QLabel("")
         self.lbl_match.setWordWrap(True)
         self.lbl_match.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
         self.lbl_match.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        # room for three lines, so the controls below hardly move when the text changes
-        self.lbl_match.setMinimumHeight(self.lbl_match.fontMetrics().lineSpacing() * 3 + 2)
-        mb_lay.addWidget(self.lbl_match)
-        self.match_box.setVisible(False)
+        self.match_box.body.addWidget(self.lbl_match)
+        self.report = MatchReport()
 
         # ── Auto-refresh toggle ───────────────────────────────────────────
         self.chk_auto_refresh = QCheckBox(self.tr("Auto-refresh preview"))
@@ -416,37 +417,22 @@ class StatisticalStretchDialog(QDialog):
         ))
 
         # ── Black point sigma ─────────────────────────────────────────────
-        self.row_bp = QWidget()
-        bp_lay = QHBoxLayout(self.row_bp)
-        bp_lay.setContentsMargins(0, 0, 0, 0)
-        bp_lay.setSpacing(8)
-        bp_lay.addWidget(QLabel(self.tr("Black point σ:")))
-
         self.sld_bp = QSlider(Qt.Orientation.Horizontal)
         self.sld_bp.setRange(50, 1000)
         self.sld_bp.setValue(500)
-        bp_lay.addWidget(self.sld_bp, 1)
-
-        self.lbl_bp = QLabel(f"{self.sld_bp.value()/100:.2f}")
-        bp_lay.addWidget(self.lbl_bp)
-
-        bp_tip = self.tr(
-            "Black point (σ) controls how aggressively the dark background is clipped.\n"
-            "Higher values clip more (darker background, more contrast), but can crush faint dust.\n"
-            "Lower values preserve faint background, but may leave the image gray.\n"
-            "Tip: start around 2.7–5.0 depending on gradient/noise."
-        )
-        self.row_bp.setToolTip(bp_tip)
-        self.sld_bp.setToolTip(bp_tip)
-        self.lbl_bp.setToolTip(bp_tip)
+        self.sld_bp.setToolTip(self.tr(
+            "How far below the background's middle the image is cut to black, in noise sigmas (σ).\n"
+            "Lower cuts more: darker background and more contrast, but faint dust can be lost.\n"
+            "Higher cuts less: faint background is kept, but the image can look gray.\n"
+            "Tip: start around 2.7–5.0 depending on gradient and noise."
+        ))
 
         # ── No black clipping ─────────────────────────────────────────────
-        self.chk_no_black_clip = QCheckBox(self.tr("No black clipping (Old Stat Stretch behavior)"))
+        self.chk_no_black_clip = QCheckBox(self.tr("No black clipping"))
         self.chk_no_black_clip.setChecked(False)
         self.chk_no_black_clip.setToolTip(self.tr(
-            "Disables black-point clipping.\n"
-            "Uses the image minimum as the black point (preserves faint background),\n"
-            "but the result may look flatter / hazier."
+            "Uses the darkest pixel as the black point, so nothing is cut to black (the old "
+            "Statistical Stretch behavior). Faint background is kept, but the image can look flat and hazy."
         ))
 
         # ── HDR compress ──────────────────────────────────────────────────
@@ -457,57 +443,22 @@ class StatisticalStretchDialog(QDialog):
             "Use lightly: high values can flatten the image and create star ringing."
         ))
 
-        self.hdr_row = QWidget()
-        hdr_lay = QVBoxLayout(self.hdr_row)
-        hdr_lay.setContentsMargins(0, 0, 0, 0)
-        hdr_lay.setSpacing(6)
-
-        row_a = QHBoxLayout()
-        row_a.setContentsMargins(0, 0, 0, 0)
-        row_a.setSpacing(8)
-        lbl_hdr_amt_name = QLabel(self.tr("Amount:"))
-        row_a.addWidget(lbl_hdr_amt_name)
         self.sld_hdr_amt = QSlider(Qt.Orientation.Horizontal)
         self.sld_hdr_amt.setRange(0, 100)
         self.sld_hdr_amt.setValue(15)
-        row_a.addWidget(self.sld_hdr_amt, 1)
-        self.lbl_hdr_amt = QLabel(f"{self.sld_hdr_amt.value()/100:.2f}")
-        row_a.addWidget(self.lbl_hdr_amt)
-        hdr_amt_tip = self.tr(
+        self.sld_hdr_amt.setToolTip(self.tr(
             "Compression strength (0–1).\n"
             "Start low (0.10–0.15). Too much can flatten the image and ring stars."
-        )
-        self.sld_hdr_amt.setToolTip(hdr_amt_tip)
-        lbl_hdr_amt_name.setToolTip(hdr_amt_tip)
-
-        row_k = QHBoxLayout()
-        row_k.setContentsMargins(0, 0, 0, 0)
-        row_k.setSpacing(8)
-        lbl_hdr_knee_name = QLabel(self.tr("Knee:"))
-        row_k.addWidget(lbl_hdr_knee_name)
+        ))
         self.sld_hdr_knee = QSlider(Qt.Orientation.Horizontal)
         self.sld_hdr_knee.setRange(10, 95)
         self.sld_hdr_knee.setValue(75)
-        row_k.addWidget(self.sld_hdr_knee, 1)
-        self.lbl_hdr_knee = QLabel(f"{self.sld_hdr_knee.value()/100:.2f}")
-        row_k.addWidget(self.lbl_hdr_knee)
-        hdr_knee_tip = self.tr(
+        self.sld_hdr_knee.setToolTip(self.tr(
             "Brightness where compression begins (0–1); pixels below it are not touched. "
             "It follows the target median + 0.10 until you drag it. Typical: target median + 0.10 to + 0.20."
-        )
-        self.sld_hdr_knee.setToolTip(hdr_knee_tip)
-        lbl_hdr_knee_name.setToolTip(hdr_knee_tip)
-
-        hdr_lay.addLayout(row_a)
-        hdr_lay.addLayout(row_k)
-        self.hdr_row.setEnabled(False)
+        ))
 
         # ── Luma-only ─────────────────────────────────────────────────────
-        self.luma_row = QWidget()
-        lr = QHBoxLayout(self.luma_row)
-        lr.setContentsMargins(0, 0, 0, 0)
-        lr.setSpacing(8)
-
         self.chk_luma_only = QCheckBox(self.tr("Luminance-only"))
         self.chk_luma_only.setChecked(False)
         self.chk_luma_only.setToolTip(self.tr(
@@ -529,35 +480,15 @@ class StatisticalStretchDialog(QDialog):
         keys.sort(key=lambda k: (_cat(k), k.lower()))
         self.cmb_luma.addItems(keys)
         self.cmb_luma.setCurrentText("rec709")
-        self.cmb_luma.setEnabled(False)
-
-        lr.addWidget(self.chk_luma_only)
-        lbl_luma_mode = QLabel(self.tr("Mode:"))
-        lbl_luma_mode.setToolTip(luma_mode_tip)
-        lr.addWidget(lbl_luma_mode)
-        lr.addWidget(self.cmb_luma, 1)
 
         # ── Luma blend ────────────────────────────────────────────────────
-        self.luma_blend_row = QWidget()
-        lbr = QHBoxLayout(self.luma_blend_row)
-        lbr.setContentsMargins(0, 0, 0, 0)
-        lbr.setSpacing(8)
-        lbr.addWidget(QLabel(self.tr("Luma blend:")))
         self.sld_luma_blend = QSlider(Qt.Orientation.Horizontal)
         self.sld_luma_blend.setRange(0, 100)
         self.sld_luma_blend.setValue(60)
-        lbr.addWidget(self.sld_luma_blend, 1)
-        self.lbl_luma_blend = QLabel(f"{self.sld_luma_blend.value()/100:.2f}")
-        lbr.addWidget(self.lbl_luma_blend)
-
-        tip = self.tr(
+        self.sld_luma_blend.setToolTip(self.tr(
             "Blend between a normal linked RGB stretch (0.00) and a luminance-only stretch (1.00).\n"
             "Use this to tame the saturation punch of luma-only."
-        )
-        self.luma_blend_row.setToolTip(tip)
-        self.sld_luma_blend.setToolTip(tip)
-        self.lbl_luma_blend.setToolTip(tip)
-        self.luma_blend_row.setEnabled(False)
+        ))
 
         # ── Curves boost ──────────────────────────────────────────────────
         self.chk_curves = QCheckBox(self.tr("Curves boost"))
@@ -567,21 +498,12 @@ class StatisticalStretchDialog(QDialog):
             "Black, the target median and white stay where they are."
         ))
 
-        self.curves_row = QWidget()
-        self.curves_row.setToolTip(self.tr(
-            "Strength of the S-curve (0–1). Higher = more contrast. Start around 0.20."
-        ))
-        cr_lay = QHBoxLayout(self.curves_row)
-        cr_lay.setContentsMargins(0, 0, 0, 0)
-        cr_lay.setSpacing(8)
-        cr_lay.addWidget(QLabel(self.tr("Strength:")))
         self.sld_curves = QSlider(Qt.Orientation.Horizontal)
         self.sld_curves.setRange(0, 100)
         self.sld_curves.setValue(20)
-        cr_lay.addWidget(self.sld_curves, 1)
-        self.lbl_curves_val = QLabel(f"{self.sld_curves.value()/100:.2f}")
-        cr_lay.addWidget(self.lbl_curves_val)
-        self.curves_row.setEnabled(False)
+        self.sld_curves.setToolTip(self.tr(
+            "Strength of the S-curve (0–1). Higher = more contrast. Start around 0.20."
+        ))
 
         # ──────────────────────────────────────────────────────────────────
         # Preview UI
@@ -606,10 +528,12 @@ class StatisticalStretchDialog(QDialog):
         )))
 
         # ── Buttons ───────────────────────────────────────────────────────
+        from setiastro.saspro.widgets.factory_reset import make_reset_button
         self.btn_preview = QPushButton(self.tr("Preview"))
-        self.btn_apply   = QPushButton(self.tr("Apply"))
-        self.btn_close   = QPushButton(self.tr("Close"))
-        self.btn_reset   = QPushButton(self.tr("Reset ⟳"))
+        self.btn_apply = primary_button(self.tr("Apply"))
+        self.btn_reset = make_reset_button(self)
+        for b in (self.btn_apply, self.btn_reset):
+            b.setAutoDefault(False)         # Enter in a number box must not apply or reset
 
         self.btn_preview.setToolTip(self.tr(
             "Shows the stretch in the preview on the right. The image is not changed until you click Apply."
@@ -619,18 +543,9 @@ class StatisticalStretchDialog(QDialog):
             "Undo brings it back."
         ))
 
-        self.btn_clipstats = QPushButton(self.tr("Clip stats"))
-        self.btn_clipstats.setToolTip(self.tr(
-            "Counts the pixels at or below the black point, which turn pure black. "
-            "It also updates on its own when you move Black point σ."
-        ))
-        self.lbl_clipstats = QLabel("")
+        self.lbl_clipstats = soft_text(QLabel(""))
         self.lbl_clipstats.setWordWrap(True)
         self.lbl_clipstats.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        self.lbl_clipstats.setMinimumHeight(38)
-        self.lbl_clipstats.setFrameShape(QLabel.Shape.StyledPanel)
-        self.lbl_clipstats.setFrameShadow(QLabel.Shadow.Sunken)
-        self.lbl_clipstats.setContentsMargins(6, 4, 6, 4)
 
         # ── Busy indicator ────────────────────────────────────────────────
         self.busy_row = QWidget()
@@ -638,95 +553,117 @@ class StatisticalStretchDialog(QDialog):
         br.setContentsMargins(0, 0, 0, 0)
         br.setSpacing(8)
         self.lbl_busy = QLabel(self.tr("Processing…"))
-        self.lbl_busy.setStyleSheet("color:#888;")
+        soft_text(self.lbl_busy)
         self.pbar_busy = QProgressBar()
         self.pbar_busy.setRange(0, 0)
         self.pbar_busy.setTextVisible(False)
         self.pbar_busy.setFixedHeight(10)
         br.addWidget(self.lbl_busy)
         br.addWidget(self.pbar_busy, 1)
+        keep = self.busy_row.sizePolicy()       # its room stays: nothing jumps when a preview runs
+        keep.setRetainSizeWhenHidden(True)
+        self.busy_row.setSizePolicy(keep)
         self.busy_row.setVisible(False)
-
-
 
         # ──────────────────────────────────────────────────────────────────
         # Layout
         # ──────────────────────────────────────────────────────────────────
-        form = QFormLayout()
-        form.addRow(self.tr("Match to reference:"), self.cmb_match)
-        _lbl_match = form.labelForField(self.cmb_match)
-        if _lbl_match is not None:
-            _lbl_match.setToolTip(match_tip)
-        form.addRow("", self.match_box)
-        form.addRow(self.tr("Target median:"), self.target_row)
-        _lbl_target = form.labelForField(self.target_row)
-        if _lbl_target is not None:
-            _lbl_target.setToolTip(target_tip)
-        form.addRow("", self.chk_auto_refresh)
-        form.addRow("", self.chk_linked)
-        form.addRow("", self.row_bp)
-        form.addRow("", self.chk_no_black_clip)
-        form.addRow("", self.chk_hdr)
-        form.addRow("", self.hdr_row)
-        form.addRow("", self.luma_row)
-        form.addRow("", self.luma_blend_row)
-        form.addRow("", self.chk_normalize)
-        form.addRow("", self.chk_curves)
-        form.addRow("", self.curves_row)
+        self._boxes = {}            # slider -> its number box
 
-        left = QVBoxLayout()
-        left.addLayout(form)
+        def _row(text, control, box=None, *, indent=0):
+            """label · control · number box, as one widget that can be shown and hidden"""
+            w = QWidget()
+            lay = QHBoxLayout(w)
+            lay.setContentsMargins(indent, 0, 0, 0)
+            lay.setSpacing(8)
+            lb = QLabel(text)
+            lb.setToolTip(control.toolTip())
+            lb.setMinimumWidth(92 - indent)
+            lay.addWidget(lb)
+            lay.addWidget(control, 1)
+            if box is not None:
+                lay.addWidget(box)
+            return w
 
-        btn_row = QHBoxLayout()
-        btn_row.addWidget(self.btn_preview)
-        btn_row.addWidget(self.btn_apply)
-        btn_row.addWidget(self.btn_clipstats)
-        btn_row.addStretch(1)
-        btn_row.addWidget(self.btn_reset)
-        btn_row.addStretch(1)
-        left.addLayout(btn_row)
+        def _slider_row(text, slider, **kw):
+            box = number_box(slider)
+            self._boxes[slider] = box
+            return _row(text, slider, box, **kw)
 
-        left.addWidget(self.lbl_clipstats)
-        # ── Parameter slots: Store / Recall ────────────────────────────────
-        self._param_slots: dict[int, dict] = {}
+        # Presets
+        self.sec_presets = SettingsCard(self.tr("Presets"))
+        self.presets = PresetButtons(
+            "stat_stretch/presets", self._own_settings, self._describe_settings, self,
+            older=self._stored_slots)
+        self.presets.chosen.connect(self._use_preset)
+        self.sec_presets.body.addWidget(self.presets.hint_label())
+        self.sec_presets.body.addWidget(self.presets)
 
-        slots_box = QVBoxLayout()
-        slots_box.setSpacing(4)
+        # Brightness
+        self.sec_tone = SettingsCard(self.tr("Brightness"))
+        _tr = _row(self.tr("Target median"), self.target_row)
+        _tr.layout().itemAt(0).widget().setToolTip(target_tip)
+        self.sec_tone.body.addWidget(_tr)
+        self.row_bp = _slider_row(self.tr("Black point σ"), self.sld_bp)
+        self.sec_tone.body.addWidget(self.row_bp)
+        self.sec_tone.body.addWidget(self.chk_no_black_clip)
+        self.sec_tone.body.addWidget(self.lbl_clipstats)
 
-        store_row = QHBoxLayout()
-        store_row.addWidget(QLabel(self.tr("Store Parameters:")))
-        self.btn_store_1 = QPushButton("1")
-        self.btn_store_2 = QPushButton("2")
-        self.btn_store_3 = QPushButton("3")
-        for i, b in enumerate((self.btn_store_1, self.btn_store_2, self.btn_store_3), start=1):
-            b.setFixedWidth(32)
-            b.setToolTip(self.tr(
-                "Saves all current settings in slot {0}; Recall {0} brings them back for quick A/B comparison."
-            ).format(i))
-            store_row.addWidget(b)
-        store_row.addStretch(1)
-        slots_box.addLayout(store_row)
+        # Color (shown for color images)
+        self.sec_color = SettingsCard(self.tr("Color"))
+        self.sec_color.body.addWidget(self.chk_linked)
+        self.sec_color.body.addWidget(self.chk_luma_only)
+        self.luma_box = QWidget()
+        lb_lay = QVBoxLayout(self.luma_box)
+        lb_lay.setContentsMargins(22, 0, 0, 0)
+        lb_lay.setSpacing(6)
+        lb_lay.addWidget(_row(self.tr("Mode"), self.cmb_luma, indent=0))
+        lb_lay.addWidget(_slider_row(self.tr("Blend"), self.sld_luma_blend))
+        self.sec_color.body.addWidget(self.luma_box)
 
-        recall_row = QHBoxLayout()
-        recall_row.addWidget(QLabel(self.tr("Recall Parameters:")))
-        self.btn_recall_1 = QPushButton("1")
-        self.btn_recall_2 = QPushButton("2")
-        self.btn_recall_3 = QPushButton("3")
-        for b in (self.btn_recall_1, self.btn_recall_2, self.btn_recall_3):
-            b.setFixedWidth(32)
-            b.setEnabled(False)  # disabled until something is stored in that slot
-            recall_row.addWidget(b)
-        recall_row.addStretch(1)
-        slots_box.addLayout(recall_row)
-        clear_row = QHBoxLayout()
-        self.btn_clear_slots = QPushButton(self.tr("Clear All Stored Parameters"))
-        clear_row.addWidget(self.btn_clear_slots)
-        clear_row.addStretch(1)
-        slots_box.addLayout(clear_row)
-        left.addLayout(slots_box)        
+        # Finishing touches
+        self.sec_finish = SettingsCard(self.tr("Finishing touches"))
+        self.sec_finish.body.addWidget(self.chk_hdr)
+        self.hdr_row = QWidget()
+        hdr_lay = QVBoxLayout(self.hdr_row)
+        hdr_lay.setContentsMargins(22, 0, 0, 0)
+        hdr_lay.setSpacing(6)
+        hdr_lay.addWidget(_slider_row(self.tr("Amount"), self.sld_hdr_amt))
+        hdr_lay.addWidget(_slider_row(self.tr("Knee"), self.sld_hdr_knee))
+        self.sec_finish.body.addWidget(self.hdr_row)
+        self.sec_finish.body.addWidget(self.chk_curves)
+        self.curves_row = _slider_row(self.tr("Strength"), self.sld_curves)
+        self.curves_row.layout().setContentsMargins(22, 0, 0, 0)
+        self.sec_finish.body.addWidget(self.curves_row)
+        self.sec_finish.body.addWidget(self.chk_normalize)
+
+        # The settings scroll when the window is too short; the buttons never leave it
+        contents = QWidget()
+        sec_lay = QVBoxLayout(contents)
+        sec_lay.setContentsMargins(0, 0, 4, 0)
+        sec_lay.setSpacing(8)
+        for sec in (self.match_box, self.sec_presets, self.sec_tone, self.sec_color, self.sec_finish, self.report):
+            sec_lay.addWidget(sec)
+        sec_lay.addStretch(1)
+        self.settings_scroll = SettingsScroll()
+        self.settings_scroll.setWidget(contents)
+
+        left_w = QWidget()
+        left = QVBoxLayout(left_w)
+        left.setContentsMargins(0, 0, 0, 0)
+        left.addWidget(self.settings_scroll, 1)
         left.addWidget(self.busy_row)
 
-        left.addStretch(1)
+        prev_row = QHBoxLayout()
+        prev_row.addWidget(self.chk_auto_refresh)
+        prev_row.addStretch(1)
+        prev_row.addWidget(self.btn_preview)
+        left.addLayout(prev_row)
+        btn_row = QHBoxLayout()
+        btn_row.addWidget(self.btn_reset)
+        btn_row.addStretch(1)
+        btn_row.addWidget(self.btn_apply)
+        left.addLayout(btn_row)
 
         # ── Drag-to-canvas grip (PI-style "new instance") ─────────────────
         drag_row = QHBoxLayout()
@@ -759,9 +696,21 @@ class StatisticalStretchDialog(QDialog):
         )
         right.addWidget(self.zoom_bar)
 
-        main_lay = QHBoxLayout(self)
-        main_lay.addLayout(left, 0)
-        main_lay.addLayout(right, 1)
+        cards = QHBoxLayout()
+        cards.setSpacing(8)
+        for b in self._mode_btns.values():
+            cards.addWidget(b, 1)
+        columns = QHBoxLayout()
+        columns.setSpacing(10)
+        columns.addWidget(left_w, 0)
+        columns.addLayout(right, 1)
+        main_lay = QVBoxLayout(self)
+        main_lay.setSpacing(10)
+        main_lay.addLayout(cards)
+        main_lay.addLayout(columns, 1)
+        # A fixed column: opening a sub-setting or a long view name must not resize the preview
+        left_w.setFixedWidth(max(410, contents.minimumSizeHint().width() + 20))
+        self.resize(self._first_size())
 
         # ──────────────────────────────────────────────────────────────────
         # Wiring
@@ -788,61 +737,31 @@ class StatisticalStretchDialog(QDialog):
 
         # Black point slider
         def _on_bp_changed(v: int):
-            self.lbl_bp.setText(f"{v/100:.2f}")
             self._schedule_clip_stats()
             self._on_any_control_changed()
 
         self.sld_bp.valueChanged.connect(_on_bp_changed)
 
-        # No-black-clip
-        def _on_no_black_clip_toggled(on: bool):
-            self.row_bp.setEnabled(not on)
-            self._schedule_clip_stats()
-            self._on_any_control_changed()
-
-        self.chk_no_black_clip.toggled.connect(_on_no_black_clip_toggled)
-        _on_no_black_clip_toggled(self.chk_no_black_clip.isChecked())
-
-        # Curves
-        self.chk_curves.toggled.connect(self.curves_row.setEnabled)
-        self.chk_curves.toggled.connect(lambda _: self._on_any_control_changed())
-        self.sld_curves.valueChanged.connect(lambda v: (
-            self.lbl_curves_val.setText(f"{v/100:.2f}"),
-            self._on_any_control_changed(),
-        ))
-
-        # HDR
-        self.chk_hdr.toggled.connect(self.hdr_row.setEnabled)
-        self.chk_hdr.toggled.connect(lambda _: self._on_any_control_changed())
-        self.sld_hdr_amt.valueChanged.connect(lambda v: (
-            self.lbl_hdr_amt.setText(f"{v/100:.2f}"),
-            self._on_any_control_changed(),
-        ))
-        self.sld_hdr_knee.valueChanged.connect(lambda v: (
-            self.lbl_hdr_knee.setText(f"{v/100:.2f}"),
-            self._on_any_control_changed(),
-        ))
-        self.sld_hdr_knee.sliderPressed.connect(lambda: setattr(self, "_hdr_knee_user_locked", True))
-
-        # Luma blend slider
-        self.sld_luma_blend.valueChanged.connect(lambda v: (
-            self.lbl_luma_blend.setText(f"{v/100:.2f}"),
-            self._on_any_control_changed(),
-        ))
-
-        # Checkboxes that affect output
-        self.chk_linked.toggled.connect(lambda _: self._on_any_control_changed())
-        self.chk_normalize.toggled.connect(lambda _: self._on_any_control_changed())
+        # Options that show, hide or grey out others
+        for chk in (self.chk_no_black_clip, self.chk_curves, self.chk_hdr, self.chk_luma_only):
+            chk.toggled.connect(lambda _on: (self._sync_match_controls(), self._on_any_control_changed()))
+        for chk in (self.chk_linked, self.chk_normalize):
+            chk.toggled.connect(lambda _on: self._on_any_control_changed())
+        for sld in (self.sld_curves, self.sld_hdr_amt, self.sld_hdr_knee, self.sld_luma_blend):
+            sld.valueChanged.connect(lambda _v: self._on_any_control_changed())
         self.cmb_luma.currentTextChanged.connect(lambda _: self._on_any_control_changed())
-
-
+        # The knee follows the target until the user moves it, by slider or by number
+        self.sld_hdr_knee.sliderPressed.connect(self._lock_knee)
+        self.sld_hdr_knee.actionTriggered.connect(self._lock_knee)
+        self._boxes[self.sld_hdr_knee].valueChanged.connect(self._lock_knee)
+        # What changes the black point: the count below it follows
+        for chk in (self.chk_no_black_clip, self.chk_linked, self.chk_luma_only):
+            chk.toggled.connect(lambda _on: self._schedule_clip_stats())
 
         # Main buttons
         self.btn_preview.clicked.connect(self._do_preview)
         self.btn_apply.clicked.connect(self._do_apply)
         self.btn_reset.clicked.connect(self._reset_defaults)
-        self.btn_close.clicked.connect(self.close)
-        self.btn_clipstats.clicked.connect(self._do_clip_stats)
 
         # ── Auto-refresh timers ───────────────────────────────────────────
 
@@ -872,17 +791,7 @@ class StatisticalStretchDialog(QDialog):
 
         self._schedule_clip_stats = _schedule_clip_stats
 
-        # Luma-only unified handler
-        def _on_luma_only_toggled(on: bool):
-            self.cmb_luma.setEnabled(on)
-            self.chk_linked.setEnabled(not on)
-            self.luma_blend_row.setEnabled(on)
-            self._schedule_clip_stats()
-            self._on_any_control_changed()
-
         self._load_settings()
-        self.chk_luma_only.toggled.connect(_on_luma_only_toggled)
-        _on_luma_only_toggled(self.chk_luma_only.isChecked())
 
         # Settings persistence
         self.spin_target.valueChanged.connect(self._save_settings)
@@ -902,17 +811,8 @@ class StatisticalStretchDialog(QDialog):
         self.chk_curves.toggled.connect(self._save_settings)
         self.sld_curves.valueChanged.connect(self._save_settings)
 
-        self.btn_store_1.clicked.connect(lambda: self._store_param_slot(1))
-        self.btn_store_2.clicked.connect(lambda: self._store_param_slot(2))
-        self.btn_store_3.clicked.connect(lambda: self._store_param_slot(3))
-        self.btn_recall_1.clicked.connect(lambda: self._recall_param_slot(1))
-        self.btn_recall_2.clicked.connect(lambda: self._recall_param_slot(2))
-        self.btn_recall_3.clicked.connect(lambda: self._recall_param_slot(3))
-        self.btn_clear_slots.clicked.connect(self._clear_all_param_slots)
-        self._load_param_slots()
-
         # Match to reference: the list follows the open views
-        self.cmb_match.currentIndexChanged.connect(self._on_match_mode_changed)
+        self._mode_group.buttonToggled.connect(lambda _b, on: self._on_match_mode_changed() if on else None)
         self.cmb_match_ref.currentIndexChanged.connect(self._on_match_ref_changed)
         self.cmb_match_ref.about_to_open.connect(self._refresh_match_refs)
         dm = getattr(self._main, "docman", None) or getattr(self._main, "doc_manager", None)
@@ -927,6 +827,7 @@ class StatisticalStretchDialog(QDialog):
         self._restore_last_match()
 
         self._suggest_hdr_knee_from_target()
+        self.presets.mark()
         self._populate_initial_preview()
         # If auto-refresh was saved as enabled, kick off an immediate preview
         if self.chk_auto_refresh.isChecked():
@@ -944,7 +845,13 @@ class StatisticalStretchDialog(QDialog):
     # Match to reference
     # ──────────────────────────────────────────────────────────────────────────
     def _match_mode(self) -> str:
-        return str(self.cmb_match.currentData() or "off")
+        return next((m for m, b in self._mode_btns.items() if b.isChecked()), "off")
+
+    def _check_mode(self, mode: str):
+        """Put the mode card down without announcing a change."""
+        self._mode_group.blockSignals(True)
+        self._mode_btns[mode].setChecked(True)
+        self._mode_group.blockSignals(False)
 
     def _match_ref_doc(self):
         """The chosen reference while it is an open view other than the target, else None."""
@@ -1032,16 +939,14 @@ class StatisticalStretchDialog(QDialog):
             self._on_any_control_changed()
 
     def _set_match(self, mode, name: str = ""):
-        """Set mode and reference from settings that name the view (a preset, a slot)."""
+        """Set mode and reference from settings that name the view (a shortcut's preset)."""
         from setiastro.saspro.luminancerecombine import _source_titles_of
         from setiastro.saspro.imageops.stretch_match import normalize_mode
         try:
             mode = normalize_mode(mode)
         except Exception:
             mode = "off"
-        self.cmb_match.blockSignals(True)
-        self.cmb_match.setCurrentIndex(max(0, self.cmb_match.findData(mode)))
-        self.cmb_match.blockSignals(False)
+        self._check_mode(mode)
         self._match_info, self._match_missing = None, ""
         if mode != "off":
             want = str(name or "").strip().lower()
@@ -1060,32 +965,30 @@ class StatisticalStretchDialog(QDialog):
         doc = last[1]() if last else None
         if doc is not None and any(d is doc for _t, d in open_reference_views(self._main, self.doc)):
             self._match_pick = last[1]
-            self.cmb_match.blockSignals(True)
-            self.cmb_match.setCurrentIndex(self.cmb_match.findData(last[0]))
-            self.cmb_match.blockSignals(False)
+            self._check_mode(last[0])
             self._refresh_match_refs()
         self._sync_match_controls()
 
     def _sync_match_controls(self):
-        """Grey out what the chosen match does not use, and say what it does use."""
+        """Show what the chosen mode uses, and nothing else."""
         mode = self._match_mode()
-        free = mode != "statistics"      # Match statistics works everything out itself ...
+        own = mode != "statistics"          # that one works everything out itself ...
         luma_on = self.chk_luma_only.isChecked()
         img = getattr(self.doc, "image", None)
         colour = img is not None and img.ndim == 3 and img.shape[2] >= 3
         self.match_box.setVisible(mode != "off")
-        self.target_row.setEnabled(free)
-        self.chk_no_black_clip.setEnabled(free)
-        self.row_bp.setEnabled(free and not self.chk_no_black_clip.isChecked())
-        self.chk_hdr.setEnabled(free)
-        self.hdr_row.setEnabled(free and self.chk_hdr.isChecked())
-        self.chk_curves.setEnabled(free)
-        self.curves_row.setEnabled(free and self.chk_curves.isChecked())
-        self.chk_normalize.setEnabled(free)
-        self.luma_row.setEnabled(free)
-        self.luma_blend_row.setEnabled(free and luma_on)
+        for w in (self.sec_presets, self.sec_tone, self.sec_finish, self.chk_luma_only):
+            w.setVisible(own)
+        self.report.setVisible(not own)
+        if own:
+            self.report.close_details()
+        self.row_bp.setEnabled(not self.chk_no_black_clip.isChecked())
+        self.hdr_row.setVisible(self.chk_hdr.isChecked())
+        self.curves_row.setVisible(self.chk_curves.isChecked())
+        self.sec_color.setVisible(colour)
+        self.luma_box.setVisible(own and luma_on)
         # ... but for a colour image Linked says whose colours to keep
-        self.chk_linked.setEnabled(not luma_on if free else colour)
+        self.chk_linked.setEnabled(not (own and luma_on))
         if not getattr(self, "_job_running", False):
             ready = mode == "off" or self._match_ref_doc() is not None
             self.btn_preview.setEnabled(ready)
@@ -1097,7 +1000,7 @@ class StatisticalStretchDialog(QDialog):
             self.lbl_match_hint.setText(self.tr(
                 "Everything comes from the reference. Linked channels keeps this image's own colors; "
                 "off matches each channel on its own.") if colour else self.tr(
-                "Everything comes from the reference, so the settings below are not used."))
+                "Everything comes from the reference, so there is nothing to set."))
         self._update_match_status()
 
     def _update_match_status(self):
@@ -1127,13 +1030,10 @@ class StatisticalStretchDialog(QDialog):
             if m["mode"] == "background":
                 text = self.tr("Sky: {0} after your stretch, moved to {1}. Reference: {2}.").format(
                     num(m["stretched_sky"]), num(m["result_sky"]), num(m["reference_sky"]))
-            else:
-                text = self.tr("Sky: {0}, reference: {1}. Median: {2:.3f}.").format(
-                    num(m["result_sky"]), num(m["reference_sky"]), m["result_median"])
-            if m["mode"] == "statistics" and max(
-                    a - b for a, b in zip(m["result_sky"], m["reference_sky"])) > 0.01:
-                text += " " + self.tr("The sky stays brighter than the reference's: any darker and its noise "
-                                      "would turn black. Match background puts it on the reference exactly.")
+            if m["mode"] == "statistics":       # the report has the numbers
+                if max(a - b for a, b in zip(m["result_sky"], m["reference_sky"])) > 0.01:
+                    text = self.tr("The sky stays brighter than the reference's: any darker and its noise would "
+                                   "turn black. Stretch + Match Background puts it on the reference exactly.")
             elif m["mode"] == "background" and any(
                     s > 0.08 + 2.0 * max(r, 0.0) for s, r in zip(m["stretched_sky"], m["reference_sky"])):
                 text += " " + self.tr("The sky came down a long way, which makes its noise stand out; "
@@ -1142,6 +1042,16 @@ class StatisticalStretchDialog(QDialog):
                 text += " " + self.tr("The sky was measured in a different place in each image.")
         self.lbl_match.setStyleSheet("color:#e0a030;" if warn else "")
         self.lbl_match.setText(text)
+        self.lbl_match.setVisible(bool(text))
+        if self._match_mode() == "statistics":
+            if m is not None:
+                self.report.set_match(m)
+            else:
+                self.report.set_waiting(
+                    self.tr("Waiting for a reference.") if self._match_ref_doc() is None else
+                    self.tr("The curve and the numbers come with the preview.")
+                    if self.chk_auto_refresh.isChecked() or getattr(self, "_job_running", False) else
+                    self.tr("Click Preview to see the curve and the numbers."))
 
     def _look(self, image, imgf=None):
         """(statistics, "linear" / "stretched" / "unsure") of an image, kept between previews."""
@@ -1174,6 +1084,7 @@ class StatisticalStretchDialog(QDialog):
         """Once, however the window goes: unhook from the DocManager, drop the statistics."""
         dm, self._match_dm = self._match_dm, None
         self._looks = []
+        self.report.close_details()
         if dm is not None:
             for sig in (dm.documentAdded, dm.documentRemoved):
                 try:
@@ -1181,287 +1092,100 @@ class StatisticalStretchDialog(QDialog):
                 except Exception:
                     pass
 
-    # ── Parameter slots ───────────────────────────────────────────────────────
+    # ── Presets ───────────────────────────────────────────────────────────────
 
-    _GOLD_STYLE = "QPushButton { color: #d4af37; font-weight: bold; }"
+    def _stored_slots(self) -> list:
+        """The settings kept with "Store Parameters 1-3" before presets had names."""
+        import json
+        try:
+            data = json.loads(QSettings().value("stat_stretch/param_slots", "", type=str) or "{}")
+            return [(self.tr("Stored {0}").format(k), {n: v for n, v in p.items() if not n.startswith("match_")})
+                    for k, p in sorted(data.items()) if isinstance(p, dict)]
+        except Exception:
+            return []
 
-    def _store_param_slot(self, slot: int):
-        """Snapshot every adjustable control into the given slot (1-3)."""
-        p = self._stretch_params()
-        self._param_slots[slot] = p
-        try:
-            btn = getattr(self, f"btn_recall_{slot}")
-            btn.setEnabled(True)
-            btn.setStyleSheet(self._GOLD_STYLE)
-            btn.setToolTip(self.tr("Recall: target={0:.3f}").format(p['target_median']))
-        except Exception:
-            pass
-        try:
-            store_btn = getattr(self, f"btn_store_{slot}")
-            store_btn.setStyleSheet(self._GOLD_STYLE)
-        except Exception:
-            pass
-        try:
-            self._save_param_slots()
-        except Exception:
-            pass
+    def _describe_settings(self, p: dict) -> str:
+        """A preset in one line, for its tooltip."""
+        out = [self.tr("Target median {0:.3f}").format(float(p.get("target_median", 0.25))),
+               self.tr("no black clipping") if p.get("no_black_clip") else
+               self.tr("black point {0:.2f} σ").format(float(p.get("blackpoint_sigma", 5.0)))]
+        if p.get("luma_only"):
+            out.append(self.tr("luminance-only ({0}, {1:.2f})").format(
+                p.get("luma_mode", "rec709"), float(p.get("luma_blend", 0.6))))
+        elif p.get("linked"):
+            out.append(self.tr("linked"))
+        if p.get("hdr_compress"):
+            out.append(self.tr("HDR {0:.2f}").format(float(p.get("hdr_amount", 0.15))))
+        if p.get("apply_curves"):
+            out.append(self.tr("curves {0:.2f}").format(float(p.get("curves_boost", 0.2))))
+        if p.get("normalize"):
+            out.append(self.tr("normalized"))
+        return ", ".join(out)
 
-    def _clear_all_param_slots(self):
-        """Clear all stored parameter slots and reset button styling."""
-        self._param_slots.clear()
-        for slot in (1, 2, 3):
-            try:
-                recall_btn = getattr(self, f"btn_recall_{slot}")
-                recall_btn.setEnabled(False)
-                recall_btn.setStyleSheet("")
-                recall_btn.setToolTip("")
-            except Exception:
-                pass
-            try:
-                store_btn = getattr(self, f"btn_store_{slot}")
-                store_btn.setStyleSheet("")
-            except Exception:
-                pass
+    def _use_preset(self, p: dict):
+        """A preset button: its settings, and a preview even with auto-refresh off, so two
+        presets can be compared click by click. The mode and the reference stay."""
+        self._push_settings(p)
+        self._save_settings()
+        self._schedule_clip_stats()
+        self._preview_pending = getattr(self, "_job_running", False)
+        self._full_timer.start(0 if not self._job_running else self._full_timer.interval())
+
+    def _push_settings(self, p: dict):
+        """Put a settings dict (the schema of _own_settings) into the controls, silently.
+        What it leaves out goes to the tool's default."""
+        controls = (
+            self.sld_target, self.spin_target, self.chk_linked, self.chk_normalize, self.sld_bp,
+            self.chk_no_black_clip, self.chk_hdr, self.sld_hdr_amt, self.sld_hdr_knee,
+            self.chk_luma_only, self.cmb_luma, self.sld_luma_blend, self.chk_curves, self.sld_curves,
+        )
+        for w in controls:
+            w.blockSignals(True)
         try:
-            self._save_param_slots()
-        except Exception:
-            pass
+            x100 = lambda key, default: int(round(float(p.get(key, default)) * 100))    # noqa: E731
+            target = float(p.get("target_median", 0.25))
+            self.spin_target.setValue(target)
+            self.sld_target.setValue(int(round(target * 1000)))
+            self.chk_linked.setChecked(bool(p.get("linked", False)))
+            self.chk_normalize.setChecked(bool(p.get("normalize", False)))
+            self.sld_bp.setValue(x100("blackpoint_sigma", 5.0))
+            self.chk_no_black_clip.setChecked(bool(p.get("no_black_clip", False)))
+            self.chk_hdr.setChecked(bool(p.get("hdr_compress", False)))
+            self.sld_hdr_amt.setValue(x100("hdr_amount", 0.15))
+            # a knee that is given stays; without one it is target + 0.10 and keeps following
+            # the target, as in a freshly opened window
+            self._hdr_knee_user_locked = "hdr_knee" in p
+            self.sld_hdr_knee.setValue(x100("hdr_knee", float(np.clip(target + 0.10, 0.10, 0.95))))
+            self.chk_luma_only.setChecked(bool(p.get("luma_only", False)))
+            luma_mode = str(p.get("luma_mode", "rec709"))
+            if self.cmb_luma.findText(luma_mode) >= 0:
+                self.cmb_luma.setCurrentText(luma_mode)
+            self.sld_luma_blend.setValue(x100("luma_blend", 0.6))
+            self.chk_curves.setChecked(bool(p.get("apply_curves", False)))
+            self.sld_curves.setValue(x100("curves_boost", 0.2))
+        finally:
+            for w in controls:
+                w.blockSignals(False)
+        for box in self._boxes.values():
+            box.follow()
+        self._sync_match_controls()
+        self.presets.mark()
 
     def seed_from_preset(self, p: dict | None) -> None:
         """
-        Public: load a preset dict (same schema as _stretch_params) into the
-        live controls, mirroring _recall_param_slot's widget-push logic exactly
-        — same blockSignals guards, the _hdr_knee_user_locked set (so a seeded
-        hdr_knee isn't overwritten by _suggest_hdr_knee_from_target), and the
-        dependent enable-state fixups.
-
-        Called by open_stat_stretch_with_preset() after construction so a
-        double-clicked shortcut opens the dialog seeded with its settings.
-        Divisor traps are handled here (widget = preset_value * scale), the
-        inverse of _stretch_params()'s value/scale on the way out.
+        Public: load a preset dict (the schema of _stretch_params), match included, into the
+        controls without saving it as the user's settings. Called after construction, so a
+        double-clicked shortcut opens the window with its settings.
         """
         if not p:
             return
-
-        widgets = [
-            self.sld_target, self.spin_target,
-            self.chk_linked, self.chk_normalize,
-            self.sld_bp, self.chk_no_black_clip,
-            self.chk_hdr, self.sld_hdr_amt, self.sld_hdr_knee,
-            self.chk_luma_only, self.cmb_luma, self.sld_luma_blend,
-            self.chk_curves, self.sld_curves,
-        ]
-        for w in widgets:
-            try:
-                w.blockSignals(True)
-            except Exception:
-                pass
-
-        try:
-            self._hdr_knee_user_locked = True  # seeded knee should stick exactly
-
-            target = float(p.get("target_median", 0.25))
-            self.spin_target.setValue(target)
-            self.sld_target.setValue(int(round(target * 1000)))
-
-            self.chk_linked.setChecked(bool(p.get("linked", False)))
-            self.chk_normalize.setChecked(bool(p.get("normalize", False)))
-
-            bp_sigma = float(p.get("blackpoint_sigma", 5.0))
-            self.sld_bp.setValue(int(round(bp_sigma * 100)))
-            self.lbl_bp.setText(f"{bp_sigma:.2f}")
-            self.chk_no_black_clip.setChecked(bool(p.get("no_black_clip", False)))
-
-            self.chk_hdr.setChecked(bool(p.get("hdr_compress", False)))
-            hdr_amt = float(p.get("hdr_amount", 0.15))
-            self.sld_hdr_amt.setValue(int(round(hdr_amt * 100)))
-            self.lbl_hdr_amt.setText(f"{hdr_amt:.2f}")
-            # no knee in the preset: the dialog's own default, target + 0.10, which
-            # then follows the target as in a freshly opened dialog
-            if "hdr_knee" in p:
-                hdr_knee = float(p["hdr_knee"])
-            else:
-                hdr_knee = float(np.clip(target + 0.10, 0.10, 0.95))
-                self._hdr_knee_user_locked = False
-            self.sld_hdr_knee.setValue(int(round(hdr_knee * 100)))
-            self.lbl_hdr_knee.setText(f"{hdr_knee:.2f}")
-
-            self.chk_luma_only.setChecked(bool(p.get("luma_only", False)))
-            luma_mode = str(p.get("luma_mode", "rec709"))
-            if self.cmb_luma.findText(luma_mode) >= 0:
-                self.cmb_luma.setCurrentText(luma_mode)
-            luma_blend = float(p.get("luma_blend", 0.6))
-            self.sld_luma_blend.setValue(int(round(luma_blend * 100)))
-            self.lbl_luma_blend.setText(f"{luma_blend:.2f}")
-
-            self.chk_curves.setChecked(bool(p.get("apply_curves", False)))
-            curves_boost = float(p.get("curves_boost", 0.2))
-            self.sld_curves.setValue(int(round(curves_boost * 100)))
-            self.lbl_curves_val.setText(f"{curves_boost:.2f}")
-        finally:
-            for w in widgets:
-                try:
-                    w.blockSignals(False)
-                except Exception:
-                    pass
-
         self._set_match(p.get("match_mode"), p.get("match_reference") or "")
-
-        # Re-apply dependent enable/disable states (same as _recall_param_slot tail)
-        try:
-            self.row_bp.setEnabled(not self.chk_no_black_clip.isChecked())
-        except Exception:
-            pass
-        try:
-            self.hdr_row.setEnabled(self.chk_hdr.isChecked())
-        except Exception:
-            pass
-        try:
-            self.curves_row.setEnabled(self.chk_curves.isChecked())
-        except Exception:
-            pass
-        try:
-            luma_on = self.chk_luma_only.isChecked()
-            self.cmb_luma.setEnabled(luma_on)
-            self.luma_blend_row.setEnabled(luma_on)
-            self.chk_linked.setEnabled(not luma_on)
-        except Exception:
-            pass
-        self._sync_match_controls()
-
+        self._push_settings(p)
         self._schedule_clip_stats()
-
-    def _recall_param_slot(self, slot: int):
-        """Restore all controls from the given slot and trigger a preview."""
-        p = self._param_slots.get(slot)
-        if not p:
-            return
-
-        widgets = [
-            self.sld_target, self.spin_target,
-            self.chk_linked, self.chk_normalize,
-            self.sld_bp, self.chk_no_black_clip,
-            self.chk_hdr, self.sld_hdr_amt, self.sld_hdr_knee,
-            self.chk_luma_only, self.cmb_luma, self.sld_luma_blend,
-            self.chk_curves, self.sld_curves,
-        ]
-        for w in widgets:
-            try:
-                w.blockSignals(True)
-            except Exception:
-                pass
-
-        try:
-            self._hdr_knee_user_locked = True  # recalled knee should stick exactly
-
-            target = float(p.get("target_median", 0.25))
-            self.spin_target.setValue(target)
-            self.sld_target.setValue(int(round(target * 1000)))
-
-            self.chk_linked.setChecked(bool(p.get("linked", False)))
-            self.chk_normalize.setChecked(bool(p.get("normalize", False)))
-
-            bp_sigma = float(p.get("blackpoint_sigma", 5.0))
-            self.sld_bp.setValue(int(round(bp_sigma * 100)))
-            self.lbl_bp.setText(f"{bp_sigma:.2f}")
-            self.chk_no_black_clip.setChecked(bool(p.get("no_black_clip", False)))
-
-            self.chk_hdr.setChecked(bool(p.get("hdr_compress", False)))
-            hdr_amt = float(p.get("hdr_amount", 0.15))
-            self.sld_hdr_amt.setValue(int(round(hdr_amt * 100)))
-            self.lbl_hdr_amt.setText(f"{hdr_amt:.2f}")
-            # no knee in the preset: the dialog's own default, target + 0.10, which
-            # then follows the target as in a freshly opened dialog
-            if "hdr_knee" in p:
-                hdr_knee = float(p["hdr_knee"])
-            else:
-                hdr_knee = float(np.clip(target + 0.10, 0.10, 0.95))
-                self._hdr_knee_user_locked = False
-            self.sld_hdr_knee.setValue(int(round(hdr_knee * 100)))
-            self.lbl_hdr_knee.setText(f"{hdr_knee:.2f}")
-
-            self.chk_luma_only.setChecked(bool(p.get("luma_only", False)))
-            luma_mode = str(p.get("luma_mode", "rec709"))
-            if self.cmb_luma.findText(luma_mode) >= 0:
-                self.cmb_luma.setCurrentText(luma_mode)
-            luma_blend = float(p.get("luma_blend", 0.6))
-            self.sld_luma_blend.setValue(int(round(luma_blend * 100)))
-            self.lbl_luma_blend.setText(f"{luma_blend:.2f}")
-
-            self.chk_curves.setChecked(bool(p.get("apply_curves", False)))
-            curves_boost = float(p.get("curves_boost", 0.2))
-            self.sld_curves.setValue(int(round(curves_boost * 100)))
-            self.lbl_curves_val.setText(f"{curves_boost:.2f}")
-        finally:
-            for w in widgets:
-                try:
-                    w.blockSignals(False)
-                except Exception:
-                    pass
-
-        self._set_match(p.get("match_mode"), p.get("match_reference") or "")
-
-        # Re-apply dependent enable/disable states
-        try:
-            self.row_bp.setEnabled(not self.chk_no_black_clip.isChecked())
-        except Exception:
-            pass
-        try:
-            self.hdr_row.setEnabled(self.chk_hdr.isChecked())
-        except Exception:
-            pass
-        try:
-            self.curves_row.setEnabled(self.chk_curves.isChecked())
-        except Exception:
-            pass
-        try:
-            luma_on = self.chk_luma_only.isChecked()
-            self.cmb_luma.setEnabled(luma_on)
-            self.luma_blend_row.setEnabled(luma_on)
-            self.chk_linked.setEnabled(not luma_on)
-        except Exception:
-            pass
-        self._sync_match_controls()
-
-        self._schedule_clip_stats()
-
-        # Always preview the recalled parameters immediately, regardless of
-        # auto-refresh state, so the user can A/B compare slots right away.
-        self._full_timer.start()
-
-    def _save_param_slots(self):
-        try:
-            s = QSettings()
-            import json
-            s.setValue("stat_stretch/param_slots", json.dumps(self._param_slots))
-        except Exception:
-            pass
-
-    def _load_param_slots(self):
-        try:
-            s = QSettings()
-            import json
-            raw = s.value("stat_stretch/param_slots", "", type=str)
-            if not raw:
-                return
-            data = json.loads(raw)
-            for k, v in data.items():
-                slot = int(k)
-                if slot in (1, 2, 3) and isinstance(v, dict):
-                    self._param_slots[slot] = v
-                    btn = getattr(self, f"btn_recall_{slot}", None)
-                    if btn is not None:
-                        btn.setEnabled(True)
-                        btn.setStyleSheet(self._GOLD_STYLE)
-                        btn.setToolTip(self.tr("Recall: target={0:.3f}").format(v.get('target_median', 0)))
-                    store_btn = getattr(self, f"btn_store_{slot}", None)
-                    if store_btn is not None:
-                        store_btn.setStyleSheet(self._GOLD_STYLE)
-        except Exception:
-            pass
 
     def _on_any_control_changed(self):
         """Called by every control that affects the stretched output."""
+        self.presets.mark()
         if not self.chk_auto_refresh.isChecked():
             return
         if getattr(self, "_job_running", False):
@@ -1481,6 +1205,9 @@ class StatisticalStretchDialog(QDialog):
     # Helpers
     # ──────────────────────────────────────────────────────────────────────────
 
+    def _lock_knee(self, *_):
+        self._hdr_knee_user_locked = True
+
     def _suggest_hdr_knee_from_target(self):
         if getattr(self, "_hdr_knee_user_locked", False):
             return
@@ -1489,7 +1216,9 @@ class StatisticalStretchDialog(QDialog):
         self.sld_hdr_knee.blockSignals(True)
         self.sld_hdr_knee.setValue(int(round(knee * 100)))
         self.sld_hdr_knee.blockSignals(False)
-        self.lbl_hdr_knee.setText(f"{knee:.2f}")
+        for box in self._boxes.values():
+            box.follow()
+        self.presets.mark()
 
     def _load_settings(self):
         s = QSettings()
@@ -1535,10 +1264,16 @@ class StatisticalStretchDialog(QDialog):
         s.setValue("stat_stretch/curves_enabled", self.chk_curves.isChecked())
         s.setValue("stat_stretch/curves_strength_x100", self.sld_curves.value())
 
+    def _first_size(self) -> QSize:
+        """The size of a window that was never resized: room for the settings, on this screen."""
+        scr = self.screen() or QApplication.primaryScreen()
+        room = scr.availableGeometry().size() if scr is not None else QSize(1366, 728)
+        return QSize(1240, 860).boundedTo(QSize(int(room.width() * 0.92), int(room.height() * 0.90)))
+
     def _restore_window_geometry(self):
         try:
             s = QSettings()
-            g = s.value("stat_stretch/window_geometry", None, type=QByteArray)
+            g = s.value("stat_stretch/window_geometry_v2", None, type=QByteArray)
             if g and isinstance(g, QByteArray) and not g.isEmpty():
                 self.restoreGeometry(g)
         except Exception:
@@ -1547,7 +1282,7 @@ class StatisticalStretchDialog(QDialog):
     def _save_window_geometry(self):
         try:
             s = QSettings()
-            s.setValue("stat_stretch/window_geometry", self.saveGeometry())
+            s.setValue("stat_stretch/window_geometry_v2", self.saveGeometry())
         except Exception:
             pass
 
@@ -1579,8 +1314,6 @@ class StatisticalStretchDialog(QDialog):
             self.btn_apply.setEnabled(enabled)
             if getattr(self, "btn_reset", None) is not None:
                 self.btn_reset.setEnabled(enabled)
-            if getattr(self, "btn_clipstats", None) is not None:
-                self.btn_clipstats.setEnabled(enabled)
             if enabled and self._match_mode() != "off" and self._match_ref_doc() is None:
                 self.btn_preview.setEnabled(False)      # nothing to match yet
                 self.btn_apply.setEnabled(False)
@@ -1591,85 +1324,8 @@ class StatisticalStretchDialog(QDialog):
         if getattr(self, "_job_running", False):
             return
 
-        DEFAULT_TARGET      = 0.25
-        DEFAULT_LINKED      = False
-        DEFAULT_NORMALIZE   = False
-        DEFAULT_BP_SLIDER   = 500
-        DEFAULT_NO_BLACK_CLIP = False
-        DEFAULT_HDR_ON      = False
-        DEFAULT_HDR_AMT     = 15
-        DEFAULT_HDR_KNEE    = 75
-        DEFAULT_LUMA_ONLY   = False
-        DEFAULT_LUMA_MODE   = "rec709"
-        DEFAULT_LUMA_BLEND  = 60
-        DEFAULT_CURVES_ON   = False
-        DEFAULT_CURVES_STRENGTH = 20
-
-        widgets = [
-            self.sld_target, self.spin_target,
-            self.chk_linked, self.chk_normalize,
-            self.sld_bp, self.chk_no_black_clip,
-            self.chk_hdr, self.sld_hdr_amt, self.sld_hdr_knee,
-            self.chk_luma_only, self.cmb_luma, self.sld_luma_blend,
-            self.chk_curves, self.sld_curves,
-        ]
-        for w in widgets:
-            try:
-                w.blockSignals(True)
-            except Exception:
-                pass
-
-        try:
-            self._hdr_knee_user_locked = False
-            self.spin_target.setValue(DEFAULT_TARGET)
-            self.sld_target.setValue(int(round(DEFAULT_TARGET * 1000)))
-            self.chk_linked.setChecked(DEFAULT_LINKED)
-            self.chk_normalize.setChecked(DEFAULT_NORMALIZE)
-            self.chk_no_black_clip.setChecked(DEFAULT_NO_BLACK_CLIP)
-            self.sld_bp.setValue(DEFAULT_BP_SLIDER)
-            self.lbl_bp.setText(f"{DEFAULT_BP_SLIDER/100:.2f}")
-            self.chk_hdr.setChecked(DEFAULT_HDR_ON)
-            self.sld_hdr_amt.setValue(DEFAULT_HDR_AMT)
-            self.lbl_hdr_amt.setText(f"{DEFAULT_HDR_AMT/100:.2f}")
-            self.sld_hdr_knee.setValue(DEFAULT_HDR_KNEE)
-            self.lbl_hdr_knee.setText(f"{DEFAULT_HDR_KNEE/100:.2f}")
-            self.chk_luma_only.setChecked(DEFAULT_LUMA_ONLY)
-            if DEFAULT_LUMA_MODE:
-                self.cmb_luma.setCurrentText(DEFAULT_LUMA_MODE)
-            self.sld_luma_blend.setValue(DEFAULT_LUMA_BLEND)
-            self.lbl_luma_blend.setText(f"{DEFAULT_LUMA_BLEND/100:.2f}")
-            self.chk_curves.setChecked(DEFAULT_CURVES_ON)
-            self.sld_curves.setValue(DEFAULT_CURVES_STRENGTH)
-            self.lbl_curves_val.setText(f"{DEFAULT_CURVES_STRENGTH/100:.2f}")
-        finally:
-            for w in widgets:
-                try:
-                    w.blockSignals(False)
-                except Exception:
-                    pass
-
-        try:
-            self.row_bp.setEnabled(not self.chk_no_black_clip.isChecked())
-        except Exception:
-            pass
-        try:
-            self.hdr_row.setEnabled(self.chk_hdr.isChecked())
-        except Exception:
-            pass
-        try:
-            self.curves_row.setEnabled(self.chk_curves.isChecked())
-        except Exception:
-            pass
-        try:
-            luma_on = self.chk_luma_only.isChecked()
-            self.cmb_luma.setEnabled(luma_on)
-            self.luma_blend_row.setEnabled(luma_on)
-            self.chk_linked.setEnabled(not luma_on)
-        except Exception:
-            pass
-
         self._set_match("off")
-        self._suggest_hdr_knee_from_target()
+        self._push_settings({})
         self._save_settings()
         self._populate_initial_preview()
         # That shows the unstretched source (near black for linear data); with
@@ -1696,9 +1352,9 @@ class StatisticalStretchDialog(QDialog):
 
     # ── Stretch ───────────────────────────────────────────────────────────────
 
-    def _stretch_params(self) -> dict:
-        """Collect current UI params into a dict for _run_stretch / _run_stretch_fast."""
-        p = dict(
+    def _own_settings(self) -> dict:
+        """The user's settings, without the match: what a preset keeps."""
+        return dict(
             target_median   = float(self.spin_target.value()),
             linked          = bool(self.chk_linked.isChecked()),
             normalize       = bool(self.chk_normalize.isChecked()),
@@ -1713,6 +1369,11 @@ class StatisticalStretchDialog(QDialog):
             luma_mode       = str(self.cmb_luma.currentText()),
             luma_blend      = float(self.sld_luma_blend.value()) / 100.0,
         )
+
+    def _stretch_params(self) -> dict:
+        """Everything a stretch needs: the settings and, if chosen, the match. What the grip,
+        shortcuts and the replay carry."""
+        p = self._own_settings()
         mode = self._match_mode()
         if mode != "off":
             p.update(match_mode=mode, match_reference=self.cmb_match_ref.currentText() or self._match_missing)
@@ -1752,28 +1413,16 @@ class StatisticalStretchDialog(QDialog):
             out = self._blend_with_mask(base, out, m)
         return out
 
-    def _run_stretch_fast(self) -> np.ndarray | None:
-        """Stretch on a downsampled image for quick auto-refresh preview."""
-        imgf = self._get_source_float_fast()
-        if imgf is None:
-            return None
-        p = self._stretch_params()
-        out = self._apply_stretch_to_array(imgf, p)
-        # No mask blending on fast preview (mask would need resizing too — skip for speed)
-        return out
-
     # ── Clip stats ────────────────────────────────────────────────────────────
 
-    def _clip_mode_label(self, imgf: np.ndarray) -> str:
-        if imgf.ndim == 2 or (imgf.ndim == 3 and imgf.shape[2] == 1):
-            return self.tr("Mono")
-        luma_only = bool(getattr(self, "chk_luma_only", None) and self.chk_luma_only.isChecked())
-        if luma_only:
-            return self.tr("Luma-only (L ≤ bp)")
-        linked = bool(getattr(self, "chk_linked", None) and self.chk_linked.isChecked())
-        if linked:
-            return self.tr("Linked (L ≤ bp)")
-        return self.tr("Unlinked (any channel ≤ bp)")
+    def _set_clip_line(self, text: str, detail: str = ""):
+        self.lbl_clipstats.setText(text)
+        self.lbl_clipstats.setToolTip(detail)
+
+    @staticmethod
+    def _percent(part: int, whole: int) -> str:
+        v = 100.0 * part / max(1, whole)
+        return "0" if part == 0 else "<0.01" if v < 0.01 else f"{v:.2f}"
 
     def _do_clip_stats(self):
         doc = self._target_doc()
@@ -1782,8 +1431,7 @@ class StatisticalStretchDialog(QDialog):
             self.lbl_clipstats.setText(self.tr(
                 "No image loaded. Open an image (File > Open), then click its window so it is the active image."))
             return
-        if self._match_mode() == "statistics":
-            self._show_match_clip_stats()
+        if self._match_mode() == "statistics":      # its black point is in the report
             return
         if thread_running(getattr(self, "_clip_thread", None)):
             self._clip_job_pending = True          # re-run with the latest settings
@@ -1800,26 +1448,12 @@ class StatisticalStretchDialog(QDialog):
         self._clip_thread = thr
         start_owned_thread(thr)
 
-    def _show_match_clip_stats(self):
-        """With Match statistics the black point is the solved one: shown with each preview."""
-        m = self._match_info
-        if m is None:
-            self.lbl_clipstats.setText(self.tr("The black point is worked out by the match. Its numbers come with the preview."))
-            return
-        bp = m["black_point"]
-        self.lbl_clipstats.setText(self.tr(
-            "Black point from the match: {0}. At or below it: {1:.2f}% of the values (black in the reference: {2:.2f}%).").format(
-            " / ".join(f"{v:.6f}" for v in bp), 100.0 * m["black_share"], 100.0 * m["reference_black_share"]))
-
     def _on_clip_stats_finished(self):
         if getattr(self, "_clip_job_pending", False):
             self._clip_job_pending = False
             self._do_clip_stats()
 
     def _on_clip_stats_done(self, res):
-        if self._match_mode() == "statistics":     # switched on while it ran
-            self._show_match_clip_stats()
-            return
         snap, nums = res
         if nums is None:
             self.lbl_clipstats.setText(self.tr(
@@ -1858,7 +1492,8 @@ class StatisticalStretchDialog(QDialog):
                     bp_text = self.tr(
                         "R min={0:.6f}, G min={1:.6f}, B min={2:.6f}"
                     ).format(float(bp3[0]), float(bp3[1]), float(bp3[2]))
-            self.lbl_clipstats.setText(
+            self._set_clip_line(
+                self.tr("Nothing is cut to black."),
                 self.tr("Black clipping disabled ({0}). Threshold={1}: "
                         "{2:,}/{3:,} pixels ({4:.4f}%)").format(
                             mode_lbl, bp_text, clipped_count, total, pct) + masked_note
@@ -1871,7 +1506,8 @@ class StatisticalStretchDialog(QDialog):
         else:
             bp_disp = f"{float(bp):.6f}"
 
-        self.lbl_clipstats.setText(
+        self._set_clip_line(
+            self.tr("{0}% of the pixels turn black.").format(self._percent(clipped_count, total)),
             self.tr("Black clip ({0}) @ {1}: "
                     "{2:,}/{3:,} pixels ({4:.4f}%)").format(
                         mode_lbl, bp_disp, clipped_count, total, pct) + masked_note
@@ -2093,9 +1729,9 @@ class StatisticalStretchDialog(QDialog):
             return
         self.doc = doc
         if self._match_mode() != "off":
-            self._refresh_match_refs()      # the active view is never its own reference
             self._match_info = None
-            self._update_match_status()
+            self._refresh_match_refs()      # the active view is never its own reference
+        self._sync_match_controls()         # a colour image has settings a mono one has not
         self._populate_initial_preview()
         try:
             self._schedule_clip_stats()
@@ -2214,8 +1850,6 @@ class StatisticalStretchDialog(QDialog):
                 if self._job_match is not None and self._match_mode() == self._job_match["mode"]:
                     self._match_info = self._match_solved
                     self._update_match_status()
-                    if self._job_match["mode"] == "statistics":
-                        self._show_match_clip_stats()
                 return
 
             self._apply_out_to_doc(out)
@@ -2378,7 +2012,6 @@ def open_stat_stretch_with_preset(main_window, preset: dict | None = None):
         dlg.setWindowIcon(QIcon(statstretch_path))
     except Exception:
         pass
-    dlg.resize(980, 620)
     try:
         dlg.seed_from_preset(preset or {})
     except Exception:

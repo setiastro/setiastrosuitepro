@@ -89,7 +89,7 @@ def _iter_header_items(hdr):
 # Embedded metadata (sidecar) for non-FITS/XISF formats
 # ---------------------------------------------------------------------
 # FITS and XISF preserve the full header/keyword set natively. For TIFF,
-# PNG, JPEG and WebP we serialize the same fits.Header we already carry
+# PNG, JPEG, WebP and JPEG XL we serialize the same fits.Header we already carry
 # internally (image_manager's ``original_header``) into that container's
 # text-metadata slot, so OBJECT/EXPTIME/FILTER/DATE-OBS/WCS/HISTORY survive
 # an export and are read back on the next load. Structural cards
@@ -106,6 +106,15 @@ _FITS_STRUCTURAL_KEYS = {
     "NAXIS", "NAXIS1", "NAXIS2", "NAXIS3", "NAXIS4",
     "BSCALE", "BZERO", "END",
 }
+
+# A JPEG holds the sidecar in one comment segment, which tops out near 64 KB.
+_JPEG_COMMENT_MAX = 65500
+
+# Whole keywords, not prefixes: PixInsight's PSF* cards are not WCS.
+_WCS_CARD_RE = re.compile(
+    r"^(?:(?:CTYPE|CUNIT|CDELT|CRPIX|CRVAL|CROTA)\d+[A-Z]?|(?:PC|CD|PV|PS)\d+_\d+[A-Z]?|"
+    r"(?:A|B|AP|BP)_(?:\d+_\d+|ORDER|DMAX)|WCSAXES|WCSNAME|LONPOLE|LATPOLE|"
+    r"RADESYS|RADECSYS|EQUINOX)$")
 
 
 def _header_for_sidecar(original_header) -> Optional[fits.Header]:
@@ -134,18 +143,71 @@ def _header_for_sidecar(original_header) -> Optional[fits.Header]:
     return hdr if len(hdr) else None
 
 
-def encode_metadata_sidecar(original_header) -> Optional[str]:
-    """Serialize a fits.Header into a compact JSON envelope for embedding."""
+def _sidecar_text(hdr: fits.Header) -> str:
+    return json.dumps({
+        "format":      _SASPRO_META_MAGIC,
+        "version":     _SASPRO_META_VERSION,
+        "fits_header": hdr.tostring(sep="\n", endcard=False, padding=False),
+    }, ensure_ascii=False)
+
+
+def _trim_header_to_fit(hdr: fits.Header, max_bytes: int) -> fits.Header:
+    """
+    The header cut down so its sidecar text fits in `max_bytes`: the WCS goes
+    in first, then every other keyword, then as many of the newest HISTORY /
+    COMMENT lines as there is room for. Kept cards stay in their order.
+    """
+    def cost(card):
+        return len(json.dumps(str(card) + "\n", ensure_ascii=False).encode("utf-8")) - 2
+
+    cards = list(hdr.cards)
+    commentary = [i for i, c in enumerate(cards) if c.keyword in ("HISTORY", "COMMENT", "")]
+    wcs = [i for i, c in enumerate(cards) if _WCS_CARD_RE.match(c.keyword)]
+    rest = sorted(set(range(len(cards))) - set(commentary) - set(wcs))
+
+    def note(n):
+        return fits.Card("HISTORY", f"SASpro: {n} older header lines left out (JPEG size limit)")
+
+    room = max_bytes - len(_sidecar_text(fits.Header()).encode("utf-8")) - cost(note(len(cards)))
+    keep = set()
+    for i in wcs + rest:
+        n = cost(cards[i])
+        if n <= room:
+            keep.add(i)
+            room -= n
+    newest = len(commentary)                     # commentary[newest:] is kept
+    while newest and cost(cards[commentary[newest - 1]]) <= room:
+        newest -= 1
+        room -= cost(cards[commentary[newest]])
+
+    dropped = len(wcs) + len(rest) - len(keep)
+    print(f"[metadata] Header too large for this format: left out the {newest} oldest "
+          f"HISTORY / COMMENT lines" + (f" and {dropped} other cards" if dropped else "")
+          + ("; the WCS is kept." if wcs else "."))
+    keep.update(commentary[newest:])
+    out = []
+    for i, c in enumerate(cards):
+        if newest and i == commentary[newest - 1]:
+            out.append(note(newest))             # where the missing lines ended
+        if i in keep:
+            out.append(c)
+    return fits.Header(out)
+
+
+def encode_metadata_sidecar(original_header, max_bytes: Optional[int] = None) -> Optional[str]:
+    """Serialize a fits.Header into a compact JSON envelope for embedding.
+
+    max_bytes: the most the container can hold. A larger header is trimmed to
+    fit (see _trim_header_to_fit) instead of being lost.
+    """
     hdr = _header_for_sidecar(original_header)
     if hdr is None:
         return None
     try:
-        payload = {
-            "format":      _SASPRO_META_MAGIC,
-            "version":     _SASPRO_META_VERSION,
-            "fits_header": hdr.tostring(sep="\n", endcard=False, padding=False),
-        }
-        return json.dumps(payload, ensure_ascii=False)
+        text = _sidecar_text(hdr)
+        if max_bytes is not None and len(text.encode("utf-8")) > max_bytes:
+            text = _sidecar_text(_trim_header_to_fit(hdr, max_bytes))
+        return text
     except Exception as e:
         print(f"[metadata] Failed to encode embedded metadata: {e}")
         return None
@@ -180,7 +242,7 @@ def decode_metadata_sidecar(text) -> Optional[fits.Header]:
 
 
 def read_embedded_metadata_header(filename) -> Optional[fits.Header]:
-    """Extract an embedded SASpro header from a TIFF/PNG/JPEG/WebP file, if present."""
+    """Extract an embedded SASpro header from a TIFF/PNG/JPEG/WebP/JPEG XL file, if present."""
     ext = filename.lower()
     text = None
     try:
@@ -197,9 +259,12 @@ def read_embedded_metadata_header(filename) -> Optional[fits.Header]:
             with Image.open(filename) as im:
                 text = (im.info or {}).get("comment")
         elif ext.endswith(".webp"):
+            from setiastro.saspro.imageops.jxl_io import read_xmp_packet
             with Image.open(filename) as im:
-                info = im.info or {}
-                text = info.get("xmp") or info.get("comment")
+                text = read_xmp_packet((im.info or {}).get("xmp"))
+        elif ext.endswith(".jxl"):
+            from setiastro.saspro.imageops.jxl_io import read_jxl_metadata
+            text = read_jxl_metadata(filename)
     except Exception as e:
         print(f"[metadata] Could not read embedded metadata from {filename}: {e}")
         return None
@@ -3158,6 +3223,14 @@ def load_image(filename, max_retries=3, wait_seconds=3, return_metadata: bool = 
 
                 image = arr.astype(np.float32) / 255.0                
 
+            elif filename.lower().endswith('.jxl'):
+                print(f"Loading JPEG XL file: {filename}")
+                from setiastro.saspro.imageops.jxl_io import load_jxl
+                if original_header is None:
+                    original_header = read_embedded_metadata_header(filename)
+                image, bit_depth, is_mono = load_jxl(filename)
+                image = _finalize_loaded_image(image)
+
             elif filename.lower().endswith('.psd'):
                 # Photoshop (.psd) — read-only. SASpro has no PSD export path,
                 # so this branch only lives in load_image; see file_utils.py's
@@ -4578,10 +4651,10 @@ def save_image(img_array,
             if _jpg_icc is not None:
                 _jpg_kwargs["icc_profile"] = _jpg_icc   # PIL uses icc_profile (underscore)
             if export_opts.get("embed_metadata", True):
-                _meta_text = encode_metadata_sidecar(original_header)
+                _meta_text = encode_metadata_sidecar(original_header, _JPEG_COMMENT_MAX)
                 if _meta_text:
                     _mb = _meta_text.encode("utf-8")
-                    if len(_mb) <= 65500:   # JPEG COM marker caps at ~64 KB
+                    if len(_mb) <= _JPEG_COMMENT_MAX:
                         _jpg_kwargs["comment"] = _mb
                     else:
                         print(f"[metadata] JPEG comment too large ({len(_mb)} bytes); skipping.")
@@ -4614,24 +4687,6 @@ def save_image(img_array,
             icc = (_export_icc_profile_bytes(export_opts.get("icc_color_space", "P3"))
                    if export_opts.get("embed_icc", True) else None)
 
-            _webp_meta_kwargs = {}
-            if export_opts.get("embed_metadata", True):
-                _meta_text = encode_metadata_sidecar(original_header)
-                if _meta_text:
-                    try:
-                        import inspect as _inspect
-                        _params = _inspect.signature(save_webp).parameters
-                        if "xmp" in _params:
-                            _webp_meta_kwargs["xmp"] = _meta_text.encode("utf-8")
-                        elif "metadata" in _params:
-                            _webp_meta_kwargs["metadata"] = _meta_text
-                        elif "exif" in _params:
-                            _webp_meta_kwargs["exif"] = _meta_text.encode("utf-8")
-                        else:
-                            print("[metadata] save_webp accepts no metadata/xmp/exif "
-                                  "param; skipping embedded metadata for WebP.")
-                    except Exception as _mw:
-                        print(f"[metadata] WebP metadata probe failed: {_mw}")
             save_webp(
                 filename,
                 img_array,
@@ -4639,10 +4694,51 @@ def save_image(img_array,
                 quality=q,
                 method=int(export_opts.get("webp_method", 4)),
                 icc_profile=icc,
-                **_webp_meta_kwargs,
+                metadata_text=(encode_metadata_sidecar(original_header)
+                               if export_opts.get("embed_metadata", True) else None),
             )
             print(f"Saved 8-bit WebP image to: {filename} "
                   f"(lossless={lossless}, quality={q})")
+            return
+        # ---------------------------------------------------------------------
+        # JPEG XL — 8/16-bit or 32-bit float; lossless by default
+        # ---------------------------------------------------------------------
+        if fmt == "jxl":
+            from setiastro.saspro.color_space_manager import (
+                get_key_from_icc_key, get_working_color_space_from_settings, is_profile_available)
+            from setiastro.saspro.imageops.jxl_io import BIT_DEPTHS as _JXL_DEPTHS, save_jxl
+
+            bd = bit_depth if bit_depth in _JXL_DEPTHS else "32-bit floating point"
+            lossless = bool(export_opts.get("jxl_lossless", True))
+            q = max(1, min(100, int(export_opts.get("jxl_quality", 95))))
+            if bd != "32-bit floating point" or not lossless:
+                # Lossless 32-bit float is left exactly as handed over, as in TIFF.
+                img_array = _coerce_unit_range(img_array, where=fmt)
+            img_array = _maybe_convert_export_profile(img_array, export_opts, bit_depth=bd)
+
+            # The file names its color space without an ICC profile, so the space
+            # is stated even when its profile is not installed. The exception is
+            # an 8-bit file that needed converting: that went to sRGB instead.
+            working = get_working_color_space_from_settings()
+            space = get_key_from_icc_key(export_opts.get("icc_color_space") or working)
+            if bd == "8-bit" and space != working and not is_profile_available(space):
+                space = "sRGB"
+            if not export_opts.get("embed_icc", True):
+                space = "sRGB"      # what a program assumes of an untagged file
+
+            if lossless and bd == "8-bit":
+                img_array = _quantize_unit_to_int(img_array, 255, np.uint8, where=fmt)
+            elif lossless and bd == "16-bit":
+                img_array = _quantize_unit_to_int(img_array, 65535, np.uint16, where=fmt)
+            else:
+                img_array = np.asarray(img_array, dtype=np.float32)
+            save_jxl(
+                filename, img_array, bit_depth=bd, lossless=lossless, quality=q, color_space=space,
+                metadata_text=(encode_metadata_sidecar(original_header)
+                               if export_opts.get("embed_metadata", True) else None),
+            )
+            print(f"Saved {bd} JPEG XL image to: {filename} "
+                  + ("(lossless)" if lossless else f"(lossy, quality={q})"))
             return
         # ---------------------------------------------------------------------
         # TIFF — honor bit depth (fallback to 32-bit floating point)

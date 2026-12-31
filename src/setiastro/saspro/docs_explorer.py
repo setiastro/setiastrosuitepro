@@ -64,6 +64,8 @@ _DOC_ACTIONS: dict[str, str] = {
     "star_registration": "act_star_register",
     "supernova_asteroid_hunter": "act_supernova_hunter",
     "workflow_assistant": "act_workflows",
+    "script_repositories": "act_workflows",
+    "script_publishing": "act_workflows",
 }
 
 

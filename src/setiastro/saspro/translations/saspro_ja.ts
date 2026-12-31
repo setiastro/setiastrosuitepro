@@ -5431,6 +5431,26 @@ Close some images and try again.</source>
       <source>Keep Going</source>
       <translation>続ける</translation>
     </message>
+    <message>
+      <source>JPEG XL (.jxl)</source>
+      <translation>JPEG XL (.jxl)</translation>
+    </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>スクリプトを公開...</translation>
+    </message>
+    <message>
+      <source>Script Repositories...</source>
+      <translation>スクリプトリポジトリ...</translation>
+    </message>
+    <message>
+      <source>Install scripts from their creators' repositories and keep them up to date</source>
+      <translation>作者のリポジトリからスクリプトをインストールし、最新の状態に保ちます</translation>
+    </message>
+    <message>
+      <source>Make the zip and the .sri file that let other people install and update your script</source>
+      <translation>他の人があなたのスクリプトをインストールして更新できるように、zip と .sri ファイルを作成します</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -15138,6 +15158,10 @@ Lite: 低速なコンピューター向けの、より小さく高速なモデ�
     <message>
       <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
       <translation>シャープ化の強さ: 1 = ぼけをすべて取り除く、小さい値 = ネットワークが取り除くぼけが少なくなる、0 = 変化なし。</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>カタログ掲載の銀河を保護</translation>
     </message>
   </context>
   <context>
@@ -39417,6 +39441,172 @@ Match statistics: the whole stretch is worked out so that dark, middle and brigh
       <source>Choose a view</source>
       <translation>ビューを選択</translation>
     </message>
+    <message>
+      <source>Stretch</source>
+      <translation>ストレッチ</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>ターゲット メディアン</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>ストレッチ + 背景を合わせる</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>参照画像に合わせる</translation>
+    </message>
+    <message>
+      <source>With your own settings</source>
+      <translation>自分の設定で</translation>
+    </message>
+    <message>
+      <source>Stretches the image with the settings below.</source>
+      <translation>下の設定で画像をストレッチします。</translation>
+    </message>
+    <message>
+      <source>Your settings, a reference's sky</source>
+      <translation>自分の設定 + 参照の空</translation>
+    </message>
+    <message>
+      <source>Stretches with your settings, then moves the sky exactly onto the sky of another open view, for example O III next to Ha. Highlights stay where your stretch put them.</source>
+      <translation>自分の設定でストレッチした後、空の明るさを、開いている別のビューの空にぴったり合わせます (例: O III を Ha にそろえる)。ハイライトはストレッチで決まった位置のままです。</translation>
+    </message>
+    <message>
+      <source>Everything from a reference</source>
+      <translation>すべて参照から</translation>
+    </message>
+    <message>
+      <source>Works the whole stretch out from another open view that is already stretched, so that dark, middle and bright areas come out like the reference's. Your settings are not used.</source>
+      <translation>開いている別のストレッチ済みビューからストレッチ全体を計算し、暗部、中間部、明部を参照と同じような明るさにします。自分の設定は使われません。</translation>
+    </message>
+    <message>
+      <source>Reference image</source>
+      <translation>参照画像</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas (σ).
+Lower cuts more: darker background and more contrast, but faint dust can be lost.
+Higher cuts less: faint background is kept, but the image can look gray.
+Tip: start around 2.7–5.0 depending on gradient and noise.</source>
+      <translation>背景のメディアンからどれだけ下で画像を黒にクリップするか (ノイズのシグマ (σ) 単位)。
+低いほど多くクリップします: 背景が暗く、コントラストが強くなりますが、淡いダストが失われることがあります。
+高いほどクリップが少なくなります: 淡い背景は残りますが、画像が灰色っぽく見えることがあります。
+ヒント: 勾配とノイズに応じて 2.7–5.0 前後から始めてください。</translation>
+    </message>
+    <message>
+      <source>No black clipping</source>
+      <translation>ブラッククリップなし</translation>
+    </message>
+    <message>
+      <source>Uses the darkest pixel as the black point, so nothing is cut to black (the old Statistical Stretch behavior). Faint background is kept, but the image can look flat and hazy.</source>
+      <translation>最も暗いピクセルをブラックポイントとして使うため、黒にクリップされる部分がありません (旧 Statistical Stretch の動作)。淡い背景は残りますが、画像が平坦に、またはかすんで見えることがあります。</translation>
+    </message>
+    <message>
+      <source>Presets</source>
+      <translation>プリセット</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>明るさ</translation>
+    </message>
+    <message>
+      <source>Black point σ</source>
+      <translation>ブラックポイント σ</translation>
+    </message>
+    <message>
+      <source>Color</source>
+      <translation>色</translation>
+    </message>
+    <message>
+      <source>Mode</source>
+      <translation>モード</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>ブレンド</translation>
+    </message>
+    <message>
+      <source>Finishing touches</source>
+      <translation>仕上げ</translation>
+    </message>
+    <message>
+      <source>Amount</source>
+      <translation>量</translation>
+    </message>
+    <message>
+      <source>Knee</source>
+      <translation>ニー</translation>
+    </message>
+    <message>
+      <source>Strength</source>
+      <translation>強度</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference, so there is nothing to set.</source>
+      <translation>すべて参照から決まるため、設定するものはありません。</translation>
+    </message>
+    <message>
+      <source>The sky stays brighter than the reference's: any darker and its noise would turn black. Stretch + Match Background puts it on the reference exactly.</source>
+      <translation>空は参照より明るいままです。これ以上暗くすると、ノイズが真っ黒になります。「ストレッチ + 背景を合わせる」なら参照とぴったり同じになります。</translation>
+    </message>
+    <message>
+      <source>Waiting for a reference.</source>
+      <translation>参照の選択を待っています。</translation>
+    </message>
+    <message>
+      <source>The curve and the numbers come with the preview.</source>
+      <translation>カーブと数値はプレビューとともに表示されます。</translation>
+    </message>
+    <message>
+      <source>Click Preview to see the curve and the numbers.</source>
+      <translation>「プレビュー」をクリックすると、カーブと数値が表示されます。</translation>
+    </message>
+    <message>
+      <source>Stored {0}</source>
+      <translation>保存済み {0}</translation>
+    </message>
+    <message>
+      <source>Target median {0:.3f}</source>
+      <translation>ターゲット メディアン {0:.3f}</translation>
+    </message>
+    <message>
+      <source>no black clipping</source>
+      <translation>ブラッククリップなし</translation>
+    </message>
+    <message>
+      <source>black point {0:.2f} σ</source>
+      <translation>ブラックポイント {0:.2f} σ</translation>
+    </message>
+    <message>
+      <source>luminance-only ({0}, {1:.2f})</source>
+      <translation>輝度のみ ({0}、{1:.2f})</translation>
+    </message>
+    <message>
+      <source>linked</source>
+      <translation>チャネルをリンク</translation>
+    </message>
+    <message>
+      <source>HDR {0:.2f}</source>
+      <translation>HDR {0:.2f}</translation>
+    </message>
+    <message>
+      <source>curves {0:.2f}</source>
+      <translation>カーブ {0:.2f}</translation>
+    </message>
+    <message>
+      <source>normalized</source>
+      <translation>正規化済み</translation>
+    </message>
+    <message>
+      <source>Nothing is cut to black.</source>
+      <translation>黒にクリップされる部分はありません。</translation>
+    </message>
+    <message>
+      <source>{0}% of the pixels turn black.</source>
+      <translation>ピクセルの {0}% が黒になります。</translation>
+    </message>
   </context>
   <context>
     <name>StatisticsDialog</name>
@@ -45845,6 +46035,42 @@ CDS (ストラスブール) には計画的および予定外の停止があり�
       <source>White dwarfs</source>
       <translation>白色矮星</translation>
     </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>塵の影響を補正</translation>
+    </message>
+    <message>
+      <source>Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.</source>
+      <translation>ESA Gaia アーカイブから Gaia の塵の推定値を取得できませんでした。アーカイブが混雑または停止しているか、インターネットに接続されていません。</translation>
+    </message>
+    <message>
+      <source>Draw Without It</source>
+      <translation>補正せずに描画</translation>
+    </message>
+    <message>
+      <source>Draws the stars as observed, dust included.</source>
+      <translation>塵の影響を含め、観測されたままの恒星を描画します。</translation>
+    </message>
+    <message>
+      <source>Asks the archive once more.</source>
+      <translation>アーカイブにもう一度問い合わせます。</translation>
+    </message>
+    <message>
+      <source>Corrected for dust ({0})</source>
+      <translation>塵を補正済み（{0}）</translation>
+    </message>
+    <message>
+      <source>No dust estimate, as observed ({0})</source>
+      <translation>塵の推定値なし、観測値のまま（{0}）</translation>
+    </message>
+    <message>
+      <source>{0} corrected for dust</source>
+      <translation>{0} 個の塵を補正済み</translation>
+    </message>
+    <message>
+      <source>Not corrected for dust</source>
+      <translation>塵は未補正</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -51856,6 +52082,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>チャネルごとのモノクロ AI: R、G、B にモノクロモデルを使用 (3 パス、最も遅い)。ハイブリッド: モノクロモデルの明るさとカラーモデルの色 (2 パス、AI5 では 3 パス)。カラー AI のみ: カラーモデルを 1 回 (最速)。</translation>
     </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>カタログ掲載の銀河を保護</translation>
+    </message>
   </context>
   <context>
     <name>Debayer</name>
@@ -53641,6 +53871,26 @@ Siril で使うファイルには「下から上」を選んでください。
     <message>
       <source>Length of the longer side in pixels, e.g. 2048 or 4096 for sharing online.</source>
       <translation>長辺の長さ (ピクセル)。オンラインで共有するなら 2048 や 4096 など。</translation>
+    </message>
+    <message>
+      <source>JPEG XL options</source>
+      <translation>JPEG XL オプション</translation>
+    </message>
+    <message>
+      <source>Lossless</source>
+      <translation>可逆</translation>
+    </message>
+    <message>
+      <source>Lossy (much smaller)</source>
+      <translation>非可逆 (大幅に小さい)</translation>
+    </message>
+    <message>
+      <source>Lossless keeps every pixel value at the chosen bit depth. Lossy makes a much smaller file for sharing a finished image; the open image is not changed.</source>
+      <translation>可逆では、選択したビット深度ですべてのピクセル値がそのまま残ります。非可逆ではファイルが大幅に小さくなり、完成画像の共有に適しています。開いている画像は変更されません。</translation>
+    </message>
+    <message>
+      <source>For lossy files. Higher keeps more detail and makes a larger file. 90 to 95 is typical for sharing finished images.</source>
+      <translation>非可逆ファイル用です。高いほどディテールが多く残り、ファイルが大きくなります。完成画像の共有には 90 から 95 が一般的です。</translation>
     </message>
   </context>
   <context>
@@ -57789,6 +58039,14 @@ Gaia XP スペクトル ライブラリのインストールが必要です。</
       <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
       <translation>スペクトルの外れ値にフラグを付ける (スペクトルの形が色と合わない)</translation>
     </message>
+    <message>
+      <source>Correct for dust (Gaia's estimates, looked up online)</source>
+      <translation>塵の影響を補正（Gaia の推定値をオンラインで取得）</translation>
+    </message>
+    <message>
+      <source>Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.</source>
+      <translation>地球と恒星の間の塵は、星を暗く、赤くします。ESA Gaia アーカイブにある各恒星の Gaia の推定値を使い、塵がない場合の位置に星を戻します（送信されるのは恒星の天球上の位置だけです）。推定値のない星は元の位置のまま、白抜きの円で描かれます。オフ：観測されたままの恒星を表示します。</translation>
+    </message>
   </context>
   <context>
     <name>HaloBGonDialogPro</name>
@@ -58280,6 +58538,14 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Preferences</source>
       <translation>環境設定</translation>
+    </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>スクリプトリポジトリ</translation>
+    </message>
+    <message>
+      <source>Publishing Scripts (.sri Files)</source>
+      <translation>スクリプトの公開（.sri ファイル）</translation>
     </message>
   </context>
   <context>
@@ -69292,6 +69558,10 @@ Unchecked: show the original (unadjusted) palette.</source>
       <source>In the Perfect Palette Picker window, load at least two of Ha, OIII and SII (or one OSC image) and click Create Palettes. Then click a thumbnail here to build that palette full size in the main preview.</source>
       <translation>Perfect Palette Picker ウィンドウで Ha、OIII、SII のうち少なくとも 2 つ (または OSC 画像 1 枚) を読み込み、「パレットを作成」をクリックしてください。その後、ここでサムネイルをクリックすると、そのパレットがメインプレビューにフルサイズで作成されます。</translation>
     </message>
+    <message>
+      <source>Every palette of the loaded images. Click one to see it full size in the Perfect Palette Picker window. It takes at least two of Ha, OIII and SII, or one dual-band color image.</source>
+      <translation>読み込んだ画像から作れるすべてのパレット。クリックすると、Perfect Palette Picker ウィンドウにフルサイズで表示されます。Ha、OIII、SII のうち少なくとも 2 つ、またはデュアルバンドのカラー画像 1 枚が必要です。</translation>
+    </message>
   </context>
   <context>
     <name>PanelTable</name>
@@ -69818,6 +70088,154 @@ Foraxx と Dynamic Inverse にも対応します。
     <message>
       <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
       <translation>すべてのパレットを枠なしの 1 つのグリッドに並べ、それぞれに名前を入れて、プリント (8 × 10 in ～ 20 × 30 in) または画面に合わせたサイズにし、新しい画像として開きます。</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>画像</translation>
+    </message>
+    <message>
+      <source>The mono Ha (hydrogen-alpha) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>モノクロの Ha (水素アルファ) 画像。Ha、OIII、SII のうち任意の 2 つで十分です。</translation>
+    </message>
+    <message>
+      <source>The mono OIII (oxygen) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>モノクロの OIII (酸素) 画像。Ha、OIII、SII のうち任意の 2 つで十分です。</translation>
+    </message>
+    <message>
+      <source>The mono SII (sulfur) image. Any two of Ha, OIII and SII are enough.</source>
+      <translation>モノクロの SII (硫黄) 画像。Ha、OIII、SII のうち任意の 2 つで十分です。</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through a Ha/OIII dual-band filter. Red is used as Ha, the green-blue average as OIII; a mono Ha or OIII chosen above is averaged in 50/50.</source>
+      <translation>Ha/OIII デュアルバンドフィルターで撮影したカラー (OSC) 画像。赤を Ha、緑と青の平均を OIII として使用します。上でモノクロの Ha または OIII を選んでいる場合は 50/50 で平均されます。</translation>
+    </message>
+    <message>
+      <source>A color (OSC) image shot through an SII/OIII dual-band filter. Red is used as SII, the green-blue average as OIII; a mono SII or OIII chosen above is averaged in 50/50.</source>
+      <translation>SII/OIII デュアルバンドフィルターで撮影したカラー (OSC) 画像。赤を SII、緑と青の平均を OIII として使用します。上でモノクロの SII または OIII を選んでいる場合は 50/50 で平均されます。</translation>
+    </message>
+    <message>
+      <source>Color camera with a dual-band filter:</source>
+      <translation>カラーカメラ + デュアルバンドフィルター:</translation>
+    </message>
+    <message>
+      <source>Reload from Views</source>
+      <translation>ビューから再読み込み</translation>
+    </message>
+    <message>
+      <source>Reads the chosen views again, for example after you changed one, and looks for Ha, OIII and SII among the open views for the slots that are empty.</source>
+      <translation>選んだビューをもう一度読み込みます (ビューを変更した後などに使います)。空いている欄については、開いているビューの中から Ha、OIII、SII を探します。</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>クリア</translation>
+    </message>
+    <message>
+      <source>Unload all images and clear the thumbnails and preview.</source>
+      <translation>すべての画像を解除し、サムネイルとプレビューをクリアします。</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>ストレッチ</translation>
+    </message>
+    <message>
+      <source>Linear images: stretch them first</source>
+      <translation>リニア画像: 先にストレッチする</translation>
+    </message>
+    <message>
+      <source>On for unstretched stacks: one line is stretched, and the others are matched to it, so their skies and brightness agree. Off for images you have already stretched. It is set by itself from the images you load, until you change it.</source>
+      <translation>非ストレッチのスタックではオンにします。1 つの輝線をストレッチし、他の輝線をそれに合わせるため、空と明るさがそろいます。既にストレッチ済みの画像ではオフにします。変更するまでは、読み込んだ画像に応じて自動で設定されます。</translation>
+    </message>
+    <message>
+      <source>Ha (automatic)</source>
+      <translation>Ha (自動)</translation>
+    </message>
+    <message>
+      <source>The line that gets the normal statistical stretch (target median 0.25). The others are stretched to match it, as Statistical Stretch does with Match to Reference Image. Automatic takes Ha, or OIII when there is no Ha. Choose the line with the strongest signal.</source>
+      <translation>通常の統計ストレッチ (ターゲット メディアン 0.25) を適用する輝線。他の輝線は、Statistical Stretch の「参照画像に合わせる」と同じ方法で、これに合わせてストレッチされます。「自動」では Ha を使い、Ha がない場合は OIII を使います。信号が最も強い輝線を選んでください。</translation>
+    </message>
+    <message>
+      <source>Match the others to</source>
+      <translation>他の輝線を合わせる先</translation>
+    </message>
+    <message>
+      <source>New view</source>
+      <translation>新しいビュー</translation>
+    </message>
+    <message>
+      <source>Balance the lines before pushing</source>
+      <translation>送る前に輝線のバランスを調整</translation>
+    </message>
+    <message>
+      <source>Make it linear again</source>
+      <translation>リニアに戻す</translation>
+    </message>
+    <message>
+      <source>Target median</source>
+      <translation>ターゲット メディアン</translation>
+    </message>
+    <message>
+      <source>Open the palette shown in the preview as a new image window (through the balancing dialog when that option is ticked).</source>
+      <translation>プレビューに表示されているパレットを新しい画像ウィンドウとして開きます (該当のオプションにチェックがある場合はバランス調整ダイアログを経由)。</translation>
+    </message>
+    <message>
+      <source>Choose at least two of Ha, OIII and SII, or one dual-band color image: open the list and pick an open view, or a file.</source>
+      <translation>Ha、OIII、SII のうち少なくとも 2 つ、またはデュアルバンドのカラー画像 1 枚を選んでください: リストを開き、開いているビューまたはファイルを選択します。</translation>
+    </message>
+    <message>
+      <source>The palettes are still being built…</source>
+      <translation>パレットはまだ作成中です…</translation>
+    </message>
+    <message>
+      <source>Choose your Ha, OIII and SII images on the left.</source>
+      <translation>左側で Ha、OIII、SII の画像を選んでください。</translation>
+    </message>
+    <message>
+      <source>Click a palette in the Palette Gallery to see it here.</source>
+      <translation>パレットギャラリーでパレットをクリックすると、ここに表示されます。</translation>
+    </message>
+    <message>
+      <source>{0}: looks stretched already.</source>
+      <translation>{0}: 既にストレッチ済みに見えます。</translation>
+    </message>
+    <message>
+      <source>{0}: looks linear, so it will be dark unless you tick this.</source>
+      <translation>{0}: リニアに見えるため、ここにチェックを入れないと暗くなります。</translation>
+    </message>
+    <message>
+      <source>{0} matched to {1}.</source>
+      <translation>{0} を {1} に合わせました。</translation>
+    </message>
+    <message>
+      <source>{0}: could not be matched, so it was stretched on its own.</source>
+      <translation>{0}: 合わせられなかったため、個別にストレッチしました。</translation>
+    </message>
+    <message>
+      <source>— none —</source>
+      <translation>— なし —</translation>
+    </message>
+    <message>
+      <source>{0} (closed)</source>
+      <translation>{0} (閉じています)</translation>
+    </message>
+    <message>
+      <source>From a file…</source>
+      <translation>ファイルから…</translation>
+    </message>
+    <message>
+      <source>No open view names Ha, OIII or SII in its FILTER keyword or its name. Pick them from the lists.</source>
+      <translation>FILTER キーワードまたは名前に Ha、OIII、SII が含まれるビューは開いていません。リストから選んでください。</translation>
+    </message>
+    <message>
+      <source>Stretching the images…</source>
+      <translation>画像をストレッチ中…</translation>
+    </message>
+    <message>
+      <source>Could not stretch the images: {0}</source>
+      <translation>画像をストレッチできませんでした: {0}</translation>
+    </message>
+    <message>
+      <source>Hide Palette Gallery</source>
+      <translation>パレットギャラリーを隠す</translation>
     </message>
   </context>
   <context>
@@ -74012,6 +74430,14 @@ No: the image goes to StarNet as it is.</source>
       <source>removing stars</source>
       <translation>星を除去中</translation>
     </message>
+    <message>
+      <source>protecting galaxies</source>
+      <translation>銀河を保護中</translation>
+    </message>
+    <message>
+      <source>Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.</source>
+      <translation>小さな銀河が恒星として除去されるのを防ぎます。どの天体が銀河かは銀河カタログ HyperLEDA で判別するため、画像はプレートソルブ済みである必要があります。リストは AI モデルと一緒にダウンロードされます。プレートソルブの結果がない場合、Dark Star はこの保護なしで実行し、その旨をログに記録します。</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -74289,6 +74715,10 @@ Run the interactive SyQon tool once to install it.</source>
     <message>
       <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
       <translation>Cosmic Clarity 5 モデルで Dark Star を実行します。このコンピューターに AI5 のライセンスとモデルが必要です。AI5 はタイルサイズを自分で設定するため、「ストライド」は使用されません。</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>カタログ掲載の銀河を保護</translation>
     </message>
   </context>
   <context>
@@ -80612,6 +81042,10 @@ Already existed:
     <message>
       <source>{0}: {1}</source>
       <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>The script's next update replaces anything you change.</source>
+      <translation>変更した内容は、スクリプトの次の更新で上書きされます。</translation>
     </message>
   </context>
   <context>
@@ -87061,6 +87495,58 @@ as others keep completing. Raise for very large frames
     <message>
       <source>Open the notes for the latest release on GitHub, in your web browser.</source>
       <translation>Web ブラウザーで、GitHub の最新リリースのノートを開きます。</translation>
+    </message>
+    <message>
+      <source>Select {0}</source>
+      <translation>{0} を選択</translation>
+    </message>
+    <message>
+      <source>Select it, to open it together with others</source>
+      <translation>選択して、ほかの画像と一緒に開きます</translation>
+    </message>
+    <message>
+      <source>{0}+click to pick several</source>
+      <translation>{0}+クリックで複数を選択</translation>
+    </message>
+    <message>
+      <source>Open Selected</source>
+      <translation>選択した画像を開く</translation>
+    </message>
+    <message>
+      <source>Open the selected images, each in its own window.</source>
+      <translation>選択した画像を、それぞれ別のウィンドウで開きます。</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>クリア</translation>
+    </message>
+    <message>
+      <source>Deselect them all.</source>
+      <translation>すべての選択を解除します。</translation>
+    </message>
+    <message>
+      <source>{0} selected</source>
+      <translation>{0} 件選択中</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>開く</translation>
+    </message>
+    <message>
+      <source>Deselect</source>
+      <translation>選択解除</translation>
+    </message>
+    <message>
+      <source>Select</source>
+      <translation>選択</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>すべて選択</translation>
+    </message>
+    <message>
+      <source>Clear Selection</source>
+      <translation>選択をクリア</translation>
     </message>
   </context>
   <context>
@@ -97122,6 +97608,10 @@ Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
 
 ヒント: FFmpeg をインストールするか、`pip install imageio[ffmpeg]` を実行してください。</translation>
     </message>
+    <message>
+      <source>Placing the stars in depth…</source>
+      <translation>星を奥行きに沿って配置中…</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -97691,6 +98181,10 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
       <translation>星の中心をわずかに柔らかくし、2× でレンダリングしてから面積平均で縮小します。1 ピクセル未満の星をバイリニアで再サンプリングすることで生じるフレームごとのちらつきを抑えます。星はやや柔らかくなります。チェックを外すと、星はシャープになりますがちらつきが増えます。</translation>
+    </message>
+    <message>
+      <source>Zoom at the last frame. Give the stars layer less zoom than the starless layer (for example 3.5 against 6) and the stars appear to drift behind the nebula. With Star Depth on, use the same zoom for both: stars at your subject's distance then stay on it.</source>
+      <translation>最後のフレームでのズーム。星レイヤーのズームを星なしレイヤーより小さくすると (例: 3.5 と 6)、星が星雲の奥を流れていくように見えます。「星の奥行き」がオンのときは、両方に同じズームを使ってください。被写体と同じ距離にある星が、被写体の上にとどまります。</translation>
     </message>
   </context>
   <context>
@@ -99881,6 +100375,30 @@ detected</source>
     <message>
       <source>Reference view:</source>
       <translation>参照ビュー:</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>ストレッチ</translation>
+    </message>
+    <message>
+      <source>How far below the background's middle the image is cut to black, in noise sigmas. Lower cuts more (darker background, more contrast) but can lose faint dust; higher keeps faint background but can leave the image gray.</source>
+      <translation>背景のメディアンからどれだけ下で画像を黒にクリップするか (ノイズのシグマ単位)。低いほど多くクリップし (背景が暗く、コントラストが強くなります)、淡いダストが失われることがあります。高いほど淡い背景が残りますが、画像が灰色っぽくなることがあります。</translation>
+    </message>
+    <message>
+      <source>Stretch + Match Background</source>
+      <translation>ストレッチ + 背景を合わせる</translation>
+    </message>
+    <message>
+      <source>Match to Reference Image</source>
+      <translation>参照画像に合わせる</translation>
+    </message>
+    <message>
+      <source>Stretch: the settings here. Stretch + Match Background: the settings here, then the sky is moved onto the reference's sky. Match to Reference Image: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).</source>
+      <translation>ストレッチ: ここの設定を使います。ストレッチ + 背景を合わせる: ここの設定を使い、その後、空の明るさを参照の空に移します。参照画像に合わせる: ストレッチ全体が参照から決まります。ここの設定のうち使われるのは「RGB チャネルをリンク」だけで、カラー画像が対象です (オン: 画像自身の色を保ちます)。</translation>
+    </message>
+    <message>
+      <source>What to do:</source>
+      <translation>実行する処理:</translation>
     </message>
   </context>
   <context>
@@ -106142,6 +106660,10 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>コラージュ ({0} × {1} px) を新しい画像として開きました。</translation>
     </message>
+    <message>
+      <source>Layout preview, made from the Palette Gallery's thumbnails; the collage itself is built from the full-resolution palettes.</source>
+      <translation>レイアウトのプレビュー。パレットギャラリーのサムネイルで作られています。コラージュ自体はフル解像度のパレットから作成されます。</translation>
+    </message>
   </context>
   <context>
     <name>StackingPreRun</name>
@@ -109552,6 +110074,18 @@ NVIDIA ドライバーをインストールまたは修復し (Ubuntu では sud
       <source>{0} of {1} files are missing.</source>
       <translation>{1} 個中 {0} 個のファイルがありません。</translation>
     </message>
+    <message>
+      <source>Scripts</source>
+      <translation>スクリプト</translation>
+    </message>
+    <message>
+      <source>New versions: {0}.</source>
+      <translation>新しいバージョン: {0}。</translation>
+    </message>
+    <message>
+      <source>These have something new to download:</source>
+      <translation>次の項目に、ダウンロードできる新しいものがあります:</translation>
+    </message>
   </context>
   <context>
     <name>DockTitleButtons</name>
@@ -110187,6 +110721,1195 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>図を 300 dpi の PNG、またはベクター形式の PDF や SVG で保存します。</translation>
+    </message>
+    <message>
+      <source>Looking up Gaia's dust estimates…</source>
+      <translation>Gaia の塵の推定値を取得中…</translation>
+    </message>
+    <message>
+      <source>Skip</source>
+      <translation>スキップ</translation>
+    </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>塵の影響を補正</translation>
+    </message>
+  </context>
+  <context>
+    <name>_StarDepthBox</name>
+    <message>
+      <source>Star Depth</source>
+      <translation>星の奥行き</translation>
+    </message>
+    <message>
+      <source>Distances:</source>
+      <translation>距離:</translation>
+    </message>
+    <message>
+      <source>Gaia (real)</source>
+      <translation>Gaia (実際の距離)</translation>
+    </message>
+    <message>
+      <source>Random</source>
+      <translation>ランダム</translation>
+    </message>
+    <message>
+      <source>Off (one flat layer)</source>
+      <translation>オフ (1 枚の平らなレイヤー)</translation>
+    </message>
+    <message>
+      <source>Gaia: each star moves by its real distance, from its Gaia parallax. The image needs a plate solution; without one the depths are random. Random: made-up distances, bright stars nearer on average. Off: all stars move together.</source>
+      <translation>Gaia: それぞれの星が、Gaia の視差から求めた実際の距離に応じて動きます。画像にプレートソルブ結果が必要です。ない場合、奥行きはランダムになります。ランダム: 架空の距離で、平均すると明るい星ほど近くなります。オフ: すべての星が一緒に動きます。</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>強度:</translation>
+    </message>
+    <message>
+      <source>How much the distances show. 1 = as they are, 0 = one flat layer. Lower it if too many bright stars fly past, raise it for a deeper field.</source>
+      <translation>距離の違いをどれだけ見せるか。1 = 実際のまま、0 = 1 枚の平らなレイヤー。通り過ぎる明るい星が多すぎる場合は下げ、星野をより奥深く見せたい場合は上げてください。</translation>
+    </message>
+    <message>
+      <source>Subject distance:</source>
+      <translation>被写体の距離:</translation>
+    </message>
+    <message>
+      <source> ly</source>
+      <translation> 光年</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>自動</translation>
+    </message>
+    <message>
+      <source>The distance of your nebula, cluster or galaxy: the point the camera flies toward. Stars at this distance follow the Zoom above, nearer ones rush past and farther ones hang back. Auto takes the distance of the image's brightest stars. Type the real one if you know it, for example 1344 for the Orion Nebula.</source>
+      <translation>星雲、星団、銀河などの被写体の距離で、カメラが向かっていく先です。この距離にある星は上のズームどおりに動き、近い星は勢いよく通り過ぎ、遠い星は後ろに残ります。「自動」では、画像で最も明るい星々の距離を使います。実際の距離が分かっている場合は入力してください (例: オリオン大星雲は 1344)。</translation>
+    </message>
+    <message>
+      <source>Measuring star depths…</source>
+      <translation>星の奥行きを測定中…</translation>
+    </message>
+    <message>
+      <source>Auto ({0} ly)</source>
+      <translation>自動 ({0} 光年)</translation>
+    </message>
+    <message>
+      <source>The star depths could not be measured, so all stars move together: {0}</source>
+      <translation>星の奥行きを測定できなかったため、すべての星が一緒に動きます: {0}</translation>
+    </message>
+    <message>
+      <source>No stars found in this image.</source>
+      <translation>この画像に星が見つかりません。</translation>
+    </message>
+    <message>
+      <source>Real distances for {0} of {1} stars, {2} to {3} ly. The others get a likely one.</source>
+      <translation>{1} 個の星のうち {0} 個は実際の距離で、{2} ～ {3} 光年です。残りの星にはもっともらしい距離を割り当てます。</translation>
+    </message>
+    <message>
+      <source>Random depths: this image has no plate solution. Plate solve it for real distances.</source>
+      <translation>ランダムな奥行き: この画像にはプレートソルブ結果がありません。実際の距離を使うには、プレートソルブしてください。</translation>
+    </message>
+    <message>
+      <source>Random depths: no Gaia data for this field right now. Install the Gaia library, or try again later.</source>
+      <translation>ランダムな奥行き: 現在、この領域の Gaia データがありません。Gaia ライブラリをインストールするか、後でもう一度お試しください。</translation>
+    </message>
+    <message>
+      <source>Random depths: the plate solution does not fit this image. Plate solve it again.</source>
+      <translation>ランダムな奥行き: プレートソルブ結果がこの画像に合っていません。もう一度プレートソルブしてください。</translation>
+    </message>
+    <message>
+      <source>Random depths for {0} stars.</source>
+      <translation>{0} 個の星の奥行きはランダムです。</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchDetails</name>
+    <message>
+      <source>Strength</source>
+      <translation>強度</translation>
+    </message>
+    <message>
+      <source>How it was matched</source>
+      <translation>合わせ方の詳細</translation>
+    </message>
+    <message>
+      <source>From black (0) to white (1), the levels are {0:.3f} away from the reference on average, and {1:.3f} at most (at {2}).</source>
+      <translation>黒 (0) から白 (1) の尺度で、各レベルと参照との差は平均 {0:.3f}、最大 {1:.3f} ({2}のレベル) です。</translation>
+    </message>
+    <message>
+      <source>One smooth curve cannot give an image more contrast than its own light has, so a faint image does not reach all levels of a strong one.</source>
+      <translation>1 本の滑らかなカーブでは、画像自身の光が持つ以上のコントラストは出せません。そのため、淡い画像は信号の強い画像のすべてのレベルには届きません。</translation>
+    </message>
+    <message>
+      <source>Level</source>
+      <translation>レベル</translation>
+    </message>
+    <message>
+      <source>Before</source>
+      <translation>ストレッチ前</translation>
+    </message>
+    <message>
+      <source>Reference</source>
+      <translation>参照</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>結果</translation>
+    </message>
+    <message>
+      <source>Difference</source>
+      <translation>差分</translation>
+    </message>
+    <message>
+      <source>Darkest 0.1%</source>
+      <translation>最も暗い 0.1%</translation>
+    </message>
+    <message>
+      <source>Median</source>
+      <translation>メディアン</translation>
+    </message>
+    <message>
+      <source>Brightest 0.1%</source>
+      <translation>最も明るい 0.1%</translation>
+    </message>
+    <message>
+      <source>Black point {0:.6f}: {1:.2f}% of this image turns black, and {2:.2f}% of the reference is black.</source>
+      <translation>ブラックポイント {0:.6f}: この画像の {1:.2f}% が黒になり、参照では {2:.2f}% が黒です。</translation>
+    </message>
+    <message>
+      <source>The reference was cut hard at black, so the same share was cut here.</source>
+      <translation>参照は黒側が強くクリップされていたため、ここでも同じ割合をクリップしました。</translation>
+    </message>
+    <message>
+      <source>The reference was cut a little at black, and part of that was copied.</source>
+      <translation>参照は黒側が少しクリップされていたため、その一部をここでも取り入れました。</translation>
+    </message>
+    <message>
+      <source>It stays below the noise of the sky, so the sky is not cut.</source>
+      <translation>ブラックポイントは空のノイズより下にあるため、空はクリップされません。</translation>
+    </message>
+    <message>
+      <source>Measured</source>
+      <translation>測定</translation>
+    </message>
+    <message>
+      <source>Both images were read at nine levels. The 5% level, for example, is the brightness that 5% of the image stays below. Small blocks were compared instead of single pixels, so stars and noise hardly count.</source>
+      <translation>両方の画像を 9 つのレベルで読み取りました。たとえば 5% のレベルとは、画像の 5% がそれより暗くなる明るさです。1 ピクセルずつではなく小さなブロックで比較したため、星やノイズはほとんど影響しません。</translation>
+    </message>
+    <message>
+      <source>The images have the same size, so the same places were compared.</source>
+      <translation>画像のサイズが同じなので、同じ場所どうしを比較しました。</translation>
+    </message>
+    <message>
+      <source>The images differ in size, so each was measured on its own.</source>
+      <translation>画像のサイズが異なるため、それぞれ個別に測定しました。</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>空</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}) that is dark in both images.</source>
+      <translation>位置 ({2}, {3}) にある {0} × {1} ピクセルの領域から測定しました。両方の画像で暗い場所です。</translation>
+    </message>
+    <message>
+      <source>Taken from a patch of {0} × {1} pixels at ({2}, {3}), and from the reference's own darkest patch.</source>
+      <translation>位置 ({2}, {3}) にある {0} × {1} ピクセルの領域と、参照自身の最も暗い領域から測定しました。</translation>
+    </message>
+    <message>
+      <source>It came out at {0:.3f}; the reference has {1:.3f}. The sky counts four times as much as a level.</source>
+      <translation>空は {0:.3f} になりました。参照は {1:.3f} です。空には 1 つのレベルの 4 倍の重みがあります。</translation>
+    </message>
+    <message>
+      <source>Black point</source>
+      <translation>ブラックポイント</translation>
+    </message>
+    <message>
+      <source>{0:,.0f}×. That is how much the faintest light just above the black point was brightened.</source>
+      <translation>{0:,.0f}×。ブラックポイントのすぐ上にある最も淡い光が、これだけ明るくなりました。</translation>
+    </message>
+    <message>
+      <source>Formula</source>
+      <translation>計算式</translation>
+    </message>
+  </context>
+  <context>
+    <name>PresetButtons</name>
+    <message>
+      <source>Save settings you like and they stay here as a button.</source>
+      <translation>気に入った設定を保存すると、ここにボタンとして残ります。</translation>
+    </message>
+    <message>
+      <source>+ Save…</source>
+      <translation>+ 保存…</translation>
+    </message>
+    <message>
+      <source>Saves the current settings as a preset with a name of your choice.</source>
+      <translation>現在の設定を、好きな名前のプリセットとして保存します。</translation>
+    </message>
+    <message>
+      <source>Replace with the current settings</source>
+      <translation>現在の設定で置き換える</translation>
+    </message>
+    <message>
+      <source>Rename…</source>
+      <translation>名前を変更…</translation>
+    </message>
+    <message>
+      <source>Delete…</source>
+      <translation>削除…</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>名前:</translation>
+    </message>
+    <message>
+      <source>Preset {0}</source>
+      <translation>プリセット {0}</translation>
+    </message>
+    <message>
+      <source>Save preset</source>
+      <translation>プリセットを保存</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'. Replace it?</source>
+      <translation>「{0}」という名前のプリセットが既にあります。置き換えますか？</translation>
+    </message>
+    <message>
+      <source>Rename preset</source>
+      <translation>プリセットの名前を変更</translation>
+    </message>
+    <message>
+      <source>There is already a preset called '{0}'.</source>
+      <translation>「{0}」という名前のプリセットが既にあります。</translation>
+    </message>
+    <message>
+      <source>Delete preset</source>
+      <translation>プリセットを削除</translation>
+    </message>
+    <message>
+      <source>Delete the preset '{0}'?</source>
+      <translation>プリセット「{0}」を削除しますか？</translation>
+    </message>
+  </context>
+  <context>
+    <name>StretchCurvePlot</name>
+    <message>
+      <source>Each circle is a brightness level of the reference. On the line, this image matches it there. Above the line, the reference is brighter; below, it is darker.</source>
+      <translation>それぞれの円は、参照の明るさのレベルを表します。円が線の上に重なっていれば、この画像はそのレベルで参照と一致しています。円が線より高い位置にあれば参照の方が明るく、低い位置にあれば参照の方が暗くなっています。</translation>
+    </message>
+    <message>
+      <source>the median</source>
+      <translation>メディアン</translation>
+    </message>
+    <message>
+      <source>median</source>
+      <translation>メディアン</translation>
+    </message>
+    <message>
+      <source>darkest</source>
+      <translation>最も暗い</translation>
+    </message>
+    <message>
+      <source>brightest</source>
+      <translation>最も明るい</translation>
+    </message>
+    <message>
+      <source>After the stretch</source>
+      <translation>ストレッチ後</translation>
+    </message>
+    <message>
+      <source>black</source>
+      <translation>黒</translation>
+    </message>
+    <message>
+      <source>Before the stretch, above the black point</source>
+      <translation>ストレッチ前 (ブラックポイントより上)</translation>
+    </message>
+    <message>
+      <source>this stretch</source>
+      <translation>今回のストレッチ</translation>
+    </message>
+    <message>
+      <source>the reference</source>
+      <translation>参照</translation>
+    </message>
+    <message>
+      <source>sky</source>
+      <translation>空</translation>
+    </message>
+  </context>
+  <context>
+    <name>MatchReport</name>
+    <message>
+      <source>How it was matched</source>
+      <translation>合わせ方の詳細</translation>
+    </message>
+    <message>
+      <source>Show all numbers…</source>
+      <translation>すべての数値を表示…</translation>
+    </message>
+    <message>
+      <source>Opens a window with every level, where the sky was measured, how the black point was chosen, and the formula.</source>
+      <translation>すべてのレベル、空を測定した場所、ブラックポイントの決め方、計算式を示すウィンドウを開きます。</translation>
+    </message>
+    <message>
+      <source>On average {0:.3f} away from the reference, at most {1:.3f} (at {2}), on a scale from 0 (black) to 1 (white).</source>
+      <translation>参照との差は平均 {0:.3f}、最大 {1:.3f} ({2}のレベル) です。0 (黒) から 1 (白) の尺度での値です。</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepos</name>
+    <message>
+      <source>Paste the address of a script repository first.</source>
+      <translation>先にスクリプトリポジトリのアドレスを貼り付けてください。</translation>
+    </message>
+    <message>
+      <source>{0} is not a .sri file.</source>
+      <translation>{0} は .sri ファイルではありません。</translation>
+    </message>
+    <message>
+      <source>That is not a web address.</source>
+      <translation>Web アドレスではありません。</translation>
+    </message>
+    <message>
+      <source>Could not read {0}: {1}</source>
+      <translation>{0} を読み込めませんでした: {1}</translation>
+    </message>
+    <message>
+      <source>The address must start with https://</source>
+      <translation>アドレスは https:// で始まる必要があります</translation>
+    </message>
+    <message>
+      <source>Nothing was found at {0}</source>
+      <translation>次の場所には何も見つかりませんでした: {0}</translation>
+    </message>
+    <message>
+      <source>{0} answered with error {1}.</source>
+      <translation>{0} がエラー {1} を返しました。</translation>
+    </message>
+    <message>
+      <source>Could not reach {0}. Check your internet connection and the address.</source>
+      <translation>{0} に接続できませんでした。インターネット接続とアドレスを確認してください。</translation>
+    </message>
+    <message>
+      <source>Only for {0}</source>
+      <translation>{0} 専用</translation>
+    </message>
+    <message>
+      <source>Needs SASpro {0} or newer</source>
+      <translation>SASpro {0} 以降が必要です</translation>
+    </message>
+    <message>
+      <source>"{0}" must be a list of names</source>
+      <translation>"{0}" は名前のリストである必要があります</translation>
+    </message>
+    <message>
+      <source>the id must be 3 to 80 lowercase letters, digits, dots, dashes or underscores, such as yourname.scriptname</source>
+      <translation>ID は yourname.scriptname のように、英小文字、数字、ドット、ハイフン、アンダースコアの 3～80 文字にする必要があります</translation>
+    </message>
+    <message>
+      <source>the version must be numbers with dots, such as 1.0 or 1.4.2</source>
+      <translation>バージョンは 1.0 や 1.4.2 のように、数字をドットで区切った形にする必要があります</translation>
+    </message>
+    <message>
+      <source>the path {0} is not allowed</source>
+      <translation>パス {0} は使用できません</translation>
+    </message>
+    <message>
+      <source>the file name {0} is reserved</source>
+      <translation>ファイル名 {0} は予約されています</translation>
+    </message>
+    <message>
+      <source>{0} is a program or compiled file; a package holds Python and data files only</source>
+      <translation>パッケージに入れられるのは Python ファイルとデータファイルだけですが、{0} はプログラムまたはコンパイル済みファイルです</translation>
+    </message>
+    <message>
+      <source>a package entry is not a JSON object</source>
+      <translation>パッケージの項目に JSON オブジェクトでないものがあります</translation>
+    </message>
+    <message>
+      <source>"sha256" must be the zip's 64-character SHA-256</source>
+      <translation>"sha256" は zip の SHA-256（64 文字）である必要があります</translation>
+    </message>
+    <message>
+      <source>"size" must be the zip's size in bytes</source>
+      <translation>"size" は zip のサイズ（バイト単位）である必要があります</translation>
+    </message>
+    <message>
+      <source>the zip is larger than {0} MB</source>
+      <translation>zip が {0} MB を超えています</translation>
+    </message>
+    <message>
+      <source>"file" must be a file name or an https:// address</source>
+      <translation>"file" はファイル名または https:// のアドレスである必要があります</translation>
+    </message>
+    <message>
+      <source>"scripts" must name at least one .py file in the zip</source>
+      <translation>"scripts" には zip 内の .py ファイルを 1 つ以上指定する必要があります</translation>
+    </message>
+    <message>
+      <source>"scripts" must name .py files in the zip, not {0}</source>
+      <translation>"scripts" には {0} ではなく、zip 内の .py ファイルを指定する必要があります</translation>
+    </message>
+    <message>
+      <source>"platforms" can hold windows, macos and linux</source>
+      <translation>"platforms" に指定できるのは windows、macos、linux です</translation>
+    </message>
+    <message>
+      <source>"min_saspro" must be a SASpro version, such as 2.3.9</source>
+      <translation>"min_saspro" は 2.3.9 のような SASpro のバージョンである必要があります</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file: it is not valid JSON (line {0}, column {1}).</source>
+      <translation>このファイルは SASpro のリポジトリファイルではありません。JSON として正しくありません（{0} 行目、{1} 列目）。</translation>
+    </message>
+    <message>
+      <source>That file is not a SASpro repository file.</source>
+      <translation>このファイルは SASpro のリポジトリファイルではありません。</translation>
+    </message>
+    <message>
+      <source>This repository was made for a newer SASpro. Update SASpro to use it.</source>
+      <translation>このリポジトリは、より新しい SASpro 向けに作られています。使用するには SASpro を更新してください。</translation>
+    </message>
+    <message>
+      <source>the id is used twice</source>
+      <translation>同じ ID が 2 回使われています</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it (line {1}: {2})</source>
+      <translation>{0}: Python で読み込めません（{1} 行目: {2}）</translation>
+    </message>
+    <message>
+      <source>{0}: Python can't read it ({1})</source>
+      <translation>{0}: Python で読み込めません（{1}）</translation>
+    </message>
+    <message>
+      <source>{0} has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>{0} には、スクリプトメニューが呼び出す run(ctx) 関数がありません</translation>
+    </message>
+    <message>
+      <source>The package is not a zip file.</source>
+      <translation>パッケージが zip ファイルではありません。</translation>
+    </message>
+    <message>
+      <source>The package holds too much to unpack.</source>
+      <translation>パッケージの内容が大きすぎるため、展開できません。</translation>
+    </message>
+    <message>
+      <source>The package was refused: {0}.</source>
+      <translation>パッケージは受け付けられませんでした: {0}。</translation>
+    </message>
+    <message>
+      <source>{0} is a link to another file</source>
+      <translation>{0} は別のファイルへのリンクです</translation>
+    </message>
+    <message>
+      <source>it is password-protected</source>
+      <translation>パスワードで保護されています</translation>
+    </message>
+    <message>
+      <source>{0} is in it twice</source>
+      <translation>{0} が 2 つ入っています</translation>
+    </message>
+    <message>
+      <source>The package can't be unpacked: {0}</source>
+      <translation>パッケージを展開できません: {0}</translation>
+    </message>
+    <message>
+      <source>{0} is named in the .sri file but is not in the zip</source>
+      <translation>{0} は .sri ファイルに記載されていますが、zip に入っていません</translation>
+    </message>
+    <message>
+      <source>{0} is stored with Git LFS, so its address holds a pointer and not the zip. Its creator needs to upload it as a normal file.</source>
+      <translation>{0} は Git LFS で保存されているため、アドレスにあるのは zip ではなくポインターです。作者が通常のファイルとしてアップロードする必要があります。</translation>
+    </message>
+    <message>
+      <source>{0} is not the file the repository describes (its SHA-256 or size differs), so it was not installed. If the creator has just uploaded it, try again in ten minutes.</source>
+      <translation>{0} はリポジトリに記載されているファイルと一致しないため（SHA-256 またはサイズが異なります）、インストールされませんでした。作者がアップロードしたばかりの場合は、10 分後にもう一度お試しください。</translation>
+    </message>
+    <message>
+      <source>{0}: {1}.</source>
+      <translation>{0}: {1}。</translation>
+    </message>
+    <message>
+      <source>{0} is already installed from {1}.</source>
+      <translation>{0} は既に {1} からインストールされています。</translation>
+    </message>
+    <message>
+      <source>{0} could not be written: {1}</source>
+      <translation>{0} を書き込めませんでした: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be removed: {1}</source>
+      <translation>{0} を削除できませんでした: {1}</translation>
+    </message>
+    <message>
+      <source>{0} could not be read: {1}</source>
+      <translation>{0} を読み込めませんでした: {1}</translation>
+    </message>
+    <message>
+      <source>a relative import (from . import ...)</source>
+      <translation>相対インポート (from . import ...)</translation>
+    </message>
+    <message>
+      <source>{0}, line {1}: "{2}" is a file in this package, so import it with {3}. Scripts by other people can have a file with the same name.</source>
+      <translation>{0}、{1} 行目: 「{2}」はこのパッケージ内のファイルなので、{3} でインポートしてください。他の人のスクリプトに同じ名前のファイルがあるかもしれません。</translation>
+    </message>
+    <message>
+      <source>{0} is there already but can't be read, so it was left alone. Fix or move it first.</source>
+      <translation>{0} は既にありますが、読み込めないためそのまま残しました。先に修正するか、別の場所に移動してください。</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} KB</source>
+      <translation>{0} KB</translation>
+    </message>
+    <message>
+      <source>Downloading {0} {1}…</source>
+      <translation>{0} {1} をダウンロード中…</translation>
+    </message>
+    <message>
+      <source>Script Repositories</source>
+      <translation>スクリプトリポジトリ</translation>
+    </message>
+    <message>
+      <source>{0} is installed, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} はインストールされていますが、SASpro で読み込めませんでした。エラーはログにあります。</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include.</source>
+      <translation>{0} が必要ですが、この SASpro には含まれていません。</translation>
+    </message>
+    <message>
+      <source>Older Copy Found</source>
+      <translation>古いコピーがあります</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder has its own copy of this script, {0}. With both, {1} is in the Scripts menu twice, and only the installed one gets updates.</source>
+      <translation>スクリプトフォルダに、このスクリプトの別のコピー {0} があります。両方あると {1} がスクリプトメニューに 2 つ表示され、更新されるのはインストールしたほうだけです。</translation>
+    </message>
+    <message>
+      <source>Move the Old Copy to the Trash</source>
+      <translation>古いコピーをごみ箱に移動</translation>
+    </message>
+    <message>
+      <source>You can still get it back from there.</source>
+      <translation>後でごみ箱から元に戻せます。</translation>
+    </message>
+    <message>
+      <source>Keep Both</source>
+      <translation>両方を残す</translation>
+    </message>
+    <message>
+      <source>{0} could not be moved to the trash.</source>
+      <translation>{0} をごみ箱に移動できませんでした。</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu now: {0}</source>
+      <translation>スクリプトメニューに追加しました: {0}</translation>
+    </message>
+    <message>
+      <source>Install {0} {1} by {2}?</source>
+      <translation>{0} {1}（作者: {2}）をインストールしますか？</translation>
+    </message>
+    <message>
+      <source>Install {0} {1}?</source>
+      <translation>{0} {1} をインストールしますか？</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Install scripts only from people you trust.</source>
+      <translation>スクリプトは Python プログラムで、SASpro がこのコンピューターでできることは何でも実行できます。信頼できる人のスクリプトだけをインストールしてください。</translation>
+    </message>
+    <message>
+      <source>It is installed already, from a different repository: {0}. Installing replaces that one, and updates then come from this repository.</source>
+      <translation>既に別のリポジトリからインストールされています: {0}。インストールすると置き換えられ、以後の更新はこのリポジトリから届きます。</translation>
+    </message>
+    <message>
+      <source>It needs {0}, which this SASpro does not include, so it may not run.</source>
+      <translation>{0} が必要ですが、この SASpro には含まれていないため、動作しない可能性があります。</translation>
+    </message>
+    <message>
+      <source>Install Script</source>
+      <translation>スクリプトをインストール</translation>
+    </message>
+    <message>
+      <source>Install Anyway</source>
+      <translation>それでもインストール</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>インストール</translation>
+    </message>
+    <message>
+      <source>Downloads {0} and adds it to the Scripts menu.</source>
+      <translation>ダウンロード（{0}）して、スクリプトメニューに追加します。</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>That repository is already in your list.</source>
+      <translation>そのリポジトリはすでに一覧にあります。</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptRepositoriesDialog</name>
+    <message>
+      <source>Script Repositories</source>
+      <translation>スクリプトリポジトリ</translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>インストール</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>Install scripts straight from the people who write them. SASpro looks for new versions when it starts, and you decide when to update.</source>
+      <translation>スクリプトを作者から直接インストールできます。SASpro は起動時に新しいバージョンを確認します。いつ更新するかは自分で決められます。</translation>
+    </message>
+    <message>
+      <source>Repository address, such as github.com/creator/scripts</source>
+      <translation>リポジトリのアドレス（例: github.com/creator/scripts）</translation>
+    </message>
+    <message>
+      <source>Add Repository</source>
+      <translation>リポジトリを追加</translation>
+    </message>
+    <message>
+      <source>Shows what the repository offers. Nothing is installed until you choose it.</source>
+      <translation>リポジトリにあるスクリプトを表示します。自分で選ぶまで、何もインストールされません。</translation>
+    </message>
+    <message>
+      <source>Script</source>
+      <translation>スクリプト</translation>
+    </message>
+    <message>
+      <source>Version</source>
+      <translation>バージョン</translation>
+    </message>
+    <message>
+      <source>Status</source>
+      <translation>ステータス</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>削除</translation>
+    </message>
+    <message>
+      <source>Update All</source>
+      <translation>すべて更新</translation>
+    </message>
+    <message>
+      <source>Check for Updates</source>
+      <translation>アップデートを確認</translation>
+    </message>
+    <message>
+      <source>Publish Scripts...</source>
+      <translation>スクリプトを公開...</translation>
+    </message>
+    <message>
+      <source>For creators: make the zip and the .sri file for your own repository</source>
+      <translation>作者向け: 自分のリポジトリ用の zip と .sri ファイルを作成します</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>閉じる</translation>
+    </message>
+    <message>
+      <source>Updates available: {0}</source>
+      <translation>利用できる更新: {0}</translation>
+    </message>
+    <message>
+      <source>Your installed scripts are up to date.</source>
+      <translation>インストール済みのスクリプトは最新の状態です。</translation>
+    </message>
+    <message>
+      <source>Reading the repositories…</source>
+      <translation>リポジトリを読み込み中…</translation>
+    </message>
+    <message>
+      <source>Could not be read</source>
+      <translation>読み込めませんでした</translation>
+    </message>
+    <message>
+      <source>Installed: {0}</source>
+      <translation>インストール済み: {0}</translation>
+    </message>
+    <message>
+      <source>Installed from another repository</source>
+      <translation>別のリポジトリからインストール済み</translation>
+    </message>
+    <message>
+      <source>Update available (you have {0})</source>
+      <translation>更新があります（お使いのものは {0}）</translation>
+    </message>
+    <message>
+      <source>Not installed</source>
+      <translation>未インストール</translation>
+    </message>
+    <message>
+      <source>No repositories yet. Paste the address a script's creator gave you above and click Add Repository.</source>
+      <translation>リポジトリはまだありません。スクリプトの作者から受け取ったアドレスを上に貼り付けて、[リポジトリを追加] をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>By {0}</source>
+      <translation>作者: {0}</translation>
+    </message>
+    <message>
+      <source>What changed in {0}</source>
+      <translation>{0} の変更点</translation>
+    </message>
+    <message>
+      <source>Needs {0}, which this SASpro does not include.</source>
+      <translation>{0} が必要ですが、この SASpro には含まれていません。</translation>
+    </message>
+    <message>
+      <source>Uses PyTorch, which comes with hardware acceleration (Preferences &gt; Acceleration).</source>
+      <translation>PyTorch を使用します。PyTorch はハードウェアアクセラレーションと一緒にインストールされます（環境設定 &gt; アクセラレーション）。</translation>
+    </message>
+    <message>
+      <source>The repository no longer lists this script. It keeps working, without updates.</source>
+      <translation>このスクリプトはリポジトリの一覧からなくなりました。引き続き使えますが、更新はありません。</translation>
+    </message>
+    <message>
+      <source>Left out, because its entry has a mistake: {0}</source>
+      <translation>項目に誤りがあるため除外しました: {0}</translation>
+    </message>
+    <message>
+      <source>Update</source>
+      <translation>更新</translation>
+    </message>
+    <message>
+      <source>Remove Repository</source>
+      <translation>リポジトリを削除</translation>
+    </message>
+    <message>
+      <source>Update All ({0})</source>
+      <translation>すべて更新 ({0})</translation>
+    </message>
+    <message>
+      <source>Paste the address of a script repository here.</source>
+      <translation>ここにスクリプトリポジトリのアドレスを貼り付けてください。</translation>
+    </message>
+    <message>
+      <source>The repository was not added.
+
+{0}</source>
+      <translation>リポジトリは追加されませんでした。
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Added {0}. Choose a script and click Install.</source>
+      <translation>{0} を追加しました。スクリプトを選んで [インストール] をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>Downloading…</source>
+      <translation>ダウンロード中…</translation>
+    </message>
+    <message>
+      <source>These installed scripts came from this repository, and are removed with it: {0}.</source>
+      <translation>次のインストール済みスクリプトはこのリポジトリのもので、一緒に削除されます: {0}。</translation>
+    </message>
+    <message>
+      <source>Remove Repository and Scripts</source>
+      <translation>リポジトリとスクリプトを削除</translation>
+    </message>
+    <message>
+      <source>You can add the repository again later.</source>
+      <translation>リポジトリは後でもう一度追加できます。</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>保持</translation>
+    </message>
+    <message>
+      <source>Remove {0} from SASpro?</source>
+      <translation>{0} を SASpro から削除しますか？</translation>
+    </message>
+    <message>
+      <source>The script saved a file of its own ({0}), such as its settings.</source>
+      <translation>このスクリプトは、設定などの独自のファイル（{0}）を保存しています。</translation>
+    </message>
+    <message>
+      <source>The script saved {0} files of its own ({1}), such as settings or models.</source>
+      <translation>このスクリプトは、設定やモデルなどの独自のファイルを {0} 個（{1}）保存しています。</translation>
+    </message>
+    <message>
+      <source>Remove, Keep Its Files</source>
+      <translation>ファイルを残して削除</translation>
+    </message>
+    <message>
+      <source>They are there again if you install the script again.</source>
+      <translation>スクリプトをもう一度インストールすると、これらのファイルをまた使えます。</translation>
+    </message>
+    <message>
+      <source>Remove Everything</source>
+      <translation>すべて削除</translation>
+    </message>
+    <message>
+      <source>This can't be undone.</source>
+      <translation>この操作は元に戻せません。</translation>
+    </message>
+    <message>
+      <source>Remove Script</source>
+      <translation>スクリプトを削除</translation>
+    </message>
+    <message>
+      <source>You can install it again from its repository.</source>
+      <translation>リポジトリからもう一度インストールできます。</translation>
+    </message>
+    <message>
+      <source>Copy</source>
+      <translation>コピー</translation>
+    </message>
+    <message>
+      <source>Copies the address, to give it to someone else.</source>
+      <translation>アドレスをコピーして、ほかの人に渡せるようにします。</translation>
+    </message>
+    <message>
+      <source>Edit</source>
+      <translation>編集</translation>
+    </message>
+    <message>
+      <source>For a repository that has moved to another address.</source>
+      <translation>別のアドレスに移動したリポジトリに使います。</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>保存</translation>
+    </message>
+    <message>
+      <source>Repository address:</source>
+      <translation>リポジトリのアドレス:</translation>
+    </message>
+    <message>
+      <source>Copied {0}</source>
+      <translation>コピーしました: {0}</translation>
+    </message>
+    <message>
+      <source>The address was not changed.
+
+{0}</source>
+      <translation>アドレスは変更されませんでした。
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The address was changed. Updates for these scripts now come from it: {0}.</source>
+      <translation>アドレスを変更しました。次のスクリプトの更新は、今後このアドレスから届きます: {0}。</translation>
+    </message>
+    <message>
+      <source>The address was changed.</source>
+      <translation>アドレスを変更しました。</translation>
+    </message>
+  </context>
+  <context>
+    <name>ScriptUpdatesDialog</name>
+    <message>
+      <source>Update All</source>
+      <translation>すべて更新</translation>
+    </message>
+    <message>
+      <source>Script Updates</source>
+      <translation>スクリプトの更新</translation>
+    </message>
+    <message>
+      <source>New versions of scripts you installed:</source>
+      <translation>インストール済みスクリプトの新しいバージョン:</translation>
+    </message>
+    <message>
+      <source>{0}: {1} to {2}</source>
+      <translation>{0}: {1} → {2}</translation>
+    </message>
+    <message>
+      <source>Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>スクリプト &gt; スクリプトリポジトリ でいつでも確認できます。</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>後で</translation>
+    </message>
+    <message>
+      <source>Update {0} of {1}</source>
+      <translation>{1} 個中 {0} 個を更新</translation>
+    </message>
+  </context>
+  <context>
+    <name>PublishScriptsDialog</name>
+    <message>
+      <source>Close</source>
+      <translation>閉じる</translation>
+    </message>
+    <message>
+      <source>Publish Scripts</source>
+      <translation>スクリプトを公開</translation>
+    </message>
+    <message>
+      <source>Makes the two files that let people install your script and get your updates: a zip, and saspro.sri, which lists it. Put both in your GitHub repository, or on any https web site, and give people the address.</source>
+      <translation>他の人があなたのスクリプトをインストールし、更新を受け取るために必要な 2 つのファイルを作成します。zip と、その内容を記載した saspro.sri です。両方を自分の GitHub リポジトリか任意の https の Web サイトに置き、そのアドレスを伝えてください。</translation>
+    </message>
+    <message>
+      <source>1. Your script</source>
+      <translation>1. スクリプト</translation>
+    </message>
+    <message>
+      <source>Choose Files...</source>
+      <translation>ファイルを選択...</translation>
+    </message>
+    <message>
+      <source>Choose Folder...</source>
+      <translation>フォルダーを選択...</translation>
+    </message>
+    <message>
+      <source>Everything in the folder goes in the zip, subfolders included.</source>
+      <translation>フォルダー内のすべてが、サブフォルダーも含めて zip に入ります。</translation>
+    </message>
+    <message>
+      <source>Read Again</source>
+      <translation>再読み込み</translation>
+    </message>
+    <message>
+      <source>Reads the files again after you change them.</source>
+      <translation>ファイルを変更した後に、もう一度読み込みます。</translation>
+    </message>
+    <message>
+      <source>File in the zip</source>
+      <translation>zip 内のファイル</translation>
+    </message>
+    <message>
+      <source>In the Scripts menu</source>
+      <translation>スクリプトメニューに表示</translation>
+    </message>
+    <message>
+      <source>2. About this version</source>
+      <translation>2. このバージョンについて</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>名前:</translation>
+    </message>
+    <message>
+      <source>Version:</source>
+      <translation>バージョン:</translation>
+    </message>
+    <message>
+      <source>People see this when the update is offered.</source>
+      <translation>更新が案内されるときに、ユーザーに表示されます。</translation>
+    </message>
+    <message>
+      <source>What changed:</source>
+      <translation>変更点:</translation>
+    </message>
+    <message>
+      <source>What the script does, in a sentence or two.</source>
+      <translation>スクリプトの機能を 1～2 文で説明してください。</translation>
+    </message>
+    <message>
+      <source>Description:</source>
+      <translation>説明:</translation>
+    </message>
+    <message>
+      <source>How SASpro knows an update belongs to this script. Never change it later.</source>
+      <translation>更新がこのスクリプトのものかどうかを、SASpro はこの ID で判断します。後から変更しないでください。</translation>
+    </message>
+    <message>
+      <source>Package id:</source>
+      <translation>パッケージ ID:</translation>
+    </message>
+    <message>
+      <source>The Python modules the script imports, filled in from your files. SASpro tells people before they install if theirs lacks one.</source>
+      <translation>スクリプトがインポートする Python モジュールです。ファイルから自動で入力されます。ユーザーの SASpro に足りないものがあれば、インストール前に知らせます。</translation>
+    </message>
+    <message>
+      <source>Python modules:</source>
+      <translation>Python モジュール:</translation>
+    </message>
+    <message>
+      <source>People with an older SASpro are not offered this version.</source>
+      <translation>これより古い SASpro のユーザーには、このバージョンは案内されません。</translation>
+    </message>
+    <message>
+      <source>Oldest SASpro version:</source>
+      <translation>SASpro の最低バージョン:</translation>
+    </message>
+    <message>
+      <source>Works on:</source>
+      <translation>対応 OS:</translation>
+    </message>
+    <message>
+      <source>3. Your repository</source>
+      <translation>3. リポジトリ</translation>
+    </message>
+    <message>
+      <source>The folder you upload from, such as your copy of the GitHub repository</source>
+      <translation>アップロード元のフォルダー（GitHub リポジトリのローカルコピーなど）</translation>
+    </message>
+    <message>
+      <source>Browse...</source>
+      <translation>参照...</translation>
+    </message>
+    <message>
+      <source>Folder:</source>
+      <translation>フォルダー:</translation>
+    </message>
+    <message>
+      <source>Such as Neven's Scripts</source>
+      <translation>例: Neven のスクリプト</translation>
+    </message>
+    <message>
+      <source>Repository name:</source>
+      <translation>リポジトリ名:</translation>
+    </message>
+    <message>
+      <source>Your name:</source>
+      <translation>作者名:</translation>
+    </message>
+    <message>
+      <source>https:// (optional)</source>
+      <translation>https://（省略可）</translation>
+    </message>
+    <message>
+      <source>Web page:</source>
+      <translation>Web ページ:</translation>
+    </message>
+    <message>
+      <source>Create Files</source>
+      <translation>ファイルを作成</translation>
+    </message>
+    <message>
+      <source>Choose Files</source>
+      <translation>ファイルを選択</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Python スクリプト (*.py)</translation>
+    </message>
+    <message>
+      <source>All files (*)</source>
+      <translation>すべてのファイル (*)</translation>
+    </message>
+    <message>
+      <source>Choose Folder</source>
+      <translation>フォルダーを選択</translation>
+    </message>
+    <message>
+      <source>None of these files has a run(ctx) function, which is what the Scripts menu calls.</source>
+      <translation>スクリプトメニューが呼び出す run(ctx) 関数が、どのファイルにもありません。</translation>
+    </message>
+    <message>
+      <source>Your files import {0}, which SASpro does not include. If it is one of your own files, add it; if not, people without it can't run the script.</source>
+      <translation>ファイルが {0} をインポートしていますが、SASpro には含まれていません。自分のファイルであれば追加してください。そうでない場合、それを持っていない人はスクリプトを実行できません。</translation>
+    </message>
+    <message>
+      <source>In your repository now: {0}</source>
+      <translation>リポジトリにある現在のバージョン: {0}</translation>
+    </message>
+    <message>
+      <source>Repository Folder</source>
+      <translation>リポジトリのフォルダー</translation>
+    </message>
+    <message>
+      <source>Choose your script first.</source>
+      <translation>先にスクリプトを選択してください。</translation>
+    </message>
+    <message>
+      <source>Tick at least one script for the Scripts menu.</source>
+      <translation>スクリプトメニューに表示するスクリプトを 1 つ以上チェックしてください。</translation>
+    </message>
+    <message>
+      <source>Give the script a name.</source>
+      <translation>スクリプトの名前を入力してください。</translation>
+    </message>
+    <message>
+      <source>Type a version, such as 1.0 or 1.4.2.</source>
+      <translation>バージョンを入力してください（例: 1.0、1.4.2）。</translation>
+    </message>
+    <message>
+      <source>Type a SASpro version, such as {0}, or leave it empty.</source>
+      <translation>SASpro のバージョン（例: {0}）を入力するか、空欄のままにしてください。</translation>
+    </message>
+    <message>
+      <source>Tick at least one system.</source>
+      <translation>OS を 1 つ以上チェックしてください。</translation>
+    </message>
+    <message>
+      <source>Choose the folder to put the two files in.</source>
+      <translation>2 つのファイルを保存するフォルダーを選択してください。</translation>
+    </message>
+    <message>
+      <source>Give your repository a name. People see it in their list.</source>
+      <translation>リポジトリの名前を入力してください。ユーザーの一覧に表示されます。</translation>
+    </message>
+    <message>
+      <source>A web page must start with https://</source>
+      <translation>Web ページのアドレスは https:// で始まる必要があります</translation>
+    </message>
+    <message>
+      <source>Your repository already has version {0}, and {1} is not newer. People are only offered an update when the version goes up.</source>
+      <translation>リポジトリには既にバージョン {0} があり、{1} はそれより新しくありません。更新が案内されるのは、バージョンが上がったときだけです。</translation>
+    </message>
+    <message>
+      <source>Replace It Anyway</source>
+      <translation>それでも置き換える</translation>
+    </message>
+    <message>
+      <source>Only if you have not uploaded version {0} yet.</source>
+      <translation>バージョン {0} をまだアップロードしていない場合だけにしてください。</translation>
+    </message>
+    <message>
+      <source>Change the Version</source>
+      <translation>バージョンを変更</translation>
+    </message>
+    <message>
+      <source>The files were not made.
+
+{0}</source>
+      <translation>ファイルは作成されませんでした。
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Made {0} and {1} in
+{2}
+
+Upload both to your repository. People who have the script are offered this version the next time SASpro starts. New people add your repository by its address, such as github.com/yourname/scripts.</source>
+      <translation>{0} と {1} を次の場所に作成しました:
+{2}
+
+両方をリポジトリにアップロードしてください。既にスクリプトを使っている人には、次に SASpro を起動したときにこのバージョンが案内されます。新しく使う人は、github.com/yourname/scripts のようなアドレスでリポジトリを追加します。</translation>
+    </message>
+    <message>
+      <source>Open Folder</source>
+      <translation>フォルダーを開く</translation>
+    </message>
+    <message>
+      <source>Shows the two files to upload.</source>
+      <translation>アップロードする 2 つのファイルを表示します。</translation>
+    </message>
+    <message>
+      <source>Test on This Computer</source>
+      <translation>このコンピューターでテスト</translation>
+    </message>
+    <message>
+      <source>Installs the zip here, the way other people will get it.</source>
+      <translation>他の人が入手するときと同じ方法で、zip をこのコンピューターにインストールします。</translation>
     </message>
   </context>
 </TS>
