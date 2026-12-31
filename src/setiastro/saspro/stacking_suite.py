@@ -69,7 +69,10 @@ from astropy.stats import sigma_clipped_stats
 from PIL import Image                 # used by _get_image_size (and elsewhere)
 import tifffile as tiff               # _get_image_size -> tiff.imread(...)
 import cv2                            # _get_image_size -> cv2.imread(...)
-cv2.setNumThreads(0)
+# SASPRO_CV2_THREADS_V1: no cv2.setNumThreads here. It is process-wide, and 0
+# does not mean "let OpenCV decide": it means ONE thread. Set at import it held
+# every cv2 call in SASpro to one core for the rest of the session whenever
+# star_alignment (which sets the real count) had been loaded first.
 CursorShape = Qt.CursorShape 
 import rawpy
 import time
@@ -100,6 +103,8 @@ from setiastro.saspro.legacy.numba_utils import (
     drizzle_deposit_color_kernel,
     drizzle_deposit_kernel_mono_proj,
     drizzle_deposit_color_kernel_proj,
+    esd_clip_weighted_nb,
+    esd_shallow_rejections_nb,
     finalize_drizzle_2d,
     finalize_drizzle_3d,
 )
@@ -183,6 +188,7 @@ from setiastro.saspro.torch_rejection import (
     # duplicated critical-value table or a different convergence rule is not a
     # cosmetic difference — it costs the user the GPU.
     esd_critical_values as _esd_critical_values,
+    _ESD_PEEL_MIN_FRAMES,
     ESD_MAX_BRIDGE as _ESD_MAX_BRIDGE,
     _CONVERGENCE_MIN_ITERS,
     _WINSOR_CONV_TOL,
@@ -4417,10 +4423,27 @@ def _match_channels(A: np.ndarray, B: np.ndarray) -> tuple[np.ndarray, np.ndarra
 def _np_nanmedian_low(x):
     """Median along axis 0 using the LOWER middle element for even counts —
     matches torch.nanmedian exactly so CPU and GPU paths stay bit-identical."""
-    xf = np.where(np.isfinite(x), x, np.inf)
-    order = np.sort(xf, axis=0)
-    cnt = np.isfinite(x).sum(axis=0)
+    fin = np.isfinite(x)
+    cnt = fin.sum(axis=0)
+    if cnt.size == 0:
+        return np.full(cnt.shape, np.nan, dtype=x.dtype)
+    cmin = int(cnt.min())
+    cmax = int(cnt.max())
+    if cmin == cmax:
+        if cmax == 0:
+            return np.full(cnt.shape, np.nan, dtype=x.dtype)
+        k_scalar = (cmax - 1) // 2
+        xf = x if cmax == x.shape[0] else np.where(fin, x, np.inf)
+        # Copy so callers retaining the median do not pin the full partitioned buffer.
+        return np.partition(xf, k_scalar, axis=0)[k_scalar].copy()
     k = np.maximum((cnt - 1) // 2, 0)
+    k_lo = max((cmin - 1) // 2, 0)
+    k_hi = max((cmax - 1) // 2, 0)
+    xf = np.where(fin, x, np.inf)
+    if k_hi - k_lo < 8:
+        order = np.partition(xf, np.arange(k_lo, k_hi + 1), axis=0)
+    else:
+        order = np.sort(xf, axis=0)
     med = np.take_along_axis(order, k[None], axis=0)[0]
     return np.where(cnt > 0, med, np.nan)
 
@@ -4519,9 +4542,12 @@ def kappa_sigma_clip_weighted_np(ts, weights, kappa=2.5, iterations=3):
         # branch -- do not "fix" one without the other.
         n_it = max(1, int(iterations))
         check_conv = n_it >= _CONVERGENCE_MIN_ITERS
+        med0 = None
         for it in range(n_it):
             x_iter = np.where(keep, ts, np.nan)
             med = _np_nanmedian_low(x_iter)
+            if it == 0:
+                med0 = med
             n = np.maximum(keep.sum(axis=0), 1).astype(np.float32)
             var = np.where(keep, (ts - med[None]) ** 2, 0.0).sum(axis=0) / n
             std = np.maximum(np.sqrt(np.maximum(var, 0.0)), 1e-12)
@@ -4539,8 +4565,7 @@ def kappa_sigma_clip_weighted_np(ts, weights, kappa=2.5, iterations=3):
                     break
             else:
                 keep = keep_new
-        x = np.where(valid, ts, np.nan)
-        fallback = np.nan_to_num(_np_nanmedian_low(x), nan=0.0)
+        fallback = np.nan_to_num(med0, nan=0.0)
         out = _np_weighted_mean_or(ts, keep, w, fallback)
     return _rej_finish(out, ~keep, was_3d)
 
@@ -4567,58 +4592,20 @@ def esd_clip_weighted_np(ts, weights, threshold=3.0, esd_bonferroni=False):
     max_out = int(max(1, min(F - 2, round(0.5 * F))))
 
     crit_by_n = _esd_critical_values(F, thr, bonferroni=bool(esd_bonferroni))
-
-    active = valid.copy()
-    # int16 mirrors the GPU branch; step indices <= F/2 cannot overflow a short.
-    removed_step = np.full(ts.shape, -1, dtype=np.int16)
-    # per pixel: the last counted passing step (else -1) and the steps failed
-    # in a row since it, statement for statement as in the GPU branch
-    jstar = np.full(ts.shape[1:], -1, dtype=np.int16)
-    run = np.zeros(ts.shape[1:], dtype=np.int16)
-
-    with np.errstate(all="ignore"):
-        for j in range(max_out):
-            n = active.sum(axis=0).astype(np.float32)
-            can = n >= 3.0
-            mean = np.where(active, ts, 0.0).sum(axis=0) / np.maximum(n, 1.0)
-            dv = ts - mean[None]
-            ss_all = np.where(active, dv * dv, 0.0).sum(axis=0)
-
-            zabs = np.where(active, np.abs(dv), -np.inf)
-            idx = np.argmax(zabs, axis=0)
-            dmax = np.take_along_axis(zabs, idx[None], axis=0)[0]
-            dmax = np.where(np.isfinite(dmax), dmax, 0.0)
-
-            # Leave-one-out identities (no catastrophic cancellation):
-            #   ss_loo = ss_all - dmax^2 * n/(n-1)
-            # The candidate sits dmax*n/(n-1) from the LOO mean with standard
-            # error s_loo*sqrt(1 + 1/(n-1)), so the externally studentized
-            # deviate is dmax*sqrt(n/(n-1))/s_loo ~ t_{n-2}. The sqrt is what
-            # makes it an exact t; the old code used the raw n/(n-1) ratio and
-            # therefore ran every test hot.
-            n_loo = np.maximum(n - 1.0, 1.0)
-            ss_loo = np.maximum(ss_all - dmax * dmax * (n / n_loo), 0.0)
-            var_loo = ss_loo / np.maximum(n_loo - 1.0, 1.0)
-            std_loo = np.maximum(np.sqrt(var_loo), 1e-12)
-            R = dmax * np.sqrt(n / n_loo) / std_loo
-
-            # indexed by the PRE-removal active count, which is exactly `n`
-            lam = crit_by_n[np.clip(n.astype(np.int64), 0, F)]
-            pass_j = can & (run <= _ESD_MAX_BRIDGE) & (R > lam)
-            jstar = np.where(pass_j, np.int16(j), jstar)
-            run = np.where(pass_j, np.int16(0), run + np.int16(1))
-
-            hit = np.zeros_like(active)
-            np.put_along_axis(hit, idx[None], can[None], axis=0)
-            active &= ~hit
-            removed_step = np.where(hit, np.int16(j), removed_step)
-
-        keep = valid & ((removed_step < 0) | (removed_step > jstar[None]))
-
-        x = np.where(valid, ts, np.nan)
-        fallback = np.nan_to_num(_np_nanmedian_low(x), nan=0.0)
-        out = _np_weighted_mean_or(ts, keep, w, fallback)
-    return _rej_finish(out, ~keep, was_3d)
+    # Same split as the GPU branch: sorted peel for deep stacks, the plain loop's
+    # float32 sums for shallow ones, where the two do not reject the same samples.
+    shallow = F < _ESD_PEEL_MIN_FRAMES
+    if shallow:
+        rej = esd_shallow_rejections_nb(ts, valid, crit_by_n, max_out, _ESD_MAX_BRIDGE)
+    else:
+        out, rej = esd_clip_weighted_nb(ts, w, valid, crit_by_n, max_out, _ESD_MAX_BRIDGE)
+    if shallow or not np.all(np.isfinite(w)):
+        # Also _np_weighted_mean_or's own handling of a weight that is not finite.
+        with np.errstate(all="ignore"):
+            x = np.where(valid, ts, np.nan)
+            fallback = np.nan_to_num(_np_nanmedian_low(x), nan=0.0)
+            out = _np_weighted_mean_or(ts, ~rej, w, fallback)
+    return _rej_finish(out, rej, was_3d)
 
 
 def trimmed_mean_weighted_np(ts, weights, trim_fraction=0.1):
@@ -4663,7 +4650,9 @@ def trimmed_mean_weighted_np(ts, weights, trim_fraction=0.1):
         np.put_along_axis(keep, idx, keep_sorted, axis=0)
         keep &= valid
 
-        fallback = np.nan_to_num(_np_nanmedian_low(np.where(valid, ts, np.nan)), nan=0.0)
+        med_idx = np.maximum((n - 1) // 2, 0)
+        med = np.take_along_axis(vals, med_idx[None], axis=0)[0]
+        fallback = np.where(n > 0, med, 0.0)
         out = _np_weighted_mean_or(ts, keep, w, fallback)
     return _rej_finish(out, ~keep, was_3d)
 
@@ -9233,23 +9222,11 @@ class FlatStrengthPreviewDialog(QDialog):
     @staticmethod
     def _apply_flat_normalized(light: np.ndarray, flat: np.ndarray,
                                pedestal=0.0) -> np.ndarray:
-        f = flat.astype(np.float32, copy=True)
-        f = np.nan_to_num(f, nan=1.0, posinf=1.0, neginf=1.0)
-        f[f == 0] = 1.0
-        if f.ndim == 2:
-            v     = f[np.isfinite(f) & (f > 0)]
-            denom = float(np.median(v)) if v.size else 1.0
-            denom = denom if (np.isfinite(denom) and denom > 0) else 1.0
-            f     = f / denom
-            f[f == 0] = 1.0
-        else:
-            for c in range(f.shape[0]):
-                band  = f[c]
-                v     = band[np.isfinite(band) & (band > 0)]
-                denom = float(np.median(v)) if v.size else 1.0
-                denom = denom if (np.isfinite(denom) and denom > 0) else 1.0
-                f[c]  = band / denom
-            f[f == 0] = 1.0
+        from setiastro.saspro.calibration_io import normalise_flat
+        hwc = flat.ndim == 3 and flat.shape[-1] in (1, 3)
+        f = normalise_flat(flat.transpose(2, 0, 1) if hwc else flat)
+        if hwc:
+            f = f.transpose(1, 2, 0)
         out = light / f
         # `pedestal` may be a number or a function of the flat-divided frame
         # (the automatic pedestal is measured after the flat).
@@ -27858,6 +27835,8 @@ class StackingSuiteDialog(QDialog):
 
         # ── main calibration loop ─────────────────────────────────────────
         _groups_prompted = set()
+        from setiastro.saspro.calibration_io import normalise_flat
+        _flat_ready = None         # (key, scaled flat) of the last light
 
         for fi in frame_infos:
             try:
@@ -27930,7 +27909,10 @@ class StackingSuiteDialog(QDialog):
                             flat_data = None
                             master_flat_path = None
                         else:
-                            flat_data = np.asarray(adj, dtype=np.float32).copy()
+                            flat_data = np.asarray(adj, dtype=np.float32)
+                            # the dialog's colour flat is (H,W,3); the lights are (3,H,W) here
+                            if flat_data.ndim == 3 and flat_data.shape[-1] in (1, 3):
+                                flat_data = flat_data.transpose(2, 0, 1)
                     else:
                         flat_data, _flat_is_mono = _master_cache.get(master_flat_path)
 
@@ -27946,38 +27928,17 @@ class StackingSuiteDialog(QDialog):
                                 flat_data = flat_data[:, :, 0] \
                                             if flat_data.shape[-1] == 1 else flat_data[0]
 
-                        flat_data = flat_data.astype(np.float32, copy=False)
-                        flat_data = np.nan_to_num(
-                            flat_data, nan=1.0, posinf=1.0, neginf=1.0
-                        )
-                        flat_data[flat_data == 0] = 1.0
-
-                        bayerpat_str = fi["bayerpat"] or ""
+                        # A mosaic flat is scaled per 2x2 position, any other per
+                        # channel; the GPU path divides by the same array. Kept for
+                        # the next light, which nearly always uses the same flat.
                         is_bayer_mosaic = (
                             light_data.ndim == 2 and flat_data.ndim == 2 and
-                            bayerpat_str in ("RGGB", "BGGR", "GRBG", "GBRG")
+                            (fi["bayerpat"] or "") in ("RGGB", "BGGR", "GRBG", "GBRG")
                         )
-
-                        if is_bayer_mosaic:
-                            light_data = apply_flat_division_bayer(
-                                light_data, flat_data, bayerpat_str
-                            )
-                        else:
-                            if flat_data.ndim == 2:
-                                v = flat_data[np.isfinite(flat_data) & (flat_data > 0)]
-                                denom = float(np.median(v)) if v.size else 1.0
-                                denom = denom if (np.isfinite(denom) and denom > 0) else 1.0
-                                flat_data /= denom
-                                flat_data[flat_data == 0] = 1.0
-                            else:
-                                for c in range(flat_data.shape[0]):
-                                    band = flat_data[c]
-                                    v = band[np.isfinite(band) & (band > 0)]
-                                    denom = float(np.median(v)) if v.size else 1.0
-                                    denom = denom if (np.isfinite(denom) and denom > 0) else 1.0
-                                    flat_data[c] = band / denom
-                                flat_data[flat_data == 0] = 1.0
-                            light_data = apply_flat_division_numba(light_data, flat_data)
+                        _fk = (gk if interactive_flat else master_flat_path, is_bayer_mosaic)
+                        if _flat_ready is None or _flat_ready[0] != _fk:
+                            _flat_ready = (_fk, normalise_flat(flat_data, cfa=is_bayer_mosaic))
+                        light_data = apply_flat_division_numba(light_data, _flat_ready[1])
 
                         self.update_status(
                             f"Flat Applied: {os.path.basename(master_flat_path)}"
@@ -29001,8 +28962,7 @@ class StackingSuiteDialog(QDialog):
             return
 
         dark_tensors = {}          # path -> (C,H,W) tensor on GPU
-        group_flat_tensors = {}    # group_key -> tensor on GPU or None
-        _flat_gpu_by_key = {}      # gpu_flat_cache_key -> shared tensor
+        _flat_gpu_by_key = {}      # gpu_flat_cache_key -> shared tensor, or None
 
         def _fallback_calibrate_cpu(reason: str) -> None:
             self.update_status(("⚠️ GPU out of memory while preparing calibration. "
@@ -29010,7 +28970,6 @@ class StackingSuiteDialog(QDialog):
             self.update_status(f"   {reason}")
             try:
                 dark_tensors.clear()
-                group_flat_tensors.clear()
                 _flat_gpu_by_key.clear()
             except Exception:
                 pass
@@ -29073,25 +29032,33 @@ class StackingSuiteDialog(QDialog):
 
         # flats: load raw first (needed for interactive dialog), normalise after
         flat_raws = {}   # path -> raw numpy (CHW, float32, NOT normalised)
-        for flat_path in unique_flats:
+
+        def _load_flat_raw(flat_path):
             try:
                 flat_np, _, _, flat_is_mono = load_image(flat_path)
                 flat_np = _maybe_normalize_16bit_float(
                     flat_np, name=os.path.basename(flat_path)
                 )
-                if flat_np is not None:
-                    if (not flat_is_mono) and flat_np.ndim == 3 \
-                            and flat_np.shape[-1] == 3:
-                        flat_np = flat_np.transpose(2, 0, 1)
-                    elif flat_np.ndim == 2:
-                        flat_np = flat_np[np.newaxis]
-                    flat_raws[flat_path] = flat_np.astype(np.float32)
-                    self.update_status(
-                        f"  ✓ Flat loaded: {os.path.basename(flat_path)}"
-                    )
+                if flat_np is None:
+                    return None
+                if (not flat_is_mono) and flat_np.ndim == 3 \
+                        and flat_np.shape[-1] == 3:
+                    flat_np = flat_np.transpose(2, 0, 1)
+                elif flat_np.ndim == 2:
+                    flat_np = flat_np[np.newaxis]
+                return flat_np.astype(np.float32)
             except Exception as e:
                 self.update_status(
                     f"  ⚠️ Could not load flat {os.path.basename(flat_path)}: {e}"
+                )
+                return None
+
+        for flat_path in unique_flats:
+            flat_np = _load_flat_raw(flat_path)
+            if flat_np is not None:
+                flat_raws[flat_path] = flat_np
+                self.update_status(
+                    f"  ✓ Flat loaded: {os.path.basename(flat_path)}"
                 )
             QApplication.processEvents()
 
@@ -29217,63 +29184,44 @@ class StackingSuiteDialog(QDialog):
                 QApplication.processEvents()
 
         # ── upload (possibly adjusted) flats to GPU ───────────────────────
-        for flat_path, raw_chw in flat_raws.items():
-            # find any group using this flat to check for interactive override
-            # if interactive, we need per-group tensors; otherwise one per path
-            pass  # handled below per-frame using group_key
-
-        # build group-keyed flat tensors (respects interactive adjustments).
-        # Share one GPU tensor per unique master path across groups.
-        for fi in frame_infos:
-            gk        = fi["group_key"]
-            flat_path = fi["master_flat_path"]
-            if gk in group_flat_tensors:
-                continue
-
-            if flat_path is None:
-                group_flat_tensors[gk] = None
-                continue
-
-            cache_key = gpu_flat_cache_key(
-                gk, flat_path, interactive=interactive_flat
-            )
-            if cache_key is not None and cache_key in _flat_gpu_by_key:
-                group_flat_tensors[gk] = _flat_gpu_by_key[cache_key]
-                continue
-
+        # One tensor per master flat (per group with the strength dialog),
+        # shared by every light that uses it. SASPRO_FLAT_PER_CFA_V1: a flat for
+        # mosaic lights is scaled per 2x2 position, as on the CPU. What decides
+        # is the light itself, 2D with a Bayer pattern in its header: a frame
+        # that is already in colour can still carry the BAYERPAT card.
+        def _flat_ready_np(fi, cfa):
+            """This light's flat scaled to a median of 1 (C,H,W), or None."""
+            path = fi["master_flat_path"]
             if interactive_flat:
-                adj = group_adjusted_flat_np.get(gk)
-                if adj is None:
-                    group_flat_tensors[gk] = None   # user chose to skip
-                    continue
-                # adj is already adjusted numpy array from dialog
-                flat_np = np.asarray(adj, dtype=np.float32)
-                if flat_np.ndim == 2:
-                    flat_np = flat_np[np.newaxis]
-                elif flat_np.ndim == 3 and flat_np.shape[-1] in (1, 3):
-                    flat_np = flat_np.transpose(2, 0, 1)
-                # normalise
-                flat_prepared = prepare_calibration_frame(flat_np, "flat")
+                raw = group_adjusted_flat_np.get(fi["group_key"])   # None = skipped
+                raw = None if raw is None else np.asarray(raw, dtype=np.float32)
             else:
-                if flat_path not in flat_raws:
-                    group_flat_tensors[gk] = None
-                    continue
-                flat_prepared = prepare_calibration_frame(
-                    flat_raws[flat_path], "flat"
-                )
+                raw = flat_raws.get(path)
+                if raw is None and flats_uploaded:    # needed again, for the other kind
+                    raw = _load_flat_raw(path)
+            return None if raw is None else prepare_calibration_frame(raw, "flat", cfa=cfa)
 
-            try:
-                flat_t = torch.from_numpy(flat_prepared).to(
-                    dev, dtype=torch.float32, non_blocking=True
-                )
-            except Exception as e:
-                if is_cuda_oom(e):
-                    _fallback_calibrate_cpu(str(e))
-                    return
-                raise
-            if cache_key is not None:
-                _flat_gpu_by_key[cache_key] = flat_t
-            group_flat_tensors[gk] = flat_t
+        def _flat_tensor(fi, cfa):
+            key = gpu_flat_cache_key(fi["group_key"], fi["master_flat_path"],
+                                     interactive=interactive_flat, cfa=cfa)
+            if key is None:
+                return None
+            if key not in _flat_gpu_by_key:
+                ready = _flat_ready_np(fi, cfa)
+                _flat_gpu_by_key[key] = None if ready is None else (
+                    torch.from_numpy(ready).to(dev, dtype=torch.float32))
+            return _flat_gpu_by_key[key]
+
+        flats_uploaded = False
+        try:
+            for fi in frame_infos:
+                _flat_tensor(fi, bool(fi["bayerpat"]))
+        except Exception as e:
+            if is_cuda_oom(e):
+                _fallback_calibrate_cpu(str(e))
+                return
+            raise
+        flats_uploaded = True
 
         # free raw flat numpy — no longer needed
         flat_raws.clear()
@@ -29503,6 +29451,7 @@ class StackingSuiteDialog(QDialog):
             _group_totals[(_f2["filter_name"], _f2["exposure_text"])] += 1
         _group_counts = _dd(int)
         _seen_groups  = set()
+        _n_failed = 0              # lights left out of the calibrated set
 
         def _drain_status():
             try:
@@ -29523,6 +29472,7 @@ class StackingSuiteDialog(QDialog):
 
             if item[0] == "error":
                 _, fi, msg = item
+                _n_failed += 1
                 self.update_status(
                     f"❌ {os.path.basename(fi['light_file'])}: {msg}"
                 )
@@ -29542,7 +29492,6 @@ class StackingSuiteDialog(QDialog):
             try:
                 dark_path = fi["master_dark_path"]
                 dark_t    = dark_tensors.get(dark_path)
-                flat_t    = group_flat_tensors.get(gk)
 
                 if dark_t is not None:
                     light_is_color = (
@@ -29556,6 +29505,7 @@ class StackingSuiteDialog(QDialog):
                         self.update_status((f"❌ Dark/Light mismatch for "
                             f"{os.path.basename(fi['light_file'])}: "
                             f"light={light_desc}, dark={dark_desc}. Skipping."))
+                        _n_failed += 1
                         QApplication.processEvents()
                         continue
                 self.update_status((f"🔧 {os.path.basename(fi['light_file'])} -> "
@@ -29563,36 +29513,50 @@ class StackingSuiteDialog(QDialog):
                       f"Flat: {os.path.basename(fi['master_flat_path']) if fi['master_flat_path'] else 'None'} | "
                       f"Cosmetic: {fi['apply_cosmetic']}")
                 )
+                _cfa_light = bool(fi["bayerpat"]) and np.ndim(light_data) == 2
+                _cal_kw = dict(
+                    pedestal=fi["pedestal_value"],
+                    hot_sigma=hot_sigma,
+                    cold_sigma=cold_sigma,
+                    protect_sigma=protect_sigma,
+                    star_ratio=star_ratio,
+                    apply_cosmetic=fi["apply_cosmetic"],
+                    bayer_pattern=fi["bayerpat"],
+                    pedestal_auto=bool(fi.get("pedestal_auto")),
+                    nodata_mask=rej_mask,
+                )
                 try:
                     _cal_info = {}
                     with _cal_timer("gpu"):
                         light_data = calibration_pipeline_gpu(
-                            light_data,
-                            dark_t=dark_t,
-                            flat_t=flat_t,
-                            pedestal=fi["pedestal_value"],
-                            hot_sigma=hot_sigma,
-                            cold_sigma=cold_sigma,
-                            protect_sigma=protect_sigma,
-                            star_ratio=star_ratio,
-                            apply_cosmetic=fi["apply_cosmetic"],
-                            bayer_pattern=fi["bayerpat"],
-                            pedestal_auto=bool(fi.get("pedestal_auto")),
-                            nodata_mask=rej_mask,
-                            info=_cal_info,
-                        )
-                    self._note_auto_pedestal(_cal_info.get("pedestal_info"))
-                    try:
-                        _ped_added = float(_cal_info.get("pedestal", 0.0) or 0.0)
-                        if _ped_added > 0.0:
-                            hdr["SASPED"] = (round(_ped_added * 65535.0, 3),
-                                             "Pedestal added at calibration (16-bit ADU)")
-                    except Exception:
-                        pass
+                            light_data, dark_t=dark_t,
+                            flat_t=_flat_tensor(fi, _cfa_light),
+                            info=_cal_info, **_cal_kw)
                 except Exception as _gpu_e:
-                    if not is_cuda_oom(_gpu_e):
-                        raise
+                    # The same steps on the processor, for this frame only. Out
+                    # of memory used to go on with the light as it was read,
+                    # which was then saved as calibrated.
+                    self.update_status(
+                        f"⚠️ {os.path.basename(fi['light_file'])}: the GPU "
+                        + ("is out of memory" if is_cuda_oom(_gpu_e) else f"failed ({_gpu_e})")
+                        + "; calibrating this frame on the CPU.")
+                    del _gpu_e
                     _free_torch_memory()
+                    _cal_info = {}
+                    _flat_np = _flat_ready_np(fi, _cfa_light) if fi["master_flat_path"] else None
+                    light_data = calibration_pipeline_gpu(
+                        light_data, device="cpu",
+                        dark_t=None if dark_t is None else dark_t.cpu(),
+                        flat_t=None if _flat_np is None else torch.from_numpy(_flat_np),
+                        info=_cal_info, **_cal_kw)
+                self._note_auto_pedestal(_cal_info.get("pedestal_info"))
+                try:
+                    _ped_added = float(_cal_info.get("pedestal", 0.0) or 0.0)
+                    if _ped_added > 0.0:
+                        hdr["SASPED"] = (round(_ped_added * 65535.0, 3),
+                                         "Pedestal added at calibration (16-bit ADU)")
+                except Exception:
+                    pass
 
                 _group_counts[_gkey] += 1
                 self.update_status(
@@ -29601,6 +29565,7 @@ class StackingSuiteDialog(QDialog):
                 )
 
             except Exception as e:
+                _n_failed += 1
                 self.update_status(
                     (f"⚠️ GPU calibration failed for "
                             f"{os.path.basename(fi['light_file'])}: {e}")
@@ -29648,6 +29613,12 @@ class StackingSuiteDialog(QDialog):
         _drain_status()
         QApplication.processEvents()
 
+        if _n_failed and not cancelled:
+            self.update_status(
+                f"⚠️ {_n_failed} of {total_files} light(s) could not be calibrated and are left out "
+                f"(the lines above say why).")
+            QApplication.processEvents()
+
         # Close the last Calibration monitor row before Phase 2 so satellite
         # trail time is not billed to the last filter group.
         if do_satellite and not cancelled:
@@ -29661,11 +29632,7 @@ class StackingSuiteDialog(QDialog):
         import gc
 
         dark_tensors.clear()
-        group_flat_tensors.clear()
         _flat_gpu_by_key.clear()
-        del dark_tensors
-        del group_flat_tensors
-        del _flat_gpu_by_key
         _free_torch_memory()
         gc.collect()
 
@@ -44994,6 +44961,41 @@ class StackingSuiteDialog(QDialog):
             if not tiles:
                 return None
 
+            # Fast path: _keep_tile_rejections stores aligned, non-overlapping
+            # views into a single C-contiguous full-frame buffer. Validate view
+            # layout and exact (x0, y0) byte offsets before reusing it directly.
+            try:
+                t0 = tiles[0]
+                m0 = t0[2] if (isinstance(t0, tuple) and len(t0) >= 3) else None
+                base = m0.base if isinstance(m0, np.ndarray) else None
+                if (isinstance(base, np.ndarray)
+                        and base.shape == (ref_H, ref_W)
+                        and base.dtype in (np.bool_, np.uint8)
+                        and base.flags.c_contiguous):
+                    base_addr = base.ctypes.data
+                    s0, s1 = base.strides
+                    ok_views = True
+                    for item in tiles:
+                        if not (isinstance(item, tuple) and len(item) >= 3):
+                            ok_views = False; break
+                        x0i, y0i, mm = int(item[0]), int(item[1]), item[2]
+                        if (not isinstance(mm, np.ndarray)
+                                or mm.base is not base
+                                or mm.ndim != 2
+                                or mm.strides != (s0, s1)
+                                or x0i < 0 or y0i < 0
+                                or y0i + mm.shape[0] > ref_H
+                                or x0i + mm.shape[1] > ref_W
+                                or (mm.ctypes.data - base_addr) != (y0i * s0 + x0i * s1)):
+                            ok_views = False; break
+                    if ok_views:
+                        if _dilate_kernel is not None:
+                            src_u8 = base if base.dtype == np.uint8 else base.astype(np.uint8)
+                            return cv2.dilate(src_u8, _dilate_kernel, iterations=1).astype(bool)
+                        return base if base.dtype == np.bool_ else (base != 0)
+            except Exception:
+                pass
+
             mref = np.zeros((ref_H, ref_W), dtype=np.bool_)
             for item in tiles:
                 try:
@@ -45065,14 +45067,15 @@ class StackingSuiteDialog(QDialog):
                 if not (H33[2, 0] == 0.0 and H33[2, 1] == 0.0 and H33[2, 2] == 1.0):
                     # WARP_INVERSE_MAP samples the ref mask at H33(raw) directly:
                     # raw pixel x is rejected when its nearest ref pixel is.
+                    # (bool and uint8 0/1 are the same bytes: views, no copies)
                     raw_mask = cv2.warpPerspective(
-                        rej_mask_ref.astype(np.uint8),
+                        rej_mask_ref.view(np.uint8),
                         H33,
                         (Wraw, Hraw),
                         flags=cv2.INTER_NEAREST | cv2.WARP_INVERSE_MAP,
                         borderMode=cv2.BORDER_CONSTANT,
                         borderValue=0
-                    ).astype(bool)
+                    ).view(bool)
                     if img_data.ndim == 2:
                         img_data[raw_mask] = 0.0
                     else:
@@ -45090,13 +45093,13 @@ class StackingSuiteDialog(QDialog):
                 invA23 = Hinv[:2, :].astype(np.float32)
 
             raw_mask = cv2.warpAffine(
-                rej_mask_ref.astype(np.uint8),
+                rej_mask_ref.view(np.uint8),
                 invA23,
                 (Wraw, Hraw),
                 flags=cv2.INTER_NEAREST,
                 borderMode=cv2.BORDER_CONSTANT,
                 borderValue=0
-            ).astype(bool)
+            ).view(bool)
 
             if img_data.ndim == 2:
                 img_data[raw_mask] = 0.0
@@ -46421,22 +46424,21 @@ class StackingSuiteDialog(QDialog):
             forced_reject = (np.bool_(False) if forced_reject_2d is None else
                              np.asarray(forced_reject_2d, dtype=bool)[..., None])
             valid = np.isfinite(ts) & (ts != 0.0) & (~forced_reject)
-            ts_masked = np.where(valid, ts, np.nan)
-            # NaN reads as valid in the != 0.0 numba kernels (NaN != 0.0 is True)
-            # and poisons masked pixels to NaN. Give those kernels 0.0 for invalid/
-            # masked samples so their '0.0 == no-data' rule drops them from num AND den.
-            ts_zeroed = np.where(valid, ts, 0.0)
             base_rej = np.any(~valid, axis=-1)
 
             if algo in ("Comet Median", "Simple Median (No Rejection)"):
+                ts_masked = np.where(valid, ts, np.nan)
                 return np.nanmedian(ts_masked, axis=0).astype(np.float32), base_rej
             elif algo == "Comet High-Clip Percentile":
                 k = self.settings.value("stacking/comet_hclip_k", 1.30, type=float)
                 p = self.settings.value("stacking/comet_hclip_p", 25.0, type=float)
+                ts_masked = np.where(valid, ts, np.nan)
                 return _high_clip_percentile(ts_masked, k=float(k), p=float(p)), base_rej
             elif algo == "Comet Lower-Trim (30%)":
+                ts_masked = np.where(valid, ts, np.nan)
                 return _lower_trimmed_mean(ts_masked, trim_hi_frac=0.30), base_rej
             elif algo == "Comet Percentile (40th)":
+                ts_masked = np.where(valid, ts, np.nan)
                 return np.nanpercentile(ts_masked, 40.0, axis=0).astype(np.float32), base_rej
             elif algo == "Simple Average (No Rejection)":
                 w = weights_array[:, None, None, None].astype(np.float32)
@@ -46445,13 +46447,17 @@ class StackingSuiteDialog(QDialog):
                 den = np.sum(w_eff, axis=0)
                 fallback = (np.full_like(den, np.nan)
                             if np.all(np.isfinite(weights_array) & (weights_array > 0))
-                            else np.nanmedian(ts_masked, axis=0))
+                            else np.nanmedian(np.where(valid, ts, np.nan), axis=0))
                 return np.where(den > 0, num / np.maximum(den, 1e-20), fallback).astype(np.float32), base_rej
             elif algo == "Max Value":
                 x = np.where(valid, ts, -np.inf)
                 result = np.max(x, axis=0)
                 return np.where(np.isfinite(result), result, 0.0).astype(np.float32), base_rej
 
+            # NaN reads as valid in the != 0.0 numba kernels (NaN != 0.0 is True)
+            # and poisons masked pixels to NaN. Give those kernels 0.0 for invalid/
+            # masked samples so their '0.0 == no-data' rule drops them from num AND den.
+            ts_zeroed = np.where(valid, ts, 0.0)
             fn_map = {
                 "Weighted Winsorized Sigma Clipping": lambda: winsorized_sigma_clip_weighted_np(ts_zeroed, weights_array, lower=self.sigma_low, upper=self.sigma_high, iterations=self.iterations),
                 "Winsorized Sigma Clipping":          lambda: winsorized_sigma_clip_weighted_np(ts_zeroed, np.ones_like(weights_array), lower=self.sigma_low, upper=self.sigma_high, iterations=self.iterations),
@@ -46976,22 +46982,21 @@ class StackingSuiteDialog(QDialog):
             forced_reject = (np.bool_(False) if forced_reject_2d is None else
                              np.asarray(forced_reject_2d, dtype=bool)[..., None])
             valid = np.isfinite(ts) & (ts != 0.0) & (~forced_reject)
-            ts_masked = np.where(valid, ts, np.nan)
-            # NaN reads as valid in the != 0.0 numba kernels (NaN != 0.0 is True)
-            # and poisons masked pixels to NaN. Give those kernels 0.0 for invalid/
-            # masked samples so their '0.0 == no-data' rule drops them from num AND den.
-            ts_zeroed = np.where(valid, ts, 0.0)
             base_rej = np.any(~valid, axis=-1)
 
             if algo in ("Comet Median", "Simple Median (No Rejection)"):
+                ts_masked = np.where(valid, ts, np.nan)
                 return np.nanmedian(ts_masked, axis=0).astype(np.float32), base_rej
             elif algo == "Comet High-Clip Percentile":
                 k = self.settings.value("stacking/comet_hclip_k", 1.30, type=float)
                 p = self.settings.value("stacking/comet_hclip_p", 25.0, type=float)
+                ts_masked = np.where(valid, ts, np.nan)
                 return _high_clip_percentile(ts_masked, k=float(k), p=float(p)).astype(np.float32), base_rej
             elif algo == "Comet Lower-Trim (30%)":
+                ts_masked = np.where(valid, ts, np.nan)
                 return _lower_trimmed_mean(ts_masked, trim_hi_frac=0.30).astype(np.float32), base_rej
             elif algo == "Comet Percentile (40th)":
+                ts_masked = np.where(valid, ts, np.nan)
                 return np.nanpercentile(ts_masked, 40.0, axis=0).astype(np.float32), base_rej
             elif algo == "Simple Average (No Rejection)":
                 w = weights_array[:, None, None, None].astype(np.float32)
@@ -47000,13 +47005,17 @@ class StackingSuiteDialog(QDialog):
                 den = np.sum(w_eff, axis=0)
                 fallback = (np.full_like(den, np.nan)
                             if np.all(np.isfinite(weights_array) & (weights_array > 0))
-                            else np.nanmedian(ts_masked, axis=0))
+                            else np.nanmedian(np.where(valid, ts, np.nan), axis=0))
                 return np.where(den > 0, num / np.maximum(den, 1e-20), fallback).astype(np.float32), base_rej
             elif algo == "Max Value":
                 x = np.where(valid, ts, -np.inf)
                 result = np.max(x, axis=0)
                 return np.where(np.isfinite(result), result, 0.0).astype(np.float32), base_rej
 
+            # NaN reads as valid in the != 0.0 numba kernels (NaN != 0.0 is True)
+            # and poisons masked pixels to NaN. Give those kernels 0.0 for invalid/
+            # masked samples so their '0.0 == no-data' rule drops them from num AND den.
+            ts_zeroed = np.where(valid, ts, 0.0)
             fn_map = {
                 "Weighted Winsorized Sigma Clipping": lambda: winsorized_sigma_clip_weighted_np(ts_zeroed, weights_array, lower=self.sigma_low, upper=self.sigma_high, iterations=self.iterations),
                 "Winsorized Sigma Clipping":          lambda: winsorized_sigma_clip_weighted_np(ts_zeroed, np.ones_like(weights_array), lower=self.sigma_low, upper=self.sigma_high, iterations=self.iterations),

@@ -2,7 +2,7 @@
 """
 Icon Table — PixInsight-style categorised shortcut panel.
 
-A floating window that lets the user organise process icons into named,
+A panel (dock) that lets the user organise process icons into named,
 collapsible categories.  Every icon in the table:
   - Opens its tool (with any attached preset) on a single click.
   - Can be dragged to a view / canvas / anywhere the existing MIME_CMD
@@ -28,31 +28,32 @@ Reordering / moving:
 
 Categories:
   - "+ Add Category" button at the bottom of the window creates a new one.
+  - The × at the right of a category header deletes it (it asks first when
+    the category has icons).
   - Right-click a category header for Rename / Delete / Move Up / Move
     Down / Collapse.
 
 Persistence:
   - Serialised as JSON under QSettings key `icon_table/v1`.
+  - Whether the panel is open: `icon_table/visible` (see IconTableDock). Its
+    place is part of the main window's saved layout, like any panel's.
 
-Wire-up (in main_window.py):
-  - Store an instance:      self._icon_table = None
-  - Menu handler:
-        def _open_icon_table(self):
-            from setiastro.saspro.icon_table import open_icon_table
-            self._icon_table = open_icon_table(self, self.shortcuts, self._icon_table)
+The main window owns one IconTableDock (`icon_table_dock`), made by
+DockMixin._init_icon_table_dock; `_icon_table` is the IconTablePanel in it.
 """
 from __future__ import annotations
 import json
-import platform
 from typing import Optional, List, Dict, Any
 
-from PyQt6.QtCore import Qt, QSize, QMimeData, QPoint, QRect, QSettings, QCoreApplication, QTimer
+from PyQt6.QtCore import (
+    Qt, QSize, QMimeData, QPoint, QRect, QSettings, QCoreApplication, QTimer, QEvent,
+)
 from PyQt6.QtGui import (
     QAction, QIcon, QPixmap, QDrag, QDragEnterEvent, QDropEvent,
     QMouseEvent, QContextMenuEvent,
 )
 from PyQt6.QtWidgets import (
-    QDialog, QWidget, QLabel, QVBoxLayout, QHBoxLayout, QToolButton,
+    QDockWidget, QWidget, QLabel, QVBoxLayout, QHBoxLayout, QToolButton,
     QMenu, QMessageBox, QInputDialog, QPushButton, QScrollArea, QFrame,
     QSizePolicy, QLayout, QStyle, QLineEdit, QGridLayout,
 )
@@ -156,7 +157,9 @@ class _FlowLayout(QLayout):
             # — leaving it at (0, 0), overlapping earlier icons.
             if w is not None and w.isHidden():
                 continue
+            # An item wider than the whole row gets the row, not more
             hint = item.sizeHint()
+            hint.setWidth(min(hint.width(), max(eff.width(), item.minimumSize().width())))
             next_x = x + hint.width() + self._h
             if next_x - self._h > eff.right() and line_h > 0:
                 x = eff.x()
@@ -183,9 +186,9 @@ class _TableIcon(QToolButton):
                    still opens it only once.
     Right-click  → context menu (Run / Edit Preset / Move / etc).
     """
-    _CELL_W = 74            # visual width of the whole icon cell
+    _CELL_W = 74            # narrowest cell; a longer name makes it wider
     _CELL_H = 74            # visual height (icon + 1 line of text)
-    _LABEL_MAX_W = 66       # px available for the text (cell − margins)
+    _LABEL_PAD = 16         # cell width beyond the text (button margins)
 
     def __init__(self, panel: "IconTablePanel", command_id: str,
                  preset: dict | None, label: str,
@@ -203,8 +206,9 @@ class _TableIcon(QToolButton):
         self.setIconSize(QSize(_DEFAULT_ICON_PX, _DEFAULT_ICON_PX))
         self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
         self.setAutoRaise(True)
-        self.setFixedSize(self._CELL_W, self._CELL_H)
-        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        # As wide as the full name, like the chips on the workspace; the flow
+        # layout may give less, down to _CELL_W, in a panel narrower than that.
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self._context_menu)
         # A bundle takes the same drops as its chip
@@ -247,30 +251,38 @@ class _TableIcon(QToolButton):
             "• Right-click: rename, edit the preset, move or remove").format(self._label)
 
     def _apply_label_text(self):
-        """Set the button's visible text, elided so it fits the cell width.
+        """Show the full name, or as much as fits when the panel is narrower
+        than the name (QToolButton doesn't clip its own text)."""
+        # (2 px back: horizontalAdvance rounds, elidedText doesn't)
+        room = self.width() - self._LABEL_PAD + 2 if self.testAttribute(
+            Qt.WidgetAttribute.WA_Resized) else self.sizeHint().width()
+        text = self.fontMetrics().elidedText(
+            self._label, Qt.TextElideMode.ElideRight, room)
+        text = text.replace("&", "&&")      # shown as typed, not as a mnemonic
+        if text != self.text():
+            self.setText(text)
 
-        QToolButton doesn't clip its own text painting; long labels
-        would otherwise render past the button's boundary and visually
-        collide with the neighbour.
-        """
-        try:
-            from PyQt6.QtGui import QFontMetrics
-            fm = QFontMetrics(self.font())
-            elided = fm.elidedText(self._label,
-                                   Qt.TextElideMode.ElideRight,
-                                   self._LABEL_MAX_W)
-        except Exception:
-            elided = self._label
-        self.setText(elided)
+    def _label_changed(self):
+        self.updateGeometry()               # the cell follows the name
+        self._apply_label_text()
+
+    def resizeEvent(self, ev):
+        super().resizeEvent(ev)
+        self._apply_label_text()
+
+    def changeEvent(self, ev):
+        super().changeEvent(ev)
+        if ev.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange):
+            self._label_changed()
 
     def sizeHint(self) -> QSize:
-        # The flow layout uses this to compute positioning.  Return the
-        # actual cell size so items don't overlap even when the text
-        # would want more room.
-        return QSize(self._CELL_W, self._CELL_H)
+        # From the name, never from the text shown, which may be shortened.
+        fm = self.fontMetrics()
+        return QSize(max(self._CELL_W, fm.horizontalAdvance(self._label) + self._LABEL_PAD),
+                     max(self._CELL_H, _DEFAULT_ICON_PX + fm.height() + 20))
 
     def minimumSizeHint(self) -> QSize:
-        return self.sizeHint()
+        return QSize(self._CELL_W, self.sizeHint().height())
 
     # ---- preset access ------------------------------------------------
     def preset(self) -> dict | None:
@@ -285,7 +297,7 @@ class _TableIcon(QToolButton):
 
     def set_label(self, label: str):
         self._label = label
-        self._apply_label_text()
+        self._label_changed()
         # Keep the full name available in the tooltip
         self.setToolTip(self._tooltip())
         self._panel.save()
@@ -620,9 +632,31 @@ class _CategoryHeader(QLabel):
         )
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setAcceptDrops(True)
+        # A long name must not set the panel's narrowest width
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.setToolTip(self.tr(
             "Click to fold or unfold this category. Right-click to rename, move or delete it. "
             "Drop a toolbar button here to add it, or an icon from the table to move it here."))
+
+        self._btn_delete = QToolButton(self)
+        self._btn_delete.setText("×")
+        self._btn_delete.setFixedSize(20, 18)
+        self._btn_delete.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._btn_delete.setAccessibleName(self.tr("Delete Category"))
+        self._btn_delete.setToolTip(self.tr(
+            "Delete this category. If it has icons, you are asked first."))
+        self._btn_delete.setStyleSheet(
+            "QToolButton { border: none; background: transparent; color: #c3d0ea;"
+            "  font-weight: bold; font-size: 15px; padding: 0px; }"
+            "QToolButton:hover { background: #b8433f; color: white; border-radius: 3px; }"
+        )
+        # Later, not in the click itself: deleting rebuilds the table, and
+        # this button goes with it.
+        self._btn_delete.clicked.connect(lambda: QTimer.singleShot(0, self._delete))
+        row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 4, 0)
+        row.addStretch(1)
+        row.addWidget(self._btn_delete)
         self.refresh_text()
 
     def refresh_text(self):
@@ -846,8 +880,8 @@ class _Category:
 # =========================================================================
 # The panel itself
 # =========================================================================
-class IconTablePanel(QDialog):
-    """Floating window holding categorised process icons.
+class IconTablePanel(QWidget):
+    """The categorised process icons: the contents of IconTableDock.
 
     Constructed with a reference to the running ShortcutManager so it can
     look up icons + trigger commands without needing to reach through the
@@ -857,12 +891,6 @@ class IconTablePanel(QDialog):
         super().__init__(parent)
         self.main_window = main_window
         self.manager = manager
-        self.setWindowTitle(self.tr("Function Icon Table"))
-        self.setWindowFlag(Qt.WindowType.Window, True)
-        if platform.system() == "Darwin":
-            self.setWindowFlag(Qt.WindowType.Tool, True)
-        self.setWindowModality(Qt.WindowModality.NonModal)
-        self.setModal(False)
         self.setAcceptDrops(True)
 
         self._categories: list[_Category] = []
@@ -870,22 +898,13 @@ class IconTablePanel(QDialog):
         self._uid_map: dict[str, _TableIcon] = {}
         self._next_uid = 0
 
-        # Whether the user has the panel open. Only the user's own close
-        # (X, Esc) clears it; quitting SASpro doesn't. See save_window_state.
-        self._user_open = False
-        # Position is saved shortly after each move/resize, so a crash keeps it.
-        self._geo_timer = QTimer(self)
-        self._geo_timer.setSingleShot(True)
-        self._geo_timer.setInterval(500)
-        self._geo_timer.timeout.connect(self._save_geometry_now)
-
         self._build_ui()
-        self._load_from_settings()
-        if not self._categories:
+        if not self._load_from_settings():
             self._install_defaults()
         self._rebuild()
 
-        self.resize(360, 720)
+    def sizeHint(self) -> QSize:
+        return QSize(340, 600)
 
     # -----------------------------------------------------------------
     # Public API — used by the icons/headers/callers
@@ -908,116 +927,6 @@ class IconTablePanel(QDialog):
         except Exception:
             pass
 
-    # ------------------------------------------------------------------
-    # Window geometry + visibility persistence.  Called by main_window
-    # on shutdown / startup so the panel reopens where the user left it.
-    # ------------------------------------------------------------------
-    def save_window_state(self, was_visible: bool | None = None):
-        """Persist geometry + visibility so the next launch can restore it.
-
-        Visibility is whether the user has the panel open (_user_open),
-        not isVisible(): when SASpro quits through QApplication.quit() (the
-        in-app updaters, the macOS Dock), Windows closes this panel BEFORE
-        the main window (measured 2026-12-11), so by the time the main
-        window saves, the panel is already hidden. Saving isVisible() then
-        lost the panel at the next start.
-        """
-        try:
-            s = QSettings()
-            if was_visible is None:
-                was_visible = self._user_open
-            s.setValue("icon_table/visible", bool(was_visible))
-            s.setValue("icon_table/geometry", self.saveGeometry())
-            s.sync()
-        except Exception:
-            pass
-
-    def restore_window_state(self) -> bool:
-        """Restore geometry (if saved) and return whether the panel was
-        visible in the previous session.  Doesn't show/hide — caller
-        decides based on the return value."""
-        try:
-            s = QSettings()
-            geo = s.value("icon_table/geometry", None)
-            if geo is not None and len(geo) > 0:
-                self.restoreGeometry(geo)
-            return bool(s.value("icon_table/visible", False, type=bool))
-        except Exception:
-            return False
-
-    # The "visible" flag is written when the panel opens and when the USER
-    # closes it, so a crash keeps the right value. A plain hide records
-    # nothing: Qt hides the panel for other reasons too (quitting, a macOS
-    # Tool window when another app is active).
-    def _shutdown_in_progress(self) -> bool:
-        mw = self.main_window
-        try:
-            return bool(getattr(mw, "_shutting_down", False))
-        except Exception:
-            return False
-
-    def showEvent(self, ev):
-        if not self._shutdown_in_progress():
-            self._user_open = True
-            try:
-                QSettings().setValue("icon_table/visible", True)
-            except Exception:
-                pass
-        super().showEvent(ev)
-
-    def _closed_by_user_soon(self):
-        """A close (X, Esc, or close() from code) just happened. Decide on the
-        next event-loop turn whether the user closed the panel: a quit
-        closes it first and only then the main window, which sets
-        _shutting_down within the same call, before this runs."""
-        QTimer.singleShot(0, self._commit_user_close)
-
-    def _commit_user_close(self):
-        try:
-            if self._shutdown_in_progress() or self.isVisible():
-                return
-        except RuntimeError:               # panel already deleted
-            return
-        self._user_open = False
-        try:
-            s = QSettings()
-            s.setValue("icon_table/visible", False)
-            s.setValue("icon_table/geometry", self.saveGeometry())
-            s.sync()
-        except Exception:
-            pass
-
-    def closeEvent(self, ev):
-        if not self._shutdown_in_progress():
-            self._closed_by_user_soon()
-        super().closeEvent(ev)
-
-    def done(self, r):
-        # Esc / reject() hides a QDialog without a closeEvent (Qt >= 6.3).
-        if not self._shutdown_in_progress():
-            self._closed_by_user_soon()
-        super().done(r)
-
-    def moveEvent(self, ev):
-        super().moveEvent(ev)
-        if self.isVisible() and not self._shutdown_in_progress():
-            self._geo_timer.start()
-
-    def resizeEvent(self, ev):
-        super().resizeEvent(ev)
-        if self.isVisible() and not self._shutdown_in_progress():
-            self._geo_timer.start()
-
-    def _save_geometry_now(self):
-        if not self.isVisible() or self.isMinimized() or self._shutdown_in_progress():
-            return
-        try:
-            s = QSettings()
-            s.setValue("icon_table/geometry", self.saveGeometry())
-            s.sync()
-        except Exception:
-            pass
-
     def _uid_for(self, icon: _TableIcon) -> str:
         """Return the runtime uid registered for this icon (assigned at
         creation time in _make_icon)."""
@@ -1034,6 +943,15 @@ class IconTablePanel(QDialog):
         root.setContentsMargins(4, 4, 4, 4)
         root.setSpacing(4)
 
+        self._empty_hint = QLabel(self.tr(
+            "No categories yet. Click “+ Add Category”, or drop a toolbar button, "
+            "a desktop shortcut or a bundle chip here."))
+        self._empty_hint.setWordWrap(True)
+        self._empty_hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._empty_hint.setContentsMargins(12, 16, 12, 8)
+        self._empty_hint.hide()
+        root.addWidget(self._empty_hint)
+
         # Scrollable body — categories stack vertically
         self._scroll = QScrollArea(self)
         self._scroll.setWidgetResizable(True)
@@ -1046,8 +964,10 @@ class IconTablePanel(QDialog):
         self._scroll.setWidget(self._scroll_inner)
         root.addWidget(self._scroll, 1)
 
-        # Bottom row: [+ Add Category] [Load ▾] [Save…] [Clear]   [Close]
-        btn_row = QHBoxLayout()
+        # Bottom row: [+ Add Category] [Load ▾] [Save…] [Clear] [Move to …],
+        # wrapped when the panel is docked narrow
+        btn_row = _FlowLayout(None, h_spacing=4, v_spacing=4)
+        btn_row.setContentsMargins(0, 0, 0, 0)
         self.btn_add_cat = QPushButton(self.tr("+ Add Category"))
         self.btn_add_cat.setToolTip(self.tr("Add a new, empty category at the bottom of the table."))
         self.btn_add_cat.clicked.connect(self._on_add_category)
@@ -1080,11 +1000,29 @@ class IconTablePanel(QDialog):
         self.btn_clear.clicked.connect(self._on_clear_table)
         btn_row.addWidget(self.btn_clear)
 
-        btn_row.addStretch(1)
-        self.btn_close = QPushButton(self.tr("Close"))
-        self.btn_close.clicked.connect(self.hide)
-        btn_row.addWidget(self.btn_close)
+        self.btn_host = QPushButton()
+        self.btn_host.clicked.connect(self._toggle_host)
+        btn_row.addWidget(self.btn_host)
+        self.sync_host_button()
         root.addLayout(btn_row)
+
+    def _in_second_window(self) -> bool:
+        mw = self.main_window
+        fn = getattr(mw, "_dock_is_in_host", None)
+        return bool(fn(getattr(mw, "icon_table_dock", None))) if callable(fn) else False
+
+    def sync_host_button(self):
+        if self._in_second_window():
+            self.btn_host.setText(self.tr("Move to Main Window"))
+            self.btn_host.setToolTip(self.tr("Put this panel back in the main window."))
+        else:
+            self.btn_host.setText(self.tr("Move to Secondary Window"))
+            self.btn_host.setToolTip(self.tr(
+                "Put this panel in the Secondary Panel Window, for example on another "
+                "screen (View → Open Secondary Panel Window)."))
+
+    def _toggle_host(self):
+        self.main_window._move_icon_table_to_host(not self._in_second_window())
 
     def _rebuild(self):
         """Re-render every category from scratch."""
@@ -1102,9 +1040,11 @@ class IconTablePanel(QDialog):
             container = cat.build_widget(self._scroll_inner)
             # Insert BEFORE the trailing stretch (index count-1)
             self._scroll_layout.insertWidget(self._scroll_layout.count() - 1, container)
+        self._empty_hint.setVisible(not self._categories)
 
     # -----------------------------------------------------------------
-    # Defaults — installed only when no persisted layout exists yet
+    # Defaults — installed only when no persisted layout exists yet (a table
+    # whose categories were all deleted stays empty)
     # -----------------------------------------------------------------
     def _install_defaults(self):
         """Seed with a sensible starter set of categories (empty)."""
@@ -1135,17 +1075,18 @@ class IconTablePanel(QDialog):
             })
         return {"categories": cats}
 
-    def _load_from_settings(self):
+    def _load_from_settings(self) -> bool:
+        """True when a saved table was read, even one with no categories."""
         try:
             s = QSettings()
             raw = s.value(_QS_KEY, "", type=str) or ""
             if not raw:
-                return
+                return False
             data = json.loads(raw)
         except Exception:
-            return
+            return False
         try:
-            for cd in data.get("categories", []):
+            for cd in data["categories"]:
                 cat = _Category(self, str(cd.get("name", "Untitled")),
                                 expanded=bool(cd.get("expanded", True)))
                 for item in cd.get("items", []):
@@ -1154,6 +1095,8 @@ class IconTablePanel(QDialog):
         except Exception:
             # If persisted state is corrupt, start clean
             self._categories = []
+            return False
+        return True
 
     def _icons_from_item(self, item: dict) -> list[_TableIcon]:
         """The icon(s) for one saved item. Items saved before chips were
@@ -1626,7 +1569,7 @@ class IconTablePanel(QDialog):
                     ic._bundle = b
                     if ic.label() == old:
                         ic._label = new
-                        ic._apply_label_text()
+                        ic._label_changed()
                     ic.setToolTip(ic._tooltip())
                     changed = True
         if changed:
@@ -1642,7 +1585,7 @@ class IconTablePanel(QDialog):
                 if b and b.get("kind") == "view_bundle" and b.get("uuid") == u \
                         and ic.label() == old:
                     ic._label = new
-                    ic._apply_label_text()
+                    ic._label_changed()
                     ic.setToolTip(ic._tooltip())
                     changed = True
         if changed:
@@ -1804,27 +1747,68 @@ def move_chip_to_icon_table(chip: QWidget, payload: dict) -> bool:
 
 
 # =========================================================================
-# Entry point wired from main
+# The panel SASpro docks
 # =========================================================================
-def open_icon_table(main_window, manager, existing: IconTablePanel | None = None):
-    """Open (or raise) the Icon Table panel.
+class IconTableDock(QDockWidget):
+    """The Function Icon Table as a SASpro panel: it docks on any edge, floats,
+    has a button on the edge rail and an entry in View > View Panels, and can
+    live in the Secondary Panel Window.
 
-    Pass in whatever reference the main window currently holds so we don't
-    make duplicates — the caller stores the returned instance back for
-    reuse.
+    Its place is in the main window's saved layout. Whether it is open is also
+    kept in `icon_table/visible`, written as it changes: when SASpro quits
+    through QApplication.quit() (the in-app updaters, the macOS Dock), Windows
+    closes a floating panel BEFORE the main window (measured 2026-12-11), so
+    the layout saved then has it closed. A crash keeps the right value too.
     """
-    if existing is not None:
+    VISIBLE_KEY = "icon_table/visible"
+    # From when it was a window of its own; read once, for its first place
+    OLD_GEOMETRY_KEY = "icon_table/geometry"
+
+    def __init__(self, main_window, manager):
+        super().__init__(QCoreApplication.translate("IconTablePanel", "Function Icon Table"),
+                         main_window)
+        self.setObjectName("IconTableDock")     # in saved layouts: never rename
+        self._main = main_window
+        self.panel = IconTablePanel(main_window, manager, self)
+        self.setWidget(self.panel)
+        self.setAllowedAreas(Qt.DockWidgetArea.AllDockWidgetAreas)
         try:
-            existing.show(); existing.raise_(); existing.activateWindow()
-            return existing
+            from setiastro.saspro.resources import get_icon_path
+            self.setWindowIcon(QIcon(get_icon_path("icontable")))
         except Exception:
             pass
-    dlg = IconTablePanel(main_window, manager, parent=main_window)
-    try:
-        # Optional: attach the same window icon the toolbar uses if there's one
-        from setiastro.saspro.resources import shortcuts_path
-        dlg.setWindowIcon(QIcon(shortcuts_path))
-    except Exception:
-        pass
-    dlg.show()
-    return dlg
+        # On the next event-loop turn: a quit closes this panel first and only
+        # then the main window, which sets _shutting_down within the same call.
+        self._state_timer = QTimer(self)
+        self._state_timer.setSingleShot(True)
+        self._state_timer.setInterval(0)
+        self._state_timer.timeout.connect(self._save_open_state)
+
+    def showEvent(self, ev):
+        super().showEvent(ev)
+        self.panel.sync_host_button()
+        self._state_timer.start()
+
+    def hideEvent(self, ev):
+        super().hideEvent(ev)
+        self._state_timer.start()
+
+    def _save_open_state(self):
+        if getattr(self._main, "_shutting_down", False):
+            return
+        # isHidden(), not isVisible(): a panel behind another's tab, or in a
+        # closed or minimized window, is still open
+        QSettings().setValue(self.VISIBLE_KEY, not self.isHidden())
+
+    def restore_open_state(self, known: bool):
+        """After a saved layout was restored. `known`: that layout has this
+        panel in it. One saved before the table was a panel doesn't: the table
+        then floats where its own window was."""
+        s = QSettings()
+        geo = s.value(self.OLD_GEOMETRY_KEY, None)
+        if not known and geo is not None and len(geo) > 0:
+            self.setFloating(True)
+            self.restoreGeometry(geo)
+            self.setWindowState(Qt.WindowState.WindowNoState)
+        if s.contains(self.VISIBLE_KEY):
+            self.setVisible(s.value(self.VISIBLE_KEY, False, type=bool))

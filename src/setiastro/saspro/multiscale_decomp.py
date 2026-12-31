@@ -29,7 +29,8 @@ from setiastro.saspro.widgets.before_after import (
 from setiastro.saspro.shortcuts import PresetDragHandle
 try:
     cv2.setUseOptimized(True)
-    cv2.setNumThreads(0)  # 0 = let OpenCV decide
+    # No setNumThreads(0) here: 0 means ONE thread, for all of SASpro, for the
+    # rest of the session (SASPRO_CV2_THREADS_V1, see stacking_suite).
 except Exception:
     pass
 import math

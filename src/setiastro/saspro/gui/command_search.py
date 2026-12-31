@@ -22,6 +22,7 @@ SEARCH_ALIASES = {
     # The star removal engines, each also in its family's window
     "act_remove_stars": ("StarNet", "Dark Star", "StarXTerminator"),
     "actCosmicUI": ("Dark Star",),
+    "act_icon_table": ("Chips",),
 }
 
 

@@ -10,9 +10,12 @@ astroalign or OpenCV.
 """
 from __future__ import annotations
 
+import os
+
 import numpy as np
 
 from setiastro.saspro import astroalign
+from setiastro.saspro.tool_cores import _channel_stars as _cs
 from setiastro.saspro.sep_tiled import (
     ensure_pixstack, extract_small_first, waterfall_extract, STAR_LADDER,
 )
@@ -134,10 +137,8 @@ def _planet_centroid(ch: np.ndarray, signal_floor: float = 0.05):
         return None
  
     h, w = img.shape[:2]
-    ys, xs = np.mgrid[0:h, 0:w]
- 
-    cx = float((weights * xs).sum() / total_w)
-    cy = float((weights * ys).sum() / total_w)
+    cx = float((weights.sum(axis=0, dtype=np.float64) * np.arange(w)).sum() / total_w)
+    cy = float((weights.sum(axis=1, dtype=np.float64) * np.arange(h)).sum() / total_w)
  
     return (cx, cy, float(n_sig))
 
@@ -158,7 +159,15 @@ class RGBAligner:
     MATCH_MAX_DIST = 10.0    # px, generous for CA
     MIN_MATCHES = 6
 
-    # EDGE star detection steps sigma down this ladder and stops at the first
+    # Every star model first pairs the brightest clean stars of each part of the
+    # frame directly (_channel_stars; `_direct_pairs`): under a second on 26 MP and
+    # no slower on a dense field. The two SEP searches below are for frames with
+    # fewer than MIN_DIRECT_PAIRS such pairs, or whose channels do not line up.
+    MIN_DIRECT_PAIRS = 40
+    MIN_AGREEING = 0.6        # share of the pairs one homography must explain within 2.5 px
+    WARP_TOGETHER_MAX = 80_000_000   # pixels: above this, red and blue are warped one at a time (memory)
+
+    # EDGE's SEP detection steps sigma down this ladder and stops at the first
     # sigma that finds TARGET_STARS in green or TARGET_EDGE_MATCHES edge pairs.
     # The user's sigma is the floor. A fixed low sigma on a deep stack ran for
     # many minutes; a few hundred bright stars are plenty for a CA fit.
@@ -212,7 +221,8 @@ class RGBAligner:
         self.waterfall: dict = {}    # label -> {"rungs": [(sigma, n_green, n_src, n_match)], "sigma": used}
         self.tile_failures = 0
         self._cp_cache: dict = {}    # (id(channel), backend, sigma, area, cp) -> (channel, points, sigma used)
-        self.detect_notes: dict = {} # label -> how the astroalign control points were found
+        self._pk_cache: dict = {}    # id(channel) -> (channel, copy to measure on, _channel_stars.Peaks)
+        self.detect_notes: dict = {} # label -> how the star pairs were found
 
     def cancel(self):
         self._cancel = True
@@ -244,7 +254,6 @@ class RGBAligner:
         self.r_xform = (kind_R, X_R)
         self.r_pairs = (r_src, r_dst)
         self._progress(35, "Red transform = {0}", kind_R)
-        R_aligned = self._warp_channel(R, kind_R, X_R, G.shape, ref=G)
 
         # B → G
         self._check_cancel()
@@ -255,12 +264,27 @@ class RGBAligner:
         self.b_xform = (kind_B, X_B)
         self.b_pairs = (b_src, b_dst)
         self._progress(75, "Blue transform = {0}", kind_B)
-        B_aligned = self._warp_channel(B, kind_B, X_B, G.shape, ref=G)
+        self._bkg_cache.clear()     # frame-size arrays the warps have no use for
+        self._pk_cache.clear()
+        R_aligned, B_aligned = self._warp_both((R, kind_R, X_R), (B, kind_B, X_B), G)
 
         out = np.stack([R_aligned, G, B_aligned], axis=2).astype(self.img.dtype, copy=False)
         self._check_cancel()
         self._progress(100, "Done.")
         return out
+
+    def _warp_both(self, red, blue, G):
+        """Red and blue warped onto green, side by side unless the frame is huge."""
+        def one(job):
+            ch, kind, X = job
+            return self._warp_channel(ch, kind, X, G.shape, ref=G)
+        if G.size > self.WARP_TOGETHER_MAX:
+            r = one(red)
+            self._check_cancel()
+            return r, one(blue)
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            return tuple(pool.map(one, (red, blue)))
 
     def _channels(self):
         R = np.ascontiguousarray(self.img[..., 0].astype(np.float32, copy=False))
@@ -428,13 +452,86 @@ class RGBAligner:
         return (np.array(pairs_src, dtype=np.float32).reshape(-1, 2),
                 np.array(pairs_dst, dtype=np.float32).reshape(-1, 2))
 
+    # ───── the direct way: brightest clean stars, no SEP ─────
+    def _peaks(self, img: np.ndarray):
+        """(the channel to measure stars on, the stars in it)."""
+        hit = self._pk_cache.get(id(img))
+        if hit is not None and hit[0] is img:
+            return hit[1], hit[2]
+        self._check_cancel()
+        meas = _cs.for_measuring(img)
+        pk = _cs.find_peaks(meas)
+        self._pk_cache[id(img)] = (img, meas, pk)
+        return meas, pk
+
+    def _agreeing_pairs(self, src, ref, inner: float, guess=None):
+        """(src_xy, ref_xy, 3x3, median residual) when one homography explains the
+        pairs and they reach round the frame, else None."""
+        (s_im, sp), (r_im, rp) = self._peaks(src), self._peaks(ref)
+        far = self.MATCH_MAX_DIST if guess is None else 3.0
+        s, d = _cs.match(s_im, r_im, sp, rp, inner=inner, guess=guess, max_dist=far)
+        if len(s) < self.MIN_DIRECT_PAIRS:      # nearly every star clipped: take those too
+            s, d = _cs.match(s_im, r_im, sp, rp, inner=inner, guess=guess, max_dist=far, clipped_too=True)
+        if len(s) < self.MIN_DIRECT_PAIRS:
+            return None
+        fit = _cs.fit_homography(s, d)
+        if fit is None:
+            return None
+        M, _, med = fit
+        # Channels that sit further apart than the match distance still give pairs
+        # (some star is always near), but those pairs do not agree on a move.
+        ok = np.hypot(*(_cs._apply_h(M, s) - d).T) <= 2.5
+        if ok.sum() < max(self.MIN_DIRECT_PAIRS, self.MIN_AGREEING * len(s)):
+            return None
+        s, d = s[ok], d[ok]
+        h, w = ref.shape[:2]
+        quadrant = (d[:, 0] > w * 0.5).astype(int) + 2 * (d[:, 1] > h * 0.5)
+        if (np.bincount(quadrant, minlength=4) >= 3).sum() < 3 or self._pts_too_central(d, ref.shape):
+            return None
+        return s, d, M, med
+
+    def _direct_pairs(self, src, ref, label: str = "", inner: float = 0.0):
+        """Star pairs without SEP: (src_xy, ref_xy, 3x3 fit), or None when the frame
+        has too few clean stars for it or they do not agree."""
+        name = label or f"Channel {len(self.detect_notes) + 1}"
+        try:
+            sp, rp = self._peaks(src)[1], self._peaks(ref)[1]
+            if min(len(sp), len(rp)) < self.MIN_DIRECT_PAIRS:
+                return None
+            found = self._agreeing_pairs(src, ref, inner)
+            for cp in (50, 120) if found is None else ():
+                # further apart than MATCH_MAX_DIST (channels stacked apart, say):
+                # a rough fit from the brightest stars first, then the same pairing
+                self._check_cancel()
+                try:
+                    rough, _ = astroalign.find_transform(sp.brightest(cp), rp.brightest(cp), max_control_points=cp)
+                except Exception:
+                    continue
+                found = self._agreeing_pairs(src, ref, inner, guess=np.asarray(rough.params, np.float64))
+                if found is not None:
+                    break
+        except RGBAlignCancelled:
+            raise
+        except Exception as e:      # any surprise here: the SEP search still runs
+            print(f"[RGBAlign] direct star pairing failed ({e}); using SEP")
+            return None
+        if found is None:
+            return None
+        s, d, M, med = found
+        self.detect_notes[name] = (f"{name} → Green: {len(s)} star pairs (the brightest clean stars of each "
+                                   f"part of the frame), median error after the fit {med:.3f} px")
+        return s, d, M
+
     def _pair_edge_points(self, src_img, ref_img, shape, label: str = ""):
-        """EDGE pairs via the sigma waterfall.
+        """EDGE pairs: the direct way, else via the SEP sigma waterfall.
 
         At each sigma: detect in BOTH images, keep the edge ring in REF, NN-match
         into SRC. Stop at the first sigma reaching TARGET_STARS green stars or
         TARGET_EDGE_MATCHES pairs (with at least MIN_MATCHES to fit). Returns the
         pairs from the best sigma tried, or (None, None) if none had MIN_MATCHES."""
+        direct = self._direct_pairs(src_img, ref_img, label, inner=self.EDGE_INNER_FRAC)
+        if direct is not None:
+            return direct[0], direct[1]
         name = label or f"Channel {len(self.waterfall) + 1}"
         rungs = []
         best = (None, None, None, -1)      # src_xy, dst_xy, sigma, n_match
@@ -463,35 +560,9 @@ class RGBAligner:
     def _planet_centroid(self, ch: np.ndarray, signal_floor: float = 0.05):
         """
         Intensity-weighted centroid over pixels above signal_floor.
-        Same algorithm as the module-level function — kept as a method
-        so the worker can call it without importing the module function.
+        The module-level function, as a method the worker can call.
         """
-        img = np.asarray(ch, dtype=np.float32)
- 
-        ch_max = float(np.percentile(img, 99.5))
-        ch_min = float(np.percentile(img,  0.5))
-        if ch_max <= ch_min + 1e-9:
-            return None
- 
-        norm = np.clip((img - ch_min) / (ch_max - ch_min), 0.0, 1.0)
- 
-        mask = norm > signal_floor
-        n_sig = int(np.count_nonzero(mask))
-        if n_sig < 16:
-            return None
- 
-        weights = norm * mask
-        total_w = float(weights.sum())
-        if total_w < 1e-9:
-            return None
- 
-        h, w = img.shape[:2]
-        ys, xs = np.mgrid[0:h, 0:w]
- 
-        cx = float((weights * xs).sum() / total_w)
-        cy = float((weights * ys).sum() / total_w)
- 
-        return (cx, cy, float(n_sig))
+        return _planet_centroid(ch, signal_floor)
 
     def _estimate_translation_by_centroid(
         self,
@@ -575,24 +646,31 @@ class RGBAligner:
                 best_ddy = 0
  
                 ch_, cw_ = ref_gc.shape[:2]
-                for ddy in range(-r, r + 1):
-                    for ddx in range(-r, r + 1):
-                        # Overlap slices
-                        x0r = max(0,  ddx);  x1r = min(cw_,  cw_ + ddx)
-                        y0r = max(0,  ddy);  y1r = min(ch_,  ch_ + ddy)
-                        x0s = max(0, -ddx);  x1s = min(cw_, cw_  - ddx)
-                        y0s = max(0, -ddy);  y1s = min(ch_, ch_  - ddy)
- 
-                        rr = ref_gc[y0r:y1r, x0r:x1r]
-                        ss = src_gc[y0s:y1s, x0s:x1s]
-                        if rr.size == 0:
-                            continue
-                        d = rr - ss
-                        ssd = float(np.mean(d * d))
-                        if ssd < best_ssd:
-                            best_ssd = ssd
-                            best_ddx = ddx
-                            best_ddy = ddy
+
+                def _ssd(ddx_, ddy_):
+                    """Mean squared difference over the overlap, or None without one."""
+                    x0r = max(0,  ddx_);  x1r = min(cw_,  cw_ + ddx_)
+                    y0r = max(0,  ddy_);  y1r = min(ch_,  ch_ + ddy_)
+                    x0s = max(0, -ddx_);  x1s = min(cw_, cw_  - ddx_)
+                    y0s = max(0, -ddy_);  y1s = min(ch_, ch_  - ddy_)
+                    rr = ref_gc[y0r:y1r, x0r:x1r]
+                    ss = src_gc[y0s:y1s, x0s:x1s]
+                    if rr.size == 0:
+                        return None
+                    return float(cv2.norm(rr, ss, cv2.NORM_L2SQR)) / rr.size
+
+                # cv2.norm releases the GIL: the 289 shifts run side by side
+                from concurrent.futures import ThreadPoolExecutor
+                shifts = [(ddx, ddy) for ddy in range(-r, r + 1) for ddx in range(-r, r + 1)]
+                self._check_cancel()
+                with ThreadPoolExecutor(max_workers=max(1, min(8, (os.cpu_count() or 2) - 1))) as pool:
+                    scores = list(pool.map(lambda q: _ssd(*q), shifts))
+                self._check_cancel()
+                for (ddx, ddy), ssd in zip(shifts, scores):
+                    if ssd is not None and ssd < best_ssd:
+                        best_ssd = ssd
+                        best_ddx = ddx
+                        best_ddy = ddy
  
                 # Subpixel quadratic polish (separable)
                 def _quad_min(vm, v0, vp):
@@ -602,16 +680,8 @@ class RGBAligner:
                     return float(np.clip(0.5 * (vm - vp) / denom, -0.75, 0.75))
  
                 def _ssd_at(ddx_, ddy_):
-                    x0r = max(0,  ddx_);  x1r = min(cw_,  cw_ + ddx_)
-                    y0r = max(0,  ddy_);  y1r = min(ch_,  ch_ + ddy_)
-                    x0s = max(0, -ddx_);  x1s = min(cw_, cw_  - ddx_)
-                    y0s = max(0, -ddy_);  y1s = min(ch_, ch_  - ddy_)
-                    rr = ref_gc[y0r:y1r, x0r:x1r]
-                    ss = src_gc[y0s:y1s, x0s:x1s]
-                    if rr.size == 0:
-                        return best_ssd
-                    d = rr - ss
-                    return float(np.mean(d * d))
+                    v = _ssd(ddx_, ddy_)
+                    return best_ssd if v is None else v
  
                 sub_x = 0.0
                 sub_y = 0.0
@@ -631,6 +701,8 @@ class RGBAligner:
                 dx += float(best_ddx) + sub_x
                 dy += float(best_ddy) + sub_y
  
+            except RGBAlignCancelled:
+                raise
             except Exception as e:
                 # SSD refinement is best-effort; fall back to centroid-only
                 print(f"[RGBAlign] SSD refinement failed (using centroid only): {e}")
@@ -719,6 +791,11 @@ class RGBAligner:
         # ── 0) edge-only, SEP-based path ─────────────────────────────
         if model == "edge-sep":
             src_xy, dst_xy = self._pair_edge_points(src, ref, (H, W), label=label)
+            if src_xy is not None and dst_xy is not None and len(src_xy) >= self.MIN_DIRECT_PAIRS:
+                fit = _cs.fit_homography(np.asarray(src_xy, np.float64), np.asarray(dst_xy, np.float64))
+                if fit is not None:
+                    M, keep, _ = fit
+                    return ("homography", M, (src_xy[keep], dst_xy[keep]))
             if src_xy is not None and dst_xy is not None and cv2 is not None:
                 # 0a) try homography first (better for corner warp)
                 Hh, inliers = cv2.findHomography(
@@ -742,6 +819,24 @@ class RGBAligner:
                 if A is not None:
                     return ("affine", A, (src_xy, dst_xy))
             # if SEP failed or cv2 missing → fall through to astroalign normal path
+
+        # ─────────────────────────────────────────────────────────────
+        # Homography / Affine / Poly on the direct pairs of the whole frame
+        # ─────────────────────────────────────────────────────────────
+        elif model in ("homography", "affine", "poly3", "poly4"):
+            direct = self._direct_pairs(src, ref, label)
+            if direct is not None:
+                s, d, M = direct
+                if model == "homography":
+                    keep = _cs._clip(np.hypot(*(_cs._apply_h(M, s) - d).T), np.ones(len(s), bool))
+                    return ("homography", M, (s[keep], d[keep]))
+                if model == "affine":
+                    A, keep, _ = _cs.fit_affine(s, d)
+                    return ("affine", A, (s[keep], d[keep]))
+                order = 3 if model == "poly3" else 4
+                if len(s) >= 4 * (order + 1) * (order + 2):      # 8 pairs per coefficient
+                    P, keep, _ = _cs.fit_poly(d, s, order, (W, H))
+                    return (model, self._poly_warp(P, (W, H)), (s[keep], d[keep]))
 
         # ─────────────────────────────────────────────────────────────
         # 1) astroalign normal pass
@@ -805,28 +900,7 @@ class RGBAligner:
                 )
                 return ("homography", Hh, (src_xy, dst_xy))
 
-            maps: dict = {}     # the anti-ring warp asks twice (Lanczos, bilinear): one map for both
-
-            def _warp_poly(img: np.ndarray, out_shape: tuple[int, int], interp: int = cv2.INTER_LANCZOS4):
-                key = (int(out_shape[0]), int(out_shape[1]))
-                if key not in maps:
-                    Hh_, Ww_ = key
-                    yy, xx = np.mgrid[0:Hh_, 0:Ww_].astype(np.float32)
-                    coords = np.stack([xx, yy], axis=-1).reshape(-1, 2)
-                    coords_n = coords / scale_vec
-                    mapped_n = t_poly(coords_n)
-                    mapped = mapped_n * scale_vec
-                    maps[key] = (mapped[:, 0].reshape(Hh_, Ww_).astype(np.float32),
-                                 mapped[:, 1].reshape(Hh_, Ww_).astype(np.float32))
-                map_x, map_y = maps[key]
-                return cv2.remap(
-                    img, map_x, map_y,
-                    interpolation=interp,
-                    borderMode=cv2.BORDER_CONSTANT, borderValue=0
-                )
-
-            _warp_poly.maps = maps      # _warp_channel empties it: two frame-size maps per channel
-            return (model, _warp_poly, (src_xy, dst_xy))
+            return (model, self._poly_warp(t_poly.params, (W, H)), (src_xy, dst_xy))
 
         # fallback → homography
         if cv2 is None:
@@ -841,6 +915,25 @@ class RGBAligner:
         return ("homography", Hh, (src_xy, dst_xy))
 
 
+
+    @staticmethod
+    def _poly_warp(params, scale):
+        """The warp callable of a polynomial fit (`_warp_channel` calls it)."""
+        maps: dict = {}     # the anti-ring warp asks twice (Lanczos, bilinear): one map for both
+
+        def _warp_poly(img: np.ndarray, out_shape: tuple[int, int], interp: int = cv2.INTER_LANCZOS4):
+            key = (int(out_shape[0]), int(out_shape[1]))
+            if key not in maps:
+                maps[key] = _cs.poly_maps(params, key, scale)
+            map_x, map_y = maps[key]
+            return cv2.remap(
+                img, map_x, map_y,
+                interpolation=interp,
+                borderMode=cv2.BORDER_CONSTANT, borderValue=0
+            )
+
+        _warp_poly.maps = maps      # _warp_channel empties it: two frame-size maps per channel
+        return _warp_poly
 
     def _pick_edge_stars_with_sep(self, img, tiles=(3,3), per_tile=2):
         if sep is None:

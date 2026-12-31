@@ -43,6 +43,26 @@ def ensure_pixstack(sep, n: int) -> None:
         pass
 
 
+def fit_pixstack_in_worker(sep, n_pixels: int) -> None:
+    """In a spawned worker process: size the pixel stack to the image.
+
+    An image of n pixels cannot put more than n of them over the threshold, so
+    this never overflows where a larger stack would not, and the catalogue is
+    the same. At the 20 million many modules set on import, every extract call
+    fills 700 MB (0.2 s) first, once per registration worker at the same time.
+    Lowering is safe here and only here: a worker does one frame at a time.
+    Does nothing in the main process, where other tools share the value."""
+    try:
+        import multiprocessing
+        if multiprocessing.parent_process() is None:
+            return
+        n = max(PIXSTACK_FIRST, min(int(n_pixels), 20_000_000))
+        if int(sep.get_extract_pixstack()) != n:
+            sep.set_extract_pixstack(n)
+    except Exception:
+        pass
+
+
 def pixstack_full(e: BaseException) -> bool:
     m = str(e)
     return "pixel buffer full" in m or "set_extract_pixstack" in m

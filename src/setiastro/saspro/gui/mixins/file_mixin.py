@@ -1086,7 +1086,14 @@ class FileMixin:
 
         try:
             compress = self._ask_project_compress()  # your existing yes/no dialog
+        except Exception as e:
+            QMessageBox.critical(self, self.tr("Save Project"), self.tr("Failed to save:\n{e}").replace("{e}", str(e)))
+            return
+        self._start_project_save(path, docs, compress)
 
+    def _start_project_save(self, path: str, docs: list, compress: bool, *,
+                            allow_missing_history: bool = False):
+        try:
             # Busy dialog (indeterminate)
             dlg = QProgressDialog(self.tr("Saving project..."), "", 0, 0, self)
             dlg.setWindowTitle(self.tr("Saving"))
@@ -1118,7 +1125,9 @@ class FileMixin:
                 compress,
                 getattr(self, "window_shelf", None),
                 parent=self,
+                allow_missing_history=allow_missing_history,
             )
+            worker = self._proj_save_worker
 
             def _on_proj_save_progress(done, total, view, _step):
                 # one step per image: current images plus undo/redo states
@@ -1144,7 +1153,13 @@ class FileMixin:
                 self._log("Project saved.")
                 self._add_recent_project(path)
 
+            def _on_proj_history_missing(missing):
+                dlg.close()
+                if self._ask_save_without_steps(missing):
+                    self._start_project_save(path, docs, compress, allow_missing_history=True)
+
             self._proj_save_worker.ok.connect(_on_proj_save_ok)
+            self._proj_save_worker.history_missing.connect(_on_proj_history_missing)
             self._proj_save_worker.error.connect(
                 lambda msg: (
                     dlg.close(),
@@ -1153,9 +1168,11 @@ class FileMixin:
                     QMessageBox.critical(self, self.tr("Save Project"), self.tr("Failed to save:\n{msg}").replace("{msg}", msg)),
                 )
             )
-            self._proj_save_worker.finished.connect(
-                lambda: setattr(self, "_proj_save_worker", None)
-            )
+            def _on_proj_save_finished():
+                if getattr(self, "_proj_save_worker", None) is worker:
+                    self._proj_save_worker = None
+
+            self._proj_save_worker.finished.connect(_on_proj_save_finished)
             # The process console follows the save: started inside activity(),
             # the worker thread keeps it open until it ends ("✓ finished").
             try:
@@ -1170,6 +1187,31 @@ class FileMixin:
 
         except Exception as e:
             QMessageBox.critical(self, self.tr("Save Project"), self.tr("Failed to save:\n{e}").replace("{e}", str(e)))
+
+    def _ask_save_without_steps(self, missing: list) -> bool:
+        """Undo/redo images are gone from the swap folder: save the project
+        without them? `missing` is [(view, "undo 3/12", step name), ...]."""
+        lines = [f"{view}: {step} ({name})" for view, step, name in missing]
+        for line in lines:
+            print(f"[Project] Could not read back {line}", flush=True)
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Warning)
+        box.setWindowTitle(self.tr("Save Project"))
+        box.setText(self.tr("Some undo steps could not be read back, so the project was not saved."))
+        info = self.tr(
+            "Nothing has been written, and an earlier save under this name is unchanged.\n\n"
+            "You can save the project without these steps. Your images are saved as they are now. "
+            "In each image listed here, the undo steps older than the missing one are left out too, "
+            "because undo could not get past the gap.")
+        shown = lines[:8]
+        if len(lines) > len(shown):
+            shown.append(self.tr("... and {0} more").format(len(lines) - len(shown)))
+        box.setInformativeText(info + "\n\n" + "\n".join(shown))
+        save = box.addButton(self.tr("Save Without Them"), QMessageBox.ButtonRole.AcceptRole)
+        cancel = box.addButton(QMessageBox.StandardButton.Cancel)
+        box.setDefaultButton(cancel)
+        box.exec()
+        return box.clickedButton() is save
 
     def _load_project(self):
         # warn / clear current desktop

@@ -385,5 +385,8 @@ class TiledImageCanvas(ViewportImageCanvas):
                         QRectF(0.0, 0.0, float(pm.width()), float(pm.height())),
                     )
             p.setClipping(False)
+            overlay = getattr(self._owner, "_paint_wcs_overlay", None)
+            if overlay is not None:
+                overlay(p, rect)              # the RA/Dec grid and chart layers
         finally:
             p.end()

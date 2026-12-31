@@ -29301,3 +29301,147 @@ _ADDITIONS_2026_12_29_CC5_LITE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_29_CC5_LITE.items():
     TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-30: Function Icon Table as a panel (second window button, category delete button, toolbar tip).
+_ADDITIONS_2026_12_30_ICON_TABLE = {
+    'IconTablePanel': {
+        'Move to Main Window': 'Sposta nella finestra principale',
+        'Move to Secondary Window': 'Sposta nella finestra secondaria',
+        'Put this panel back in the main window.': 'Riporta questo pannello nella finestra principale.',
+        'Put this panel in the Secondary Panel Window, for example on another screen (View → Open Secondary Panel Window).': 'Metti questo pannello nella finestra pannelli secondaria, ad esempio su un altro schermo (Vista → Apri finestra pannelli secondaria).',
+        'No categories yet. Click “+ Add Category”, or drop a toolbar button, a desktop shortcut or a bundle chip here.': 'Ancora nessuna categoria. Fai clic su “+ Aggiungi categoria”, oppure rilascia qui un pulsante della barra degli strumenti, una scorciatoia sul desktop o un chip di un pacchetto.',
+    },
+    '_CategoryHeader': {
+        'Delete this category. If it has icons, you are asked first.': 'Elimina questa categoria. Se contiene icone, ti viene chiesta prima conferma.',
+    },
+    'AstroSuiteProMainWindow': {
+        'Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, sorted into your own categories': 'Tabella icone funzioni: i tuoi strumenti, scorciatoie, script e chip dei pacchetti in un unico pannello, ordinati nelle tue categorie',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_30_ICON_TABLE.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-30: Statistical Stretch match to reference, undo storage, EDGE tooltips, WaveScale HDR dimming, Roman star cores.
+_ADDITIONS_2026_12_30_MATCH_REFERENCE = {
+    'AstroSuiteProMainWindow': {
+        'Some undo steps could not be read back, so the project was not saved.': 'Alcuni passi di annullamento non sono stati riletti, quindi il progetto non è stato salvato.',
+        'Nothing has been written, and an earlier save under this name is unchanged.\n\nYou can save the project without these steps. Your images are saved as they are now. In each image listed here, the undo steps older than the missing one are left out too, because undo could not get past the gap.': "Non è stato scritto nulla, e un salvataggio precedente con questo nome è rimasto invariato.\n\nPuoi salvare il progetto senza questi passi. Le tue immagini vengono salvate come sono adesso. Per ogni immagine elencata qui restano esclusi anche i passi di annullamento più vecchi di quello mancante, perché l'annullamento non potrebbe superare quel vuoto.",
+        '... and {0} more': '... e altri {0}',
+        'Save Without Them': 'Salva senza questi passi',
+        'The stored image of this step could not be read back, so nothing was changed.\n\nOther steps may still be there: open History Explorer to look at them and restore one.': "L'immagine memorizzata di questo passo non è stata riletta, quindi non è cambiato nulla.\n\nAltri passi potrebbero esserci ancora: apri Esplora cronologia per vederli e ripristinarne uno.",
+        'There was not enough memory to keep the current image, so nothing was changed.\n\nClose some images and try again.': "Non c'era abbastanza memoria per conservare l'immagine attuale, quindi non è cambiato nulla.\n\nChiudi alcune immagini e riprova.",
+        'Folder: {0}': 'Cartella: {0}',
+        'Free space there: {0} GB': 'Spazio libero lì: {0} GB',
+        'Reason: {0}': 'Motivo: {0}',
+        'Undo Storage': 'Archivio degli annullamenti',
+        'Undo steps use a lot of memory because they cannot be written to disk.': 'I passi di annullamento occupano molta memoria perché non possono essere scritti su disco.',
+        'Undo steps cannot be written to disk.': 'I passi di annullamento non possono essere scritti su disco.',
+        'Nothing is lost. The steps not on disk ({0}, {1} GB) are kept in memory, and memory use grows with every edit.': 'Non si perde nulla. I passi che non sono su disco ({0}, {1} GB) restano in memoria, e il suo uso cresce a ogni modifica.',
+        'Free some space on that drive, then choose Try Again. Drop Older Steps keeps the last 5 undo steps of each open image. The folder can be changed in Preferences (needs a restart).': 'Libera spazio su quel disco, poi scegli Riprova. Scarta i passi più vecchi conserva gli ultimi 5 passi di annullamento di ogni immagine aperta. La cartella si cambia nelle Preferenze (serve un riavvio).',
+        'Try Again': 'Riprova',
+        'Drop Older Steps': 'Scarta i passi più vecchi',
+        'Keep Going': 'Continua',
+    },
+    'MosaicMasterDialog': {
+        'Tones: matched with a curve, because the panels are already stretched': 'Toni: allineati con una curva, perché i pannelli hanno già lo stretch',
+    },
+    'MosaicMapWidget': {
+        'tone curve': 'curva dei toni',
+    },
+    'SettingsDialog': {
+        'Fill empty star cores in ASDF (Roman) images': 'Riempi i nuclei vuoti delle stelle nelle immagini ASDF (Roman)',
+        "Roman Space Telescope mosaics have no data in the middle of saturated\nstars and at dead pixels, and each one shows as a black dot.\n\nWhen checked, opening an ASDF file fills every empty patch that is closed\nin by image data from the pixels around it (the PixelClip method). The\nempty area around the mosaic stays empty, and the header gets a HISTORY line.\n\nStacking always reads the file as it is.\nUncheck to open the file's pixels unchanged.": "I mosaici del telescopio spaziale Roman non hanno dati al centro delle stelle\nsature e sui pixel morti, e ognuno di questi punti appare come un puntino nero.\n\nSe attivo, all'apertura di un file ASDF ogni zona vuota del tutto circondata da\ndati viene riempita a partire dai pixel intorno (il metodo PixelClip). La\nzona vuota attorno al mosaico resta vuota, e l'header riceve una riga HISTORY.\n\nLo stacking legge sempre il file così com'è.\nDisattiva per aprire i pixel del file senza modifiche.",
+    },
+    'RGBAlignDialog': {
+        'EDGE (Edge-Detected Guided Estimator)\n• Find the same stars in both channels\n• Keep only outer-ring stars (ignore center)\n• Try homography first for corner CA\n• If homography fails → try affine\n• If that fails → fall back to astroalign': "EDGE (Edge-Detected Guided Estimator)\n• Trova le stesse stelle in entrambi i canali\n• Mantiene solo le stelle dell'anello esterno (ignora il centro)\n• Prova prima l'omografia per l'aberrazione cromatica agli angoli\n• Se l'omografia fallisce → prova l'affine\n• Se anche quella fallisce → ripiega su astroalign",
+        'Standard homography from stars across the whole frame (good general-purpose choice).': 'Omografia standard dalle stelle di tutto il frame (buona scelta per ogni uso).',
+        'Only matters when a frame has too few clean stars (under 40 pairs).\nEDGE then searches at σ = 100, 50, 20, 10, 5, 3 in turn until it finds enough.\nThis is the lowest σ it may go to; a value below 3 adds one last step.': 'Conta solo quando un frame ha troppo poche stelle pulite (meno di 40 coppie).\nEDGE cerca allora a σ = 100, 50, 20, 10, 5, 3 in sequenza finché non ne trova abbastanza.\nQuesto è il σ più basso a cui può scendere; un valore sotto 3 aggiunge un ultimo passaggio.',
+        "Find EDGE's star pairs for red and blue against green without aligning:\nhow many there are and how well one fit explains them.": 'Cerca le coppie di stelle di EDGE per rosso e blu rispetto al verde, senza allineare:\nquante sono e quanto bene un unico fit le spiega.',
+    },
+    '_RGBAlignPresetDialog': {
+        'Standard homography from stars across the whole frame (good general-purpose choice).': 'Omografia standard dalle stelle di tutto il frame (buona scelta per ogni uso).',
+        'EDGE only, and only when a frame has too few clean stars: they are then searched for at σ = 100, 50, 20, 10, 5, 3 in turn. This is the lowest σ it may go to; below 3 adds one last step.': 'Solo EDGE, e solo quando un frame ha troppo poche stelle pulite: vengono allora cercate a σ = 100, 50, 20, 10, 5, 3 in sequenza. Questo è il σ più basso a cui può scendere; sotto 3 aggiunge un ultimo passaggio.',
+    },
+    '_StatStretchPresetDialog': {
+        'Off': 'Off',
+        'Match background': 'Allinea lo sfondo',
+        'Match statistics': 'Allinea le statistiche',
+        "Match background: stretches with the settings here, then moves the sky onto the reference's sky. Match statistics: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).": 'Allinea lo sfondo: applica lo stretch con le impostazioni qui, poi porta il cielo su quello del riferimento. Allinea le statistiche: tutto lo stretch viene dal riferimento; delle impostazioni qui si usa solo "Collegati", per le immagini a colori (attivo: l\'immagine mantiene i propri colori).',
+        'name of the view, e.g. Ha': 'nome della vista, ad es. Ha',
+        'The name of the already stretched view to match (as in its title bar), or the path of an image file. If that view is not open when the shortcut runs, nothing is stretched and a message says so.': 'Il nome della vista già con lo stretch a cui allinearsi (come nella sua barra del titolo), oppure il percorso di un file immagine. Se quella vista non è aperta quando la scorciatoia viene eseguita, non viene applicato alcuno stretch e un messaggio lo segnala.',
+        'Match to reference:': 'Allinea al riferimento:',
+        'Reference view:': 'Vista di riferimento:',
+    },
+    'StatisticalStretchDialog': {
+        'Off': 'Off',
+        'Match background': 'Allinea lo sfondo',
+        'Match statistics': 'Allinea le statistiche',
+        'Match to reference:': 'Allinea al riferimento:',
+        "All settings apply. After the stretch, the sky is moved to the reference's level.": 'Valgono tutte le impostazioni. Dopo lo stretch, il cielo viene portato al livello del riferimento.',
+        "Everything comes from the reference. Linked channels keeps this image's own colors; off matches each channel on its own.": 'Tutto viene dal riferimento. "Canali collegati" mantiene i colori propri di questa immagine; disattivato, allinea ogni canale per conto suo.',
+        'Everything comes from the reference, so the settings below are not used.': 'Tutto viene dal riferimento, quindi le impostazioni qui sotto non vengono usate.',
+        "The view '{0}' is not open. Open it, or choose another one.": 'La vista "{0}" non è aperta. Aprila o scegline un\'altra.',
+        'The active view is the reference itself. Click the image you want to stretch.': "La vista attiva è il riferimento stesso. Fai clic sull'immagine a cui vuoi applicare lo stretch.",
+        'No other view is open. Open the image to match, already stretched, then choose it here.': "Non ci sono altre viste aperte. Apri l'immagine a cui allinearsi, già con lo stretch, poi sceglila qui.",
+        'Choose the view to match.': 'Scegli la vista a cui allinearsi.',
+        "'{0}' looks linear (not stretched yet), so the result comes out almost black. Stretch the reference first.": '"{0}" sembra lineare (ancora senza stretch), quindi il risultato viene quasi nero. Applica prima lo stretch al riferimento.',
+        'Sky: {0} after your stretch, moved to {1}. Reference: {2}.': 'Cielo: {0} dopo il tuo stretch, portato a {1}. Riferimento: {2}.',
+        'Sky: {0}, reference: {1}. Median: {2:.3f}.': 'Cielo: {0}, riferimento: {1}. Mediana: {2:.3f}.',
+        "The sky stays brighter than the reference's: any darker and its noise would turn black. Match background puts it on the reference exactly.": 'Il cielo resta più chiaro di quello del riferimento: più scuro, il suo rumore diventerebbe nero. "Allinea lo sfondo" lo porta esattamente sul riferimento.',
+        'The sky came down a long way, which makes its noise stand out; a lower Target median keeps it smoother.': 'Il cielo è sceso di molto, e questo fa risaltare il suo rumore; una Mediana target più bassa lo mantiene più liscio.',
+        'The sky was measured in a different place in each image.': 'Il cielo è stato misurato in un punto diverso in ogni immagine.',
+        'Statistical Stretch: these settings match a reference, but name no reference view. Nothing was stretched.': 'Statistical Stretch: queste impostazioni si allineano a un riferimento, ma non indicano alcuna vista di riferimento. Non è stato applicato alcuno stretch.',
+        "Statistical Stretch: {0} open views are called '{1}', so the reference to match is not clear. Rename one of them. Nothing was stretched.": 'Statistical Stretch: {0} viste aperte si chiamano "{1}", quindi non è chiaro quale sia il riferimento. Rinominane una. Non è stato applicato alcuno stretch.',
+        "Statistical Stretch: '{0}' is the reference to match, so it cannot be stretched to match itself. Nothing was stretched.": 'Statistical Stretch: "{0}" è il riferimento stesso, quindi non può essere allineato a sé stesso. Non è stato applicato alcuno stretch.',
+        "Statistical Stretch: the reference view '{0}' is not open. Open it, or choose another reference. Nothing was stretched.": 'Statistical Stretch: la vista di riferimento "{0}" non è aperta. Aprila o scegli un altro riferimento. Non è stato applicato alcuno stretch.',
+        'The black point is worked out by the match. Its numbers come with the preview.': "Il punto del nero viene ricavato dal riferimento. I suoi valori arrivano con l'anteprima.",
+        'Black point from the match: {0}. At or below it: {1:.2f}% of the values (black in the reference: {2:.2f}%).': 'Punto del nero dal riferimento: {0}. Su di esso o sotto: {1:.2f}% dei valori (nero nel riferimento: {2:.2f}%).',
+        'Match to reference': 'Allinea al riferimento',
+        "'{0}' looks linear (not stretched yet), so the result will be almost black.\n\nApply anyway?": '"{0}" sembra lineare (ancora senza stretch), quindi il risultato sarà quasi nero.\n\nApplicare comunque?',
+        "Stretches this image to sit next to another open view that is already stretched, for example O III next to Ha.\nMatch background: stretches with your settings, then moves the sky exactly onto the reference's sky. Highlights stay where your stretch put them.\nMatch statistics: the whole stretch is worked out so that dark, middle and bright areas come out like the reference's. Your settings are not used.": "Applica a questa immagine uno stretch che la accordi con un'altra vista aperta che ha già lo stretch, per esempio O III accanto a Ha.\nAllinea lo sfondo: applica lo stretch con le tue impostazioni, poi porta il cielo esattamente su quello del riferimento. Le alte luci restano dove le ha messe il tuo stretch.\nAllinea le statistiche: tutto lo stretch viene calcolato in modo che le zone scure, medie e chiare risultino come quelle del riferimento. Le tue impostazioni non vengono usate.",
+        'The view to match. It should be stretched already; this tool never changes it.': 'La vista a cui allinearsi. Dovrebbe avere già lo stretch; questo strumento non la modifica mai.',
+        'Reference:': 'Riferimento:',
+        'Choose a view': 'Scegli una vista',
+    },
+    'WaveScaleHDRDialogPro': {
+        'Auto': 'Auto',
+        'Dimming (1.00-4.00)\n\nThe last step darkens the areas the tool worked on with a power curve (result ^ dimming), so the detail brought out in a bright core is not washed out by its glare.\n\nAuto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). Untick Auto to set it yourself: 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Press Preview to see a change.': "Attenuazione (1.00-4.00)\n\nL'ultimo passaggio scurisce le zone trattate dallo strumento con una curva di potenza (risultato ^ attenuazione), così i dettagli recuperati in un nucleo brillante non vengono sommersi dal suo bagliore.\n\nAuto segue il Numero di scale (1 + 0.2 x scale: 2.00 con 5 scale). Disattiva Auto per impostarla tu: 1.00 non applica attenuazione, quindi le zone chiare non vengono scurite e si aggiungono solo i dettagli; un valore più alto le scurisce di più. Premi Anteprima per vedere una modifica.",
+        'Dimming:': 'Attenuazione:',
+    },
+    'WaveScaleHDRPresetDialog': {
+        'Auto': 'Auto',
+        'Dimming:': 'Attenuazione:',
+        'Dimming (Auto, or 1.00-4.00)\n\nThe last step darkens the areas the tool worked on with a power curve (result ^ dimming). Auto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Default: Auto.': "Attenuazione (Auto, oppure 1.00-4.00)\n\nL'ultimo passaggio scurisce le zone trattate dallo strumento con una curva di potenza (risultato ^ attenuazione). Auto segue il Numero di scale (1 + 0.2 x scale: 2.00 con 5 scale). 1.00 non applica attenuazione, quindi le zone chiare non vengono scurite e si aggiungono solo i dettagli; un valore più alto le scurisce di più. Predefinito: Auto.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_30_MATCH_REFERENCE.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-30: RC-Astro Tools, controls an older model does not have.
+_ADDITIONS_2026_12_30_RCASTRO_MODELS = {
+    '_BXTPanel': {
+        'Only ML5 and later models have this mode.': 'Solo i modelli ML5 e successivi hanno questa modalità.',
+    },
+    '_NXTPanel': {
+        'Only ML3 and later models have this setting.': 'Solo i modelli ML3 e successivi hanno questa impostazione.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_30_RCASTRO_MODELS.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-31: Planetary Sharpening's Amount goes to the network.
+_ADDITIONS_2026_12_31_PLANETARY_AMOUNT = {
+    'CosmicClarityDialogPro': {
+        'How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.': 'Quanto accentuare la nitidezza: 1 = togliere tutta la sfocatura, un valore più basso = la rete ne toglie meno, 0 = nessuna modifica.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_PLANETARY_AMOUNT.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

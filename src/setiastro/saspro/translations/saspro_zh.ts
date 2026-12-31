@@ -5347,6 +5347,90 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Checking AI models and data libraries...</source>
       <translation>正在检查 AI 模型和数据库...</translation>
     </message>
+    <message>
+      <source>Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, sorted into your own categories</source>
+      <translation>功能图标表：您的工具、快捷方式、脚本和捆绑包芯片集中在一个面板中，按您自己的类别排列</translation>
+    </message>
+    <message>
+      <source>Some undo steps could not be read back, so the project was not saved.</source>
+      <translation>有些撤销步骤无法读回，因此项目没有保存。</translation>
+    </message>
+    <message>
+      <source>Nothing has been written, and an earlier save under this name is unchanged.
+
+You can save the project without these steps. Your images are saved as they are now. In each image listed here, the undo steps older than the missing one are left out too, because undo could not get past the gap.</source>
+      <translation>没有写入任何内容，以前用此名称保存的文件保持不变。
+
+您可以不含这些步骤保存项目。图像会按现在的状态保存。对于此处列出的每幅图像，比缺失步骤更早的撤销步骤也会被略去，因为撤销无法越过这个缺口。</translation>
+    </message>
+    <message>
+      <source>... and {0} more</source>
+      <translation>... 及其他 {0} 个</translation>
+    </message>
+    <message>
+      <source>Save Without Them</source>
+      <translation>不含它们保存</translation>
+    </message>
+    <message>
+      <source>The stored image of this step could not be read back, so nothing was changed.
+
+Other steps may still be there: open History Explorer to look at them and restore one.</source>
+      <translation>此步骤存储的图像无法读回，因此没有做任何更改。
+
+其他步骤可能仍在：打开历史浏览器查看并恢复其中一个。</translation>
+    </message>
+    <message>
+      <source>There was not enough memory to keep the current image, so nothing was changed.
+
+Close some images and try again.</source>
+      <translation>内存不足，无法保留当前图像，因此没有做任何更改。
+
+请关闭一些图像后重试。</translation>
+    </message>
+    <message>
+      <source>Folder: {0}</source>
+      <translation>文件夹：{0}</translation>
+    </message>
+    <message>
+      <source>Free space there: {0} GB</source>
+      <translation>该处可用空间：{0} GB</translation>
+    </message>
+    <message>
+      <source>Reason: {0}</source>
+      <translation>原因：{0}</translation>
+    </message>
+    <message>
+      <source>Undo Storage</source>
+      <translation>撤销存储</translation>
+    </message>
+    <message>
+      <source>Undo steps use a lot of memory because they cannot be written to disk.</source>
+      <translation>撤销步骤占用了大量内存，因为它们无法写入磁盘。</translation>
+    </message>
+    <message>
+      <source>Undo steps cannot be written to disk.</source>
+      <translation>撤销步骤无法写入磁盘。</translation>
+    </message>
+    <message>
+      <source>Nothing is lost. The steps not on disk ({0}, {1} GB) are kept in memory, and memory use grows with every edit.</source>
+      <translation>没有丢失任何内容。不在磁盘上的步骤（{0} 个，{1} GB）保留在内存中，每次编辑都会增加内存占用。</translation>
+    </message>
+    <message>
+      <source>Free some space on that drive, then choose Try Again. Drop Older Steps keeps the last 5 undo steps of each open image. The folder can be changed in Preferences (needs a restart).</source>
+      <translation>请在该驱动器上腾出一些空间，然后选择“重试”。“丢弃较早的步骤”会保留每幅已打开图像的最后 5 个撤销步骤。该文件夹可在首选项中更改（需要重启）。</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>重试</translation>
+    </message>
+    <message>
+      <source>Drop Older Steps</source>
+      <translation>丢弃较早的步骤</translation>
+    </message>
+    <message>
+      <source>Keep Going</source>
+      <translation>继续</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -15231,6 +15315,10 @@ Lite：更小更快的模型，适合较慢的电脑（在 CPU 上约快一倍�
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>逐通道单色 AI：在 R、G 和 B 上运行单色模型（三遍，最慢）。混合：单色模型的亮度加彩色模型的颜色（两遍；使用 AI5 时为三遍）。仅彩色 AI：彩色模型运行一次（最快）。</translation>
     </message>
+    <message>
+      <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
+      <translation>锐化强度：1 = 去除全部模糊，数值越低 = 网络去除的模糊越少，0 = 不改变。</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -24798,6 +24886,38 @@ B 偏移：dx={2}, dy={3}
       <translation>无法打开 {0}：
 {1}</translation>
     </message>
+    <message>
+      <source>EDGE (Edge-Detected Guided Estimator)
+• Find the same stars in both channels
+• Keep only outer-ring stars (ignore center)
+• Try homography first for corner CA
+• If homography fails → try affine
+• If that fails → fall back to astroalign</source>
+      <translation>EDGE（边缘检测引导估计器）
+• 在两个通道中找到相同的恒星
+• 仅保留外环星点（忽略中心）
+• 对角落色差首先尝试单应变换
+• 若单应变换失败 → 尝试仿射
+• 若仍失败 → 回退到 astroalign</translation>
+    </message>
+    <message>
+      <source>Standard homography from stars across the whole frame (good general-purpose choice).</source>
+      <translation>由整幅画面的恒星求得的标准单应变换（通用的好选择）。</translation>
+    </message>
+    <message>
+      <source>Only matters when a frame has too few clean stars (under 40 pairs).
+EDGE then searches at σ = 100, 50, 20, 10, 5, 3 in turn until it finds enough.
+This is the lowest σ it may go to; a value below 3 adds one last step.</source>
+      <translation>仅在一帧中干净的恒星太少（少于 40 对）时才有影响。
+此时 EDGE 依次在 σ = 100、50、20、10、5、3 下搜索，直到找到足够的恒星。
+这是它可降至的最低 σ；低于 3 的值会增加最后一步。</translation>
+    </message>
+    <message>
+      <source>Find EDGE's star pairs for red and blue against green without aligning:
+how many there are and how well one fit explains them.</source>
+      <translation>查找 EDGE 在红、蓝通道相对绿通道的恒星对，但不对齐：
+有多少对，以及一次拟合能在多大程度上解释它们。</translation>
+    </message>
   </context>
   <context>
     <name>RGBCombinationDialogPro</name>
@@ -27590,6 +27710,30 @@ as in earlier versions.</source>
 滚动经过某个设置时不会更改它。
 只要指针位于其上：滚轮会更改指针下方的任何控件，
 与早期版本相同。</translation>
+    </message>
+    <message>
+      <source>Fill empty star cores in ASDF (Roman) images</source>
+      <translation>填充 ASDF（Roman）图像中空的星核</translation>
+    </message>
+    <message>
+      <source>Roman Space Telescope mosaics have no data in the middle of saturated
+stars and at dead pixels, and each one shows as a black dot.
+
+When checked, opening an ASDF file fills every empty patch that is closed
+in by image data from the pixels around it (the PixelClip method). The
+empty area around the mosaic stays empty, and the header gets a HISTORY line.
+
+Stacking always reads the file as it is.
+Uncheck to open the file's pixels unchanged.</source>
+      <translation>Roman 空间望远镜的拼接图在饱和恒星中心
+和坏点处没有数据，每一处都显示为一个黑点。
+
+选中后，打开 ASDF 文件时，会用周围的像素填充
+每个完全被图像数据包围的空白处（PixelClip 方法）。
+拼接图外围的空白区域保持为空，头信息中会添加一行 HISTORY。
+
+叠加始终按原样读取文件。
+取消选中则按原样打开文件的像素。</translation>
     </message>
   </context>
   <context>
@@ -39364,6 +39508,130 @@ Good starting point: knee ≈ target median + 0.10 to + 0.20.</source>
     <message>
       <source>No image loaded. Open an image (File &gt; Open), then click its window so it is the active image.</source>
       <translation>未加载图像。请打开一幅图像（文件 &gt; 打开...），然后单击其窗口使其成为活动图像。</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>关闭</translation>
+    </message>
+    <message>
+      <source>Match background</source>
+      <translation>匹配背景</translation>
+    </message>
+    <message>
+      <source>Match statistics</source>
+      <translation>匹配统计</translation>
+    </message>
+    <message>
+      <source>Match to reference:</source>
+      <translation>匹配到参考：</translation>
+    </message>
+    <message>
+      <source>All settings apply. After the stretch, the sky is moved to the reference's level.</source>
+      <translation>所有设置都有效。拉伸之后，天空会移到参考的亮度。</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference. Linked channels keeps this image's own colors; off matches each channel on its own.</source>
+      <translation>一切都来自参考。“链接通道”保留此图像自己的颜色；关闭时分别匹配每个通道。</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference, so the settings below are not used.</source>
+      <translation>一切都来自参考，因此不使用下面的设置。</translation>
+    </message>
+    <message>
+      <source>The view '{0}' is not open. Open it, or choose another one.</source>
+      <translation>视图“{0}”没有打开。请打开它，或选择另一个。</translation>
+    </message>
+    <message>
+      <source>The active view is the reference itself. Click the image you want to stretch.</source>
+      <translation>当前活动视图就是参考本身。请单击要拉伸的图像。</translation>
+    </message>
+    <message>
+      <source>No other view is open. Open the image to match, already stretched, then choose it here.</source>
+      <translation>没有打开其他视图。请打开要匹配的、已经拉伸的图像，然后在此处选择它。</translation>
+    </message>
+    <message>
+      <source>Choose the view to match.</source>
+      <translation>请选择要匹配的视图。</translation>
+    </message>
+    <message>
+      <source>'{0}' looks linear (not stretched yet), so the result comes out almost black. Stretch the reference first.</source>
+      <translation>“{0}”看起来是线性的（尚未拉伸），因此结果几乎是黑色。请先拉伸参考。</translation>
+    </message>
+    <message>
+      <source>Sky: {0} after your stretch, moved to {1}. Reference: {2}.</source>
+      <translation>天空：拉伸后为 {0}，已移到 {1}。参考：{2}。</translation>
+    </message>
+    <message>
+      <source>Sky: {0}, reference: {1}. Median: {2:.3f}.</source>
+      <translation>天空：{0}，参考：{1}。中值：{2:.3f}。</translation>
+    </message>
+    <message>
+      <source>The sky stays brighter than the reference's: any darker and its noise would turn black. Match background puts it on the reference exactly.</source>
+      <translation>天空仍比参考的亮：再暗一些，其噪声就会变黑。“匹配背景”会把它精确地放到参考的亮度。</translation>
+    </message>
+    <message>
+      <source>The sky came down a long way, which makes its noise stand out; a lower Target median keeps it smoother.</source>
+      <translation>天空降低了很多，因此其噪声更明显；较低的目标中值会让它更平滑。</translation>
+    </message>
+    <message>
+      <source>The sky was measured in a different place in each image.</source>
+      <translation>两幅图像中测量天空的位置不同。</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: these settings match a reference, but name no reference view. Nothing was stretched.</source>
+      <translation>Statistical Stretch：这些设置要匹配参考，但没有指定参考视图。未拉伸任何图像。</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: {0} open views are called '{1}', so the reference to match is not clear. Rename one of them. Nothing was stretched.</source>
+      <translation>Statistical Stretch：有 {0} 个打开的视图都叫“{1}”，因此不清楚哪个是参考。请重命名其中一个。未拉伸任何图像。</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: '{0}' is the reference to match, so it cannot be stretched to match itself. Nothing was stretched.</source>
+      <translation>Statistical Stretch：“{0}”本身就是参考，不能与自己匹配。未拉伸任何图像。</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: the reference view '{0}' is not open. Open it, or choose another reference. Nothing was stretched.</source>
+      <translation>Statistical Stretch：参考视图“{0}”没有打开。请打开它，或选择另一个参考。未拉伸任何图像。</translation>
+    </message>
+    <message>
+      <source>The black point is worked out by the match. Its numbers come with the preview.</source>
+      <translation>黑点由匹配计算得出。其数值会随预览一起显示。</translation>
+    </message>
+    <message>
+      <source>Black point from the match: {0}. At or below it: {1:.2f}% of the values (black in the reference: {2:.2f}%).</source>
+      <translation>匹配得出的黑点：{0}。等于或低于它的值：{1:.2f}%（参考中的黑色：{2:.2f}%）。</translation>
+    </message>
+    <message>
+      <source>Match to reference</source>
+      <translation>匹配到参考</translation>
+    </message>
+    <message>
+      <source>'{0}' looks linear (not stretched yet), so the result will be almost black.
+
+Apply anyway?</source>
+      <translation>“{0}”看起来是线性的（尚未拉伸），因此结果会几乎是黑色。
+
+仍要应用吗？</translation>
+    </message>
+    <message>
+      <source>Stretches this image to sit next to another open view that is already stretched, for example O III next to Ha.
+Match background: stretches with your settings, then moves the sky exactly onto the reference's sky. Highlights stay where your stretch put them.
+Match statistics: the whole stretch is worked out so that dark, middle and bright areas come out like the reference's. Your settings are not used.</source>
+      <translation>拉伸此图像，使其与另一个已打开且已拉伸的视图协调，例如让 O III 与 Ha 相配。
+匹配背景：用您的设置拉伸，然后把天空精确移到参考的天空亮度。高光保持在您的拉伸所放的位置。
+匹配统计：计算整个拉伸，使暗部、中间调和亮部都与参考一致。不使用您的设置。</translation>
+    </message>
+    <message>
+      <source>The view to match. It should be stretched already; this tool never changes it.</source>
+      <translation>要匹配的视图。它应该已经拉伸；此工具从不更改它。</translation>
+    </message>
+    <message>
+      <source>Reference:</source>
+      <translation>参考：</translation>
+    </message>
+    <message>
+      <source>Choose a view</source>
+      <translation>选择视图</translation>
     </message>
   </context>
   <context>
@@ -58982,6 +59250,26 @@ Categories will be kept.  Saved tables are not affected — you can restore them
       <source>Chips</source>
       <translation>芯片</translation>
     </message>
+    <message>
+      <source>Move to Main Window</source>
+      <translation>移到主窗口</translation>
+    </message>
+    <message>
+      <source>Move to Secondary Window</source>
+      <translation>移到辅助窗口</translation>
+    </message>
+    <message>
+      <source>Put this panel back in the main window.</source>
+      <translation>将此面板放回主窗口。</translation>
+    </message>
+    <message>
+      <source>Put this panel in the Secondary Panel Window, for example on another screen (View → Open Secondary Panel Window).</source>
+      <translation>将此面板放到辅助面板窗口，例如放在另一个屏幕上（视图 → 打开辅助面板窗口）。</translation>
+    </message>
+    <message>
+      <source>No categories yet. Click “+ Add Category”, or drop a toolbar button, a desktop shortcut or a bundle chip here.</source>
+      <translation>尚无类别。单击“+ 添加类别”，或将工具栏按钮、桌面快捷方式或捆绑包芯片拖放到此处。</translation>
+    </message>
   </context>
   <context>
     <name>ImageCombineDialog</name>
@@ -63422,6 +63710,10 @@ as footprints on the sky.</source>
       <source>≈{0:.0f} frames here</source>
       <translation>此处 ≈{0:.0f} 帧</translation>
     </message>
+    <message>
+      <source>tone curve</source>
+      <translation>色调曲线</translation>
+    </message>
   </context>
   <context>
     <name>MosaicMaster</name>
@@ -65187,6 +65479,10 @@ when it is finished.</source>
     <message>
       <source>Not built: a panel's plate solution is broken.</source>
       <translation>未构建：某个面板的解析结果已损坏。</translation>
+    </message>
+    <message>
+      <source>Tones: matched with a curve, because the panels are already stretched</source>
+      <translation>色调：用曲线匹配，因为各面板已经拉伸</translation>
     </message>
   </context>
   <context>
@@ -93482,6 +93778,26 @@ Higher -&gt; larger-scale structure enhanced. Default: 5.</source>
       <source>Drag to pan; mouse wheel to zoom.</source>
       <translation>拖动可平移；鼠标滚轮可缩放。</translation>
     </message>
+    <message>
+      <source>Auto</source>
+      <translation>自动</translation>
+    </message>
+    <message>
+      <source>Dimming (1.00-4.00)
+
+The last step darkens the areas the tool worked on with a power curve (result ^ dimming), so the detail brought out in a bright core is not washed out by its glare.
+
+Auto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). Untick Auto to set it yourself: 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Press Preview to see a change.</source>
+      <translation>减暗 (1.00-4.00)
+
+最后一步用幂曲线（结果 ^ 减暗）压暗此工具处理过的区域，使明亮核心中呈现的细节不会被其辉光淹没。
+
+“自动”跟随尺度数（1 + 0.2 x 尺度数：5 个尺度时为 2.00）。取消选中“自动”可自行设置：1.00 不减暗，因此亮区不会变暗，只添加细节；数值越高，压得越暗。按“预览”查看变化。</translation>
+    </message>
+    <message>
+      <source>Dimming:</source>
+      <translation>减暗：</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRPresetDialog</name>
@@ -93564,6 +93880,22 @@ Higher -&gt; effect concentrated on only the brightest regions, e.g. a galaxy co
 塑造亮度蒙版，决定效果应用在哪些位置（蒙版 = 亮度 ^ gamma）。
 
 越高 -&gt; 效果只集中在最亮的区域，例如星系核心。越低 -&gt; 效果也会扩散到较暗的区域，同时也会提升背景噪声。默认值：5.00。</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>自动</translation>
+    </message>
+    <message>
+      <source>Dimming:</source>
+      <translation>减暗：</translation>
+    </message>
+    <message>
+      <source>Dimming (Auto, or 1.00-4.00)
+
+The last step darkens the areas the tool worked on with a power curve (result ^ dimming). Auto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Default: Auto.</source>
+      <translation>减暗（自动，或 1.00-4.00）
+
+最后一步用幂曲线（结果 ^ 减暗）压暗此工具处理过的区域。“自动”跟随尺度数（1 + 0.2 x 尺度数：5 个尺度时为 2.00）。1.00 不减暗，因此亮区不会变暗，只添加细节；数值越高，压得越暗。默认：自动。</translation>
     </message>
   </context>
   <context>
@@ -95787,6 +96119,10 @@ Requires RC-Astro CLI 2.6.6 or later.</source>
       <source>How strongly BXT sharpens nebula and galaxy detail (everything that is not a star). Higher = sharper.</source>
       <translation>BXT 锐化星云和星系细节（所有非星点内容）的强度。越高 = 越锐利。</translation>
     </message>
+    <message>
+      <source>Only ML5 and later models have this mode.</source>
+      <translation>只有 ML5 及更高版本的模型才有此模式。</translation>
+    </message>
   </context>
   <context>
     <name>_BackgroundNeutralPresetDialog</name>
@@ -96016,6 +96352,10 @@ CLAHE 重构之前的 SASpro 版本的结果。</translation>
     <message>
       <source>Removes the category and its icons and presets. There is no undo.</source>
       <translation>移除该类别及其图标和预设。无法撤销。</translation>
+    </message>
+    <message>
+      <source>Delete this category. If it has icons, you are asked first.</source>
+      <translation>删除此类别。如果其中有图标，会先询问您。</translation>
     </message>
   </context>
   <context>
@@ -98541,6 +98881,10 @@ RC-Astro takes one set or the other, not both.</source>
 开启：用下面的四个滑块分别调整。
 RC-Astro 只接受其中一组，不能两组同时使用。</translation>
     </message>
+    <message>
+      <source>Only ML3 and later models have this setting.</source>
+      <translation>只有 ML3 及更高版本的模型才有此设置。</translation>
+    </message>
   </context>
   <context>
     <name>_NeighborhoodLoadWorker</name>
@@ -98850,6 +99194,14 @@ Higher = fewer stars. Only used when model = EDGE.</source>
     <message>
       <source>Polynomial (order 4). Use for stronger distortion, but needs more/better matches.</source>
       <translation>多项式（4 阶）。适用于较强的畸变，但需要更多/更好的匹配。</translation>
+    </message>
+    <message>
+      <source>Standard homography from stars across the whole frame (good general-purpose choice).</source>
+      <translation>由整幅画面的恒星求得的标准单应变换（通用的好选择）。</translation>
+    </message>
+    <message>
+      <source>EDGE only, and only when a frame has too few clean stars: they are then searched for at σ = 100, 50, 20, 10, 5, 3 in turn. This is the lowest σ it may go to; below 3 adds one last step.</source>
+      <translation>仅 EDGE，且仅在一帧中干净的恒星太少时：此时依次在 σ = 100、50、20、10、5、3 下搜索。这是它可降至的最低 σ；低于 3 会增加最后一步。</translation>
     </message>
   </context>
   <context>
@@ -99683,6 +100035,38 @@ detected</source>
     <message>
       <source>Blackpoint σ (0.5–10):</source>
       <translation>黑点 σ (0.5–10)：</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>关闭</translation>
+    </message>
+    <message>
+      <source>Match background</source>
+      <translation>匹配背景</translation>
+    </message>
+    <message>
+      <source>Match statistics</source>
+      <translation>匹配统计</translation>
+    </message>
+    <message>
+      <source>Match background: stretches with the settings here, then moves the sky onto the reference's sky. Match statistics: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).</source>
+      <translation>匹配背景：用此处的设置拉伸，然后把天空移到参考的天空亮度。匹配统计：整个拉伸都来自参考；此处的设置只用到“链接”，且仅用于彩色图像（开启：图像保留自己的颜色）。</translation>
+    </message>
+    <message>
+      <source>name of the view, e.g. Ha</source>
+      <translation>视图名称，例如 Ha</translation>
+    </message>
+    <message>
+      <source>The name of the already stretched view to match (as in its title bar), or the path of an image file. If that view is not open when the shortcut runs, nothing is stretched and a message says so.</source>
+      <translation>要匹配的已拉伸视图的名称（与其标题栏一致），或图像文件的路径。如果快捷方式运行时该视图没有打开，则不会拉伸任何图像，并会显示提示。</translation>
+    </message>
+    <message>
+      <source>Match to reference:</source>
+      <translation>匹配到参考：</translation>
+    </message>
+    <message>
+      <source>Reference view:</source>
+      <translation>参考视图：</translation>
     </message>
   </context>
   <context>

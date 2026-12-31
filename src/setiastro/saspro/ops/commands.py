@@ -451,9 +451,25 @@ register(CommandSpec(
             min=0.0, max=1.0,
             help="Curves boost strength in [0,1]. Only used if apply_curves=True."
         ),
+        PresetSpec(
+            key="match_mode",
+            type="enum",
+            default="off",
+            enum=["off", "background", "statistics"],
+            help="Match the result to match_reference: 'background' stretches with the other settings, then "
+                 "moves the sky onto the reference's sky; 'statistics' solves the whole stretch from the "
+                 "reference's brightness percentiles (of the other settings only linked is used)."
+        ),
+        PresetSpec(
+            key="match_reference",
+            type="str",
+            default="",
+            help="The already stretched picture to match: the name of an open view, or an image file."
+        ),
     ],
     examples=[
         "ctx.run_command('stat_stretch', {'target_median': 0.25, 'linked': True})",
+        "ctx.run_command('stat_stretch', {'match_mode': 'background', 'match_reference': 'Ha'})",
         "ctx.run_command('stat_stretch', {'target_median': 0.22, 'linked': False, "
         "'normalize': False, 'apply_curves': True, 'curves_boost': 0.15})",
     ],
@@ -2007,7 +2023,7 @@ register(CommandSpec(
                    desc="Planetary Sharpening: the blur to take out, auto (measured from the image) "
                         "or its width in px (FWHM)."),
         PresetSpec("ai5_pl_amount", "float", default=1.0, min=0.0, max=1.0,
-                   desc="Planetary Sharpening: how much of the result is used."),
+                   desc="Planetary Sharpening: how strongly to sharpen (1 = take out all of the blur)."),
         PresetSpec("ai5_sr_grain", "float", default=0.0, min=0.0, max=1.0,
                    desc="AI5 super resolution: new fine grain added to the enlarged image "
                         "(0 = none, 1 = as much as an image taken at this scale would have)."),

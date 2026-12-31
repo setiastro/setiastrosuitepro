@@ -777,6 +777,7 @@ def calibration_pipeline_gpu(
     pedestal_auto: bool = False,
     nodata_mask=None,
     info: dict | None = None,
+    device=None,
 ) -> np.ndarray:
     """
     Full per-frame calibration pipeline on GPU:
@@ -792,11 +793,16 @@ def calibration_pipeline_gpu(
     instead of using `pedestal`. nodata_mask: (H,W) bool, True where the raw
     light was 0.0, kept out of that measurement. info, when a dict, receives
     "pedestal" (what was added, 0-1 scale) and, in auto mode, "pedestal_info".
+    device: where to run instead of the GPU ("cpu" for a frame the card had no
+    memory for); dark_t and flat_t must be there too.
     """
     torch = _get_torch(prefer_cuda=True)
-    dev   = _device() or (
-        torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
-    )
+    if device is not None:
+        dev = torch.device(device)
+    else:
+        dev = _device() or (
+            torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
+        )
 
     light_np = np.asarray(light_np, dtype=np.float32)
 
@@ -1174,12 +1180,15 @@ def prepare_calibration_frame(
     arr: np.ndarray,
     frame_type: str,          # "dark" or "flat"
     normalize_flat: bool = True,
+    cfa: bool = False,
 ) -> np.ndarray:
     """
     Prepare a master dark or flat for upload:
     - ensures float32
-    - for flat: normalises each channel to median=1, guards zeros
+    - for flat: median 1 per channel, or per 2x2 position for a mosaic flat
+      (cfa), with dead pixels at 1 (calibration_io.normalise_flat)
     Returns (C, H, W) float32 numpy array ready for _upload_calibration_frame.
+    The caller's array is not changed.
     """
     a = np.asarray(arr, dtype=np.float32)
 
@@ -1190,14 +1199,8 @@ def prepare_calibration_frame(
         a = a.transpose(2, 0, 1)
 
     if frame_type == "flat" and normalize_flat:
-        for ci in range(a.shape[0]):
-            band  = a[ci]
-            v     = band[np.isfinite(band) & (band > 0)]
-            denom = float(np.median(v)) if v.size else 1.0
-            denom = denom if (np.isfinite(denom) and denom > 0) else 1.0
-            a[ci] = band / denom
-        a = np.nan_to_num(a, nan=1.0, posinf=1.0, neginf=1.0)
-        a[a == 0] = 1.0
+        from .calibration_io import normalise_flat
+        a = normalise_flat(a, cfa=cfa and a.shape[0] == 1)
 
     return a
 
@@ -1623,7 +1626,7 @@ def _esd_peel_step(torch, vals, lo, hi, n, S, Q, cum_lo, cum_hi,
     # failed since the last counted pass (or since the start). `run` is that
     # count; once it is over the limit it stays over.
     pass_j = can & (run <= ESD_MAX_BRIDGE) & (R > crit[n.clamp(0, F)])
-    run = torch.where(pass_j, torch.zeros_like(run), run + 1)
+    run = torch.where(pass_j, _scalar_like(torch, run, 0), run + 1)
 
     took_lo = take_lo & can
     took_hi = (~take_lo) & can
@@ -1642,6 +1645,20 @@ def _esd_peel_step(torch, vals, lo, hi, n, S, Q, cum_lo, cum_hi,
     return lo, hi, n, S, Q, cum_lo, cum_hi, keep_lo, keep_hi, run
 
 
+def _esd_eager_peel(torch, dev, vals_c, state, crit, F, max_out):
+    """Eager ESD peel loop with exact early exit once every pixel is frozen."""
+    out = state
+    # On CPU the sync is negligible so check every step; on GPU amortize it.
+    check_every = 1 if dev.type == "cpu" else 4
+    for step in range(max_out):
+        out = _esd_peel_step(torch, vals_c, *out, crit, F)
+        if step >= ESD_MAX_BRIDGE and (step + 1) % check_every == 0 and step + 1 < max_out:
+            # Once a pixel has n < 3 or run > ESD_MAX_BRIDGE it can never pass again.
+            if not bool(((out[2] >= 3) & (out[9] <= ESD_MAX_BRIDGE)).any()):
+                break
+    return out[7], out[8]
+
+
 def _esd_run_peel(torch, dev, vals_c, state, crit, F, max_out, use_graph):
     """Run max_out peel steps, via a captured CUDA graph when that is safe.
 
@@ -1649,10 +1666,7 @@ def _esd_run_peel(torch, dev, vals_c, state, crit, F, max_out, use_graph):
     optimisation and must never be the reason an integration dies.
     """
     if not use_graph:
-        out = state
-        for _ in range(max_out):
-            out = _esd_peel_step(torch, vals_c, *out, crit, F)
-        return out[7], out[8]
+        return _esd_eager_peel(torch, dev, vals_c, state, crit, F, max_out)
 
     # ESD_MAX_BRIDGE is baked into the captured steps, so it is part of the key.
     key = (tuple(state[0].shape), int(F), int(max_out), int(ESD_MAX_BRIDGE))
@@ -1701,10 +1715,7 @@ def _esd_run_peel(torch, dev, vals_c, state, crit, F, max_out, use_graph):
                 _ESD_GRAPH_CACHE.pop(key, None)
         except Exception:
             pass
-        out = state
-        for _ in range(max_out):
-            out = _esd_peel_step(torch, vals_c, *out, crit, F)
-        return out[7], out[8]
+        return _esd_eager_peel(torch, dev, vals_c, state, crit, F, max_out)
 
 
 def release_esd_graphs():
@@ -2169,25 +2180,30 @@ def _torch_reduce_tile_impl(
             # suppress stars and background riding over the comet, and erring
             # toward trimming more is the safer side for that. Left as-is so
             # existing comet stacks stay reproducible.
-            x = ts.masked_fill(~valid, float("inf"))
-            vals, idx = x.sort(dim=0, stable=True)
+            x_fl, sdim = _to_frame_last(torch, ts.masked_fill(~valid, float("inf")), 0)
+            vals, idx = x_fl.sort(dim=sdim, stable=True)
 
             n = valid.sum(dim=0)
             k_keep = torch.floor(n.to(torch.float32) * (1.0 - 0.30)).to(torch.long)
             k_keep = k_keep.clamp(min=1)
 
-            arangeF = torch.arange(F, device=dev).view(F, 1, 1, 1).expand_as(vals)
-            keep_sorted = arangeF < k_keep.unsqueeze(0).expand_as(vals)
+            arange_shape = (F, 1, 1, 1) if sdim == 0 else (1, 1, 1, F)
+            arangeF = torch.arange(F, device=dev).view(*arange_shape).expand_as(vals)
+            keep_sorted = arangeF < k_keep.unsqueeze(sdim).expand_as(vals)
             keep_sorted = keep_sorted & torch.isfinite(vals)
 
-            den = keep_sorted.sum(dim=0)
-            num = torch.where(keep_sorted, vals, _scalar_like(torch, vals, 0.0)).sum(dim=0)
+            den = keep_sorted.sum(dim=sdim)
+            num = torch.where(keep_sorted, vals, _scalar_like(torch, vals, 0.0)).sum(dim=sdim)
 
-            fallback = _nanmedian(torch, ts.masked_fill(~valid, float("nan")), dim=0)
+            med_idx = ((n - 1) // 2).clamp_min(0).unsqueeze(sdim)
+            med = vals.gather(sdim, med_idx).squeeze(sdim)
+            fallback = torch.where(n > 0, med, _scalar_like(torch, med, float("nan")))
             out = torch.where(den > 0, num / den.clamp_min(1).to(vals.dtype), fallback)
 
             keep_orig = torch.zeros_like(keep_sorted)
-            keep_orig.scatter_(0, idx, keep_sorted)
+            keep_orig.scatter_(sdim, idx, keep_sorted)
+            if sdim != 0:
+                keep_orig = keep_orig.movedim(sdim, 0).contiguous()
             rej = ~keep_orig
             return _fin(torch, out, rej, reduce_rej_maps,
                              return_device=return_device,
@@ -2311,6 +2327,33 @@ def _torch_reduce_tile_impl(
             crit_by_n = esd_critical_values(F, thr, bonferroni=bool(esd_bonferroni))
             crit_t = torch.from_numpy(crit_by_n).to(dev)
 
+            # ── CPU fast path: fused Numba sorted peel (float32-centered
+            # float64 moments; weighted sum also accumulated in float64). ──
+            if (dev.type == "cpu" and F >= _ESD_PEEL_MIN_FRAMES
+                    and w.numel() == F and bool(torch.isfinite(w).all())):
+                try:
+                    # DLPack, never .numpy(): dead on numpy 2 with an older torch
+                    from .runtime_torch import np_to_torch, torch_to_np
+                    from .legacy.numba_utils import esd_clip_weighted_nb
+                    out_np, rej_np = esd_clip_weighted_nb(
+                        torch_to_np(ts),
+                        torch_to_np(w.reshape(F)),
+                        torch_to_np(valid),
+                        crit_by_n,
+                        max_out,
+                        ESD_MAX_BRIDGE,
+                    )
+                    return _fin(
+                        torch,
+                        np_to_torch(out_np, torch=torch),
+                        np_to_torch(rej_np, dtype=torch.bool, torch=torch),
+                        reduce_rej_maps,
+                        return_device=return_device,
+                        collapse_rej_channels=collapse_rej_channels,
+                    )
+                except Exception as exc:
+                    _warn_reduce_fallback_once("esd_numba", exc)
+
             # ── sorted peel (see _esd_peel_step for why this is equivalent) ──
             # Deep stacks only: below _ESD_PEEL_MIN_FRAMES the sort costs more
             # than the 2-3 steps it would save, so the original loop below is
@@ -2318,7 +2361,10 @@ def _torch_reduce_tile_impl(
             if F >= _ESD_PEEL_MIN_FRAMES:
                 # Sort the RAW values. Centring before the sort perturbs ties
                 # and was measured to change the mask on shallow stacks.
-                vals = torch.sort(ts.masked_fill(~valid, float("inf")), dim=0).values
+                x_sort, sdim = _to_frame_last(torch, ts.masked_fill(~valid, float("inf")), 0)
+                vals_fl = torch.sort(x_sort, dim=sdim).values
+                vals = vals_fl if sdim == 0 else vals_fl.movedim(sdim, 0).contiguous()
+                del x_sort, vals_fl
                 n0 = valid.sum(dim=0)
                 c = (torch.where(valid, ts, torch.zeros((), device=dev, dtype=ts.dtype))
                      .sum(dim=0) / n0.clamp_min(1).to(ts.dtype))
@@ -2333,7 +2379,11 @@ def _torch_reduce_tile_impl(
                          S0, Q0, torch.zeros_like(n0), torch.zeros_like(n0),
                          torch.zeros_like(n0), torch.zeros_like(n0),
                          torch.zeros_like(n0))
+                # Not on AMD: replaying a captured graph spoiled its first call
+                # on ROCm 10.2, and the plain loop was faster there anyway
+                # (measured by Spec-Chum on an AMD card, 2026-12-30).
                 use_graph = (dev.type == "cuda" and F >= _ESD_GRAPH_MIN_FRAMES
+                             and not getattr(getattr(torch, "version", None), "hip", None)
                              and not _is_directml_privateuse(dev)
                              and _esd_graph_affordable(
                                  torch, dev, ts.numel() * ts.element_size()))
@@ -2347,10 +2397,13 @@ def _torch_reduce_tile_impl(
                 v_high = vals.gather(
                     0, (n0 - 1 - keep_hi).clamp(0, F - 1).unsqueeze(0)).squeeze(0)
                 keep = valid & (ts >= v_low.unsqueeze(0)) & (ts <= v_high.unsqueeze(0))
+
+                # Extract fallback median directly from already-sorted vals.
+                med_idx = ((n0 - 1) // 2).clamp_min(0).unsqueeze(0)
+                med = vals.gather(0, med_idx).squeeze(0)
+                fallback = torch.where(n0 > 0, med, _scalar_like(torch, med, 0.0))
                 del vals, vals_c
 
-                x = ts.masked_fill(~valid, float("nan"))
-                fallback = _nan_to_num(torch, _nanmedian(torch, x, dim=0), nan=0.0)
                 out = _weighted_mean_or(torch, ts, keep, w, fallback)
                 return _fin(torch, out, ~keep, reduce_rej_maps,
                                  return_device=return_device,
@@ -2439,9 +2492,13 @@ def _torch_reduce_tile_impl(
             n_it = max(1, int(iterations))
             check_conv = n_it >= _CONVERGENCE_MIN_ITERS
             keep = valid.clone()
+            med0 = None
             for it in range(n_it):
                 x_iter = ts.masked_fill(~keep, float("nan"))
                 med = _nanmedian(torch, x_iter, dim=0)
+                if it == 0:
+                    # keep == valid on pass 0, so reuse this as the fallback median.
+                    med0 = med
                 n_kept = keep.sum(dim=0).clamp_min(1).to(ts.dtype)
                 var = _masked_sum(torch, (ts - med.unsqueeze(0)) ** 2, keep, dim=0) / n_kept
                 std = var.clamp_min(0.0).sqrt().clamp_min(1e-12)
@@ -2467,8 +2524,7 @@ def _torch_reduce_tile_impl(
                 else:
                     keep = keep_new
 
-            x_valid = ts.masked_fill(~valid, float("nan"))
-            fallback = _nan_to_num(torch, _nanmedian(torch, x_valid, dim=0), nan=0.0)
+            fallback = _nan_to_num(torch, med0, nan=0.0)
             out = _weighted_mean_or(torch, ts, keep, w, fallback)
 
             rej = ~keep
@@ -2493,8 +2549,8 @@ def _torch_reduce_tile_impl(
             #   * the count kept drifted with the pixel's value distribution
             #     rather than being fixed by n, so the effective trim varied
             #     across the frame.
-            x_sort = ts.masked_fill(~valid, float("inf"))
-            vals, idx = x_sort.sort(dim=0, stable=True)
+            x_fl, sdim = _to_frame_last(torch, ts.masked_fill(~valid, float("inf")), 0)
+            vals, idx = x_fl.sort(dim=sdim, stable=True)
 
             n = valid.sum(dim=0)                                  # (H,W,C) long
             f = min(max(float(trim_fraction), 0.0), 0.5)
@@ -2511,19 +2567,23 @@ def _torch_reduce_tile_impl(
             # never trim away the whole sample: leave at least one survivor
             k = torch.minimum(k, ((n - 1) // 2).clamp_min(0)).clamp_min(0)
 
-            rank = torch.arange(F, device=dev, dtype=torch.long).view(F, 1, 1, 1)
-            lo_r = k.unsqueeze(0)
-            hi_r = (n - k).unsqueeze(0)                           # exclusive
+            rank_shape = (F, 1, 1, 1) if sdim == 0 else (1, 1, 1, F)
+            rank = torch.arange(F, device=dev, dtype=torch.long).view(*rank_shape)
+            lo_r = k.unsqueeze(sdim)
+            hi_r = (n - k).unsqueeze(sdim)                         # exclusive
             keep_sorted = (rank >= lo_r) & (rank < hi_r) & torch.isfinite(vals)
 
             # back to original frame order so weights and the rejection map line up
             keep = torch.zeros_like(keep_sorted)
-            keep.scatter_(0, idx, keep_sorted)
+            keep.scatter_(sdim, idx, keep_sorted)
+            if sdim != 0:
+                keep = keep.movedim(sdim, 0).contiguous()
             keep = keep & valid
 
-            fallback = _nan_to_num(torch,
-                _nanmedian(torch, ts.masked_fill(~valid, float("nan")), dim=0), nan=0.0
-            )
+            # Extract fallback median directly from already-sorted vals.
+            med_idx = ((n - 1) // 2).clamp_min(0).unsqueeze(sdim)
+            med = vals.gather(sdim, med_idx).squeeze(sdim)
+            fallback = torch.where(n > 0, med, _scalar_like(torch, med, 0.0))
             out = _weighted_mean_or(torch, ts, keep, w, fallback)
 
             rej = ~keep

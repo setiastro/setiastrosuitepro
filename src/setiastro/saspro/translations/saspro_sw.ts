@@ -5347,6 +5347,90 @@ Zana ulizoongeza zitaondolewa, ulizoondoa zitarudi, na mpangilio utakuwa wa chag
       <source>Checking AI models and data libraries...</source>
       <translation>Inaangalia modeli za AI na maktaba za data...</translation>
     </message>
+    <message>
+      <source>Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, sorted into your own categories</source>
+      <translation>Jedwali la Ikoni za Vitendakazi: zana zako, njia za mkato, hati na chip za vifurushi katika paneli moja, zikiwa zimepangwa katika kategoria zako mwenyewe</translation>
+    </message>
+    <message>
+      <source>Some undo steps could not be read back, so the project was not saved.</source>
+      <translation>Baadhi ya hatua za kutengua hazikuweza kusomwa tena, kwa hiyo mradi haukuhifadhiwa.</translation>
+    </message>
+    <message>
+      <source>Nothing has been written, and an earlier save under this name is unchanged.
+
+You can save the project without these steps. Your images are saved as they are now. In each image listed here, the undo steps older than the missing one are left out too, because undo could not get past the gap.</source>
+      <translation>Hakuna kilichoandikwa, na hifadhi ya awali yenye jina hili haijabadilika.
+
+Unaweza kuhifadhi mradi bila hatua hizi. Picha zako huhifadhiwa kama zilivyo sasa. Katika kila picha iliyoorodheshwa hapa, hatua za kutengua zilizo za zamani kuliko ile inayokosekana pia huachwa, kwa sababu kutengua hakungeweza kuvuka pengo hilo.</translation>
+    </message>
+    <message>
+      <source>... and {0} more</source>
+      <translation>... na {0} zaidi</translation>
+    </message>
+    <message>
+      <source>Save Without Them</source>
+      <translation>Hifadhi Bila Hizo</translation>
+    </message>
+    <message>
+      <source>The stored image of this step could not be read back, so nothing was changed.
+
+Other steps may still be there: open History Explorer to look at them and restore one.</source>
+      <translation>Picha iliyohifadhiwa ya hatua hii haikuweza kusomwa tena, kwa hiyo hakuna kilichobadilishwa.
+
+Huenda hatua nyingine bado zipo: fungua Kivinjari cha Historia uzione na urejeshe mojawapo.</translation>
+    </message>
+    <message>
+      <source>There was not enough memory to keep the current image, so nothing was changed.
+
+Close some images and try again.</source>
+      <translation>Hakukuwa na kumbukumbu ya kutosha kutunza picha ya sasa, kwa hiyo hakuna kilichobadilishwa.
+
+Funga baadhi ya picha kisha ujaribu tena.</translation>
+    </message>
+    <message>
+      <source>Folder: {0}</source>
+      <translation>Folda: {0}</translation>
+    </message>
+    <message>
+      <source>Free space there: {0} GB</source>
+      <translation>Nafasi iliyo wazi hapo: GB {0}</translation>
+    </message>
+    <message>
+      <source>Reason: {0}</source>
+      <translation>Sababu: {0}</translation>
+    </message>
+    <message>
+      <source>Undo Storage</source>
+      <translation>Hifadhi ya Kutengua</translation>
+    </message>
+    <message>
+      <source>Undo steps use a lot of memory because they cannot be written to disk.</source>
+      <translation>Hatua za kutengua zinatumia kumbukumbu nyingi kwa sababu haziwezi kuandikwa kwenye diski.</translation>
+    </message>
+    <message>
+      <source>Undo steps cannot be written to disk.</source>
+      <translation>Hatua za kutengua haziwezi kuandikwa kwenye diski.</translation>
+    </message>
+    <message>
+      <source>Nothing is lost. The steps not on disk ({0}, {1} GB) are kept in memory, and memory use grows with every edit.</source>
+      <translation>Hakuna kinachopotea. Hatua ambazo hazipo kwenye diski ({0}, GB {1}) zinatunzwa kwenye kumbukumbu, na matumizi yake huongezeka kwa kila badiliko.</translation>
+    </message>
+    <message>
+      <source>Free some space on that drive, then choose Try Again. Drop Older Steps keeps the last 5 undo steps of each open image. The folder can be changed in Preferences (needs a restart).</source>
+      <translation>Ongeza nafasi kwenye diski hiyo, kisha chagua Jaribu Tena. Acha Hatua za Zamani hutunza hatua 5 za mwisho za kutengua za kila picha iliyo wazi. Folda inaweza kubadilishwa katika Mapendeleo (inahitaji kuanzisha upya).</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>Jaribu Tena</translation>
+    </message>
+    <message>
+      <source>Drop Older Steps</source>
+      <translation>Acha Hatua za Zamani</translation>
+    </message>
+    <message>
+      <source>Keep Going</source>
+      <translation>Endelea</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -15195,6 +15279,10 @@ Lite: modeli ndogo na ya haraka zaidi kwa kompyuta za polepole (karibu mara mbil
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>AI ya Mono kwa kila chaneli: modeli ya mono kwenye R, G na B (mizunguko mitatu, polepole zaidi). Mseto: mwangaza wa modeli ya mono pamoja na rangi ya modeli ya rangi (mizunguko miwili; mitatu kwa AI5). AI ya Rangi pekee: modeli ya rangi mara moja (haraka zaidi).</translation>
     </message>
+    <message>
+      <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
+      <translation>Nguvu ya kunoa: 1 = ondoa ukungu wote, thamani ndogo = mtandao unaondoa ukungu kidogo zaidi, 0 = hakuna mabadiliko.</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -24767,6 +24855,38 @@ Uhamishaji wa B: dx={2}, dy={3}
       <translation>Haikuweza kufungua {0}:
 {1}</translation>
     </message>
+    <message>
+      <source>EDGE (Edge-Detected Guided Estimator)
+• Find the same stars in both channels
+• Keep only outer-ring stars (ignore center)
+• Try homography first for corner CA
+• If homography fails → try affine
+• If that fails → fall back to astroalign</source>
+      <translation>EDGE (Edge-Detected Guided Estimator)
+• Tafuta nyota zilezile katika chaneli zote mbili
+• Hifadhi nyota za pete ya nje pekee (puuza katikati)
+• Jaribu homography kwanza kwa CA ya kona
+• Ikiwa homography itashindwa → jaribu affine
+• Ikiwa hiyo itashindwa → rudi kwa astroalign</translation>
+    </message>
+    <message>
+      <source>Standard homography from stars across the whole frame (good general-purpose choice).</source>
+      <translation>Homography ya kawaida kutoka nyota za fremu nzima (chaguo zuri kwa matumizi ya jumla).</translation>
+    </message>
+    <message>
+      <source>Only matters when a frame has too few clean stars (under 40 pairs).
+EDGE then searches at σ = 100, 50, 20, 10, 5, 3 in turn until it finds enough.
+This is the lowest σ it may go to; a value below 3 adds one last step.</source>
+      <translation>Ni muhimu tu fremu inapokuwa na nyota safi chache mno (chini ya jozi 40).
+EDGE hapo hutafuta kwa σ = 100, 50, 20, 10, 5, 3 kwa zamu hadi ipate za kutosha.
+Hii ndiyo σ ya chini kabisa inayoweza kufikia; thamani chini ya 3 huongeza hatua moja ya mwisho.</translation>
+    </message>
+    <message>
+      <source>Find EDGE's star pairs for red and blue against green without aligning:
+how many there are and how well one fit explains them.</source>
+      <translation>Tafuta jozi za nyota za EDGE za nyekundu na bluu dhidi ya kijani bila kupanga:
+ni ngapi na fit moja inazieleza vizuri kiasi gani.</translation>
+    </message>
   </context>
   <context>
     <name>RGBCombinationDialogPro</name>
@@ -27559,6 +27679,30 @@ kidhibiti (au kukifikia kwa Tab). Hadi hapo hutembeza paneli, kwa hivyo
 kutembeza kupita mpangilio hakuwezi kuubadilisha.
 Wakati wowote kiashiria kiko juu yake: gurudumu hubadilisha kidhibiti chochote chini ya kiashiria,
 kama katika matoleo ya awali.</translation>
+    </message>
+    <message>
+      <source>Fill empty star cores in ASDF (Roman) images</source>
+      <translation>Jaza viini vitupu vya nyota katika picha za ASDF (Roman)</translation>
+    </message>
+    <message>
+      <source>Roman Space Telescope mosaics have no data in the middle of saturated
+stars and at dead pixels, and each one shows as a black dot.
+
+When checked, opening an ASDF file fills every empty patch that is closed
+in by image data from the pixels around it (the PixelClip method). The
+empty area around the mosaic stays empty, and the header gets a HISTORY line.
+
+Stacking always reads the file as it is.
+Uncheck to open the file's pixels unchanged.</source>
+      <translation>Mosaic za darubini ya anga ya Roman hazina data katikati ya nyota
+zilizojaa na kwenye pixel zilizokufa, na kila mahali pa aina hiyo huonekana kama nukta nyeusi.
+
+Ikiwa imewashwa, kufungua faili ya ASDF hujaza kila sehemu tupu iliyozungukwa kabisa
+na data ya picha kwa kutumia pixel zinazoizunguka (mbinu ya PixelClip). Eneo
+tupu linalozunguka mosaic hubaki tupu, na header hupata mstari wa HISTORY.
+
+Stacking husoma faili kama ilivyo kila mara.
+Ondoa alama ili kufungua pixel za faili bila kubadilishwa.</translation>
     </message>
   </context>
   <context>
@@ -39398,6 +39542,130 @@ Mahali pazuri pa kuanzia: goti ≈ median lengwa + 0.10 hadi + 0.20.</translatio
     <message>
       <source>No image loaded. Open an image (File &gt; Open), then click its window so it is the active image.</source>
       <translation>Hakuna picha iliyopakiwa. Fungua picha (Faili &gt; Fungua), kisha bofya dirisha lake ili iwe picha inayotumika.</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Imezimwa</translation>
+    </message>
+    <message>
+      <source>Match background</source>
+      <translation>Linganisha mandharinyuma</translation>
+    </message>
+    <message>
+      <source>Match statistics</source>
+      <translation>Linganisha takwimu</translation>
+    </message>
+    <message>
+      <source>Match to reference:</source>
+      <translation>Linganisha na marejeo:</translation>
+    </message>
+    <message>
+      <source>All settings apply. After the stretch, the sky is moved to the reference's level.</source>
+      <translation>Mipangilio yote inatumika. Baada ya stretch, anga husogezwa hadi kiwango cha marejeo.</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference. Linked channels keeps this image's own colors; off matches each channel on its own.</source>
+      <translation>Kila kitu hutoka kwenye marejeo. "Chaneli zilizounganishwa" hutunza rangi za picha hii yenyewe; ikizimwa, kila chaneli hulinganishwa peke yake.</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference, so the settings below are not used.</source>
+      <translation>Kila kitu hutoka kwenye marejeo, kwa hiyo mipangilio iliyo hapa chini haitumiki.</translation>
+    </message>
+    <message>
+      <source>The view '{0}' is not open. Open it, or choose another one.</source>
+      <translation>Mwonekano '{0}' haujafunguliwa. Ufungue, au uchague mwingine.</translation>
+    </message>
+    <message>
+      <source>The active view is the reference itself. Click the image you want to stretch.</source>
+      <translation>Mwonekano unaotumika ndio marejeo yenyewe. Bofya picha unayotaka kuifanyia stretch.</translation>
+    </message>
+    <message>
+      <source>No other view is open. Open the image to match, already stretched, then choose it here.</source>
+      <translation>Hakuna mwonekano mwingine uliofunguliwa. Fungua picha ya kulinganisha nayo, ikiwa tayari imefanyiwa stretch, kisha uichague hapa.</translation>
+    </message>
+    <message>
+      <source>Choose the view to match.</source>
+      <translation>Chagua mwonekano wa kulinganisha nao.</translation>
+    </message>
+    <message>
+      <source>'{0}' looks linear (not stretched yet), so the result comes out almost black. Stretch the reference first.</source>
+      <translation>'{0}' inaonekana kuwa linear (bado haijafanyiwa stretch), kwa hiyo matokeo hutoka karibu meusi. Fanyia marejeo stretch kwanza.</translation>
+    </message>
+    <message>
+      <source>Sky: {0} after your stretch, moved to {1}. Reference: {2}.</source>
+      <translation>Anga: {0} baada ya stretch yako, limesogezwa hadi {1}. Marejeo: {2}.</translation>
+    </message>
+    <message>
+      <source>Sky: {0}, reference: {1}. Median: {2:.3f}.</source>
+      <translation>Anga: {0}, marejeo: {1}. Median: {2:.3f}.</translation>
+    </message>
+    <message>
+      <source>The sky stays brighter than the reference's: any darker and its noise would turn black. Match background puts it on the reference exactly.</source>
+      <translation>Anga hubaki angavu kuliko la marejeo: likiwa jeusi zaidi, noise yake ingegeuka nyeusi kabisa. "Linganisha mandharinyuma" huliweka sawasawa kwenye marejeo.</translation>
+    </message>
+    <message>
+      <source>The sky came down a long way, which makes its noise stand out; a lower Target median keeps it smoother.</source>
+      <translation>Anga limeshuka sana, jambo linalofanya noise yake ionekane zaidi; Median shabaha ya chini zaidi huliweka laini zaidi.</translation>
+    </message>
+    <message>
+      <source>The sky was measured in a different place in each image.</source>
+      <translation>Anga lilipimwa mahali tofauti katika kila picha.</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: these settings match a reference, but name no reference view. Nothing was stretched.</source>
+      <translation>Statistical Stretch: mipangilio hii inalinganisha na marejeo, lakini haitaji mwonekano wowote wa marejeo. Hakuna kilichofanyiwa stretch.</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: {0} open views are called '{1}', so the reference to match is not clear. Rename one of them. Nothing was stretched.</source>
+      <translation>Statistical Stretch: mionekano {0} iliyofunguliwa inaitwa '{1}', kwa hiyo haijulikani ipi ni marejeo. Badilisha jina la mmoja wao. Hakuna kilichofanyiwa stretch.</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: '{0}' is the reference to match, so it cannot be stretched to match itself. Nothing was stretched.</source>
+      <translation>Statistical Stretch: '{0}' ndiyo marejeo yenyewe, kwa hiyo haiwezi kulinganishwa na yenyewe. Hakuna kilichofanyiwa stretch.</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: the reference view '{0}' is not open. Open it, or choose another reference. Nothing was stretched.</source>
+      <translation>Statistical Stretch: mwonekano wa marejeo '{0}' haujafunguliwa. Ufungue, au uchague marejeo mengine. Hakuna kilichofanyiwa stretch.</translation>
+    </message>
+    <message>
+      <source>The black point is worked out by the match. Its numbers come with the preview.</source>
+      <translation>Black point hukokotolewa kutoka kwenye marejeo. Namba zake huja pamoja na muhtasari.</translation>
+    </message>
+    <message>
+      <source>Black point from the match: {0}. At or below it: {1:.2f}% of the values (black in the reference: {2:.2f}%).</source>
+      <translation>Black point kutoka kwenye marejeo: {0}. Kwenye kiwango hicho au chini yake: {1:.2f}% ya thamani (nyeusi katika marejeo: {2:.2f}%).</translation>
+    </message>
+    <message>
+      <source>Match to reference</source>
+      <translation>Linganisha na marejeo</translation>
+    </message>
+    <message>
+      <source>'{0}' looks linear (not stretched yet), so the result will be almost black.
+
+Apply anyway?</source>
+      <translation>'{0}' inaonekana kuwa linear (bado haijafanyiwa stretch), kwa hiyo matokeo yatakuwa karibu meusi.
+
+Utumie hata hivyo?</translation>
+    </message>
+    <message>
+      <source>Stretches this image to sit next to another open view that is already stretched, for example O III next to Ha.
+Match background: stretches with your settings, then moves the sky exactly onto the reference's sky. Highlights stay where your stretch put them.
+Match statistics: the whole stretch is worked out so that dark, middle and bright areas come out like the reference's. Your settings are not used.</source>
+      <translation>Hufanyia picha hii stretch ili iendane na mwonekano mwingine uliofunguliwa ambao tayari umefanyiwa stretch, kwa mfano O III kando ya Ha.
+Linganisha mandharinyuma: hufanya stretch kwa mipangilio yako, kisha husogeza anga sawasawa hadi anga la marejeo. Maeneo angavu hubaki pale stretch yako ilipoyaweka.
+Linganisha takwimu: stretch nzima hukokotolewa ili maeneo meusi, ya kati na angavu yatoke kama ya marejeo. Mipangilio yako haitumiki.</translation>
+    </message>
+    <message>
+      <source>The view to match. It should be stretched already; this tool never changes it.</source>
+      <translation>Mwonekano wa kulinganisha nao. Unapaswa kuwa tayari umefanyiwa stretch; zana hii kamwe haiubadilishi.</translation>
+    </message>
+    <message>
+      <source>Reference:</source>
+      <translation>Marejeo:</translation>
+    </message>
+    <message>
+      <source>Choose a view</source>
+      <translation>Chagua mwonekano</translation>
     </message>
   </context>
   <context>
@@ -59090,6 +59358,26 @@ Kategoria zitabaki.  Majedwali yaliyohifadhiwa hayaathiriwi — unaweza kuyareje
       <source>Chips</source>
       <translation>Chip</translation>
     </message>
+    <message>
+      <source>Move to Main Window</source>
+      <translation>Hamishia kwenye Dirisha Kuu</translation>
+    </message>
+    <message>
+      <source>Move to Secondary Window</source>
+      <translation>Hamishia kwenye Dirisha la Pili</translation>
+    </message>
+    <message>
+      <source>Put this panel back in the main window.</source>
+      <translation>Rudisha paneli hii kwenye dirisha kuu.</translation>
+    </message>
+    <message>
+      <source>Put this panel in the Secondary Panel Window, for example on another screen (View → Open Secondary Panel Window).</source>
+      <translation>Weka paneli hii kwenye Dirisha la Paneli la Pili, kwa mfano kwenye skrini nyingine (Angalia → Fungua Dirisha la Paneli la Pili).</translation>
+    </message>
+    <message>
+      <source>No categories yet. Click “+ Add Category”, or drop a toolbar button, a desktop shortcut or a bundle chip here.</source>
+      <translation>Bado hakuna kategoria. Bofya “+ Ongeza Kategoria”, au dondosha hapa kitufe cha upau wa zana, njia ya mkato ya eneo-kazi au chip ya kifurushi.</translation>
+    </message>
   </context>
   <context>
     <name>ImageCombineDialog</name>
@@ -63530,6 +63818,10 @@ kama alama angani.</translation>
       <source>≈{0:.0f} frames here</source>
       <translation>≈fremu {0:.0f} hapa</translation>
     </message>
+    <message>
+      <source>tone curve</source>
+      <translation>curve ya toni</translation>
+    </message>
   </context>
   <context>
     <name>MosaicMaster</name>
@@ -65295,6 +65587,10 @@ ikishakamilika.</translation>
     <message>
       <source>Not built: a panel's plate solution is broken.</source>
       <translation>Haijajengwa: suluhisho la plate la paneli moja limeharibika.</translation>
+    </message>
+    <message>
+      <source>Tones: matched with a curve, because the panels are already stretched</source>
+      <translation>Toni: zimelinganishwa kwa curve, kwa sababu paneli tayari zimefanyiwa stretch</translation>
     </message>
   </context>
   <context>
@@ -93765,6 +94061,26 @@ Juu -&gt; muundo wa scale kubwa zaidi huboreshwa. Chaguo-msingi: 5.</translation
       <source>Drag to pan; mouse wheel to zoom.</source>
       <translation>Buruta ili kusogeza picha; gurudumu la kipanya ili kukuza.</translation>
     </message>
+    <message>
+      <source>Auto</source>
+      <translation>Moja kwa moja</translation>
+    </message>
+    <message>
+      <source>Dimming (1.00-4.00)
+
+The last step darkens the areas the tool worked on with a power curve (result ^ dimming), so the detail brought out in a bright core is not washed out by its glare.
+
+Auto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). Untick Auto to set it yourself: 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Press Preview to see a change.</source>
+      <translation>Ufifishaji (1.00-4.00)
+
+Hatua ya mwisho hufanya maeneo yaliyoshughulikiwa na zana kuwa meusi zaidi kwa curve ya power (matokeo ^ ufifishaji), ili undani uliotolewa katika kiini angavu usipotee kwenye mng'ao wake.
+
+Moja kwa moja hufuata Idadi ya Scales (1 + 0.2 x scales: 2.00 kwa scales 5). Ondoa alama ya Moja kwa moja ili kuweka mwenyewe: 1.00 haifanyi ufifishaji, kwa hiyo maeneo angavu hayafanywi meusi na undani pekee huongezwa; thamani ya juu huyafanya meusi zaidi. Bonyeza Muhtasari kuona badiliko.</translation>
+    </message>
+    <message>
+      <source>Dimming:</source>
+      <translation>Ufifishaji:</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRPresetDialog</name>
@@ -93847,6 +94163,22 @@ Higher -&gt; effect concentrated on only the brightest regions, e.g. a galaxy co
 Huunda maski ya luminance inayoelekeza MAHALI athari inapotumika (maski = mwangaza ^ gamma).
 
 Juu -&gt; athari hujikita kwenye maeneo angavu zaidi pekee, k.m. kiini cha galaksi. Chini -&gt; athari huenea kwenye maeneo hafifu pia, jambo ambalo pia huinua kelele ya mandharinyuma. Chaguo-msingi: 5.00.</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Moja kwa moja</translation>
+    </message>
+    <message>
+      <source>Dimming:</source>
+      <translation>Ufifishaji:</translation>
+    </message>
+    <message>
+      <source>Dimming (Auto, or 1.00-4.00)
+
+The last step darkens the areas the tool worked on with a power curve (result ^ dimming). Auto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Default: Auto.</source>
+      <translation>Ufifishaji (Moja kwa moja, au 1.00-4.00)
+
+Hatua ya mwisho hufanya maeneo yaliyoshughulikiwa na zana kuwa meusi zaidi kwa curve ya power (matokeo ^ ufifishaji). Moja kwa moja hufuata Idadi ya Scales (1 + 0.2 x scales: 2.00 kwa scales 5). 1.00 haifanyi ufifishaji, kwa hiyo maeneo angavu hayafanywi meusi na undani pekee huongezwa; thamani ya juu huyafanya meusi zaidi. Chaguo-msingi: Moja kwa moja.</translation>
     </message>
   </context>
   <context>
@@ -96086,6 +96418,10 @@ Inahitaji RC-Astro CLI 2.6.6 au baadaye.</translation>
       <source>How strongly BXT sharpens nebula and galaxy detail (everything that is not a star). Higher = sharper.</source>
       <translation>Nguvu ambayo BXT hunoa undani wa nebula na galaksi (kila kitu kisicho nyota). Juu = kali zaidi.</translation>
     </message>
+    <message>
+      <source>Only ML5 and later models have this mode.</source>
+      <translation>Ni modeli za ML5 na za baadaye pekee zilizo na hali hii.</translation>
+    </message>
   </context>
   <context>
     <name>_BackgroundNeutralPresetDialog</name>
@@ -96315,6 +96651,10 @@ matokeo kutoka matoleo ya SASpro kabla ya CLAHE kufanyiwa upya.</translation>
     <message>
       <source>Removes the category and its icons and presets. There is no undo.</source>
       <translation>Huondoa kategoria pamoja na ikoni na presets zake. Hakuna kutendua.</translation>
+    </message>
+    <message>
+      <source>Delete this category. If it has icons, you are asked first.</source>
+      <translation>Futa kategoria hii. Ikiwa ina ikoni, utaulizwa kwanza.</translation>
     </message>
   </context>
   <context>
@@ -98911,6 +99251,10 @@ RC-Astro takes one set or the other, not both.</source>
 Imewashwa: ziweke kando kwa vitelezi vinne vilivyo chini.
 RC-Astro hukubali seti moja au nyingine, si zote mbili.</translation>
     </message>
+    <message>
+      <source>Only ML3 and later models have this setting.</source>
+      <translation>Ni modeli za ML3 na za baadaye pekee zilizo na mpangilio huu.</translation>
+    </message>
   </context>
   <context>
     <name>_NeighborhoodLoadWorker</name>
@@ -99220,6 +99564,14 @@ Juu zaidi = nyota chache. Hutumika tu wakati modeli = EDGE.</translation>
     <message>
       <source>Polynomial (order 4). Use for stronger distortion, but needs more/better matches.</source>
       <translation>Polynomial (daraja 4). Tumia kwa upotoshaji mkubwa zaidi, lakini inahitaji ulinganisho zaidi/bora.</translation>
+    </message>
+    <message>
+      <source>Standard homography from stars across the whole frame (good general-purpose choice).</source>
+      <translation>Homography ya kawaida kutoka nyota za fremu nzima (chaguo zuri kwa matumizi ya jumla).</translation>
+    </message>
+    <message>
+      <source>EDGE only, and only when a frame has too few clean stars: they are then searched for at σ = 100, 50, 20, 10, 5, 3 in turn. This is the lowest σ it may go to; below 3 adds one last step.</source>
+      <translation>EDGE pekee, na tu fremu inapokuwa na nyota safi chache mno: hapo hutafutwa kwa σ = 100, 50, 20, 10, 5, 3 kwa zamu. Hii ndiyo σ ya chini kabisa inayoweza kufikia; chini ya 3 huongeza hatua moja ya mwisho.</translation>
     </message>
   </context>
   <context>
@@ -100053,6 +100405,38 @@ zilizogunduliwa</translation>
     <message>
       <source>Blackpoint σ (0.5–10):</source>
       <translation>σ ya Blackpoint (0.5–10):</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Imezimwa</translation>
+    </message>
+    <message>
+      <source>Match background</source>
+      <translation>Linganisha mandharinyuma</translation>
+    </message>
+    <message>
+      <source>Match statistics</source>
+      <translation>Linganisha takwimu</translation>
+    </message>
+    <message>
+      <source>Match background: stretches with the settings here, then moves the sky onto the reference's sky. Match statistics: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).</source>
+      <translation>Linganisha mandharinyuma: hufanya stretch kwa mipangilio ya hapa, kisha husogeza anga hadi anga la marejeo. Linganisha takwimu: stretch nzima hutoka kwenye marejeo; kati ya mipangilio ya hapa ni "Zilizounganishwa" pekee inayotumika, kwa picha za rangi (ikiwa imewashwa: picha hubaki na rangi zake).</translation>
+    </message>
+    <message>
+      <source>name of the view, e.g. Ha</source>
+      <translation>jina la mwonekano, k.m. Ha</translation>
+    </message>
+    <message>
+      <source>The name of the already stretched view to match (as in its title bar), or the path of an image file. If that view is not open when the shortcut runs, nothing is stretched and a message says so.</source>
+      <translation>Jina la mwonekano ambao tayari umefanyiwa stretch wa kulinganisha nao (kama lilivyo kwenye upau wake wa kichwa), au njia ya faili ya picha. Ikiwa mwonekano huo haujafunguliwa njia ya mkato inapoendeshwa, hakuna kinachofanyiwa stretch na ujumbe husema hivyo.</translation>
+    </message>
+    <message>
+      <source>Match to reference:</source>
+      <translation>Linganisha na marejeo:</translation>
+    </message>
+    <message>
+      <source>Reference view:</source>
+      <translation>Mwonekano wa marejeo:</translation>
     </message>
   </context>
   <context>

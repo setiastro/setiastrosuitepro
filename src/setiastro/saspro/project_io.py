@@ -1,9 +1,11 @@
 #saspro/project_io.py
 from __future__ import annotations
+import errno
 import gc
 import io
 import os
 import json
+import shutil
 import time
 import zipfile
 import uuid
@@ -141,34 +143,75 @@ def _call_pumped(pump, fn):
     return box.get("v")
 
 
+class ProjectHistoryError(RuntimeError):
+    """An undo/redo image could not be read back, so the project was not saved.
+
+    A step left out silently made the saved project undo to the wrong image
+    under the wrong step name. ProjectWriter.write(allow_missing_history=True)
+    saves anyway, with the steps that still lead to the current image.
+    """
+
+    def __init__(self, missing: list):
+        self.missing = list(missing)        # (view, "undo 3/12", step name)
+        super().__init__("These steps could not be read back:\n" + "\n".join(
+            f'{view}: {step} ("{name}")' for view, step, name in self.missing))
+
+
+def _check_history(docs: list) -> None:
+    """Raise ProjectHistoryError before anything is written if an undo/redo
+    image is gone. It opens each file without reading it, so this is quick."""
+    missing = []
+    for doc in docs:
+        for which in ("undo", "redo"):
+            entries = list(getattr(doc, f"_{which}", None) or [])
+            for i, entry in enumerate(entries):
+                sid = entry[0] if entry else None
+                if not sid or get_swap_manager().load_state(sid, cache=False) is None:
+                    missing.append((doc.display_name(), f"{which} {i + 1}/{len(entries)}",
+                                    (entry[2] if len(entry or ()) > 2 else None) or "Edit"))
+    if missing:
+        raise ProjectHistoryError(missing)
+
+
 def _write_history_entries(z, sm, entries, base: str, prefix: str, hist_ext: str, compress: bool,
-                           tick=None) -> list:
-    """tick(step) after each state is written, step like "undo 3/12"."""
+                           tick=None, *, view: str = "", allow_missing: bool = False,
+                           log=None) -> list:
+    """tick(step) before each state is written, step like "undo 3/12".
+
+    Every state has to be there: one that cannot be read raises
+    ProjectHistoryError. With allow_missing, only the steps after it are
+    written. Both stacks end at the current image, so those still belong
+    together. (SASPRO_PROJECT_ALL_STEPS_OR_NONE_V1)
+    """
     out = []
     entries = list(entries or [])
     for i, entry in enumerate(entries):
+        step = f"{prefix} {i + 1}/{len(entries)}"
         if tick is not None:
-            tick(f"{prefix} {i + 1}/{len(entries)}")
+            tick(step)
         try:
             sid, m, name = entry
         except Exception:
-            continue
-        if not sid or sm is None:
-            continue
+            sid, m, name = None, {}, "?"
 
         img = None
-        try:
-            img = sm.load_state(sid, cache=False)
-        except Exception:
-            img = None
+        if sid and sm is not None:
+            try:
+                img = sm.load_state(sid, cache=False)
+            except Exception as e:
+                print(f"[Project] {view}: {step}: {type(e).__name__}: {e}")
         if img is None:
+            if not allow_missing:
+                raise ProjectHistoryError([(view, step, name or "Edit")])
+            if log is not None:
+                behind = f", with the {i} before it" if i else ""
+                log(f"   {step} ({name or 'Edit'}) could not be read back: left out{behind}")
+            out = []
             continue
 
         fname = f"history/{prefix}_{i:04d}.{hist_ext}"
         try:
             _np_write_array_to_zip(z, f"{base}/{fname}", img, compress=compress)
-        except Exception:
-            continue
         finally:
             del img
 
@@ -178,6 +221,48 @@ def _write_history_entries(z, sm, entries, base: str, prefix: str, hist_ext: str
             "file": fname,
         })
     return out
+
+
+_DISK_FULL = (errno.ENOSPC, errno.EFBIG, getattr(errno, "EDQUOT", errno.ENOSPC))
+
+
+def _sync_to_disk(f) -> None:
+    f.flush()
+    try:
+        os.fsync(f.fileno())
+    except OSError as e:
+        # some network and virtual drives have no such call
+        if e.errno not in (errno.EINVAL, errno.ENOSYS, getattr(errno, "ENOTSUP", errno.EINVAL)):
+            raise
+
+
+def _put_in_place(tmp: str, target: str) -> None:
+    """Move the finished file over *target* in one step. A virus scanner or a
+    sync program can hold the old file for a moment on Windows: try for a few
+    seconds, then keep the new file under its own name and say where it is."""
+    try:
+        if os.path.exists(target):
+            shutil.copymode(target, tmp)
+    except OSError:
+        pass
+    for wait in (0.1, 0.2, 0.4, 0.8, 1.5, None):
+        try:
+            os.replace(tmp, target)
+            return
+        except OSError as e:
+            if wait is not None:
+                time.sleep(wait)
+                continue
+            stem, ext = os.path.splitext(target)
+            kept = f"{stem} (new save {time.strftime('%Y-%m-%d %H%M%S')}){ext or '.sas'}"
+            try:
+                os.rename(tmp, kept)
+            except OSError:
+                kept = tmp
+            raise RuntimeError(
+                f"The earlier project file is in use and could not be replaced ({e}).\n\n"
+                f"Nothing is lost: it has not been changed, and the new save is complete, in:\n{kept}"
+            ) from e
 
 
 
@@ -484,28 +569,11 @@ class ProjectWriter:
     VERSION = 1
 
     @staticmethod
-    def write(path: str, *, docs: list, shortcuts=None, mdi=None, compress: bool = True, shelf=None,
-              progress_cb=None, log_cb=None):
-        """
-        Write a .sas project.
-        compress=False → much faster saves (bigger file).
-        Embeds:
-          • current image
-          • undo/redo stacks
-          • original header (if available) → views/<doc_id>/original_header.json
-          • source file copy (if available) → views/<doc_id>/source/<basename>
-            and records a pointer in meta so ProjectReader can extract + repoint.
-        progress_cb(done, total, view, step): before each image is written
-          (images = current images + undo/redo states; step like "undo 3/12").
-        log_cb(line): one English line per view and a summary, for the
-          process console. Both may be called from a worker thread.
-        """
-        import zipfile
-        from PyQt6.QtCore import QRect, Qt
-
-        docs = list(docs or [])
-        id_map = {doc: uuid.uuid4().hex for doc in docs}
-
+    def collect_layout(docs: list, *, shortcuts=None, mdi=None, shelf=None) -> dict:
+        """Window positions and shortcuts as plain values, plus the id each
+        document gets in the file. It reads widgets, so it belongs on the GUI
+        thread; write() can then run anywhere. (SASPRO_PROJECT_LAYOUT_ON_GUI_V1)"""
+        id_map = {doc: uuid.uuid4().hex for doc in list(docs or [])}
         # --- UI / subwindow geometry ---
         ui = {"views": [], "active_doc_id": None}
         minimized_set = set()
@@ -616,6 +684,72 @@ class ProjectWriter:
                     })
                 except Exception:
                     continue
+        return {"id_map": id_map, "ui": ui, "shortcuts": sc_dump}
+
+    @staticmethod
+    def write(path: str, *, docs: list, shortcuts=None, mdi=None, compress: bool = True, shelf=None,
+              progress_cb=None, log_cb=None, layout: dict | None = None,
+              allow_missing_history: bool = False):
+        """
+        Write a .sas project.
+
+        The file is written next to *path* under another name and takes its
+        place only when it is complete, so a save that fails leaves the earlier
+        project as it was. (SASPRO_PROJECT_ATOMIC_SAVE_V1)
+
+        layout: from collect_layout(), needed when this runs on a worker thread
+          (without it, shortcuts, mdi and shelf are read here).
+        allow_missing_history: see ProjectHistoryError.
+        compress=False → much faster saves (bigger file).
+        Embeds:
+          • current image
+          • undo/redo stacks
+          • original header (if available) → views/<doc_id>/original_header.json
+          • source file copy (if available) → views/<doc_id>/source/<basename>
+            and records a pointer in meta so ProjectReader can extract + repoint.
+        progress_cb(done, total, view, step): before each image is written
+          (images = current images + undo/redo states; step like "undo 3/12").
+        log_cb(line): one English line per view and a summary, for the
+          process console. Both may be called from a worker thread.
+        """
+        docs = list(docs or [])
+        if layout is None:
+            layout = ProjectWriter.collect_layout(docs, shortcuts=shortcuts, mdi=mdi, shelf=shelf)
+
+        if not allow_missing_history:
+            _check_history(docs)
+
+        # A link stays a link: the file it points to is the one replaced.
+        target = os.path.abspath(os.path.realpath(path) if os.path.islink(path) else path)
+        tmp = os.path.join(os.path.dirname(target), f"SASpro-saving-{uuid.uuid4().hex[:8]}.tmp")
+        try:
+            with open(tmp, "xb") as f:
+                total, t0 = ProjectWriter._write_archive(
+                    f, docs, layout, compress=compress, progress_cb=progress_cb,
+                    log_cb=log_cb, allow_missing_history=allow_missing_history)
+                _sync_to_disk(f)
+        except BaseException:
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+            raise
+        _put_in_place(tmp, target)
+
+        if log_cb is not None:
+            try:
+                n_docs, size = len(docs), os.path.getsize(target)
+                log_cb(f"Saved {n_docs} view{'s' if n_docs != 1 else ''}, {total} "
+                       f"image{'s' if total != 1 else ''}, {size / 2**20:,.1f} MB in "
+                       f"{time.monotonic() - t0:.1f} s -> {path}")
+            except Exception:
+                pass
+
+    @staticmethod
+    def _write_archive(fileobj, docs: list, layout: dict, *, compress: bool, progress_cb, log_cb,
+                       allow_missing_history: bool) -> tuple[int, float]:
+        """The project as a zip into *fileobj*. Returns (images written, start time)."""
+        id_map, ui, sc_dump = layout["id_map"], layout["ui"], layout["shortcuts"]
 
         # --- Manifest + zip mode ---
         manifest = {
@@ -625,7 +759,7 @@ class ProjectWriter:
         }
         zip_mode = zipfile.ZIP_DEFLATED if compress else zipfile.ZIP_STORED
 
-        with zipfile.ZipFile(path, "w", compression=zip_mode, allowZip64=True) as z:
+        with zipfile.ZipFile(fileobj, "w", compression=zip_mode, allowZip64=True) as z:
             z.writestr("manifest.json", json.dumps(manifest, indent=2))
             z.writestr("ui.json", json.dumps(ui, indent=2))
             z.writestr("shortcuts.json", json.dumps(sc_dump, indent=2))
@@ -704,8 +838,11 @@ class ProjectWriter:
                         z.write(src_path, arcname=arc)
                         meta["_embedded_source"] = arc
                         meta["_original_source_path"] = src_path  # for reference only
-                    except Exception:
-                        pass  # non-fatal
+                    except Exception as e:
+                        if isinstance(e, OSError) and e.errno in _DISK_FULL:
+                            raise
+                        # the image itself is in the project either way
+                        print(f"[Project] {view_name}: copy of the source file left out: {e}")
 
                 # only now create the JSON-safe version and write meta.json;
                 # headers and the WCS object as tagged payloads, not repr()
@@ -729,8 +866,8 @@ class ProjectWriter:
                             f"{base}/table.pkl",
                             pickle.dumps(table_payload, protocol=pickle.HIGHEST_PROTOCOL),
                         )
-                    except Exception:
-                        pass  # non-fatal
+                    except Exception as e:
+                        raise RuntimeError(f"{view_name}: the table could not be saved: {e}") from e
 
                 # --- current image ---------------------------------------------------
                 if getattr(doc, "image", None) is not None:
@@ -742,19 +879,13 @@ class ProjectWriter:
                 # --- history stacks --------------------------------------------------
                 # _undo/_redo store (swap_id, meta, name). Load each swap state
                 # without putting it back into the 5GB RAM cache, write it, drop it.
-                try:
-                    sm = get_swap_manager()
-                except Exception:
-                    sm = None
-
-                undo_list = _write_history_entries(
-                    z, sm, getattr(doc, "_undo", []) or [],
-                    base, "undo", hist_ext, compress, tick=_tick,
-                )
-                redo_list = _write_history_entries(
-                    z, sm, getattr(doc, "_redo", []) or [],
-                    base, "redo", hist_ext, compress, tick=_tick,
-                )
+                sm = get_swap_manager()
+                undo_list, redo_list = (
+                    _write_history_entries(
+                        z, sm, getattr(doc, f"_{which}", []) or [],
+                        base, which, hist_ext, compress, tick=_tick,
+                        view=view_name, allow_missing=allow_missing_history, log=log_cb or print,
+                    ) for which in ("undo", "redo"))
 
                 z.writestr(
                     f"{base}/history/stack.json",
@@ -763,15 +894,7 @@ class ProjectWriter:
 
                 if _should_gc_after_doc(i, n_docs):
                     gc.collect()
-
-        if log_cb is not None:
-            try:
-                size = os.path.getsize(path)
-                log_cb(f"Saved {n_docs} view{'s' if n_docs != 1 else ''}, {total} "
-                       f"image{'s' if total != 1 else ''}, {size / 2**20:,.1f} MB in "
-                       f"{time.monotonic() - t0:.1f} s -> {path}")
-            except Exception:
-                pass
+        return total, t0
 
 
 
@@ -994,7 +1117,8 @@ class ProjectReader:
                     _tick(disp, f"undo {k}/{len(undo_entries)}")
                     try:
                         arr = _load(f"{base}/{fname}")
-                    except Exception:
+                    except Exception as e:
+                        print(f"[Project] {disp}: {fname} could not be read: {e}")
                         continue
 
                     if sm is None:
@@ -1004,7 +1128,6 @@ class ProjectReader:
                     try:
                         sid = sm.save_state(arr)
                         if sid:
-                            sm.pin_state(sid)
                             doc._undo.append((sid, _decode_meta_objects(entry.get("meta") or {}),
                                               entry.get("name") or "Edit"))
                     except Exception:
@@ -1016,7 +1139,8 @@ class ProjectReader:
                     _tick(disp, f"redo {k}/{len(redo_entries)}")
                     try:
                         arr = _load(f"{base}/{fname}")
-                    except Exception:
+                    except Exception as e:
+                        print(f"[Project] {disp}: {fname} could not be read: {e}")
                         continue
 
                     if sm is None:

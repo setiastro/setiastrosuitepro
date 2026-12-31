@@ -47,7 +47,7 @@
 <body>
 
 <h1>Workflow Assistant</h1>
-<p class="sub">A guided, visual process planner. Build (or load) a named sequence of SASpro commands arranged into one or more parallel <b>lanes</b> &mdash; main, starless, stars, merge, whatever structure the processing calls for &mdash; laid out as a <b>graph</b> that shows where they branch and join, and step through them manually, one tool at a time. Each step opens its tool when you ask, with its captured preset pre-loaded if one was dragged in; marking a step complete adds a &check; prefix and advances to the next. Comes with four canned workflows for common beginner paths (OSC, mono RGB, mono narrowband, Cosmic Clarity cleanup) and a compact mini-runner for executing a workflow without the full editing UI.</p>
+<p class="sub">A guided, visual process planner. Build (or load) a named sequence of SASpro commands arranged into one or more parallel <b>lanes</b> &mdash; main, starless, stars, merge, whatever structure the processing calls for &mdash; laid out as a <b>graph</b> that shows where they branch and join, and step through them manually, one tool at a time. Each step opens its tool when you ask, with its captured preset pre-loaded if one was dragged in; marking a step complete adds a &check; prefix and advances to the next. Comes with nine canned workflows: OSC, mono RGB and mono narrowband for beginners, mono LRGB, one or two dual-band filters, RGB plus Ha, two exposure times, and a Cosmic Clarity cleanup, and a compact mini-runner for executing a workflow without the full editing UI.</p>
 
 <div class="workflow"><b>Workflow</b><br>
 <b>Open Workflow Assistant</b>. It opens on the <b>graph</b>; <b>List View</b> shows the same workflow as plain lists. Either <b>pick a canned workflow</b> from the <b>Canned Workflows</b> menu or <b>build your own</b>: drag tools from the list on the left onto any lane, add lanes for parallel branches, drop in notes and split/merge markers to document the flow. <b>Open Step</b> (or double-click a step) launches that tool &mdash; with any captured preset pre-loaded. <b>Mark Complete</b> flags the step done and bolds the next one. <b>&#9654; Run All</b> runs every unfinished step for you, one after another, once the steps carry their settings (<a href="#s8b">Run All</a>). <b>Save</b> stores the workflow as a named JSON file; the active workflow is autosaved on close and restored when you reopen the dialog. <b>Run Workflow</b> opens the compact mini-runner, which shows the workflow without the editing controls.
@@ -104,7 +104,7 @@
 <h2 id="s4">4. The graph and the list</h2>
 <p>The <b>graph</b> is the default view. Each lane is a column and its steps flow downward. The arrows that cross between columns are <b>links</b>: the places where processing branches into another lane or comes back together. A step's row is its depth in the workflow, so a branch starts just below the step it branches from, and a join sits below every step that feeds it.</p>
 <p>The tool list is on the left, the graph in the middle, and the workflow's description, the selected step's details and the step buttons on the right. The bars between the three parts can be dragged, and the window can be maximized or moved to another monitor; its size, position and layout are remembered.</p>
-<p>The first time it opens, the window is 1700&times;900, which fits a 1080p screen with room for its title bar, so it is the same size on a 1440p or 4K screen as on 1080p. Every canned workflow fits it without scrolling; the six-lane narrowband one at about 75%. On a smaller screen it takes 90% of the width and 88% of the height. A size remembered from a bigger screen is cut down to fit the screen it opens on.</p>
+<p>The first time it opens, the window is 1700&times;900, which fits a 1080p screen with room for its title bar, so it is the same size on a 1440p or 4K screen as on 1080p. Every canned workflow fits it without scrolling; the seven-lane ones (LRGB and two dual-band filters) at about 70%. On a smaller screen it takes 90% of the width and 88% of the height. A size remembered from a bigger screen is cut down to fit the screen it opens on.</p>
 <p><b>List View</b> swaps the graph for one plain list of steps per lane; <b>Graph View</b> swaps it back, and <b>Ctrl+G</b> switches between them. Both edit the same workflow and share one selection. Workflow Assistant and the mini runner each reopen in the view you last used there.</p>
 <ul>
 <li><b>Branch</b> &mdash; a link from a step to the start of another lane: that lane works on the step's result. In the narrowband workflow, each filter's Remove Stars branches into the <code>Starless</code> and <code>Stars Only</code> lanes.</li>
@@ -246,7 +246,7 @@
 <p>Autosave is deliberately silent (any exception is swallowed) so closing can never fail because of disk issues or permission problems.</p>
 
 <h2 id="s11">11. Canned workflows</h2>
-<p>The <b>Canned Workflows</b> menu offers four ready-made templates. Picking one replaces the current workflow entirely.</p>
+<p>The <b>Canned Workflows</b> menu offers nine ready-made templates; point at one to read what it is for. Picking one replaces the current workflow entirely.</p>
 <ul>
 <li><b>Beginner OSC Workflow</b> &mdash; 14 steps in four lanes, for one-shot color.
     <ul>
@@ -255,7 +255,7 @@
     <li><b>Stars Only</b>: Star Stretch</li>
     <li><b>Combine</b>: Add Stars, fed by both</li>
     </ul></li>
-<li><b>Beginner Mono RGB Workflow</b> &mdash; 16 steps in the same four lanes. The <b>Main</b> lane starts Crop &rarr; a note &rarr; LRGB Combination &rarr; ADBE, and everything from ADBE on is the OSC workflow. R, G and B need the same crop; Batch Crop (all open) does them at once. The note is the reminder not to add L while the image is linear: combine R, G and B only. An LRGB workflow adds L later, once the image is non-linear after Statistical Stretch.</li>
+<li><b>Beginner Mono RGB Workflow</b> &mdash; 16 steps in the same four lanes. The <b>Main</b> lane starts Crop &rarr; a note &rarr; LRGB Combination &rarr; ADBE, and everything from ADBE on is the OSC workflow. R, G and B need the same crop; Batch Crop (all open) does them at once. The note is the reminder not to add L while the image is linear: combine R, G and B only. The LRGB workflow below adds L later, once the image is non-linear after Statistical Stretch.</li>
 <li><b>Beginner Mono Narrowband Workflow</b> &mdash; 21 steps in six lanes. Remove the SII lane if you only have Ha and OIII.
     <ul>
     <li><b>Ha</b>, <b>OIII</b> and <b>SII</b>, each: Crop &rarr; ADBE &rarr; Cosmic Clarity Sharpen &rarr; Cosmic Clarity Denoise &rarr; Remove Stars. The three need the same crop; Batch Crop (all open) does them at once.</li>
@@ -263,10 +263,44 @@
     <li><b>Stars Only</b>: the three stars-only masters join in NB&rarr;RGB Stars</li>
     <li><b>Combine</b>: Add Stars, fed by both</li>
     </ul></li>
+<li><b>Mono LRGB Workflow</b> &mdash; 25 steps in seven lanes. L is never added to a linear image: both images are stretched first, for the starless pair and again for the stars.
+    <ul>
+    <li><b>RGB</b>: the Mono RGB workflow's steps, with Luminance left empty in LRGB Combination</li>
+    <li><b>L</b>: Crop &rarr; ADBE &rarr; Cosmic Clarity Sharpen &rarr; Cosmic Clarity Denoise &rarr; Remove Stars. L needs the same crop as R, G and B.</li>
+    <li><b>L Starless</b> and <b>L Stars</b>: Statistical Stretch and Star Stretch, on their own half of L</li>
+    <li><b>Starless</b>: Statistical Stretch &rarr; <a href="luminance_recombine.html" style="color:#88ffcc;">Recombine Luminance</a>, which adds the stretched L starless image &rarr; Curves &rarr; Selective Color Correction &rarr; Texture and Clarity</li>
+    <li><b>Stars Only</b>: Star Stretch &rarr; Recombine Luminance, which adds the stretched L stars</li>
+    <li><b>Combine</b>: Add Stars puts the LRGB stars into the finished LRGB starless image</li>
+    </ul></li>
+<li><b>Dual-Band OSC Workflow (Ha + OIII)</b> &mdash; 15 steps in six lanes, for one-shot color through a dual-band filter.
+    <ul>
+    <li><b>Dual-Band</b>: Crop &rarr; ADBE &rarr; <a href="nbextract.html" style="color:#88ffcc;">Narrowband Channel Extractor</a>, which opens Ha and OIII as two mono images</li>
+    <li><b>Ha</b> and <b>OIII</b>, each: Cosmic Clarity Sharpen &rarr; Cosmic Clarity Denoise &rarr; Remove Stars</li>
+    <li><b>Starless</b>, <b>Stars Only</b> and <b>Combine</b>: as in the narrowband workflow. For an SII + OIII filter, read SII wherever it says Ha.</li>
+    </ul></li>
+<li><b>Two Dual-Band Filters Workflow (Ha + OIII, SII + OIII)</b> &mdash; 20 steps in seven lanes, for a full Ha, OIII and SII palette from a color camera.
+    <ul>
+    <li><b>Dual-Band</b>: Stellar Alignment lines the two masters up &rarr; Crop, ADBE and Narrowband Channel Extractor, each on both images</li>
+    <li><b>OIII</b>: both filters recorded OIII, so <a href="image_combine.html" style="color:#88ffcc;">Image Combine</a> first joins the two OIII images into one. Average suits similar exposure totals; otherwise use Blend, with Opacity set to B's share of the total time.</li>
+    <li><b>Ha</b>, <b>OIII</b> and <b>SII</b>, each: Cosmic Clarity Sharpen &rarr; Cosmic Clarity Denoise &rarr; Remove Stars</li>
+    <li><b>Starless</b>, <b>Stars Only</b> and <b>Combine</b>: as in the narrowband workflow</li>
+    </ul></li>
+<li><b>RGB + Ha Workflow (Continuum Subtraction)</b> &mdash; 17 steps in four lanes. The OSC workflow with Ha added.
+    <ul>
+    <li><b>Main</b> starts Stellar Alignment &rarr; Crop &rarr; <a href="continuum_subtract.html" style="color:#88ffcc;">Continuum Subtract</a>, which takes the starlight out of Ha while both images are still untouched by gradient removal. Everything from ADBE on is the OSC workflow, on the color image.</li>
+    <li><b>Starless</b>: right after Statistical Stretch, <a href="narrowband_integration.html" style="color:#88ffcc;">Narrowband Integration</a> adds the continuum-subtracted Ha to the color</li>
+    <li>A dual-band color image works in place of Ha (HaO3 slot) and adds OIII too.</li>
+    </ul></li>
+<li><b>Two Exposure Times Workflow (HDR)</b> &mdash; 17 steps in four lanes, for a target whose core is blown out in the long exposure.
+    <ul>
+    <li><b>Main</b> starts Stellar Alignment &rarr; Crop &rarr; <a href="hdr_composition.html" style="color:#88ffcc;">HDR Composition</a>, which fills the blown-out cores from the short exposure. Everything from ADBE on is the OSC workflow.</li>
+    <li><b>Starless</b>: WaveScale HDR after Statistical Stretch brings the bright core down so its detail shows</li>
+    <li>Start from one stacked master per exposure time. For mono, do the first three steps for each filter, then carry on with the Mono RGB workflow.</li>
+    </ul></li>
 <li><b>Cosmic Clarity Cleanup</b> &mdash; 5 steps, one lane. A minimal pipeline for giving an already-processed image a Cosmic Clarity pass with cropping and gradient cleanup around it.</li>
 </ul>
-<p>The OSC and Mono RGB workflows open with <b>Starless</b> and <b>Stars Only</b> starting at the top, beside <b>Main</b>, and <b>Add Stars</b> a row below the starless half, so the graph is no taller than <b>Main</b>. The links from Split run up the gaps between the lanes. These are ordinary saved step heights: right-click empty canvas for <b>Auto Position All Steps</b> to put the lanes back below Split.</p>
-<p>All four canned workflows carry per-step notes describing what each step is for and why it's where it is. They're meant to be starting points &mdash; load one, rename it, add or remove steps as the data demands, and save under your own name.</p>
+<p>The OSC, Mono RGB, LRGB, RGB + Ha and Two Exposure Times workflows open with <b>Starless</b> and <b>Stars Only</b> starting at the top, beside <b>Main</b>, and <b>Add Stars</b> a row below the starless half, so the graph is no taller than <b>Main</b>. The links from Split run up the gaps between the lanes. These are ordinary saved step heights: right-click empty canvas for <b>Auto Position All Steps</b> to put the lanes back below Split.</p>
+<p>All the canned workflows carry per-step notes describing what each step is for and why it's where it is. They're meant to be starting points &mdash; load one, rename it, add or remove steps as the data demands, and save under your own name.</p>
 
 <h2 id="s12">12. Technical details</h2>
 <p class="tech-lead">Internal mechanisms numbered continuing from the usage sections.</p>

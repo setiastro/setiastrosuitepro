@@ -1309,6 +1309,10 @@ def _boot():
         torch = import_torch(prefer_cuda=True, status_cb=lambda *_: None, allow_install=False)
     except Exception as e:
         raise GpuUnavailable(f"PyTorch is not available ({type(e).__name__})")
+    # One process with the PC to itself, not one of many: back from the single
+    # thread a worker starts with (SASPRO_WORKER_THREADS_V1).
+    with contextlib.suppress(Exception):
+        torch.set_num_threads(max(1, (os.cpu_count() or 8) // 2))
     # SASpro's order: CUDA (NVIDIA) or ROCm (AMD), Intel XPU, DirectML, Apple Metal.
     try:
         dev = best_device(torch, prefer_cuda=True, prefer_xpu=True, prefer_dml=True)

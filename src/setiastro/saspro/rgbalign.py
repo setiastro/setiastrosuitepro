@@ -100,7 +100,7 @@ class RGBAlignWorker(RGBAligner, QThread):
 
 
     def _run_trial(self, R, G, B):
-        """Trial Detect: the EDGE waterfall for red and blue, reported, no fit or warp."""
+        """Trial Detect: EDGE's star pairs for red and blue, reported, no warp."""
         H, W = G.shape[:2]
         self._stage_pct = 15
         self._pair_edge_points(R, G, (H, W), label="Red")
@@ -108,7 +108,7 @@ class RGBAlignWorker(RGBAligner, QThread):
         self._stage_pct = 55
         self._pair_edge_points(B, G, (H, W), label="Blue")
         self.progress.emit(100, self.tr("Trial detect done."))
-        self.trial_done.emit("\n".join(["[Trial detect: EDGE σ waterfall]"] + self.waterfall_lines()))
+        self.trial_done.emit("\n".join(["[Trial detect: EDGE stars]"] + self.waterfall_lines()))
 
 # Dialog
 # ─────────────────────────────────────────────────────────────────────
@@ -165,7 +165,7 @@ class RGBAlignDialog(QDialog):
             1,
             self.tr(
                 "EDGE (Edge-Detected Guided Estimator)\n"
-                "• Detect stars in both channels with SEP\n"
+                "• Find the same stars in both channels\n"
                 "• Keep only outer-ring stars (ignore center)\n"
                 "• Try homography first for corner CA\n"
                 "• If homography fails → try affine\n"
@@ -175,7 +175,7 @@ class RGBAlignDialog(QDialog):
         )
         self.model_combo.setItemData(
             2,
-            self.tr("Standard homography using astroalign matches (good general-purpose choice)."),
+            self.tr("Standard homography from stars across the whole frame (good general-purpose choice)."),
             Qt.ItemDataRole.ToolTipRole,
         )
         self.model_combo.setItemData(
@@ -208,14 +208,14 @@ class RGBAlignDialog(QDialog):
         self.sep_spin = QSpinBox()
         self.sep_spin.setRange(1, 100)
         self.sep_spin.setValue(3)
-        self.sep_spin.setToolTip(self.tr("EDGE detects stars at σ = 100, 50, 20, 10, 5, 3 in turn and stops at the\n"
-                                         "first that finds 500 stars in green or 100 edge-ring matches.\n"
+        self.sep_spin.setToolTip(self.tr("Only matters when a frame has too few clean stars (under 40 pairs).\n"
+                                         "EDGE then searches at σ = 100, 50, 20, 10, 5, 3 in turn until it finds enough.\n"
                                          "This is the lowest σ it may go to; a value below 3 adds one last step."))
         lbl_sep.setToolTip(self.sep_spin.toolTip())
         sep_row.addWidget(self.sep_spin)
         self.btn_trial_sep = QPushButton(self.tr("Trial detect stars"))
-        self.btn_trial_sep.setToolTip(self.tr("Run the EDGE star detection for red and blue against green without aligning:\n"
-                                              "for each σ tried, the green stars and edge matches, and the σ Align would use."))
+        self.btn_trial_sep.setToolTip(self.tr("Find EDGE's star pairs for red and blue against green without aligning:\n"
+                                              "how many there are and how well one fit explains them."))
         self.btn_trial_sep.clicked.connect(self._trial_sep_detect)
         sep_row.addWidget(self.btn_trial_sep)
         # wrap in a widget so we can show/hide the whole row including its label
@@ -647,8 +647,9 @@ class RGBAlignDialog(QDialog):
                 else:
                     summary_lines.append("  (non-matrix; warp callable)")
 
-        if w is not None and getattr(w, "waterfall", None):
-            summary_lines = list(w.waterfall_lines()) + ([""] if summary_lines else []) + summary_lines
+        found = list(w.waterfall_lines()) if w is not None else []
+        if found:
+            summary_lines = found + ([""] if summary_lines else []) + summary_lines
         summary_text = "\n".join(summary_lines) if summary_lines else "No transform info."
         self.summary_box.setPlainText(summary_text)
 

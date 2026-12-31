@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sys
+import textwrap
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -550,12 +551,28 @@ def _discover_toolbar_categories(main) -> Dict[str, List[WorkflowActionInfo]]:
     return categories
 
 
-def _canned_color(name: str, description: str, first_steps: List[WorkflowStep]) -> WorkflowDefinition:
+def _canned_color(name: str, description: str, first_steps: List[WorkflowStep],
+                  after_stretch: Optional[List[WorkflowStep]] = None,
+                  after_star_stretch: Optional[List[WorkflowStep]] = None,
+                  main: str = "Main") -> WorkflowDefinition:
     """A linear color image from ADBE on: finish the linear work, take the stars off,
-    stretch each half, put them back. first_steps get to that color image."""
-    main, starless, stars, combine = "Main", "Starless", "Stars Only", "Combine"
+    stretch each half, put them back. first_steps get to that color image;
+    after_stretch go right after the starless image's stretch, after_star_stretch
+    right after the stars'."""
+    starless, stars, combine = "Starless", "Stars Only", "Combine"
+    after_stretch = list(after_stretch or [])
+    star_steps = [
+        WorkflowStep(command_id="star_stretch", inputs=["stars only"],
+                     note="Stretch the stars on their own, so they stay small and keep their color."),
+        *(after_star_stretch or []),
+    ]
+    star_steps[-1].outputs = ["stretched stars"]
+    for step in star_steps:
+        step.lane = stars
     for step in first_steps:
         step.lane = main
+    for step in after_stretch:
+        step.lane = starless
     steps = first_steps + [
         WorkflowStep(command_id="abe", lane=main,
                      note="Remove gradients while the image is still linear."),
@@ -575,6 +592,7 @@ def _canned_color(name: str, description: str, first_steps: List[WorkflowStep]) 
 
         WorkflowStep(command_id="stat_stretch", lane=starless, inputs=["starless"],
                      note="Stretch the starless image to non-linear."),
+        *after_stretch,
         WorkflowStep(command_id="curves", lane=starless,
                      note="Adjust the contrast."),
         WorkflowStep(command_id="selective_color", lane=starless,
@@ -582,9 +600,7 @@ def _canned_color(name: str, description: str, first_steps: List[WorkflowStep]) 
         WorkflowStep(command_id="texture_clarity", lane=starless, outputs=["finished starless"],
                      note="Bring out fine texture and local contrast."),
 
-        WorkflowStep(command_id="star_stretch", lane=stars,
-                     inputs=["stars only"], outputs=["stretched stars"],
-                     note="Stretch the stars on their own, so they stay small and keep their color."),
+        *star_steps,
 
         WorkflowStep(command_id="add_stars", lane=combine,
                      inputs=["finished starless", "stretched stars"],
@@ -635,6 +651,44 @@ def _canned_mono_rgb() -> WorkflowDefinition:
     )
 
 
+def _line_cleanup(line: str, lane: str) -> List[WorkflowStep]:
+    """One linear mono image: sharpen, denoise, take the stars off."""
+    return [
+        WorkflowStep(command_id="cosmic_clarity", preset={"mode": "sharpen"}, lane=lane,
+                     note=f"Sharpen {line} while it is still linear."),
+        WorkflowStep(command_id="cosmic_clarity", preset={"mode": "denoise"}, lane=lane,
+                     note=f"Reduce the noise in {line} after sharpening. Less is more."),
+        WorkflowStep(command_id="remove_stars", lane=lane, outputs=[f"{line} starless", f"{line} stars"],
+                     note=f"Remove the stars from {line} and keep both results: the starless image "
+                          "and the stars-only image."),
+    ]
+
+
+def _narrowband_finish(lines: List[str], starless: str, stars: str, combine: str) -> List[WorkflowStep]:
+    """The starless images into a palette, the stars-only ones into RGB stars, then together."""
+    return [
+        WorkflowStep(command_id="ppp", lane=starless,
+                     inputs=[f"{f} starless" for f in lines],
+                     note="Load the starless masters and pick a palette. They are still linear, so leave "
+                          "Linear input on."),
+        WorkflowStep(command_id="curves", lane=starless,
+                     note="Adjust the contrast."),
+        WorkflowStep(command_id="selective_color", lane=starless,
+                     note="Adjust individual colors."),
+        WorkflowStep(command_id="texture_clarity", lane=starless, outputs=["finished starless"],
+                     note="Bring out fine texture and local contrast."),
+
+        WorkflowStep(command_id="nbtorgb", lane=stars,
+                     inputs=[f"{f} stars" for f in lines], outputs=["RGB stars"],
+                     note="Combine the stars-only masters into natural-looking RGB stars. "
+                          "The star stretch is built in."),
+
+        WorkflowStep(command_id="add_stars", lane=combine,
+                     inputs=["finished starless", "RGB stars"],
+                     note="Put the RGB stars back into the finished starless image."),
+    ]
+
+
 def _canned_mono_narrowband() -> WorkflowDefinition:
     """Every filter gets the same linear prep; the starless and star halves then each join."""
     filters = ["Ha", "OIII", "SII"]
@@ -651,35 +705,8 @@ def _canned_mono_narrowband() -> WorkflowDefinition:
             WorkflowStep(command_id="crop", lane=f, note=crop_note),
             WorkflowStep(command_id="abe", lane=f,
                          note=f"Remove gradients from {f} while it is still linear."),
-            WorkflowStep(command_id="cosmic_clarity", preset={"mode": "sharpen"}, lane=f,
-                         note=f"Sharpen {f} while it is still linear."),
-            WorkflowStep(command_id="cosmic_clarity", preset={"mode": "denoise"}, lane=f,
-                         note=f"Reduce the noise in {f} after sharpening. Less is more."),
-            WorkflowStep(command_id="remove_stars", lane=f, outputs=[f"{f} starless", f"{f} stars"],
-                         note=f"Remove the stars from {f} and keep both results: the starless image "
-                              "and the stars-only image."),
-        ]
-    steps += [
-        WorkflowStep(command_id="ppp", lane=starless,
-                     inputs=[f"{f} starless" for f in filters],
-                     note="Load the starless masters and pick a palette. They are still linear, so leave "
-                          "Linear input on."),
-        WorkflowStep(command_id="curves", lane=starless,
-                     note="Adjust the contrast."),
-        WorkflowStep(command_id="selective_color", lane=starless,
-                     note="Adjust individual colors."),
-        WorkflowStep(command_id="texture_clarity", lane=starless, outputs=["finished starless"],
-                     note="Bring out fine texture and local contrast."),
-
-        WorkflowStep(command_id="nbtorgb", lane=stars,
-                     inputs=[f"{f} stars" for f in filters], outputs=["RGB stars"],
-                     note="Combine the stars-only masters into natural-looking RGB stars. "
-                          "The star stretch is built in."),
-
-        WorkflowStep(command_id="add_stars", lane=combine,
-                     inputs=["finished starless", "RGB stars"],
-                     note="Put the RGB stars back into the finished starless image."),
-    ]
+        ] + _line_cleanup(f, f)
+    steps += _narrowband_finish(filters, starless, stars, combine)
     return WorkflowDefinition(
         name="Beginner Mono Narrowband Workflow",
         description="Mono narrowband, from the stacked filter masters to the finished image. Each filter "
@@ -689,11 +716,205 @@ def _canned_mono_narrowband() -> WorkflowDefinition:
     )
 
 
+def _canned_mono_lrgb() -> WorkflowDefinition:
+    """The color recipe with L added twice: to the starless image and to the stars.
+    Never while anything is linear: both images of a pair are stretched first."""
+    rgb, lum, combine = "RGB", "L", "Combine"
+    lum_starless, lum_stars = "L Starless", "L Stars"
+    wf = _canned_color(
+        "Mono LRGB Workflow",
+        "Mono L, R, G and B, from the stacked filter masters to the finished image. L is never added to a "
+        "linear image. The starless images and the stars are stretched first, L is added to each, and then "
+        "the LRGB stars go back into the LRGB starless image.",
+        [
+            WorkflowStep(command_id="crop",
+                         note="Crop away the stacking edges. L, R, G and B need the same crop: "
+                              "Batch Crop (all open) does them all at once."),
+            WorkflowStep(kind="note",
+                         note="Never add L to a linear image. It goes in later."),
+            WorkflowStep(command_id="rgb_combine",
+                         note="Combine the R, G and B masters into one color image, with Luminance left "
+                              "empty. Work on that image from here."),
+        ],
+        after_stretch=[
+            WorkflowStep(command_id="recombine_luminance", inputs=["stretched L starless"],
+                         note="Now add L. Open this on the stretched RGB starless image and pick the "
+                              "stretched L starless image as the source. Both must be stretched first."),
+        ],
+        after_star_stretch=[
+            WorkflowStep(command_id="recombine_luminance", inputs=["stretched L stars"],
+                         note="Add L to the stars the same way. Open this on the stretched RGB stars and "
+                              "pick the stretched L stars as the source. Both must be stretched first."),
+        ],
+        main=rgb,
+    )
+    _main, starless, stars, _combine = wf.lanes
+    wf.lanes = [rgb, lum, lum_starless, starless, lum_stars, stars, combine]
+    stretch_l = WorkflowStep(command_id="stat_stretch", lane=lum_starless,
+                             inputs=["L starless"], outputs=["stretched L starless"],
+                             note="Stretch the L starless image to non-linear, to about the same "
+                                  "brightness as the RGB starless image.")
+    stretch_l_stars = WorkflowStep(command_id="star_stretch", lane=lum_stars,
+                                   inputs=["L stars"], outputs=["stretched L stars"],
+                                   note="Stretch the L stars with the same settings as the RGB stars.")
+    l_steps = [
+        WorkflowStep(command_id="crop", lane=lum,
+                     note="Use the same crop as R, G and B. "
+                          "Skip this if Batch Crop (all open) already did it."),
+        WorkflowStep(command_id="abe", lane=lum,
+                     note="Remove gradients from L while it is still linear."),
+        *_line_cleanup("L", lum),
+    ]
+    # Each L step sits level with the same step in the RGB lane. That also puts
+    # L's Remove Stars below the lanes it feeds, so its links pass under them.
+    rgb_row = {(s.command_id, s.preset.get("mode")): i
+               for i, s in enumerate(s for s in wf.steps if s.lane == rgb)}
+    wf.graph_rows.update({s.id: rgb_row[(s.command_id, s.preset.get("mode"))] for s in l_steps})
+    wf.graph_rows.update({stretch_l.id: 0, stretch_l_stars.id: 0})
+    wf.steps += l_steps + [stretch_l, stretch_l_stars]
+    return wf
+
+
+def _canned_dual_band() -> WorkflowDefinition:
+    """One color camera master through a Ha+OIII filter: split it into its two
+    lines, then the narrowband recipe."""
+    color, starless, stars, combine = "Dual-Band", "Starless", "Stars Only", "Combine"
+    lines = ["Ha", "OIII"]
+    steps = [
+        WorkflowStep(command_id="crop", lane=color, note="Crop away the stacking edges first."),
+        WorkflowStep(command_id="abe", lane=color,
+                     note="Remove gradients while the image is still linear."),
+        WorkflowStep(command_id="nbextract", lane=color, outputs=lines,
+                     note="Split the color image into its two lines: Calibrate, then Extract. It opens "
+                          "Ha and OIII as two new mono images. Each one has its own lane from here."),
+    ]
+    for line in lines:
+        cleanup = _line_cleanup(line, line)
+        cleanup[0].inputs = [line]
+        steps += cleanup
+    steps += _narrowband_finish(lines, starless, stars, combine)
+    return WorkflowDefinition(
+        name="Dual-Band OSC Workflow (Ha + OIII)",
+        description="One-shot color through a dual-band Ha + OIII filter, from the stacked master to the "
+                    "finished image. NBExtract splits the color image into Ha and OIII, and Perfect "
+                    "Palette Picker combines them. For an SII + OIII filter, read SII wherever it says Ha.",
+        lanes=[color] + lines + [starless, stars, combine],
+        steps=steps,
+    )
+
+
+def _canned_two_dual_bands() -> WorkflowDefinition:
+    """Ha+OIII and SII+OIII color masters: split both, join their two OIII
+    images, then the narrowband recipe with all three lines."""
+    color, starless, stars, combine = "Dual-Band", "Starless", "Stars Only", "Combine"
+    lines = ["Ha", "OIII", "SII"]
+    steps = [
+        WorkflowStep(command_id="star_align", lane=color,
+                     note="Line the two color masters up: Ha + OIII is the Source, SII + OIII is the "
+                          "Target. Skip this if both were stacked onto the same reference."),
+        WorkflowStep(command_id="crop", lane=color,
+                     note="Crop away the stacking edges. Both images need the same crop: "
+                          "Batch Crop (all open) does them both at once."),
+        WorkflowStep(command_id="abe", lane=color,
+                     note="Remove gradients from both images while they are still linear."),
+        WorkflowStep(command_id="nbextract", lane=color, outputs=["Ha", "both OIII", "SII"],
+                     note="Do this for both color images: check the Filter type, Calibrate, then Extract. "
+                          "It opens Ha and OIII from one, SII and OIII from the other. Each line has its "
+                          "own lane from here."),
+        WorkflowStep(command_id="image_combine", lane="OIII", inputs=["both OIII"],
+                     note="Both filters recorded OIII. Join the two OIII images into one with less noise: "
+                          "Average when the exposure totals are similar, otherwise Blend, with Opacity "
+                          "set to B's share of the total time. The result replaces Source A."),
+    ]
+    for line in lines:
+        cleanup = _line_cleanup(line, line)
+        if line != "OIII":
+            cleanup[0].inputs = [line]
+        steps += cleanup
+    steps += _narrowband_finish(lines, starless, stars, combine)
+    last = {line: [s for s in steps if s.lane == line][-1] for line in lines}
+    level = sum(s.lane in (color, "OIII") for s in steps) - 1
+    return WorkflowDefinition(
+        name="Two Dual-Band Filters Workflow (Ha + OIII, SII + OIII)",
+        description="One-shot color through two dual-band filters, from the two stacked masters to one "
+                    "finished image. NBExtract splits each master into its two lines, the two OIII images "
+                    "become one, and Perfect Palette Picker combines Ha, OIII and SII.",
+        lanes=[color] + lines + [starless, stars, combine],
+        steps=steps,
+        # OIII has one step more than its neighbours. Their last step waits a row
+        # for it, so the three Remove Stars steps are level and the links on both
+        # sides stay square instead of running behind the OIII lane's steps.
+        graph_rows={last["Ha"].id: level, last["SII"].id: level},
+    )
+
+
+def _canned_rgb_ha() -> WorkflowDefinition:
+    """The color recipe with continuum-subtracted Ha added to the stretched starless image."""
+    ha = "Ha without continuum"
+    return _canned_color(
+        "RGB + Ha Workflow (Continuum Subtraction)",
+        "A color image plus Ha, for galaxies and nebulae. Continuum Subtraction takes the starlight out of "
+        "Ha, and what is left, the glowing hydrogen, is added to the stretched color image. A dual-band "
+        "image works in place of Ha and adds OIII too.",
+        [
+            WorkflowStep(command_id="star_align",
+                         note="Line Ha up with the color image: color is the Source, Ha is the Target. "
+                              "Skip this if both were stacked onto the same reference."),
+            WorkflowStep(command_id="crop",
+                         note="Crop away the stacking edges. The color image and Ha need the same crop: "
+                              "Batch Crop (all open) does them both at once."),
+            WorkflowStep(command_id="contsub", outputs=[ha],
+                         note="Load Ha into the Ha slot (a dual-band color image goes into HaO3) and the "
+                              "color image into OSC. Leave Auto-stretch on. Keep the result, Ha_ContSub, "
+                              "for the Starless lane. Do this before ADBE: gradient removal can take "
+                              "a large galaxy's light out of Ha. Then carry on with the color image."),
+        ],
+        after_stretch=[
+            WorkflowStep(command_id="narrowband_integration", inputs=[ha],
+                         note="Add Ha to the color: pick the stretched starless image as the Broadband RGB. "
+                              "Ha_ContSub is picked as the H\u03b1 source for you; set the Amount to taste."),
+        ],
+    )
+
+
+def _canned_two_exposures() -> WorkflowDefinition:
+    """The color recipe from a long and a short exposure master."""
+    return _canned_color(
+        "Two Exposure Times Workflow (HDR)",
+        "A long and a short exposure of a target with a very bright core, such as M42 or M31. The core that "
+        "is blown out in the long exposure comes from the short one. For mono, do the first three steps for "
+        "each filter, then carry on with the Mono RGB workflow.",
+        [
+            WorkflowStep(command_id="star_align",
+                         note="Start with one stacked master per exposure time, both still linear. Line the "
+                              "short one up with the long one: long is the Source, short is the Target. "
+                              "Skip this if both were stacked onto the same reference."),
+            WorkflowStep(command_id="crop",
+                         note="Crop away the stacking edges. Both masters need the same crop: "
+                              "Batch Crop (all open) does them both at once."),
+            WorkflowStep(command_id="hdr_composition",
+                         note="Add both masters to the list and click Apply. It replaces the blown-out "
+                              "cores of the long exposure with the short one, matched in brightness. "
+                              "Work on the new HDR Composition image from here."),
+        ],
+        after_stretch=[
+            WorkflowStep(command_id="wavescale_hdr",
+                         note="Bring the bright core down so its detail shows. Skip this if the core "
+                              "already looks right after the stretch."),
+        ],
+    )
+
+
 def _default_canned_workflows() -> List[WorkflowDefinition]:
     return [
         _canned_osc(),
         _canned_mono_rgb(),
         _canned_mono_narrowband(),
+        _canned_mono_lrgb(),
+        _canned_dual_band(),
+        _canned_two_dual_bands(),
+        _canned_rgb_ha(),
+        _canned_two_exposures(),
         WorkflowDefinition(
             name="Cosmic Clarity Cleanup",
             description="Basic sharpening / denoise workflow.",
@@ -2496,8 +2717,10 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         self.btn_canned = QPushButton(self.tr("Canned Workflows"), self)
         self.btn_canned.setToolTip(self.tr("Start from a ready-made workflow. It replaces the current one."))
         canned_menu = QMenu(self.btn_canned)
+        canned_menu.setToolTipsVisible(True)
         for wf in self.canned_workflows:
             act = canned_menu.addAction(wf.name)
+            act.setToolTip(textwrap.fill(wf.description, 70))
             act.triggered.connect(lambda checked=False, wf=wf: self.load_workflow_definition(wf))
         self.btn_canned.setMenu(canned_menu)
 

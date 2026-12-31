@@ -28362,3 +28362,147 @@ _ADDITIONS_2026_12_29_CC5_LITE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_29_CC5_LITE.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-30: Function Icon Table as a panel (second window button, category delete button, toolbar tip).
+_ADDITIONS_2026_12_30_ICON_TABLE = {
+    'IconTablePanel': {
+        'Move to Main Window': 'मुख्य विंडो में ले जाएँ',
+        'Move to Secondary Window': 'द्वितीयक विंडो में ले जाएँ',
+        'Put this panel back in the main window.': 'इस पैनल को वापस मुख्य विंडो में रखें।',
+        'Put this panel in the Secondary Panel Window, for example on another screen (View → Open Secondary Panel Window).': 'इस पैनल को द्वितीयक पैनल विंडो में रखें, उदाहरण के लिए किसी दूसरी स्क्रीन पर (दृश्य → द्वितीयक पैनल विंडो खोलें)।',
+        'No categories yet. Click “+ Add Category”, or drop a toolbar button, a desktop shortcut or a bundle chip here.': 'अभी कोई श्रेणी नहीं है। “+ श्रेणी जोड़ें” पर क्लिक करें, या कोई टूलबार बटन, डेस्कटॉप शॉर्टकट या बंडल चिप यहाँ छोड़ें।',
+    },
+    '_CategoryHeader': {
+        'Delete this category. If it has icons, you are asked first.': 'इस श्रेणी को हटाएँ। यदि इसमें आइकन हैं, तो पहले आपसे पूछा जाएगा।',
+    },
+    'AstroSuiteProMainWindow': {
+        'Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, sorted into your own categories': 'फ़ंक्शन आइकन तालिका: आपके टूल, शॉर्टकट, स्क्रिप्ट और बंडल चिप एक ही पैनल में, आपकी अपनी श्रेणियों में व्यवस्थित',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_30_ICON_TABLE.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-30: Statistical Stretch match to reference, undo storage, EDGE tooltips, WaveScale HDR dimming, Roman star cores.
+_ADDITIONS_2026_12_30_MATCH_REFERENCE = {
+    'AstroSuiteProMainWindow': {
+        'Some undo steps could not be read back, so the project was not saved.': 'कुछ पूर्ववत चरण वापस पढ़े नहीं जा सके, इसलिए प्रोजेक्ट सहेजा नहीं गया।',
+        'Nothing has been written, and an earlier save under this name is unchanged.\n\nYou can save the project without these steps. Your images are saved as they are now. In each image listed here, the undo steps older than the missing one are left out too, because undo could not get past the gap.': 'कुछ भी लिखा नहीं गया है, और इस नाम से पहले सहेजी गई फ़ाइल अपरिवर्तित है।\n\nआप इन चरणों के बिना प्रोजेक्ट सहेज सकते हैं। आपकी छवियाँ वैसी ही सहेजी जाती हैं जैसी वे अभी हैं। यहाँ सूचीबद्ध हर छवि में, गायब चरण से पुराने पूर्ववत चरण भी छोड़ दिए जाते हैं, क्योंकि पूर्ववत करना उस अंतराल के पार नहीं जा सकता।',
+        '... and {0} more': '... और {0} अधिक',
+        'Save Without Them': 'उनके बिना सहेजें',
+        'The stored image of this step could not be read back, so nothing was changed.\n\nOther steps may still be there: open History Explorer to look at them and restore one.': 'इस चरण की संग्रहीत छवि वापस पढ़ी नहीं जा सकी, इसलिए कुछ भी नहीं बदला गया।\n\nअन्य चरण अभी भी हो सकते हैं: उन्हें देखने और किसी एक को पुनर्स्थापित करने के लिए इतिहास एक्सप्लोरर खोलें।',
+        'There was not enough memory to keep the current image, so nothing was changed.\n\nClose some images and try again.': 'वर्तमान छवि को रखने के लिए पर्याप्त मेमोरी नहीं थी, इसलिए कुछ भी नहीं बदला गया।\n\nकुछ छवियाँ बंद करें और फिर से प्रयास करें।',
+        'Folder: {0}': 'फ़ोल्डर: {0}',
+        'Free space there: {0} GB': 'वहाँ खाली स्थान: {0} GB',
+        'Reason: {0}': 'कारण: {0}',
+        'Undo Storage': 'पूर्ववत संग्रहण',
+        'Undo steps use a lot of memory because they cannot be written to disk.': 'पूर्ववत चरण बहुत मेमोरी ले रहे हैं क्योंकि उन्हें डिस्क पर लिखा नहीं जा सकता।',
+        'Undo steps cannot be written to disk.': 'पूर्ववत चरण डिस्क पर लिखे नहीं जा सकते।',
+        'Nothing is lost. The steps not on disk ({0}, {1} GB) are kept in memory, and memory use grows with every edit.': 'कुछ भी नहीं खोया है। जो चरण डिस्क पर नहीं हैं ({0}, {1} GB) वे मेमोरी में रखे जाते हैं, और हर संपादन के साथ मेमोरी का उपयोग बढ़ता है।',
+        'Free some space on that drive, then choose Try Again. Drop Older Steps keeps the last 5 undo steps of each open image. The folder can be changed in Preferences (needs a restart).': 'उस ड्राइव पर कुछ स्थान खाली करें, फिर "फिर से प्रयास करें" चुनें। "पुराने चरण हटाएं" हर खुली छवि के अंतिम 5 पूर्ववत चरण रखता है। फ़ोल्डर वरीयताएँ में बदला जा सकता है (रीस्टार्ट आवश्यक)।',
+        'Try Again': 'फिर से प्रयास करें',
+        'Drop Older Steps': 'पुराने चरण हटाएं',
+        'Keep Going': 'जारी रखें',
+    },
+    'MosaicMasterDialog': {
+        'Tones: matched with a curve, because the panels are already stretched': 'टोन: एक कर्व से मिलाए गए, क्योंकि पैनल पहले से स्ट्रेच किए गए हैं',
+    },
+    'MosaicMapWidget': {
+        'tone curve': 'टोन कर्व',
+    },
+    'SettingsDialog': {
+        'Fill empty star cores in ASDF (Roman) images': 'ASDF (Roman) छवियों में तारों के खाली केंद्र भरें',
+        "Roman Space Telescope mosaics have no data in the middle of saturated\nstars and at dead pixels, and each one shows as a black dot.\n\nWhen checked, opening an ASDF file fills every empty patch that is closed\nin by image data from the pixels around it (the PixelClip method). The\nempty area around the mosaic stays empty, and the header gets a HISTORY line.\n\nStacking always reads the file as it is.\nUncheck to open the file's pixels unchanged.": 'Roman अंतरिक्ष दूरबीन के मोज़ेक में संतृप्त तारों के बीच में\nऔर मृत पिक्सेल पर डेटा नहीं होता, और हर ऐसी जगह काले बिंदु जैसी दिखती है।\n\nचुने जाने पर, ASDF फ़ाइल खोलते समय हर वह खाली हिस्सा जो पूरी तरह\nछवि डेटा से घिरा है, आसपास के पिक्सेल से भर दिया जाता है (PixelClip विधि)।\nमोज़ेक के चारों ओर का खाली क्षेत्र खाली ही रहता है, और हेडर में एक HISTORY पंक्ति जुड़ती है।\n\nस्टैकिंग हमेशा फ़ाइल को जैसी है वैसी ही पढ़ती है।\nफ़ाइल के पिक्सेल बिना बदलाव खोलने के लिए इसे अनचेक करें।',
+    },
+    'RGBAlignDialog': {
+        'EDGE (Edge-Detected Guided Estimator)\n• Find the same stars in both channels\n• Keep only outer-ring stars (ignore center)\n• Try homography first for corner CA\n• If homography fails → try affine\n• If that fails → fall back to astroalign': 'EDGE (Edge-Detected Guided Estimator)\n• दोनों चैनलों में वही तारे खोजें\n• केवल बाहरी-वलय के तारे रखें (केंद्र अनदेखा करें)\n• कोने के CA के लिए पहले होमोग्राफ़ी आज़माएं\n• यदि होमोग्राफ़ी विफल → एफ़ाइन आज़माएं\n• यदि वह विफल → astroalign पर लौटें',
+        'Standard homography from stars across the whole frame (good general-purpose choice).': 'पूरे फ़्रेम के तारों से मानक होमोग्राफ़ी (सामान्य उपयोग के लिए अच्छा विकल्प)।',
+        'Only matters when a frame has too few clean stars (under 40 pairs).\nEDGE then searches at σ = 100, 50, 20, 10, 5, 3 in turn until it finds enough.\nThis is the lowest σ it may go to; a value below 3 adds one last step.': 'केवल तब मायने रखता है जब किसी फ़्रेम में साफ़ तारे बहुत कम हों (40 जोड़ियों से कम)।\nतब EDGE बारी-बारी से σ = 100, 50, 20, 10, 5, 3 पर तब तक खोजता है जब तक पर्याप्त न मिल जाएं।\nयह सबसे कम σ है जहाँ तक यह जा सकता है; 3 से कम मान एक अंतिम चरण जोड़ता है।',
+        "Find EDGE's star pairs for red and blue against green without aligning:\nhow many there are and how well one fit explains them.": 'संरेखित किए बिना हरे के सापेक्ष लाल और नीले के लिए EDGE की तारा जोड़ियाँ खोजें:\nकितनी हैं और एक ही फ़िट उन्हें कितनी अच्छी तरह समझाता है।',
+    },
+    '_RGBAlignPresetDialog': {
+        'Standard homography from stars across the whole frame (good general-purpose choice).': 'पूरे फ़्रेम के तारों से मानक होमोग्राफ़ी (सामान्य उपयोग के लिए अच्छा विकल्प)।',
+        'EDGE only, and only when a frame has too few clean stars: they are then searched for at σ = 100, 50, 20, 10, 5, 3 in turn. This is the lowest σ it may go to; below 3 adds one last step.': 'केवल EDGE, और केवल तब जब किसी फ़्रेम में साफ़ तारे बहुत कम हों: तब उन्हें बारी-बारी से σ = 100, 50, 20, 10, 5, 3 पर खोजा जाता है। यह सबसे कम σ है जहाँ तक यह जा सकता है; 3 से कम एक अंतिम चरण जोड़ता है।',
+    },
+    '_StatStretchPresetDialog': {
+        'Off': 'बंद',
+        'Match background': 'पृष्ठभूमि मिलाएं',
+        'Match statistics': 'सांख्यिकी मिलाएं',
+        "Match background: stretches with the settings here, then moves the sky onto the reference's sky. Match statistics: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).": 'पृष्ठभूमि मिलाएं: यहाँ की सेटिंग्स से स्ट्रेच करता है, फिर आकाश को संदर्भ के आकाश पर ले जाता है। सांख्यिकी मिलाएं: पूरा स्ट्रेच संदर्भ से आता है; यहाँ की सेटिंग्स में से केवल "लिंक्ड" का उपयोग होता है, रंगीन छवियों के लिए (चालू: छवि अपने रंग बनाए रखती है)।',
+        'name of the view, e.g. Ha': 'दृश्य का नाम, जैसे Ha',
+        'The name of the already stretched view to match (as in its title bar), or the path of an image file. If that view is not open when the shortcut runs, nothing is stretched and a message says so.': 'जिस पहले से स्ट्रेच किए गए दृश्य से मिलाना है उसका नाम (जैसा उसके शीर्षक पट्टी में है), या किसी छवि फ़ाइल का पथ। यदि शॉर्टकट चलने पर वह दृश्य खुला नहीं है, तो कुछ भी स्ट्रेच नहीं होता और एक संदेश यह बताता है।',
+        'Match to reference:': 'संदर्भ से मिलाएं:',
+        'Reference view:': 'संदर्भ दृश्य:',
+    },
+    'StatisticalStretchDialog': {
+        'Off': 'बंद',
+        'Match background': 'पृष्ठभूमि मिलाएं',
+        'Match statistics': 'सांख्यिकी मिलाएं',
+        'Match to reference:': 'संदर्भ से मिलाएं:',
+        "All settings apply. After the stretch, the sky is moved to the reference's level.": 'सभी सेटिंग्स लागू होती हैं। स्ट्रेच के बाद आकाश को संदर्भ के स्तर पर ले जाया जाता है।',
+        "Everything comes from the reference. Linked channels keeps this image's own colors; off matches each channel on its own.": 'सब कुछ संदर्भ से आता है। "लिंक्ड चैनल" इस छवि के अपने रंग बनाए रखता है; बंद होने पर हर चैनल को अलग से मिलाया जाता है।',
+        'Everything comes from the reference, so the settings below are not used.': 'सब कुछ संदर्भ से आता है, इसलिए नीचे की सेटिंग्स का उपयोग नहीं होता।',
+        "The view '{0}' is not open. Open it, or choose another one.": "दृश्य '{0}' खुला नहीं है। उसे खोलें, या कोई दूसरा चुनें।",
+        'The active view is the reference itself. Click the image you want to stretch.': 'सक्रिय दृश्य स्वयं संदर्भ है। जिस छवि को स्ट्रेच करना है उस पर क्लिक करें।',
+        'No other view is open. Open the image to match, already stretched, then choose it here.': 'कोई दूसरा दृश्य खुला नहीं है। जिस पहले से स्ट्रेच की गई छवि से मिलाना है उसे खोलें, फिर उसे यहाँ चुनें।',
+        'Choose the view to match.': 'वह दृश्य चुनें जिससे मिलाना है।',
+        "'{0}' looks linear (not stretched yet), so the result comes out almost black. Stretch the reference first.": "'{0}' रैखिक (अभी बिना स्ट्रेच के) लगता है, इसलिए परिणाम लगभग काला आता है। पहले संदर्भ को स्ट्रेच करें।",
+        'Sky: {0} after your stretch, moved to {1}. Reference: {2}.': 'आकाश: आपके स्ट्रेच के बाद {0}, {1} पर ले जाया गया। संदर्भ: {2}।',
+        'Sky: {0}, reference: {1}. Median: {2:.3f}.': 'आकाश: {0}, संदर्भ: {1}। माध्यिका: {2:.3f}।',
+        "The sky stays brighter than the reference's: any darker and its noise would turn black. Match background puts it on the reference exactly.": 'आकाश संदर्भ के आकाश से उज्जवल रहता है: और गहरा होने पर उसका नॉइज़ काला हो जाएगा। "पृष्ठभूमि मिलाएं" उसे ठीक संदर्भ पर रखता है।',
+        'The sky came down a long way, which makes its noise stand out; a lower Target median keeps it smoother.': 'आकाश काफ़ी नीचे आया है, जिससे उसका नॉइज़ उभर आता है; कम लक्षित माध्यिका उसे अधिक चिकना रखती है।',
+        'The sky was measured in a different place in each image.': 'आकाश दोनों छवियों में अलग-अलग जगह मापा गया।',
+        'Statistical Stretch: these settings match a reference, but name no reference view. Nothing was stretched.': 'Statistical Stretch: ये सेटिंग्स संदर्भ से मिलाती हैं, पर किसी संदर्भ दृश्य का नाम नहीं देतीं। कुछ भी स्ट्रेच नहीं किया गया।',
+        "Statistical Stretch: {0} open views are called '{1}', so the reference to match is not clear. Rename one of them. Nothing was stretched.": "Statistical Stretch: {0} खुले दृश्यों का नाम '{1}' है, इसलिए स्पष्ट नहीं है कि संदर्भ कौन सा है। उनमें से एक का नाम बदलें। कुछ भी स्ट्रेच नहीं किया गया।",
+        "Statistical Stretch: '{0}' is the reference to match, so it cannot be stretched to match itself. Nothing was stretched.": "Statistical Stretch: '{0}' स्वयं संदर्भ है, इसलिए उसे अपने आप से नहीं मिलाया जा सकता। कुछ भी स्ट्रेच नहीं किया गया।",
+        "Statistical Stretch: the reference view '{0}' is not open. Open it, or choose another reference. Nothing was stretched.": "Statistical Stretch: संदर्भ दृश्य '{0}' खुला नहीं है। उसे खोलें, या कोई दूसरा संदर्भ चुनें। कुछ भी स्ट्रेच नहीं किया गया।",
+        'The black point is worked out by the match. Its numbers come with the preview.': 'ब्लैक पॉइंट संदर्भ के अनुसार निकाला जाता है। उसके मान पूर्वावलोकन के साथ आते हैं।',
+        'Black point from the match: {0}. At or below it: {1:.2f}% of the values (black in the reference: {2:.2f}%).': 'संदर्भ के अनुसार ब्लैक पॉइंट: {0}। उस पर या उससे नीचे: {1:.2f}% मान (संदर्भ में काला: {2:.2f}%)।',
+        'Match to reference': 'संदर्भ से मिलाएं',
+        "'{0}' looks linear (not stretched yet), so the result will be almost black.\n\nApply anyway?": "'{0}' रैखिक (अभी बिना स्ट्रेच के) लगता है, इसलिए परिणाम लगभग काला होगा।\n\nफिर भी लागू करें?",
+        "Stretches this image to sit next to another open view that is already stretched, for example O III next to Ha.\nMatch background: stretches with your settings, then moves the sky exactly onto the reference's sky. Highlights stay where your stretch put them.\nMatch statistics: the whole stretch is worked out so that dark, middle and bright areas come out like the reference's. Your settings are not used.": 'इस छवि को ऐसे स्ट्रेच करता है कि वह किसी दूसरे खुले, पहले से स्ट्रेच किए गए दृश्य से मेल खाए, जैसे Ha के साथ O III।\nपृष्ठभूमि मिलाएं: आपकी सेटिंग्स से स्ट्रेच करता है, फिर आकाश को ठीक संदर्भ के आकाश पर ले जाता है। हाइलाइट वहीं रहते हैं जहाँ आपके स्ट्रेच ने उन्हें रखा।\nसांख्यिकी मिलाएं: पूरा स्ट्रेच इस तरह निकाला जाता है कि गहरे, मध्यम और उज्जवल क्षेत्र संदर्भ जैसे आएं। आपकी सेटिंग्स का उपयोग नहीं होता।',
+        'The view to match. It should be stretched already; this tool never changes it.': 'वह दृश्य जिससे मिलाना है। वह पहले से स्ट्रेच किया हुआ होना चाहिए; यह टूल उसे कभी नहीं बदलता।',
+        'Reference:': 'संदर्भ:',
+        'Choose a view': 'एक दृश्य चुनें',
+    },
+    'WaveScaleHDRDialogPro': {
+        'Auto': 'स्वचालित',
+        'Dimming (1.00-4.00)\n\nThe last step darkens the areas the tool worked on with a power curve (result ^ dimming), so the detail brought out in a bright core is not washed out by its glare.\n\nAuto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). Untick Auto to set it yourself: 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Press Preview to see a change.': 'डिमिंग (1.00-4.00)\n\nअंतिम चरण उन क्षेत्रों को, जिन पर टूल ने काम किया, एक पावर कर्व (परिणाम ^ डिमिंग) से गहरा करता है, ताकि उज्जवल केंद्र में उभरा विवरण उसकी चमक में न खो जाए।\n\nस्वचालित स्केल की संख्या का अनुसरण करता है (1 + 0.2 x स्केल: 5 स्केल पर 2.00)। इसे स्वयं सेट करने के लिए स्वचालित को अनचेक करें: 1.00 कोई डिमिंग नहीं करता, इसलिए उज्जवल क्षेत्र गहरे नहीं होते और केवल विवरण जुड़ता है; अधिक मान उन्हें और गहरा करता है। बदलाव देखने के लिए पूर्वावलोकन दबाएं।',
+        'Dimming:': 'डिमिंग:',
+    },
+    'WaveScaleHDRPresetDialog': {
+        'Auto': 'स्वचालित',
+        'Dimming:': 'डिमिंग:',
+        'Dimming (Auto, or 1.00-4.00)\n\nThe last step darkens the areas the tool worked on with a power curve (result ^ dimming). Auto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Default: Auto.': 'डिमिंग (स्वचालित, या 1.00-4.00)\n\nअंतिम चरण उन क्षेत्रों को, जिन पर टूल ने काम किया, एक पावर कर्व (परिणाम ^ डिमिंग) से गहरा करता है। स्वचालित स्केल की संख्या का अनुसरण करता है (1 + 0.2 x स्केल: 5 स्केल पर 2.00)। 1.00 कोई डिमिंग नहीं करता, इसलिए उज्जवल क्षेत्र गहरे नहीं होते और केवल विवरण जुड़ता है; अधिक मान उन्हें और गहरा करता है। डिफ़ॉल्ट: स्वचालित।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_30_MATCH_REFERENCE.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-30: RC-Astro Tools, controls an older model does not have.
+_ADDITIONS_2026_12_30_RCASTRO_MODELS = {
+    '_BXTPanel': {
+        'Only ML5 and later models have this mode.': 'यह मोड केवल ML5 और उसके बाद के मॉडलों में उपलब्ध है।',
+    },
+    '_NXTPanel': {
+        'Only ML3 and later models have this setting.': 'यह सेटिंग केवल ML3 और उसके बाद के मॉडलों में उपलब्ध है।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_30_RCASTRO_MODELS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-31: Planetary Sharpening's Amount goes to the network.
+_ADDITIONS_2026_12_31_PLANETARY_AMOUNT = {
+    'CosmicClarityDialogPro': {
+        'How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.': 'कितना तेज़ शार्प करना है: 1 = सारा धुंधलापन हटाएँ, कम मान = नेटवर्क उसका कम हिस्सा हटाता है, 0 = कोई बदलाव नहीं।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_PLANETARY_AMOUNT.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

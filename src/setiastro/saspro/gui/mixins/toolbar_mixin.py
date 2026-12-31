@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 from PyQt6.QtCore import Qt, QTimer, QCoreApplication, QT_TRANSLATE_NOOP
 from PyQt6.QtGui import QAction, QActionGroup, QIcon, QKeySequence
-from PyQt6.QtWidgets import QMenu, QToolButton, QToolBar
+from PyQt6.QtWidgets import QMenu, QMessageBox, QToolButton, QToolBar
 
 from PyQt6.QtCore import QElapsedTimer
 
@@ -39,7 +39,7 @@ from setiastro.saspro.resources import (
     nbtorgb_path, freqsep_path, multiscale_decomp_path, contsub_path, halo_path, cosmic_path, nbi_path, slap_path,satchroma_path, fx_path,
     satellite_path, imagecombine_path, hdrcomposition_path, wims_path, wimi_path, linearfit_path, snr_path,
     debayer_path, aberration_path, functionbundles_path, viewbundles_path, planetarystacker_path,syqon_path,rcastro_path,sssc_path,
-    workflowassistant_path, runworkflow_path,
+    workflowassistant_path, runworkflow_path, icontable_path,
     selectivecolor_path, selectivelum_path, rgbalign_path, planetprojection_path, clonestampicon_path, finderchart_path,magnitude_path, cosmeticcorrection_path,
     bandingblaster_path,
 )
@@ -420,6 +420,7 @@ class ToolbarMixin:
 
         tb_bundle.addAction(self.act_view_bundles)
         tb_bundle.addAction(self.act_function_bundles)
+        tb_bundle.addAction(self.act_icon_table)
         # The workflow tools, so All Tools has every tool Essentials can reach
         # (Workflow Assistant was only in the menu and the Start Panel). A
         # saved Bundles order without them puts them at the end.
@@ -1550,8 +1551,11 @@ class ToolbarMixin:
         self.act_exit.setMenuRole(QAction.MenuRole.QuitRole)
         self.act_exit.triggered.connect(self._on_exit)
 
-        self.act_icon_table = QAction(self.tr("Function Icon Table"), self)
-        self.act_icon_table.setStatusTip(self.tr("Open the categorised process icon panel"))
+        self.act_icon_table = QAction(QIcon(icontable_path), self.tr("Function Icon Table"), self)
+        self.act_icon_table.setToolTip(self.tr(
+            "Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, "
+            "sorted into your own categories"))
+        self.act_icon_table.setStatusTip(self.act_icon_table.toolTip())
         self.act_icon_table.triggered.connect(self._open_icon_table)
 
         self.act_open_panel_host = QAction(self.tr("Open Secondary Panel Window"), self)
@@ -2577,6 +2581,7 @@ class ToolbarMixin:
         reg("rcastro", self.act_rcastro)
         reg("view_bundles", self.act_view_bundles)
         reg("function_bundles", self.act_function_bundles)
+        reg("icon_table", self.act_icon_table)
         reg("workflows", self.act_workflows)
         reg("run_workflow", self.act_mini_workflows)
         reg("file_associations", self.act_file_associations)
@@ -3197,6 +3202,8 @@ class ToolbarMixin:
             name = doc.undo()
             if name:
                 self._log(f"Undo: {name}")
+            else:
+                self._tell_history_error(doc, self.tr("Undo"))
         # Defer label refresh to end of event loop (lets views repaint first)
         QTimer.singleShot(0, self.update_undo_redo_action_labels)
 
@@ -3212,7 +3219,77 @@ class ToolbarMixin:
             name = doc.redo()
             if name:
                 self._log(f"Redo: {name}")
+            else:
+                self._tell_history_error(doc, self.tr("Redo"))
         QTimer.singleShot(0, self.update_undo_redo_action_labels)
+
+    def _tell_history_error(self, doc, title: str):
+        """Undo or redo did nothing: say why (ImageDocument.history_error)."""
+        why = (getattr(doc, "history_error", None)
+               or getattr(getattr(doc, "_parent_doc", None), "history_error", None))
+        if why == "unreadable":
+            text = self.tr(
+                "The stored image of this step could not be read back, so nothing was changed.\n\n"
+                "Other steps may still be there: open History Explorer to look at them and restore one.")
+        elif why == "not_kept":
+            text = self.tr(
+                "There was not enough memory to keep the current image, so nothing was changed.\n\n"
+                "Close some images and try again.")
+        else:
+            return
+        QMessageBox.warning(self, title, text)
+
+    def _on_undo_storage_trouble(self, info: dict):
+        """The undo folder refuses writes (disk full, drive gone). Nothing is
+        lost: the images stay in memory. The box does not block the window."""
+        old = getattr(self, "_undo_trouble_box", None)
+        if old is not None:
+            try:
+                old.close()
+            except RuntimeError:
+                pass
+        n, size = int(info["count"]), info["bytes"] / 2**30
+        free = info.get("free")
+        lines = [self.tr("Folder: {0}").format(info["folder"])]
+        if free is not None:
+            lines.append(self.tr("Free space there: {0} GB").format(f"{free / 2**30:.1f}"))
+        lines.append(self.tr("Reason: {0}").format(info["error"]))
+        box = QMessageBox(self)
+        box.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        box.setIcon(QMessageBox.Icon.Warning)
+        box.setWindowTitle(self.tr("Undo Storage"))
+        box.setText(
+            self.tr("Undo steps use a lot of memory because they cannot be written to disk.")
+            if info["over_limit"] else self.tr("Undo steps cannot be written to disk."))
+        box.setInformativeText(
+            self.tr("Nothing is lost. The steps not on disk ({0}, {1} GB) are kept in memory, "
+                    "and memory use grows with every edit.").format(n, f"{size:.1f}")
+            + "\n\n" + "\n".join(lines) + "\n\n"
+            + self.tr("Free some space on that drive, then choose Try Again. "
+                      "Drop Older Steps keeps the last 5 undo steps of each open image. "
+                      "The folder can be changed in Preferences (needs a restart)."))
+        again = box.addButton(self.tr("Try Again"), QMessageBox.ButtonRole.AcceptRole)
+        drop = box.addButton(self.tr("Drop Older Steps"), QMessageBox.ButtonRole.DestructiveRole)
+        keep = box.addButton(self.tr("Keep Going"), QMessageBox.ButtonRole.RejectRole)
+        box.setDefaultButton(again)
+        box.setEscapeButton(keep)
+
+        def _clicked(button):
+            from setiastro.saspro.swap_manager import get_swap_manager
+            if button is again:
+                get_swap_manager().retry_writes()
+            elif button is drop:
+                dm = getattr(self, "doc_manager", None)
+                gone = sum(d.drop_old_undo_steps(keep=5) for d in list(getattr(dm, "_docs", []) or [])
+                           if hasattr(d, "drop_old_undo_steps"))
+                self._log(f"Dropped {gone} older undo step{'s' if gone != 1 else ''}.")
+                get_swap_manager().retry_writes()
+                self.update_undo_redo_action_labels()
+
+        box.buttonClicked.connect(_clicked)
+        self._undo_trouble_box = box
+        box.setModal(False)
+        box.show()
 
     def _refresh_mask_action_states(self):
 

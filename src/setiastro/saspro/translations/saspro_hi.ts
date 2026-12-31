@@ -5347,6 +5347,90 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Checking AI models and data libraries...</source>
       <translation>AI मॉडल और डेटा लाइब्रेरी जाँची जा रही हैं...</translation>
     </message>
+    <message>
+      <source>Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, sorted into your own categories</source>
+      <translation>फ़ंक्शन आइकन तालिका: आपके टूल, शॉर्टकट, स्क्रिप्ट और बंडल चिप एक ही पैनल में, आपकी अपनी श्रेणियों में व्यवस्थित</translation>
+    </message>
+    <message>
+      <source>Some undo steps could not be read back, so the project was not saved.</source>
+      <translation>कुछ पूर्ववत चरण वापस पढ़े नहीं जा सके, इसलिए प्रोजेक्ट सहेजा नहीं गया।</translation>
+    </message>
+    <message>
+      <source>Nothing has been written, and an earlier save under this name is unchanged.
+
+You can save the project without these steps. Your images are saved as they are now. In each image listed here, the undo steps older than the missing one are left out too, because undo could not get past the gap.</source>
+      <translation>कुछ भी लिखा नहीं गया है, और इस नाम से पहले सहेजी गई फ़ाइल अपरिवर्तित है।
+
+आप इन चरणों के बिना प्रोजेक्ट सहेज सकते हैं। आपकी छवियाँ वैसी ही सहेजी जाती हैं जैसी वे अभी हैं। यहाँ सूचीबद्ध हर छवि में, गायब चरण से पुराने पूर्ववत चरण भी छोड़ दिए जाते हैं, क्योंकि पूर्ववत करना उस अंतराल के पार नहीं जा सकता।</translation>
+    </message>
+    <message>
+      <source>... and {0} more</source>
+      <translation>... और {0} अधिक</translation>
+    </message>
+    <message>
+      <source>Save Without Them</source>
+      <translation>उनके बिना सहेजें</translation>
+    </message>
+    <message>
+      <source>The stored image of this step could not be read back, so nothing was changed.
+
+Other steps may still be there: open History Explorer to look at them and restore one.</source>
+      <translation>इस चरण की संग्रहीत छवि वापस पढ़ी नहीं जा सकी, इसलिए कुछ भी नहीं बदला गया।
+
+अन्य चरण अभी भी हो सकते हैं: उन्हें देखने और किसी एक को पुनर्स्थापित करने के लिए इतिहास एक्सप्लोरर खोलें।</translation>
+    </message>
+    <message>
+      <source>There was not enough memory to keep the current image, so nothing was changed.
+
+Close some images and try again.</source>
+      <translation>वर्तमान छवि को रखने के लिए पर्याप्त मेमोरी नहीं थी, इसलिए कुछ भी नहीं बदला गया।
+
+कुछ छवियाँ बंद करें और फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+      <source>Folder: {0}</source>
+      <translation>फ़ोल्डर: {0}</translation>
+    </message>
+    <message>
+      <source>Free space there: {0} GB</source>
+      <translation>वहाँ खाली स्थान: {0} GB</translation>
+    </message>
+    <message>
+      <source>Reason: {0}</source>
+      <translation>कारण: {0}</translation>
+    </message>
+    <message>
+      <source>Undo Storage</source>
+      <translation>पूर्ववत संग्रहण</translation>
+    </message>
+    <message>
+      <source>Undo steps use a lot of memory because they cannot be written to disk.</source>
+      <translation>पूर्ववत चरण बहुत मेमोरी ले रहे हैं क्योंकि उन्हें डिस्क पर लिखा नहीं जा सकता।</translation>
+    </message>
+    <message>
+      <source>Undo steps cannot be written to disk.</source>
+      <translation>पूर्ववत चरण डिस्क पर लिखे नहीं जा सकते।</translation>
+    </message>
+    <message>
+      <source>Nothing is lost. The steps not on disk ({0}, {1} GB) are kept in memory, and memory use grows with every edit.</source>
+      <translation>कुछ भी नहीं खोया है। जो चरण डिस्क पर नहीं हैं ({0}, {1} GB) वे मेमोरी में रखे जाते हैं, और हर संपादन के साथ मेमोरी का उपयोग बढ़ता है।</translation>
+    </message>
+    <message>
+      <source>Free some space on that drive, then choose Try Again. Drop Older Steps keeps the last 5 undo steps of each open image. The folder can be changed in Preferences (needs a restart).</source>
+      <translation>उस ड्राइव पर कुछ स्थान खाली करें, फिर "फिर से प्रयास करें" चुनें। "पुराने चरण हटाएं" हर खुली छवि के अंतिम 5 पूर्ववत चरण रखता है। फ़ोल्डर वरीयताएँ में बदला जा सकता है (रीस्टार्ट आवश्यक)।</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>फिर से प्रयास करें</translation>
+    </message>
+    <message>
+      <source>Drop Older Steps</source>
+      <translation>पुराने चरण हटाएं</translation>
+    </message>
+    <message>
+      <source>Keep Going</source>
+      <translation>जारी रखें</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -15219,6 +15303,10 @@ Lite: धीमे कंप्यूटरों के लिए छोटा 
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>प्रति चैनल मोनो AI: R, G और B पर मोनो मॉडल (तीन पास, सबसे धीमा)। हाइब्रिड: मोनो-मॉडल की चमक के साथ कलर मॉडल का रंग (दो पास; AI5 के साथ तीन)। केवल कलर AI: कलर मॉडल एक बार (सबसे तेज़)।</translation>
     </message>
+    <message>
+      <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
+      <translation>कितना तेज़ शार्प करना है: 1 = सारा धुंधलापन हटाएँ, कम मान = नेटवर्क उसका कम हिस्सा हटाता है, 0 = कोई बदलाव नहीं।</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -24786,6 +24874,38 @@ B शिफ़्ट: dx={2}, dy={3}
       <translation>{0} नहीं खोला जा सका:
 {1}</translation>
     </message>
+    <message>
+      <source>EDGE (Edge-Detected Guided Estimator)
+• Find the same stars in both channels
+• Keep only outer-ring stars (ignore center)
+• Try homography first for corner CA
+• If homography fails → try affine
+• If that fails → fall back to astroalign</source>
+      <translation>EDGE (Edge-Detected Guided Estimator)
+• दोनों चैनलों में वही तारे खोजें
+• केवल बाहरी-वलय के तारे रखें (केंद्र अनदेखा करें)
+• कोने के CA के लिए पहले होमोग्राफ़ी आज़माएं
+• यदि होमोग्राफ़ी विफल → एफ़ाइन आज़माएं
+• यदि वह विफल → astroalign पर लौटें</translation>
+    </message>
+    <message>
+      <source>Standard homography from stars across the whole frame (good general-purpose choice).</source>
+      <translation>पूरे फ़्रेम के तारों से मानक होमोग्राफ़ी (सामान्य उपयोग के लिए अच्छा विकल्प)।</translation>
+    </message>
+    <message>
+      <source>Only matters when a frame has too few clean stars (under 40 pairs).
+EDGE then searches at σ = 100, 50, 20, 10, 5, 3 in turn until it finds enough.
+This is the lowest σ it may go to; a value below 3 adds one last step.</source>
+      <translation>केवल तब मायने रखता है जब किसी फ़्रेम में साफ़ तारे बहुत कम हों (40 जोड़ियों से कम)।
+तब EDGE बारी-बारी से σ = 100, 50, 20, 10, 5, 3 पर तब तक खोजता है जब तक पर्याप्त न मिल जाएं।
+यह सबसे कम σ है जहाँ तक यह जा सकता है; 3 से कम मान एक अंतिम चरण जोड़ता है।</translation>
+    </message>
+    <message>
+      <source>Find EDGE's star pairs for red and blue against green without aligning:
+how many there are and how well one fit explains them.</source>
+      <translation>संरेखित किए बिना हरे के सापेक्ष लाल और नीले के लिए EDGE की तारा जोड़ियाँ खोजें:
+कितनी हैं और एक ही फ़िट उन्हें कितनी अच्छी तरह समझाता है।</translation>
+    </message>
   </context>
   <context>
     <name>RGBCombinationDialogPro</name>
@@ -27578,6 +27698,30 @@ as in earlier versions.</source>
 किसी सेटिंग के ऊपर से स्क्रॉल करते हुए गुज़रने पर वह नहीं बदलती।
 जब भी पॉइंटर उसके ऊपर हो: व्हील पॉइंटर के नीचे के किसी भी कंट्रोल को बदल देता है,
 जैसा पिछले संस्करणों में होता था।</translation>
+    </message>
+    <message>
+      <source>Fill empty star cores in ASDF (Roman) images</source>
+      <translation>ASDF (Roman) छवियों में तारों के खाली केंद्र भरें</translation>
+    </message>
+    <message>
+      <source>Roman Space Telescope mosaics have no data in the middle of saturated
+stars and at dead pixels, and each one shows as a black dot.
+
+When checked, opening an ASDF file fills every empty patch that is closed
+in by image data from the pixels around it (the PixelClip method). The
+empty area around the mosaic stays empty, and the header gets a HISTORY line.
+
+Stacking always reads the file as it is.
+Uncheck to open the file's pixels unchanged.</source>
+      <translation>Roman अंतरिक्ष दूरबीन के मोज़ेक में संतृप्त तारों के बीच में
+और मृत पिक्सेल पर डेटा नहीं होता, और हर ऐसी जगह काले बिंदु जैसी दिखती है।
+
+चुने जाने पर, ASDF फ़ाइल खोलते समय हर वह खाली हिस्सा जो पूरी तरह
+छवि डेटा से घिरा है, आसपास के पिक्सेल से भर दिया जाता है (PixelClip विधि)।
+मोज़ेक के चारों ओर का खाली क्षेत्र खाली ही रहता है, और हेडर में एक HISTORY पंक्ति जुड़ती है।
+
+स्टैकिंग हमेशा फ़ाइल को जैसी है वैसी ही पढ़ती है।
+फ़ाइल के पिक्सेल बिना बदलाव खोलने के लिए इसे अनचेक करें।</translation>
     </message>
   </context>
   <context>
@@ -39094,6 +39238,130 @@ Good starting point: knee ≈ target median + 0.10 to + 0.20.</source>
     <message>
       <source>No image loaded. Open an image (File &gt; Open), then click its window so it is the active image.</source>
       <translation>कोई छवि लोड नहीं है। एक छवि खोलें (फ़ाइल &gt; खोलें), फिर उसकी विंडो पर क्लिक करें ताकि वह सक्रिय छवि बने।</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>बंद</translation>
+    </message>
+    <message>
+      <source>Match background</source>
+      <translation>पृष्ठभूमि मिलाएं</translation>
+    </message>
+    <message>
+      <source>Match statistics</source>
+      <translation>सांख्यिकी मिलाएं</translation>
+    </message>
+    <message>
+      <source>Match to reference:</source>
+      <translation>संदर्भ से मिलाएं:</translation>
+    </message>
+    <message>
+      <source>All settings apply. After the stretch, the sky is moved to the reference's level.</source>
+      <translation>सभी सेटिंग्स लागू होती हैं। स्ट्रेच के बाद आकाश को संदर्भ के स्तर पर ले जाया जाता है।</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference. Linked channels keeps this image's own colors; off matches each channel on its own.</source>
+      <translation>सब कुछ संदर्भ से आता है। "लिंक्ड चैनल" इस छवि के अपने रंग बनाए रखता है; बंद होने पर हर चैनल को अलग से मिलाया जाता है।</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference, so the settings below are not used.</source>
+      <translation>सब कुछ संदर्भ से आता है, इसलिए नीचे की सेटिंग्स का उपयोग नहीं होता।</translation>
+    </message>
+    <message>
+      <source>The view '{0}' is not open. Open it, or choose another one.</source>
+      <translation>दृश्य '{0}' खुला नहीं है। उसे खोलें, या कोई दूसरा चुनें।</translation>
+    </message>
+    <message>
+      <source>The active view is the reference itself. Click the image you want to stretch.</source>
+      <translation>सक्रिय दृश्य स्वयं संदर्भ है। जिस छवि को स्ट्रेच करना है उस पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>No other view is open. Open the image to match, already stretched, then choose it here.</source>
+      <translation>कोई दूसरा दृश्य खुला नहीं है। जिस पहले से स्ट्रेच की गई छवि से मिलाना है उसे खोलें, फिर उसे यहाँ चुनें।</translation>
+    </message>
+    <message>
+      <source>Choose the view to match.</source>
+      <translation>वह दृश्य चुनें जिससे मिलाना है।</translation>
+    </message>
+    <message>
+      <source>'{0}' looks linear (not stretched yet), so the result comes out almost black. Stretch the reference first.</source>
+      <translation>'{0}' रैखिक (अभी बिना स्ट्रेच के) लगता है, इसलिए परिणाम लगभग काला आता है। पहले संदर्भ को स्ट्रेच करें।</translation>
+    </message>
+    <message>
+      <source>Sky: {0} after your stretch, moved to {1}. Reference: {2}.</source>
+      <translation>आकाश: आपके स्ट्रेच के बाद {0}, {1} पर ले जाया गया। संदर्भ: {2}।</translation>
+    </message>
+    <message>
+      <source>Sky: {0}, reference: {1}. Median: {2:.3f}.</source>
+      <translation>आकाश: {0}, संदर्भ: {1}। माध्यिका: {2:.3f}।</translation>
+    </message>
+    <message>
+      <source>The sky stays brighter than the reference's: any darker and its noise would turn black. Match background puts it on the reference exactly.</source>
+      <translation>आकाश संदर्भ के आकाश से उज्जवल रहता है: और गहरा होने पर उसका नॉइज़ काला हो जाएगा। "पृष्ठभूमि मिलाएं" उसे ठीक संदर्भ पर रखता है।</translation>
+    </message>
+    <message>
+      <source>The sky came down a long way, which makes its noise stand out; a lower Target median keeps it smoother.</source>
+      <translation>आकाश काफ़ी नीचे आया है, जिससे उसका नॉइज़ उभर आता है; कम लक्षित माध्यिका उसे अधिक चिकना रखती है।</translation>
+    </message>
+    <message>
+      <source>The sky was measured in a different place in each image.</source>
+      <translation>आकाश दोनों छवियों में अलग-अलग जगह मापा गया।</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: these settings match a reference, but name no reference view. Nothing was stretched.</source>
+      <translation>Statistical Stretch: ये सेटिंग्स संदर्भ से मिलाती हैं, पर किसी संदर्भ दृश्य का नाम नहीं देतीं। कुछ भी स्ट्रेच नहीं किया गया।</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: {0} open views are called '{1}', so the reference to match is not clear. Rename one of them. Nothing was stretched.</source>
+      <translation>Statistical Stretch: {0} खुले दृश्यों का नाम '{1}' है, इसलिए स्पष्ट नहीं है कि संदर्भ कौन सा है। उनमें से एक का नाम बदलें। कुछ भी स्ट्रेच नहीं किया गया।</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: '{0}' is the reference to match, so it cannot be stretched to match itself. Nothing was stretched.</source>
+      <translation>Statistical Stretch: '{0}' स्वयं संदर्भ है, इसलिए उसे अपने आप से नहीं मिलाया जा सकता। कुछ भी स्ट्रेच नहीं किया गया।</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: the reference view '{0}' is not open. Open it, or choose another reference. Nothing was stretched.</source>
+      <translation>Statistical Stretch: संदर्भ दृश्य '{0}' खुला नहीं है। उसे खोलें, या कोई दूसरा संदर्भ चुनें। कुछ भी स्ट्रेच नहीं किया गया।</translation>
+    </message>
+    <message>
+      <source>The black point is worked out by the match. Its numbers come with the preview.</source>
+      <translation>ब्लैक पॉइंट संदर्भ के अनुसार निकाला जाता है। उसके मान पूर्वावलोकन के साथ आते हैं।</translation>
+    </message>
+    <message>
+      <source>Black point from the match: {0}. At or below it: {1:.2f}% of the values (black in the reference: {2:.2f}%).</source>
+      <translation>संदर्भ के अनुसार ब्लैक पॉइंट: {0}। उस पर या उससे नीचे: {1:.2f}% मान (संदर्भ में काला: {2:.2f}%)।</translation>
+    </message>
+    <message>
+      <source>Match to reference</source>
+      <translation>संदर्भ से मिलाएं</translation>
+    </message>
+    <message>
+      <source>'{0}' looks linear (not stretched yet), so the result will be almost black.
+
+Apply anyway?</source>
+      <translation>'{0}' रैखिक (अभी बिना स्ट्रेच के) लगता है, इसलिए परिणाम लगभग काला होगा।
+
+फिर भी लागू करें?</translation>
+    </message>
+    <message>
+      <source>Stretches this image to sit next to another open view that is already stretched, for example O III next to Ha.
+Match background: stretches with your settings, then moves the sky exactly onto the reference's sky. Highlights stay where your stretch put them.
+Match statistics: the whole stretch is worked out so that dark, middle and bright areas come out like the reference's. Your settings are not used.</source>
+      <translation>इस छवि को ऐसे स्ट्रेच करता है कि वह किसी दूसरे खुले, पहले से स्ट्रेच किए गए दृश्य से मेल खाए, जैसे Ha के साथ O III।
+पृष्ठभूमि मिलाएं: आपकी सेटिंग्स से स्ट्रेच करता है, फिर आकाश को ठीक संदर्भ के आकाश पर ले जाता है। हाइलाइट वहीं रहते हैं जहाँ आपके स्ट्रेच ने उन्हें रखा।
+सांख्यिकी मिलाएं: पूरा स्ट्रेच इस तरह निकाला जाता है कि गहरे, मध्यम और उज्जवल क्षेत्र संदर्भ जैसे आएं। आपकी सेटिंग्स का उपयोग नहीं होता।</translation>
+    </message>
+    <message>
+      <source>The view to match. It should be stretched already; this tool never changes it.</source>
+      <translation>वह दृश्य जिससे मिलाना है। वह पहले से स्ट्रेच किया हुआ होना चाहिए; यह टूल उसे कभी नहीं बदलता।</translation>
+    </message>
+    <message>
+      <source>Reference:</source>
+      <translation>संदर्भ:</translation>
+    </message>
+    <message>
+      <source>Choose a view</source>
+      <translation>एक दृश्य चुनें</translation>
     </message>
   </context>
   <context>
@@ -58712,6 +58980,26 @@ Categories will be kept.  Saved tables are not affected — you can restore them
       <source>Chips</source>
       <translation>चिप्स</translation>
     </message>
+    <message>
+      <source>Move to Main Window</source>
+      <translation>मुख्य विंडो में ले जाएँ</translation>
+    </message>
+    <message>
+      <source>Move to Secondary Window</source>
+      <translation>द्वितीयक विंडो में ले जाएँ</translation>
+    </message>
+    <message>
+      <source>Put this panel back in the main window.</source>
+      <translation>इस पैनल को वापस मुख्य विंडो में रखें।</translation>
+    </message>
+    <message>
+      <source>Put this panel in the Secondary Panel Window, for example on another screen (View → Open Secondary Panel Window).</source>
+      <translation>इस पैनल को द्वितीयक पैनल विंडो में रखें, उदाहरण के लिए किसी दूसरी स्क्रीन पर (दृश्य → द्वितीयक पैनल विंडो खोलें)।</translation>
+    </message>
+    <message>
+      <source>No categories yet. Click “+ Add Category”, or drop a toolbar button, a desktop shortcut or a bundle chip here.</source>
+      <translation>अभी कोई श्रेणी नहीं है। “+ श्रेणी जोड़ें” पर क्लिक करें, या कोई टूलबार बटन, डेस्कटॉप शॉर्टकट या बंडल चिप यहाँ छोड़ें।</translation>
+    </message>
   </context>
   <context>
     <name>ImageCombineDialog</name>
@@ -63152,6 +63440,10 @@ as footprints on the sky.</source>
       <source>≈{0:.0f} frames here</source>
       <translation>≈{0:.0f} फ्रेम यहाँ</translation>
     </message>
+    <message>
+      <source>tone curve</source>
+      <translation>टोन कर्व</translation>
+    </message>
   </context>
   <context>
     <name>MosaicMaster</name>
@@ -64917,6 +65209,10 @@ when it is finished.</source>
     <message>
       <source>Not built: a panel's plate solution is broken.</source>
       <translation>नहीं बनाया गया: एक पैनल का प्लेट समाधान टूटा हुआ है।</translation>
+    </message>
+    <message>
+      <source>Tones: matched with a curve, because the panels are already stretched</source>
+      <translation>टोन: एक कर्व से मिलाए गए, क्योंकि पैनल पहले से स्ट्रेच किए गए हैं</translation>
     </message>
   </context>
   <context>
@@ -93213,6 +93509,26 @@ Higher -&gt; larger-scale structure enhanced. Default: 5.</source>
       <source>Drag to pan; mouse wheel to zoom.</source>
       <translation>पैन करने के लिए खींचें; ज़ूम करने के लिए माउस व्हील।</translation>
     </message>
+    <message>
+      <source>Auto</source>
+      <translation>स्वचालित</translation>
+    </message>
+    <message>
+      <source>Dimming (1.00-4.00)
+
+The last step darkens the areas the tool worked on with a power curve (result ^ dimming), so the detail brought out in a bright core is not washed out by its glare.
+
+Auto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). Untick Auto to set it yourself: 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Press Preview to see a change.</source>
+      <translation>डिमिंग (1.00-4.00)
+
+अंतिम चरण उन क्षेत्रों को, जिन पर टूल ने काम किया, एक पावर कर्व (परिणाम ^ डिमिंग) से गहरा करता है, ताकि उज्जवल केंद्र में उभरा विवरण उसकी चमक में न खो जाए।
+
+स्वचालित स्केल की संख्या का अनुसरण करता है (1 + 0.2 x स्केल: 5 स्केल पर 2.00)। इसे स्वयं सेट करने के लिए स्वचालित को अनचेक करें: 1.00 कोई डिमिंग नहीं करता, इसलिए उज्जवल क्षेत्र गहरे नहीं होते और केवल विवरण जुड़ता है; अधिक मान उन्हें और गहरा करता है। बदलाव देखने के लिए पूर्वावलोकन दबाएं।</translation>
+    </message>
+    <message>
+      <source>Dimming:</source>
+      <translation>डिमिंग:</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRPresetDialog</name>
@@ -93295,6 +93611,22 @@ Higher -&gt; effect concentrated on only the brightest regions, e.g. a galaxy co
 ल्यूमिनेंस मास्क को आकार देता है जो तय करता है कि प्रभाव कहाँ लागू हो (मास्क = चमक ^ गामा)।
 
 अधिक -&gt; प्रभाव केवल सबसे चमकीले क्षेत्रों पर केंद्रित, उदा. आकाशगंगा का कोर। कम -&gt; प्रभाव धुंधले क्षेत्रों में भी फैलता है, जिससे पृष्ठभूमि शोर भी उठता है। डिफ़ॉल्ट: 5.00।</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>स्वचालित</translation>
+    </message>
+    <message>
+      <source>Dimming:</source>
+      <translation>डिमिंग:</translation>
+    </message>
+    <message>
+      <source>Dimming (Auto, or 1.00-4.00)
+
+The last step darkens the areas the tool worked on with a power curve (result ^ dimming). Auto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Default: Auto.</source>
+      <translation>डिमिंग (स्वचालित, या 1.00-4.00)
+
+अंतिम चरण उन क्षेत्रों को, जिन पर टूल ने काम किया, एक पावर कर्व (परिणाम ^ डिमिंग) से गहरा करता है। स्वचालित स्केल की संख्या का अनुसरण करता है (1 + 0.2 x स्केल: 5 स्केल पर 2.00)। 1.00 कोई डिमिंग नहीं करता, इसलिए उज्जवल क्षेत्र गहरे नहीं होते और केवल विवरण जुड़ता है; अधिक मान उन्हें और गहरा करता है। डिफ़ॉल्ट: स्वचालित।</translation>
     </message>
   </context>
   <context>
@@ -95518,6 +95850,10 @@ RC-Astro CLI 2.6.6 या बाद का आवश्यक है।</transla
       <source>How strongly BXT sharpens nebula and galaxy detail (everything that is not a star). Higher = sharper.</source>
       <translation>BXT नीहारिका और आकाशगंगा विवरण (वह सब कुछ जो तारा नहीं है) को कितनी मज़बूती से शार्पन करता है। अधिक = अधिक तीखा।</translation>
     </message>
+    <message>
+      <source>Only ML5 and later models have this mode.</source>
+      <translation>यह मोड केवल ML5 और उसके बाद के मॉडलों में उपलब्ध है।</translation>
+    </message>
   </context>
   <context>
     <name>_BackgroundNeutralPresetDialog</name>
@@ -95747,6 +96083,10 @@ results from SASpro builds before the CLAHE rework.</source>
     <message>
       <source>Removes the category and its icons and presets. There is no undo.</source>
       <translation>श्रेणी और उसके आइकन व प्रीसेट हटाता है। इसे पूर्ववत नहीं किया जा सकता।</translation>
+    </message>
+    <message>
+      <source>Delete this category. If it has icons, you are asked first.</source>
+      <translation>इस श्रेणी को हटाएँ। यदि इसमें आइकन हैं, तो पहले आपसे पूछा जाएगा।</translation>
     </message>
   </context>
   <context>
@@ -98272,6 +98612,10 @@ RC-Astro takes one set or the other, not both.</source>
 चालू: नीचे के चार स्लाइडरों से इन्हें अलग-अलग सेट करें।
 RC-Astro इनमें से केवल एक सेट स्वीकार करता है, दोनों नहीं।</translation>
     </message>
+    <message>
+      <source>Only ML3 and later models have this setting.</source>
+      <translation>यह सेटिंग केवल ML3 और उसके बाद के मॉडलों में उपलब्ध है।</translation>
+    </message>
   </context>
   <context>
     <name>_NeighborhoodLoadWorker</name>
@@ -98581,6 +98925,14 @@ Higher = fewer stars. Only used when model = EDGE.</source>
     <message>
       <source>Polynomial (order 4). Use for stronger distortion, but needs more/better matches.</source>
       <translation>पॉलिनोमियल (क्रम 4)। अधिक विरूपण के लिए उपयोग करें, लेकिन अधिक/बेहतर मिलान चाहिए।</translation>
+    </message>
+    <message>
+      <source>Standard homography from stars across the whole frame (good general-purpose choice).</source>
+      <translation>पूरे फ़्रेम के तारों से मानक होमोग्राफ़ी (सामान्य उपयोग के लिए अच्छा विकल्प)।</translation>
+    </message>
+    <message>
+      <source>EDGE only, and only when a frame has too few clean stars: they are then searched for at σ = 100, 50, 20, 10, 5, 3 in turn. This is the lowest σ it may go to; below 3 adds one last step.</source>
+      <translation>केवल EDGE, और केवल तब जब किसी फ़्रेम में साफ़ तारे बहुत कम हों: तब उन्हें बारी-बारी से σ = 100, 50, 20, 10, 5, 3 पर खोजा जाता है। यह सबसे कम σ है जहाँ तक यह जा सकता है; 3 से कम एक अंतिम चरण जोड़ता है।</translation>
     </message>
   </context>
   <context>
@@ -99414,6 +99766,38 @@ detected</source>
     <message>
       <source>Blackpoint σ (0.5–10):</source>
       <translation>ब्लैकपॉइंट σ (0.5–10):</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>बंद</translation>
+    </message>
+    <message>
+      <source>Match background</source>
+      <translation>पृष्ठभूमि मिलाएं</translation>
+    </message>
+    <message>
+      <source>Match statistics</source>
+      <translation>सांख्यिकी मिलाएं</translation>
+    </message>
+    <message>
+      <source>Match background: stretches with the settings here, then moves the sky onto the reference's sky. Match statistics: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).</source>
+      <translation>पृष्ठभूमि मिलाएं: यहाँ की सेटिंग्स से स्ट्रेच करता है, फिर आकाश को संदर्भ के आकाश पर ले जाता है। सांख्यिकी मिलाएं: पूरा स्ट्रेच संदर्भ से आता है; यहाँ की सेटिंग्स में से केवल "लिंक्ड" का उपयोग होता है, रंगीन छवियों के लिए (चालू: छवि अपने रंग बनाए रखती है)।</translation>
+    </message>
+    <message>
+      <source>name of the view, e.g. Ha</source>
+      <translation>दृश्य का नाम, जैसे Ha</translation>
+    </message>
+    <message>
+      <source>The name of the already stretched view to match (as in its title bar), or the path of an image file. If that view is not open when the shortcut runs, nothing is stretched and a message says so.</source>
+      <translation>जिस पहले से स्ट्रेच किए गए दृश्य से मिलाना है उसका नाम (जैसा उसके शीर्षक पट्टी में है), या किसी छवि फ़ाइल का पथ। यदि शॉर्टकट चलने पर वह दृश्य खुला नहीं है, तो कुछ भी स्ट्रेच नहीं होता और एक संदेश यह बताता है।</translation>
+    </message>
+    <message>
+      <source>Match to reference:</source>
+      <translation>संदर्भ से मिलाएं:</translation>
+    </message>
+    <message>
+      <source>Reference view:</source>
+      <translation>संदर्भ दृश्य:</translation>
     </message>
   </context>
   <context>

@@ -137,9 +137,41 @@ def _total_vram_mb() -> float | None:
         return None
 
 
+def _available_memory_mb() -> float | None:
+    """Memory new workers can still get, in MB, or None if it can't be read.
+
+    On Windows the smaller of free RAM and free commit (RAM + page file, less
+    what programs have reserved): an allocation fails when commit runs out,
+    however much RAM is free. Elsewhere free RAM alone, so that nothing is
+    sized into swap. (Spec-Chum, 2026-12-30.)"""
+    found = []
+    try:
+        import psutil
+        found.append(float(psutil.virtual_memory().available))
+    except Exception:
+        pass
+    if os.name == "nt":
+        try:
+            import ctypes
+
+            class _Status(ctypes.Structure):        # MEMORYSTATUSEX
+                _fields_ = ([("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong)]
+                            + [(n, ctypes.c_ulonglong) for n in (
+                                "ullTotalPhys", "ullAvailPhys", "ullTotalPageFile", "ullAvailPageFile",
+                                "ullTotalVirtual", "ullAvailVirtual", "ullAvailExtendedVirtual")])
+            st = _Status()
+            st.dwLength = ctypes.sizeof(st)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st)):
+                found.append(float(st.ullAvailPageFile))
+        except Exception:
+            pass
+    return min(found) / 2 ** 20 if found else None
+
+
 def recommended_workers(megapixels: float = 12.0,
                         backend: str = "gpu",
-                        cpu_count: int | None = None) -> int:
+                        cpu_count: int | None = None,
+                        ram_cap: bool = True) -> int:
     """
     A safe worker count with no measurement required.
 
@@ -152,20 +184,29 @@ def recommended_workers(megapixels: float = 12.0,
     ~400 MB fixed per worker plus ~25 MB per megapixel, against 75% of the
     card. That yields 8 workers at 12 MP on an 8 GB card and 12 at 4 MP, both
     of which match what was measured.
+
+    Either count is then held to 60% of the memory still free. Measured
+    2026-12-30, peak of one worker on the default solve grid: CPU 268 MB at
+    12 MP, 374 at 24, 709 at 61; with GPU detection (torch loaded) 732 at 24
+    and 882 at 61. Budgeted a third above that. ram_cap=False leaves it out,
+    for the optimizer, which finds the limit by trying.
     """
     nproc = int(cpu_count or os.cpu_count() or 8)
-    if backend == "cpu":
-        return max(1, min(nproc, 32))
-
-    vram = _total_vram_mb()
-    if not vram:
-        # unknown card (ROCm / DirectML / MPS report differently): stay modest
-        return max(1, min(nproc, 4))
-
     mp_ = max(1.0, float(megapixels))
-    per_worker = 400.0 + 25.0 * mp_
-    cap = int((vram * 0.75) // per_worker)
-    return max(1, min(nproc, 32, cap))
+    if backend == "cpu":
+        n = min(nproc, 32)
+    else:
+        vram = _total_vram_mb()
+        if not vram:
+            # unknown card (ROCm / DirectML / MPS report differently): stay modest
+            n = min(nproc, 4)
+        else:
+            n = min(nproc, 32, int((vram * 0.75) // (400.0 + 25.0 * mp_)))
+    free = _available_memory_mb() if ram_cap else None
+    if free:
+        each = (200.0 + 12.0 * mp_) if backend == "cpu" else (800.0 + 8.0 * mp_)
+        n = min(n, int(0.60 * free // each))
+    return max(1, n)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1084,8 +1125,8 @@ def tune(frame_shape=(3000, 4000),
         f"{nframes} detections per batch, {nproc} cores.")
     log(f"    {hardware_stamp()}")
 
-    gpu_cap = recommended_workers(mp_, "gpu", nproc)
-    cpu_cap = recommended_workers(mp_, "cpu", nproc)
+    gpu_cap = recommended_workers(mp_, "gpu", nproc, ram_cap=False)
+    cpu_cap = recommended_workers(mp_, "cpu", nproc, ram_cap=False)
 
     # Probe the FULL ladder for both backends. An earlier version bounded the
     # GPU sweep at 2x the VRAM heuristic, which is wrong twice over: the

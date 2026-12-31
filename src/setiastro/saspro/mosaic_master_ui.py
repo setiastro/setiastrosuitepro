@@ -665,6 +665,7 @@ class MosaicMapWidget(QWidget):
                 col = REF_COLOR if d.get("ref") else PANEL_COLORS[num % len(PANEL_COLORS)]
                 g = d.get("gain")
                 label = f"{num + 1}" + (" ★" if d.get("ref") else
+                                      " · " + self.tr("tone curve") if d.get("tone") else
                                       (f" · ×{g:.3f}" if g is not None else ""))
                 self._badge(p, c, label, f, col)
         if live:

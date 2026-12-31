@@ -5345,6 +5345,90 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Checking AI models and data libraries...</source>
       <translation>Проверка моделей ИИ и библиотек данных...</translation>
     </message>
+    <message>
+      <source>Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, sorted into your own categories</source>
+      <translation>Таблица значков функций: ваши инструменты, ярлыки, скрипты и чипы наборов на одной панели, разложенные по вашим категориям</translation>
+    </message>
+    <message>
+      <source>Some undo steps could not be read back, so the project was not saved.</source>
+      <translation>Некоторые шаги отмены не удалось прочитать, поэтому проект не сохранен.</translation>
+    </message>
+    <message>
+      <source>Nothing has been written, and an earlier save under this name is unchanged.
+
+You can save the project without these steps. Your images are saved as they are now. In each image listed here, the undo steps older than the missing one are left out too, because undo could not get past the gap.</source>
+      <translation>Ничего не записано, и прежнее сохранение с этим именем не изменилось.
+
+Проект можно сохранить без этих шагов. Изображения сохраняются такими, какие они сейчас. Для каждого изображения из этого списка пропускаются и шаги отмены старше недостающего, потому что отмена не смогла бы пройти через этот разрыв.</translation>
+    </message>
+    <message>
+      <source>... and {0} more</source>
+      <translation>... и еще {0}</translation>
+    </message>
+    <message>
+      <source>Save Without Them</source>
+      <translation>Сохранить без них</translation>
+    </message>
+    <message>
+      <source>The stored image of this step could not be read back, so nothing was changed.
+
+Other steps may still be there: open History Explorer to look at them and restore one.</source>
+      <translation>Сохраненное изображение этого шага не удалось прочитать, поэтому ничего не изменено.
+
+Другие шаги, возможно, еще доступны: откройте «Просмотр истории», чтобы посмотреть их и восстановить нужный.</translation>
+    </message>
+    <message>
+      <source>There was not enough memory to keep the current image, so nothing was changed.
+
+Close some images and try again.</source>
+      <translation>Не хватило памяти, чтобы сохранить текущее изображение, поэтому ничего не изменено.
+
+Закройте несколько изображений и попробуйте снова.</translation>
+    </message>
+    <message>
+      <source>Folder: {0}</source>
+      <translation>Папка: {0}</translation>
+    </message>
+    <message>
+      <source>Free space there: {0} GB</source>
+      <translation>Свободно там: {0} ГБ</translation>
+    </message>
+    <message>
+      <source>Reason: {0}</source>
+      <translation>Причина: {0}</translation>
+    </message>
+    <message>
+      <source>Undo Storage</source>
+      <translation>Хранилище отмены</translation>
+    </message>
+    <message>
+      <source>Undo steps use a lot of memory because they cannot be written to disk.</source>
+      <translation>Шаги отмены занимают много памяти, потому что их нельзя записать на диск.</translation>
+    </message>
+    <message>
+      <source>Undo steps cannot be written to disk.</source>
+      <translation>Шаги отмены нельзя записать на диск.</translation>
+    </message>
+    <message>
+      <source>Nothing is lost. The steps not on disk ({0}, {1} GB) are kept in memory, and memory use grows with every edit.</source>
+      <translation>Ничего не потеряно. Шаги, которых нет на диске ({0}, {1} ГБ), хранятся в памяти, и ее расход растет с каждой правкой.</translation>
+    </message>
+    <message>
+      <source>Free some space on that drive, then choose Try Again. Drop Older Steps keeps the last 5 undo steps of each open image. The folder can be changed in Preferences (needs a restart).</source>
+      <translation>Освободите место на этом диске, затем выберите «Повторить». «Удалить старые шаги» оставляет последние 5 шагов отмены каждого открытого изображения. Папку можно сменить в настройках (нужен перезапуск).</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>Повторить</translation>
+    </message>
+    <message>
+      <source>Drop Older Steps</source>
+      <translation>Удалить старые шаги</translation>
+    </message>
+    <message>
+      <source>Keep Going</source>
+      <translation>Продолжить</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -12849,6 +12933,10 @@ Lite: меньшая и более быстрая модель для медле
     <message>
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>Моно ИИ по каналам: моно-модель на R, G и B (три прохода, медленнее всего). Гибрид: яркость от моно-модели с цветом от цветной модели (два прохода; три с AI5). Только цветной ИИ: цветная модель один раз (быстрее всего).</translation>
+    </message>
+    <message>
+      <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
+      <translation>Насколько сильно повышать резкость: 1 = убрать всё размытие, меньшее значение = сеть убирает его меньше, 0 = без изменений.</translation>
     </message>
   </context>
   <context>
@@ -22557,6 +22645,38 @@ B shift: dx={2}, dy={3}
       <translation>Не удалось открыть {0}:
 {1}</translation>
     </message>
+    <message>
+      <source>EDGE (Edge-Detected Guided Estimator)
+• Find the same stars in both channels
+• Keep only outer-ring stars (ignore center)
+• Try homography first for corner CA
+• If homography fails → try affine
+• If that fails → fall back to astroalign</source>
+      <translation>EDGE (Edge-Detected Guided Estimator)
+• Найти одни и те же звезды в обоих каналах
+• Использовать только звезды внешнего кольца (центр игнорируется)
+• Сначала гомография для ХА в углах
+• Если гомография не удалась → аффинное
+• Если и это не удалось → astroalign</translation>
+    </message>
+    <message>
+      <source>Standard homography from stars across the whole frame (good general-purpose choice).</source>
+      <translation>Стандартная гомография по звездам всего кадра (хороший универсальный выбор).</translation>
+    </message>
+    <message>
+      <source>Only matters when a frame has too few clean stars (under 40 pairs).
+EDGE then searches at σ = 100, 50, 20, 10, 5, 3 in turn until it finds enough.
+This is the lowest σ it may go to; a value below 3 adds one last step.</source>
+      <translation>Важно, только когда в кадре слишком мало чистых звезд (менее 40 пар).
+Тогда EDGE ищет по очереди при σ = 100, 50, 20, 10, 5, 3, пока не найдет достаточно.
+Это самое низкое σ, до которого можно дойти; значение ниже 3 добавляет последний шаг.</translation>
+    </message>
+    <message>
+      <source>Find EDGE's star pairs for red and blue against green without aligning:
+how many there are and how well one fit explains them.</source>
+      <translation>Найти пары звезд EDGE для красного и синего относительно зеленого без выравнивания:
+сколько их и насколько хорошо их описывает одна подгонка.</translation>
+    </message>
   </context>
   <context>
     <name>RGBCombinationDialog</name>
@@ -25492,6 +25612,30 @@ as in earlier versions.</source>
 прокрутка мимо настройки не может её изменить.
 Всегда, когда указатель над ним: колесо меняет любой элемент под указателем,
 как в прежних версиях.</translation>
+    </message>
+    <message>
+      <source>Fill empty star cores in ASDF (Roman) images</source>
+      <translation>Заполнять пустые ядра звезд в изображениях ASDF (Roman)</translation>
+    </message>
+    <message>
+      <source>Roman Space Telescope mosaics have no data in the middle of saturated
+stars and at dead pixels, and each one shows as a black dot.
+
+When checked, opening an ASDF file fills every empty patch that is closed
+in by image data from the pixels around it (the PixelClip method). The
+empty area around the mosaic stays empty, and the header gets a HISTORY line.
+
+Stacking always reads the file as it is.
+Uncheck to open the file's pixels unchanged.</source>
+      <translation>В мозаиках космического телескопа Roman нет данных в центре насыщенных
+звезд и на мертвых пикселях, и каждое такое место выглядит черной точкой.
+
+Если включено, при открытии файла ASDF каждый пустой участок, полностью
+окруженный данными, заполняется по соседним пикселям (метод PixelClip).
+Пустая область вокруг мозаики остается пустой, а в заголовок добавляется строка HISTORY.
+
+Стекинг всегда читает файл как есть.
+Снимите флажок, чтобы открывать пиксели файла без изменений.</translation>
     </message>
   </context>
   <context>
@@ -36300,6 +36444,130 @@ Good starting point: knee ≈ target median + 0.10 to + 0.20.</source>
     <message>
       <source>No image loaded. Open an image (File &gt; Open), then click its window so it is the active image.</source>
       <translation>Изображение не загружено. Откройте изображение (Файл &gt; Открыть), затем щелкните его окно, чтобы сделать его активным.</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Выкл</translation>
+    </message>
+    <message>
+      <source>Match background</source>
+      <translation>Подогнать фон</translation>
+    </message>
+    <message>
+      <source>Match statistics</source>
+      <translation>Подогнать статистику</translation>
+    </message>
+    <message>
+      <source>Match to reference:</source>
+      <translation>Подогнать к референсу:</translation>
+    </message>
+    <message>
+      <source>All settings apply. After the stretch, the sky is moved to the reference's level.</source>
+      <translation>Действуют все настройки. После растяжения небо переносится на уровень референса.</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference. Linked channels keeps this image's own colors; off matches each channel on its own.</source>
+      <translation>Все берется из референса. «Связанные каналы» сохраняет собственные цвета этого изображения; если выключить, каждый канал подгоняется отдельно.</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference, so the settings below are not used.</source>
+      <translation>Все берется из референса, поэтому настройки ниже не используются.</translation>
+    </message>
+    <message>
+      <source>The view '{0}' is not open. Open it, or choose another one.</source>
+      <translation>Вид «{0}» не открыт. Откройте его или выберите другой.</translation>
+    </message>
+    <message>
+      <source>The active view is the reference itself. Click the image you want to stretch.</source>
+      <translation>Активный вид и есть референс. Щелкните изображение, которое нужно растянуть.</translation>
+    </message>
+    <message>
+      <source>No other view is open. Open the image to match, already stretched, then choose it here.</source>
+      <translation>Других открытых видов нет. Откройте уже растянутое изображение, к которому нужно подогнать, и выберите его здесь.</translation>
+    </message>
+    <message>
+      <source>Choose the view to match.</source>
+      <translation>Выберите вид, к которому нужно подогнать.</translation>
+    </message>
+    <message>
+      <source>'{0}' looks linear (not stretched yet), so the result comes out almost black. Stretch the reference first.</source>
+      <translation>«{0}» выглядит линейным (еще не растянут), поэтому результат получается почти черным. Сначала растяните референс.</translation>
+    </message>
+    <message>
+      <source>Sky: {0} after your stretch, moved to {1}. Reference: {2}.</source>
+      <translation>Небо: {0} после вашего растяжения, перенесено на {1}. Референс: {2}.</translation>
+    </message>
+    <message>
+      <source>Sky: {0}, reference: {1}. Median: {2:.3f}.</source>
+      <translation>Небо: {0}, референс: {1}. Медиана: {2:.3f}.</translation>
+    </message>
+    <message>
+      <source>The sky stays brighter than the reference's: any darker and its noise would turn black. Match background puts it on the reference exactly.</source>
+      <translation>Небо остается светлее, чем в референсе: иначе его шум стал бы черным. «Подогнать фон» ставит его точно на уровень референса.</translation>
+    </message>
+    <message>
+      <source>The sky came down a long way, which makes its noise stand out; a lower Target median keeps it smoother.</source>
+      <translation>Небо сильно опущено, и из-за этого заметнее его шум; с более низкой целевой медианой оно будет ровнее.</translation>
+    </message>
+    <message>
+      <source>The sky was measured in a different place in each image.</source>
+      <translation>Небо измерено в разных местах двух изображений.</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: these settings match a reference, but name no reference view. Nothing was stretched.</source>
+      <translation>Statistical Stretch: эти настройки подгоняют к референсу, но референсный вид не указан. Ничего не растянуто.</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: {0} open views are called '{1}', so the reference to match is not clear. Rename one of them. Nothing was stretched.</source>
+      <translation>Statistical Stretch: открыто видов с именем «{1}»: {0}, поэтому неясно, какой из них референс. Переименуйте один из них. Ничего не растянуто.</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: '{0}' is the reference to match, so it cannot be stretched to match itself. Nothing was stretched.</source>
+      <translation>Statistical Stretch: «{0}» сам является референсом, поэтому его нельзя подогнать к самому себе. Ничего не растянуто.</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: the reference view '{0}' is not open. Open it, or choose another reference. Nothing was stretched.</source>
+      <translation>Statistical Stretch: референсный вид «{0}» не открыт. Откройте его или выберите другой референс. Ничего не растянуто.</translation>
+    </message>
+    <message>
+      <source>The black point is worked out by the match. Its numbers come with the preview.</source>
+      <translation>Черная точка определяется по референсу. Ее значения появятся вместе с предпросмотром.</translation>
+    </message>
+    <message>
+      <source>Black point from the match: {0}. At or below it: {1:.2f}% of the values (black in the reference: {2:.2f}%).</source>
+      <translation>Черная точка по референсу: {0}. На ней или ниже: {1:.2f}% значений (черного в референсе: {2:.2f}%).</translation>
+    </message>
+    <message>
+      <source>Match to reference</source>
+      <translation>Подогнать к референсу</translation>
+    </message>
+    <message>
+      <source>'{0}' looks linear (not stretched yet), so the result will be almost black.
+
+Apply anyway?</source>
+      <translation>«{0}» выглядит линейным (еще не растянут), поэтому результат будет почти черным.
+
+Все равно применить?</translation>
+    </message>
+    <message>
+      <source>Stretches this image to sit next to another open view that is already stretched, for example O III next to Ha.
+Match background: stretches with your settings, then moves the sky exactly onto the reference's sky. Highlights stay where your stretch put them.
+Match statistics: the whole stretch is worked out so that dark, middle and bright areas come out like the reference's. Your settings are not used.</source>
+      <translation>Растягивает это изображение так, чтобы оно подходило к другому открытому, уже растянутому виду, например O III рядом с Ha.
+Подогнать фон: растягивает с вашими настройками, затем переносит небо точно на уровень неба референса. Света остаются там, куда их поставило ваше растяжение.
+Подогнать статистику: все растяжение рассчитывается так, чтобы темные, средние и светлые области вышли как в референсе. Ваши настройки не используются.</translation>
+    </message>
+    <message>
+      <source>The view to match. It should be stretched already; this tool never changes it.</source>
+      <translation>Вид, к которому нужно подогнать. Он должен быть уже растянут; этот инструмент его никогда не меняет.</translation>
+    </message>
+    <message>
+      <source>Reference:</source>
+      <translation>Референс:</translation>
+    </message>
+    <message>
+      <source>Choose a view</source>
+      <translation>Выберите вид</translation>
     </message>
   </context>
   <context>
@@ -57795,6 +58063,26 @@ Categories will be kept.  Saved tables are not affected — you can restore them
       <source>Chips</source>
       <translation>Чипы</translation>
     </message>
+    <message>
+      <source>Move to Main Window</source>
+      <translation>Переместить в главное окно</translation>
+    </message>
+    <message>
+      <source>Move to Secondary Window</source>
+      <translation>Переместить во вторичное окно</translation>
+    </message>
+    <message>
+      <source>Put this panel back in the main window.</source>
+      <translation>Вернуть эту панель в главное окно.</translation>
+    </message>
+    <message>
+      <source>Put this panel in the Secondary Panel Window, for example on another screen (View → Open Secondary Panel Window).</source>
+      <translation>Поместить эту панель во вторичное окно панелей, например на другом экране (Вид → Открыть вторичное окно панелей).</translation>
+    </message>
+    <message>
+      <source>No categories yet. Click “+ Add Category”, or drop a toolbar button, a desktop shortcut or a bundle chip here.</source>
+      <translation>Категорий пока нет. Нажмите «+ Добавить категорию» или перетащите сюда кнопку панели инструментов, ярлык рабочего стола или чип набора.</translation>
+    </message>
   </context>
   <context>
     <name>ImageCombineDialog</name>
@@ -62235,6 +62523,10 @@ as footprints on the sky.</source>
       <source>≈{0:.0f} frames here</source>
       <translation>≈{0:.0f} кадров здесь</translation>
     </message>
+    <message>
+      <source>tone curve</source>
+      <translation>тоновая кривая</translation>
+    </message>
   </context>
   <context>
     <name>MosaicMaster</name>
@@ -64000,6 +64292,10 @@ when it is finished.</source>
     <message>
       <source>Not built: a panel's plate solution is broken.</source>
       <translation>Не собрано: у одной из панелей неисправный plate solve.</translation>
+    </message>
+    <message>
+      <source>Tones: matched with a curve, because the panels are already stretched</source>
+      <translation>Тона: согласованы кривой, потому что панели уже растянуты</translation>
     </message>
   </context>
   <context>
@@ -92625,6 +92921,26 @@ Higher -&gt; larger-scale structure enhanced. Default: 5.</source>
       <source>Drag to pan; mouse wheel to zoom.</source>
       <translation>Перетаскивание — панорама; колесо мыши — масштаб.</translation>
     </message>
+    <message>
+      <source>Auto</source>
+      <translation>Авто</translation>
+    </message>
+    <message>
+      <source>Dimming (1.00-4.00)
+
+The last step darkens the areas the tool worked on with a power curve (result ^ dimming), so the detail brought out in a bright core is not washed out by its glare.
+
+Auto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). Untick Auto to set it yourself: 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Press Preview to see a change.</source>
+      <translation>Затемнение (1.00-4.00)
+
+Последний шаг затемняет обработанные области степенной кривой (результат ^ затемнение), чтобы детали, проявленные в ярком ядре, не терялись в его сиянии.
+
+Авто следует за числом масштабов (1 + 0.2 x масштабы: 2.00 при 5 масштабах). Снимите флажок «Авто», чтобы задать значение самому: 1.00 не затемняет, поэтому яркие области не темнеют и добавляются только детали; большее значение затемняет их сильнее. Нажмите «Предпросмотр», чтобы увидеть изменение.</translation>
+    </message>
+    <message>
+      <source>Dimming:</source>
+      <translation>Затемнение:</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRPresetDialog</name>
@@ -92707,6 +93023,22 @@ Higher -&gt; effect concentrated on only the brightest regions, e.g. a galaxy co
 Формирует маску яркости, которая определяет, ГДЕ применяется эффект (маска = яркость ^ gamma).
 
 Больше -&gt; эффект сосредоточен только в самых ярких областях, например в ядре галактики. Меньше -&gt; эффект распространяется и на более слабые области, что также поднимает фоновый шум. По умолчанию: 5.00.</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Авто</translation>
+    </message>
+    <message>
+      <source>Dimming:</source>
+      <translation>Затемнение:</translation>
+    </message>
+    <message>
+      <source>Dimming (Auto, or 1.00-4.00)
+
+The last step darkens the areas the tool worked on with a power curve (result ^ dimming). Auto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Default: Auto.</source>
+      <translation>Затемнение (Авто или 1.00-4.00)
+
+Последний шаг затемняет обработанные области степенной кривой (результат ^ затемнение). Авто следует за числом масштабов (1 + 0.2 x масштабы: 2.00 при 5 масштабах). 1.00 не затемняет, поэтому яркие области не темнеют и добавляются только детали; большее значение затемняет их сильнее. По умолчанию: Авто.</translation>
     </message>
   </context>
   <context>
@@ -94946,6 +95278,10 @@ Requires RC-Astro CLI 2.6.6 or later.</source>
       <source>How strongly BXT sharpens nebula and galaxy detail (everything that is not a star). Higher = sharper.</source>
       <translation>Насколько сильно BXT повышает резкость деталей туманностей и галактик (всего, что не является звездами). Больше = резче.</translation>
     </message>
+    <message>
+      <source>Only ML5 and later models have this mode.</source>
+      <translation>Этот режим есть только у моделей ML5 и новее.</translation>
+    </message>
   </context>
   <context>
     <name>_BackgroundNeutralPresetDialog</name>
@@ -95175,6 +95511,10 @@ results from SASpro builds before the CLAHE rework.</source>
     <message>
       <source>Removes the category and its icons and presets. There is no undo.</source>
       <translation>Удаляет категорию вместе с ее значками и пресетами. Отменить нельзя.</translation>
+    </message>
+    <message>
+      <source>Delete this category. If it has icons, you are asked first.</source>
+      <translation>Удалить эту категорию. Если в ней есть значки, сначала появится запрос.</translation>
     </message>
   </context>
   <context>
@@ -97771,6 +98111,10 @@ RC-Astro takes one set or the other, not both.</source>
 Вкл.: задайте их отдельно четырьмя ползунками ниже.
 RC-Astro принимает только один из этих наборов, а не оба.</translation>
     </message>
+    <message>
+      <source>Only ML3 and later models have this setting.</source>
+      <translation>Этот параметр есть только у моделей ML3 и новее.</translation>
+    </message>
   </context>
   <context>
     <name>_NeighborhoodLoadWorker</name>
@@ -98080,6 +98424,14 @@ Higher = fewer stars. Only used when model = EDGE.</source>
     <message>
       <source>Polynomial (order 4). Use for stronger distortion, but needs more/better matches.</source>
       <translation>Полином (4-й порядок). Для более сильной дисторсии, но нужно больше/лучше совпадений.</translation>
+    </message>
+    <message>
+      <source>Standard homography from stars across the whole frame (good general-purpose choice).</source>
+      <translation>Стандартная гомография по звездам всего кадра (хороший универсальный выбор).</translation>
+    </message>
+    <message>
+      <source>EDGE only, and only when a frame has too few clean stars: they are then searched for at σ = 100, 50, 20, 10, 5, 3 in turn. This is the lowest σ it may go to; below 3 adds one last step.</source>
+      <translation>Только EDGE и только когда в кадре слишком мало чистых звезд: тогда их ищут по очереди при σ = 100, 50, 20, 10, 5, 3. Это самое низкое σ, до которого можно дойти; ниже 3 добавляет последний шаг.</translation>
     </message>
   </context>
   <context>
@@ -98913,6 +99265,38 @@ detected</source>
     <message>
       <source>Blackpoint σ (0.5–10):</source>
       <translation>σ точки черного (0.5–10):</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Выкл</translation>
+    </message>
+    <message>
+      <source>Match background</source>
+      <translation>Подогнать фон</translation>
+    </message>
+    <message>
+      <source>Match statistics</source>
+      <translation>Подогнать статистику</translation>
+    </message>
+    <message>
+      <source>Match background: stretches with the settings here, then moves the sky onto the reference's sky. Match statistics: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).</source>
+      <translation>Подогнать фон: растягивает с настройками отсюда, затем переносит небо на уровень неба референса. Подогнать статистику: все растяжение берется из референса; из настроек здесь используется только «Связанные», для цветных изображений (вкл.: изображение сохраняет свои цвета).</translation>
+    </message>
+    <message>
+      <source>name of the view, e.g. Ha</source>
+      <translation>имя вида, напр. Ha</translation>
+    </message>
+    <message>
+      <source>The name of the already stretched view to match (as in its title bar), or the path of an image file. If that view is not open when the shortcut runs, nothing is stretched and a message says so.</source>
+      <translation>Имя уже растянутого вида, к которому нужно подогнать (как в его заголовке), или путь к файлу изображения. Если этот вид не открыт при запуске ярлыка, ничего не растягивается, и появляется сообщение об этом.</translation>
+    </message>
+    <message>
+      <source>Match to reference:</source>
+      <translation>Подогнать к референсу:</translation>
+    </message>
+    <message>
+      <source>Reference view:</source>
+      <translation>Референсный вид:</translation>
     </message>
   </context>
   <context>

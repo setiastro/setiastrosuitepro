@@ -332,6 +332,40 @@ def subtract_dark_np(light: np.ndarray, dark: Optional[np.ndarray],
     return out
 
 
+def normalise_flat(flat: np.ndarray, cfa: bool = False) -> np.ndarray:
+    """A master flat scaled to a median of 1, as a new float32 array.
+
+    flat: (H,W) or (C,H,W). Each channel gets its own median; a mosaic flat
+    (cfa) gets one per 2x2 position, so dividing by it leaves the colour
+    balance of the light alone. A pixel that is zero, negative or not finite
+    says nothing about the light: it comes out as exactly 1, no correction.
+
+    The CPU and the GPU calibration both divide by this. The GPU one used a
+    single median for a mosaic flat, and its colours came out changed by the
+    colour of the flat panel (red x1.48, blue x1.14, green x0.89 in Spec-Chum's
+    stack, 2026-12-30).
+    """
+    f = np.array(flat, dtype=np.float32, order="C")
+    if f.ndim == 2:
+        planes = ([f[y::2, x::2] for y in (0, 1) for x in (0, 1)]
+                  if cfa and min(f.shape) >= 2 else [f])
+    else:
+        planes = [f[c] for c in range(f.shape[0])]
+        if cfa and len(planes) == 1:
+            f[0] = normalise_flat(f[0], cfa=True)
+            return f
+    for p in planes:
+        good = np.isfinite(p) & (p > 0)
+        if good.all():
+            p /= np.float32(np.median(p))
+            continue
+        v = p[good]
+        p[~good] = 1.0
+        if v.size:
+            p[good] = v / np.float32(np.median(v))
+    return f
+
+
 def divide_flat_np(light: np.ndarray, flat: Optional[np.ndarray]) -> np.ndarray:
     if flat is None:
         return np.asarray(light, dtype=np.float32)

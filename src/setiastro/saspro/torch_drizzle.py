@@ -156,6 +156,159 @@ def _exact_drop_weights(torch, qx, qy, k):
     return weights, tx, ty, reach
 
 
+# One source pixel per thread: DrizzleAccumulator.add()'s arithmetic in one pass.
+# The tensor version makes a temporary for every step of it (up to 1 GB a block)
+# and is limited by that traffic; here a drop never leaves the registers and a
+# small private array. ACC is the accumulator's type. (SASPRO_DRIZZLE_FUSED_V1)
+_FUSED_MAX_CELLS = 128
+_FUSED_PIXELS = 1 << 22         # per launch: short enough for the Windows GPU watchdog
+_FUSED_SOURCE = r'''
+typedef long long i64;
+__device__ __forceinline__ double lerp_(double a, double b, double t) {
+  return t < 0.5 ? a + t * (b - a) : b - (b - a) * (1.0 - t); }
+/* _leftover(): the polynomial's (dx, dy) at raw (x, y) */
+__device__ __forceinline__ void leftover_(const float* res, int gh, int gw, double inv, double x, double y,
+                                          double* rx, double* ry) {
+  const double fx = x * inv, fy = y * inv;
+  const double i0 = fmin(fmax(floor(fx), 0.0), (double)(gw - 2)), j0 = fmin(fmax(floor(fy), 0.0), (double)(gh - 2));
+  const double tx = fx - i0, ty = fy - j0; const i64 k = (i64)(j0 * gw + i0);
+  double out[2];
+  for (int a = 0; a < 2; ++a) {
+    const double top = lerp_(res[2 * k + a], res[2 * (k + 1) + a], tx);
+    const double bot = lerp_(res[2 * (k + gw) + a], res[2 * (k + gw + 1) + a], tx);
+    out[a] = lerp_(top, bot, ty);
+  }
+  *rx = out[0]; *ry = out[1];
+}
+/* D: scale, sigma, weight, half, res_inv.   I: first pixel, w, h, channels, out_w, out_h, kernel,
+   rmax, rows, cols, gh (0: no leftover), gw */
+extern "C" __global__ void drizzle_drop(const float* __restrict__ src, const float* __restrict__ m,
+    const double* __restrict__ D, const i64* __restrict__ I, const float* __restrict__ res,
+    ACC* __restrict__ num, ACC* __restrict__ cov) {
+  const i64 at = I[0] + (i64)blockIdx.x * blockDim.x + threadIdx.x;
+  const int w = (int)I[1], h = (int)I[2], C = (int)I[3];
+  if (at >= (i64)w * h) return;
+  const float* v = src + at * C;
+  bool any = false; for (int c = 0; c < C; ++c) any |= v[c] != 0.0f;
+  if (!any) return;                                   /* no data: nothing to add */
+  const i64 out_w = I[4], out_h = I[5];
+  const int kern = (int)I[6], rmax = (int)I[7], gh = (int)I[10], gw = (int)I[11];
+  int rows = (int)I[8], cols = (int)I[9];
+  const double S = D[0], sigma = D[1], wt = D[2], half = D[3], inv = D[4];
+  const float x = (float)(at % w), y = (float)(at / w);
+  const float px = m[0] * x + m[1] * y + m[2], py = m[3] * x + m[4] * y + m[5];
+  float ww = m[6] * x + m[7] * y + m[8]; if (ww == 0.0f) ww = 1e-12f;
+  double xx = (double)px / (double)ww * S, yy = (double)py / (double)ww * S;
+  if (gh) { double rx, ry; leftover_(res, gh, gw, inv, x, y, &rx, &ry); xx += rx * S; yy += ry * S; }
+
+  double W[MAXC]; i64 x0, y0; bool reach; double total = 0.0;
+  if (kern == 3) {
+    /* the area of the turned drop in every cell: _exact_drop_corners / _exact_drop_weights */
+    double qx[4], qy[4];
+    for (int k = 0; k < 4; ++k) {
+      const double ax = (double)x + ((k == 1 || k == 2) ? half : -half), ay = (double)y + (k >= 2 ? half : -half);
+      const float ux = (float)ax, uy = (float)ay;
+      const float cx = ux * m[0] + uy * m[1] + m[2], cy = ux * m[3] + uy * m[4] + m[5];
+      float cw = ux * m[6] + uy * m[7] + m[8]; if (cw == 0.0f) cw = 1e-12f;
+      qx[k] = (double)cx / (double)cw * S; qy[k] = (double)cy / (double)cw * S;
+      if (gh) { double rx, ry; leftover_(res, gh, gw, inv, ax, ay, &rx, &ry); qx[k] += rx * S; qy[k] += ry * S; }
+    }
+    const double x_lo = fmin(fmin(qx[0], qx[1]), fmin(qx[2], qx[3])), x_hi = fmax(fmax(qx[0], qx[1]), fmax(qx[2], qx[3]));
+    const double y_lo = fmin(fmin(qy[0], qy[1]), fmin(qy[2], qy[3])), y_hi = fmax(fmax(qy[0], qy[1]), fmax(qy[2], qy[3]));
+    const double bx = floor(x_lo), by = floor(y_lo);
+    x0 = (i64)bx; y0 = (i64)by;
+    const int n = rows * cols; for (int k = 0; k < n; ++k) W[k] = 0.0;
+    double turn = 0.0;
+    for (int k = 0; k < 4; ++k) {
+      const int j = (k + 1) & 3;
+      const double lx = qx[k] - bx, ly = qy[k] - by, nx = qx[j] - bx, ny = qy[j] - by;
+      turn += lx * ny - nx * ly;
+      const double ex = nx - lx, ey = ny - ly; const bool back = ex < 0.0;
+      const double sx = back ? nx : lx, sy = back ? ny : ly, adx = fabs(ex), sdy = back ? -ey : ey;
+      const double ix = adx > 1.0 / BIG ? 1.0 / adx : BIG, iy = fabs(sdy) > 1.0 / BIG ? 1.0 / sdy : BIG;
+      for (int r = 0; r < rows; ++r) {
+        const double g0 = (r - sy) * iy, g1 = ((r + 1) - sy) * iy;
+        const double t0 = fmax(fmin(g0, g1), 0.0), t1 = fmax(fmin(fmax(g0, g1), 1.0), t0);
+        for (int c = 0; c < cols; ++c) {
+          const double lo = fmin(fmax((c - sx) * ix, t0), t1), hi = fmin(fmax(((c + 1) - sx) * ix, t0), t1);
+          W[r * cols + c] += ((t1 - hi) + (hi - lo) * ((sx - c) + (lo + hi) * (0.5 * adx))) * ey;
+        }
+      }
+    }
+    const double sgn = turn > 0.0 ? 1.0 : (turn < 0.0 ? -1.0 : 0.0);
+    for (int k = 0; k < n; ++k) W[k] = fmax(W[k] * sgn, 0.0);
+    reach = x_hi >= 0.0 && bx < (double)out_w && y_hi >= 0.0 && by < (double)out_h && turn != 0.0;
+  } else if (rmax == 0) {
+    rows = cols = 1; x0 = (i64)xx; y0 = (i64)yy; W[0] = 1.0;
+    reach = floor(xx) >= 0.0 && floor(xx) < (double)out_w && floor(yy) >= 0.0 && floor(yy) < (double)out_h;
+  } else {
+    rows = cols = 2 * rmax + 1; x0 = (i64)floor(xx) - rmax; y0 = (i64)floor(yy) - rmax;
+    /* Per row and per column first, then one product or test a cell: doubles are what costs here.
+       ax/ay: the overlap of a square drop, or the Gaussian's factor; bx: the squared distance */
+    double ax[16], bx[16];
+    const double g2 = 2.0 * sigma * sigma, lim = kern == 1 ? sigma * sigma : 9.0 * g2;
+    for (int c = 0; c < cols; ++c) {
+      const double tx = (double)(x0 + c), dx = tx + 0.5 - xx; bx[c] = dx * dx;
+      ax[c] = kern == 0 ? fmax(fmin(tx + 1.0, xx + sigma) - fmax(tx, xx - sigma), 0.0)
+            : kern == 2 && bx[c] <= lim ? exp(-bx[c] / g2) : 1.0;
+    }
+    for (int r = 0; r < rows; ++r) {
+      const double ty = (double)(y0 + r), dy = ty + 0.5 - yy, by = dy * dy;
+      const double ay = kern == 0 ? fmax(fmin(ty + 1.0, yy + sigma) - fmax(ty, yy - sigma), 0.0)
+                      : kern == 2 && by <= lim ? exp(-by / g2) : 1.0;
+      for (int c = 0; c < cols; ++c)
+        W[r * cols + c] = kern == 0 || bx[c] + by <= lim ? ax[c] * ay : 0.0;
+    }
+    reach = floor(xx + rmax) >= 0.0 && floor(xx - rmax) < (double)out_w
+         && floor(yy + rmax) >= 0.0 && floor(yy - rmax) < (double)out_h;
+  }
+  for (int r = 0; r < rows; ++r) for (int c = 0; c < cols; ++c) {
+    const i64 tx = x0 + c, ty = y0 + r;
+    if (tx < 0 || tx >= out_w || ty < 0 || ty >= out_h) W[r * cols + c] = 0.0;
+    else total += W[r * cols + c];
+  }
+  if (total <= 1e-12) {
+    /* the drop misses every cell centre: all of it goes where its middle is */
+    const i64 fx = (i64)xx, fy = (i64)yy;
+    if (reach && fx >= 0 && fx < out_w && fy >= 0 && fy < out_h) {
+      const i64 o = (fy * out_w + fx) * C;
+      for (int c = 0; c < C; ++c) if (v[c] != 0.0f) {
+        atomicAdd(num + o + c, (ACC)((double)v[c] * wt)); atomicAdd(cov + o + c, (ACC)wt); }
+      W[0] = 0.0;
+    }
+    if (!(total > 0.0)) return;
+  }
+  const double per = 1.0 / fmax(total, 1e-12), per_wt = per * wt;
+  for (int r = 0; r < rows; ++r) for (int k = 0; k < cols; ++k) {
+    const float q = (float)W[r * cols + k];
+    if (!(q > 0.0f)) continue;
+    const double qw = (double)q * per_wt; const ACC add = (ACC)qw;
+    const i64 o = ((y0 + r) * out_w + x0 + k) * C;
+    for (int c = 0; c < C; ++c) if (v[c] != 0.0f) {
+      atomicAdd(num + o + c, (ACC)(qw * v[c])); atomicAdd(cov + o + c, add); }
+  }
+}
+'''
+
+
+def _compile_fused(torch, dev, dtype):
+    """The compiled kernel for accumulators of *dtype*, or None where this
+    PyTorch or card has no such thing (CUDA through NVRTC, ROCm through hipRTC;
+    both come with PyTorch)."""
+    if dev.type != "cuda" or not hasattr(torch.cuda, "_compile_kernel"):
+        return None
+    hip = bool(getattr(torch.version, "hip", None))
+    if not hip and torch.cuda.get_device_capability(dev)[0] < 6:
+        return None                     # no atomicAdd on doubles before Pascal
+    from .quick_stack_gpu import _no_toolkit_headers
+    src = (_FUSED_SOURCE.replace("ACC", "double" if np.dtype(dtype) == np.float64 else "float")
+           .replace("MAXC", str(_FUSED_MAX_CELLS)).replace("BIG", "1e300"))
+    with _no_toolkit_headers():
+        return torch.cuda._compile_kernel(
+            src, "drizzle_drop",
+            nvcc_options=["-ffp-contract=off"] if hip else ["--fmad=false"])
+
+
 def _scratch_cells(torch, dev):
     """Footprint cells per block that fit the device comfortably.
 
@@ -186,6 +339,8 @@ class DrizzleAccumulator:
 
     _verified = set()
     _residual_ok = {}
+    _fused_kernels = {}         # (device, dtype) -> compiled kernel or None
+    _fused_ok = {}              # (device, dtype, kernel) -> kernel that passed both probes, or None
 
     @classmethod
     def create(cls, shape, dtype, scale, pixfrac, kernel, sigma, log):
@@ -204,7 +359,8 @@ class DrizzleAccumulator:
             log("64-bit drizzle accumulation uses CPU on this backend.")
             return None
         key = (str(dev), np.dtype(dtype).str, int(kernel))
-        if key not in cls._verified:
+        fused = cls._fused_for(torch, dev, dtype, kernel)
+        if fused is None and key not in cls._verified:
             cls._verify(torch, dev, dtype, kernel)
             cls._verified.add(key)
         if dev.type == "cuda":
@@ -213,17 +369,38 @@ class DrizzleAccumulator:
             if required + 128 * 1024**2 > free * 0.8:
                 log("Drizzle canvas exceeds GPU memory budget; using CPU.")
                 return None
-        return cls(torch, dev, shape, dtype, scale, pixfrac, kernel, sigma)
+        return cls(torch, dev, shape, dtype, scale, pixfrac, kernel, sigma, fused=fused)
 
     @classmethod
-    def _verify(cls, torch, dev, dtype, kernel):
+    def _fused_for(cls, torch, dev, dtype, kernel):
+        """The compiled kernel if it exists here and reproduces the CPU on both
+        probes; None means the tensor version below does the work."""
+        key = (str(dev), np.dtype(dtype).str, int(kernel))
+        if key not in cls._fused_ok:
+            ok = None
+            try:
+                if key[:2] not in cls._fused_kernels:
+                    cls._fused_kernels[key[:2]] = None
+                    cls._fused_kernels[key[:2]] = _compile_fused(torch, dev, dtype)
+                fused = cls._fused_kernels[key[:2]]
+                if fused is not None:
+                    cls._verify(torch, dev, dtype, kernel, fused=fused)
+                    cls._verify_residual(torch, dev, dtype, kernel, fused=fused)
+                    ok = fused
+            except Exception as e:
+                print(f"[Drizzle] compiled GPU kernel not used: {type(e).__name__}: {str(e)[:300]}")
+            cls._fused_ok[key] = ok
+        return cls._fused_ok[key]
+
+    @classmethod
+    def _verify(cls, torch, dev, dtype, kernel, fused=None):
         """Probe the actual backend before trusting a resident accumulator."""
         from .legacy.numba_utils import drizzle_deposit_color_kernel_proj
 
         image = np.arange(1, 37, dtype=np.float32).reshape(3, 4, 3) / 36
         image[::2, :, 1] = 0
         transform = np.array([[1, .02, -.2], [0, 1, .3], [.001, 0, 1]], np.float32)
-        probe = cls(torch, dev, (6, 8, 3), dtype, 2., .9, kernel, .45)
+        probe = cls(torch, dev, (6, 8, 3), dtype, 2., .9, kernel, .45, fused=fused)
         try:
             probe.add(image, transform, .7)
             num = np.zeros((6, 8, 3), dtype)
@@ -240,6 +417,8 @@ class DrizzleAccumulator:
         leftover grid) the way the CPU kernel does. Probed once per device,
         accumulator dtype and kernel; a backend that fails it drizzles on the
         CPU instead of placing pixels it cannot be trusted with."""
+        if self.fused is not None:
+            return True                 # probed in _fused_for()
         torch = self.torch
         dtype = np.float64 if self.numerator.dtype == torch.float64 else np.float32
         key = (str(self.dev), np.dtype(dtype).str, int(self.kernel))
@@ -254,7 +433,7 @@ class DrizzleAccumulator:
         return ok
 
     @classmethod
-    def _verify_residual(cls, torch, dev, dtype, kernel):
+    def _verify_residual(cls, torch, dev, dtype, kernel, fused=None):
         from .legacy.numba_utils import drizzle_deposit_color_kernel_proj
 
         image = np.arange(1, 181, dtype=np.float32).reshape(6, 10, 3) / 180
@@ -264,7 +443,7 @@ class DrizzleAccumulator:
         jj, ii = np.meshgrid(np.arange(3.0), np.arange(4.0), indexing="ij")
         grid = np.stack([.31 + .04 * ii - .03 * jj + .02 * ii * jj,
                          -.27 + .05 * jj + .01 * ii * ii], -1).astype(np.float32)
-        probe = cls(torch, dev, (14, 22, 3), dtype, 2., .9, kernel, .45)
+        probe = cls(torch, dev, (14, 22, 3), dtype, 2., .9, kernel, .45, fused=fused)
         try:
             probe.add(image, transform, .7, residual=(grid, 4.0))
             num = np.zeros((14, 22, 3), dtype)
@@ -277,8 +456,9 @@ class DrizzleAccumulator:
         finally:
             probe.close()
 
-    def __init__(self, torch, dev, shape, dtype, scale, pixfrac, kernel, sigma):
+    def __init__(self, torch, dev, shape, dtype, scale, pixfrac, kernel, sigma, fused=None):
         self.torch = torch
+        self.fused = fused
         self.dev = dev
         self.shape = tuple(shape)
         self.scale = float(scale)
@@ -340,6 +520,8 @@ class DrizzleAccumulator:
             rows, cols = _exact_drop_window(tm, h, w, half, self.scale, grow)
             if rows * cols > 4096:
                 raise ValueError("Drizzle footprint exceeds GPU scratch budget")
+            if self.fused is not None and rows * cols <= _FUSED_MAX_CELLS:
+                return self._add_fused(image, tm, weight, residual, rows, cols, half)
             cdt = torch.float64 if coord_dtype == torch.float64 else torch.float32
             k3 = {
                 "dtype": coord_dtype,
@@ -360,6 +542,8 @@ class DrizzleAccumulator:
         else:
             side = 2 * rmax + 1
             cells = side * side
+            if self.fused is not None and cells <= _FUSED_MAX_CELLS:
+                return self._add_fused(image, tm, weight, residual, side, side, 0.0)
             offset = torch.arange(-rmax, rmax + 1, device=self.dev)
             oy, ox = torch.meshgrid(offset, offset, indexing="ij")
             ox, oy = ox.reshape(1, -1), oy.reshape(1, -1)
@@ -449,6 +633,29 @@ class DrizzleAccumulator:
                         0.0).to(numerator.dtype)
                     numerator[:, channel].scatter_add_(0, target.reshape(-1), val.reshape(-1))
                     coverage[:, channel].scatter_add_(0, target.reshape(-1), cov.reshape(-1))
+
+    def _add_fused(self, image, tm, weight, residual, rows, cols, half):
+        """add() with the compiled kernel; the caller has checked the drop's size."""
+        torch, dev = self.torch, self.dev
+        h, w = image.shape[:2]
+        c = image.shape[2] if image.ndim == 3 else 1
+        out_h, out_w = self.shape[:2]
+        if residual is not None:
+            g = np.ascontiguousarray(residual[0], dtype=np.float32)
+            gh, gw, inv = int(g.shape[0]), int(g.shape[1]), 1.0 / float(residual[1])
+            res = torch.as_tensor(g.reshape(-1), device=dev)
+        else:
+            gh, gw, inv, res = 0, 0, 0.0, torch.zeros(1, dtype=torch.float32, device=dev)
+        src = torch.as_tensor(np.ascontiguousarray(image).reshape(-1), device=dev)
+        m = torch.tensor(np.ascontiguousarray(tm).reshape(-1), device=dev)
+        D = torch.tensor([self.scale, self.sigma, float(weight), half, inv],
+                         dtype=torch.float64, device=dev)
+        for start in range(0, h * w, _FUSED_PIXELS):
+            n = min(_FUSED_PIXELS, h * w - start)
+            I = torch.tensor([start, w, h, c, out_w, out_h, self.kernel, self.rmax,
+                              rows, cols, gh, gw], dtype=torch.int64, device=dev)
+            self.fused(grid=((n + 255) // 256, 1, 1), block=(256, 1, 1),
+                       args=[src, m, D, I, res, self.numerator, self.coverage])
 
     def finish(self):
         result = self.torch.where(self.coverage >= 1e-8,

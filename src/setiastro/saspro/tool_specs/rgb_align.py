@@ -12,8 +12,8 @@ PARAMS = [
     Param("model", "choice", "edge", "edge (star matching, homography), homography, affine, poly3, poly4, "
           "or planet-centroid (translation only, for planetary discs).",
           choices=["edge", "homography", "affine", "poly3", "poly4", "planet-centroid"]),
-    Param("sep_sigma", "float", 3.0, "Lowest SEP sigma for --model edge. Detection steps down "
-          "100, 50, 20, 10, 5, 3 and stops at 500 green stars or 100 edge matches.",
+    Param("sep_sigma", "float", 3.0, "Lowest SEP sigma for --model edge, used only when a frame has "
+          "too few clean stars to pair directly (sigma then steps down 100, 50, 20, 10, 5, 3).",
           min=0.5, max=50.0),
 ]
 

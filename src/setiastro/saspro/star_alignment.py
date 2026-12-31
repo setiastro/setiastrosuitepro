@@ -279,6 +279,8 @@ import os as _os
 import threading as _threading
 import ctypes as _ctypes
 import multiprocessing
+# The main process. In a spawned worker these are already "1": the package's
+# __init__ sets them before anything heavy loads (SASPRO_WORKER_THREADS_V1).
 N = str(max(1, min( (os.cpu_count() or 8), 32 )))
 os.environ.setdefault("OMP_NUM_THREADS", N)
 os.environ.setdefault("OPENBLAS_NUM_THREADS", N)
@@ -292,6 +294,7 @@ except Exception:
     pass
 
 from concurrent.futures import (
+    BrokenExecutor,
     ProcessPoolExecutor,
     ThreadPoolExecutor,
     as_completed,
@@ -4026,7 +4029,9 @@ def compute_affine_transform_astroalign_cropped(source_img, reference_img,
             else:
                 raise RuntimeError("Too few uniform points, falling back to images.")
 
-        except Exception:
+        except Exception as e:
+            if _is_memory_error(e):
+                raise              # the fallback needs more memory still
             # ---- fallback: original image-based AA ----
             try:
                 _seed_sep_rng()      # SASPRO_SEP_SEED_V1
@@ -4834,7 +4839,9 @@ def compute_similarity_transform_astroalign_cropped(source_img, reference_img,
                 )
             else:
                 raise RuntimeError("Too few uniform points, falling back to images.")
-        except Exception:
+        except Exception as e:
+            if _is_memory_error(e):
+                raise              # the fallback needs more memory still
             _seed_sep_rng()      # SASPRO_SEP_SEED_V1
             tform, (src_pts_s, tgt_pts_s) = astroalign.find_transform(
                 np.ascontiguousarray(source_img.astype(np.float32)),
@@ -5009,6 +5016,17 @@ def _scrub_for_detect(a):
     if clean:
         return g
     np.copyto(g, 0.0, where=~np.isfinite(g))
+    return g
+
+
+def _scrub_for_warp(img):
+    """Warp frame only (skip grayscale detection reduction): keep NaN, drop +/-inf."""
+    import numpy as np
+    g = _own_f32(img)
+    with np.errstate(invalid="ignore", over="ignore"):
+        clean = np.isfinite(float(g.sum()))
+    if not clean:
+        np.copyto(g, 0.0, where=np.isinf(g))
     return g
 
 
@@ -5199,6 +5217,30 @@ def _read_solve_proxy(frame_path, ds):
         return None
 
 
+# SASPRO_MEMORY_RETRY_V1
+# A worker that cannot get memory says nothing about its frame: with 32 workers
+# loaded at once the PC is full, with a few of them the same frame solves. Such
+# frames used to be dropped with one "Error:" line each and the run went on
+# (562 of 827 in Spec-Chum's stack, 2026-12-30). Both passes now set them aside
+# and run them once more, after the rest, on a few fresh workers. A pool that
+# broke counts as well: on Linux the system ends a worker that takes too much,
+# and that fails every frame still waiting.
+_NO_MEMORY = "no memory"        # _finalize_write_job's last field for such a frame
+
+
+def _is_memory_error(e) -> bool:
+    if isinstance(e, MemoryError):
+        return True
+    s = str(e).lower()
+    return any(w in s for w in ("unable to allocate", "failed to allocate", "out of memory",
+                                "insufficient memory", "cannot allocate memory", "paging file is too small"))
+
+
+def _retry_workers(procs: int) -> int:
+    """How many workers the second try gets: a quarter, four at most."""
+    return max(1, min(4, int(procs) // 4))
+
+
 def _solve_delta_job(args):
     """
     Worker: compute incremental affine/similarity delta for one frame against the ref preview.
@@ -5344,7 +5386,8 @@ def _solve_delta_job(args):
         # frame produced no rows at all and every published percentage was
         # finalize alone.
         # 4th element: True when the solve grid came from the proxy (counted
-        # for the pass summary). Error returns stay 3-tuples.
+        # for the pass summary). An error's 5th: True when the worker could
+        # not get memory (SASPRO_MEMORY_RETRY_V1).
         return (orig_path, np.asarray(T_new_full, np.float64).reshape(2, 3), None,
                 _proxy is not None)
 
@@ -5357,7 +5400,8 @@ def _solve_delta_job(args):
             return (args[0] if args else "<unknown>", None,
                     f"Normalized frame {base} cannot be rebuilt: {e}")
         return (args[0] if args else "<unknown>", None,
-                f"Astroalign failed for {base}: {e}")
+                f"Astroalign failed for {base}: {str(e) or type(e).__name__}",
+                False, _is_memory_error(e))
 
 
 
@@ -5470,6 +5514,19 @@ _ANTIRING_CEILING = False
 # Only for the lower limit alone: with `ceiling` the minimum itself stays,
 # as released. gpu_warp carries the same numbers.
 _ANTIRING_FLOOR_SIGMA = 3.0
+
+# SASPRO_ANTIRING_REAL_FLOOR_V1
+# 0.0 means no-data everywhere in SASpro. With the lower limit sitting under
+# the sky noise, a real sky pixel of a frame whose sky is only 2-3 sigma above
+# zero can come out of the warp below 0, and flooring it at exactly 0.0 made it
+# no-data: integration left it out (the sky of a stack came out up to 0.3 sigma
+# high) and AFN dropped every star with one such pixel in its outer ring (NH
+# Astro, 2026-12-30: 34 of 270 OIII frames had too few stars left; on Frank's
+# IC 410 OIII crop 83 of 800 stars were kept, 800 with this). A pixel whose
+# whole 3x3 bilinear neighbourhood holds data is real and is floored here
+# instead, the value AFN's own floor uses; beside a border or a gap 0.0 stays
+# 0.0, so the edge of a frame does not turn into near-black "sky".
+_ANTIRING_REAL_FLOOR = 1e-7
 # The noise is measured on pairs of pixels this many pixels apart on both
 # axes, about this many of them. A difference drops nebulosity and gradients,
 # which a spread about the frame's median would count as noise.
@@ -5732,6 +5789,7 @@ def _warp_antiring(warp_hi, warp_lo, star_sigma: float = 3.0,
         thr = _antiring_star_threshold(med, mad, star_sigma, core, _sf)
         mask = (ref > thr).astype(np.float32)
 
+    blended_clamped = False
     if mask.any():
         if ref_mask is None:
             # Only grow+feather an INTERNALLY-computed mask. A caller-supplied
@@ -5743,15 +5801,36 @@ def _warp_antiring(warp_hi, warp_lo, star_sigma: float = 3.0,
             if feather_px and feather_px > 0:
                 ksz = int(2 * round(feather_px) + 1)
                 mask = cv2.GaussianBlur(mask, (ksz, ksz), float(feather_px))
-        if lo.ndim == 3 and mask.ndim == 2:
-            mask = mask[..., None]
-        out = hi * (1.0 - mask) + lo * mask
+        try:
+            from setiastro.saspro.legacy.numba_utils import antiring_blend_clamp_f32
+            out = antiring_blend_clamp_f32(hi, lo, mask)
+            blended_clamped = True
+        except Exception as _e_ar:
+            if not getattr(_warp_antiring, "_nb_warned", False):
+                _warp_antiring._nb_warned = True
+                print(f"[antiring] Numba blend fallback to NumPy: {type(_e_ar).__name__}: {_e_ar}")
+            if lo.ndim == 3 and mask.ndim == 2:
+                mask = mask[..., None]
+            out = hi * (1.0 - mask) + lo * mask
     else:
         out = hi
 
     # ─── 3. FINAL ZERO FLOOR ──────────────────────────────────────────────
-    out = np.asarray(out, np.float32)
-    np.maximum(out, 0.0, out=out)
+    if blended_clamped:
+        # antiring_blend_clamp_f32 already clamped < 0.0 to 0.0 (preserving NaN),
+        # so out <= 0.0 selects the exact same pixels as before clamping.
+        low = out <= 0.0
+    else:
+        out = np.asarray(out, np.float32)
+        low = out <= 0.0          # a NaN is not
+        np.maximum(out, 0.0, out=out)
+    if low.any():
+        # real sky never becomes 0.0 (SASPRO_ANTIRING_REAL_FLOOR_V1)
+        try:
+            low &= (cv2.erode(lo, np.ones((3, 3), np.uint8)) > 0.0).reshape(low.shape)
+            out[low] = _ANTIRING_REAL_FLOOR
+        except Exception:
+            pass
     return out
 
 
@@ -6078,17 +6157,18 @@ def _finalize_write_job(args):
             img = img.astype(np.float32) / 255.0
 
         is_mono = (img.ndim == 2)
+        model = (align_model or "affine").lower()
+        if model in ("no_distortion", "nodistortion"):
+            model = "similarity"
+        need_detect = (model != "affine")
+
         # Keep satellite-trail NaN (no-data) in the frame we warp + save; scrub
-        # only +/-inf. Detection uses the filled src_gray_full, so star
-        # matching is unaffected. NaN blooms through the Lanczos warp (covering
-        # the ring halo) and is dropped by isfinite() at integration.
-        #
-        # Both frames now come out of one read. This was two full nan_to_num
-        # passes over the same 178 MB -- 1.39 s/frame, 19.7% of finalize --
-        # and on a finite frame neither of them changed a single value.
-        src_gray_full, img = _scrub_detect_and_warp(img)
-        # four full-frame passes over 187 MB: int scaling, the gray reduction,
-        # two nan_to_num and this copy. Cheap individually, not collectively.
+        # only +/-inf. Pure affine finalize needs neither src_gray_full nor ref2d.
+        if need_detect:
+            src_gray_full, img = _scrub_detect_and_warp(img)
+        else:
+            src_gray_full = None
+            img = _scrub_for_warp(img)
 
         # Colour channels (SASPRO_RGB_ALIGN_FRAMES_V1): where red and blue sit
         # against green on THIS frame (atmospheric dispersion changes all
@@ -6142,16 +6222,15 @@ def _finalize_write_job(args):
         satmask_src = None
         Href, Wref = ref_shape
 
-        # 2) load reference (full-res) via memmap
-        ref2d = np.load(ref_npy_path, mmap_mode="r").astype(np.float32, copy=False)
-        if ref2d.shape[:2] != (Href, Wref):
-            return (orig_path, "", f"⚠️ Ref shape mismatch for {os.path.basename(orig_path)}", False, None)
+        # 2) load reference (full-res) via memmap only when solving non-affine
+        if need_detect:
+            ref2d = np.load(ref_npy_path, mmap_mode="r").astype(np.float32, copy=False)
+            if ref2d.shape[:2] != (Href, Wref):
+                return (orig_path, "", f"⚠️ Ref shape mismatch for {os.path.basename(orig_path)}", False, None)
+        else:
+            ref2d = None
 
         base = os.path.basename(orig_path)
-
-        model = (align_model or "affine").lower()
-        if model in ("no_distortion", "nodistortion"):
-            model = "similarity"
 
         # Base (accumulated) affine from refinement
         A_prev = np.asarray(affine_2x3, np.float64).reshape(2, 3)
@@ -6383,11 +6462,14 @@ def _finalize_write_job(args):
         # A measured colour shift: each channel warped with its own copy of the
         # transform, stacked back. One call of _warp_antiring still sees all
         # three channels, so its star mask is shared as described above.
+        _rgb_planes = [None, None]       # the frame last split, and its planes
         def _per_channel(ch, warp_one):
             if _rgb_s is None or ch.ndim != 3 or ch.shape[2] != 3:
                 return None
-            return np.dstack([warp_one(np.ascontiguousarray(ch[..., c]), _rgb_s[c])
-                              for c in range(3)])
+            # Split once and reuse contiguous planes across both Lanczos and bilinear warps.
+            if _rgb_planes[0] is not ch:
+                _rgb_planes[:] = ch, [np.ascontiguousarray(ch[..., c]) for c in range(3)]
+            return np.dstack([warp_one(_rgb_planes[1][c], _rgb_s[c]) for c in range(3)])
 
         if kind in ("affine", "similarity"):
             A = np.asarray(X, np.float64).reshape(2, 3)
@@ -6596,10 +6678,11 @@ def _finalize_write_job(args):
         return (orig_path, out_path, msg, True, drizzle_tuple)
 
     except Exception as e:
+        why = _NO_MEMORY if _is_memory_error(e) else None      # SASPRO_MEMORY_RETRY_V1
+        msg = f"⚠️ Finalize error {os.path.basename(orig_path)}: {str(e) or type(e).__name__}"
         if debug_lines:
-            pre = "\n".join(debug_lines)
-            return (orig_path, "", f"{pre}\n⚠️ Finalize error {os.path.basename(orig_path)}: {e}", False, None)
-        return (orig_path, "", f"⚠️ Finalize error {os.path.basename(orig_path)}: {e}", False, None)
+            msg = "\n".join(debug_lines) + "\n" + msg
+        return (orig_path, "", msg, False, why)
 
 class StarRegistrationWorker(QRunnable):
     def __init__(self, file_path, original_file, current_transform,
@@ -7133,6 +7216,8 @@ def _detect_stars_uniform(img32: np.ndarray,
 
     bkg = sep.Background(img32, bw=64, bh=64, mask=mask)                    # <- mask
     thresh = float(det_sigma) * float(bkg.globalrms)
+    from setiastro.saspro.sep_tiled import fit_pixstack_in_worker
+    fit_pixstack_in_worker(sep, img32.size)
     objs = sep.extract(img32 - bkg.back(), thresh, minarea=int(minarea),
                        mask=mask, segmentation_map=False)                   # <- mask
     if objs is None or len(objs) == 0:
@@ -7676,6 +7761,8 @@ class StarRegistrationThread(QThread):
 
             self._done = 0
             self._total = (N * P) + N   # <-- IMPORTANT: include finalize
+            self._solve_procs_cap = None        # SASPRO_MEMORY_RETRY_V1
+            self._frames_no_memory = set()
             # Point every worker at one directory, the same way this thread
             # already hands them SASPRO_FINALIZE_CV2_THREADS. The refinement
             # workers have no output directory of their own, and asking the
@@ -7720,12 +7807,22 @@ class StarRegistrationThread(QThread):
             # A frame counts only once finalize wrote its aligned output; until
             # then its entry still points at its own input.
             aligned_count = 0
+            no_memory = 0
             for f in self.original_files:
                 k = os.path.normpath(f)
                 cur = self.file_key_to_current_path.get(k, k)
                 if os.path.normpath(cur) != k and os.path.exists(cur):
                     aligned_count += 1
+                elif k in self._frames_no_memory:
+                    no_memory += 1
             summary = f"Registration complete. Valid frames: {aligned_count}/{total_count}."
+            if no_memory:
+                self.progress_update.emit(
+                    f"⚠️ {no_memory} frame(s) are missing because the workers ran out of memory or were "
+                    f"stopped by the system, on the second try as well. Close other programs, or set "
+                    f"fewer alignment workers in the Stacking Settings, and register again."
+                )
+                summary += f" {no_memory} lost to memory or stopped workers."
             self.registration_complete.emit(True, summary)
 
         except Exception as e:
@@ -7830,6 +7927,10 @@ class StarRegistrationThread(QThread):
                 procs = max(2, int(_want))
         except Exception:
             pass
+        # An earlier pass ran out of memory with this many: half of them.
+        _cap = getattr(self, "_solve_procs_cap", None)
+        if _cap and _cap < procs:
+            procs = _cap
         self.progress_update.emit(f"Using {procs} processes for stellar alignment (refine={refine_model}).")
 
         timeout_sec = _stall_timeout_sec(self.align_prefs.get("timeout_per_job_sec", 300))
@@ -7875,12 +7976,33 @@ class StarRegistrationThread(QThread):
 
             last_completion = time.monotonic()
             _stall_retried = False
-            while pending:
+            _set_aside, _mem_retried = [], False      # SASPRO_MEMORY_RETRY_V1
+            while pending or _set_aside:
                 if self._is_cancelled():
                     self.progress_update.emit("⏹ Cancelling alignment — stopping at next frame boundary…")
                     for f in pending:
                         f.cancel()
                     break
+                if not pending:
+                    # Every other frame is through. The full pool goes first:
+                    # its workers hold the memory these frames could not get.
+                    _mem_retried = _pool_suspect = True
+                    self._solve_procs_cap = max(2, procs // 2)
+                    redo, _set_aside = _set_aside, []
+                    few = _retry_workers(procs)
+                    self.progress_update.emit(
+                        f"⚠️ {len(redo)} frame(s) could not be aligned because the workers ran out of "
+                        f"memory or were stopped. Trying them once more with {few} worker(s)…"
+                    )
+                    self._drop_solve_pool(kill=True)
+                    executor = self._solve_pool(few)
+                    fut_info, fut_job = {}, {}
+                    for j in redo:
+                        f = executor.submit(_solve_delta_job, j)
+                        fut_info[f] = j[0]
+                        fut_job[f] = j
+                        pending.add(f)
+                    last_completion = time.monotonic()
                 done, pending = wait(pending, timeout=0.5, return_when=FIRST_COMPLETED)
 
                 if not done:
@@ -7931,16 +8053,17 @@ class StarRegistrationThread(QThread):
                                 self.alignment_matrices[k_stuck] = None
                             self._increment_progress()
                         pending = set()
-                        break
                     continue
 
                 last_completion = time.monotonic()
                 for fut in done:
                     returned_path = fut_info.pop(fut, "<unknown>")
-                    fut_job.pop(fut, None)
+                    _job = fut_job.pop(fut, None)
+                    _no_memory = False
                     try:
                         _res = fut.result()
                         curr_path_r, T_new, err = _res[:3]
+                        _no_memory = len(_res) > 4 and bool(_res[4])
                         # SASPRO_DS_PROXY_V1: solved from the proxy, no full read
                         if len(_res) > 3 and _res[3] and not err:
                             _n_from_proxy += 1
@@ -7948,7 +8071,14 @@ class StarRegistrationThread(QThread):
                         # _solve_delta_job returns its own errors, so a raise
                         # here is a dead or broken worker: drop the pool.
                         _pool_suspect = True
+                        _no_memory = isinstance(e, BrokenExecutor) or _is_memory_error(e)
                         curr_path_r, T_new, err = (returned_path or "<unknown>", None, f"Worker crashed: {e}")
+
+                    if err and _no_memory:
+                        if not _mem_retried and _job is not None:
+                            _set_aside.append(_job)
+                            continue
+                        self._frames_no_memory.add(os.path.normpath(str(returned_path)))
 
                     curr_norm = os.path.normpath(curr_path_r)
                     k_orig = rev_current_to_orig.get(curr_norm, curr_norm)
@@ -8278,14 +8408,16 @@ class StarRegistrationThread(QThread):
         stall_timeout = _stall_timeout_sec(self.align_prefs.get("timeout_per_job_sec", 300))
         ex = _make_executor(finalize_workers)
         try:
-            fut_info, pending = {}, set()
+            fut_info, fut_job, pending = {}, {}, set()
             for j in jobs:
                 f = ex.submit(_finalize_write_job, j)
                 fut_info[f] = j[0]
+                fut_job[f] = j
                 pending.add(f)
 
             last_completion = _time.monotonic()
-            while pending:
+            _set_aside, _mem_retried = [], False      # SASPRO_MEMORY_RETRY_V1
+            while pending or _set_aside:
                 if self._is_cancelled():
                     self.progress_update.emit(
                         "⏹ Cancelling finalize — stopping at next frame boundary…"
@@ -8293,6 +8425,23 @@ class StarRegistrationThread(QThread):
                     for f in pending:
                         f.cancel()
                     break
+                if not pending:
+                    _mem_retried = True
+                    redo, _set_aside = _set_aside, []
+                    few = _retry_workers(finalize_workers)
+                    self.progress_update.emit(
+                        f"⚠️ {len(redo)} aligned frame(s) could not be written because the workers ran out "
+                        f"of memory or were stopped. Trying them once more with {few} worker(s)…"
+                    )
+                    ex.shutdown(wait=False, cancel_futures=True)
+                    os.environ["SASPRO_FINALIZE_CV2_THREADS"] = str(max(1, (os.cpu_count() or 8) // few))
+                    ex = _make_executor(few)
+                    for j in redo:
+                        f = ex.submit(_finalize_write_job, j)
+                        fut_info[f] = j[0]
+                        fut_job[f] = j
+                        pending.add(f)
+                    last_completion = _time.monotonic()
 
                 done, pending = wait(pending, timeout=0.5, return_when=FIRST_COMPLETED)
 
@@ -8317,17 +8466,27 @@ class StarRegistrationThread(QThread):
                                 )
                             self._increment_progress()   # keep the bar able to reach total
                         pending = set()
-                        break
                     continue
 
                 last_completion = _time.monotonic()
                 for fut in done:
+                    _job = fut_job.pop(fut, None)
                     try:
                         orig_path, out_path, msg, success, drizzle = fut.result()
+                        _no_memory = (not success) and drizzle == _NO_MEMORY
                     except Exception as e:
-                        self.progress_update.emit(f"⚠️ Finalize worker crashed: {e}")
-                        self._increment_progress()
-                        continue
+                        orig_path, out_path, success, drizzle = str(fut_info.get(fut, "")), "", False, None
+                        msg = f"⚠️ Finalize worker crashed on {os.path.basename(orig_path)}: {e}"
+                        _no_memory = isinstance(e, BrokenExecutor) or _is_memory_error(e)
+                        if _mem_retried or not _no_memory:
+                            # As for a stalled frame above: nothing was written.
+                            self.alignment_matrices[os.path.normpath(orig_path)] = None
+
+                    if _no_memory:
+                        if not _mem_retried and _job is not None:
+                            _set_aside.append(_job)
+                            continue
+                        self._frames_no_memory.add(os.path.normpath(orig_path))
 
                     if msg:
                         for line in (msg.splitlines() or [msg]):

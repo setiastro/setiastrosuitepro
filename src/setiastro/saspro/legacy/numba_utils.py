@@ -4977,6 +4977,137 @@ def _res_guard(res, scale):
     return m * scale + 2.0
 
 
+@njit
+def _invert_3x3_f64(M, H, W):
+    """Invert a 3x3 float32 projective matrix in float64 and verify no horizon
+    crosses the input image corners."""
+    m00 = np.float64(M[0, 0]); m01 = np.float64(M[0, 1]); m02 = np.float64(M[0, 2])
+    m10 = np.float64(M[1, 0]); m11 = np.float64(M[1, 1]); m12 = np.float64(M[1, 2])
+    m20 = np.float64(M[2, 0]); m21 = np.float64(M[2, 1]); m22 = np.float64(M[2, 2])
+
+    inv = np.empty((3, 3), dtype=np.float64)
+    c00 = m11 * m22 - m12 * m21
+    c01 = m12 * m20 - m10 * m22
+    c02 = m10 * m21 - m11 * m20
+    det = m00 * c00 + m01 * c01 + m02 * c02
+    norm2 = (m00 * m00 + m01 * m01 + m02 * m02
+             + m10 * m10 + m11 * m11 + m12 * m12
+             + m20 * m20 + m21 * m21 + m22 * m22)
+    scale3 = norm2 * math.sqrt(norm2) if (math.isfinite(norm2) and norm2 > 0.0) else 0.0
+    if not math.isfinite(det) or scale3 <= 0.0 or abs(det) <= 1e-12 * scale3:
+        return False, inv
+
+    # Ensure the forward projective denominator does not change sign on [0,W]x[0,H].
+    w0 = m22
+    w1 = m20 * W + m22
+    w2 = m21 * H + m22
+    w3 = m20 * W + m21 * H + m22
+    if (not math.isfinite(w0) or not math.isfinite(w1)
+            or not math.isfinite(w2) or not math.isfinite(w3)):
+        return False, inv
+    if abs(w0) <= 1e-6 or abs(w1) <= 1e-6 or abs(w2) <= 1e-6 or abs(w3) <= 1e-6:
+        return False, inv
+    pos = w0 > 0.0
+    if (w1 > 0.0) != pos or (w2 > 0.0) != pos or (w3 > 0.0) != pos:
+        return False, inv
+
+    inv_det = 1.0 / det
+    inv[0, 0] = c00 * inv_det
+    inv[0, 1] = (m02 * m21 - m01 * m22) * inv_det
+    inv[0, 2] = (m01 * m12 - m02 * m11) * inv_det
+    inv[1, 0] = c01 * inv_det
+    inv[1, 1] = (m00 * m22 - m02 * m20) * inv_det
+    inv[1, 2] = (m02 * m10 - m00 * m12) * inv_det
+    inv[2, 0] = c02 * inv_det
+    inv[2, 1] = (m01 * m20 - m00 * m21) * inv_det
+    inv[2, 2] = (m00 * m11 - m01 * m10) * inv_det
+    return True, inv
+
+
+@njit
+def _band_input_row_range(M_inv, inv_ok, outW, yb0, yb1, guard, drizzle_factor, H):
+    """Conservative input row slice [y_start, y_end) covering output band
+    [yb0, yb1) padded by `guard` output pixels. Falls back to [0, H) if the
+    homography is singular or a horizon crosses the band corners."""
+    if not inv_ok or drizzle_factor <= 0.0:
+        return 0, H
+
+    inv_df = 1.0 / drizzle_factor
+    px0 = -guard * inv_df
+    px1 = (outW + guard) * inv_df
+    py0 = (yb0 - guard) * inv_df
+    py1 = (yb1 + guard) * inv_df
+
+    y_lo = 1e300
+    y_hi = -1e300
+    sign = 0
+    for k in range(4):
+        px = px0 if (k & 1) == 0 else px1
+        py = py0 if (k & 2) == 0 else py1
+        ww = M_inv[2, 0] * px + M_inv[2, 1] * py + M_inv[2, 2]
+        if not math.isfinite(ww) or abs(ww) <= 1e-6:
+            return 0, H
+        s = 1 if ww > 0.0 else -1
+        if k == 0:
+            sign = s
+        elif s != sign:
+            return 0, H
+        yi = (M_inv[1, 0] * px + M_inv[1, 1] * py + M_inv[1, 2]) / ww
+        if not math.isfinite(yi):
+            return 0, H
+        if yi < y_lo:
+            y_lo = yi
+        if yi > y_hi:
+            y_hi = yi
+
+    # Clamp in float64 before int conversion to avoid int64 overflow on huge values.
+    hf = np.float64(H)
+    if y_hi < -2.0 or y_lo > hf + 2.0:
+        return 0, 0
+    y_lo_c = y_lo if y_lo > 0.0 else 0.0
+    y_hi_c = y_hi if y_hi < hf else hf
+    ys = int(math.floor(y_lo_c)) - 2
+    ye = int(math.ceil(y_hi_c)) + 3
+    if ys < 0:
+        ys = 0
+    if ye > H:
+        ye = H
+    return ys, ye
+
+
+@njit(fastmath=True)
+def _affine_row_x_range(m10, m11, m12, y, lo_b, hi_b, inv_m10, W):
+    """Conservative input x slice [x_start, x_end) on row `y` for an affine
+    transform whose output y lies in [lo_b, hi_b] (in pre-scale pixels)."""
+    off = m11 * y + m12
+    lo_t = lo_b - off
+    hi_t = hi_b - off
+    if inv_m10 == 0.0:
+        if lo_t > 0.0 or hi_t < 0.0:
+            return 0, 0
+        return 0, W
+    t0 = lo_t * inv_m10
+    t1 = hi_t * inv_m10
+    if t0 > t1:
+        tmp = t0
+        t0 = t1
+        t1 = tmp
+    if not math.isfinite(t0) or not math.isfinite(t1):
+        return 0, W
+    wf = np.float64(W)
+    if t1 < -2.0 or t0 > wf + 2.0:
+        return 0, 0
+    t0_c = t0 if t0 > 0.0 else 0.0
+    t1_c = t1 if t1 < wf else wf
+    xs = int(math.floor(t0_c)) - 1
+    xe = int(math.ceil(t1_c)) + 2
+    if xs < 0:
+        xs = 0
+    if xe > W:
+        xe = W
+    return xs, xe
+
+
 @njit(parallel=True, fastmath=True, cache=True)
 def _drizzle_deposit_kernel_mono_proj_nb(
     img_data, transform, drizzle_buffer, coverage_buffer,
@@ -5000,6 +5131,10 @@ def _drizzle_deposit_kernel_mono_proj_nb(
     for a in range(3):
         for b in range(3):
             M[a, b] = transform[a, b]
+    is_affine = (M[2, 0] == 0.0 and M[2, 1] == 0.0 and M[2, 2] == 1.0)
+    m10 = float(M[1, 0]); m11 = float(M[1, 1]); m12 = float(M[1, 2])
+    inv_m10 = (1.0 / m10) if abs(m10) > 1e-12 else 0.0
+    inv_ok, M_inv = _invert_3x3_f64(M, H, W)
 
     radius = 0.5 * drop_shrink * drizzle_factor
     # never let the quad collapse: at drop shrink 0 this degenerates to a
@@ -5027,6 +5162,7 @@ def _drizzle_deposit_kernel_mono_proj_nb(
     # footprint is at most tile_side rows tall (the scratch tile holds
     # it) and contains its centre, so it cannot reach further than this.
     band_guard = 2.0 * rmax + 2.0
+    band_row_guard = (rmax + res_guard + 2.0) if has_res else (band_guard + 2.0)
 
     if n_bands < 1:
         n_bands = 1
@@ -5040,13 +5176,35 @@ def _drizzle_deposit_kernel_mono_proj_nb(
         if yb0 >= yb1:
             continue
 
+        y_start, y_end = _band_input_row_range(
+            M_inv, inv_ok, outW, yb0, yb1, band_row_guard, drizzle_factor, H
+        )
+        if y_start >= y_end:
+            continue
+
+        use_aff_x = is_affine and drizzle_factor > 0.0
+        lo_b = (yb0 - band_row_guard) / drizzle_factor if use_aff_x else 0.0
+        hi_b = (yb1 + band_row_guard) / drizzle_factor if use_aff_x else 0.0
+
         # one scratch tile per band (not per pixel)
         scratch = np.empty((tile_side, tile_side), dtype=np.float32)
+        g_ex = np.empty(tile_side, dtype=np.float64)
+        g_cx2 = np.empty(tile_side, dtype=np.float64)
         qxs = np.empty(4, dtype=np.float64)
         qys = np.empty(4, dtype=np.float64)
 
-        for y in range(H):
-            for x in range(W):
+        for y in range(y_start, y_end):
+            if use_aff_x:
+                x_start, x_end = _affine_row_x_range(
+                    m10, m11, m12, float(y), lo_b, hi_b, inv_m10, W
+                )
+                if x_start >= x_end:
+                    continue
+            else:
+                x_start = 0
+                x_end = W
+
+            for x in range(x_start, x_end):
                 val = img_data[y, x]
                 if val == 0.0:
                     continue
@@ -5055,19 +5213,13 @@ def _drizzle_deposit_kernel_mono_proj_nb(
                 Xo = Px * drizzle_factor
                 Yo = Py * drizzle_factor
                 if has_res:
-                    # Every band walks every input pixel, so the lookup is
-                    # only paid for the pixels that can reach this band.
+                    # Only pay the residual lookup for pixels that can reach this band.
                     if Yo + rmax + res_guard < yb0 or Yo - rmax - res_guard >= yb1:
                         continue
                     sx, sy = _res_shift(res, res_inv_cell, x, y)
                     Xo += sx * drizzle_factor
                     Yo += sy * drizzle_factor
                 elif Yo + band_guard < yb0 or Yo - band_guard >= yb1:
-                    # Same early exit for the plain path. It only skips
-                    # pixels the band test further down would skip too,
-                    # so the output does not change by a bit; what it
-                    # saves is the footprint of every pixel in every
-                    # band but its own (2.6x on a 61 MP frame).
                     continue
 
                 if rmax <= 0:
@@ -5105,10 +5257,18 @@ def _drizzle_deposit_kernel_mono_proj_nb(
                 if Ht <= 0 or Wt <= 0:
                     continue
 
-                tile = scratch[:Ht, :Wt]
+                if Ht <= tile_side and Wt <= tile_side:
+                    tile = scratch[:Ht, :Wt]
+                else:
+                    # Projective magnification can exceed the affine scratch estimate.
+                    tile = np.empty((Ht, Wt), dtype=np.float32)
                 if kernel_code == 3:
                     sum_w, cnt = _drizzle_quad_weights_preallocated(
                         qxs, qys, min_x, max_x, min_y, max_y, tile
+                    )
+                elif kernel_code == 2:
+                    sum_w, cnt = _drizzle_gauss_weights_preallocated(
+                        Xo, Yo, min_x, max_x, min_y, max_y, sigma_out, tile, g_ex, g_cx2
                     )
                 else:
                     sum_w, cnt = _drizzle_kernel_weights_preallocated(
@@ -5187,6 +5347,10 @@ def _drizzle_deposit_color_kernel_proj_nb(
     for a in range(3):
         for b in range(3):
             M[a, b] = transform[a, b]
+    is_affine = (M[2, 0] == 0.0 and M[2, 1] == 0.0 and M[2, 2] == 1.0)
+    m10 = float(M[1, 0]); m11 = float(M[1, 1]); m12 = float(M[1, 2])
+    inv_m10 = (1.0 / m10) if abs(m10) > 1e-12 else 0.0
+    inv_ok, M_inv = _invert_3x3_f64(M, H, W)
 
     radius = 0.5 * drop_shrink * drizzle_factor
     # never let the quad collapse: at drop shrink 0 this degenerates to a
@@ -5214,6 +5378,7 @@ def _drizzle_deposit_color_kernel_proj_nb(
     # footprint is at most tile_side rows tall (the scratch tile holds
     # it) and contains its centre, so it cannot reach further than this.
     band_guard = 2.0 * rmax + 2.0
+    band_row_guard = (rmax + res_guard + 2.0) if has_res else (band_guard + 2.0)
 
     if n_bands < 1:
         n_bands = 1
@@ -5227,12 +5392,34 @@ def _drizzle_deposit_color_kernel_proj_nb(
         if yb0 >= yb1:
             continue
 
+        y_start, y_end = _band_input_row_range(
+            M_inv, inv_ok, outW, yb0, yb1, band_row_guard, drizzle_factor, H
+        )
+        if y_start >= y_end:
+            continue
+
+        use_aff_x = is_affine and drizzle_factor > 0.0
+        lo_b = (yb0 - band_row_guard) / drizzle_factor if use_aff_x else 0.0
+        hi_b = (yb1 + band_row_guard) / drizzle_factor if use_aff_x else 0.0
+
         scratch = np.empty((tile_side, tile_side), dtype=np.float32)
+        g_ex = np.empty(tile_side, dtype=np.float64)
+        g_cx2 = np.empty(tile_side, dtype=np.float64)
         qxs = np.empty(4, dtype=np.float64)
         qys = np.empty(4, dtype=np.float64)
 
-        for y in range(H):
-            for x in range(W):
+        for y in range(y_start, y_end):
+            if use_aff_x:
+                x_start, x_end = _affine_row_x_range(
+                    m10, m11, m12, float(y), lo_b, hi_b, inv_m10, W
+                )
+                if x_start >= x_end:
+                    continue
+            else:
+                x_start = 0
+                x_end = W
+
+            for x in range(x_start, x_end):
                 nz = False
                 for cc in range(C):
                     if img_data[y, x, cc] != 0.0:
@@ -5244,19 +5431,13 @@ def _drizzle_deposit_color_kernel_proj_nb(
                 Xo = Px * drizzle_factor
                 Yo = Py * drizzle_factor
                 if has_res:
-                    # Every band walks every input pixel, so the lookup is
-                    # only paid for the pixels that can reach this band.
+                    # Only pay the residual lookup for pixels that can reach this band.
                     if Yo + rmax + res_guard < yb0 or Yo - rmax - res_guard >= yb1:
                         continue
                     sx, sy = _res_shift(res, res_inv_cell, x, y)
                     Xo += sx * drizzle_factor
                     Yo += sy * drizzle_factor
                 elif Yo + band_guard < yb0 or Yo - band_guard >= yb1:
-                    # Same early exit for the plain path. It only skips
-                    # pixels the band test further down would skip too,
-                    # so the output does not change by a bit; what it
-                    # saves is the footprint of every pixel in every
-                    # band but its own (2.6x on a 61 MP frame).
                     continue
 
                 if rmax <= 0:
@@ -5296,10 +5477,18 @@ def _drizzle_deposit_color_kernel_proj_nb(
                 if Ht <= 0 or Wt <= 0:
                     continue
 
-                tile = scratch[:Ht, :Wt]
+                if Ht <= tile_side and Wt <= tile_side:
+                    tile = scratch[:Ht, :Wt]
+                else:
+                    # Projective magnification can exceed the affine scratch estimate.
+                    tile = np.empty((Ht, Wt), dtype=np.float32)
                 if kernel_code == 3:
                     sum_w, cnt = _drizzle_quad_weights_preallocated(
                         qxs, qys, min_x, max_x, min_y, max_y, tile
+                    )
+                elif kernel_code == 2:
+                    sum_w, cnt = _drizzle_gauss_weights_preallocated(
+                        Xo, Yo, min_x, max_x, min_y, max_y, sigma_out, tile, g_ex, g_cx2
                     )
                 else:
                     sum_w, cnt = _drizzle_kernel_weights_preallocated(
@@ -5773,6 +5962,48 @@ def _drizzle_quad_weights_preallocated(qx, qy, min_x, max_x, min_y, max_y,
 
 
 @njit(fastmath=True)
+def _drizzle_gauss_weights_preallocated(
+    Xo: float, Yo: float,
+    min_x: int, max_x: int, min_y: int, max_y: int,
+    sigma_out: float,
+    weights_out,
+    ex,
+    cx2,
+):
+    """Separable Gaussian drizzle weights using caller-provided 1D scratch
+    arrays (H + W exp() calls instead of H * W)."""
+    H = max_y - min_y + 1
+    W = max_x - min_x + 1
+    inv2s2 = 1.0 / (2.0 * sigma_out * sigma_out)
+    for i in range(W):
+        cx = (min_x + i + 0.5) - Xo
+        d = cx * cx * inv2s2
+        cx2[i] = d
+        ex[i] = math.exp(-d) if d <= 9.0 else 0.0
+
+    sum_w = 0.0
+    cnt = 0
+    for j in range(H):
+        cy = (min_y + j + 0.5) - Yo
+        dy = cy * cy * inv2s2
+        if dy > 9.0:
+            for i in range(W):
+                weights_out[j, i] = 0.0
+            continue
+        ey = math.exp(-dy)
+        for i in range(W):
+            if cx2[i] + dy <= 9.0:
+                w = ey * ex[i]
+                weights_out[j, i] = w
+                sum_w += w
+                if w > 0.0:
+                    cnt += 1
+            else:
+                weights_out[j, i] = 0.0
+    return sum_w, cnt
+
+
+@njit(fastmath=True)
 def _drizzle_kernel_weights_preallocated(
     kernel_code: int, Xo: float, Yo: float,
     min_x: int, max_x: int, min_y: int, max_y: int,
@@ -5783,40 +6014,53 @@ def _drizzle_kernel_weights_preallocated(
     drop (sub-pixel aware, flux-conserving); 1 = hard disk; 2 = gaussian."""
     H = max_y - min_y + 1
     W = max_x - min_x + 1
-    r2_limit = sigma_out * sigma_out
-
-    rad = sigma_out
-    drop_lx = Xo - rad
-    drop_hx = Xo + rad
-    drop_ly = Yo - rad
-    drop_hy = Yo + rad
-
     sum_w = 0.0
     cnt = 0
-    for j in range(H):
-        oy = min_y + j
-        cy = (oy + 0.5) - Yo
-        ovy = min(oy + 1.0, drop_hy) - max(float(oy), drop_ly)
-        for i in range(W):
-            ox = min_x + i
-            cx = (ox + 0.5) - Xo
-            w = 0.0
-            if kernel_code == 0:
+
+    if kernel_code == 0:
+        drop_lx = Xo - sigma_out
+        drop_hx = Xo + sigma_out
+        drop_ly = Yo - sigma_out
+        drop_hy = Yo + sigma_out
+        for j in range(H):
+            oy = min_y + j
+            ovy = min(oy + 1.0, drop_hy) - max(float(oy), drop_ly)
+            if ovy <= 0.0:
+                for i in range(W):
+                    weights_out[j, i] = 0.0
+                continue
+            for i in range(W):
+                ox = min_x + i
                 ovx = min(ox + 1.0, drop_hx) - max(float(ox), drop_lx)
-                if ovx > 0.0 and ovy > 0.0:
+                if ovx > 0.0:
                     w = ovx * ovy
-            elif kernel_code == 1:
-                if (cx*cx + cy*cy) <= r2_limit:
-                    w = 1.0
-            else:
-                z = (cx*cx + cy*cy) / (2.0 * sigma_out * sigma_out)
-                if z <= 9.0:
-                    w = math.exp(-z)
-            weights_out[j, i] = w
-            sum_w += w
-            if w > 0.0:
-                cnt += 1
-    return sum_w, cnt
+                    weights_out[j, i] = w
+                    sum_w += w
+                    cnt += 1
+                else:
+                    weights_out[j, i] = 0.0
+        return sum_w, cnt
+
+    if kernel_code == 1:
+        r2_limit = sigma_out * sigma_out
+        for j in range(H):
+            cy = (min_y + j + 0.5) - Yo
+            cy2 = cy * cy
+            for i in range(W):
+                cx = (min_x + i + 0.5) - Xo
+                if cx * cx + cy2 <= r2_limit:
+                    weights_out[j, i] = 1.0
+                    sum_w += 1.0
+                    cnt += 1
+                else:
+                    weights_out[j, i] = 0.0
+        return sum_w, cnt
+
+    ex = np.empty(W, dtype=np.float64)
+    cx2 = np.empty(W, dtype=np.float64)
+    return _drizzle_gauss_weights_preallocated(
+        Xo, Yo, min_x, max_x, min_y, max_y, sigma_out, weights_out, ex, cx2
+    )
 
  
 @njit(fastmath=True)
@@ -6212,3 +6456,285 @@ def gradient_descent_to_dim_spot_numba(gray_small, start_x, start_y, patch_size)
         cx, cy = best_x, best_y
         
     return cx, cy
+
+
+@njit(parallel=True, cache=True)
+def _esd_peel_sorted_nb(ts, w, valid, crit_by_n, max_out, max_bridge, n_bands):
+    """Fused per-pixel sorted ESD peel (matches torch_rejection._esd_peel_step
+    in float64 centered sums) with per-pixel early exit when n < 3 or
+    run > max_bridge."""
+    F = ts.shape[0]
+    P = ts.shape[1]
+    out = np.empty(P, dtype=np.float32)
+    rej = np.empty((F, P), dtype=np.bool_)
+    if n_bands < 1:
+        n_bands = 1
+    chunk = (P + n_bands - 1) // n_bands
+
+    for b in prange(n_bands):
+        p0 = b * chunk
+        p1 = p0 + chunk
+        if p1 > P:
+            p1 = P
+        if p0 >= p1:
+            continue
+
+        buf = np.empty(F, dtype=np.float32)
+        for p in range(p0, p1):
+            n0 = 0
+            sum_raw = 0.0
+            for f in range(F):
+                if valid[f, p]:
+                    v = ts[f, p]
+                    buf[n0] = v
+                    sum_raw += float(v)
+                    n0 += 1
+
+            if n0 == 0:
+                out[p] = np.float32(0.0)
+                for f in range(F):
+                    rej[f, p] = True
+                continue
+
+            # Center in float32 before explicit float64 moments, matching torch_rejection.py.
+            c = np.float32(sum_raw / np.float64(n0))
+            buf[:n0].sort()
+            med = buf[(n0 - 1) // 2]
+
+            keep_lo = 0
+            keep_hi = 0
+            if n0 >= 3:
+                S = np.float64(0.0)
+                Q = np.float64(0.0)
+                for k in range(n0):
+                    vc = np.float64(np.float32(buf[k] - c))
+                    S += vc
+                    Q += vc * vc
+
+                lo = 0
+                hi = n0 - 1
+                n = n0
+                cum_lo = 0
+                cum_hi = 0
+                run = 0
+                for _ in range(max_out):
+                    if n < 3 or run > max_bridge:
+                        break
+                    nf = np.float64(n)
+                    mean = S / nf
+                    a = np.float64(np.float32(buf[lo] - c))
+                    b_val = np.float64(np.float32(buf[hi] - c))
+                    da = abs(a - mean)
+                    db = abs(b_val - mean)
+                    if da >= db:
+                        take_lo = True
+                        dmax = da
+                        xc = a
+                    else:
+                        take_lo = False
+                        dmax = db
+                        xc = b_val
+
+                    ss_all = Q - S * S / nf
+                    if ss_all < 0.0:
+                        ss_all = 0.0
+                    n_loo = nf - 1.0
+                    ss_loo = ss_all - dmax * dmax * (nf / n_loo)
+                    if ss_loo < 0.0:
+                        ss_loo = 0.0
+                    std_loo = math.sqrt(ss_loo / (n_loo - 1.0))
+                    if std_loo < 1e-12:
+                        std_loo = 1e-12
+                    R = dmax * math.sqrt(nf / n_loo) / std_loo
+
+                    if R > crit_by_n[n]:
+                        run = 0
+                        if take_lo:
+                            cum_lo += 1
+                            lo += 1
+                        else:
+                            cum_hi += 1
+                            hi -= 1
+                        keep_lo = cum_lo
+                        keep_hi = cum_hi
+                    else:
+                        run += 1
+                        if take_lo:
+                            cum_lo += 1
+                            lo += 1
+                        else:
+                            cum_hi += 1
+                            hi -= 1
+
+                    S -= xc
+                    Q -= xc * xc
+                    n -= 1
+
+            v_low = buf[keep_lo]
+            v_high = buf[n0 - 1 - keep_hi]
+            num = 0.0
+            den = 0.0
+            for f in range(F):
+                if valid[f, p]:
+                    v = ts[f, p]
+                    if v >= v_low and v <= v_high:
+                        rej[f, p] = False
+                        wf = np.float64(w[f])
+                        num += np.float64(v) * wf
+                        den += wf
+                    else:
+                        rej[f, p] = True
+                else:
+                    rej[f, p] = True
+
+            out[p] = np.float32(num / den) if den > 1e-20 else med
+
+    return out, rej
+
+
+@njit(parallel=True, cache=True)
+def _esd_shallow_rejections_nb(ts, valid, crit, max_out, max_bridge, n_bands):
+    """The rejections of the unsorted ESD loop, one pixel at a time: every sum in
+    float32 and in frame order, as numpy's axis-0 sums and torch's loop do them.
+
+    Stacks under _ESD_PEEL_MIN_FRAMES frames take this and not the sorted peel
+    above. With three or four samples left, the leave-one-out scatter is mostly
+    rounding, and the peel's float64 sums decide some of those pixels the other
+    way; the GPU keeps the float32 loop there too, so the two still agree.
+    No fastmath: the order of the sums is the point. (SASPRO_ESD_SHALLOW_EXACT_V1)"""
+    F, P = ts.shape
+    rej = np.empty((F, P), dtype=np.bool_)
+    n_bands = max(1, n_bands)
+    chunk = (P + n_bands - 1) // n_bands
+    one = np.float32(1.0)
+    zero = np.float32(0.0)
+    tiny = np.float32(1e-12)
+    for b in prange(n_bands):
+        p1 = min(P, (b + 1) * chunk)
+        active = np.empty(F, dtype=np.bool_)
+        step = np.empty(F, dtype=np.int64)
+        for p in range(b * chunk, p1):
+            cnt = 0
+            for f in range(F):
+                active[f] = valid[f, p]
+                step[f] = -1
+                if active[f]:
+                    cnt += 1
+            jstar = -1
+            run = 0
+            for j in range(max_out):
+                if cnt < 3 or run > max_bridge:
+                    break           # no later step can pass: jstar is final
+                n = np.float32(cnt)
+                s = zero
+                for f in range(F):
+                    if active[f]:
+                        s = np.float32(s + ts[f, p])
+                mean = np.float32(s / n)
+                ss_all = zero
+                dmax = np.float32(-1.0)
+                idx = 0
+                for f in range(F):
+                    if active[f]:
+                        dv = np.float32(ts[f, p] - mean)
+                        ss_all = np.float32(ss_all + np.float32(dv * dv))
+                        a = np.float32(abs(dv))
+                        if a > dmax:
+                            dmax = a
+                            idx = f
+                # Leave-one-out identities: ss_loo = ss_all - dmax^2 * n/(n-1), and
+                # dmax*sqrt(n/(n-1))/s_loo is an exact t with n-2 degrees of freedom.
+                n_loo = np.float32(n - one)
+                ratio = np.float32(n / n_loo)
+                ss_loo = np.float32(ss_all - np.float32(np.float32(dmax * dmax) * ratio))
+                if ss_loo < zero:
+                    ss_loo = zero
+                dof = np.float32(n_loo - one)
+                if dof < one:
+                    dof = one
+                std = np.float32(np.sqrt(np.float32(ss_loo / dof)))
+                if std < tiny:
+                    std = tiny
+                R = np.float32(np.float32(dmax * np.float32(np.sqrt(ratio))) / std)
+                if R > crit[cnt]:
+                    jstar = j
+                    run = 0
+                else:
+                    run += 1
+                active[idx] = False
+                step[idx] = j
+                cnt -= 1
+            for f in range(F):
+                rej[f, p] = not (valid[f, p] and (step[f] < 0 or step[f] > jstar))
+    return rej
+
+
+def esd_shallow_rejections_nb(ts, valid, crit_by_n, max_out, max_bridge):
+    """(F, ...) rejections of a shallow stack; see _esd_shallow_rejections_nb."""
+    F = ts.shape[0]
+    with NUMBA_PARALLEL_LOCK:
+        rej = _esd_shallow_rejections_nb(
+            np.ascontiguousarray(ts.reshape(F, -1), dtype=np.float32),
+            np.ascontiguousarray(valid.reshape(F, -1), dtype=np.bool_),
+            np.ascontiguousarray(crit_by_n), int(max_out), int(max_bridge), get_num_threads())
+    return rej.reshape(ts.shape)
+
+
+def esd_clip_weighted_nb(ts, w, valid, crit_by_n, max_out, max_bridge):
+    """Wrapper reading thread count outside njit so cache=True stays enabled."""
+    F = ts.shape[0]
+    tail_shape = ts.shape[1:]
+    ts_2d = np.ascontiguousarray(ts.reshape(F, -1), dtype=np.float32)
+    valid_2d = np.ascontiguousarray(valid.reshape(F, -1), dtype=np.bool_)
+    w_1d = np.ascontiguousarray(w.reshape(F), dtype=np.float32)
+    crit_f64 = np.ascontiguousarray(crit_by_n, dtype=np.float64)
+    with NUMBA_PARALLEL_LOCK:
+        out_1d, rej_2d = _esd_peel_sorted_nb(
+            ts_2d, w_1d, valid_2d, crit_f64, int(max_out), int(max_bridge), get_num_threads()
+        )
+    return out_1d.reshape(tail_shape), rej_2d.reshape(ts.shape)
+
+
+@njit(cache=True)
+def _antiring_blend_clamp_2d_nb(hi, lo, mask):
+    """Fused hi * (1 - mask) + lo * mask with zero floor, IEEE NaN/Inf exact.
+    Kept serial so finalize worker processes do not oversubscribe CPU threads."""
+    H, W = hi.shape
+    out = np.empty((H, W), dtype=np.float32)
+    for y in range(H):
+        for x in range(W):
+            m = mask[y, x]
+            v = np.float32(hi[y, x] * (np.float32(1.0) - m) + lo[y, x] * m)
+            if v < np.float32(0.0):
+                v = np.float32(0.0)
+            out[y, x] = v
+    return out
+
+
+@njit(cache=True)
+def _antiring_blend_clamp_3d_nb(hi, lo, mask):
+    """Fused HWC anti-ring blend with 2D (H,W) or (H,W,1) mask and zero floor,
+    IEEE NaN/Inf exact. Kept serial to avoid worker oversubscription."""
+    H, W, C = hi.shape
+    out = np.empty((H, W, C), dtype=np.float32)
+    for y in range(H):
+        for x in range(W):
+            m = mask[y, x]
+            om = np.float32(1.0) - m
+            for c in range(C):
+                v = np.float32(hi[y, x, c] * om + lo[y, x, c] * m)
+                if v < np.float32(0.0):
+                    v = np.float32(0.0)
+                out[y, x, c] = v
+    return out
+
+
+def antiring_blend_clamp_f32(hi, lo, mask):
+    """Single-pass anti-ring blend + zero floor in float32 (IEEE NaN/Inf safe)."""
+    hi_f = np.ascontiguousarray(hi, dtype=np.float32)
+    lo_f = np.ascontiguousarray(lo, dtype=np.float32)
+    m2 = mask[..., 0] if (mask.ndim == 3 and mask.shape[2] == 1) else mask
+    m_f = np.ascontiguousarray(m2, dtype=np.float32)
+    if hi_f.ndim == 2:
+        return _antiring_blend_clamp_2d_nb(hi_f, lo_f, m_f)
+    return _antiring_blend_clamp_3d_nb(hi_f, lo_f, m_f)
