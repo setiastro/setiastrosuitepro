@@ -1487,8 +1487,8 @@ class CosmicClarityDialogPro(QDialog):
         _add_inline_slider(pl, 3, self.lbl_pl_amount, self.sld_pl_amount)
         self.sld_pl_amount.valueChanged.connect(
             lambda v: self.lbl_pl_amount.setText(self._pl_amount_text.format(v / 100)))
-        tip = self.tr("How much of the result is used: 1 = all of it, 0.5 = halfway between the "
-                      "image and the result.")
+        tip = self.tr("How strongly to sharpen: 1 = take out all of the blur, a lower amount = the "
+                      "network takes out less of it, 0 = no change.")
         self.lbl_pl_amount.setToolTip(tip)
         self.sld_pl_amount.setToolTip(tip)
         self.cmb_pl_blur.currentIndexChanged.connect(

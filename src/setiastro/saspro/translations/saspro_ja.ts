@@ -5351,6 +5351,86 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, sorted into your own categories</source>
       <translation>機能アイコンテーブル: ツール、ショートカット、スクリプト、バンドルのチップを 1 つのパネルにまとめ、自分のカテゴリに整理できます</translation>
     </message>
+    <message>
+      <source>Some undo steps could not be read back, so the project was not saved.</source>
+      <translation>一部の元に戻すステップを読み戻せなかったため、プロジェクトは保存されませんでした。</translation>
+    </message>
+    <message>
+      <source>Nothing has been written, and an earlier save under this name is unchanged.
+
+You can save the project without these steps. Your images are saved as they are now. In each image listed here, the undo steps older than the missing one are left out too, because undo could not get past the gap.</source>
+      <translation>何も書き込まれておらず、この名前で以前に保存したファイルは変わっていません。
+
+これらのステップを除いてプロジェクトを保存できます。画像は現在の状態で保存されます。ここに挙げた各画像では、欠けているステップより古い元に戻すステップも除かれます。元に戻す操作がその欠落を越えられないためです。</translation>
+    </message>
+    <message>
+      <source>... and {0} more</source>
+      <translation>... ほか {0} 件</translation>
+    </message>
+    <message>
+      <source>Save Without Them</source>
+      <translation>除いて保存</translation>
+    </message>
+    <message>
+      <source>The stored image of this step could not be read back, so nothing was changed.
+
+Other steps may still be there: open History Explorer to look at them and restore one.</source>
+      <translation>このステップの保存済み画像を読み戻せなかったため、何も変更していません。
+
+ほかのステップはまだ残っている可能性があります。履歴エクスプローラーを開いて確認し、いずれかを復元してください。</translation>
+    </message>
+    <message>
+      <source>There was not enough memory to keep the current image, so nothing was changed.
+
+Close some images and try again.</source>
+      <translation>現在の画像を保持するメモリが足りなかったため、何も変更していません。
+
+画像をいくつか閉じてから、もう一度お試しください。</translation>
+    </message>
+    <message>
+      <source>Folder: {0}</source>
+      <translation>フォルダ: {0}</translation>
+    </message>
+    <message>
+      <source>Free space there: {0} GB</source>
+      <translation>その場所の空き容量: {0} GB</translation>
+    </message>
+    <message>
+      <source>Reason: {0}</source>
+      <translation>理由: {0}</translation>
+    </message>
+    <message>
+      <source>Undo Storage</source>
+      <translation>元に戻す用の保存領域</translation>
+    </message>
+    <message>
+      <source>Undo steps use a lot of memory because they cannot be written to disk.</source>
+      <translation>元に戻すステップをディスクに書き込めないため、メモリを多く使用しています。</translation>
+    </message>
+    <message>
+      <source>Undo steps cannot be written to disk.</source>
+      <translation>元に戻すステップをディスクに書き込めません。</translation>
+    </message>
+    <message>
+      <source>Nothing is lost. The steps not on disk ({0}, {1} GB) are kept in memory, and memory use grows with every edit.</source>
+      <translation>失われたものはありません。ディスクにないステップ ({0} 件、{1} GB) はメモリに保持され、編集するたびにメモリの使用量が増えます。</translation>
+    </message>
+    <message>
+      <source>Free some space on that drive, then choose Try Again. Drop Older Steps keeps the last 5 undo steps of each open image. The folder can be changed in Preferences (needs a restart).</source>
+      <translation>そのドライブの空き容量を増やしてから「再試行」を選んでください。「古いステップを破棄」は、開いている各画像の最新 5 件の元に戻すステップを残します。フォルダは環境設定で変更できます (再起動が必要)。</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>再試行</translation>
+    </message>
+    <message>
+      <source>Drop Older Steps</source>
+      <translation>古いステップを破棄</translation>
+    </message>
+    <message>
+      <source>Keep Going</source>
+      <translation>続ける</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -15055,6 +15135,10 @@ Lite: 低速なコンピューター向けの、より小さく高速なモデ�
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>チャネルごとのモノクロ AI: R、G、B にモノクロモデルを使用 (3 パス、最も遅い)。ハイブリッド: モノクロモデルの明るさとカラーモデルの色 (2 パス、AI5 では 3 パス)。カラー AI のみ: カラーモデルを 1 回 (最速)。</translation>
     </message>
+    <message>
+      <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
+      <translation>シャープ化の強さ: 1 = ぼけをすべて取り除く、小さい値 = ネットワークが取り除くぼけが少なくなる、0 = 変化なし。</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -24622,6 +24706,38 @@ B シフト: dx={2}, dy={3}
       <translation>{0} を開けませんでした:
 {1}</translation>
     </message>
+    <message>
+      <source>EDGE (Edge-Detected Guided Estimator)
+• Find the same stars in both channels
+• Keep only outer-ring stars (ignore center)
+• Try homography first for corner CA
+• If homography fails → try affine
+• If that fails → fall back to astroalign</source>
+      <translation>EDGE (Edge-Detected Guided Estimator)
+• 両方のチャネルで同じ星を見つける
+• 外周リングの星のみを保持 (中心は無視)
+• 隅の色収差にはまずホモグラフィを試行
+• ホモグラフィが失敗 → アフィンを試行
+• それも失敗 → astroalign にフォールバック</translation>
+    </message>
+    <message>
+      <source>Standard homography from stars across the whole frame (good general-purpose choice).</source>
+      <translation>フレーム全体の星から求める標準のホモグラフィ (汎用的でよい選択)。</translation>
+    </message>
+    <message>
+      <source>Only matters when a frame has too few clean stars (under 40 pairs).
+EDGE then searches at σ = 100, 50, 20, 10, 5, 3 in turn until it finds enough.
+This is the lowest σ it may go to; a value below 3 adds one last step.</source>
+      <translation>フレームにきれいな星が少なすぎる (40 ペア未満) 場合にだけ関係します。
+その場合 EDGE は、十分な数が見つかるまで σ = 100、50、20、10、5、3 の順に探します。
+これは下げてよい最低の σ で、3 未満の値にすると最後のステップが 1 つ追加されます。</translation>
+    </message>
+    <message>
+      <source>Find EDGE's star pairs for red and blue against green without aligning:
+how many there are and how well one fit explains them.</source>
+      <translation>位置合わせはせずに、緑に対する赤と青の EDGE の星ペアを探します:
+ペアの数と、1 つのフィットでどれだけよく説明できるかを示します。</translation>
+    </message>
   </context>
   <context>
     <name>RGBCombinationDialogPro</name>
@@ -27414,6 +27530,30 @@ as in earlier versions.</source>
 スクロール中に設定の上を通過しても値は変わりません。
 ポインターが上にあるときは常に: ポインターの下にあるコントロールの値をホイールで変更します
 （以前のバージョンと同じ動作）。</translation>
+    </message>
+    <message>
+      <source>Fill empty star cores in ASDF (Roman) images</source>
+      <translation>ASDF (Roman) 画像の空の星の中心を埋める</translation>
+    </message>
+    <message>
+      <source>Roman Space Telescope mosaics have no data in the middle of saturated
+stars and at dead pixels, and each one shows as a black dot.
+
+When checked, opening an ASDF file fills every empty patch that is closed
+in by image data from the pixels around it (the PixelClip method). The
+empty area around the mosaic stays empty, and the header gets a HISTORY line.
+
+Stacking always reads the file as it is.
+Uncheck to open the file's pixels unchanged.</source>
+      <translation>Roman 宇宙望遠鏡のモザイクは、飽和した星の中心と
+デッドピクセルにデータがなく、それぞれが黒い点として見えます。
+
+オンにすると、ASDF ファイルを開くときに、画像データに完全に囲まれた
+空の部分を周囲のピクセルから埋めます (PixelClip の方法)。
+モザイクの外側の空の領域は空のまま残り、ヘッダーに HISTORY 行が追加されます。
+
+スタックでは常にファイルをそのまま読み込みます。
+オフにすると、ファイルのピクセルを変更せずに開きます。</translation>
     </message>
   </context>
   <context>
@@ -39152,6 +39292,130 @@ Good starting point: knee ≈ target median + 0.10 to + 0.20.</source>
     <message>
       <source>No image loaded. Open an image (File &gt; Open), then click its window so it is the active image.</source>
       <translation>画像が読み込まれていません。画像を開き (ファイル &gt; 開く)、そのウィンドウをクリックしてアクティブな画像にしてください。</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>オフ</translation>
+    </message>
+    <message>
+      <source>Match background</source>
+      <translation>背景を合わせる</translation>
+    </message>
+    <message>
+      <source>Match statistics</source>
+      <translation>統計を合わせる</translation>
+    </message>
+    <message>
+      <source>Match to reference:</source>
+      <translation>参照に合わせる:</translation>
+    </message>
+    <message>
+      <source>All settings apply. After the stretch, the sky is moved to the reference's level.</source>
+      <translation>すべての設定が有効です。ストレッチの後、空が参照のレベルに移されます。</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference. Linked channels keeps this image's own colors; off matches each channel on its own.</source>
+      <translation>すべて参照から決まります。「リンクされたチャネル」はこの画像自身の色を保ちます。オフにすると各チャネルを個別に合わせます。</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference, so the settings below are not used.</source>
+      <translation>すべて参照から決まるため、下の設定は使われません。</translation>
+    </message>
+    <message>
+      <source>The view '{0}' is not open. Open it, or choose another one.</source>
+      <translation>ビュー「{0}」は開いていません。開くか、別のビューを選んでください。</translation>
+    </message>
+    <message>
+      <source>The active view is the reference itself. Click the image you want to stretch.</source>
+      <translation>アクティブなビューが参照そのものです。ストレッチしたい画像をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>No other view is open. Open the image to match, already stretched, then choose it here.</source>
+      <translation>ほかに開いているビューがありません。合わせる先の、既にストレッチ済みの画像を開き、ここで選んでください。</translation>
+    </message>
+    <message>
+      <source>Choose the view to match.</source>
+      <translation>合わせる先のビューを選んでください。</translation>
+    </message>
+    <message>
+      <source>'{0}' looks linear (not stretched yet), so the result comes out almost black. Stretch the reference first.</source>
+      <translation>「{0}」はリニア (まだ非ストレッチ) に見えるため、結果はほぼ真っ黒になります。先に参照をストレッチしてください。</translation>
+    </message>
+    <message>
+      <source>Sky: {0} after your stretch, moved to {1}. Reference: {2}.</source>
+      <translation>空: ストレッチ後は {0}、{1} に移動しました。参照: {2}。</translation>
+    </message>
+    <message>
+      <source>Sky: {0}, reference: {1}. Median: {2:.3f}.</source>
+      <translation>空: {0}、参照: {1}。メディアン: {2:.3f}。</translation>
+    </message>
+    <message>
+      <source>The sky stays brighter than the reference's: any darker and its noise would turn black. Match background puts it on the reference exactly.</source>
+      <translation>空は参照より明るいままです。これ以上暗くすると、ノイズが真っ黒になります。「背景を合わせる」なら参照とぴったり同じになります。</translation>
+    </message>
+    <message>
+      <source>The sky came down a long way, which makes its noise stand out; a lower Target median keeps it smoother.</source>
+      <translation>空が大きく下がったため、ノイズが目立ちます。ターゲットメディアンを低くすると、より滑らかになります。</translation>
+    </message>
+    <message>
+      <source>The sky was measured in a different place in each image.</source>
+      <translation>空は 2 つの画像の異なる場所で測定されました。</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: these settings match a reference, but name no reference view. Nothing was stretched.</source>
+      <translation>Statistical Stretch: この設定は参照に合わせるものですが、参照ビューが指定されていません。何もストレッチしていません。</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: {0} open views are called '{1}', so the reference to match is not clear. Rename one of them. Nothing was stretched.</source>
+      <translation>Statistical Stretch: 「{1}」という名前のビューが {0} 個開いているため、どれが参照か分かりません。いずれかの名前を変更してください。何もストレッチしていません。</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: '{0}' is the reference to match, so it cannot be stretched to match itself. Nothing was stretched.</source>
+      <translation>Statistical Stretch: 「{0}」は参照そのものなので、自分自身には合わせられません。何もストレッチしていません。</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: the reference view '{0}' is not open. Open it, or choose another reference. Nothing was stretched.</source>
+      <translation>Statistical Stretch: 参照ビュー「{0}」は開いていません。開くか、別の参照を選んでください。何もストレッチしていません。</translation>
+    </message>
+    <message>
+      <source>The black point is worked out by the match. Its numbers come with the preview.</source>
+      <translation>ブラックポイントは参照に合わせて計算されます。その数値はプレビューとともに表示されます。</translation>
+    </message>
+    <message>
+      <source>Black point from the match: {0}. At or below it: {1:.2f}% of the values (black in the reference: {2:.2f}%).</source>
+      <translation>参照に合わせたブラックポイント: {0}。これ以下の値: {1:.2f}% (参照の黒: {2:.2f}%)。</translation>
+    </message>
+    <message>
+      <source>Match to reference</source>
+      <translation>参照に合わせる</translation>
+    </message>
+    <message>
+      <source>'{0}' looks linear (not stretched yet), so the result will be almost black.
+
+Apply anyway?</source>
+      <translation>「{0}」はリニア (まだ非ストレッチ) に見えるため、結果はほぼ真っ黒になります。
+
+それでも適用しますか？</translation>
+    </message>
+    <message>
+      <source>Stretches this image to sit next to another open view that is already stretched, for example O III next to Ha.
+Match background: stretches with your settings, then moves the sky exactly onto the reference's sky. Highlights stay where your stretch put them.
+Match statistics: the whole stretch is worked out so that dark, middle and bright areas come out like the reference's. Your settings are not used.</source>
+      <translation>既にストレッチ済みの別の開いているビューと並べて合うように、この画像をストレッチします。例: Ha に合わせた O III。
+背景を合わせる: あなたの設定でストレッチし、その後、空を参照の空とぴったり同じ明るさに移します。ハイライトはストレッチした位置のままです。
+統計を合わせる: 暗い部分、中間の部分、明るい部分が参照と同じようになるよう、ストレッチ全体を計算します。あなたの設定は使われません。</translation>
+    </message>
+    <message>
+      <source>The view to match. It should be stretched already; this tool never changes it.</source>
+      <translation>合わせる先のビュー。既にストレッチ済みである必要があります。このツールがそれを変更することはありません。</translation>
+    </message>
+    <message>
+      <source>Reference:</source>
+      <translation>参照:</translation>
+    </message>
+    <message>
+      <source>Choose a view</source>
+      <translation>ビューを選択</translation>
     </message>
   </context>
   <context>
@@ -63261,6 +63525,10 @@ as footprints on the sky.</source>
       <source>≈{0:.0f} frames here</source>
       <translation>ここは ≈{0:.0f} フレーム</translation>
     </message>
+    <message>
+      <source>tone curve</source>
+      <translation>階調カーブ</translation>
+    </message>
   </context>
   <context>
     <name>MosaicMaster</name>
@@ -65026,6 +65294,10 @@ when it is finished.</source>
     <message>
       <source>Not built: a panel's plate solution is broken.</source>
       <translation>構築されませんでした: パネルのプレートソルブ結果が壊れています。</translation>
+    </message>
+    <message>
+      <source>Tones: matched with a curve, because the panels are already stretched</source>
+      <translation>階調: パネルが既にストレッチ済みのため、カーブで合わせました</translation>
     </message>
   </context>
   <context>
@@ -93320,6 +93592,26 @@ Higher -&gt; larger-scale structure enhanced. Default: 5.</source>
       <source>Drag to pan; mouse wheel to zoom.</source>
       <translation>ドラッグでパン、マウスホイールでズームします。</translation>
     </message>
+    <message>
+      <source>Auto</source>
+      <translation>自動</translation>
+    </message>
+    <message>
+      <source>Dimming (1.00-4.00)
+
+The last step darkens the areas the tool worked on with a power curve (result ^ dimming), so the detail brought out in a bright core is not washed out by its glare.
+
+Auto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). Untick Auto to set it yourself: 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Press Preview to see a change.</source>
+      <translation>減光 (1.00-4.00)
+
+最後のステップでは、処理した領域をべき乗カーブ (結果 ^ 減光) で暗くし、明るい中心部に現れた細部がまぶしさに埋もれないようにします。
+
+「自動」はスケール数に従います (1 + 0.2 x スケール数: 5 スケールで 2.00)。自分で設定するには「自動」をオフにします。1.00 では減光しないため、明るい領域は暗くならず、細部だけが加わります。値が大きいほど暗くなります。変化を見るには「プレビュー」を押してください。</translation>
+    </message>
+    <message>
+      <source>Dimming:</source>
+      <translation>減光:</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRPresetDialog</name>
@@ -93402,6 +93694,22 @@ Higher -&gt; effect concentrated on only the brightest regions, e.g. a galaxy co
 効果を適用する場所を決める輝度マスクの形状を調整します (マスク = 輝度 ^ ガンマ)。
 
 高い -&gt; 銀河の中心部など、最も明るい領域だけに効果が集中します。低い -&gt; 効果がより淡い領域にも広がり、背景ノイズも持ち上がります。デフォルト: 5.00。</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>自動</translation>
+    </message>
+    <message>
+      <source>Dimming:</source>
+      <translation>減光:</translation>
+    </message>
+    <message>
+      <source>Dimming (Auto, or 1.00-4.00)
+
+The last step darkens the areas the tool worked on with a power curve (result ^ dimming). Auto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Default: Auto.</source>
+      <translation>減光 (自動、または 1.00-4.00)
+
+最後のステップでは、処理した領域をべき乗カーブ (結果 ^ 減光) で暗くします。「自動」はスケール数に従います (1 + 0.2 x スケール数: 5 スケールで 2.00)。1.00 では減光しないため、明るい領域は暗くならず、細部だけが加わります。値が大きいほど暗くなります。デフォルト: 自動。</translation>
     </message>
   </context>
   <context>
@@ -98701,6 +99009,14 @@ Higher = fewer stars. Only used when model = EDGE.</source>
       <source>Polynomial (order 4). Use for stronger distortion, but needs more/better matches.</source>
       <translation>多項式 (4 次)。より強い歪みに使用しますが、より多く/良質な一致が必要です。</translation>
     </message>
+    <message>
+      <source>Standard homography from stars across the whole frame (good general-purpose choice).</source>
+      <translation>フレーム全体の星から求める標準のホモグラフィ (汎用的でよい選択)。</translation>
+    </message>
+    <message>
+      <source>EDGE only, and only when a frame has too few clean stars: they are then searched for at σ = 100, 50, 20, 10, 5, 3 in turn. This is the lowest σ it may go to; below 3 adds one last step.</source>
+      <translation>EDGE のみ、かつフレームにきれいな星が少なすぎる場合のみ: その場合は σ = 100、50、20、10、5、3 の順に星を探します。これは下げてよい最低の σ で、3 未満にすると最後のステップが 1 つ追加されます。</translation>
+    </message>
   </context>
   <context>
     <name>_RangeDialog</name>
@@ -99533,6 +99849,38 @@ detected</source>
     <message>
       <source>Blackpoint σ (0.5–10):</source>
       <translation>ブラックポイント σ (0.5–10):</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>オフ</translation>
+    </message>
+    <message>
+      <source>Match background</source>
+      <translation>背景を合わせる</translation>
+    </message>
+    <message>
+      <source>Match statistics</source>
+      <translation>統計を合わせる</translation>
+    </message>
+    <message>
+      <source>Match background: stretches with the settings here, then moves the sky onto the reference's sky. Match statistics: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).</source>
+      <translation>背景を合わせる: ここの設定でストレッチし、その後、空の明るさを参照の空に移します。統計を合わせる: ストレッチ全体が参照から決まります。ここの設定のうち使われるのは「リンク」だけで、カラー画像が対象です (オン: 画像自身の色を保ちます)。</translation>
+    </message>
+    <message>
+      <source>name of the view, e.g. Ha</source>
+      <translation>ビューの名前 (例: Ha)</translation>
+    </message>
+    <message>
+      <source>The name of the already stretched view to match (as in its title bar), or the path of an image file. If that view is not open when the shortcut runs, nothing is stretched and a message says so.</source>
+      <translation>合わせる先の、既にストレッチ済みのビューの名前 (タイトルバーの表示どおり)、または画像ファイルのパス。ショートカットの実行時にそのビューが開いていない場合は、何もストレッチせず、メッセージでお知らせします。</translation>
+    </message>
+    <message>
+      <source>Match to reference:</source>
+      <translation>参照に合わせる:</translation>
+    </message>
+    <message>
+      <source>Reference view:</source>
+      <translation>参照ビュー:</translation>
     </message>
   </context>
   <context>

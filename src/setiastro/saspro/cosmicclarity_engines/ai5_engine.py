@@ -1450,7 +1450,8 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
     params = dse.DarkStarParams(use_gpu=bool(use_gpu), chunk_size=dse._cap_chunk_size_for_device(dev, tile),
                                 overlap_frac=0.125, mode="unscreen", output_stars_only=False,
                                 processing_path=proc_path, edge_padding=64, exact_unstretch=True,
-                                color_evidence=True)     # Hybrid: colour net's colour only where a mono net saw a star
+                                color_evidence=True,     # Hybrid: colour net's colour only where a mono net saw a star
+                                half_size_look=True)     # mono net alone: clipped big stars it left, seen at half size
     # exact_unstretch (12-22, the engine's default since then; named here because this path cannot do without
     # it): the starless image goes back through the curve that stretched it. The old un-stretch refitted that
     # curve to the starless median, which drops when a dense field loses its stars: the image came back brighter

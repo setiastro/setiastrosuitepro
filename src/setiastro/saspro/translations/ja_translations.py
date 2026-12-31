@@ -28416,6 +28416,104 @@ for _ctx, _msgs in _ADDITIONS_2026_12_30_ICON_TABLE.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
 
+# 2026-12-30: Statistical Stretch match to reference, undo storage, EDGE tooltips, WaveScale HDR dimming, Roman star cores.
+_ADDITIONS_2026_12_30_MATCH_REFERENCE = {
+    'AstroSuiteProMainWindow': {
+        'Some undo steps could not be read back, so the project was not saved.': '一部の元に戻すステップを読み戻せなかったため、プロジェクトは保存されませんでした。',
+        'Nothing has been written, and an earlier save under this name is unchanged.\n\nYou can save the project without these steps. Your images are saved as they are now. In each image listed here, the undo steps older than the missing one are left out too, because undo could not get past the gap.': '何も書き込まれておらず、この名前で以前に保存したファイルは変わっていません。\n\nこれらのステップを除いてプロジェクトを保存できます。画像は現在の状態で保存されます。ここに挙げた各画像では、欠けているステップより古い元に戻すステップも除かれます。元に戻す操作がその欠落を越えられないためです。',
+        '... and {0} more': '... ほか {0} 件',
+        'Save Without Them': '除いて保存',
+        'The stored image of this step could not be read back, so nothing was changed.\n\nOther steps may still be there: open History Explorer to look at them and restore one.': 'このステップの保存済み画像を読み戻せなかったため、何も変更していません。\n\nほかのステップはまだ残っている可能性があります。履歴エクスプローラーを開いて確認し、いずれかを復元してください。',
+        'There was not enough memory to keep the current image, so nothing was changed.\n\nClose some images and try again.': '現在の画像を保持するメモリが足りなかったため、何も変更していません。\n\n画像をいくつか閉じてから、もう一度お試しください。',
+        'Folder: {0}': 'フォルダ: {0}',
+        'Free space there: {0} GB': 'その場所の空き容量: {0} GB',
+        'Reason: {0}': '理由: {0}',
+        'Undo Storage': '元に戻す用の保存領域',
+        'Undo steps use a lot of memory because they cannot be written to disk.': '元に戻すステップをディスクに書き込めないため、メモリを多く使用しています。',
+        'Undo steps cannot be written to disk.': '元に戻すステップをディスクに書き込めません。',
+        'Nothing is lost. The steps not on disk ({0}, {1} GB) are kept in memory, and memory use grows with every edit.': '失われたものはありません。ディスクにないステップ ({0} 件、{1} GB) はメモリに保持され、編集するたびにメモリの使用量が増えます。',
+        'Free some space on that drive, then choose Try Again. Drop Older Steps keeps the last 5 undo steps of each open image. The folder can be changed in Preferences (needs a restart).': 'そのドライブの空き容量を増やしてから「再試行」を選んでください。「古いステップを破棄」は、開いている各画像の最新 5 件の元に戻すステップを残します。フォルダは環境設定で変更できます (再起動が必要)。',
+        'Try Again': '再試行',
+        'Drop Older Steps': '古いステップを破棄',
+        'Keep Going': '続ける',
+    },
+    'MosaicMasterDialog': {
+        'Tones: matched with a curve, because the panels are already stretched': '階調: パネルが既にストレッチ済みのため、カーブで合わせました',
+    },
+    'MosaicMapWidget': {
+        'tone curve': '階調カーブ',
+    },
+    'SettingsDialog': {
+        'Fill empty star cores in ASDF (Roman) images': 'ASDF (Roman) 画像の空の星の中心を埋める',
+        "Roman Space Telescope mosaics have no data in the middle of saturated\nstars and at dead pixels, and each one shows as a black dot.\n\nWhen checked, opening an ASDF file fills every empty patch that is closed\nin by image data from the pixels around it (the PixelClip method). The\nempty area around the mosaic stays empty, and the header gets a HISTORY line.\n\nStacking always reads the file as it is.\nUncheck to open the file's pixels unchanged.": 'Roman 宇宙望遠鏡のモザイクは、飽和した星の中心と\nデッドピクセルにデータがなく、それぞれが黒い点として見えます。\n\nオンにすると、ASDF ファイルを開くときに、画像データに完全に囲まれた\n空の部分を周囲のピクセルから埋めます (PixelClip の方法)。\nモザイクの外側の空の領域は空のまま残り、ヘッダーに HISTORY 行が追加されます。\n\nスタックでは常にファイルをそのまま読み込みます。\nオフにすると、ファイルのピクセルを変更せずに開きます。',
+    },
+    'RGBAlignDialog': {
+        'EDGE (Edge-Detected Guided Estimator)\n• Find the same stars in both channels\n• Keep only outer-ring stars (ignore center)\n• Try homography first for corner CA\n• If homography fails → try affine\n• If that fails → fall back to astroalign': 'EDGE (Edge-Detected Guided Estimator)\n• 両方のチャネルで同じ星を見つける\n• 外周リングの星のみを保持 (中心は無視)\n• 隅の色収差にはまずホモグラフィを試行\n• ホモグラフィが失敗 → アフィンを試行\n• それも失敗 → astroalign にフォールバック',
+        'Standard homography from stars across the whole frame (good general-purpose choice).': 'フレーム全体の星から求める標準のホモグラフィ (汎用的でよい選択)。',
+        'Only matters when a frame has too few clean stars (under 40 pairs).\nEDGE then searches at σ = 100, 50, 20, 10, 5, 3 in turn until it finds enough.\nThis is the lowest σ it may go to; a value below 3 adds one last step.': 'フレームにきれいな星が少なすぎる (40 ペア未満) 場合にだけ関係します。\nその場合 EDGE は、十分な数が見つかるまで σ = 100、50、20、10、5、3 の順に探します。\nこれは下げてよい最低の σ で、3 未満の値にすると最後のステップが 1 つ追加されます。',
+        "Find EDGE's star pairs for red and blue against green without aligning:\nhow many there are and how well one fit explains them.": '位置合わせはせずに、緑に対する赤と青の EDGE の星ペアを探します:\nペアの数と、1 つのフィットでどれだけよく説明できるかを示します。',
+    },
+    '_RGBAlignPresetDialog': {
+        'Standard homography from stars across the whole frame (good general-purpose choice).': 'フレーム全体の星から求める標準のホモグラフィ (汎用的でよい選択)。',
+        'EDGE only, and only when a frame has too few clean stars: they are then searched for at σ = 100, 50, 20, 10, 5, 3 in turn. This is the lowest σ it may go to; below 3 adds one last step.': 'EDGE のみ、かつフレームにきれいな星が少なすぎる場合のみ: その場合は σ = 100、50、20、10、5、3 の順に星を探します。これは下げてよい最低の σ で、3 未満にすると最後のステップが 1 つ追加されます。',
+    },
+    '_StatStretchPresetDialog': {
+        'Off': 'オフ',
+        'Match background': '背景を合わせる',
+        'Match statistics': '統計を合わせる',
+        "Match background: stretches with the settings here, then moves the sky onto the reference's sky. Match statistics: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).": '背景を合わせる: ここの設定でストレッチし、その後、空の明るさを参照の空に移します。統計を合わせる: ストレッチ全体が参照から決まります。ここの設定のうち使われるのは「リンク」だけで、カラー画像が対象です (オン: 画像自身の色を保ちます)。',
+        'name of the view, e.g. Ha': 'ビューの名前 (例: Ha)',
+        'The name of the already stretched view to match (as in its title bar), or the path of an image file. If that view is not open when the shortcut runs, nothing is stretched and a message says so.': '合わせる先の、既にストレッチ済みのビューの名前 (タイトルバーの表示どおり)、または画像ファイルのパス。ショートカットの実行時にそのビューが開いていない場合は、何もストレッチせず、メッセージでお知らせします。',
+        'Match to reference:': '参照に合わせる:',
+        'Reference view:': '参照ビュー:',
+    },
+    'StatisticalStretchDialog': {
+        'Off': 'オフ',
+        'Match background': '背景を合わせる',
+        'Match statistics': '統計を合わせる',
+        'Match to reference:': '参照に合わせる:',
+        "All settings apply. After the stretch, the sky is moved to the reference's level.": 'すべての設定が有効です。ストレッチの後、空が参照のレベルに移されます。',
+        "Everything comes from the reference. Linked channels keeps this image's own colors; off matches each channel on its own.": 'すべて参照から決まります。「リンクされたチャネル」はこの画像自身の色を保ちます。オフにすると各チャネルを個別に合わせます。',
+        'Everything comes from the reference, so the settings below are not used.': 'すべて参照から決まるため、下の設定は使われません。',
+        "The view '{0}' is not open. Open it, or choose another one.": 'ビュー「{0}」は開いていません。開くか、別のビューを選んでください。',
+        'The active view is the reference itself. Click the image you want to stretch.': 'アクティブなビューが参照そのものです。ストレッチしたい画像をクリックしてください。',
+        'No other view is open. Open the image to match, already stretched, then choose it here.': 'ほかに開いているビューがありません。合わせる先の、既にストレッチ済みの画像を開き、ここで選んでください。',
+        'Choose the view to match.': '合わせる先のビューを選んでください。',
+        "'{0}' looks linear (not stretched yet), so the result comes out almost black. Stretch the reference first.": '「{0}」はリニア (まだ非ストレッチ) に見えるため、結果はほぼ真っ黒になります。先に参照をストレッチしてください。',
+        'Sky: {0} after your stretch, moved to {1}. Reference: {2}.': '空: ストレッチ後は {0}、{1} に移動しました。参照: {2}。',
+        'Sky: {0}, reference: {1}. Median: {2:.3f}.': '空: {0}、参照: {1}。メディアン: {2:.3f}。',
+        "The sky stays brighter than the reference's: any darker and its noise would turn black. Match background puts it on the reference exactly.": '空は参照より明るいままです。これ以上暗くすると、ノイズが真っ黒になります。「背景を合わせる」なら参照とぴったり同じになります。',
+        'The sky came down a long way, which makes its noise stand out; a lower Target median keeps it smoother.': '空が大きく下がったため、ノイズが目立ちます。ターゲットメディアンを低くすると、より滑らかになります。',
+        'The sky was measured in a different place in each image.': '空は 2 つの画像の異なる場所で測定されました。',
+        'Statistical Stretch: these settings match a reference, but name no reference view. Nothing was stretched.': 'Statistical Stretch: この設定は参照に合わせるものですが、参照ビューが指定されていません。何もストレッチしていません。',
+        "Statistical Stretch: {0} open views are called '{1}', so the reference to match is not clear. Rename one of them. Nothing was stretched.": 'Statistical Stretch: 「{1}」という名前のビューが {0} 個開いているため、どれが参照か分かりません。いずれかの名前を変更してください。何もストレッチしていません。',
+        "Statistical Stretch: '{0}' is the reference to match, so it cannot be stretched to match itself. Nothing was stretched.": 'Statistical Stretch: 「{0}」は参照そのものなので、自分自身には合わせられません。何もストレッチしていません。',
+        "Statistical Stretch: the reference view '{0}' is not open. Open it, or choose another reference. Nothing was stretched.": 'Statistical Stretch: 参照ビュー「{0}」は開いていません。開くか、別の参照を選んでください。何もストレッチしていません。',
+        'The black point is worked out by the match. Its numbers come with the preview.': 'ブラックポイントは参照に合わせて計算されます。その数値はプレビューとともに表示されます。',
+        'Black point from the match: {0}. At or below it: {1:.2f}% of the values (black in the reference: {2:.2f}%).': '参照に合わせたブラックポイント: {0}。これ以下の値: {1:.2f}% (参照の黒: {2:.2f}%)。',
+        'Match to reference': '参照に合わせる',
+        "'{0}' looks linear (not stretched yet), so the result will be almost black.\n\nApply anyway?": '「{0}」はリニア (まだ非ストレッチ) に見えるため、結果はほぼ真っ黒になります。\n\nそれでも適用しますか？',
+        "Stretches this image to sit next to another open view that is already stretched, for example O III next to Ha.\nMatch background: stretches with your settings, then moves the sky exactly onto the reference's sky. Highlights stay where your stretch put them.\nMatch statistics: the whole stretch is worked out so that dark, middle and bright areas come out like the reference's. Your settings are not used.": '既にストレッチ済みの別の開いているビューと並べて合うように、この画像をストレッチします。例: Ha に合わせた O III。\n背景を合わせる: あなたの設定でストレッチし、その後、空を参照の空とぴったり同じ明るさに移します。ハイライトはストレッチした位置のままです。\n統計を合わせる: 暗い部分、中間の部分、明るい部分が参照と同じようになるよう、ストレッチ全体を計算します。あなたの設定は使われません。',
+        'The view to match. It should be stretched already; this tool never changes it.': '合わせる先のビュー。既にストレッチ済みである必要があります。このツールがそれを変更することはありません。',
+        'Reference:': '参照:',
+        'Choose a view': 'ビューを選択',
+    },
+    'WaveScaleHDRDialogPro': {
+        'Auto': '自動',
+        'Dimming (1.00-4.00)\n\nThe last step darkens the areas the tool worked on with a power curve (result ^ dimming), so the detail brought out in a bright core is not washed out by its glare.\n\nAuto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). Untick Auto to set it yourself: 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Press Preview to see a change.': '減光 (1.00-4.00)\n\n最後のステップでは、処理した領域をべき乗カーブ (結果 ^ 減光) で暗くし、明るい中心部に現れた細部がまぶしさに埋もれないようにします。\n\n「自動」はスケール数に従います (1 + 0.2 x スケール数: 5 スケールで 2.00)。自分で設定するには「自動」をオフにします。1.00 では減光しないため、明るい領域は暗くならず、細部だけが加わります。値が大きいほど暗くなります。変化を見るには「プレビュー」を押してください。',
+        'Dimming:': '減光:',
+    },
+    'WaveScaleHDRPresetDialog': {
+        'Auto': '自動',
+        'Dimming:': '減光:',
+        'Dimming (Auto, or 1.00-4.00)\n\nThe last step darkens the areas the tool worked on with a power curve (result ^ dimming). Auto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Default: Auto.': '減光 (自動、または 1.00-4.00)\n\n最後のステップでは、処理した領域をべき乗カーブ (結果 ^ 減光) で暗くします。「自動」はスケール数に従います (1 + 0.2 x スケール数: 5 スケールで 2.00)。1.00 では減光しないため、明るい領域は暗くならず、細部だけが加わります。値が大きいほど暗くなります。デフォルト: 自動。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_30_MATCH_REFERENCE.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
 # 2026-12-30: RC-Astro Tools, controls an older model does not have.
 _ADDITIONS_2026_12_30_RCASTRO_MODELS = {
     '_BXTPanel': {
@@ -28427,5 +28525,16 @@ _ADDITIONS_2026_12_30_RCASTRO_MODELS = {
 }
 
 for _ctx, _msgs in _ADDITIONS_2026_12_30_RCASTRO_MODELS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-31: Planetary Sharpening's Amount goes to the network.
+_ADDITIONS_2026_12_31_PLANETARY_AMOUNT = {
+    'CosmicClarityDialogPro': {
+        'How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.': 'シャープ化の強さ: 1 = ぼけをすべて取り除く、小さい値 = ネットワークが取り除くぼけが少なくなる、0 = 変化なし。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_PLANETARY_AMOUNT.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs

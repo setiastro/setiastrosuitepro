@@ -212,7 +212,7 @@ _planetary = _cmd("planetary", "Planetary sharpening (Cosmic Clarity 5): stacks 
     Param("ai5_pl_blur", "str", "auto",
           "The blur to take out: auto (measured from the image) or its width in px (FWHM). A larger "
           "width sharpens more, but never removes more blur than the image has.", flag="--blur", dest="ai5_pl_blur"),
-    Param("ai5_pl_amount", "float", 1.0, "How much of the result is used, 0 to 1.", flag="--amount",
+    Param("ai5_pl_amount", "float", 1.0, "How strongly to sharpen, 0 to 1 (1 = take out all of the blur).", flag="--amount",
           dest="ai5_pl_amount"),
 ], {})
 

@@ -28776,6 +28776,104 @@ for _ctx, _msgs in _ADDITIONS_2026_12_30_ICON_TABLE.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
 
+# 2026-12-30: Statistical Stretch match to reference, undo storage, EDGE tooltips, WaveScale HDR dimming, Roman star cores.
+_ADDITIONS_2026_12_30_MATCH_REFERENCE = {
+    'AstroSuiteProMainWindow': {
+        'Some undo steps could not be read back, so the project was not saved.': 'Деякі кроки скасування не вдалося прочитати, тому проєкт не збережено.',
+        'Nothing has been written, and an earlier save under this name is unchanged.\n\nYou can save the project without these steps. Your images are saved as they are now. In each image listed here, the undo steps older than the missing one are left out too, because undo could not get past the gap.': 'Нічого не записано, а попереднє збереження з цим іменем не змінилося.\n\nПроєкт можна зберегти без цих кроків. Зображення зберігаються такими, якими вони є зараз. Для кожного зображення з цього списку пропускаються й кроки скасування, старші за відсутній, бо скасування не змогло б пройти через цей розрив.',
+        '... and {0} more': '... і ще {0}',
+        'Save Without Them': 'Зберегти без них',
+        'The stored image of this step could not be read back, so nothing was changed.\n\nOther steps may still be there: open History Explorer to look at them and restore one.': 'Збережене зображення цього кроку не вдалося прочитати, тому нічого не змінено.\n\nІнші кроки, можливо, ще є: відкрийте Провідник історії, щоб переглянути їх і відновити потрібний.',
+        'There was not enough memory to keep the current image, so nothing was changed.\n\nClose some images and try again.': "Не вистачило пам'яті, щоб зберегти поточне зображення, тому нічого не змінено.\n\nЗакрийте кілька зображень і спробуйте знову.",
+        'Folder: {0}': 'Папка: {0}',
+        'Free space there: {0} GB': 'Вільно там: {0} GB',
+        'Reason: {0}': 'Причина: {0}',
+        'Undo Storage': 'Сховище скасування',
+        'Undo steps use a lot of memory because they cannot be written to disk.': "Кроки скасування займають багато пам'яті, бо їх не вдається записати на диск.",
+        'Undo steps cannot be written to disk.': 'Кроки скасування не вдається записати на диск.',
+        'Nothing is lost. The steps not on disk ({0}, {1} GB) are kept in memory, and memory use grows with every edit.': "Нічого не втрачено. Кроки, яких немає на диску ({0}, {1} GB), зберігаються в пам'яті, і її використання зростає з кожною правкою.",
+        'Free some space on that drive, then choose Try Again. Drop Older Steps keeps the last 5 undo steps of each open image. The folder can be changed in Preferences (needs a restart).': 'Звільніть місце на цьому диску, потім виберіть «Спробувати знову». «Відкинути старі кроки» залишає останні 5 кроків скасування кожного відкритого зображення. Теку можна змінити в налаштуваннях (потрібен перезапуск).',
+        'Try Again': 'Спробувати знову',
+        'Drop Older Steps': 'Відкинути старі кроки',
+        'Keep Going': 'Продовжити',
+    },
+    'MosaicMasterDialog': {
+        'Tones: matched with a curve, because the panels are already stretched': 'Тони: узгоджено кривою, бо панелі вже розтягнуті',
+    },
+    'MosaicMapWidget': {
+        'tone curve': 'тонова крива',
+    },
+    'SettingsDialog': {
+        'Fill empty star cores in ASDF (Roman) images': 'Заповнювати порожні ядра зірок у зображеннях ASDF (Roman)',
+        "Roman Space Telescope mosaics have no data in the middle of saturated\nstars and at dead pixels, and each one shows as a black dot.\n\nWhen checked, opening an ASDF file fills every empty patch that is closed\nin by image data from the pixels around it (the PixelClip method). The\nempty area around the mosaic stays empty, and the header gets a HISTORY line.\n\nStacking always reads the file as it is.\nUncheck to open the file's pixels unchanged.": 'У мозаїках космічного телескопа Roman немає даних у центрі насичених\nзірок і на мертвих пікселях, і кожне таке місце виглядає чорною крапкою.\n\nЯкщо ввімкнено, під час відкриття файлу ASDF кожна порожня ділянка, повністю\nоточена даними, заповнюється за сусідніми пікселями (метод PixelClip).\nПорожня область навколо мозаїки лишається порожньою, а в заголовок додається рядок HISTORY.\n\nСтекінг завжди читає файл таким, яким він є.\nЗніміть прапорець, щоб відкривати пікселі файлу без змін.',
+    },
+    'RGBAlignDialog': {
+        'EDGE (Edge-Detected Guided Estimator)\n• Find the same stars in both channels\n• Keep only outer-ring stars (ignore center)\n• Try homography first for corner CA\n• If homography fails → try affine\n• If that fails → fall back to astroalign': 'EDGE (Edge-Detected Guided Estimator)\n• Знайти ті самі зірки в обох каналах\n• Залишити лише зірки зовнішнього кільця (ігнорувати центр)\n• Спочатку спробувати гомографію для кутової ХА\n• Якщо гомографія не вдалася → спробувати афінне\n• Якщо й це не вдалося → використати astroalign',
+        'Standard homography from stars across the whole frame (good general-purpose choice).': 'Стандартна гомографія за зірками всього кадру (добрий універсальний вибір).',
+        'Only matters when a frame has too few clean stars (under 40 pairs).\nEDGE then searches at σ = 100, 50, 20, 10, 5, 3 in turn until it finds enough.\nThis is the lowest σ it may go to; a value below 3 adds one last step.': 'Важливо, лише коли в кадрі замало чистих зірок (менше 40 пар).\nТоді EDGE шукає при σ = 100, 50, 20, 10, 5, 3 по черзі, доки не знайде достатньо.\nЦе найнижче σ, до якого можна дійти; значення нижче 3 додає ще один, останній крок.',
+        "Find EDGE's star pairs for red and blue against green without aligning:\nhow many there are and how well one fit explains them.": 'Знайти пари зірок EDGE для червоного й синього відносно зеленого без вирівнювання:\nскільки їх і наскільки добре їх описує одна апроксимація.',
+    },
+    '_RGBAlignPresetDialog': {
+        'Standard homography from stars across the whole frame (good general-purpose choice).': 'Стандартна гомографія за зірками всього кадру (добрий універсальний вибір).',
+        'EDGE only, and only when a frame has too few clean stars: they are then searched for at σ = 100, 50, 20, 10, 5, 3 in turn. This is the lowest σ it may go to; below 3 adds one last step.': 'Лише EDGE і лише коли в кадрі замало чистих зірок: тоді їх шукають при σ = 100, 50, 20, 10, 5, 3 по черзі. Це найнижче σ, до якого можна дійти; значення нижче 3 додає ще один, останній крок.',
+    },
+    '_StatStretchPresetDialog': {
+        'Off': 'Вимк.',
+        'Match background': 'Узгодити фон',
+        'Match statistics': 'Узгодити статистику',
+        "Match background: stretches with the settings here, then moves the sky onto the reference's sky. Match statistics: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).": "Узгодити фон: розтягує з налаштуваннями звідси, потім переносить небо на рівень неба еталона. Узгодити статистику: усе розтягнення береться з еталона; з налаштувань тут використовується лише «Пов'язані», для кольорових зображень (увімк.: зображення зберігає власні кольори).",
+        'name of the view, e.g. Ha': 'назва вікна, напр. Ha',
+        'The name of the already stretched view to match (as in its title bar), or the path of an image file. If that view is not open when the shortcut runs, nothing is stretched and a message says so.': "Назва вже розтягнутого вікна, з яким треба узгодити (як у його заголовку), або шлях до файлу зображення. Якщо це вікно не відкрите під час запуску ярлика, нічого не розтягується, і з'являється повідомлення про це.",
+        'Match to reference:': 'Узгодити з еталоном:',
+        'Reference view:': 'Еталонне вікно:',
+    },
+    'StatisticalStretchDialog': {
+        'Off': 'Вимк.',
+        'Match background': 'Узгодити фон',
+        'Match statistics': 'Узгодити статистику',
+        'Match to reference:': 'Узгодити з еталоном:',
+        "All settings apply. After the stretch, the sky is moved to the reference's level.": 'Діють усі налаштування. Після розтягнення небо переноситься на рівень еталона.',
+        "Everything comes from the reference. Linked channels keeps this image's own colors; off matches each channel on its own.": "Усе береться з еталона. «Пов'язані канали» зберігає власні кольори цього зображення; якщо вимкнути, кожен канал узгоджується окремо.",
+        'Everything comes from the reference, so the settings below are not used.': 'Усе береться з еталона, тому налаштування нижче не використовуються.',
+        "The view '{0}' is not open. Open it, or choose another one.": 'Вікно «{0}» не відкрите. Відкрийте його або виберіть інше.',
+        'The active view is the reference itself. Click the image you want to stretch.': 'Активне вікно і є еталоном. Клацніть зображення, яке хочете розтягнути.',
+        'No other view is open. Open the image to match, already stretched, then choose it here.': 'Інших відкритих вікон немає. Відкрийте вже розтягнуте зображення, з яким треба узгодити, і виберіть його тут.',
+        'Choose the view to match.': 'Виберіть вікно, з яким треба узгодити.',
+        "'{0}' looks linear (not stretched yet), so the result comes out almost black. Stretch the reference first.": '«{0}» виглядає лінійним (ще не розтягнуте), тому результат виходить майже чорним. Спочатку розтягніть еталон.',
+        'Sky: {0} after your stretch, moved to {1}. Reference: {2}.': 'Небо: {0} після вашого розтягнення, перенесено на {1}. Еталон: {2}.',
+        'Sky: {0}, reference: {1}. Median: {2:.3f}.': 'Небо: {0}, еталон: {1}. Медіана: {2:.3f}.',
+        "The sky stays brighter than the reference's: any darker and its noise would turn black. Match background puts it on the reference exactly.": 'Небо лишається світлішим, ніж в еталоні: якби воно було темнішим, його шум став би чорним. «Узгодити фон» ставить його точно на рівень еталона.',
+        'The sky came down a long way, which makes its noise stand out; a lower Target median keeps it smoother.': 'Небо сильно опущено, і через це помітніший його шум; з нижчою цільовою медіаною воно буде рівнішим.',
+        'The sky was measured in a different place in each image.': 'Небо виміряно в різних місцях двох зображень.',
+        'Statistical Stretch: these settings match a reference, but name no reference view. Nothing was stretched.': 'Statistical Stretch: ці налаштування узгоджують з еталоном, але еталонне вікно не вказано. Нічого не розтягнуто.',
+        "Statistical Stretch: {0} open views are called '{1}', so the reference to match is not clear. Rename one of them. Nothing was stretched.": 'Statistical Stretch: відкрито вікон з назвою «{1}»: {0}, тому незрозуміло, яке з них еталон. Перейменуйте одне з них. Нічого не розтягнуто.',
+        "Statistical Stretch: '{0}' is the reference to match, so it cannot be stretched to match itself. Nothing was stretched.": 'Statistical Stretch: «{0}» саме є еталоном, тому його не можна узгодити із самим собою. Нічого не розтягнуто.',
+        "Statistical Stretch: the reference view '{0}' is not open. Open it, or choose another reference. Nothing was stretched.": 'Statistical Stretch: еталонне вікно «{0}» не відкрите. Відкрийте його або виберіть інший еталон. Нічого не розтягнуто.',
+        'The black point is worked out by the match. Its numbers come with the preview.': "Точка чорного визначається за еталоном. Її значення з'являться разом із попереднім переглядом.",
+        'Black point from the match: {0}. At or below it: {1:.2f}% of the values (black in the reference: {2:.2f}%).': 'Точка чорного за еталоном: {0}. На ній або нижче: {1:.2f}% значень (чорного в еталоні: {2:.2f}%).',
+        'Match to reference': 'Узгодити з еталоном',
+        "'{0}' looks linear (not stretched yet), so the result will be almost black.\n\nApply anyway?": '«{0}» виглядає лінійним (ще не розтягнуте), тому результат буде майже чорним.\n\nУсе одно застосувати?',
+        "Stretches this image to sit next to another open view that is already stretched, for example O III next to Ha.\nMatch background: stretches with your settings, then moves the sky exactly onto the reference's sky. Highlights stay where your stretch put them.\nMatch statistics: the whole stretch is worked out so that dark, middle and bright areas come out like the reference's. Your settings are not used.": 'Розтягує це зображення так, щоб воно пасувало до іншого відкритого, вже розтягнутого вікна, наприклад O III поруч із Ha.\nУзгодити фон: розтягує з вашими налаштуваннями, потім переносить небо точно на рівень неба еталона. Світлі ділянки лишаються там, куди їх поставило ваше розтягнення.\nУзгодити статистику: усе розтягнення розраховується так, щоб темні, середні та світлі ділянки вийшли як в еталоні. Ваші налаштування не використовуються.',
+        'The view to match. It should be stretched already; this tool never changes it.': 'Вікно, з яким треба узгодити. Воно має бути вже розтягнуте; цей інструмент його ніколи не змінює.',
+        'Reference:': 'Еталон:',
+        'Choose a view': 'Виберіть вікно',
+    },
+    'WaveScaleHDRDialogPro': {
+        'Auto': 'Авто',
+        'Dimming (1.00-4.00)\n\nThe last step darkens the areas the tool worked on with a power curve (result ^ dimming), so the detail brought out in a bright core is not washed out by its glare.\n\nAuto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). Untick Auto to set it yourself: 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Press Preview to see a change.': 'Затемнення (1.00-4.00)\n\nОстанній крок затемнює оброблені ділянки степеневою кривою (результат ^ затемнення), щоб деталі, проявлені в яскравому ядрі, не губилися в його сяйві.\n\nАвто йде за кількістю масштабів (1 + 0.2 x масштаби: 2.00 при 5 масштабах). Зніміть прапорець «Авто», щоб задати значення самостійно: 1.00 не затемнює, тож яскраві ділянки не темнішають і додаються лише деталі; більше значення затемнює їх сильніше. Натисніть «Попередній перегляд», щоб побачити зміну.',
+        'Dimming:': 'Затемнення:',
+    },
+    'WaveScaleHDRPresetDialog': {
+        'Auto': 'Авто',
+        'Dimming:': 'Затемнення:',
+        'Dimming (Auto, or 1.00-4.00)\n\nThe last step darkens the areas the tool worked on with a power curve (result ^ dimming). Auto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Default: Auto.': 'Затемнення (Авто або 1.00-4.00)\n\nОстанній крок затемнює оброблені ділянки степеневою кривою (результат ^ затемнення). Авто йде за кількістю масштабів (1 + 0.2 x масштаби: 2.00 при 5 масштабах). 1.00 не затемнює, тож яскраві ділянки не темнішають і додаються лише деталі; більше значення затемнює їх сильніше. За замовчуванням: Авто.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_30_MATCH_REFERENCE.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
 # 2026-12-30: RC-Astro Tools, controls an older model does not have.
 _ADDITIONS_2026_12_30_RCASTRO_MODELS = {
     '_BXTPanel': {
@@ -28787,5 +28885,16 @@ _ADDITIONS_2026_12_30_RCASTRO_MODELS = {
 }
 
 for _ctx, _msgs in _ADDITIONS_2026_12_30_RCASTRO_MODELS.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-31: Planetary Sharpening's Amount goes to the network.
+_ADDITIONS_2026_12_31_PLANETARY_AMOUNT = {
+    'CosmicClarityDialogPro': {
+        'How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.': 'Наскільки сильно підвищувати різкість: 1 = прибрати все розмиття, менше значення = мережа прибирає його менше, 0 = без змін.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_PLANETARY_AMOUNT.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs

@@ -1228,7 +1228,7 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
     params = dse.DarkStarParams(use_gpu=bool(use_gpu), chunk_size=dse._cap_chunk_size_for_device(dev, tile),
                                 overlap_frac=0.125, mode="unscreen", output_stars_only=False,
                                 processing_path=proc_path, edge_padding=64, exact_unstretch=True,
-                                color_evidence=True)     # as ai5_engine.run_darkstar_engine
+                                color_evidence=True, half_size_look=True)     # as ai5_engine.run_darkstar_engine
     # exact_unstretch (12-22, the engine's default since then; named here because this path cannot do without
     # it): the starless image goes back through the curve that stretched it. The old un-stretch refitted that
     # curve to the starless median, which drops when a dense field loses its stars: the image came back brighter
@@ -1674,7 +1674,7 @@ def run_planetary(path, ema, img, blur, amount, use_gpu, progress=lambda i, n: N
         x 1.1); a number = told that many px; "blind" = told nothing. A checkpoint without the blur control
         (p1 - p3) always runs blind. Trained with "remove this much blur, never more than there is", so a size
         that is too large is safe.
-      * amount: a plain blend of input and result (on a surface that IS a weaker deconvolution).
+      * amount: how much of that blur the net is told to take out (ai5_planetary._pl_amount); a blind run blends.
     -> (result like img in 0 - 1, None, info)."""
     import torch
     t0 = time.time()
@@ -1702,7 +1702,9 @@ def run_planetary(path, ema, img, blur, amount, use_gpu, progress=lambda i, n: N
     xs = sorted(set(list(range(0, max(Wp - tw, 0), max(tw - PL_OVERLAP, 16))) + [Wp - tw]))
     w2 = (_pl_window(th, min(PL_OVERLAP, th // 4))[:, None] * _pl_window(tw, min(PL_OVERLAP, tw // 4))[None, :])[..., None]
     ctrl, used = torch.tensor([PL_BLIND], device=dev), "blind (told nothing)"
+    mix = float(amount)
     if has_ctrl and blur != "blind":
+        from setiastro.saspro.cosmicclarity_engines.ai5_planetary import _pl_amount
         if blur is None or blur == "auto":
             est = _pl_estimate_blur(torch, net, xp, dev, code_div)
             told = est * PL_AUTO_MARGIN
@@ -1710,6 +1712,10 @@ def run_planetary(path, ema, img, blur, amount, use_gpu, progress=lambda i, n: N
         else:
             told = float(blur)
             used = f"blur told {told:.2f} px"
+        share, mix = _pl_amount(amount)
+        if share != 1.0:
+            told *= share
+            used += f" (x {share:.2f} for the amount: {told:.2f} px)"
         ctrl = torch.tensor([[ctrl_gain, 1.0, ctrl_gain * _pl_blur_code(told, code_div)]], device=dev)
     elif not has_ctrl:
         used = "blind (this checkpoint has no blur control)"
@@ -1734,8 +1740,8 @@ def run_planetary(path, ema, img, blur, amount, use_gpu, progress=lambda i, n: N
         if dev.type == "cuda":
             torch.cuda.empty_cache()
     out = np.clip((acc / np.maximum(wsum, 1e-6))[pad:pad + H, pad:pad + W] / np.float32(gain), 0.0, None)
-    if float(amount) != 1.0:
-        out = x3 + np.float32(amount) * (out - x3)
+    if mix != 1.0:
+        out = x3 + np.float32(mix) * (out - x3)
     out = np.clip(out.mean(-1) if mono else out, 0.0, 1.0).astype(np.float32)
     out = np.ascontiguousarray(out.reshape(a.shape) if mono else out)
     info = (f"{desc}, {used}, amount {float(amount):g}"
@@ -2105,7 +2111,7 @@ class AI5DebugDialog(QDialog):
             self.sp_pl_amount.setSingleStep(0.05)
             self.sp_pl_amount.setDecimals(2)
             self.sp_pl_amount.setValue(st.value("ai5debug/planetary_amount", 1.0, type=float))
-            self.sp_pl_amount.setToolTip("A plain blend of the image and the result.")
+            self.sp_pl_amount.setToolTip("How much of the blur the net takes out (told blur only: blind blends).")
             form.addRow("Amount:", self.sp_pl_amount)
             pln = QLabel("For the Sun, the Moon and planets. Run it on the stack itself, before wavelets or any "
                          "other sharpening. There is no stretch: the level is only scaled, so a black sky stays "

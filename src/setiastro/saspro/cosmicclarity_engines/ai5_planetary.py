@@ -12,7 +12,9 @@ of many kinds, no stars) for stacks of the Sun, the Moon and the planets.
   * blur: "auto" = the net's second head estimates the blur size (FWHM px, one number for the whole image, x 1.1);
     a number = the net is told that many px; "blind" = told nothing. Trained with "remove this much blur, never more
     than there is", so a size that is too large is safe.
-  * amount: a plain blend of input and result (on a surface that IS a weaker deconvolution).
+  * amount: how much of that blur the net is told to take out (_pl_amount), so a lower amount is a weaker
+    deconvolution by the net itself. Until 2026-12-31 it was a blend of input and result, which leaves the blur's
+    own glow around limbs and craters. Only a model without a blur control, or a blind run, still blends.
 
   run_planetary(model, ema, img, blur, amount, use_gpu, ...) -> (result like img in 0 - 1, None, info)
 
@@ -39,6 +41,7 @@ PL_AUTO_MARGIN = 1.1                                 # Auto tells the net a litt
 #                                                      leaves blur
 PL_BLIND = (0.0, 1.0, 0.0)                           # the controls of a pair the net was told nothing about
 PL_EST_SIZE, PL_EST_MOST = 384, 16                   # the blur estimate's tiles: size, how many at most
+PL_AMOUNT_LO, PL_AMOUNT_FADE = 0.4, 0.2              # see _pl_amount
 
 
 def _pl_window(n, over):
@@ -51,6 +54,16 @@ def _pl_window(n, over):
 
 def _pl_blur_code(fwhm, div=4.0):
     return float(min(max(math.log2(max(float(fwhm), 1e-3)) / div, -0.25), 1.35))
+
+
+def _pl_amount(amount):
+    """The Amount (0 - 1) -> (the share of the blur size the net is told, the weight of its result).
+    The net was trained to take out a told part of the blur, down to a quarter of it. Measured on six real stacks of
+    the Sun, the Moon and Saturn: told less than about 0.4 of the size it hardly sharpens and can soften a little, so
+    the share runs from 0.4 to 1, which makes the detail grow evenly with the Amount. Below 0.2 the result also fades
+    into the image, so 0 = the image unchanged. 1 = the full result."""
+    a = min(max(float(amount), 0.0), 1.0)
+    return (1.0 if a >= 1.0 else PL_AMOUNT_LO + (1.0 - PL_AMOUNT_LO) * a), min(1.0, a / PL_AMOUNT_FADE)
 
 
 def _pl_meta(net):
@@ -89,7 +102,7 @@ def _pl_estimate_blur(torch, net, xp, dev, code_div, amp_of, size=PL_EST_SIZE, m
 def run_planetary(path, ema, img, blur, amount, use_gpu, progress=lambda i, n: None, cancelled=lambda: False,
                   status=None):
     """AI5 Planetary Sharpening on an image. path: "ai5:<released model>" or a training checkpoint.
-    blur: "auto" | "blind" | a FWHM in px; amount: 0 - 1 (a blend of input and result).
+    blur: "auto" | "blind" | a FWHM in px; amount: 0 - 1 (how much of the blur the net takes out; _pl_amount).
     status: called as status(key, done, total) when the run starts a step, so a progress window can say what it is
     doing: prepare, estimate (the blur size, Auto only), planetary (the tiles), finish. It changes no pixel.
     -> (result like img in 0 - 1, None, info)."""
@@ -135,6 +148,7 @@ def run_planetary(path, ema, img, blur, amount, use_gpu, progress=lambda i, n: N
     n, k = len(ys) * len(xs), 0
     try:
         ctrl, used = torch.tensor([PL_BLIND], device=dev), "blind (told nothing)"
+        mix = float(amount)                             # a blind run has no strength control: blend
         if has_ctrl and blur != "blind":
             if blur is None or blur == "auto":
                 step("estimate")
@@ -144,6 +158,10 @@ def run_planetary(path, ema, img, blur, amount, use_gpu, progress=lambda i, n: N
             else:
                 told = float(blur)
                 used = f"blur told {told:.2f} px"
+            share, mix = _pl_amount(amount)
+            if share != 1.0:
+                told *= share
+                used += f" (x {share:.2f} for the amount: {told:.2f} px)"
             ctrl = torch.tensor([[ctrl_gain, 1.0, ctrl_gain * _pl_blur_code(told, code_div)]], device=dev)
         elif not has_ctrl:
             used = "blind (this model has no blur control)"
@@ -171,8 +189,8 @@ def run_planetary(path, ema, img, blur, amount, use_gpu, progress=lambda i, n: N
     say("finish")
     out = np.clip((acc / np.maximum(wsum, 1e-6))[pad:pad + H, pad:pad + W] / np.float32(gain), 0.0, None)
     del acc, wsum
-    if float(amount) != 1.0:
-        out = x3 + np.float32(amount) * (out - x3)
+    if mix != 1.0:
+        out = x3 + np.float32(mix) * (out - x3)
     out = np.clip(out.mean(-1) if mono else out, 0.0, 1.0).astype(np.float32)
     out = np.ascontiguousarray(out.reshape(a.shape) if mono else out)
     info = (f"{desc}, {used}, amount {float(amount):g}"

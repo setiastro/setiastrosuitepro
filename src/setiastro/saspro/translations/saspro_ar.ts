@@ -5349,6 +5349,86 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, sorted into your own categories</source>
       <translation>جدول أيقونات الوظائف: أدواتك واختصاراتك ونصوصك البرمجية وشرائح الحزم في لوحة واحدة، مرتبة في فئاتك الخاصة</translation>
     </message>
+    <message>
+      <source>Some undo steps could not be read back, so the project was not saved.</source>
+      <translation>تعذّرت إعادة قراءة بعض خطوات التراجع، لذلك لم يُحفظ المشروع.</translation>
+    </message>
+    <message>
+      <source>Nothing has been written, and an earlier save under this name is unchanged.
+
+You can save the project without these steps. Your images are saved as they are now. In each image listed here, the undo steps older than the missing one are left out too, because undo could not get past the gap.</source>
+      <translation>لم يُكتب أي شيء، ولم يتغير حفظ سابق بهذا الاسم.
+
+يمكنك حفظ المشروع من دون هذه الخطوات. تُحفظ صورك كما هي الآن. في كل صورة مذكورة هنا تُترك أيضًا خطوات التراجع الأقدم من الخطوة المفقودة، لأن التراجع لا يستطيع تجاوز هذه الفجوة.</translation>
+    </message>
+    <message>
+      <source>... and {0} more</source>
+      <translation>... و{0} أخرى</translation>
+    </message>
+    <message>
+      <source>Save Without Them</source>
+      <translation>الحفظ من دونها</translation>
+    </message>
+    <message>
+      <source>The stored image of this step could not be read back, so nothing was changed.
+
+Other steps may still be there: open History Explorer to look at them and restore one.</source>
+      <translation>تعذّرت إعادة قراءة الصورة المخزنة لهذه الخطوة، لذلك لم يتغير شيء.
+
+قد تكون خطوات أخرى ما زالت موجودة: افتح مستكشف التاريخ لعرضها واستعادة إحداها.</translation>
+    </message>
+    <message>
+      <source>There was not enough memory to keep the current image, so nothing was changed.
+
+Close some images and try again.</source>
+      <translation>لم تكن الذاكرة كافية للاحتفاظ بالصورة الحالية، لذلك لم يتغير شيء.
+
+أغلق بعض الصور ثم حاول مرة أخرى.</translation>
+    </message>
+    <message>
+      <source>Folder: {0}</source>
+      <translation>المجلد: {0}</translation>
+    </message>
+    <message>
+      <source>Free space there: {0} GB</source>
+      <translation>المساحة الحرة هناك: {0} GB</translation>
+    </message>
+    <message>
+      <source>Reason: {0}</source>
+      <translation>السبب: {0}</translation>
+    </message>
+    <message>
+      <source>Undo Storage</source>
+      <translation>تخزين التراجع</translation>
+    </message>
+    <message>
+      <source>Undo steps use a lot of memory because they cannot be written to disk.</source>
+      <translation>تستهلك خطوات التراجع ذاكرة كبيرة لأنه لا يمكن كتابتها على القرص.</translation>
+    </message>
+    <message>
+      <source>Undo steps cannot be written to disk.</source>
+      <translation>لا يمكن كتابة خطوات التراجع على القرص.</translation>
+    </message>
+    <message>
+      <source>Nothing is lost. The steps not on disk ({0}, {1} GB) are kept in memory, and memory use grows with every edit.</source>
+      <translation>لم يُفقد شيء. تبقى الخطوات غير الموجودة على القرص ({0}، {1} GB) في الذاكرة، ويزداد استهلاك الذاكرة مع كل تعديل.</translation>
+    </message>
+    <message>
+      <source>Free some space on that drive, then choose Try Again. Drop Older Steps keeps the last 5 undo steps of each open image. The folder can be changed in Preferences (needs a restart).</source>
+      <translation>وفّر بعض المساحة على ذلك القرص، ثم اختر «إعادة المحاولة». يحتفظ «إسقاط الخطوات الأقدم» بآخر 5 خطوات تراجع لكل صورة مفتوحة. يمكن تغيير المجلد في التفضيلات (يتطلب إعادة التشغيل).</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>إعادة المحاولة</translation>
+    </message>
+    <message>
+      <source>Drop Older Steps</source>
+      <translation>إسقاط الخطوات الأقدم</translation>
+    </message>
+    <message>
+      <source>Keep Going</source>
+      <translation>متابعة</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -15159,6 +15239,10 @@ Lite: نموذج أصغر وأسرع لأجهزة الكمبيوتر الأبط�
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>ذكاء اصطناعي أحادي لكل قناة: النموذج الأحادي على R وG وB (ثلاث تمريرات، الأبطأ). هجين: سطوع النموذج الأحادي مع لون النموذج اللوني (تمريرتان؛ وثلاث مع AI5). ذكاء اصطناعي للون فقط: النموذج اللوني مرة واحدة (الأسرع).</translation>
     </message>
+    <message>
+      <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
+      <translation>مدى قوة زيادة الحدة: 1 = إزالة كل الضبابية، قيمة أقل = تزيل الشبكة قدرًا أقل منها، 0 = دون تغيير.</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -24726,6 +24810,38 @@ B shift: dx={2}, dy={3}
       <translation>تعذر فتح {0}:
 {1}</translation>
     </message>
+    <message>
+      <source>EDGE (Edge-Detected Guided Estimator)
+• Find the same stars in both channels
+• Keep only outer-ring stars (ignore center)
+• Try homography first for corner CA
+• If homography fails → try affine
+• If that fails → fall back to astroalign</source>
+      <translation>EDGE (المقدّر الموجّه بكشف الحواف)
+• العثور على النجوم نفسها في القناتين
+• الاحتفاظ بنجوم الحلقة الخارجية فقط (تجاهل المركز)
+• تجربة الإسقاط المتجانس أولاً للزيغ اللوني في الزوايا
+• إذا فشل الإسقاط المتجانس → تجربة الأفيني
+• إذا فشل ذلك → الرجوع إلى astroalign</translation>
+    </message>
+    <message>
+      <source>Standard homography from stars across the whole frame (good general-purpose choice).</source>
+      <translation>إسقاط متجانس قياسي من نجوم الإطار كله (خيار جيد للاستخدام العام).</translation>
+    </message>
+    <message>
+      <source>Only matters when a frame has too few clean stars (under 40 pairs).
+EDGE then searches at σ = 100, 50, 20, 10, 5, 3 in turn until it finds enough.
+This is the lowest σ it may go to; a value below 3 adds one last step.</source>
+      <translation>لا يهم إلا عندما يحتوي الإطار على عدد قليل جدًا من النجوم النظيفة (أقل من 40 زوجًا).
+عندها يبحث EDGE عند σ = 100، 50، 20، 10، 5، 3 بالتتابع حتى يجد عددًا كافيًا.
+هذه أدنى σ يمكن أن يصل إليها؛ وتضيف قيمة دون 3 خطوة أخيرة.</translation>
+    </message>
+    <message>
+      <source>Find EDGE's star pairs for red and blue against green without aligning:
+how many there are and how well one fit explains them.</source>
+      <translation>العثور على أزواج نجوم EDGE للأحمر والأزرق مقابل الأخضر من دون محاذاة:
+كم عددها وإلى أي حد تفسرها ملاءمة واحدة.</translation>
+    </message>
   </context>
   <context>
     <name>RGBCombinationDialogPro</name>
@@ -27518,6 +27634,30 @@ as in earlier versions.</source>
 لا يتغيّر أي إعداد عند التمرير مرورًا فوقه.
 كلما كان المؤشر فوقه: تغيّر العجلة أي عنصر تحكم تحت المؤشر،
 كما في الإصدارات السابقة.</translation>
+    </message>
+    <message>
+      <source>Fill empty star cores in ASDF (Roman) images</source>
+      <translation>ملء مراكز النجوم الفارغة في صور ASDF (Roman)</translation>
+    </message>
+    <message>
+      <source>Roman Space Telescope mosaics have no data in the middle of saturated
+stars and at dead pixels, and each one shows as a black dot.
+
+When checked, opening an ASDF file fills every empty patch that is closed
+in by image data from the pixels around it (the PixelClip method). The
+empty area around the mosaic stays empty, and the header gets a HISTORY line.
+
+Stacking always reads the file as it is.
+Uncheck to open the file's pixels unchanged.</source>
+      <translation>لا تحتوي فسيفساء تلسكوب Roman الفضائي على بيانات في وسط النجوم
+المشبعة وعند البكسلات الميتة، ويظهر كل موضع منها كنقطة سوداء.
+
+عند التحديد، يملأ فتح ملف ASDF كل موضع فارغ محاط تمامًا
+ببيانات الصورة اعتمادًا على البكسلات المحيطة به (طريقة PixelClip).
+تبقى المنطقة الفارغة حول الفسيفساء فارغة، ويُضاف سطر HISTORY إلى الترويسة.
+
+يقرأ التكديس الملف دائمًا كما هو.
+ألغِ التحديد لفتح بكسلات الملف من دون تغيير.</translation>
     </message>
   </context>
   <context>
@@ -40324,6 +40464,130 @@ Good starting point: knee ≈ target median + 0.10 to + 0.20.</source>
     <message>
       <source>No image loaded. Open an image (File &gt; Open), then click its window so it is the active image.</source>
       <translation>لا توجد صورة محمّلة. افتح صورة (ملف &gt; فتح)، ثم انقر نافذتها لتصبح الصورة النشطة.</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>إيقاف</translation>
+    </message>
+    <message>
+      <source>Match background</source>
+      <translation>مطابقة الخلفية</translation>
+    </message>
+    <message>
+      <source>Match statistics</source>
+      <translation>مطابقة الإحصاءات</translation>
+    </message>
+    <message>
+      <source>Match to reference:</source>
+      <translation>مطابقة مع المرجع:</translation>
+    </message>
+    <message>
+      <source>All settings apply. After the stretch, the sky is moved to the reference's level.</source>
+      <translation>تسري كل الإعدادات. بعد التمدد تُنقل السماء إلى مستوى المرجع.</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference. Linked channels keeps this image's own colors; off matches each channel on its own.</source>
+      <translation>كل شيء يأتي من المرجع. يحافظ «القنوات المرتبطة» على ألوان هذه الصورة؛ وعند إيقافه تُطابَق كل قناة على حدة.</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference, so the settings below are not used.</source>
+      <translation>كل شيء يأتي من المرجع، لذلك لا تُستخدم الإعدادات أدناه.</translation>
+    </message>
+    <message>
+      <source>The view '{0}' is not open. Open it, or choose another one.</source>
+      <translation>العرض «{0}» غير مفتوح. افتحه أو اختر عرضًا آخر.</translation>
+    </message>
+    <message>
+      <source>The active view is the reference itself. Click the image you want to stretch.</source>
+      <translation>العرض النشط هو المرجع نفسه. انقر على الصورة التي تريد تمديدها.</translation>
+    </message>
+    <message>
+      <source>No other view is open. Open the image to match, already stretched, then choose it here.</source>
+      <translation>لا يوجد عرض آخر مفتوح. افتح الصورة المراد مطابقتها، ممددة بالفعل، ثم اخترها هنا.</translation>
+    </message>
+    <message>
+      <source>Choose the view to match.</source>
+      <translation>اختر العرض المراد مطابقته.</translation>
+    </message>
+    <message>
+      <source>'{0}' looks linear (not stretched yet), so the result comes out almost black. Stretch the reference first.</source>
+      <translation>يبدو «{0}» خطيًا (غير ممدد بعد)، لذلك تخرج النتيجة سوداء تقريبًا. مدّد المرجع أولًا.</translation>
+    </message>
+    <message>
+      <source>Sky: {0} after your stretch, moved to {1}. Reference: {2}.</source>
+      <translation>السماء: {0} بعد التمدد، نُقلت إلى {1}. المرجع: {2}.</translation>
+    </message>
+    <message>
+      <source>Sky: {0}, reference: {1}. Median: {2:.3f}.</source>
+      <translation>السماء: {0}، المرجع: {1}. الوسيط: {2:.3f}.</translation>
+    </message>
+    <message>
+      <source>The sky stays brighter than the reference's: any darker and its noise would turn black. Match background puts it on the reference exactly.</source>
+      <translation>تبقى السماء أفتح من سماء المرجع: لو كانت أغمق لصار ضجيجها أسود. يضعها «مطابقة الخلفية» على مستوى المرجع تمامًا.</translation>
+    </message>
+    <message>
+      <source>The sky came down a long way, which makes its noise stand out; a lower Target median keeps it smoother.</source>
+      <translation>انخفضت السماء كثيرًا، وهذا يبرز ضجيجها؛ يجعلها «الوسيط المستهدف» الأقل أكثر نعومة.</translation>
+    </message>
+    <message>
+      <source>The sky was measured in a different place in each image.</source>
+      <translation>قيست السماء في موضع مختلف في كل صورة.</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: these settings match a reference, but name no reference view. Nothing was stretched.</source>
+      <translation>Statistical Stretch: هذه الإعدادات تطابق مرجعًا، لكنها لا تسمّي أي عرض مرجعي. لم يُمدَّد شيء.</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: {0} open views are called '{1}', so the reference to match is not clear. Rename one of them. Nothing was stretched.</source>
+      <translation>Statistical Stretch: عدد العروض المفتوحة باسم «{1}» هو {0}، لذلك لا يتضح أيها المرجع. أعد تسمية أحدها. لم يُمدَّد شيء.</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: '{0}' is the reference to match, so it cannot be stretched to match itself. Nothing was stretched.</source>
+      <translation>Statistical Stretch: «{0}» هو المرجع نفسه، لذلك لا يمكن مطابقته مع نفسه. لم يُمدَّد شيء.</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: the reference view '{0}' is not open. Open it, or choose another reference. Nothing was stretched.</source>
+      <translation>Statistical Stretch: العرض المرجعي «{0}» غير مفتوح. افتحه أو اختر مرجعًا آخر. لم يُمدَّد شيء.</translation>
+    </message>
+    <message>
+      <source>The black point is worked out by the match. Its numbers come with the preview.</source>
+      <translation>تُحسب النقطة السوداء من المرجع. تظهر قيمها مع المعاينة.</translation>
+    </message>
+    <message>
+      <source>Black point from the match: {0}. At or below it: {1:.2f}% of the values (black in the reference: {2:.2f}%).</source>
+      <translation>النقطة السوداء من المرجع: {0}. عندها أو دونها: {1:.2f}% من القيم (الأسود في المرجع: {2:.2f}%).</translation>
+    </message>
+    <message>
+      <source>Match to reference</source>
+      <translation>مطابقة مع المرجع</translation>
+    </message>
+    <message>
+      <source>'{0}' looks linear (not stretched yet), so the result will be almost black.
+
+Apply anyway?</source>
+      <translation>يبدو «{0}» خطيًا (غير ممدد بعد)، لذلك ستكون النتيجة سوداء تقريبًا.
+
+هل تريد التطبيق على أي حال؟</translation>
+    </message>
+    <message>
+      <source>Stretches this image to sit next to another open view that is already stretched, for example O III next to Ha.
+Match background: stretches with your settings, then moves the sky exactly onto the reference's sky. Highlights stay where your stretch put them.
+Match statistics: the whole stretch is worked out so that dark, middle and bright areas come out like the reference's. Your settings are not used.</source>
+      <translation>يمدد هذه الصورة لتنسجم مع عرض آخر مفتوح وممدد بالفعل، مثل O III بجانب Ha.
+مطابقة الخلفية: يمدد بإعداداتك، ثم ينقل السماء إلى مستوى سماء المرجع تمامًا. تبقى الإضاءات العالية حيث وضعها تمددك.
+مطابقة الإحصاءات: يُحسب التمدد كله بحيث تخرج المناطق الداكنة والمتوسطة والساطعة كما في المرجع. لا تُستخدم إعداداتك.</translation>
+    </message>
+    <message>
+      <source>The view to match. It should be stretched already; this tool never changes it.</source>
+      <translation>العرض المراد مطابقته. ينبغي أن يكون ممددًا بالفعل؛ لا تغيّره هذه الأداة أبدًا.</translation>
+    </message>
+    <message>
+      <source>Reference:</source>
+      <translation>مرجع:</translation>
+    </message>
+    <message>
+      <source>Choose a view</source>
+      <translation>اختر عرضاً</translation>
     </message>
   </context>
   <context>
@@ -64336,6 +64600,10 @@ as footprints on the sky.</source>
       <source>≈{0:.0f} frames here</source>
       <translation>≈{0:.0f} إطار هنا</translation>
     </message>
+    <message>
+      <source>tone curve</source>
+      <translation>منحنى الدرجات</translation>
+    </message>
   </context>
   <context>
     <name>MosaicMaster</name>
@@ -66093,6 +66361,10 @@ when it is finished.</source>
     <message>
       <source>Not built: a panel's plate solution is broken.</source>
       <translation>لم يتم البناء: حل لوحة أحد الألواح معطوب.</translation>
+    </message>
+    <message>
+      <source>Tones: matched with a curve, because the panels are already stretched</source>
+      <translation>الدرجات: طوبقت بمنحنى، لأن اللوحات ممددة بالفعل</translation>
     </message>
   </context>
   <context>
@@ -94355,6 +94627,26 @@ Higher -&gt; larger-scale structure enhanced. Default: 5.</source>
       <source>Drag to pan; mouse wheel to zoom.</source>
       <translation>اسحب للتحريك؛ وعجلة الفأرة للتكبير.</translation>
     </message>
+    <message>
+      <source>Auto</source>
+      <translation>تلقائي</translation>
+    </message>
+    <message>
+      <source>Dimming (1.00-4.00)
+
+The last step darkens the areas the tool worked on with a power curve (result ^ dimming), so the detail brought out in a bright core is not washed out by its glare.
+
+Auto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). Untick Auto to set it yourself: 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Press Preview to see a change.</source>
+      <translation>التعتيم (1.00-4.00)
+
+تعتّم الخطوة الأخيرة المناطق التي عالجتها الأداة بمنحنى أسّي (النتيجة ^ التعتيم)، كي لا تضيع التفاصيل المستخرجة في نواة ساطعة وسط وهجها.
+
+يتبع «تلقائي» عدد المقاييس (1 + 0.2 x المقاييس: 2.00 عند 5 مقاييس). ألغِ تحديد «تلقائي» لضبطه بنفسك: لا يطبق 1.00 أي تعتيم، فلا تُعتَّم المناطق الساطعة وتُضاف التفاصيل فقط؛ والقيمة الأعلى تعتّمها أكثر. اضغط «معاينة» لرؤية التغيير.</translation>
+    </message>
+    <message>
+      <source>Dimming:</source>
+      <translation>التعتيم:</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRPresetDialog</name>
@@ -94437,6 +94729,22 @@ Higher -&gt; effect concentrated on only the brightest regions, e.g. a galaxy co
 يشكّل قناع النصوع الذي يوجّه أين يُطبَّق التأثير (القناع = السطوع ^ gamma).
 
 أعلى -&gt; يتركز التأثير على المناطق الأسطع فقط، مثل نواة مجرة. أقل -&gt; ينتشر التأثير إلى المناطق الأخفت أيضًا، مما يرفع ضوضاء الخلفية كذلك. الافتراضي: 5.00.</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>تلقائي</translation>
+    </message>
+    <message>
+      <source>Dimming:</source>
+      <translation>التعتيم:</translation>
+    </message>
+    <message>
+      <source>Dimming (Auto, or 1.00-4.00)
+
+The last step darkens the areas the tool worked on with a power curve (result ^ dimming). Auto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Default: Auto.</source>
+      <translation>التعتيم (تلقائي، أو 1.00-4.00)
+
+تعتّم الخطوة الأخيرة المناطق التي عالجتها الأداة بمنحنى أسّي (النتيجة ^ التعتيم). يتبع «تلقائي» عدد المقاييس (1 + 0.2 x المقاييس: 2.00 عند 5 مقاييس). لا يطبق 1.00 أي تعتيم، فلا تُعتَّم المناطق الساطعة وتُضاف التفاصيل فقط؛ والقيمة الأعلى تعتّمها أكثر. الافتراضي: تلقائي.</translation>
     </message>
   </context>
   <context>
@@ -99736,6 +100044,14 @@ Higher = fewer stars. Only used when model = EDGE.</source>
       <source>Polynomial (order 4). Use for stronger distortion, but needs more/better matches.</source>
       <translation>متعدد الحدود (الرتبة 4). استخدمه للتشوه الأقوى، لكنه يحتاج إلى مطابقات أكثر/أفضل.</translation>
     </message>
+    <message>
+      <source>Standard homography from stars across the whole frame (good general-purpose choice).</source>
+      <translation>إسقاط متجانس قياسي من نجوم الإطار كله (خيار جيد للاستخدام العام).</translation>
+    </message>
+    <message>
+      <source>EDGE only, and only when a frame has too few clean stars: they are then searched for at σ = 100, 50, 20, 10, 5, 3 in turn. This is the lowest σ it may go to; below 3 adds one last step.</source>
+      <translation>EDGE فقط، وعندما يحتوي الإطار على عدد قليل جدًا من النجوم النظيفة فقط: عندها يُبحث عنها عند σ = 100، 50، 20، 10، 5، 3 بالتتابع. هذه أدنى σ يمكن أن يصل إليها؛ وما دون 3 يضيف خطوة أخيرة.</translation>
+    </message>
   </context>
   <context>
     <name>_RangeDialog</name>
@@ -100568,6 +100884,38 @@ detected</source>
     <message>
       <source>Blackpoint σ (0.5–10):</source>
       <translation>σ النقطة السوداء (0.5–10):</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>إيقاف</translation>
+    </message>
+    <message>
+      <source>Match background</source>
+      <translation>مطابقة الخلفية</translation>
+    </message>
+    <message>
+      <source>Match statistics</source>
+      <translation>مطابقة الإحصاءات</translation>
+    </message>
+    <message>
+      <source>Match background: stretches with the settings here, then moves the sky onto the reference's sky. Match statistics: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).</source>
+      <translation>مطابقة الخلفية: يمدد بالإعدادات هنا، ثم ينقل السماء إلى مستوى سماء المرجع. مطابقة الإحصاءات: يأتي التمدد كله من المرجع؛ ولا يُستخدم من الإعدادات هنا إلا «المرتبطة»، للصور الملونة (عند التشغيل: تحتفظ الصورة بألوانها).</translation>
+    </message>
+    <message>
+      <source>name of the view, e.g. Ha</source>
+      <translation>اسم العرض، مثل Ha</translation>
+    </message>
+    <message>
+      <source>The name of the already stretched view to match (as in its title bar), or the path of an image file. If that view is not open when the shortcut runs, nothing is stretched and a message says so.</source>
+      <translation>اسم العرض الممدد بالفعل المراد مطابقته (كما في شريط عنوانه)، أو مسار ملف صورة. إذا لم يكن ذلك العرض مفتوحًا عند تشغيل الاختصار، فلن يُمدَّد شيء وستظهر رسالة بذلك.</translation>
+    </message>
+    <message>
+      <source>Match to reference:</source>
+      <translation>مطابقة مع المرجع:</translation>
+    </message>
+    <message>
+      <source>Reference view:</source>
+      <translation>العرض المرجعي:</translation>
     </message>
   </context>
   <context>

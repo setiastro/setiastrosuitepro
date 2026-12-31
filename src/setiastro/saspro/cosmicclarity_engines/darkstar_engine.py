@@ -689,6 +689,78 @@ def _clipped_cores(src: np.ndarray, stars: list) -> list[bool]:
     return out
 
 
+_HALF_LEFT_MIN = 0.25       # _half_size_look: a star still stands when this share of its core's own light is left
+_HALF_TAKES_MIN = 0.5       # ... and the half-size look counts when it takes this share of what was left
+_HALF_LO, _HALF_HI = 0.004, 0.02    # light it takes beyond the full-size look (stretched units): from none to all of it
+
+
+def _half_size_look(starless: np.ndarray, src: np.ndarray, given: np.ndarray, *, infer, chunk_size: int) -> np.ndarray:
+    """A second look, at HALF size, at the CLIPPED big stars the mono net left standing. For the passes where that net
+    works alone: a mono image and Mono per channel (in Hybrid the colour net covers them: _hybrid_big_star_luma).
+    src: the plane the tiles saw; given: the same plane as it was given to the stretch; starless: the result so far
+    (after _redo_big_stars); infer as there.
+    2026-12-31 (Frank's yes), after a user's linear SHO crop: the luminance net that keeps galaxy nuclei (set 5.8.0)
+    also kept a big, round, clipped star with a soft halo and no spikes, 16 % of its light in SII and 5 % in OIII.
+    Seen at half size the same net takes that star whole, and still keeps M51's nucleus (99 %).
+    Only a star that still stands gets the look (measured in its core: a nebula knot beside a star that was taken is no
+    reason, IC 2169), and the look counts only when it takes at least half of what was left, so a galaxy's clipped
+    core that both looks keep stays as it was. Its result is used only where it leaves less light than the full-size
+    one: it has half the resolution. A clipped star whose disc touches this one is in the look too, or the edge would
+    cut through what is left of its glow (two of the Pleiades). No such star = unchanged, bit for bit."""
+    import cv2
+    stars = _big_stars(src, chunk_size)
+    if stars:
+        stars = [s for s, ok in zip(stars, _clipped_cores(given, stars)) if ok]
+    if not stars:
+        return starless
+    H, W = src.shape[:2]
+    side_h, side_w = min(2 * int(chunk_size), H) // 2 * 2, min(2 * int(chunk_size), W) // 2 * 2
+
+    def left_in(reg, win, i0, j0, star):                # (core mask, distance, light left in the core, light it had)
+        cy, cx, r = star
+        yy, xx = np.ogrid[i0:i0 + side_h, j0:j0 + side_w]
+        rr = np.hypot(yy - cy, xx - cx)
+        core, around = rr <= r / 6.0, (rr > r) & (rr < r + _BIG_STAR_FEATHER)     # _big_stars' r is 6 core radii
+        if not core.any() or not around.any():
+            return core, rr, 0.0, 0.0
+        sky = float(np.median(reg[around]))
+        return core, rr, float(reg[core].mean()) - sky, float(win[core].mean()) - sky
+
+    todo, tiles = [], []
+    for star in stars:
+        i0 = int(np.clip(star[0] - side_h // 2, 0, H - side_h))
+        j0 = int(np.clip(star[1] - side_w // 2, 0, W - side_w))
+        win = np.asarray(src[i0:i0 + side_h, j0:j0 + side_w], np.float32)
+        _core, _rr, left, had = left_in(starless[i0:i0 + side_h, j0:j0 + side_w], win, i0, j0, star)
+        if had <= 0.0 or left < _HALF_LEFT_MIN * had:
+            continue                                    # the full-size look took this star
+        tiles.append(cv2.resize(win, (side_w // 2, side_h // 2), interpolation=cv2.INTER_AREA))
+        todo.append((i0, j0, win, star))
+    if not tiles:
+        return starless
+    out = np.array(starless, dtype=np.float32, copy=True)
+    for p, (i0, j0, win, star) in zip(infer(tiles), todo):
+        p = cv2.resize(np.ascontiguousarray(p, np.float32), (side_w, side_h), interpolation=cv2.INTER_LINEAR)
+        reg = out[i0:i0 + side_h, j0:j0 + side_w]
+        disc = np.zeros((side_h, side_w), np.float32)
+        for s2 in [star] + [s for s in stars if s is not star and
+                            np.hypot(s[0] - star[0], s[1] - star[1]) < s[2] + star[2] + 2 * _BIG_STAR_FEATHER]:
+            core, rr, left, _had = left_in(reg, win, i0, j0, s2)
+            if left <= 0.0 or float(reg[core].mean()) - float(p[core].mean()) < _HALF_TAKES_MIN * left:
+                if s2 is star:
+                    break                               # it keeps this core too: a galaxy's, not a star's
+                continue                                # a neighbour the full-size look did better
+            m = np.clip((s2[2] + _BIG_STAR_FEATHER - rr) / _BIG_STAR_FEATHER, 0.0, 1.0)
+            disc = np.maximum(disc, (0.5 - 0.5 * np.cos(np.pi * m)).astype(np.float32))
+        if not disc.any():
+            continue
+        more = cv2.GaussianBlur(np.ascontiguousarray(reg), (0, 0), 2.0) - cv2.GaussianBlur(p, (0, 0), 1.0)
+        w = np.clip((more - _HALF_LO) / (_HALF_HI - _HALF_LO), 0.0, 1.0).astype(np.float32)
+        w = cv2.GaussianBlur(cv2.dilate(w, np.ones((5, 5), np.uint8)), (0, 0), 2.0)
+        out[i0:i0 + side_h, j0:j0 + side_w] = reg + (p - reg) * (w * disc)
+    return out
+
+
 def _hybrid_big_star_luma(luma: np.ndarray, color: np.ndarray, lum_src: np.ndarray, src: np.ndarray,
                           chunk_size: int) -> np.ndarray:
     """Hybrid's luminance inside the discs of CLIPPED big stars (_big_stars on the luminance the tiles saw, then
@@ -1121,10 +1193,12 @@ def _run_channel_chunked(
     progress_start: int,
     progress_total: int,
     stage_name: str,
+    given: Optional[np.ndarray] = None,
 ) -> tuple[np.ndarray, int]:
     """
     Run a single mono channel through the mono-trained-triplicated Dark Star model:
       mono tile -> triplicate to RGB -> infer in batches -> collapse back to mono
+    given: the channel before the stretch, from the callers where this net works alone (for _half_size_look).
     """
     ch = np.asarray(ch, np.float32)
     bordered = add_border(ch, border_size=5)
@@ -1195,6 +1269,8 @@ def _run_channel_chunked(
         return [p[..., 0] for p in preds]
 
     starless = _redo_big_stars(starless, ch, ch, infer=_infer_big, chunk_size=chunk_size)
+    if given is not None and bool(getattr(params, "half_size_look", False)):
+        starless = _half_size_look(starless, ch, given, infer=_infer_big, chunk_size=chunk_size)
     starless = np.clip(starless, 0.0, 1.0).astype(np.float32, copy=False)
     return starless, done
 
@@ -1224,6 +1300,9 @@ class DarkStarParams:
     # light (_hybrid_color_source; one more mono pass). On for AI5; AI4's nets
     # were not tried with it, so AI4 runs as before.
     color_evidence: bool = False
+    # Mono images and Mono per channel: a clipped big star that the mono net left
+    # standing gets a second look at half size (_half_size_look). On for AI5 only.
+    half_size_look: bool = False
 
 def warm_up(image_hw, *, params: DarkStarParams, mono_input: bool = False,
             should_stop=lambda: False) -> int:
@@ -1387,6 +1466,7 @@ def _darkstar_impl(
             progress_start=0,
             progress_total=total,
             stage_name="Dark Star removal",
+            given=mono,
         )
 
         if stretch_needed:
@@ -1431,6 +1511,7 @@ def _darkstar_impl(
             progress_start=0,
             progress_total=total,
             stage_name="Dark Star removal",
+            given=mono,
         )
 
         if stretch_needed:
@@ -1493,6 +1574,7 @@ def _darkstar_impl(
                 progress_start=done,
                 progress_total=total,
                 stage_name=f"Dark Star removal ({channel_names[c]})",
+                given=img3[..., c],
             )
 
         starless = out

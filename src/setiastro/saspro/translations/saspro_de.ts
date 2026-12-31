@@ -5339,6 +5339,86 @@ Von Ihnen hinzugefügte Werkzeuge werden entfernt, entfernte kommen zurück, und
       <source>Function Icon Table: your tools, shortcuts, scripts and bundle chips in one panel, sorted into your own categories</source>
       <translation>Funktionssymbol-Tabelle: Ihre Werkzeuge, Verknüpfungen, Skripte und Paket-Chips in einem Panel, sortiert in Ihre eigenen Kategorien</translation>
     </message>
+    <message>
+      <source>Some undo steps could not be read back, so the project was not saved.</source>
+      <translation>Einige Rückgängig-Schritte konnten nicht zurückgelesen werden, deshalb wurde das Projekt nicht gespeichert.</translation>
+    </message>
+    <message>
+      <source>Nothing has been written, and an earlier save under this name is unchanged.
+
+You can save the project without these steps. Your images are saved as they are now. In each image listed here, the undo steps older than the missing one are left out too, because undo could not get past the gap.</source>
+      <translation>Es wurde nichts geschrieben, und eine frühere Speicherung unter diesem Namen ist unverändert.
+
+Sie können das Projekt ohne diese Schritte speichern. Ihre Bilder werden so gespeichert, wie sie jetzt sind. Bei jedem hier aufgeführten Bild fallen auch die Rückgängig-Schritte weg, die älter als der fehlende sind, weil Rückgängig nicht über die Lücke hinwegkäme.</translation>
+    </message>
+    <message>
+      <source>... and {0} more</source>
+      <translation>... und {0} weitere</translation>
+    </message>
+    <message>
+      <source>Save Without Them</source>
+      <translation>Ohne sie speichern</translation>
+    </message>
+    <message>
+      <source>The stored image of this step could not be read back, so nothing was changed.
+
+Other steps may still be there: open History Explorer to look at them and restore one.</source>
+      <translation>Das gespeicherte Bild dieses Schritts konnte nicht zurückgelesen werden, deshalb wurde nichts geändert.
+
+Andere Schritte sind möglicherweise noch vorhanden: Öffnen Sie den Verlaufs-Explorer, um sie anzusehen und einen wiederherzustellen.</translation>
+    </message>
+    <message>
+      <source>There was not enough memory to keep the current image, so nothing was changed.
+
+Close some images and try again.</source>
+      <translation>Der Arbeitsspeicher reichte nicht aus, um das aktuelle Bild zu behalten, deshalb wurde nichts geändert.
+
+Schließen Sie einige Bilder und versuchen Sie es erneut.</translation>
+    </message>
+    <message>
+      <source>Folder: {0}</source>
+      <translation>Ordner: {0}</translation>
+    </message>
+    <message>
+      <source>Free space there: {0} GB</source>
+      <translation>Freier Speicherplatz dort: {0} GB</translation>
+    </message>
+    <message>
+      <source>Reason: {0}</source>
+      <translation>Grund: {0}</translation>
+    </message>
+    <message>
+      <source>Undo Storage</source>
+      <translation>Rückgängig-Speicher</translation>
+    </message>
+    <message>
+      <source>Undo steps use a lot of memory because they cannot be written to disk.</source>
+      <translation>Rückgängig-Schritte belegen viel Arbeitsspeicher, weil sie nicht auf die Festplatte geschrieben werden können.</translation>
+    </message>
+    <message>
+      <source>Undo steps cannot be written to disk.</source>
+      <translation>Rückgängig-Schritte können nicht auf die Festplatte geschrieben werden.</translation>
+    </message>
+    <message>
+      <source>Nothing is lost. The steps not on disk ({0}, {1} GB) are kept in memory, and memory use grows with every edit.</source>
+      <translation>Es geht nichts verloren. Die Schritte, die nicht auf der Festplatte liegen ({0}, {1} GB), bleiben im Arbeitsspeicher, und dessen Belegung wächst mit jeder Bearbeitung.</translation>
+    </message>
+    <message>
+      <source>Free some space on that drive, then choose Try Again. Drop Older Steps keeps the last 5 undo steps of each open image. The folder can be changed in Preferences (needs a restart).</source>
+      <translation>Schaffen Sie auf diesem Laufwerk Platz und wählen Sie dann „Erneut versuchen“. „Ältere Schritte verwerfen“ behält die letzten 5 Rückgängig-Schritte jedes geöffneten Bildes. Der Ordner lässt sich in den Einstellungen ändern (Neustart nötig).</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>Erneut versuchen</translation>
+    </message>
+    <message>
+      <source>Drop Older Steps</source>
+      <translation>Ältere Schritte verwerfen</translation>
+    </message>
+    <message>
+      <source>Keep Going</source>
+      <translation>Weitermachen</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -15039,6 +15119,10 @@ Lite: ein kleineres, schnelleres Modell für langsamere Computer (auf einer CPU 
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>Mono-KI pro Kanal: das Mono-Modell auf R, G und B (drei Durchgänge, am langsamsten). Hybrid: Helligkeit aus dem Mono-Modell mit der Farbe des Farbmodells (zwei Durchgänge; drei mit AI5). Nur Farb-KI: das Farbmodell einmal (am schnellsten).</translation>
     </message>
+    <message>
+      <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
+      <translation>Wie stark geschärft wird: 1 = die gesamte Unschärfe entfernen, ein kleinerer Wert = das Netz entfernt weniger davon, 0 = keine Änderung.</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -24611,6 +24695,38 @@ B-Verschiebung: dx={2}, dy={3}
       <translation>{0} konnte nicht geöffnet werden:
 {1}</translation>
     </message>
+    <message>
+      <source>EDGE (Edge-Detected Guided Estimator)
+• Find the same stars in both channels
+• Keep only outer-ring stars (ignore center)
+• Try homography first for corner CA
+• If homography fails → try affine
+• If that fails → fall back to astroalign</source>
+      <translation>EDGE (Edge-Detected Guided Estimator)
+• Dieselben Sterne in beiden Kanälen finden
+• Nur Sterne im äußeren Ring behalten (Mitte ignorieren)
+• Zuerst Homographie für Farbfehler in den Ecken versuchen
+• Wenn die Homographie fehlschlägt → affin versuchen
+• Wenn das fehlschlägt → auf astroalign zurückfallen</translation>
+    </message>
+    <message>
+      <source>Standard homography from stars across the whole frame (good general-purpose choice).</source>
+      <translation>Standard-Homographie aus Sternen im ganzen Bild (gute Wahl für die meisten Fälle).</translation>
+    </message>
+    <message>
+      <source>Only matters when a frame has too few clean stars (under 40 pairs).
+EDGE then searches at σ = 100, 50, 20, 10, 5, 3 in turn until it finds enough.
+This is the lowest σ it may go to; a value below 3 adds one last step.</source>
+      <translation>Nur wichtig, wenn ein Bild zu wenige saubere Sterne hat (unter 40 Paare).
+EDGE sucht dann der Reihe nach bei σ = 100, 50, 20, 10, 5, 3, bis es genug findet.
+Dies ist das niedrigste σ, bis zu dem es gehen darf; ein Wert unter 3 fügt einen letzten Schritt hinzu.</translation>
+    </message>
+    <message>
+      <source>Find EDGE's star pairs for red and blue against green without aligning:
+how many there are and how well one fit explains them.</source>
+      <translation>Die Sternpaare von EDGE für Rot und Blau gegen Grün suchen, ohne auszurichten:
+wie viele es sind und wie gut eine einzige Anpassung sie erklärt.</translation>
+    </message>
   </context>
   <context>
     <name>RGBCombinationDialogPro</name>
@@ -27403,6 +27519,30 @@ Bedienelement angeklickt (oder mit Tab erreicht) haben. Bis dahin scrollt es den
 sodass Scrollen über eine Einstellung hinweg sie nicht ändern kann.
 Immer, wenn der Zeiger darüber ist: Das Mausrad ändert jedes Bedienelement unter dem Zeiger,
 wie in früheren Versionen.</translation>
+    </message>
+    <message>
+      <source>Fill empty star cores in ASDF (Roman) images</source>
+      <translation>Leere Sternkerne in ASDF-Bildern (Roman) füllen</translation>
+    </message>
+    <message>
+      <source>Roman Space Telescope mosaics have no data in the middle of saturated
+stars and at dead pixels, and each one shows as a black dot.
+
+When checked, opening an ASDF file fills every empty patch that is closed
+in by image data from the pixels around it (the PixelClip method). The
+empty area around the mosaic stays empty, and the header gets a HISTORY line.
+
+Stacking always reads the file as it is.
+Uncheck to open the file's pixels unchanged.</source>
+      <translation>Mosaike des Roman-Weltraumteleskops haben in der Mitte gesättigter
+Sterne und an toten Pixeln keine Daten; jede dieser Stellen erscheint als schwarzer Punkt.
+
+Wenn aktiviert, füllt das Öffnen einer ASDF-Datei jede leere Stelle, die ganz
+von Bilddaten umschlossen ist, aus den Pixeln ringsum (die PixelClip-Methode). Der
+leere Bereich um das Mosaik bleibt leer, und der Header erhält eine HISTORY-Zeile.
+
+Das Stacking liest die Datei immer so, wie sie ist.
+Deaktivieren, um die Pixel der Datei unverändert zu öffnen.</translation>
     </message>
   </context>
   <context>
@@ -39178,6 +39318,130 @@ Guter Ausgangspunkt: Knie ≈ Zielmedian + 0.10 bis + 0.20.</translation>
     <message>
       <source>No image loaded. Open an image (File &gt; Open), then click its window so it is the active image.</source>
       <translation>Kein Bild geladen. Öffnen Sie ein Bild (Datei &gt; Öffnen) und klicken Sie dann auf sein Fenster, damit es das aktive Bild ist.</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Aus</translation>
+    </message>
+    <message>
+      <source>Match background</source>
+      <translation>Hintergrund angleichen</translation>
+    </message>
+    <message>
+      <source>Match statistics</source>
+      <translation>Statistik angleichen</translation>
+    </message>
+    <message>
+      <source>Match to reference:</source>
+      <translation>An Referenz angleichen:</translation>
+    </message>
+    <message>
+      <source>All settings apply. After the stretch, the sky is moved to the reference's level.</source>
+      <translation>Alle Einstellungen gelten. Nach dem Stretch wird der Himmel auf den Pegel der Referenz verschoben.</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference. Linked channels keeps this image's own colors; off matches each channel on its own.</source>
+      <translation>Alles kommt aus der Referenz. „Verknüpfte Kanäle“ behält die eigenen Farben dieses Bildes; aus gleicht jeden Kanal für sich an.</translation>
+    </message>
+    <message>
+      <source>Everything comes from the reference, so the settings below are not used.</source>
+      <translation>Alles kommt aus der Referenz, daher werden die Einstellungen unten nicht verwendet.</translation>
+    </message>
+    <message>
+      <source>The view '{0}' is not open. Open it, or choose another one.</source>
+      <translation>Die Ansicht „{0}“ ist nicht geöffnet. Öffnen Sie sie oder wählen Sie eine andere.</translation>
+    </message>
+    <message>
+      <source>The active view is the reference itself. Click the image you want to stretch.</source>
+      <translation>Die aktive Ansicht ist die Referenz selbst. Klicken Sie auf das Bild, das Sie strecken möchten.</translation>
+    </message>
+    <message>
+      <source>No other view is open. Open the image to match, already stretched, then choose it here.</source>
+      <translation>Es ist keine andere Ansicht geöffnet. Öffnen Sie das bereits gestreckte Bild, an das angeglichen werden soll, und wählen Sie es dann hier aus.</translation>
+    </message>
+    <message>
+      <source>Choose the view to match.</source>
+      <translation>Wählen Sie die Ansicht, an die angeglichen werden soll.</translation>
+    </message>
+    <message>
+      <source>'{0}' looks linear (not stretched yet), so the result comes out almost black. Stretch the reference first.</source>
+      <translation>„{0}“ sieht linear aus (noch nicht gestreckt), daher wird das Ergebnis fast schwarz. Strecken Sie zuerst die Referenz.</translation>
+    </message>
+    <message>
+      <source>Sky: {0} after your stretch, moved to {1}. Reference: {2}.</source>
+      <translation>Himmel: {0} nach Ihrem Stretch, verschoben auf {1}. Referenz: {2}.</translation>
+    </message>
+    <message>
+      <source>Sky: {0}, reference: {1}. Median: {2:.3f}.</source>
+      <translation>Himmel: {0}, Referenz: {1}. Median: {2:.3f}.</translation>
+    </message>
+    <message>
+      <source>The sky stays brighter than the reference's: any darker and its noise would turn black. Match background puts it on the reference exactly.</source>
+      <translation>Der Himmel bleibt heller als der der Referenz: Noch dunkler, und sein Rauschen würde schwarz. „Hintergrund angleichen“ setzt ihn genau auf die Referenz.</translation>
+    </message>
+    <message>
+      <source>The sky came down a long way, which makes its noise stand out; a lower Target median keeps it smoother.</source>
+      <translation>Der Himmel wurde stark abgesenkt, dadurch tritt sein Rauschen hervor; ein niedrigerer Zielmedian hält ihn glatter.</translation>
+    </message>
+    <message>
+      <source>The sky was measured in a different place in each image.</source>
+      <translation>Der Himmel wurde in jedem Bild an einer anderen Stelle gemessen.</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: these settings match a reference, but name no reference view. Nothing was stretched.</source>
+      <translation>Statistical Stretch: Diese Einstellungen gleichen an eine Referenz an, nennen aber keine Referenzansicht. Es wurde nichts gestreckt.</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: {0} open views are called '{1}', so the reference to match is not clear. Rename one of them. Nothing was stretched.</source>
+      <translation>Statistical Stretch: {0} geöffnete Ansichten heißen „{1}“, daher ist nicht klar, welche die Referenz ist. Benennen Sie eine davon um. Es wurde nichts gestreckt.</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: '{0}' is the reference to match, so it cannot be stretched to match itself. Nothing was stretched.</source>
+      <translation>Statistical Stretch: „{0}“ ist selbst die Referenz und kann daher nicht an sich selbst angeglichen werden. Es wurde nichts gestreckt.</translation>
+    </message>
+    <message>
+      <source>Statistical Stretch: the reference view '{0}' is not open. Open it, or choose another reference. Nothing was stretched.</source>
+      <translation>Statistical Stretch: Die Referenzansicht „{0}“ ist nicht geöffnet. Öffnen Sie sie oder wählen Sie eine andere Referenz. Es wurde nichts gestreckt.</translation>
+    </message>
+    <message>
+      <source>The black point is worked out by the match. Its numbers come with the preview.</source>
+      <translation>Den Schwarzpunkt bestimmt die Angleichung. Seine Werte erscheinen mit der Vorschau.</translation>
+    </message>
+    <message>
+      <source>Black point from the match: {0}. At or below it: {1:.2f}% of the values (black in the reference: {2:.2f}%).</source>
+      <translation>Schwarzpunkt aus der Angleichung: {0}. Auf oder unter ihm: {1:.2f}% der Werte (schwarz in der Referenz: {2:.2f}%).</translation>
+    </message>
+    <message>
+      <source>Match to reference</source>
+      <translation>An Referenz angleichen</translation>
+    </message>
+    <message>
+      <source>'{0}' looks linear (not stretched yet), so the result will be almost black.
+
+Apply anyway?</source>
+      <translation>„{0}“ sieht linear aus (noch nicht gestreckt), daher wird das Ergebnis fast schwarz sein.
+
+Trotzdem anwenden?</translation>
+    </message>
+    <message>
+      <source>Stretches this image to sit next to another open view that is already stretched, for example O III next to Ha.
+Match background: stretches with your settings, then moves the sky exactly onto the reference's sky. Highlights stay where your stretch put them.
+Match statistics: the whole stretch is worked out so that dark, middle and bright areas come out like the reference's. Your settings are not used.</source>
+      <translation>Streckt dieses Bild so, dass es zu einer anderen geöffneten, bereits gestreckten Ansicht passt, zum Beispiel O III neben Ha.
+Hintergrund angleichen: streckt mit Ihren Einstellungen und verschiebt danach den Himmel genau auf den Himmel der Referenz. Die Lichter bleiben dort, wo Ihr Stretch sie hingesetzt hat.
+Statistik angleichen: Der ganze Stretch wird so berechnet, dass dunkle, mittlere und helle Bereiche wie in der Referenz herauskommen. Ihre Einstellungen werden nicht verwendet.</translation>
+    </message>
+    <message>
+      <source>The view to match. It should be stretched already; this tool never changes it.</source>
+      <translation>Die Ansicht, an die angeglichen wird. Sie sollte bereits gestreckt sein; dieses Werkzeug ändert sie nie.</translation>
+    </message>
+    <message>
+      <source>Reference:</source>
+      <translation>Referenz:</translation>
+    </message>
+    <message>
+      <source>Choose a view</source>
+      <translation>Wählen Sie eine Ansicht</translation>
     </message>
   </context>
   <context>
@@ -63373,6 +63637,10 @@ als Footprints am Himmel.</translation>
       <source>≈{0:.0f} frames here</source>
       <translation>≈{0:.0f} Frames hier</translation>
     </message>
+    <message>
+      <source>tone curve</source>
+      <translation>Tonwertkurve</translation>
+    </message>
   </context>
   <context>
     <name>MosaicMaster</name>
@@ -65138,6 +65406,10 @@ wenn es fertig ist.</translation>
     <message>
       <source>Not built: a panel's plate solution is broken.</source>
       <translation>Nicht erstellt: Die Plate-Solve-Lösung eines Panels ist fehlerhaft.</translation>
+    </message>
+    <message>
+      <source>Tones: matched with a curve, because the panels are already stretched</source>
+      <translation>Tonwerte: mit einer Kurve angeglichen, weil die Panels bereits gestreckt sind</translation>
     </message>
   </context>
   <context>
@@ -93608,6 +93880,26 @@ Höher -&gt; großräumigere Strukturen verstärkt. Standard: 5.</translation>
       <source>Drag to pan; mouse wheel to zoom.</source>
       <translation>Ziehen zum Schwenken; Mausrad zum Zoomen.</translation>
     </message>
+    <message>
+      <source>Auto</source>
+      <translation>Auto</translation>
+    </message>
+    <message>
+      <source>Dimming (1.00-4.00)
+
+The last step darkens the areas the tool worked on with a power curve (result ^ dimming), so the detail brought out in a bright core is not washed out by its glare.
+
+Auto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). Untick Auto to set it yourself: 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Press Preview to see a change.</source>
+      <translation>Abdunkelung (1.00-4.00)
+
+Der letzte Schritt dunkelt die bearbeiteten Bereiche mit einer Potenzkurve ab (Ergebnis ^ Abdunkelung), damit die in einem hellen Kern herausgearbeiteten Details nicht von dessen Glanz überstrahlt werden.
+
+Auto folgt der Anzahl der Skalen (1 + 0.2 x Skalen: 2.00 bei 5 Skalen). Deaktivieren Sie Auto, um den Wert selbst einzustellen: 1.00 dunkelt nicht ab, die hellen Bereiche bleiben also unverändert hell und nur die Details kommen hinzu; höhere Werte dunkeln sie stärker ab. Drücken Sie Vorschau, um eine Änderung zu sehen.</translation>
+    </message>
+    <message>
+      <source>Dimming:</source>
+      <translation>Abdunkelung:</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRPresetDialog</name>
@@ -93690,6 +93982,22 @@ Higher -&gt; effect concentrated on only the brightest regions, e.g. a galaxy co
 Formt die Luminanzmaske, die steuert, WO der Effekt angewendet wird (Maske = Helligkeit ^ Gamma).
 
 Höher -&gt; Effekt nur auf die hellsten Bereiche konzentriert, z. B. einen Galaxienkern. Niedriger -&gt; Effekt breitet sich auch in schwächere Bereiche aus, was auch das Hintergrundrauschen anhebt. Standard: 5.00.</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Auto</translation>
+    </message>
+    <message>
+      <source>Dimming:</source>
+      <translation>Abdunkelung:</translation>
+    </message>
+    <message>
+      <source>Dimming (Auto, or 1.00-4.00)
+
+The last step darkens the areas the tool worked on with a power curve (result ^ dimming). Auto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Default: Auto.</source>
+      <translation>Abdunkelung (Auto oder 1.00-4.00)
+
+Der letzte Schritt dunkelt die bearbeiteten Bereiche mit einer Potenzkurve ab (Ergebnis ^ Abdunkelung). Auto folgt der Anzahl der Skalen (1 + 0.2 x Skalen: 2.00 bei 5 Skalen). 1.00 dunkelt nicht ab, die hellen Bereiche bleiben also unverändert hell und nur die Details kommen hinzu; höhere Werte dunkeln sie stärker ab. Standard: Auto.</translation>
     </message>
   </context>
   <context>
@@ -99076,6 +99384,14 @@ Höher = weniger Sterne. Nur verwendet, wenn Modell = EDGE.</translation>
       <source>Polynomial (order 4). Use for stronger distortion, but needs more/better matches.</source>
       <translation>Polynom (Ordnung 4). Für stärkere Verzeichnung, benötigt aber mehr/bessere Übereinstimmungen.</translation>
     </message>
+    <message>
+      <source>Standard homography from stars across the whole frame (good general-purpose choice).</source>
+      <translation>Standard-Homographie aus Sternen im ganzen Bild (gute Wahl für die meisten Fälle).</translation>
+    </message>
+    <message>
+      <source>EDGE only, and only when a frame has too few clean stars: they are then searched for at σ = 100, 50, 20, 10, 5, 3 in turn. This is the lowest σ it may go to; below 3 adds one last step.</source>
+      <translation>Nur EDGE, und nur wenn ein Bild zu wenige saubere Sterne hat: Sie werden dann der Reihe nach bei σ = 100, 50, 20, 10, 5, 3 gesucht. Dies ist das niedrigste σ, bis zu dem gegangen werden darf; unter 3 fügt einen letzten Schritt hinzu.</translation>
+    </message>
   </context>
   <context>
     <name>_RangeDialog</name>
@@ -99908,6 +100224,38 @@ erkannt</translation>
     <message>
       <source>Blackpoint σ (0.5–10):</source>
       <translation>Schwarzpunkt-σ (0.5–10):</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Aus</translation>
+    </message>
+    <message>
+      <source>Match background</source>
+      <translation>Hintergrund angleichen</translation>
+    </message>
+    <message>
+      <source>Match statistics</source>
+      <translation>Statistik angleichen</translation>
+    </message>
+    <message>
+      <source>Match background: stretches with the settings here, then moves the sky onto the reference's sky. Match statistics: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).</source>
+      <translation>Hintergrund angleichen: streckt mit den Einstellungen hier und verschiebt danach den Himmel auf den Himmel der Referenz. Statistik angleichen: der ganze Stretch kommt aus der Referenz; von den Einstellungen hier wird nur „Verknüpft“ verwendet, und zwar bei Farbbildern (an: das Bild behält seine eigenen Farben).</translation>
+    </message>
+    <message>
+      <source>name of the view, e.g. Ha</source>
+      <translation>Name der Ansicht, z. B. Ha</translation>
+    </message>
+    <message>
+      <source>The name of the already stretched view to match (as in its title bar), or the path of an image file. If that view is not open when the shortcut runs, nothing is stretched and a message says so.</source>
+      <translation>Der Name der bereits gestreckten Ansicht, an die angeglichen wird (wie in ihrer Titelleiste), oder der Pfad einer Bilddatei. Ist diese Ansicht beim Ausführen der Verknüpfung nicht geöffnet, wird nichts gestreckt, und eine Meldung weist darauf hin.</translation>
+    </message>
+    <message>
+      <source>Match to reference:</source>
+      <translation>An Referenz angleichen:</translation>
+    </message>
+    <message>
+      <source>Reference view:</source>
+      <translation>Referenzansicht:</translation>
     </message>
   </context>
   <context>

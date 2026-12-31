@@ -28795,6 +28795,104 @@ for _ctx, _msgs in _ADDITIONS_2026_12_30_ICON_TABLE.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
 
+# 2026-12-30: Statistical Stretch match to reference, undo storage, EDGE tooltips, WaveScale HDR dimming, Roman star cores.
+_ADDITIONS_2026_12_30_MATCH_REFERENCE = {
+    'AstroSuiteProMainWindow': {
+        'Some undo steps could not be read back, so the project was not saved.': 'Algunos pasos de deshacer no se pudieron volver a leer, por lo que el proyecto no se guardó.',
+        'Nothing has been written, and an earlier save under this name is unchanged.\n\nYou can save the project without these steps. Your images are saved as they are now. In each image listed here, the undo steps older than the missing one are left out too, because undo could not get past the gap.': 'No se ha escrito nada, y un guardado anterior con este nombre sigue sin cambios.\n\nPuede guardar el proyecto sin estos pasos. Sus imágenes se guardan tal como están ahora. En cada imagen de esta lista también se omiten los pasos de deshacer anteriores al que falta, porque deshacer no podría pasar de ese hueco.',
+        '... and {0} more': '... y {0} más',
+        'Save Without Them': 'Guardar sin ellos',
+        'The stored image of this step could not be read back, so nothing was changed.\n\nOther steps may still be there: open History Explorer to look at them and restore one.': 'La imagen guardada de este paso no se pudo volver a leer, por lo que no se cambió nada.\n\nPuede que otros pasos sigan disponibles: abra el Explorador de historial para verlos y restaurar uno.',
+        'There was not enough memory to keep the current image, so nothing was changed.\n\nClose some images and try again.': 'No había memoria suficiente para conservar la imagen actual, por lo que no se cambió nada.\n\nCierre algunas imágenes e inténtelo de nuevo.',
+        'Folder: {0}': 'Carpeta: {0}',
+        'Free space there: {0} GB': 'Espacio libre allí: {0} GB',
+        'Reason: {0}': 'Motivo: {0}',
+        'Undo Storage': 'Almacenamiento de deshacer',
+        'Undo steps use a lot of memory because they cannot be written to disk.': 'Los pasos de deshacer usan mucha memoria porque no se pueden escribir en el disco.',
+        'Undo steps cannot be written to disk.': 'Los pasos de deshacer no se pueden escribir en el disco.',
+        'Nothing is lost. The steps not on disk ({0}, {1} GB) are kept in memory, and memory use grows with every edit.': 'No se pierde nada. Los pasos que no están en el disco ({0}, {1} GB) se conservan en la memoria, y su uso crece con cada edición.',
+        'Free some space on that drive, then choose Try Again. Drop Older Steps keeps the last 5 undo steps of each open image. The folder can be changed in Preferences (needs a restart).': 'Libere espacio en esa unidad y elija Reintentar. Descartar pasos antiguos conserva los últimos 5 pasos de deshacer de cada imagen abierta. La carpeta se puede cambiar en Preferencias (requiere reiniciar).',
+        'Try Again': 'Reintentar',
+        'Drop Older Steps': 'Descartar pasos antiguos',
+        'Keep Going': 'Continuar',
+    },
+    'MosaicMasterDialog': {
+        'Tones: matched with a curve, because the panels are already stretched': 'Tonos: igualados con una curva, porque los paneles ya están estirados',
+    },
+    'MosaicMapWidget': {
+        'tone curve': 'curva de tonos',
+    },
+    'SettingsDialog': {
+        'Fill empty star cores in ASDF (Roman) images': 'Rellenar los núcleos de estrella vacíos en imágenes ASDF (Roman)',
+        "Roman Space Telescope mosaics have no data in the middle of saturated\nstars and at dead pixels, and each one shows as a black dot.\n\nWhen checked, opening an ASDF file fills every empty patch that is closed\nin by image data from the pixels around it (the PixelClip method). The\nempty area around the mosaic stays empty, and the header gets a HISTORY line.\n\nStacking always reads the file as it is.\nUncheck to open the file's pixels unchanged.": 'Los mosaicos del telescopio espacial Roman no tienen datos en el centro de las estrellas\nsaturadas ni en los píxeles muertos, y cada uno de esos lugares se ve como un punto negro.\n\nSi está marcado, al abrir un archivo ASDF se rellena cada zona vacía totalmente rodeada\nde datos de imagen a partir de los píxeles de alrededor (el método PixelClip). La\nzona vacía alrededor del mosaico queda vacía, y la cabecera recibe una línea HISTORY.\n\nEl apilado siempre lee el archivo tal como es.\nDesmarque para abrir los píxeles del archivo sin cambios.',
+    },
+    'RGBAlignDialog': {
+        'EDGE (Edge-Detected Guided Estimator)\n• Find the same stars in both channels\n• Keep only outer-ring stars (ignore center)\n• Try homography first for corner CA\n• If homography fails → try affine\n• If that fails → fall back to astroalign': 'EDGE (Edge-Detected Guided Estimator)\n• Encuentra las mismas estrellas en ambos canales\n• Conserva solo las estrellas del anillo exterior (ignora el centro)\n• Prueba primero la homografía para la AC de las esquinas\n• Si la homografía falla → prueba afín\n• Si eso falla → recurre a astroalign',
+        'Standard homography from stars across the whole frame (good general-purpose choice).': 'Homografía estándar a partir de estrellas de todo el cuadro (buena opción de uso general).',
+        'Only matters when a frame has too few clean stars (under 40 pairs).\nEDGE then searches at σ = 100, 50, 20, 10, 5, 3 in turn until it finds enough.\nThis is the lowest σ it may go to; a value below 3 adds one last step.': 'Solo importa cuando un cuadro tiene muy pocas estrellas limpias (menos de 40 pares).\nEDGE busca entonces con σ = 100, 50, 20, 10, 5, 3 sucesivamente hasta encontrar suficientes.\nEste es el σ más bajo al que puede llegar; un valor por debajo de 3 añade un último paso.',
+        "Find EDGE's star pairs for red and blue against green without aligning:\nhow many there are and how well one fit explains them.": 'Busca los pares de estrellas de EDGE del rojo y el azul respecto al verde, sin alinear:\ncuántos hay y lo bien que los explica un solo ajuste.',
+    },
+    '_RGBAlignPresetDialog': {
+        'Standard homography from stars across the whole frame (good general-purpose choice).': 'Homografía estándar a partir de estrellas de todo el cuadro (buena opción de uso general).',
+        'EDGE only, and only when a frame has too few clean stars: they are then searched for at σ = 100, 50, 20, 10, 5, 3 in turn. This is the lowest σ it may go to; below 3 adds one last step.': 'Solo EDGE, y solo cuando un cuadro tiene muy pocas estrellas limpias: entonces se buscan con σ = 100, 50, 20, 10, 5, 3 sucesivamente. Este es el σ más bajo al que puede llegar; por debajo de 3 añade un último paso.',
+    },
+    '_StatStretchPresetDialog': {
+        'Off': 'Desactivado',
+        'Match background': 'Igualar el fondo',
+        'Match statistics': 'Igualar las estadísticas',
+        "Match background: stretches with the settings here, then moves the sky onto the reference's sky. Match statistics: the whole stretch comes from the reference; of the settings here only Linked is used, for color images (on: the image keeps its own colors).": 'Igualar el fondo: estira con los ajustes de aquí y luego lleva el cielo al de la referencia. Igualar las estadísticas: todo el estiramiento viene de la referencia; de los ajustes de aquí solo se usa «Enlazados», en imágenes de color (activado: la imagen conserva sus propios colores).',
+        'name of the view, e.g. Ha': 'nombre de la vista, p. ej. Ha',
+        'The name of the already stretched view to match (as in its title bar), or the path of an image file. If that view is not open when the shortcut runs, nothing is stretched and a message says so.': 'El nombre de la vista ya estirada que se debe igualar (como en su barra de título) o la ruta de un archivo de imagen. Si esa vista no está abierta cuando se ejecuta el atajo, no se estira nada y un mensaje lo indica.',
+        'Match to reference:': 'Igualar a la referencia:',
+        'Reference view:': 'Vista de referencia:',
+    },
+    'StatisticalStretchDialog': {
+        'Off': 'Desactivado',
+        'Match background': 'Igualar el fondo',
+        'Match statistics': 'Igualar las estadísticas',
+        'Match to reference:': 'Igualar a la referencia:',
+        "All settings apply. After the stretch, the sky is moved to the reference's level.": 'Se aplican todos los ajustes. Después del estiramiento, el cielo se lleva al nivel de la referencia.',
+        "Everything comes from the reference. Linked channels keeps this image's own colors; off matches each channel on its own.": 'Todo viene de la referencia. «Canales enlazados» conserva los colores propios de esta imagen; desactivado, iguala cada canal por separado.',
+        'Everything comes from the reference, so the settings below are not used.': 'Todo viene de la referencia, por lo que los ajustes de abajo no se usan.',
+        "The view '{0}' is not open. Open it, or choose another one.": 'La vista «{0}» no está abierta. Ábrala o elija otra.',
+        'The active view is the reference itself. Click the image you want to stretch.': 'La vista activa es la propia referencia. Haga clic en la imagen que quiere estirar.',
+        'No other view is open. Open the image to match, already stretched, then choose it here.': 'No hay ninguna otra vista abierta. Abra la imagen que quiere igualar, ya estirada, y elíjala aquí.',
+        'Choose the view to match.': 'Elija la vista que quiere igualar.',
+        "'{0}' looks linear (not stretched yet), so the result comes out almost black. Stretch the reference first.": '«{0}» parece lineal (aún sin estirar), por lo que el resultado sale casi negro. Estire primero la referencia.',
+        'Sky: {0} after your stretch, moved to {1}. Reference: {2}.': 'Cielo: {0} tras su estiramiento, llevado a {1}. Referencia: {2}.',
+        'Sky: {0}, reference: {1}. Median: {2:.3f}.': 'Cielo: {0}, referencia: {1}. Mediana: {2:.3f}.',
+        "The sky stays brighter than the reference's: any darker and its noise would turn black. Match background puts it on the reference exactly.": 'El cielo queda más claro que el de la referencia: más oscuro, su ruido se volvería negro. «Igualar el fondo» lo pone exactamente en la referencia.',
+        'The sky came down a long way, which makes its noise stand out; a lower Target median keeps it smoother.': 'El cielo ha bajado mucho, y eso hace resaltar su ruido; una Mediana objetivo más baja lo mantiene más suave.',
+        'The sky was measured in a different place in each image.': 'El cielo se midió en un lugar distinto en cada imagen.',
+        'Statistical Stretch: these settings match a reference, but name no reference view. Nothing was stretched.': 'Statistical Stretch: estos ajustes igualan a una referencia, pero no indican ninguna vista de referencia. No se estiró nada.',
+        "Statistical Stretch: {0} open views are called '{1}', so the reference to match is not clear. Rename one of them. Nothing was stretched.": 'Statistical Stretch: {0} vistas abiertas se llaman «{1}», así que no está claro cuál es la referencia. Cambie el nombre de una de ellas. No se estiró nada.',
+        "Statistical Stretch: '{0}' is the reference to match, so it cannot be stretched to match itself. Nothing was stretched.": 'Statistical Stretch: «{0}» es la propia referencia, por lo que no se puede igualar a sí misma. No se estiró nada.',
+        "Statistical Stretch: the reference view '{0}' is not open. Open it, or choose another reference. Nothing was stretched.": 'Statistical Stretch: la vista de referencia «{0}» no está abierta. Ábrala o elija otra referencia. No se estiró nada.',
+        'The black point is worked out by the match. Its numbers come with the preview.': 'El punto negro se calcula a partir de la referencia. Sus valores llegan con la vista previa.',
+        'Black point from the match: {0}. At or below it: {1:.2f}% of the values (black in the reference: {2:.2f}%).': 'Punto negro según la referencia: {0}. En él o por debajo: {1:.2f}% de los valores (negro en la referencia: {2:.2f}%).',
+        'Match to reference': 'Igualar a la referencia',
+        "'{0}' looks linear (not stretched yet), so the result will be almost black.\n\nApply anyway?": '«{0}» parece lineal (aún sin estirar), por lo que el resultado será casi negro.\n\n¿Aplicar de todos modos?',
+        "Stretches this image to sit next to another open view that is already stretched, for example O III next to Ha.\nMatch background: stretches with your settings, then moves the sky exactly onto the reference's sky. Highlights stay where your stretch put them.\nMatch statistics: the whole stretch is worked out so that dark, middle and bright areas come out like the reference's. Your settings are not used.": 'Estira esta imagen para que combine con otra vista abierta que ya está estirada, por ejemplo O III junto a Ha.\nIgualar el fondo: estira con sus ajustes y luego lleva el cielo exactamente al de la referencia. Las altas luces quedan donde su estiramiento las puso.\nIgualar las estadísticas: todo el estiramiento se calcula para que las zonas oscuras, medias y claras salgan como las de la referencia. Sus ajustes no se usan.',
+        'The view to match. It should be stretched already; this tool never changes it.': 'La vista que se debe igualar. Ya debería estar estirada; esta herramienta nunca la modifica.',
+        'Reference:': 'Referencia:',
+        'Choose a view': 'Elija una vista',
+    },
+    'WaveScaleHDRDialogPro': {
+        'Auto': 'Auto',
+        'Dimming (1.00-4.00)\n\nThe last step darkens the areas the tool worked on with a power curve (result ^ dimming), so the detail brought out in a bright core is not washed out by its glare.\n\nAuto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). Untick Auto to set it yourself: 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Press Preview to see a change.': 'Atenuación (1.00-4.00)\n\nEl último paso oscurece las zonas tratadas por la herramienta con una curva de potencia (resultado ^ atenuación), para que el detalle recuperado en un núcleo brillante no se pierda en su resplandor.\n\nAuto sigue el Número de escalas (1 + 0.2 x escalas: 2.00 con 5 escalas). Desmarque Auto para ajustarlo usted: 1.00 no aplica atenuación, así que las zonas claras no se oscurecen y solo se añade el detalle; un valor mayor las oscurece más. Pulse Vista previa para ver un cambio.',
+        'Dimming:': 'Atenuación:',
+    },
+    'WaveScaleHDRPresetDialog': {
+        'Auto': 'Auto',
+        'Dimming:': 'Atenuación:',
+        'Dimming (Auto, or 1.00-4.00)\n\nThe last step darkens the areas the tool worked on with a power curve (result ^ dimming). Auto follows Number of Scales (1 + 0.2 x scales: 2.00 at 5 scales). 1.00 applies no dimming, so the bright areas are not darkened and only the detail is added; higher darkens them more. Default: Auto.': 'Atenuación (Auto, o 1.00-4.00)\n\nEl último paso oscurece las zonas tratadas por la herramienta con una curva de potencia (resultado ^ atenuación). Auto sigue el Número de escalas (1 + 0.2 x escalas: 2.00 con 5 escalas). 1.00 no aplica atenuación, así que las zonas claras no se oscurecen y solo se añade el detalle; un valor mayor las oscurece más. Predeterminado: Auto.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_30_MATCH_REFERENCE.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
 # 2026-12-30: RC-Astro Tools, controls an older model does not have.
 _ADDITIONS_2026_12_30_RCASTRO_MODELS = {
     '_BXTPanel': {
@@ -28806,5 +28904,16 @@ _ADDITIONS_2026_12_30_RCASTRO_MODELS = {
 }
 
 for _ctx, _msgs in _ADDITIONS_2026_12_30_RCASTRO_MODELS.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-31: Planetary Sharpening's Amount goes to the network.
+_ADDITIONS_2026_12_31_PLANETARY_AMOUNT = {
+    'CosmicClarityDialogPro': {
+        'How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.': 'Con qué intensidad se enfoca: 1 = eliminar todo el desenfoque, un valor menor = la red elimina menos, 0 = sin cambios.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_PLANETARY_AMOUNT.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
