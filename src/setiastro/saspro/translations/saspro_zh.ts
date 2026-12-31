@@ -87272,6 +87272,58 @@ as others keep completing. Raise for very large frames
       <source>Open the notes for the latest release on GitHub, in your web browser.</source>
       <translation>在网页浏览器中打开 GitHub 上最新版本的发行说明。</translation>
     </message>
+    <message>
+      <source>Select {0}</source>
+      <translation>选择 {0}</translation>
+    </message>
+    <message>
+      <source>Select it, to open it together with others</source>
+      <translation>选中它，以便与其他图像一起打开</translation>
+    </message>
+    <message>
+      <source>{0}+click to pick several</source>
+      <translation>{0}+单击可选择多个</translation>
+    </message>
+    <message>
+      <source>Open Selected</source>
+      <translation>打开所选</translation>
+    </message>
+    <message>
+      <source>Open the selected images, each in its own window.</source>
+      <translation>打开所选图像，每个图像在各自的窗口中。</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>清除</translation>
+    </message>
+    <message>
+      <source>Deselect them all.</source>
+      <translation>全部取消选择。</translation>
+    </message>
+    <message>
+      <source>{0} selected</source>
+      <translation>已选择 {0} 个</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>打开</translation>
+    </message>
+    <message>
+      <source>Deselect</source>
+      <translation>取消选择</translation>
+    </message>
+    <message>
+      <source>Select</source>
+      <translation>选择</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>全选</translation>
+    </message>
+    <message>
+      <source>Clear Selection</source>
+      <translation>清除选择</translation>
+    </message>
   </context>
   <context>
     <name>StatusLogDock</name>

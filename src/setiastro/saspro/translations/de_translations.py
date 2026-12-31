@@ -28606,3 +28606,26 @@ _ADDITIONS_2026_12_31_JPEG_XL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_JPEG_XL.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-31: Start panel: pick several recent images and open them together.
+_ADDITIONS_2026_12_31_RECENT_MULTI = {
+    'StartPanel': {
+        'Select {0}': '{0} auswählen',
+        'Select it, to open it together with others': 'Auswählen, um es zusammen mit anderen zu öffnen',
+        '{0}+click to pick several': '{0}+Klick wählt mehrere aus',
+        'Open Selected': 'Auswahl öffnen',
+        'Open the selected images, each in its own window.': 'Die ausgewählten Bilder öffnen, jedes in einem eigenen Fenster.',
+        'Clear': 'Aufheben',
+        'Deselect them all.': 'Die ganze Auswahl aufheben.',
+        '{0} selected': '{0} ausgewählt',
+        'Open': 'Öffnen',
+        'Deselect': 'Abwählen',
+        'Select': 'Auswählen',
+        'Select All': 'Alle auswählen',
+        'Clear Selection': 'Auswahl aufheben',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_RECENT_MULTI.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

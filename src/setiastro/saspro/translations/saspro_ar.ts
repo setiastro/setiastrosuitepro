@@ -88121,6 +88121,58 @@ as others keep completing. Raise for very large frames
       <source>Open the notes for the latest release on GitHub, in your web browser.</source>
       <translation>فتح ملاحظات أحدث إصدار على GitHub، في متصفح الويب.</translation>
     </message>
+    <message>
+      <source>Select {0}</source>
+      <translation>تحديد {0}</translation>
+    </message>
+    <message>
+      <source>Select it, to open it together with others</source>
+      <translation>حدّدها لفتحها مع غيرها</translation>
+    </message>
+    <message>
+      <source>{0}+click to pick several</source>
+      <translation>{0}+نقرة لاختيار عدة صور</translation>
+    </message>
+    <message>
+      <source>Open Selected</source>
+      <translation>فتح المحدد</translation>
+    </message>
+    <message>
+      <source>Open the selected images, each in its own window.</source>
+      <translation>فتح الصور المحددة، كل منها في نافذتها الخاصة.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>مسح</translation>
+    </message>
+    <message>
+      <source>Deselect them all.</source>
+      <translation>إلغاء تحديد الكل.</translation>
+    </message>
+    <message>
+      <source>{0} selected</source>
+      <translation>{0} محددة</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>فتح</translation>
+    </message>
+    <message>
+      <source>Deselect</source>
+      <translation>إلغاء التحديد</translation>
+    </message>
+    <message>
+      <source>Select</source>
+      <translation>تحديد</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>تحديد الكل</translation>
+    </message>
+    <message>
+      <source>Clear Selection</source>
+      <translation>مسح التحديد</translation>
+    </message>
   </context>
   <context>
     <name>StatusLogDock</name>

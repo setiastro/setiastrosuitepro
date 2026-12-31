@@ -87362,6 +87362,58 @@ solange andere fertig werden. Erhöhen für sehr große Frames
       <source>Open the notes for the latest release on GitHub, in your web browser.</source>
       <translation>Die Hinweise zur neuesten Version auf GitHub in Ihrem Webbrowser öffnen.</translation>
     </message>
+    <message>
+      <source>Select {0}</source>
+      <translation>{0} auswählen</translation>
+    </message>
+    <message>
+      <source>Select it, to open it together with others</source>
+      <translation>Auswählen, um es zusammen mit anderen zu öffnen</translation>
+    </message>
+    <message>
+      <source>{0}+click to pick several</source>
+      <translation>{0}+Klick wählt mehrere aus</translation>
+    </message>
+    <message>
+      <source>Open Selected</source>
+      <translation>Auswahl öffnen</translation>
+    </message>
+    <message>
+      <source>Open the selected images, each in its own window.</source>
+      <translation>Die ausgewählten Bilder öffnen, jedes in einem eigenen Fenster.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Aufheben</translation>
+    </message>
+    <message>
+      <source>Deselect them all.</source>
+      <translation>Die ganze Auswahl aufheben.</translation>
+    </message>
+    <message>
+      <source>{0} selected</source>
+      <translation>{0} ausgewählt</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>Öffnen</translation>
+    </message>
+    <message>
+      <source>Deselect</source>
+      <translation>Abwählen</translation>
+    </message>
+    <message>
+      <source>Select</source>
+      <translation>Auswählen</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>Alle auswählen</translation>
+    </message>
+    <message>
+      <source>Clear Selection</source>
+      <translation>Auswahl aufheben</translation>
+    </message>
   </context>
   <context>
     <name>StatusLogDock</name>

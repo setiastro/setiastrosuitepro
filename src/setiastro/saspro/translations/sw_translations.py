@@ -28691,3 +28691,26 @@ _ADDITIONS_2026_12_31_JPEG_XL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_JPEG_XL.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-31: Start panel: pick several recent images and open them together.
+_ADDITIONS_2026_12_31_RECENT_MULTI = {
+    'StartPanel': {
+        'Select {0}': 'Chagua {0}',
+        'Select it, to open it together with others': 'Ichague, ili uifungue pamoja na nyingine',
+        '{0}+click to pick several': '{0}+bofya ili kuchagua kadhaa',
+        'Open Selected': 'Fungua Zilizochaguliwa',
+        'Open the selected images, each in its own window.': 'Fungua picha zilizochaguliwa, kila moja katika dirisha lake.',
+        'Clear': 'Futa',
+        'Deselect them all.': 'Ondoa uteuzi wa zote.',
+        '{0} selected': '{0} zimechaguliwa',
+        'Open': 'Fungua',
+        'Deselect': 'Ondoa uteuzi',
+        'Select': 'Chagua',
+        'Select All': 'Chagua Zote',
+        'Clear Selection': 'Futa Uteuzi',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_RECENT_MULTI.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

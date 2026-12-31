@@ -91172,6 +91172,58 @@ gli altri continuano a completarsi. Aumentalo per frame molto grandi
       <source>Open the notes for the latest release on GitHub, in your web browser.</source>
       <translation>Apri nel browser le note dell'ultima release su GitHub.</translation>
     </message>
+    <message>
+      <source>Select {0}</source>
+      <translation>Seleziona {0}</translation>
+    </message>
+    <message>
+      <source>Select it, to open it together with others</source>
+      <translation>Selezionala, per aprirla insieme ad altre</translation>
+    </message>
+    <message>
+      <source>{0}+click to pick several</source>
+      <translation>{0}+clic per sceglierne più di una</translation>
+    </message>
+    <message>
+      <source>Open Selected</source>
+      <translation>Apri selezionate</translation>
+    </message>
+    <message>
+      <source>Open the selected images, each in its own window.</source>
+      <translation>Apri le immagini selezionate, ognuna nella propria finestra.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Deseleziona</translation>
+    </message>
+    <message>
+      <source>Deselect them all.</source>
+      <translation>Deseleziona tutto.</translation>
+    </message>
+    <message>
+      <source>{0} selected</source>
+      <translation>{0} selezionate</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>Apri</translation>
+    </message>
+    <message>
+      <source>Deselect</source>
+      <translation>Deseleziona</translation>
+    </message>
+    <message>
+      <source>Select</source>
+      <translation>Seleziona</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>Seleziona tutto</translation>
+    </message>
+    <message>
+      <source>Clear Selection</source>
+      <translation>Annulla selezione</translation>
+    </message>
   </context>
   <context>
     <name>StellarAlignmentDialog</name>

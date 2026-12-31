@@ -86403,6 +86403,58 @@ as others keep completing. Raise for very large frames
       <source>Open the notes for the latest release on GitHub, in your web browser.</source>
       <translation>Открыть в браузере примечания к последнему выпуску на GitHub.</translation>
     </message>
+    <message>
+      <source>Select {0}</source>
+      <translation>Выбрать {0}</translation>
+    </message>
+    <message>
+      <source>Select it, to open it together with others</source>
+      <translation>Выбрать, чтобы открыть вместе с другими</translation>
+    </message>
+    <message>
+      <source>{0}+click to pick several</source>
+      <translation>{0}+щелчок — выбрать несколько</translation>
+    </message>
+    <message>
+      <source>Open Selected</source>
+      <translation>Открыть выбранные</translation>
+    </message>
+    <message>
+      <source>Open the selected images, each in its own window.</source>
+      <translation>Открыть выбранные изображения, каждое в своём окне.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Сбросить</translation>
+    </message>
+    <message>
+      <source>Deselect them all.</source>
+      <translation>Снять выбор со всех.</translation>
+    </message>
+    <message>
+      <source>{0} selected</source>
+      <translation>Выбрано: {0}</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>Открыть</translation>
+    </message>
+    <message>
+      <source>Deselect</source>
+      <translation>Снять выбор</translation>
+    </message>
+    <message>
+      <source>Select</source>
+      <translation>Выбрать</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>Выбрать все</translation>
+    </message>
+    <message>
+      <source>Clear Selection</source>
+      <translation>Очистить выделение</translation>
+    </message>
   </context>
   <context>
     <name>StatusLogDock</name>

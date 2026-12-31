@@ -88275,6 +88275,58 @@ as others keep completing. Raise for very large frames
       <source>Open the notes for the latest release on GitHub, in your web browser.</source>
       <translation>Відкрити примітки до останнього випуску на GitHub у вебоглядачі.</translation>
     </message>
+    <message>
+      <source>Select {0}</source>
+      <translation>Вибрати {0}</translation>
+    </message>
+    <message>
+      <source>Select it, to open it together with others</source>
+      <translation>Вибрати, щоб відкрити разом з іншими</translation>
+    </message>
+    <message>
+      <source>{0}+click to pick several</source>
+      <translation>{0}+клік — вибрати кілька</translation>
+    </message>
+    <message>
+      <source>Open Selected</source>
+      <translation>Відкрити вибрані</translation>
+    </message>
+    <message>
+      <source>Open the selected images, each in its own window.</source>
+      <translation>Відкрити вибрані зображення, кожне у власному вікні.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Скинути</translation>
+    </message>
+    <message>
+      <source>Deselect them all.</source>
+      <translation>Зняти вибір з усіх.</translation>
+    </message>
+    <message>
+      <source>{0} selected</source>
+      <translation>Вибрано: {0}</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>Відкрити</translation>
+    </message>
+    <message>
+      <source>Deselect</source>
+      <translation>Зняти вибір</translation>
+    </message>
+    <message>
+      <source>Select</source>
+      <translation>Вибрати</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>Вибрати все</translation>
+    </message>
+    <message>
+      <source>Clear Selection</source>
+      <translation>Скинути вибір</translation>
+    </message>
   </context>
   <context>
     <name>StatisticsDialog</name>

@@ -87003,6 +87003,58 @@ as others keep completing. Raise for very large frames
       <source>Open the notes for the latest release on GitHub, in your web browser.</source>
       <translation>अपने वेब ब्राउज़र में GitHub पर नवीनतम रिलीज़ के नोट्स खोलें।</translation>
     </message>
+    <message>
+      <source>Select {0}</source>
+      <translation>{0} चुनें</translation>
+    </message>
+    <message>
+      <source>Select it, to open it together with others</source>
+      <translation>इसे चुनें, ताकि यह दूसरों के साथ एक साथ खुले</translation>
+    </message>
+    <message>
+      <source>{0}+click to pick several</source>
+      <translation>कई चुनने के लिए {0}+क्लिक करें</translation>
+    </message>
+    <message>
+      <source>Open Selected</source>
+      <translation>चुनी हुई खोलें</translation>
+    </message>
+    <message>
+      <source>Open the selected images, each in its own window.</source>
+      <translation>चुनी हुई छवियाँ खोलें, हर एक अपनी अलग विंडो में।</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>साफ़ करें</translation>
+    </message>
+    <message>
+      <source>Deselect them all.</source>
+      <translation>सभी का चयन हटाएँ।</translation>
+    </message>
+    <message>
+      <source>{0} selected</source>
+      <translation>{0} चुनी गईं</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>खोलें</translation>
+    </message>
+    <message>
+      <source>Deselect</source>
+      <translation>चयन हटाएँ</translation>
+    </message>
+    <message>
+      <source>Select</source>
+      <translation>चुनें</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>सभी चुनें</translation>
+    </message>
+    <message>
+      <source>Clear Selection</source>
+      <translation>चयन साफ़ करें</translation>
+    </message>
   </context>
   <context>
     <name>StatusLogDock</name>

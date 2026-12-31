@@ -28628,3 +28628,26 @@ _ADDITIONS_2026_12_31_JPEG_XL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_JPEG_XL.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-31: Start panel: pick several recent images and open them together.
+_ADDITIONS_2026_12_31_RECENT_MULTI = {
+    'StartPanel': {
+        'Select {0}': '选择 {0}',
+        'Select it, to open it together with others': '选中它，以便与其他图像一起打开',
+        '{0}+click to pick several': '{0}+单击可选择多个',
+        'Open Selected': '打开所选',
+        'Open the selected images, each in its own window.': '打开所选图像，每个图像在各自的窗口中。',
+        'Clear': '清除',
+        'Deselect them all.': '全部取消选择。',
+        '{0} selected': '已选择 {0} 个',
+        'Open': '打开',
+        'Deselect': '取消选择',
+        'Select': '选择',
+        'Select All': '全选',
+        'Clear Selection': '清除选择',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_RECENT_MULTI.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

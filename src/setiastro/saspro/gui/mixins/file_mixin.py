@@ -1021,6 +1021,21 @@ class FileMixin:
         except Exception as e:
             QMessageBox.warning(self, self.tr("Open failed"), f"{path}\n\n{e}")
 
+    def _open_recent_images(self, paths):
+        """Several recent images at once (the start panel's Open Selected), the
+        File > Open way: one batch, cascaded, one warning per file that fails.
+        `paths` in recent-list order; opened oldest first, so the list keeps its
+        order and the newest is in front. One that is no longer there gets
+        _open_recent_image's Remove / Locate question first."""
+        here = []
+        for p in reversed([p for p in paths if p]):
+            if os.path.exists(p):
+                here.append(p)
+            else:
+                self._open_recent_image(p)       # asks; Locate opens it from there
+        if here:
+            self._open_image_paths(here)
+
     def _open_recent_project(self, path: str):
         if not path:
             return

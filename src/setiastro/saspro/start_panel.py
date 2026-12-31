@@ -5,7 +5,9 @@ The start panel: what an empty workspace offers. Open, process, blink, plan, a
 stacker for each kind of imaging (deep sky, smart telescope, planetary), and the
 recent images (all of File > Open Recent Images) as thumbnails in a row that scrolls sideways (or, with none
 yet, a way in for someone new). It goes when an image opens and comes back when
-the last one closes.
+the last one closes, so to open several recent images (Ha, OIII and SII) they
+are picked first: Ctrl (⌘) or Shift+click, a thumbnail's corner circle, or its
+right-click, then Open Selected in the row's header.
 
 The tiles are those until someone changes them: Customize… (the dashed tile,
 while there is room for another, else the link at the bottom, or a tile's
@@ -44,7 +46,7 @@ from PyQt6.QtCore import (QCoreApplication, QEvent, QObject, QPoint, QPointF, QR
                           QRectF, QSize, QStandardPaths, Qt, QTimer, QUrl, pyqtSignal)
 from PyQt6.QtGui import (QColor, QDesktopServices, QFontMetrics, QIcon, QImage,
                          QImageReader, QKeySequence, QPainter, QPainterPath, QPen, QPixmap)
-from PyQt6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QDialog,
+from PyQt6.QtWidgets import (QAbstractButton, QAbstractItemView, QApplication, QCheckBox, QDialog,
                              QDialogButtonBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
                              QLineEdit, QListWidget, QListWidgetItem, QMenu, QPushButton,
                              QScrollArea, QVBoxLayout, QWidget)
@@ -120,6 +122,10 @@ QScrollArea#sp_strip QScrollBar::add-page:horizontal, QScrollArea#sp_strip QScro
     background: transparent; }}
 QPushButton#sp_recent {{ background: transparent; border: none; border-radius: {r}px; }}
 QPushButton#sp_recent:hover, QPushButton#sp_recent:focus {{ background-color: {c['hover']}; }}
+QPushButton#sp_recent[selected="true"] {{ background-color: {c['selected']}; }}
+QPushButton#sp_open_sel {{ background-color: {c['accent']}; color: {c['on_accent']}; border: none;
+    border-radius: {r}px; font-size: 12px; font-weight: 600; padding: 3px 12px; }}
+QPushButton#sp_open_sel:hover, QPushButton#sp_open_sel:focus {{ background-color: {c['accent_hover']}; }}
 QPushButton#sp_link {{ background: transparent; border: none; color: {c['link']}; font-size: 12px; padding: 2px; }}
 QPushButton#sp_link:hover, QPushButton#sp_link:focus {{ text-decoration: underline; }}
 QPushButton#sp_x {{ background: transparent; border: none; border-radius: {r}px; color: {c['muted']}; font-size: 14px; }}
@@ -654,13 +660,57 @@ class _Projects(_Popup):
         self._show_by(anchor, 380, right=True)
 
 
-class _Recent(QPushButton):
-    """One recent image: its thumbnail and file name."""
+class _Check(QAbstractButton):
+    """The circle in a recent image's corner: selects it, to open several
+    together, without opening it. Drawn over the picture, so it carries its
+    own dark backing: thumbnails are mostly night sky, the placeholder is not."""
 
-    def __init__(self, path, pixmap, slot):
+    SIZE = 22
+
+    def __init__(self, parent, name, slot):
+        super().__init__(parent)
+        self.setCheckable(True)                  # the panel sets it; read out as checked
+        self.setFixedSize(self.SIZE, self.SIZE)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.setAccessibleName(_t("Select {0}").format(name))
+        self.setToolTip(_t("Select it, to open it together with others"))
+        self.clicked.connect(lambda: slot())
+
+    def paintEvent(self, _ev):
+        c = theme_colors()
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        r = QRectF(1.5, 1.5, self.SIZE - 3, self.SIZE - 3)
+        if self.isChecked():
+            p.setPen(QPen(QColor(255, 255, 255, 235), 1.5))
+            p.setBrush(c.accent)
+            p.drawEllipse(r)
+            p.setPen(QPen(c.on_accent, 2.2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap,
+                          Qt.PenJoinStyle.RoundJoin))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            tick = QPainterPath(QPointF(6.6, 11.4))
+            tick.lineTo(9.6, 14.4)
+            tick.lineTo(15.4, 8.2)
+            p.drawPath(tick)
+        else:
+            p.setPen(QPen(QColor(255, 255, 255, 235), 1.5))
+            p.setBrush(QColor(0, 0, 0, 150 if self.underMouse() else 95))
+            p.drawEllipse(r)
+        p.end()
+
+
+class _Recent(QPushButton):
+    """One recent image: its thumbnail and file name. A click opens it; Ctrl
+    (⌘) or Shift with it, its corner circle, or any click once one is
+    selected, selects instead (StartPanel._recent_clicked)."""
+
+    def __init__(self, path, pixmap, slot, toggle, menu):
         super().__init__()
         self.setObjectName("sp_recent")
         self.path = path
+        self._selected = False
+        self._choosing = False                   # some image is selected: every circle shows
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         self.setToolTip(path)
@@ -682,6 +732,47 @@ class _Recent(QPushButton):
         col.addWidget(text)
         self.set_picture(pixmap)
         self.clicked.connect(lambda: slot(path))
+        # Made last, so it sits over the picture. Not in the layout.
+        self._check = _Check(self, name, lambda: toggle(path))
+        self._check.move(10, 10)
+        self._check.hide()
+        self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.customContextMenuRequested.connect(lambda pos: menu(self, pos))
+
+    def set_state(self, selected: bool, choosing: bool):
+        """Selected or not, and whether any image is (then every circle shows)."""
+        self._choosing = choosing
+        self._check.setChecked(selected)
+        if selected != self._selected:
+            self._selected = selected
+            self.setProperty("selected", selected)
+            self.style().unpolish(self)
+            self.style().polish(self)
+            self.set_picture(self._source)       # its edge
+        self.sync_check()
+
+    def sync_check(self):
+        """The circle: while the pointer is over it, it is selected, or any is."""
+        on = self._selected or self._choosing or self.underMouse() or self.hasFocus()
+        if self._check.isHidden() == on:
+            self._check.setVisible(on)
+        self._check.update()
+
+    def enterEvent(self, ev):
+        super().enterEvent(ev)
+        self.sync_check()
+
+    def leaveEvent(self, ev):
+        super().leaveEvent(ev)
+        self.sync_check()
+
+    def focusInEvent(self, ev):
+        super().focusInEvent(ev)
+        self.sync_check()
+
+    def focusOutEvent(self, ev):
+        super().focusOutEvent(ev)
+        self.sync_check()
 
     def set_picture(self, pixmap: QPixmap):
         self._source = pixmap                    # drawn again on a theme change
@@ -708,12 +799,17 @@ class _Recent(QPushButton):
             p.drawText(box, Qt.AlignmentFlag.AlignCenter, ext or "?")
         else:
             p.drawPixmap(box, pixmap, QRectF(pixmap.rect()))
-        # A dark sky would otherwise run into a dark panel.
+        # A dark sky would otherwise run into a dark panel. Selected, the edge
+        # is in the selection colour.
         p.setClipping(False)
-        edge = QColor(c.text)
-        edge.setAlpha(40)
-        p.setPen(edge)
-        p.drawRoundedRect(box.adjusted(0.5, 0.5, -0.5, -0.5), 8, 8)
+        if self._selected:
+            p.setPen(QPen(c.accent, 2.5))
+            p.drawRoundedRect(box.adjusted(1.25, 1.25, -1.25, -1.25), 8, 8)
+        else:
+            edge = QColor(c.text)
+            edge.setAlpha(40)
+            p.setPen(edge)
+            p.drawRoundedRect(box.adjusted(0.5, 0.5, -0.5, -0.5), 8, 8)
         p.end()
         self._pic.setPixmap(pm)
 
@@ -954,6 +1050,9 @@ class StartPanel(QFrame):
         self._shown_recents = None
         self._recent_buttons = []
         self._strip = None                       # the row of them, when there are any
+        self._picked = set()                     # recent images selected, to open together
+        self._anchor = None                      # the last one clicked: Shift+click runs from it
+        self._pick_bar = None                    # the header's count, Open Selected and Clear
         self._summoned = None                   # the views it was put up over
         self.on = self.on_startup()              # for this session
 
@@ -1353,12 +1452,23 @@ class StartPanel(QFrame):
                 w.deleteLater()
         self._recent_buttons = []
         self._strip = None
+        self._pick_bar = None
         self._tour_link = None
-        head = _label(_t("RECENT IMAGES") if paths else _t("NEW TO SASPRO?"), "sp_k")
-        self._more_lay.addWidget(head)
-        head.show()
+        self._picked &= set(paths)               # a selection outlives a change to the list
+        if self._anchor not in paths:
+            self._anchor = None
         if paths:
-            self._recent_buttons = [_Recent(p, self.thumbs.pixmap(p), self._open_recent)
+            head = self._recent_head()
+            self._more_lay.addWidget(head)
+            for w in (head, *head.findChildren(QWidget)):
+                w.show()
+        else:
+            head = _label(_t("NEW TO SASPRO?"), "sp_k")
+            self._more_lay.addWidget(head)
+            head.show()
+        if paths:
+            self._recent_buttons = [_Recent(p, self.thumbs.pixmap(p), self._recent_clicked,
+                                            self._toggle_pick, self._recent_menu)
                                     for p in paths]
             box = self._strip = _RecentStrip(self._recent_buttons)
             # Not all its children: the scroll bars are the strip's to show.
@@ -1386,7 +1496,124 @@ class StartPanel(QFrame):
         # loop pass, and a layout measures hidden children as nothing.
         for w in shown:
             w.show()
+        self._sync_picks()                       # that showed every circle too
         self._sync_tour_link()
+
+    # ---- several recent images at once ---------------------------------------
+    def _recent_head(self) -> QWidget:
+        """"RECENT IMAGES", and at the right how to pick several, or, with some
+        picked, how many, Open Selected and Clear. The row's height is fixed,
+        so picking doesn't move the panel."""
+        head = QWidget()
+        head.setObjectName("sp_recent_head")
+        head.setStyleSheet("#sp_recent_head { background: transparent; }")
+        row = QHBoxLayout(head)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(14)
+        row.addWidget(_label(_t("RECENT IMAGES"), "sp_k"))
+        row.addStretch(1)
+        ctrl = QKeySequence("Ctrl+A").toString(QKeySequence.SequenceFormat.NativeText)[:-1].rstrip("+")
+        hint = _label(_t("{0}+click to pick several").format(ctrl), "sp_s")
+        count = _label("", "sp_s")
+        open_btn = QPushButton(_t("Open Selected"))
+        open_btn.setObjectName("sp_open_sel")
+        open_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        open_btn.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        open_btn.setToolTip(_t("Open the selected images, each in its own window."))
+        open_btn.clicked.connect(lambda: self._open_picked())
+        clear = _link(_t("Clear"), self._clear_picks)
+        clear.setToolTip(_t("Deselect them all."))
+        for w in (hint, count, open_btn, clear):
+            row.addWidget(w)
+        head.setFixedHeight(max(w.sizeHint().height() for w in (hint, open_btn, clear)))
+        self._pick_bar = (hint, count, open_btn, clear)
+        return head
+
+    def _recent_clicked(self, path):
+        """A recent image clicked: opened, or with Ctrl (⌘), with Shift, or
+        while any is selected, selected instead."""
+        mods = QApplication.keyboardModifiers()
+        if mods & Qt.KeyboardModifier.ShiftModifier and self._anchor is not None:
+            self._pick_run(self._anchor, path)
+        elif mods & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier) \
+                or self._picked:
+            self._toggle_pick(path)
+        else:
+            self._open_recent(path)
+
+    def _toggle_pick(self, path):
+        self._picked ^= {path}
+        self._anchor = path
+        self._sync_picks()
+
+    def _pick_run(self, a, b):
+        """Shift+click: everything from the last one clicked to this one, added."""
+        paths = list(self._shown_recents or [])
+        if a not in paths or b not in paths:
+            return self._toggle_pick(b)
+        i, j = sorted((paths.index(a), paths.index(b)))
+        self._picked |= set(paths[i:j + 1])
+        self._sync_picks()
+
+    def _pick_all(self):
+        self._picked = set(self._shown_recents or [])
+        self._sync_picks()
+
+    def _clear_picks(self):
+        self._picked.clear()
+        self._anchor = None
+        self._sync_picks()
+
+    def _sync_picks(self):
+        """Every thumbnail's look and the header, for the selection as it is."""
+        choosing = bool(self._picked)
+        for b in self._recent_buttons:
+            b.set_state(b.path in self._picked, choosing)
+        if self._pick_bar is None:
+            return
+        hint, count, open_btn, clear = self._pick_bar
+        count.setText(_t("{0} selected").format(len(self._picked)))
+        for w, on in ((hint, not choosing), (count, choosing), (open_btn, choosing),
+                      (clear, choosing)):
+            if w.isHidden() == on:
+                w.setVisible(on)
+
+    def _open_picked(self):
+        """Open Selected: in the strip's order, which is the recent list's."""
+        paths = [p for p in (self._shown_recents or []) if p in self._picked]
+        self._clear_picks()
+        if paths:
+            self._run(lambda: self._mw._open_recent_images(paths))
+
+    def _recent_menu(self, button, pos):
+        """A recent image's right-click: open it, select it, all, or none."""
+        path = button.path
+        menu = QMenu(self)
+        menu.addAction(_t("Open"), lambda: self._open_recent(path))
+        menu.addAction(_t("Deselect") if path in self._picked else _t("Select"),
+                       lambda: self._toggle_pick(path))
+        menu.addAction(_t("Select All"), self._pick_all)
+        if self._picked:
+            menu.addSeparator()
+            menu.addAction(_t("Open Selected"), self._open_picked)
+            menu.addAction(_t("Clear Selection"), self._clear_picks)
+        menu.exec(button.mapToGlobal(pos))
+        menu.deleteLater()
+
+    def hideEvent(self, ev):
+        # Gone (an image opened, or no room left), the picking is over. Not
+        # when the whole window is minimised. (__init__ hides it before there
+        # is a selection.)
+        if not ev.spontaneous() and getattr(self, "_picked", None):
+            self._clear_picks()
+        super().hideEvent(ev)
+
+    def keyPressEvent(self, ev):
+        if ev.key() == Qt.Key.Key_Escape and self._picked:
+            self._clear_picks()
+            ev.accept()
+            return
+        super().keyPressEvent(ev)
 
     def _sync_tour_link(self):
         """Not offered while the tour is already running."""
@@ -1575,7 +1802,10 @@ class StartPanel(QFrame):
                     self._dismiss()              # the click still reaches the image
             elif (kind == QEvent.Type.KeyPress and ev.key() == Qt.Key.Key_Escape
                   and obj.window() is self._mw):
-                self._dismiss()
+                if self._picked:
+                    self._clear_picks()          # first Esc: the selection
+                else:
+                    self._dismiss()
                 return True
         return False
 

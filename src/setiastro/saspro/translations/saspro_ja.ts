@@ -87086,6 +87086,58 @@ as others keep completing. Raise for very large frames
       <source>Open the notes for the latest release on GitHub, in your web browser.</source>
       <translation>Web ブラウザーで、GitHub の最新リリースのノートを開きます。</translation>
     </message>
+    <message>
+      <source>Select {0}</source>
+      <translation>{0} を選択</translation>
+    </message>
+    <message>
+      <source>Select it, to open it together with others</source>
+      <translation>選択して、ほかの画像と一緒に開きます</translation>
+    </message>
+    <message>
+      <source>{0}+click to pick several</source>
+      <translation>{0}+クリックで複数を選択</translation>
+    </message>
+    <message>
+      <source>Open Selected</source>
+      <translation>選択した画像を開く</translation>
+    </message>
+    <message>
+      <source>Open the selected images, each in its own window.</source>
+      <translation>選択した画像を、それぞれ別のウィンドウで開きます。</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>クリア</translation>
+    </message>
+    <message>
+      <source>Deselect them all.</source>
+      <translation>すべての選択を解除します。</translation>
+    </message>
+    <message>
+      <source>{0} selected</source>
+      <translation>{0} 件選択中</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>開く</translation>
+    </message>
+    <message>
+      <source>Deselect</source>
+      <translation>選択解除</translation>
+    </message>
+    <message>
+      <source>Select</source>
+      <translation>選択</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>すべて選択</translation>
+    </message>
+    <message>
+      <source>Clear Selection</source>
+      <translation>選択をクリア</translation>
+    </message>
   </context>
   <context>
     <name>StatusLogDock</name>

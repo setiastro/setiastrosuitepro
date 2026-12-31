@@ -87543,6 +87543,58 @@ nyingine zinaendelea kukamilika. Ongeza kwa fremu kubwa sana
       <source>Open the notes for the latest release on GitHub, in your web browser.</source>
       <translation>Fungua maelezo ya toleo la hivi karibuni kwenye GitHub, katika kivinjari chako.</translation>
     </message>
+    <message>
+      <source>Select {0}</source>
+      <translation>Chagua {0}</translation>
+    </message>
+    <message>
+      <source>Select it, to open it together with others</source>
+      <translation>Ichague, ili uifungue pamoja na nyingine</translation>
+    </message>
+    <message>
+      <source>{0}+click to pick several</source>
+      <translation>{0}+bofya ili kuchagua kadhaa</translation>
+    </message>
+    <message>
+      <source>Open Selected</source>
+      <translation>Fungua Zilizochaguliwa</translation>
+    </message>
+    <message>
+      <source>Open the selected images, each in its own window.</source>
+      <translation>Fungua picha zilizochaguliwa, kila moja katika dirisha lake.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Futa</translation>
+    </message>
+    <message>
+      <source>Deselect them all.</source>
+      <translation>Ondoa uteuzi wa zote.</translation>
+    </message>
+    <message>
+      <source>{0} selected</source>
+      <translation>{0} zimechaguliwa</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>Fungua</translation>
+    </message>
+    <message>
+      <source>Deselect</source>
+      <translation>Ondoa uteuzi</translation>
+    </message>
+    <message>
+      <source>Select</source>
+      <translation>Chagua</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>Chagua Zote</translation>
+    </message>
+    <message>
+      <source>Clear Selection</source>
+      <translation>Futa Uteuzi</translation>
+    </message>
   </context>
   <context>
     <name>StatusLogDock</name>

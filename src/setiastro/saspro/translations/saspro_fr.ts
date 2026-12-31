@@ -88058,6 +88058,58 @@ que d'autres continuent de se terminer. Augmentez pour les très grandes images
       <source>Open the notes for the latest release on GitHub, in your web browser.</source>
       <translation>Ouvre les notes de la dernière version sur GitHub, dans votre navigateur web.</translation>
     </message>
+    <message>
+      <source>Select {0}</source>
+      <translation>Sélectionner {0}</translation>
+    </message>
+    <message>
+      <source>Select it, to open it together with others</source>
+      <translation>Le sélectionner, pour l'ouvrir avec d'autres</translation>
+    </message>
+    <message>
+      <source>{0}+click to pick several</source>
+      <translation>{0}+clic pour en choisir plusieurs</translation>
+    </message>
+    <message>
+      <source>Open Selected</source>
+      <translation>Ouvrir la sélection</translation>
+    </message>
+    <message>
+      <source>Open the selected images, each in its own window.</source>
+      <translation>Ouvrir les images sélectionnées, chacune dans sa propre fenêtre.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Effacer</translation>
+    </message>
+    <message>
+      <source>Deselect them all.</source>
+      <translation>Tout désélectionner.</translation>
+    </message>
+    <message>
+      <source>{0} selected</source>
+      <translation>{0} sélectionnée(s)</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>Ouvrir</translation>
+    </message>
+    <message>
+      <source>Deselect</source>
+      <translation>Désélectionner</translation>
+    </message>
+    <message>
+      <source>Select</source>
+      <translation>Sélectionner</translation>
+    </message>
+    <message>
+      <source>Select All</source>
+      <translation>Tout sélectionner</translation>
+    </message>
+    <message>
+      <source>Clear Selection</source>
+      <translation>Effacer la sélection</translation>
+    </message>
   </context>
   <context>
     <name>StatusLogDock</name>
