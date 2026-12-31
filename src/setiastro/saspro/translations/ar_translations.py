@@ -29097,6 +29097,55 @@ for _ctx, _msgs in _ADDITIONS_2026_12_31_STRETCH_PALETTE_FLYTHROUGH.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
 
+# 2026-12-31: Dark Star, "Protect catalogued galaxies".
+_ADDITIONS_2026_12_31_GALAXIES = {
+    'DarkStarConfigDialog': {
+        'Protect catalogued galaxies': 'حماية المجرات المفهرسة',
+    },
+    'CosmicClarityDialogPro': {
+        'Protect catalogued galaxies': 'حماية المجرات المفهرسة',
+    },
+    'RemoveStarsPresetDialog': {
+        'Protect catalogued galaxies': 'حماية المجرات المفهرسة',
+    },
+    'RemoveStars': {
+        'protecting galaxies': 'جارٍ حماية المجرات',
+        'Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.': 'يمنع إزالة المجرات الصغيرة على أنها نجوم. يحدد HyperLEDA، وهو فهرس للمجرات، أيّ الأجرام مجرات، لذلك يجب أن تكون الصورة محلولة فلكيًا. تُنزَّل القائمة مع نماذج الذكاء الاصطناعي. من دون حل فلكي، يعمل Dark Star من دون هذه الحماية ويذكر ذلك في السجل.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_GALAXIES.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-31: WIMI H-R diagram: Correct for dust.
+_ADDITIONS_2026_12_31_HR_DUST = {
+    'HRSettingsDialog': {
+        "Correct for dust (Gaia's estimates, looked up online)": 'تصحيح أثر الغبار (تقديرات Gaia، يُبحث عنها عبر الإنترنت)',
+        "Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.": 'الغبار بيننا وبين النجم يُضعف ضوءه ويجعله أكثر احمرارًا. يُعاد كل نجم إلى الموضع الذي كان سيشغله لولا الغبار، باستخدام تقدير Gaia لذلك النجم من أرشيف Gaia التابع لوكالة ESA (لا تُرسل سوى مواضع النجوم في السماء). النجم الذي لا تقدير له يبقى مكانه ويُرسم كدائرة مفرغة. عند الإيقاف: النجوم كما رُصدت.',
+    },
+    'WIMIDialog': {
+        'Correct for Dust': 'تصحيح أثر الغبار',
+        "Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.": 'تعذّر جلب تقديرات Gaia للغبار من أرشيف Gaia التابع لوكالة ESA. قد يكون مشغولًا أو متوقفًا، أو لا يوجد اتصال بالإنترنت.',
+        'Draw Without It': 'الرسم بدون تصحيح',
+        'Draws the stars as observed, dust included.': 'يرسم النجوم كما رُصدت، بما في ذلك أثر الغبار.',
+        'Asks the archive once more.': 'يستعلم من الأرشيف مرة أخرى.',
+        'Corrected for dust ({0})': 'مصحّحة من أثر الغبار ({0})',
+        'No dust estimate, as observed ({0})': 'لا تقدير للغبار، كما رُصدت ({0})',
+        '{0} corrected for dust': '{0} مصحّحة من أثر الغبار',
+        'Not corrected for dust': 'غير مصحّح من أثر الغبار',
+    },
+    'WIMIHRGaia': {
+        "Looking up Gaia's dust estimates…": 'جارٍ البحث عن تقديرات Gaia للغبار…',
+        'Skip': 'تخطٍّ',
+        'Correct for Dust': 'تصحيح أثر الغبار',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_HR_DUST.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
 # 2026-12-31: script repositories (.sri files): install, update and publish scripts.
 _ADDITIONS_2026_12_31_SCRIPT_REPOSITORIES = {
     'ScriptRepos': {

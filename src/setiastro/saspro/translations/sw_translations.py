@@ -28911,6 +28911,55 @@ for _ctx, _msgs in _ADDITIONS_2026_12_31_STRETCH_PALETTE_FLYTHROUGH.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
 
+# 2026-12-31: Dark Star, "Protect catalogued galaxies".
+_ADDITIONS_2026_12_31_GALAXIES = {
+    'DarkStarConfigDialog': {
+        'Protect catalogued galaxies': 'Linda galaksi zilizo kwenye katalogi',
+    },
+    'CosmicClarityDialogPro': {
+        'Protect catalogued galaxies': 'Linda galaksi zilizo kwenye katalogi',
+    },
+    'RemoveStarsPresetDialog': {
+        'Protect catalogued galaxies': 'Linda galaksi zilizo kwenye katalogi',
+    },
+    'RemoveStars': {
+        'protecting galaxies': 'inalinda galaksi',
+        'Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.': 'Huzuia galaksi ndogo zisiondolewe kana kwamba ni nyota. HyperLEDA, katalogi ya galaksi, huonyesha zipi ni galaksi, kwa hiyo picha lazima iwe imetatuliwa kwa plate solve. Orodha hupakuliwa pamoja na modeli za AI. Bila suluhisho la plate solve, Dark Star hufanya kazi bila ulinzi huu na husema hivyo kwenye kumbukumbu.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_GALAXIES.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-31: WIMI H-R diagram: Correct for dust.
+_ADDITIONS_2026_12_31_HR_DUST = {
+    'HRSettingsDialog': {
+        "Correct for dust (Gaia's estimates, looked up online)": 'Sahihisha kwa vumbi (makadirio ya Gaia, hutafutwa mtandaoni)',
+        "Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.": 'Vumbi kati yetu na nyota huifanya ififie na iwe nyekundu zaidi. Rudisha kila nyota mahali ambapo ingekuwa bila vumbi, kwa kutumia makadirio ya Gaia ya nyota hiyo kutoka kumbukumbu ya Gaia ya ESA (nafasi za nyota angani pekee ndizo hutumwa). Nyota isiyo na makadirio hubaki ilipo, ikichorwa kama duara tupu. Imezimwa: nyota kama zilivyoonekana.',
+    },
+    'WIMIDialog': {
+        'Correct for Dust': 'Sahihisha kwa Vumbi',
+        "Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.": 'Makadirio ya vumbi ya Gaia hayakuweza kupatikana kutoka kumbukumbu ya Gaia ya ESA. Huenda ina shughuli nyingi au haipatikani, au hakuna muunganisho wa intaneti.',
+        'Draw Without It': 'Chora Bila Kusahihisha',
+        'Draws the stars as observed, dust included.': 'Huchora nyota kama zilivyoonekana, pamoja na vumbi.',
+        'Asks the archive once more.': 'Huuliza kumbukumbu mara nyingine.',
+        'Corrected for dust ({0})': 'Zimesahihishwa kwa vumbi ({0})',
+        'No dust estimate, as observed ({0})': 'Hakuna makadirio ya vumbi, kama zilivyoonekana ({0})',
+        '{0} corrected for dust': '{0} zimesahihishwa kwa vumbi',
+        'Not corrected for dust': 'Hazijasahihishwa kwa vumbi',
+    },
+    'WIMIHRGaia': {
+        "Looking up Gaia's dust estimates…": 'Inatafuta makadirio ya vumbi ya Gaia…',
+        'Skip': 'Ruka',
+        'Correct for Dust': 'Sahihisha kwa Vumbi',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_HR_DUST.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
 # 2026-12-31: script repositories (.sri files): install, update and publish scripts.
 _ADDITIONS_2026_12_31_SCRIPT_REPOSITORIES = {
     'ScriptRepos': {

@@ -28776,6 +28776,55 @@ for _ctx, _msgs in _ADDITIONS_2026_12_31_STRETCH_PALETTE_FLYTHROUGH.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
 
+# 2026-12-31: Dark Star, "Protect catalogued galaxies".
+_ADDITIONS_2026_12_31_GALAXIES = {
+    'DarkStarConfigDialog': {
+        'Protect catalogued galaxies': 'カタログ掲載の銀河を保護',
+    },
+    'CosmicClarityDialogPro': {
+        'Protect catalogued galaxies': 'カタログ掲載の銀河を保護',
+    },
+    'RemoveStarsPresetDialog': {
+        'Protect catalogued galaxies': 'カタログ掲載の銀河を保護',
+    },
+    'RemoveStars': {
+        'protecting galaxies': '銀河を保護中',
+        'Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.': '小さな銀河が恒星として除去されるのを防ぎます。どの天体が銀河かは銀河カタログ HyperLEDA で判別するため、画像はプレートソルブ済みである必要があります。リストは AI モデルと一緒にダウンロードされます。プレートソルブの結果がない場合、Dark Star はこの保護なしで実行し、その旨をログに記録します。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_GALAXIES.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-31: WIMI H-R diagram: Correct for dust.
+_ADDITIONS_2026_12_31_HR_DUST = {
+    'HRSettingsDialog': {
+        "Correct for dust (Gaia's estimates, looked up online)": '塵の影響を補正（Gaia の推定値をオンラインで取得）',
+        "Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.": '地球と恒星の間の塵は、星を暗く、赤くします。ESA Gaia アーカイブにある各恒星の Gaia の推定値を使い、塵がない場合の位置に星を戻します（送信されるのは恒星の天球上の位置だけです）。推定値のない星は元の位置のまま、白抜きの円で描かれます。オフ：観測されたままの恒星を表示します。',
+    },
+    'WIMIDialog': {
+        'Correct for Dust': '塵の影響を補正',
+        "Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.": 'ESA Gaia アーカイブから Gaia の塵の推定値を取得できませんでした。アーカイブが混雑または停止しているか、インターネットに接続されていません。',
+        'Draw Without It': '補正せずに描画',
+        'Draws the stars as observed, dust included.': '塵の影響を含め、観測されたままの恒星を描画します。',
+        'Asks the archive once more.': 'アーカイブにもう一度問い合わせます。',
+        'Corrected for dust ({0})': '塵を補正済み（{0}）',
+        'No dust estimate, as observed ({0})': '塵の推定値なし、観測値のまま（{0}）',
+        '{0} corrected for dust': '{0} 個の塵を補正済み',
+        'Not corrected for dust': '塵は未補正',
+    },
+    'WIMIHRGaia': {
+        "Looking up Gaia's dust estimates…": 'Gaia の塵の推定値を取得中…',
+        'Skip': 'スキップ',
+        'Correct for Dust': '塵の影響を補正',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_HR_DUST.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
 # 2026-12-31: script repositories (.sri files): install, update and publish scripts.
 _ADDITIONS_2026_12_31_SCRIPT_REPOSITORIES = {
     'ScriptRepos': {

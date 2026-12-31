@@ -15303,6 +15303,10 @@ Lite: modeli ndogo na ya haraka zaidi kwa kompyuta za polepole (karibu mara mbil
       <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
       <translation>Nguvu ya kunoa: 1 = ondoa ukungu wote, thamani ndogo = mtandao unaondoa ukungu kidogo zaidi, 0 = hakuna mabadiliko.</translation>
     </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>Linda galaksi zilizo kwenye katalogi</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -46250,6 +46254,42 @@ Utafutaji wa minor-body, utafutaji wa kina wa VizieR na uongezaji wa Gaia ya nda
       <source>White dwarfs</source>
       <translation>Vibete weupe</translation>
     </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>Sahihisha kwa Vumbi</translation>
+    </message>
+    <message>
+      <source>Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.</source>
+      <translation>Makadirio ya vumbi ya Gaia hayakuweza kupatikana kutoka kumbukumbu ya Gaia ya ESA. Huenda ina shughuli nyingi au haipatikani, au hakuna muunganisho wa intaneti.</translation>
+    </message>
+    <message>
+      <source>Draw Without It</source>
+      <translation>Chora Bila Kusahihisha</translation>
+    </message>
+    <message>
+      <source>Draws the stars as observed, dust included.</source>
+      <translation>Huchora nyota kama zilivyoonekana, pamoja na vumbi.</translation>
+    </message>
+    <message>
+      <source>Asks the archive once more.</source>
+      <translation>Huuliza kumbukumbu mara nyingine.</translation>
+    </message>
+    <message>
+      <source>Corrected for dust ({0})</source>
+      <translation>Zimesahihishwa kwa vumbi ({0})</translation>
+    </message>
+    <message>
+      <source>No dust estimate, as observed ({0})</source>
+      <translation>Hakuna makadirio ya vumbi, kama zilivyoonekana ({0})</translation>
+    </message>
+    <message>
+      <source>{0} corrected for dust</source>
+      <translation>{0} zimesahihishwa kwa vumbi</translation>
+    </message>
+    <message>
+      <source>Not corrected for dust</source>
+      <translation>Hazijasahihishwa kwa vumbi</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -52260,6 +52300,10 @@ Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
     <message>
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>AI ya Mono kwa kila chaneli: modeli ya mono kwenye R, G na B (mizunguko mitatu, polepole zaidi). Mseto: mwangaza wa modeli ya mono pamoja na rangi ya modeli ya rangi (mizunguko miwili; mitatu kwa AI5). AI ya Rangi pekee: modeli ya rangi mara moja (haraka zaidi).</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>Linda galaksi zilizo kwenye katalogi</translation>
     </message>
   </context>
   <context>
@@ -58287,6 +58331,14 @@ Inahitaji maktaba ya spectra ya Gaia XP iwe imesakinishwa.</translation>
     <message>
       <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
       <translation>Weka alama kwa spectral outliers (umbo la spectrum halilingani na rangi)</translation>
+    </message>
+    <message>
+      <source>Correct for dust (Gaia's estimates, looked up online)</source>
+      <translation>Sahihisha kwa vumbi (makadirio ya Gaia, hutafutwa mtandaoni)</translation>
+    </message>
+    <message>
+      <source>Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.</source>
+      <translation>Vumbi kati yetu na nyota huifanya ififie na iwe nyekundu zaidi. Rudisha kila nyota mahali ambapo ingekuwa bila vumbi, kwa kutumia makadirio ya Gaia ya nyota hiyo kutoka kumbukumbu ya Gaia ya ESA (nafasi za nyota angani pekee ndizo hutumwa). Nyota isiyo na makadirio hubaki ilipo, ikichorwa kama duara tupu. Imezimwa: nyota kama zilivyoonekana.</translation>
     </message>
   </context>
   <context>
@@ -74713,6 +74765,14 @@ Hapana: picha huenda kwa StarNet kama ilivyo.</translation>
       <source>removing stars</source>
       <translation>inaondoa nyota</translation>
     </message>
+    <message>
+      <source>protecting galaxies</source>
+      <translation>inalinda galaksi</translation>
+    </message>
+    <message>
+      <source>Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.</source>
+      <translation>Huzuia galaksi ndogo zisiondolewe kana kwamba ni nyota. HyperLEDA, katalogi ya galaksi, huonyesha zipi ni galaksi, kwa hiyo picha lazima iwe imetatuliwa kwa plate solve. Orodha hupakuliwa pamoja na modeli za AI. Bila suluhisho la plate solve, Dark Star hufanya kazi bila ulinzi huu na husema hivyo kwenye kumbukumbu.</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -74990,6 +75050,10 @@ Endesha zana shirikishi ya SyQon mara moja ili kuisakinisha.</translation>
     <message>
       <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
       <translation>Huendesha Dark Star kwa modeli za Cosmic Clarity 5. Inahitaji leseni na modeli za AI5 kwenye kompyuta hii. AI5 huweka ukubwa wake wa kigae, kwa hivyo Hatua (stride) haitumiki.</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>Linda galaksi zilizo kwenye katalogi</translation>
     </message>
   </context>
   <context>
@@ -111301,6 +111365,18 @@ Flux sawa kwa kila mstari — flux sawa ya mstari wa utoaji kupitia kila kichuji
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>Hifadhi mchoro kama PNG ya dpi 300, au kama PDF au SVG ya vekta.</translation>
+    </message>
+    <message>
+      <source>Looking up Gaia's dust estimates…</source>
+      <translation>Inatafuta makadirio ya vumbi ya Gaia…</translation>
+    </message>
+    <message>
+      <source>Skip</source>
+      <translation>Ruka</translation>
+    </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>Sahihisha kwa Vumbi</translation>
     </message>
   </context>
   <context>

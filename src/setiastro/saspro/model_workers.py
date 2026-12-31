@@ -402,6 +402,10 @@ class ModelsDownloadWorker(QObject):
                                 f"Note: Aberration Correction V2 model not yet available ({e}). "
                                 "Check Settings → AI Models when it is released."
                             )
+            # The galaxy list Dark Star protects galaxies with (small; Dark Star fetches it itself if this fails)
+            from setiastro.saspro import galaxy_catalogue
+            galaxy_catalogue.ensure(self.progress.emit, self.should_cancel)
+
             # Done
             if src_kind == "google_drive":
                 self.finished.emit(True, "Models updated successfully (Google Drive).")

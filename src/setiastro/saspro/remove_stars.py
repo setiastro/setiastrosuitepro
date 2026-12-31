@@ -2834,6 +2834,7 @@ def _darkstar_run_with_values(main, doc, v: dict):
     overlap_frac = float(v.get("overlap_frac", 0.125))
     edge_padding = int(v.get("edge_padding", 64))
     output_stars_only = bool(show_extracted_stars)
+    protect_galaxies = bool(v.get("protect_galaxies", True))
 
     ai5 = bool(v.get("ai5", False))
     if ai5:
@@ -2856,6 +2857,7 @@ def _darkstar_run_with_values(main, doc, v: dict):
             "stride": int(chunk_size),  # legacy compatibility
             "edge_padding": int(edge_padding),
             "overlap_frac": float(overlap_frac),
+            "protect_galaxies": bool(protect_galaxies),
         }
         if ai5:
             ds_preset["ai5"] = True
@@ -2871,7 +2873,8 @@ def _darkstar_run_with_values(main, doc, v: dict):
                 f"mode={mode}, path={processing_path}, chunk_size={int(chunk_size)}, "
                 f"gpu={'off' if disable_gpu else 'on'}, "
                 f"compat={'on' if compatibility_mode else 'off'}, "
-                f"stars={'on' if show_extracted_stars else 'off'}"
+                f"stars={'on' if show_extracted_stars else 'off'}, "
+                f"protect_galaxies={'on' if protect_galaxies else 'off'}"
                 f"{', models=AI5' if ai5 else ''})"
             )
     except Exception:
@@ -2912,26 +2915,31 @@ def _darkstar_run_with_values(main, doc, v: dict):
     dlg.append_text("Starting Dark Star (Cosmic Clarity 5 models)…\n" if ai5
                     else "Starting Dark Star (engine)…\n")
 
+    shield = None
+    if protect_galaxies:
+        from setiastro.saspro.galaxy_protect import Shield
+        shield = Shield(doc, pad=pad_px)
+
     # No Qt parent (CLAUDE.md): thread_keeper holds it until it finishes, so
     # closing the progress window mid-run can't destroy a running QThread.
     if ai5:
-        thr = _DarkStarAI5Thread(x, processing_path, mode, use_gpu, output_stars_only, parent=None)
-
-        def _on_note(text):
-            dlg.append_text(str(text) + "\n")
-            if hasattr(main, "_log"):
-                main._log("Dark Star (Cosmic Clarity 5): " + str(text).split(" | ")[0])
-
-        def _on_stage(text):                    # the step the run is on; the bar keeps its place
-            try:
-                dlg.lbl_stage.setText(str(text))
-            except Exception:
-                pass
-
-        thr.note_signal.connect(_on_note)
-        thr.stage_signal.connect(_on_stage)
+        thr = _DarkStarAI5Thread(x, processing_path, mode, use_gpu, output_stars_only, shield=shield, parent=None)
     else:
-        thr = _DarkStarThread(x, params, parent=None)
+        thr = _DarkStarThread(x, params, shield=shield, parent=None)
+
+    def _on_note(text):
+        dlg.append_text(str(text) + "\n")
+        if hasattr(main, "_log"):
+            main._log(("Dark Star (Cosmic Clarity 5): " if ai5 else "Dark Star: ") + str(text).split(" | ")[0])
+
+    def _on_stage(text):                        # the step the run is on; the bar keeps its place
+        try:
+            dlg.lbl_stage.setText(str(text))
+        except Exception:
+            pass
+
+    thr.note_signal.connect(_on_note)
+    thr.stage_signal.connect(_on_stage)
 
     def _on_prog(done, total, stage):
         dlg.set_progress(done, total, stage)
@@ -3440,31 +3448,55 @@ class _ProcDialog(QDialog):
 class _DarkStarThread(QThread):
     progress_signal = pyqtSignal(int, int, str)   # done, total, stage
     finished_signal = pyqtSignal(object, object, bool, str)  # starless, stars_only, was_mono, errstr
+    note_signal = pyqtSignal(str)                 # a line for the progress window and the log
+    stage_signal = pyqtSignal(str)                # the progress window's label before the tiles start
 
-    def __init__(self, img_rgb01: np.ndarray, params: DarkStarParams, parent=None):
+    def __init__(self, img_rgb01: np.ndarray, params: DarkStarParams, shield=None, parent=None):
         super().__init__(parent)
         self._img = img_rgb01
         self._params = params
+        self._shield = shield                     # galaxy_protect.Shield, or None: galaxies are not protected
 
     def run(self):
         try:
             def prog(done, total, stage):
                 self.progress_signal.emit(int(done), int(total), str(stage))
 
+            x = self._img
+            if self._shield is not None:
+                self.stage_signal.emit(_tr("{0}: {1}…").format("Dark Star", _tr("protecting galaxies")))
+                x = self._shield.take(x, self.note_signal.emit)
+
             # status_cb is optional; keep quiet or route to progress text if you want
             starless, stars_only, was_mono = darkstar_starremoval_rgb01(
-                self._img,
+                x,
                 params=self._params,
                 progress_cb=prog,
                 status_cb=print,
             )
+            if x is not self._img:
+                starless, stars_only = _put_galaxies_back(
+                    self._shield, self._img, starless, stars_only is not None, self._params.mode)
             self.finished_signal.emit(starless, stars_only, bool(was_mono), "")
         except Exception as e:
             self.finished_signal.emit(None, None, False, str(e))
 
+
+def _put_galaxies_back(shield, image, starless, want_stars: bool, mode: str):
+    """The end of a run that had the galaxies taken out -> (starless with them, stars-only without them or None)."""
+    from setiastro.saspro.cosmicclarity_engines.darkstar_engine import _compute_stars_only
+    starless = shield.put_back(starless)
+    stars = None
+    if want_stars:
+        given = image.reshape(starless.shape) if image.size == starless.size else image.reshape(image.shape[:2] + (1,))
+        stars = _compute_stars_only(given, starless, mode)
+    return starless, stars
+
+
 # What a Cosmic Clarity 5 Dark Star run is doing, shown after the stage's name in the progress
 # window (ai5_engine's status keys). Between and after its tile passes the bar does not move.
 _AI5_DS_STEP_LABELS = {
+    "protect": QT_TRANSLATE_NOOP("RemoveStars", "protecting galaxies"),
     "prepare": QT_TRANSLATE_NOOP("RemoveStars", "preparing the image"),
     "load": QT_TRANSLATE_NOOP("RemoveStars", "loading the models"),
     "darkstar": QT_TRANSLATE_NOOP("RemoveStars", "removing stars"),
@@ -3489,9 +3521,10 @@ class _DarkStarAI5Thread(QThread):
     stage_signal = pyqtSignal(str)                # the progress window's label: the step the run is on
 
     def __init__(self, img01: np.ndarray, processing_path: str, mode: str, use_gpu: bool,
-                 want_stars: bool, parent=None):
+                 want_stars: bool, shield=None, parent=None):
         super().__init__(parent)
         self._img = img01
+        self._shield = shield                     # galaxy_protect.Shield, or None: galaxies are not protected
         self._path = str(processing_path)
         self._mode = str(mode)
         self._use_gpu = bool(use_gpu)
@@ -3517,19 +3550,33 @@ class _DarkStarAI5Thread(QThread):
                 label[0] = _tr("{0}: {1}…").format(base, text)
                 self.stage_signal.emit(label[0])
 
+            given = x
+            if self._shield is not None:
+                _status("protect")
+                x = self._shield.take(x, self.note_signal.emit, self.isInterruptionRequested)
+
             starless, _layer, info = ai5_engine.run_stage(
                 "darkstar", x, {"processing_path": self._path}, use_gpu=self._use_gpu,
                 progress=lambda d, t: self.progress_signal.emit(int(d), int(t), label[0]),
                 cancelled=self.isInterruptionRequested, status=_status)
             starless = np.asarray(starless, dtype=np.float32)
             stars = None
-            if self._want_stars:
+            if x is not given:
+                starless, stars = _put_galaxies_back(self._shield, given, starless, self._want_stars, self._mode)
+            elif self._want_stars:
                 stars = _compute_stars_only(x.reshape(starless.shape), starless, self._mode)
             self.note_signal.emit(str(info))
             self.finished_signal.emit(starless, stars, bool(was_mono), "")
         except Exception as e:
             self.was_cancelled = bool(self.isInterruptionRequested())
             self.finished_signal.emit(None, None, False, str(e) or type(e).__name__)
+
+
+def protect_galaxies_tip() -> str:
+    """The tooltip of "Protect catalogued galaxies", the same in every window that has the box."""
+    return _tr("Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says "
+               "which ones are galaxies, so the image must be plate-solved. The list comes with the AI "
+               "models. Without a plate solution, Dark Star runs without this and says so in the log.")
 
 
 class DarkStarConfigDialog(QDialog):
@@ -3610,6 +3657,9 @@ class DarkStarConfigDialog(QDialog):
         self.chk_compatibility = QCheckBox(self.tr("GPU Compatibility Mode"))
         self.chk_compatibility.setChecked(bool(settings.value("darkstar/compatibility_mode", False, type=bool)))
 
+        self.chk_galaxies = QCheckBox(self.tr("Protect catalogued galaxies"))
+        self.chk_galaxies.setChecked(bool(settings.value("darkstar/protect_galaxies", True, type=bool)))
+
         # Cosmic Clarity generation: AI4 (free) or AI5 (Cosmic Clarity 5, licensed). One choice
         # for every Cosmic Clarity tool (cc/ai_version): shown as saved, saved on OK with the rest.
         from setiastro.saspro.ai5_license_dialog import AiModelPicker
@@ -3627,6 +3677,7 @@ class DarkStarConfigDialog(QDialog):
         form.addRow("", self.chk_compatibility)
         form.addRow("", self.chk_disable_gpu)
         form.addRow("", self.chk_show_stars)
+        form.addRow("", self.chk_galaxies)
 
         tip = self.tr("How the stars-only image is computed; the starless result is the same "
                       "either way. unscreen: for adding stars back with a Screen blend. "
@@ -3658,6 +3709,7 @@ class DarkStarConfigDialog(QDialog):
         self.chk_show_stars.setToolTip(self.tr(
             "Also opens the removed stars as a new image (name ending in _stars), for adding back "
             "later with Add Stars."))
+        self.chk_galaxies.setToolTip(protect_galaxies_tip())
 
         btns = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel,
@@ -3745,6 +3797,7 @@ class DarkStarConfigDialog(QDialog):
         self.chk_show_stars.setChecked(True)
         self.chk_compatibility.setChecked(False)
         self.chk_disable_gpu.setChecked(False)
+        self.chk_galaxies.setChecked(True)
         self.get_values()          # saves them
 
     def get_preset(self) -> dict:
@@ -3757,11 +3810,12 @@ class DarkStarConfigDialog(QDialog):
             "show_extracted_stars": bool(self.chk_show_stars.isChecked()),
             "stride": int(self.cmb_chunk_size.currentData()),
             "ai5": bool(self.ai_picker.is_ai5()),      # Cosmic Clarity 5's Dark Star models
+            "protect_galaxies": bool(self.chk_galaxies.isChecked()),
         }
 
     def seed_from_preset(self, p: dict | None):
         p = dict(p or {})
-        widgets = [self.chk_disable_gpu, self.cmb_mode, self.chk_show_stars, self.cmb_chunk_size]
+        widgets = [self.chk_disable_gpu, self.cmb_mode, self.chk_show_stars, self.cmb_chunk_size, self.chk_galaxies]
         for w in widgets:
             try: w.blockSignals(True)
             except Exception: pass
@@ -3772,6 +3826,8 @@ class DarkStarConfigDialog(QDialog):
                 self.cmb_mode.setCurrentText(str(p.get("mode")))
             if "show_extracted_stars" in p:
                 self.chk_show_stars.setChecked(bool(p.get("show_extracted_stars")))
+            if "protect_galaxies" in p:
+                self.chk_galaxies.setChecked(bool(p.get("protect_galaxies")))
             stride = p.get("stride", p.get("chunk_size"))
             if stride is not None:
                 idx = self.cmb_chunk_size.findData(int(stride))
@@ -3801,6 +3857,7 @@ class DarkStarConfigDialog(QDialog):
             "edge_padding": int(self.cmb_padding.currentData()),
             "compatibility_mode": self.chk_compatibility.isChecked(),
             "ai5": self.ai_picker.is_ai5(),          # Cosmic Clarity 5's Dark Star models
+            "protect_galaxies": self.chk_galaxies.isChecked(),
         }
         _save_darkstar_values(vals)   # Cosmic Clarity's Dark Star mode reads these too
         try:
@@ -3831,6 +3888,7 @@ def _darkstar_saved_values() -> dict:
         "overlap_frac": _val("darkstar/overlap_frac", 0.125, float),
         "edge_padding": _val("darkstar/edge_padding", 64, int),
         "compatibility_mode": _val("darkstar/compatibility_mode", False, bool),
+        "protect_galaxies": _val("darkstar/protect_galaxies", True, bool),
     }
 
 
@@ -3846,6 +3904,7 @@ def _save_darkstar_values(vals: dict) -> None:
         settings.setValue("darkstar/overlap_frac", vals["overlap_frac"])
         settings.setValue("darkstar/edge_padding", vals["edge_padding"])
         settings.setValue("darkstar/compatibility_mode", vals["compatibility_mode"])
+        settings.setValue("darkstar/protect_galaxies", bool(vals.get("protect_galaxies", True)))
     except Exception:
         pass
 

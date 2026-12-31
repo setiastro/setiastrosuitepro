@@ -15159,6 +15159,10 @@ Lite: um modelo menor e mais rápido para computadores mais lentos (cerca de dua
       <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
       <translation>Com que força aumentar a nitidez: 1 = remover todo o desfoque, um valor menor = a rede remove menos, 0 = sem alteração.</translation>
     </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>Proteger galáxias catalogadas</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -46087,6 +46091,42 @@ A busca de corpos menores, a busca profunda no VizieR e a ampliação com o Gaia
       <source>White dwarfs</source>
       <translation>Anãs brancas</translation>
     </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>Corrigir a poeira</translation>
+    </message>
+    <message>
+      <source>Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.</source>
+      <translation>Não foi possível obter as estimativas de poeira do Gaia no arquivo Gaia da ESA. Ele pode estar sobrecarregado ou fora do ar, ou não há conexão com a Internet.</translation>
+    </message>
+    <message>
+      <source>Draw Without It</source>
+      <translation>Desenhar sem correção</translation>
+    </message>
+    <message>
+      <source>Draws the stars as observed, dust included.</source>
+      <translation>Desenha as estrelas como observadas, com a poeira.</translation>
+    </message>
+    <message>
+      <source>Asks the archive once more.</source>
+      <translation>Consulta o arquivo mais uma vez.</translation>
+    </message>
+    <message>
+      <source>Corrected for dust ({0})</source>
+      <translation>Corrigidas pela poeira ({0})</translation>
+    </message>
+    <message>
+      <source>No dust estimate, as observed ({0})</source>
+      <translation>Sem estimativa, como observadas ({0})</translation>
+    </message>
+    <message>
+      <source>{0} corrected for dust</source>
+      <translation>{0} corrigidas pela poeira</translation>
+    </message>
+    <message>
+      <source>Not corrected for dust</source>
+      <translation>Sem correção da poeira</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -52097,6 +52137,10 @@ Solte diretamente sobre uma imagem para aplicá-las sem abrir o diálogo.</trans
     <message>
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>IA mono por canal: o modelo mono em R, G e B (três passadas, o mais lento). Híbrido: brilho do modelo mono com a cor do modelo de cor (duas passadas; três com AI5). Apenas IA de cor: o modelo de cor uma vez (o mais rápido).</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>Proteger galáxias catalogadas</translation>
     </message>
   </context>
   <context>
@@ -58124,6 +58168,14 @@ Requer a biblioteca espectral Gaia XP instalada.</translation>
     <message>
       <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
       <translation>Marcar outliers espectrais (forma do espectro não combina com a cor)</translation>
+    </message>
+    <message>
+      <source>Correct for dust (Gaia's estimates, looked up online)</source>
+      <translation>Corrigir a poeira (estimativas do Gaia, consultadas online)</translation>
+    </message>
+    <message>
+      <source>Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.</source>
+      <translation>A poeira entre nós e uma estrela a enfraquece e a avermelha. Levar cada estrela de volta para onde estaria sem a poeira, com a estimativa do Gaia para essa estrela, do arquivo Gaia da ESA (só são enviadas as posições das estrelas no céu). Uma estrela sem estimativa fica onde está, desenhada como um círculo vazio. Desativado: as estrelas como observadas.</translation>
     </message>
   </context>
   <context>
@@ -74550,6 +74602,14 @@ Não: a imagem vai para o StarNet como está.</translation>
       <source>removing stars</source>
       <translation>removendo estrelas</translation>
     </message>
+    <message>
+      <source>protecting galaxies</source>
+      <translation>protegendo galáxias</translation>
+    </message>
+    <message>
+      <source>Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.</source>
+      <translation>Evita que galáxias pequenas sejam removidas como estrelas. O HyperLEDA, um catálogo de galáxias, indica quais objetos são galáxias; por isso, a imagem precisa estar resolvida astrometricamente. A lista é baixada junto com os modelos de IA. Sem solução astrométrica, o Dark Star funciona sem esta proteção e informa isso no log.</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -74827,6 +74887,10 @@ Execute a ferramenta SyQon interativa uma vez para instalá-lo.</translation>
     <message>
       <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
       <translation>Executa o Dark Star com os modelos do Cosmic Clarity 5. Requer a licença e os modelos AI5 neste computador. O AI5 define o próprio tamanho de tile, então Passo não é usado.</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>Proteger galáxias catalogadas</translation>
     </message>
   </context>
   <context>
@@ -111138,6 +111202,18 @@ Fluxo de linha igual — o mesmo fluxo de linha de emissão através de cada fil
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>Salvar a figura como PNG de 300 dpi, ou como PDF ou SVG vetorial.</translation>
+    </message>
+    <message>
+      <source>Looking up Gaia's dust estimates…</source>
+      <translation>Buscando as estimativas de poeira do Gaia…</translation>
+    </message>
+    <message>
+      <source>Skip</source>
+      <translation>Pular</translation>
+    </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>Corrigir a poeira</translation>
     </message>
   </context>
   <context>

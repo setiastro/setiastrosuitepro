@@ -28622,6 +28622,55 @@ for _ctx, _msgs in _ADDITIONS_2026_12_31_STRETCH_PALETTE_FLYTHROUGH.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
 
+# 2026-12-31: Dark Star, "Protect catalogued galaxies".
+_ADDITIONS_2026_12_31_GALAXIES = {
+    'DarkStarConfigDialog': {
+        'Protect catalogued galaxies': 'Защитить галактики из каталога',
+    },
+    'CosmicClarityDialogPro': {
+        'Protect catalogued galaxies': 'Защитить галактики из каталога',
+    },
+    'RemoveStarsPresetDialog': {
+        'Protect catalogued galaxies': 'Защитить галактики из каталога',
+    },
+    'RemoveStars': {
+        'protecting galaxies': 'защита галактик',
+        'Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.': 'Не даёт удалить маленькие галактики как звёзды. Какие объекты являются галактиками, сообщает каталог галактик HyperLEDA, поэтому для изображения нужно астрометрическое решение. Список загружается вместе с моделями ИИ. Без астрометрического решения Dark Star работает без этой защиты и сообщает об этом в журнале.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_GALAXIES.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-31: WIMI H-R diagram: Correct for dust.
+_ADDITIONS_2026_12_31_HR_DUST = {
+    'HRSettingsDialog': {
+        "Correct for dust (Gaia's estimates, looked up online)": 'Учесть пыль (оценки Gaia, запрос через интернет)',
+        "Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.": 'Пыль между нами и звездой ослабляет и краснит её свет. Вернуть каждую звезду туда, где она была бы без пыли, по оценке Gaia для этой звезды из архива Gaia ESA (отправляются только положения звёзд на небе). Звезда без оценки остаётся на месте и рисуется пустым кружком. Выключено: звёзды такими, как наблюдались.',
+    },
+    'WIMIDialog': {
+        'Correct for Dust': 'Учёт пыли',
+        "Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.": 'Не удалось получить оценки пыли Gaia из архива Gaia ESA. Возможно, он перегружен или недоступен, либо нет подключения к интернету.',
+        'Draw Without It': 'Построить без этого',
+        'Draws the stars as observed, dust included.': 'Показывает звёзды такими, как наблюдались, вместе с влиянием пыли.',
+        'Asks the archive once more.': 'Ещё раз отправляет запрос в архив.',
+        'Corrected for dust ({0})': 'С учётом пыли ({0})',
+        'No dust estimate, as observed ({0})': 'Нет оценки пыли, как наблюдалось ({0})',
+        '{0} corrected for dust': 'С учётом пыли: {0}',
+        'Not corrected for dust': 'Без учёта пыли',
+    },
+    'WIMIHRGaia': {
+        "Looking up Gaia's dust estimates…": 'Получение оценок пыли Gaia…',
+        'Skip': 'Пропустить',
+        'Correct for Dust': 'Учёт пыли',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_HR_DUST.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
 # 2026-12-31: script repositories (.sri files): install, update and publish scripts.
 _ADDITIONS_2026_12_31_SCRIPT_REPOSITORIES = {
     'ScriptRepos': {

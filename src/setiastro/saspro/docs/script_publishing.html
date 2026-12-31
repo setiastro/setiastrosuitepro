@@ -150,7 +150,7 @@ table = HERE / "data" / "catalog.csv"</div>
 <tr><td><code>name</code></td><td>Yes</td><td>The name people see.</td></tr>
 <tr><td><code>version</code></td><td>Yes</td><td>Numbers with dots: <code>1.0</code>, <code>1.4.2</code>. An update is offered only when it goes up. 1.10 is newer than 1.9.</td></tr>
 <tr><td><code>scripts</code></td><td>Yes</td><td>The <code>.py</code> files to show in the Scripts menu, with their folder inside the zip: <code>["star_tool.py", "extra/report.py"]</code>. Each needs a <code>run(ctx)</code>. Leave helper files out.</td></tr>
-<tr><td><code>file</code></td><td>Yes</td><td>The zip's name, next to the <code>.sri</code>, with its folder if it is in one (<code>zips/star-tool-1.2.zip</code>). It can also be a full <code>https://</code> address, for a GitHub Release or another host.</td></tr>
+<tr><td><code>file</code></td><td>Yes</td><td>The zip's name, next to the <code>.sri</code>, with its folder if it is in one (<code>zips/star-tool-1.2.zip</code>). It can also be a full <code>https://</code> address: see <b>Hosting it somewhere else</b> below.</td></tr>
 <tr><td><code>sha256</code></td><td>Yes</td><td>The zip's SHA-256, 64 characters.</td></tr>
 <tr><td><code>size</code></td><td>Yes</td><td>The zip's exact size in bytes, without quotes.</td></tr>
 <tr><td><code>description</code></td><td>No</td><td>What the script does.</td></tr>
@@ -173,7 +173,20 @@ table = HERE / "data" / "catalog.csv"</div>
 <ul>
 <li><code>saspro.sri</code> goes at the top level of the default branch. If you keep it in a subfolder, give people the address of that folder.</li>
 <li>Don't store the zip with Git LFS, and don't use GitHub's automatic <i>Source code</i> zips. Neither gives SASpro the file you listed.</li>
-<li>On your own web site, upload both files to one folder and give people that folder's address. It must be <code>https://</code>.</li>
+</ul>
+
+<h2>Hosting it somewhere else</h2>
+<p>GitHub is only one choice. Any web site works when its address starts with <code>https://</code> and the files download without signing in.</p>
+<ul>
+<li><b>A folder on your own web site.</b> Upload <code>saspro.sri</code> and the zip to one folder, such as <code>https://yoursite.com/scripts</code>, and give people that address. SASpro looks for <code>saspro.sri</code> in it. If your list has another name, give people its full address.</li>
+<li><b>Your address, with the files on GitHub.</b> Some web site builders don't let you put files in a folder. Keep both files on GitHub and forward <code>https://yoursite.com/scripts/saspro.sri</code> (a 301 or 302 redirect) to <code>https://raw.githubusercontent.com/yourname/saspro-scripts/HEAD/saspro.sri</code>. SASpro finds the zip next to the forwarded file, and people only need <code>yoursite.com/scripts</code>.</li>
+<li><b>The zip at an address of its own.</b> The zip doesn't have to be next to the list. Open <code>saspro.sri</code> in a text editor and replace the name in <code>file</code> with the zip's full address, for example a GitHub Release:</li>
+</ul>
+<div class="eq">"file": "https://github.com/yourname/saspro-scripts/releases/download/v1.2/yourname.star-tool-1.2.zip",</div>
+<ul>
+<li>Leave <code>sha256</code> and <code>size</code> as they are: they describe the zip, wherever it is. Upload the same zip that <b>Create Files</b> made.</li>
+<li>The address must download the zip itself. A link to a page with a download button doesn't work.</li>
+<li><b>Create Files</b> writes the plain file name again for each new version, so change <code>file</code> again before you upload.</li>
 </ul>
 
 <h2>Publishing an update</h2>

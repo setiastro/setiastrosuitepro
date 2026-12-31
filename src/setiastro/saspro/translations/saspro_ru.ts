@@ -12958,6 +12958,10 @@ Lite: меньшая и более быстрая модель для медле
       <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
       <translation>Насколько сильно повышать резкость: 1 = убрать всё размытие, меньшее значение = сеть убирает его меньше, 0 = без изменений.</translation>
     </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>Защитить галактики из каталога</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -43150,6 +43154,42 @@ Minor-body search, the deep VizieR search and the local Gaia augment do not depe
       <source>White dwarfs</source>
       <translation>Белые карлики</translation>
     </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>Учёт пыли</translation>
+    </message>
+    <message>
+      <source>Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.</source>
+      <translation>Не удалось получить оценки пыли Gaia из архива Gaia ESA. Возможно, он перегружен или недоступен, либо нет подключения к интернету.</translation>
+    </message>
+    <message>
+      <source>Draw Without It</source>
+      <translation>Построить без этого</translation>
+    </message>
+    <message>
+      <source>Draws the stars as observed, dust included.</source>
+      <translation>Показывает звёзды такими, как наблюдались, вместе с влиянием пыли.</translation>
+    </message>
+    <message>
+      <source>Asks the archive once more.</source>
+      <translation>Ещё раз отправляет запрос в архив.</translation>
+    </message>
+    <message>
+      <source>Corrected for dust ({0})</source>
+      <translation>С учётом пыли ({0})</translation>
+    </message>
+    <message>
+      <source>No dust estimate, as observed ({0})</source>
+      <translation>Нет оценки пыли, как наблюдалось ({0})</translation>
+    </message>
+    <message>
+      <source>{0} corrected for dust</source>
+      <translation>С учётом пыли: {0}</translation>
+    </message>
+    <message>
+      <source>Not corrected for dust</source>
+      <translation>Без учёта пыли</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -50966,6 +51006,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>Моно ИИ по каналам: моно-модель на R, G и B (три прохода, медленнее всего). Гибрид: яркость от моно-модели с цветом от цветной модели (два прохода; три с AI5). Только цветной ИИ: цветная модель один раз (быстрее всего).</translation>
     </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>Защитить галактики из каталога</translation>
+    </message>
   </context>
   <context>
     <name>Debayer</name>
@@ -56992,6 +57036,14 @@ Requires the Gaia XP spectral library to be installed.</source>
     <message>
       <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
       <translation>Отмечать спектральные выбросы (форма спектра не соответствует цвету)</translation>
+    </message>
+    <message>
+      <source>Correct for dust (Gaia's estimates, looked up online)</source>
+      <translation>Учесть пыль (оценки Gaia, запрос через интернет)</translation>
+    </message>
+    <message>
+      <source>Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.</source>
+      <translation>Пыль между нами и звездой ослабляет и краснит её свет. Вернуть каждую звезду туда, где она была бы без пыли, по оценке Gaia для этой звезды из архива Gaia ESA (отправляются только положения звёзд на небе). Звезда без оценки остаётся на месте и рисуется пустым кружком. Выключено: звёзды такими, как наблюдались.</translation>
     </message>
   </context>
   <context>
@@ -73573,6 +73625,14 @@ No: the image goes to StarNet as it is.</source>
       <source>removing stars</source>
       <translation>удаление звезд</translation>
     </message>
+    <message>
+      <source>protecting galaxies</source>
+      <translation>защита галактик</translation>
+    </message>
+    <message>
+      <source>Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.</source>
+      <translation>Не даёт удалить маленькие галактики как звёзды. Какие объекты являются галактиками, сообщает каталог галактик HyperLEDA, поэтому для изображения нужно астрометрическое решение. Список загружается вместе с моделями ИИ. Без астрометрического решения Dark Star работает без этой защиты и сообщает об этом в журнале.</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -73850,6 +73910,10 @@ Run the interactive SyQon tool once to install it.</source>
     <message>
       <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
       <translation>Запускает Dark Star с моделями Cosmic Clarity 5. Нужны лицензия AI5 и модели на этом компьютере. AI5 сам задает размер тайла, поэтому «Шаг» не используется.</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>Защитить галактики из каталога</translation>
     </message>
   </context>
   <context>
@@ -110002,6 +110066,18 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>Сохранить рисунок как PNG 300 dpi или как векторный PDF или SVG.</translation>
+    </message>
+    <message>
+      <source>Looking up Gaia's dust estimates…</source>
+      <translation>Получение оценок пыли Gaia…</translation>
+    </message>
+    <message>
+      <source>Skip</source>
+      <translation>Пропустить</translation>
+    </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>Учёт пыли</translation>
     </message>
   </context>
   <context>

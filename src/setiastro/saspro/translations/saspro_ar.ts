@@ -15263,6 +15263,10 @@ Lite: نموذج أصغر وأسرع لأجهزة الكمبيوتر الأبط�
       <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
       <translation>مدى قوة زيادة الحدة: 1 = إزالة كل الضبابية، قيمة أقل = تزيل الشبكة قدرًا أقل منها، 0 = دون تغيير.</translation>
     </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>حماية المجرات المفهرسة</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -47156,6 +47160,42 @@ Minor-body search, the deep VizieR search and the local Gaia augment do not depe
       <source>White dwarfs</source>
       <translation>الأقزام البيضاء</translation>
     </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>تصحيح أثر الغبار</translation>
+    </message>
+    <message>
+      <source>Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.</source>
+      <translation>تعذّر جلب تقديرات Gaia للغبار من أرشيف Gaia التابع لوكالة ESA. قد يكون مشغولًا أو متوقفًا، أو لا يوجد اتصال بالإنترنت.</translation>
+    </message>
+    <message>
+      <source>Draw Without It</source>
+      <translation>الرسم بدون تصحيح</translation>
+    </message>
+    <message>
+      <source>Draws the stars as observed, dust included.</source>
+      <translation>يرسم النجوم كما رُصدت، بما في ذلك أثر الغبار.</translation>
+    </message>
+    <message>
+      <source>Asks the archive once more.</source>
+      <translation>يستعلم من الأرشيف مرة أخرى.</translation>
+    </message>
+    <message>
+      <source>Corrected for dust ({0})</source>
+      <translation>مصحّحة من أثر الغبار ({0})</translation>
+    </message>
+    <message>
+      <source>No dust estimate, as observed ({0})</source>
+      <translation>لا تقدير للغبار، كما رُصدت ({0})</translation>
+    </message>
+    <message>
+      <source>{0} corrected for dust</source>
+      <translation>{0} مصحّحة من أثر الغبار</translation>
+    </message>
+    <message>
+      <source>Not corrected for dust</source>
+      <translation>غير مصحّح من أثر الغبار</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -53129,6 +53169,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>ذكاء اصطناعي أحادي لكل قناة: النموذج الأحادي على R وG وB (ثلاث تمريرات، الأبطأ). هجين: سطوع النموذج الأحادي مع لون النموذج اللوني (تمريرتان؛ وثلاث مع AI5). ذكاء اصطناعي للون فقط: النموذج اللوني مرة واحدة (الأسرع).</translation>
     </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>حماية المجرات المفهرسة</translation>
+    </message>
   </context>
   <context>
     <name>Debayer</name>
@@ -59081,6 +59125,14 @@ Requires the Gaia XP spectral library to be installed.</source>
     <message>
       <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
       <translation>تعليم الشواذ الطيفية (شكل الطيف لا يطابق اللون)</translation>
+    </message>
+    <message>
+      <source>Correct for dust (Gaia's estimates, looked up online)</source>
+      <translation>تصحيح أثر الغبار (تقديرات Gaia، يُبحث عنها عبر الإنترنت)</translation>
+    </message>
+    <message>
+      <source>Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.</source>
+      <translation>الغبار بيننا وبين النجم يُضعف ضوءه ويجعله أكثر احمرارًا. يُعاد كل نجم إلى الموضع الذي كان سيشغله لولا الغبار، باستخدام تقدير Gaia لذلك النجم من أرشيف Gaia التابع لوكالة ESA (لا تُرسل سوى مواضع النجوم في السماء). النجم الذي لا تقدير له يبقى مكانه ويُرسم كدائرة مفرغة. عند الإيقاف: النجوم كما رُصدت.</translation>
     </message>
   </context>
   <context>
@@ -75433,6 +75485,14 @@ No: the image goes to StarNet as it is.</source>
       <source>removing stars</source>
       <translation>إزالة النجوم</translation>
     </message>
+    <message>
+      <source>protecting galaxies</source>
+      <translation>جارٍ حماية المجرات</translation>
+    </message>
+    <message>
+      <source>Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.</source>
+      <translation>يمنع إزالة المجرات الصغيرة على أنها نجوم. يحدد HyperLEDA، وهو فهرس للمجرات، أيّ الأجرام مجرات، لذلك يجب أن تكون الصورة محلولة فلكيًا. تُنزَّل القائمة مع نماذج الذكاء الاصطناعي. من دون حل فلكي، يعمل Dark Star من دون هذه الحماية ويذكر ذلك في السجل.</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -75710,6 +75770,10 @@ Run the interactive SyQon tool once to install it.</source>
     <message>
       <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
       <translation>يشغّل Dark Star بنماذج Cosmic Clarity 5. يتطلب ترخيص AI5 ونماذجه على هذا الحاسوب. يحدد AI5 حجم البلاطة بنفسه، لذا لا تُستخدم «الخطوة».</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>حماية المجرات المفهرسة</translation>
     </message>
   </context>
   <context>
@@ -111692,6 +111756,18 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>حفظ الشكل بصيغة PNG بدقة 300 dpi، أو PDF أو SVG متجهي.</translation>
+    </message>
+    <message>
+      <source>Looking up Gaia's dust estimates…</source>
+      <translation>جارٍ البحث عن تقديرات Gaia للغبار…</translation>
+    </message>
+    <message>
+      <source>Skip</source>
+      <translation>تخطٍّ</translation>
+    </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>تصحيح أثر الغبار</translation>
     </message>
   </context>
   <context>

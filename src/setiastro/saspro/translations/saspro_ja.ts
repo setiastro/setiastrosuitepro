@@ -15159,6 +15159,10 @@ Lite: 低速なコンピューター向けの、より小さく高速なモデ�
       <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
       <translation>シャープ化の強さ: 1 = ぼけをすべて取り除く、小さい値 = ネットワークが取り除くぼけが少なくなる、0 = 変化なし。</translation>
     </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>カタログ掲載の銀河を保護</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -46031,6 +46035,42 @@ CDS (ストラスブール) には計画的および予定外の停止があり�
       <source>White dwarfs</source>
       <translation>白色矮星</translation>
     </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>塵の影響を補正</translation>
+    </message>
+    <message>
+      <source>Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.</source>
+      <translation>ESA Gaia アーカイブから Gaia の塵の推定値を取得できませんでした。アーカイブが混雑または停止しているか、インターネットに接続されていません。</translation>
+    </message>
+    <message>
+      <source>Draw Without It</source>
+      <translation>補正せずに描画</translation>
+    </message>
+    <message>
+      <source>Draws the stars as observed, dust included.</source>
+      <translation>塵の影響を含め、観測されたままの恒星を描画します。</translation>
+    </message>
+    <message>
+      <source>Asks the archive once more.</source>
+      <translation>アーカイブにもう一度問い合わせます。</translation>
+    </message>
+    <message>
+      <source>Corrected for dust ({0})</source>
+      <translation>塵を補正済み（{0}）</translation>
+    </message>
+    <message>
+      <source>No dust estimate, as observed ({0})</source>
+      <translation>塵の推定値なし、観測値のまま（{0}）</translation>
+    </message>
+    <message>
+      <source>{0} corrected for dust</source>
+      <translation>{0} 個の塵を補正済み</translation>
+    </message>
+    <message>
+      <source>Not corrected for dust</source>
+      <translation>塵は未補正</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -52042,6 +52082,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>チャネルごとのモノクロ AI: R、G、B にモノクロモデルを使用 (3 パス、最も遅い)。ハイブリッド: モノクロモデルの明るさとカラーモデルの色 (2 パス、AI5 では 3 パス)。カラー AI のみ: カラーモデルを 1 回 (最速)。</translation>
     </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>カタログ掲載の銀河を保護</translation>
+    </message>
   </context>
   <context>
     <name>Debayer</name>
@@ -57994,6 +58038,14 @@ Gaia XP スペクトル ライブラリのインストールが必要です。</
     <message>
       <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
       <translation>スペクトルの外れ値にフラグを付ける (スペクトルの形が色と合わない)</translation>
+    </message>
+    <message>
+      <source>Correct for dust (Gaia's estimates, looked up online)</source>
+      <translation>塵の影響を補正（Gaia の推定値をオンラインで取得）</translation>
+    </message>
+    <message>
+      <source>Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.</source>
+      <translation>地球と恒星の間の塵は、星を暗く、赤くします。ESA Gaia アーカイブにある各恒星の Gaia の推定値を使い、塵がない場合の位置に星を戻します（送信されるのは恒星の天球上の位置だけです）。推定値のない星は元の位置のまま、白抜きの円で描かれます。オフ：観測されたままの恒星を表示します。</translation>
     </message>
   </context>
   <context>
@@ -74378,6 +74430,14 @@ No: the image goes to StarNet as it is.</source>
       <source>removing stars</source>
       <translation>星を除去中</translation>
     </message>
+    <message>
+      <source>protecting galaxies</source>
+      <translation>銀河を保護中</translation>
+    </message>
+    <message>
+      <source>Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.</source>
+      <translation>小さな銀河が恒星として除去されるのを防ぎます。どの天体が銀河かは銀河カタログ HyperLEDA で判別するため、画像はプレートソルブ済みである必要があります。リストは AI モデルと一緒にダウンロードされます。プレートソルブの結果がない場合、Dark Star はこの保護なしで実行し、その旨をログに記録します。</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -74655,6 +74715,10 @@ Run the interactive SyQon tool once to install it.</source>
     <message>
       <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
       <translation>Cosmic Clarity 5 モデルで Dark Star を実行します。このコンピューターに AI5 のライセンスとモデルが必要です。AI5 はタイルサイズを自分で設定するため、「ストライド」は使用されません。</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>カタログ掲載の銀河を保護</translation>
     </message>
   </context>
   <context>
@@ -110657,6 +110721,18 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>図を 300 dpi の PNG、またはベクター形式の PDF や SVG で保存します。</translation>
+    </message>
+    <message>
+      <source>Looking up Gaia's dust estimates…</source>
+      <translation>Gaia の塵の推定値を取得中…</translation>
+    </message>
+    <message>
+      <source>Skip</source>
+      <translation>スキップ</translation>
+    </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>塵の影響を補正</translation>
     </message>
   </context>
   <context>

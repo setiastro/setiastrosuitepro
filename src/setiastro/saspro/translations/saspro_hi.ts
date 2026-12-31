@@ -15327,6 +15327,10 @@ Lite: धीमे कंप्यूटरों के लिए छोटा 
       <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
       <translation>कितना तेज़ शार्प करना है: 1 = सारा धुंधलापन हटाएँ, कम मान = नेटवर्क उसका कम हिस्सा हटाता है, 0 = कोई बदलाव नहीं।</translation>
     </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>सूचीबद्ध आकाशगंगाओं को सुरक्षित रखें</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -45946,6 +45950,42 @@ CDS (Strasbourg) में निर्धारित और अनिर्ध
       <source>White dwarfs</source>
       <translation>श्वेत वामन</translation>
     </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>धूल के लिए सुधार</translation>
+    </message>
+    <message>
+      <source>Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.</source>
+      <translation>ESA Gaia अभिलेखागार से Gaia के धूल के अनुमान नहीं मिल सके। वह व्यस्त या बंद हो सकता है, या इंटरनेट कनेक्शन नहीं है।</translation>
+    </message>
+    <message>
+      <source>Draw Without It</source>
+      <translation>बिना सुधार के बनाएँ</translation>
+    </message>
+    <message>
+      <source>Draws the stars as observed, dust included.</source>
+      <translation>तारों को जैसे देखे गए वैसे ही बनाता है, धूल सहित।</translation>
+    </message>
+    <message>
+      <source>Asks the archive once more.</source>
+      <translation>अभिलेखागार से एक बार फिर पूछता है।</translation>
+    </message>
+    <message>
+      <source>Corrected for dust ({0})</source>
+      <translation>धूल के लिए सुधारे गए ({0})</translation>
+    </message>
+    <message>
+      <source>No dust estimate, as observed ({0})</source>
+      <translation>धूल का अनुमान नहीं, जैसे देखे गए ({0})</translation>
+    </message>
+    <message>
+      <source>{0} corrected for dust</source>
+      <translation>{0} धूल के लिए सुधारे गए</translation>
+    </message>
+    <message>
+      <source>Not corrected for dust</source>
+      <translation>धूल के लिए सुधार नहीं किया गया</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -51957,6 +51997,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>प्रति चैनल मोनो AI: R, G और B पर मोनो मॉडल (तीन पास, सबसे धीमा)। हाइब्रिड: मोनो-मॉडल की चमक के साथ कलर मॉडल का रंग (दो पास; AI5 के साथ तीन)। केवल कलर AI: कलर मॉडल एक बार (सबसे तेज़)।</translation>
     </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>सूचीबद्ध आकाशगंगाओं को सुरक्षित रखें</translation>
+    </message>
   </context>
   <context>
     <name>Debayer</name>
@@ -57909,6 +57953,14 @@ Gaia XP स्पेक्ट्रल लाइब्रेरी इंस्�
     <message>
       <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
       <translation>स्पेक्ट्रल आउटलायर चिह्नित करें (स्पेक्ट्रम का आकार रंग से मेल नहीं खाता)</translation>
+    </message>
+    <message>
+      <source>Correct for dust (Gaia's estimates, looked up online)</source>
+      <translation>धूल के लिए सुधार करें (Gaia के अनुमान, ऑनलाइन खोजे गए)</translation>
+    </message>
+    <message>
+      <source>Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.</source>
+      <translation>हमारे और तारे के बीच की धूल उसे मंद और लाल कर देती है। ESA Gaia अभिलेखागार से उस तारे के लिए Gaia के अपने अनुमान का उपयोग करके हर तारे को वहाँ वापस ले जाएँ जहाँ वह धूल के बिना होता (केवल तारों की आकाशीय स्थितियाँ भेजी जाती हैं)। जिस तारे का अनुमान नहीं है वह अपनी जगह पर रहता है और खाली वृत्त के रूप में दिखता है। बंद: तारे जैसे देखे गए।</translation>
     </message>
   </context>
   <context>
@@ -74293,6 +74345,14 @@ No: the image goes to StarNet as it is.</source>
       <source>removing stars</source>
       <translation>तारे हटाए जा रहे हैं</translation>
     </message>
+    <message>
+      <source>protecting galaxies</source>
+      <translation>आकाशगंगाओं को सुरक्षित किया जा रहा है</translation>
+    </message>
+    <message>
+      <source>Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.</source>
+      <translation>छोटी आकाशगंगाओं को तारे समझकर हटाए जाने से बचाता है। कौन-सी वस्तुएँ आकाशगंगाएँ हैं, यह आकाशगंगा सूची HyperLEDA बताती है, इसलिए छवि का प्लेट सॉल्व होना आवश्यक है। यह सूची AI मॉडल के साथ डाउनलोड होती है। प्लेट समाधान न होने पर Dark Star इस सुरक्षा के बिना चलता है और लॉग में यह बताता है।</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -74570,6 +74630,10 @@ Run the interactive SyQon tool once to install it.</source>
     <message>
       <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
       <translation>Cosmic Clarity 5 मॉडलों के साथ Dark Star चलाता है। इस कंप्यूटर पर AI5 लाइसेंस और मॉडल आवश्यक हैं। AI5 अपना टाइल आकार स्वयं तय करता है, इसलिए "स्ट्राइड" उपयोग नहीं होता।</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>सूचीबद्ध आकाशगंगाओं को सुरक्षित रखें</translation>
     </message>
   </context>
   <context>
@@ -110574,6 +110638,18 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>चित्र को 300 dpi PNG, या वेक्टर PDF या SVG के रूप में सहेजें।</translation>
+    </message>
+    <message>
+      <source>Looking up Gaia's dust estimates…</source>
+      <translation>Gaia के धूल के अनुमान खोजे जा रहे हैं…</translation>
+    </message>
+    <message>
+      <source>Skip</source>
+      <translation>छोड़ें</translation>
+    </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>धूल के लिए सुधार</translation>
     </message>
   </context>
   <context>

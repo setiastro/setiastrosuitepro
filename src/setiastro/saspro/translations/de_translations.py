@@ -28826,6 +28826,55 @@ for _ctx, _msgs in _ADDITIONS_2026_12_31_STRETCH_PALETTE_FLYTHROUGH.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
 
+# 2026-12-31: Dark Star, "Protect catalogued galaxies".
+_ADDITIONS_2026_12_31_GALAXIES = {
+    'DarkStarConfigDialog': {
+        'Protect catalogued galaxies': 'Katalogisierte Galaxien schützen',
+    },
+    'CosmicClarityDialogPro': {
+        'Protect catalogued galaxies': 'Katalogisierte Galaxien schützen',
+    },
+    'RemoveStarsPresetDialog': {
+        'Protect catalogued galaxies': 'Katalogisierte Galaxien schützen',
+    },
+    'RemoveStars': {
+        'protecting galaxies': 'Galaxien werden geschützt',
+        'Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.': 'Verhindert, dass kleine Galaxien als Sterne entfernt werden. Der Galaxienkatalog HyperLEDA sagt, welche Objekte Galaxien sind; das Bild muss daher astrometrisch gelöst sein (Plate Solving). Die Liste wird mit den KI-Modellen geladen. Ohne astrometrische Lösung läuft Dark Star ohne diesen Schutz und vermerkt das im Protokoll.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_GALAXIES.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-31: WIMI H-R diagram: Correct for dust.
+_ADDITIONS_2026_12_31_HR_DUST = {
+    'HRSettingsDialog': {
+        "Correct for dust (Gaia's estimates, looked up online)": 'Staub herausrechnen (Schätzwerte von Gaia, online abgerufen)',
+        "Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.": 'Staub zwischen uns und einem Stern schwächt und rötet sein Licht. Jeden Stern dorthin zurücksetzen, wo er ohne den Staub stünde, mit Gaias eigenem Schätzwert für diesen Stern aus dem ESA-Gaia-Archiv (gesendet werden nur die Himmelspositionen der Sterne). Ein Stern ohne Schätzwert bleibt, wo er ist, und wird als offener Kreis gezeichnet. Aus: die Sterne wie beobachtet.',
+    },
+    'WIMIDialog': {
+        'Correct for Dust': 'Staub herausrechnen',
+        "Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.": 'Gaias Schätzwerte für den Staub konnten nicht aus dem ESA-Gaia-Archiv abgerufen werden. Es ist vielleicht überlastet oder nicht erreichbar, oder es besteht keine Internetverbindung.',
+        'Draw Without It': 'Ohne Korrektur zeichnen',
+        'Draws the stars as observed, dust included.': 'Zeichnet die Sterne wie beobachtet, mit Staub.',
+        'Asks the archive once more.': 'Fragt das Archiv noch einmal.',
+        'Corrected for dust ({0})': 'Staub herausgerechnet ({0})',
+        'No dust estimate, as observed ({0})': 'Kein Staub-Schätzwert, wie beobachtet ({0})',
+        '{0} corrected for dust': 'Bei {0} Staub herausgerechnet',
+        'Not corrected for dust': 'Staub nicht herausgerechnet',
+    },
+    'WIMIHRGaia': {
+        "Looking up Gaia's dust estimates…": 'Gaias Schätzwerte für den Staub werden abgerufen…',
+        'Skip': 'Überspringen',
+        'Correct for Dust': 'Staub herausrechnen',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_HR_DUST.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
 # 2026-12-31: script repositories (.sri files): install, update and publish scripts.
 _ADDITIONS_2026_12_31_SCRIPT_REPOSITORIES = {
     'ScriptRepos': {

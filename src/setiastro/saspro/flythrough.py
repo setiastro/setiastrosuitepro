@@ -25,13 +25,13 @@ import os
 import numpy as np
 
 from PyQt6.QtCore import (
-    Qt, QThread, pyqtSignal, QSettings, QTimer, QCoreApplication,
+    Qt, QThread, pyqtSignal, QSettings, QSize, QTimer, QCoreApplication,
 )
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLabel,
     QPushButton, QComboBox, QDoubleSpinBox, QSpinBox,
     QGroupBox, QSlider, QFileDialog, QMessageBox, QProgressBar,
-    QWidget, QSizePolicy, QCheckBox,
+    QWidget, QSizePolicy,
 )
 from PyQt6.QtGui import QColor, QImage, QPixmap
 from setiastro.saspro.help_support import make_help_button
@@ -39,6 +39,8 @@ from setiastro.saspro.widgets.theme_colors import keep_themed, mix, soft_text, t
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
+from setiastro.saspro.widgets.settings_scroll import SettingsScroll
+from setiastro.saspro.widgets.wrap_checkbox import WrapCheckBox
 from setiastro.saspro.view_drop import install_combo_view_drop
 try:
     import cv2
@@ -1744,7 +1746,7 @@ class _LayerPanel(QGroupBox):
         self.cmb_source = QComboBox()
         self.cmb_source.setSizeAdjustPolicy(
             QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-        self.cmb_source.setMinimumContentsLength(22)
+        self.cmb_source.setMinimumContentsLength(12)
         self._src_label = QLabel(self.tr("Source image:"))
         src_tip = self.tr("The image this layer animates, from the images open in SASpro. The list "
                           "updates when you come back to this window.")
@@ -1817,7 +1819,7 @@ class _LayerPanel(QGroupBox):
             "last frame. Right-click the image to cancel."))
         self.btn_pick_start.setCheckable(True); self.btn_pick_end.setCheckable(True)
         pick_row.addWidget(self.btn_pick_start); pick_row.addWidget(self.btn_pick_end)
-        form.addRow("", pick_row)
+        form.addRow(pick_row)       # the whole width: two long labels in most languages
         self.btn_pick_start.clicked.connect(self._on_pick_start)
         self.btn_pick_end.clicked.connect(self._on_pick_end)
 
@@ -1833,7 +1835,7 @@ class _LayerPanel(QGroupBox):
         keep_themed(fx_box, lambda: _inner_box_sheet(accent_colour))
         fx_v = QVBoxLayout(fx_box); fx_v.setSpacing(4)
 
-        self.chk_animate_fx = QCheckBox(self.tr("Ramp effects with zoom speed (full when fastest)"))
+        self.chk_animate_fx = WrapCheckBox(self.tr("Ramp effects with zoom speed (full when fastest)"))
         self.chk_animate_fx.setChecked(True)
         self.chk_animate_fx.setToolTip(self.tr(
             "Scales radial stretch, zoom blur and chromatic aberration by this layer's speed along its "
@@ -1842,7 +1844,7 @@ class _LayerPanel(QGroupBox):
         fx_v.addWidget(self.chk_animate_fx)
 
         # Stars-only: soft cores + supersampled remap to reduce temporal scintillation.
-        self.chk_stabilize = QCheckBox(self.tr("Stabilize star cores (reduce flicker)"))
+        self.chk_stabilize = WrapCheckBox(self.tr("Stabilize star cores (reduce flicker)"))
         self.chk_stabilize.setChecked(True)
         self.chk_stabilize.setToolTip(self.tr(
             "Softens star cores slightly and renders them at 2× then area-downsamples. "
@@ -1853,7 +1855,7 @@ class _LayerPanel(QGroupBox):
         else:
             self.chk_stabilize.setVisible(False)
 
-        self.chk_depth_warp = QCheckBox(self.tr("Nebula depth warp  (bright = closer)"))
+        self.chk_depth_warp = WrapCheckBox(self.tr("Nebula depth warp  (bright = closer)"))
         self.chk_depth_warp.setToolTip(self.tr(
             "Treats brightness as height, so bright structures come toward you as the camera zooms in. "
             "It needs zoom to show: nothing happens at 1×."))
@@ -1879,13 +1881,13 @@ class _LayerPanel(QGroupBox):
         fx_v.addWidget(dblur_row)
         self._dblur_row = dblur_row
 
-        self.chk_depth_invert = QCheckBox(self.tr("  Invert depth  (dark = closer)"))
+        self.chk_depth_invert = WrapCheckBox(self.tr("  Invert depth  (dark = closer)"))
         self.chk_depth_invert.setEnabled(False)
         self.chk_depth_warp.toggled.connect(self.chk_depth_invert.setEnabled)
         fx_v.addWidget(self.chk_depth_invert)
         self._sync_star_depth()
 
-        self.chk_barrel = QCheckBox(self.tr("Radial edge stretch"))
+        self.chk_barrel = WrapCheckBox(self.tr("Radial edge stretch"))
         self.chk_barrel.setToolTip(self.tr(
             "Bends the frame like a wide-angle lens around the zoom center, for a tunnel feel."))
         fx_v.addWidget(self.chk_barrel)
@@ -1898,7 +1900,7 @@ class _LayerPanel(QGroupBox):
         fx_v.addWidget(barrel_row)
         self._barrel_row = barrel_row
 
-        self.chk_zoom_blur = QCheckBox(self.tr("Zoom blur  (warp-speed streaks)"))
+        self.chk_zoom_blur = WrapCheckBox(self.tr("Zoom blur  (warp-speed streaks)"))
         fx_v.addWidget(self.chk_zoom_blur)
         zb_row, self.sld_zoom_blur, self.lbl_zoom_blur = _slider_row(
             self.tr("  Strength:"), 0.0, 1.0, 0.4, decimals=2, scale=100)
@@ -1910,7 +1912,7 @@ class _LayerPanel(QGroupBox):
         fx_v.addWidget(zb_row)
         self._zb_row = zb_row
 
-        self.chk_chroma = QCheckBox(self.tr("Chromatic aberration"))
+        self.chk_chroma = WrapCheckBox(self.tr("Chromatic aberration"))
         self.chk_chroma.setToolTip(self.tr(
             "Splits red and blue apart around the zoom center, like color fringing in a simple lens."))
         fx_v.addWidget(self.chk_chroma)
@@ -2246,6 +2248,28 @@ class _MidLayerPanel(QGroupBox):
 # Main dialog
 # ---------------------------------------------------------------------------
 
+class _LayersScroll(SettingsScroll):
+    """The three layer panels. In a panel too narrow for a label beside its control,
+    the control goes under the label. Below _MIN_W the panels scroll sideways: the
+    longest translations need more width than a small laptop screen has."""
+
+    _MIN_W = 790
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+
+    def setWidget(self, w):
+        for form in w.findChildren(QFormLayout):
+            form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        super().setWidget(w)
+
+    def minimumSizeHint(self):
+        # with room for the scroll bar, so it never covers the last panel
+        s = super().minimumSizeHint()
+        return QSize(min(s.width() + self.verticalScrollBar().sizeHint().width(), self._MIN_W), s.height())
+
+
 class FlythroughDialog(QDialog):
     def __init__(self, parent, list_open_docs_fn=None, doc_manager=None):
         super().__init__(parent)
@@ -2256,9 +2280,8 @@ class FlythroughDialog(QDialog):
             self.setWindowFlag(Qt.WindowType.Tool, True)
         self.setWindowModality(Qt.WindowModality.NonModal)
         self.setModal(False)
-        self.setMinimumWidth(1100)   # wider to accommodate 3 columns
         room = self.screen().availableGeometry()
-        self.resize(min(1500, room.width() - 60), min(960, room.height() - 60))
+        self.resize(min(1560, room.width() - 60), min(1020, room.height() - 60))
 
         self._list_open_docs  = list_open_docs_fn or (lambda: [])
         self._docman          = doc_manager
@@ -2324,7 +2347,9 @@ class FlythroughDialog(QDialog):
         left = QVBoxLayout()
 
         # Three layer panels side by side — each has its own source combo
-        layers_row = QHBoxLayout()
+        layers = QWidget()
+        layers_row = QHBoxLayout(layers)
+        layers_row.setContentsMargins(0, 0, 0, 0)
         self.panel_sl  = _LayerPanel(self.tr("Starless Layer"), "#88aaff", has_source=True, has_blend=False)
         self.panel_mid = _MidLayerPanel("#88cc88")   # mid already embeds has_source=True
         self.panel_st  = _LayerPanel(self.tr("Stars Layer"),    "#ffcc66",
@@ -2350,7 +2375,9 @@ class FlythroughDialog(QDialog):
         layers_row.addWidget(self.panel_sl,  1)
         layers_row.addWidget(self.panel_mid, 1)
         layers_row.addWidget(self.panel_st,  1)
-        left.addLayout(layers_row)
+        self.layers_scroll = _LayersScroll()        # scrolls when the window is too short for the panels
+        self.layers_scroll.setWidget(layers)
+        left.addWidget(self.layers_scroll)
 
         # Mutual pick deactivation across all three panels
         all_panels = [self.panel_sl, self.panel_mid, self.panel_st]
@@ -2389,7 +2416,7 @@ class FlythroughDialog(QDialog):
         soft_text(pick_hint)
         picker_v.addWidget(pick_hint)
         left.addWidget(picker_box, 1)
-        body.addLayout(left, 3)
+        body.addLayout(left, 5)
 
         # ── right column ───────────────────────────────────────────────
         right = QVBoxLayout()
@@ -2399,7 +2426,8 @@ class FlythroughDialog(QDialog):
         self.preview_lbl = QLabel()
         self.preview_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview_lbl.setMinimumSize(320, 220)
-        self.preview_lbl.setStyleSheet("background:#111;")
+        self.preview_lbl.setStyleSheet("background:#111; color:#aaa;")
+        self.preview_lbl.setWordWrap(True)      # the hint shown before there is a picture
         prev_v.addWidget(self.preview_lbl, 1)
 
         scrub_row = QHBoxLayout()

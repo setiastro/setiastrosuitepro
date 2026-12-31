@@ -28848,6 +28848,55 @@ for _ctx, _msgs in _ADDITIONS_2026_12_31_STRETCH_PALETTE_FLYTHROUGH.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
 
+# 2026-12-31: Dark Star, "Protect catalogued galaxies".
+_ADDITIONS_2026_12_31_GALAXIES = {
+    'DarkStarConfigDialog': {
+        'Protect catalogued galaxies': '保护星表中的星系',
+    },
+    'CosmicClarityDialogPro': {
+        'Protect catalogued galaxies': '保护星表中的星系',
+    },
+    'RemoveStarsPresetDialog': {
+        'Protect catalogued galaxies': '保护星表中的星系',
+    },
+    'RemoveStars': {
+        'protecting galaxies': '正在保护星系',
+        'Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.': '防止小星系被当作恒星去除。星系星表 HyperLEDA 会指出哪些天体是星系，因此图像必须已完成天体测量解析。该列表随 AI 模型一起下载。如果没有解析结果，Dark Star 将在没有此保护的情况下运行，并在日志中说明。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_GALAXIES.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-31: WIMI H-R diagram: Correct for dust.
+_ADDITIONS_2026_12_31_HR_DUST = {
+    'HRSettingsDialog': {
+        "Correct for dust (Gaia's estimates, looked up online)": '校正尘埃（使用 Gaia 的估计值，需联网查询）',
+        "Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.": '我们与恒星之间的尘埃会使恒星变暗、变红。使用欧空局 Gaia 档案中 Gaia 对每颗恒星的估计值，将其移回没有尘埃时应在的位置（只发送恒星的天球位置）。没有估计值的恒星留在原处，以空心圆表示。关闭时：按观测值显示恒星。',
+    },
+    'WIMIDialog': {
+        'Correct for Dust': '校正尘埃',
+        "Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.": '无法从欧空局 Gaia 档案获取 Gaia 的尘埃估计值。档案可能繁忙或停机，或者没有网络连接。',
+        'Draw Without It': '不校正直接绘制',
+        'Draws the stars as observed, dust included.': '按观测值绘制恒星，包含尘埃的影响。',
+        'Asks the archive once more.': '再次查询档案。',
+        'Corrected for dust ({0})': '已校正尘埃（{0}）',
+        'No dust estimate, as observed ({0})': '无尘埃估计值，按观测值（{0}）',
+        '{0} corrected for dust': '{0} 颗已校正尘埃',
+        'Not corrected for dust': '未校正尘埃',
+    },
+    'WIMIHRGaia': {
+        "Looking up Gaia's dust estimates…": '正在查询 Gaia 的尘埃估计值…',
+        'Skip': '跳过',
+        'Correct for Dust': '校正尘埃',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_HR_DUST.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
 # 2026-12-31: script repositories (.sri files): install, update and publish scripts.
 _ADDITIONS_2026_12_31_SCRIPT_REPOSITORIES = {
     'ScriptRepos': {

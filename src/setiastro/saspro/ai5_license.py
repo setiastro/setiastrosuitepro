@@ -564,6 +564,8 @@ def sync_models(progress: ProgressCB = None, should_cancel=None, bases=None, set
                     pass
     except OSError:
         pass
+    from setiastro.saspro import galaxy_catalogue               # Dark Star's galaxy list; it fetches it itself if this fails
+    galaxy_catalogue.ensure((lambda text: progress(total, total, text)) if progress else None, should_cancel)
     if progress:
         progress(total, total, "The AI5 models are ready.")
     return {"release": manifest.get("release"), "downloaded": len(need), "bytes": total,

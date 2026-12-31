@@ -29114,6 +29114,55 @@ for _ctx, _msgs in _ADDITIONS_2026_12_31_STRETCH_PALETTE_FLYTHROUGH.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
 
+# 2026-12-31: Dark Star, "Protect catalogued galaxies".
+_ADDITIONS_2026_12_31_GALAXIES = {
+    'DarkStarConfigDialog': {
+        'Protect catalogued galaxies': 'Protéger les galaxies cataloguées',
+    },
+    'CosmicClarityDialogPro': {
+        'Protect catalogued galaxies': 'Protéger les galaxies cataloguées',
+    },
+    'RemoveStarsPresetDialog': {
+        'Protect catalogued galaxies': 'Protéger les galaxies cataloguées',
+    },
+    'RemoveStars': {
+        'protecting galaxies': 'protection des galaxies',
+        'Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.': "Évite que de petites galaxies soient supprimées comme des étoiles. HyperLEDA, un catalogue de galaxies, indique lesquelles sont des galaxies : l'image doit donc être résolue astrométriquement. La liste est téléchargée avec les modèles d'IA. Sans solution astrométrique, Dark Star fonctionne sans cette protection et l'indique dans le journal.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_GALAXIES.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-31: WIMI H-R diagram: Correct for dust.
+_ADDITIONS_2026_12_31_HR_DUST = {
+    'HRSettingsDialog': {
+        "Correct for dust (Gaia's estimates, looked up online)": 'Corriger de la poussière (estimations de Gaia, consultées en ligne)',
+        "Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.": "La poussière entre nous et une étoile l'affaiblit et la rougit. Replacer chaque étoile là où elle serait sans la poussière, avec l'estimation de Gaia pour cette étoile, issue de l'archive Gaia de l'ESA (seules les positions des étoiles dans le ciel sont envoyées). Une étoile sans estimation reste où elle est, dessinée par un cercle vide. Désactivé : les étoiles telles qu'observées.",
+    },
+    'WIMIDialog': {
+        'Correct for Dust': 'Corriger de la poussière',
+        "Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.": "Les estimations de poussière de Gaia n'ont pas pu être récupérées dans l'archive Gaia de l'ESA. Elle est peut-être surchargée ou en panne, ou il n'y a pas de connexion Internet.",
+        'Draw Without It': 'Tracer sans correction',
+        'Draws the stars as observed, dust included.': "Trace les étoiles telles qu'observées, poussière comprise.",
+        'Asks the archive once more.': "Interroge l'archive une nouvelle fois.",
+        'Corrected for dust ({0})': 'Corrigées de la poussière ({0})',
+        'No dust estimate, as observed ({0})': "Sans estimation, telles qu'observées ({0})",
+        '{0} corrected for dust': '{0} corrigées de la poussière',
+        'Not corrected for dust': 'Non corrigé de la poussière',
+    },
+    'WIMIHRGaia': {
+        "Looking up Gaia's dust estimates…": 'Recherche des estimations de poussière de Gaia…',
+        'Skip': 'Ignorer',
+        'Correct for Dust': 'Corriger de la poussière',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_HR_DUST.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
 # 2026-12-31: script repositories (.sri files): install, update and publish scripts.
 _ADDITIONS_2026_12_31_SCRIPT_REPOSITORIES = {
     'ScriptRepos': {

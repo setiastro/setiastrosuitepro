@@ -28744,6 +28744,55 @@ for _ctx, _msgs in _ADDITIONS_2026_12_31_STRETCH_PALETTE_FLYTHROUGH.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
 
+# 2026-12-31: Dark Star, "Protect catalogued galaxies".
+_ADDITIONS_2026_12_31_GALAXIES = {
+    'DarkStarConfigDialog': {
+        'Protect catalogued galaxies': 'सूचीबद्ध आकाशगंगाओं को सुरक्षित रखें',
+    },
+    'CosmicClarityDialogPro': {
+        'Protect catalogued galaxies': 'सूचीबद्ध आकाशगंगाओं को सुरक्षित रखें',
+    },
+    'RemoveStarsPresetDialog': {
+        'Protect catalogued galaxies': 'सूचीबद्ध आकाशगंगाओं को सुरक्षित रखें',
+    },
+    'RemoveStars': {
+        'protecting galaxies': 'आकाशगंगाओं को सुरक्षित किया जा रहा है',
+        'Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.': 'छोटी आकाशगंगाओं को तारे समझकर हटाए जाने से बचाता है। कौन-सी वस्तुएँ आकाशगंगाएँ हैं, यह आकाशगंगा सूची HyperLEDA बताती है, इसलिए छवि का प्लेट सॉल्व होना आवश्यक है। यह सूची AI मॉडल के साथ डाउनलोड होती है। प्लेट समाधान न होने पर Dark Star इस सुरक्षा के बिना चलता है और लॉग में यह बताता है।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_GALAXIES.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-31: WIMI H-R diagram: Correct for dust.
+_ADDITIONS_2026_12_31_HR_DUST = {
+    'HRSettingsDialog': {
+        "Correct for dust (Gaia's estimates, looked up online)": 'धूल के लिए सुधार करें (Gaia के अनुमान, ऑनलाइन खोजे गए)',
+        "Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.": 'हमारे और तारे के बीच की धूल उसे मंद और लाल कर देती है। ESA Gaia अभिलेखागार से उस तारे के लिए Gaia के अपने अनुमान का उपयोग करके हर तारे को वहाँ वापस ले जाएँ जहाँ वह धूल के बिना होता (केवल तारों की आकाशीय स्थितियाँ भेजी जाती हैं)। जिस तारे का अनुमान नहीं है वह अपनी जगह पर रहता है और खाली वृत्त के रूप में दिखता है। बंद: तारे जैसे देखे गए।',
+    },
+    'WIMIDialog': {
+        'Correct for Dust': 'धूल के लिए सुधार',
+        "Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.": 'ESA Gaia अभिलेखागार से Gaia के धूल के अनुमान नहीं मिल सके। वह व्यस्त या बंद हो सकता है, या इंटरनेट कनेक्शन नहीं है।',
+        'Draw Without It': 'बिना सुधार के बनाएँ',
+        'Draws the stars as observed, dust included.': 'तारों को जैसे देखे गए वैसे ही बनाता है, धूल सहित।',
+        'Asks the archive once more.': 'अभिलेखागार से एक बार फिर पूछता है।',
+        'Corrected for dust ({0})': 'धूल के लिए सुधारे गए ({0})',
+        'No dust estimate, as observed ({0})': 'धूल का अनुमान नहीं, जैसे देखे गए ({0})',
+        '{0} corrected for dust': '{0} धूल के लिए सुधारे गए',
+        'Not corrected for dust': 'धूल के लिए सुधार नहीं किया गया',
+    },
+    'WIMIHRGaia': {
+        "Looking up Gaia's dust estimates…": 'Gaia के धूल के अनुमान खोजे जा रहे हैं…',
+        'Skip': 'छोड़ें',
+        'Correct for Dust': 'धूल के लिए सुधार',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_HR_DUST.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
 # 2026-12-31: script repositories (.sri files): install, update and publish scripts.
 _ADDITIONS_2026_12_31_SCRIPT_REPOSITORIES = {
     'ScriptRepos': {

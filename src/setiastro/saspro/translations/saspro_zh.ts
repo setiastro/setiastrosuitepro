@@ -15339,6 +15339,10 @@ Lite：更小更快的模型，适合较慢的电脑（在 CPU 上约快一倍�
       <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
       <translation>锐化强度：1 = 去除全部模糊，数值越低 = 网络去除的模糊越少，0 = 不改变。</translation>
     </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>保护星表中的星系</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -46216,6 +46220,42 @@ CDS（斯特拉斯堡）有计划内和计划外的停机；请查看 https://cd
       <source>White dwarfs</source>
       <translation>白矮星</translation>
     </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>校正尘埃</translation>
+    </message>
+    <message>
+      <source>Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.</source>
+      <translation>无法从欧空局 Gaia 档案获取 Gaia 的尘埃估计值。档案可能繁忙或停机，或者没有网络连接。</translation>
+    </message>
+    <message>
+      <source>Draw Without It</source>
+      <translation>不校正直接绘制</translation>
+    </message>
+    <message>
+      <source>Draws the stars as observed, dust included.</source>
+      <translation>按观测值绘制恒星，包含尘埃的影响。</translation>
+    </message>
+    <message>
+      <source>Asks the archive once more.</source>
+      <translation>再次查询档案。</translation>
+    </message>
+    <message>
+      <source>Corrected for dust ({0})</source>
+      <translation>已校正尘埃（{0}）</translation>
+    </message>
+    <message>
+      <source>No dust estimate, as observed ({0})</source>
+      <translation>无尘埃估计值，按观测值（{0}）</translation>
+    </message>
+    <message>
+      <source>{0} corrected for dust</source>
+      <translation>{0} 颗已校正尘埃</translation>
+    </message>
+    <message>
+      <source>Not corrected for dust</source>
+      <translation>未校正尘埃</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -52227,6 +52267,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>逐通道单色 AI：在 R、G 和 B 上运行单色模型（三遍，最慢）。混合：单色模型的亮度加彩色模型的颜色（两遍；使用 AI5 时为三遍）。仅彩色 AI：彩色模型运行一次（最快）。</translation>
     </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>保护星表中的星系</translation>
+    </message>
   </context>
   <context>
     <name>Debayer</name>
@@ -58179,6 +58223,14 @@ Requires the Gaia XP spectral library to be installed.</source>
     <message>
       <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
       <translation>标记光谱异常源（光谱形状与颜色不符）</translation>
+    </message>
+    <message>
+      <source>Correct for dust (Gaia's estimates, looked up online)</source>
+      <translation>校正尘埃（使用 Gaia 的估计值，需联网查询）</translation>
+    </message>
+    <message>
+      <source>Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.</source>
+      <translation>我们与恒星之间的尘埃会使恒星变暗、变红。使用欧空局 Gaia 档案中 Gaia 对每颗恒星的估计值，将其移回没有尘埃时应在的位置（只发送恒星的天球位置）。没有估计值的恒星留在原处，以空心圆表示。关闭时：按观测值显示恒星。</translation>
     </message>
   </context>
   <context>
@@ -74563,6 +74615,14 @@ No: the image goes to StarNet as it is.</source>
       <source>removing stars</source>
       <translation>正在移除星点</translation>
     </message>
+    <message>
+      <source>protecting galaxies</source>
+      <translation>正在保护星系</translation>
+    </message>
+    <message>
+      <source>Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.</source>
+      <translation>防止小星系被当作恒星去除。星系星表 HyperLEDA 会指出哪些天体是星系，因此图像必须已完成天体测量解析。该列表随 AI 模型一起下载。如果没有解析结果，Dark Star 将在没有此保护的情况下运行，并在日志中说明。</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -74840,6 +74900,10 @@ Run the interactive SyQon tool once to install it.</source>
     <message>
       <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
       <translation>使用 Cosmic Clarity 5 模型运行 Dark Star。需要本计算机上有 AI5 许可证和模型。AI5 会自行设置分块大小，因此不使用“步幅”。</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>保护星表中的星系</translation>
     </message>
   </context>
   <context>
@@ -110843,6 +110907,18 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>将图表保存为 300 dpi 的 PNG，或矢量 PDF 或 SVG。</translation>
+    </message>
+    <message>
+      <source>Looking up Gaia's dust estimates…</source>
+      <translation>正在查询 Gaia 的尘埃估计值…</translation>
+    </message>
+    <message>
+      <source>Skip</source>
+      <translation>跳过</translation>
+    </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>校正尘埃</translation>
     </message>
   </context>
   <context>

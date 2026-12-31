@@ -15927,6 +15927,10 @@ Lite: менша й швидша модель для повільніших ко
       <source>How strongly to sharpen: 1 = take out all of the blur, a lower amount = the network takes out less of it, 0 = no change.</source>
       <translation>Наскільки сильно підвищувати різкість: 1 = прибрати все розмиття, менше значення = мережа прибирає його менше, 0 = без змін.</translation>
     </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>Захистити галактики з каталогу</translation>
+    </message>
   </context>
   <context>
     <name>CrashDialog</name>
@@ -46982,6 +46986,42 @@ CDS (Страсбург) має заплановані та позапланов
       <source>White dwarfs</source>
       <translation>Білі карлики</translation>
     </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>Врахування пилу</translation>
+    </message>
+    <message>
+      <source>Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.</source>
+      <translation>Не вдалося отримати оцінки пилу Gaia з архіву Gaia ESA. Можливо, він перевантажений чи недоступний, або немає з'єднання з інтернетом.</translation>
+    </message>
+    <message>
+      <source>Draw Without It</source>
+      <translation>Побудувати без цього</translation>
+    </message>
+    <message>
+      <source>Draws the stars as observed, dust included.</source>
+      <translation>Показує зорі такими, як спостерігалися, разом із впливом пилу.</translation>
+    </message>
+    <message>
+      <source>Asks the archive once more.</source>
+      <translation>Ще раз надсилає запит до архіву.</translation>
+    </message>
+    <message>
+      <source>Corrected for dust ({0})</source>
+      <translation>З урахуванням пилу ({0})</translation>
+    </message>
+    <message>
+      <source>No dust estimate, as observed ({0})</source>
+      <translation>Без оцінки пилу, як спостерігалося ({0})</translation>
+    </message>
+    <message>
+      <source>{0} corrected for dust</source>
+      <translation>З урахуванням пилу: {0}</translation>
+    </message>
+    <message>
+      <source>Not corrected for dust</source>
+      <translation>Без урахування пилу</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -52992,6 +53032,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes; three with AI5). Color AI only: the color model once (fastest).</source>
       <translation>«Моно AI для кожного каналу»: моно-модель на R, G і B (три проходи, найповільніше). «Гібрид»: яскравість від моно-моделі з кольором від кольорової моделі (два проходи; три з AI5). «Лише кольоровий AI»: кольорова модель один раз (найшвидше).</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>Захистити галактики з каталогу</translation>
     </message>
   </context>
   <context>
@@ -59019,6 +59063,14 @@ Requires the Gaia XP spectral library to be installed.</source>
     <message>
       <source>Flag spectral outliers (spectrum shape doesn't match the colour)</source>
       <translation>Позначати спектральні викиди (форма спектра не відповідає кольору)</translation>
+    </message>
+    <message>
+      <source>Correct for dust (Gaia's estimates, looked up online)</source>
+      <translation>Врахувати пил (оцінки Gaia, запит через інтернет)</translation>
+    </message>
+    <message>
+      <source>Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.</source>
+      <translation>Пил між нами та зорею послаблює і почервонює її світло. Повернути кожну зорю туди, де вона була б без пилу, за оцінкою Gaia для цієї зорі з архіву Gaia ESA (надсилаються лише положення зір на небі). Зоря без оцінки лишається на місці й позначається порожнім кружком. Вимкнено: зорі такими, як спостерігалися.</translation>
     </message>
   </context>
   <context>
@@ -75445,6 +75497,14 @@ No: the image goes to StarNet as it is.</source>
       <source>removing stars</source>
       <translation>видалення зірок</translation>
     </message>
+    <message>
+      <source>protecting galaxies</source>
+      <translation>захист галактик</translation>
+    </message>
+    <message>
+      <source>Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.</source>
+      <translation>Не дає видалити маленькі галактики як зорі. Які об'єкти є галактиками, повідомляє каталог галактик HyperLEDA, тому зображення повинно мати астрометричне розв'язання. Список завантажується разом із моделями ШІ. Без астрометричного розв'язання Dark Star працює без цього захисту й повідомляє про це в журналі.</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -75722,6 +75782,10 @@ Run the interactive SyQon tool once to install it.</source>
     <message>
       <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
       <translation>Запускає Dark Star з моделями Cosmic Clarity 5. Потрібні ліцензія AI5 і моделі на цьому комп'ютері. AI5 сам задає розмір плитки, тож «Крок» не використовується.</translation>
+    </message>
+    <message>
+      <source>Protect catalogued galaxies</source>
+      <translation>Захистити галактики з каталогу</translation>
     </message>
   </context>
   <context>
@@ -112068,6 +112132,18 @@ Equal line flux — the same emission-line flux through each filter gives the sa
     <message>
       <source>Save the figure as a 300 dpi PNG, or as a vector PDF or SVG.</source>
       <translation>Зберегти рисунок як PNG 300 dpi або як векторний PDF чи SVG.</translation>
+    </message>
+    <message>
+      <source>Looking up Gaia's dust estimates…</source>
+      <translation>Отримання оцінок пилу Gaia…</translation>
+    </message>
+    <message>
+      <source>Skip</source>
+      <translation>Пропустити</translation>
+    </message>
+    <message>
+      <source>Correct for Dust</source>
+      <translation>Врахування пилу</translation>
     </message>
   </context>
   <context>

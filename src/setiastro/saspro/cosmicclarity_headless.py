@@ -144,6 +144,7 @@ def run_cosmicclarity_on_array(
     *,
     progress_cb: ProgressCB = None,
     extras: Optional[dict] = None,
+    header=None,
 ) -> np.ndarray:
     """
     In-process Cosmic Clarity runner using the SAME preset keys your dialog produces.
@@ -157,6 +158,9 @@ def run_cosmicclarity_on_array(
     Dark Star with "show_extracted_stars": True: pass a dict as `extras` and the stars-only image
     comes back in extras["stars_only"] (mono stays mono), made the way Remove Stars makes it for
     the preset's "darkstar_mode" (unscreen or additive). The return value stays the starless image.
+
+    Dark Star with "protect_galaxies": True keeps the galaxies HyperLEDA lists out of star removal;
+    `header` must then hold the image's plate solution (galaxy_protect.Shield).
     """
     mode = str(preset.get("mode", "sharpen")).lower()
     use_gpu = bool(preset.get("gpu", True))
@@ -213,6 +217,20 @@ def run_cosmicclarity_on_array(
 
     for i, stage in enumerate(stages):
         prog = stage_progress_adapter(i)
+        shield = None
+        if stage == "darkstar" and bool(preset.get("protect_galaxies", False)):
+            _get_darkstar()         # the Linux / PixInsight library-path fix, before Qt loads
+            from PyQt6.QtCore import QCoreApplication
+            if not QCoreApplication.organizationName():     # the command line: use the app's own settings and data folder
+                from setiastro.saspro.plate_solve_cli import QT_APP, QT_DOMAIN, QT_ORG
+                QCoreApplication.setOrganizationName(QT_ORG)
+                QCoreApplication.setOrganizationDomain(QT_DOMAIN)
+                QCoreApplication.setApplicationName(QT_APP)
+            from setiastro.saspro.galaxy_protect import Shield
+            shield = Shield(headers=[header] if header is not None else [])
+
+            def _say(line):
+                print(f"[Dark Star] {line}", flush=True)
 
         if ai5 and stage in ("sharpen", "denoise", "dust", "darkstar", "superres", "planetary"):
             # Cosmic Clarity 5: the run path the Cosmic Clarity dialog uses (ai5_engine.run_stage).
@@ -226,10 +244,13 @@ def run_cosmicclarity_on_array(
                 if _prog(int(done), int(total)) is False:
                     _stop[0] = True
 
+            given5 = out[..., 0] if was_mono else out
             res5, _second5, _note5 = ai5_engine.run_stage(
-                stage, out[..., 0] if was_mono else out, preset, use_gpu=use_gpu,
+                stage, given5 if shield is None else shield.take(given5, _say), preset, use_gpu=use_gpu,
                 progress=_prog5, cancelled=lambda _stop=stop5: _stop[0])
             res5 = np.asarray(res5, dtype=np.float32)
+            if shield is not None:
+                res5 = shield.put_back(res5)
             if stage == "darkstar" and extras is not None and bool(preset.get("show_extracted_stars", False)):
                 # The stars-only image as Remove Stars makes it: Dark Star's own math for the mode.
                 from setiastro.saspro.cosmicclarity_engines.darkstar_engine import _compute_stars_only
@@ -338,7 +359,7 @@ def run_cosmicclarity_on_array(
 
             darkstar_starless_from_array = _get_darkstar()
             starless, _stars_only, _was_mono_engine = darkstar_starless_from_array(
-                out,
+                out if shield is None else shield.take(out, _say),
                 use_gpu=use_gpu,
                 chunk_size=int(preset.get("chunk_size", preset.get("stride", 512))),
                 overlap_frac=float(preset.get("overlap_frac", 0.125)),
@@ -350,6 +371,11 @@ def run_cosmicclarity_on_array(
                 progress_cb=ds_prog,
                 status_cb=lambda _msg: None,
             )
+            if shield is not None and shield.light is not None:
+                from setiastro.saspro.cosmicclarity_engines.darkstar_engine import _compute_stars_only
+                starless = shield.put_back(starless)
+                if _stars_only is not None:
+                    _stars_only = _compute_stars_only(out, starless, str(preset.get("darkstar_mode", "unscreen")))
             out = starless
             if extras is not None and _stars_only is not None:
                 extras["stars_only"] = _stars_only
@@ -418,7 +444,7 @@ def run_cosmicclarity_on_file(
 
     extras: dict = {}
     try:
-        out = run_cosmicclarity_on_array(img, preset, progress_cb=progress_cb, extras=extras)
+        out = run_cosmicclarity_on_array(img, preset, progress_cb=progress_cb, extras=extras, header=hdr)
     except _SkipSaveSignal as e:
         print(f"[Satellite] {e} Output not written.", flush=True)
         return

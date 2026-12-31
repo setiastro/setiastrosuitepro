@@ -267,8 +267,9 @@ def _allowed(url: str) -> bool:
     return u.scheme == "https" or (u.scheme == "http" and u.hostname in ("127.0.0.1", "localhost"))
 
 
-def _fetch(url: str, limit: int, progress=None) -> bytes:
-    """The bytes at `url`, never more than `limit` (+1, so the caller can tell)."""
+def _fetch(url: str, limit: int, progress=None, landed: list | None = None) -> bytes:
+    """The bytes at `url`, never more than `limit` (+1, so the caller can tell).
+    `landed` receives the address they came from in the end, after any redirects."""
     if is_local(url):
         try:
             with open(url, "rb") as f:
@@ -288,6 +289,8 @@ def _fetch(url: str, limit: int, progress=None) -> bytes:
             if r.status_code != 200:
                 raise RepoError(_tr("{0} answered with error {1}.").format(
                     urllib.parse.urlsplit(url).hostname, r.status_code))
+            if landed is not None:
+                landed.append(r.url)
             out = io.BytesIO()
             for chunk in r.iter_content(256 * 1024):
                 out.write(chunk)
@@ -352,14 +355,19 @@ class Package:
     repo_url: str = ""
     repo_name: str = ""
     author: str = ""
+    found_at: str = ""                              # where repo_url led, when it is forwarded
 
-    def zip_url(self) -> str:
+    def zip_urls(self) -> list[str]:
+        """Where the zip can be: next to the .sri's address, then next to the
+        file that address is forwarded to (a web site that keeps the list and
+        the zips on GitHub forwards only the .sri)."""
         if "://" in self.file:
-            return self.file
+            return [self.file]
         if is_local(self.repo_url):
-            return str(Path(self.repo_url).parent / self.file)
-        base = self.repo_url.split("?", 1)[0]
-        return urllib.parse.urljoin(base, urllib.parse.quote(self.file, safe="/%"))
+            return [str(Path(self.repo_url).parent / self.file)]
+        name = urllib.parse.quote(self.file, safe="/%")
+        out = [urllib.parse.urljoin(u.split("?", 1)[0], name) for u in (self.repo_url, self.found_at) if u]
+        return list(dict.fromkeys(out))
 
     def blocker(self) -> str:
         """Why this package can't be installed here; "" when it can."""
@@ -528,10 +536,14 @@ def parse_index(data: bytes, url: str) -> Repo:
 
 
 def read_repo(url: str) -> Repo:
-    data = _fetch(url, MAX_INDEX)
+    landed: list[str] = []
+    data = _fetch(url, MAX_INDEX, landed=landed)
     if len(data) > MAX_INDEX:
         raise RepoError(_tr("That file is not a SASpro repository file."))
-    return parse_index(data, url)
+    repo = parse_index(data, url)
+    for p in repo.packages:
+        p.found_at = landed[0] if landed else ""
+    return repo
 
 
 # ---------------------------------------------------------- what is installed here
@@ -643,7 +655,17 @@ def read_zip(data: bytes, scripts: list[str]) -> dict[str, bytes]:
 
 def download(pkg: Package, progress=None) -> bytes:
     """The package's zip, only if it is exactly the one the .sri names."""
-    data = _fetch(pkg.zip_url(), pkg.size, progress)
+    urls = pkg.zip_urls()
+    for u in urls[:-1]:
+        try:
+            return _download_from(u, pkg, progress)
+        except RepoError:
+            pass                                    # the last place says what is wrong
+    return _download_from(urls[-1], pkg, progress)
+
+
+def _download_from(url: str, pkg: Package, progress=None) -> bytes:
+    data = _fetch(url, pkg.size, progress)
     if data[:40].startswith(b"version https://git-lfs"):
         raise RepoError(_tr("{0} is stored with Git LFS, so its address holds a pointer and not the "
                             "zip. Its creator needs to upload it as a normal file.").format(pkg.file))

@@ -29683,6 +29683,55 @@ for _ctx, _msgs in _ADDITIONS_2026_12_31_STRETCH_PALETTE_FLYTHROUGH.items():
     TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
 
+# 2026-12-31: Dark Star, "Protect catalogued galaxies".
+_ADDITIONS_2026_12_31_GALAXIES = {
+    'DarkStarConfigDialog': {
+        'Protect catalogued galaxies': 'Proteggi le galassie catalogate',
+    },
+    'CosmicClarityDialogPro': {
+        'Protect catalogued galaxies': 'Proteggi le galassie catalogate',
+    },
+    'RemoveStarsPresetDialog': {
+        'Protect catalogued galaxies': 'Proteggi le galassie catalogate',
+    },
+    'RemoveStars': {
+        'protecting galaxies': 'protezione delle galassie',
+        'Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.': "Evita che le piccole galassie vengano rimosse come stelle. HyperLEDA, un catalogo di galassie, indica quali oggetti sono galassie, quindi l'immagine deve essere risolta astrometricamente. L'elenco viene scaricato insieme ai modelli IA. Senza soluzione astrometrica, Dark Star funziona senza questa protezione e lo segnala nel registro.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_GALAXIES.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-31: WIMI H-R diagram: Correct for dust.
+_ADDITIONS_2026_12_31_HR_DUST = {
+    'HRSettingsDialog': {
+        "Correct for dust (Gaia's estimates, looked up online)": 'Correggi per la polvere (stime di Gaia, cercate online)',
+        "Dust between us and a star dims and reddens it. Move each star back to where it would be without the dust, using Gaia's own estimate for that star from the ESA Gaia archive (only the stars' sky positions are sent). A star Gaia has no estimate for stays where it is, drawn as an open circle. Off: the stars as observed.": "La polvere tra noi e una stella la indebolisce e la arrossa. Riporta ogni stella dove si troverebbe senza la polvere, con la stima di Gaia per quella stella dall'archivio Gaia dell'ESA (vengono inviate solo le posizioni delle stelle nel cielo). Una stella senza stima resta dov'è, disegnata come cerchio vuoto. Disattivato: le stelle come osservate.",
+    },
+    'WIMIDialog': {
+        'Correct for Dust': 'Correggi per la polvere',
+        "Gaia's dust estimates could not be fetched from the ESA Gaia archive. It may be busy or down, or there is no internet connection.": "Non è stato possibile ottenere le stime della polvere di Gaia dall'archivio Gaia dell'ESA. Potrebbe essere sovraccarico o non raggiungibile, oppure manca la connessione a Internet.",
+        'Draw Without It': 'Disegna senza correzione',
+        'Draws the stars as observed, dust included.': 'Disegna le stelle come osservate, polvere compresa.',
+        'Asks the archive once more.': "Interroga di nuovo l'archivio.",
+        'Corrected for dust ({0})': 'Corrette per la polvere ({0})',
+        'No dust estimate, as observed ({0})': 'Senza stima, come osservate ({0})',
+        '{0} corrected for dust': '{0} corrette per la polvere',
+        'Not corrected for dust': 'Non corretto per la polvere',
+    },
+    'WIMIHRGaia': {
+        "Looking up Gaia's dust estimates…": 'Ricerca delle stime della polvere di Gaia…',
+        'Skip': 'Salta',
+        'Correct for Dust': 'Correggi per la polvere',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_HR_DUST.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
 # 2026-12-31: script repositories (.sri files): install, update and publish scripts.
 _ADDITIONS_2026_12_31_SCRIPT_REPOSITORIES = {
     'ScriptRepos': {
