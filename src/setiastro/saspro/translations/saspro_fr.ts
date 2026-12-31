@@ -5722,6 +5722,10 @@ Fermez quelques images et réessayez.</translation>
       <source>Keep Going</source>
       <translation>Continuer</translation>
     </message>
+    <message>
+      <source>JPEG XL (.jxl)</source>
+      <translation>JPEG XL (.jxl)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -54439,6 +54443,26 @@ Comme le fichier source : de bas en haut si l'image provient d'un FITS de bas en
     <message>
       <source>Length of the longer side in pixels, e.g. 2048 or 4096 for sharing online.</source>
       <translation>Longueur du plus grand côté en pixels, par ex. 2048 ou 4096 pour un partage en ligne.</translation>
+    </message>
+    <message>
+      <source>JPEG XL options</source>
+      <translation>Options JPEG XL</translation>
+    </message>
+    <message>
+      <source>Lossless</source>
+      <translation>Sans perte</translation>
+    </message>
+    <message>
+      <source>Lossy (much smaller)</source>
+      <translation>Avec perte (beaucoup plus petit)</translation>
+    </message>
+    <message>
+      <source>Lossless keeps every pixel value at the chosen bit depth. Lossy makes a much smaller file for sharing a finished image; the open image is not changed.</source>
+      <translation>Sans perte conserve la valeur de chaque pixel à la profondeur de bits choisie. Avec perte donne un fichier beaucoup plus petit pour partager une image finie; l'image ouverte n'est pas modifiée.</translation>
+    </message>
+    <message>
+      <source>For lossy files. Higher keeps more detail and makes a larger file. 90 to 95 is typical for sharing finished images.</source>
+      <translation>Pour les fichiers avec perte. Plus haut conserve plus de détails et donne un fichier plus gros. 90 à 95 est typique pour partager des images finies.</translation>
     </message>
   </context>
   <context>

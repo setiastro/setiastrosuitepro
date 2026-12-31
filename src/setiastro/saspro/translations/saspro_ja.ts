@@ -5431,6 +5431,10 @@ Close some images and try again.</source>
       <source>Keep Going</source>
       <translation>続ける</translation>
     </message>
+    <message>
+      <source>JPEG XL (.jxl)</source>
+      <translation>JPEG XL (.jxl)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -53641,6 +53645,26 @@ Siril で使うファイルには「下から上」を選んでください。
     <message>
       <source>Length of the longer side in pixels, e.g. 2048 or 4096 for sharing online.</source>
       <translation>長辺の長さ (ピクセル)。オンラインで共有するなら 2048 や 4096 など。</translation>
+    </message>
+    <message>
+      <source>JPEG XL options</source>
+      <translation>JPEG XL オプション</translation>
+    </message>
+    <message>
+      <source>Lossless</source>
+      <translation>可逆</translation>
+    </message>
+    <message>
+      <source>Lossy (much smaller)</source>
+      <translation>非可逆 (大幅に小さい)</translation>
+    </message>
+    <message>
+      <source>Lossless keeps every pixel value at the chosen bit depth. Lossy makes a much smaller file for sharing a finished image; the open image is not changed.</source>
+      <translation>可逆では、選択したビット深度ですべてのピクセル値がそのまま残ります。非可逆ではファイルが大幅に小さくなり、完成画像の共有に適しています。開いている画像は変更されません。</translation>
+    </message>
+    <message>
+      <source>For lossy files. Higher keeps more detail and makes a larger file. 90 to 95 is typical for sharing finished images.</source>
+      <translation>非可逆ファイル用です。高いほどディテールが多く残り、ファイルが大きくなります。完成画像の共有には 90 から 95 が一般的です。</translation>
     </message>
   </context>
   <context>

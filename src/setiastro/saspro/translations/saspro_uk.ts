@@ -5722,6 +5722,10 @@ Close some images and try again.</source>
       <source>Keep Going</source>
       <translation>Продовжити</translation>
     </message>
+    <message>
+      <source>JPEG XL (.jxl)</source>
+      <translation>JPEG XL (.jxl)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -54656,6 +54660,26 @@ FITS (Siril's own files), top-down otherwise.</source>
     <message>
       <source>Length of the longer side in pixels, e.g. 2048 or 4096 for sharing online.</source>
       <translation>Довжина довшої сторони в пікселях, напр. 2048 або 4096 для публікації онлайн.</translation>
+    </message>
+    <message>
+      <source>JPEG XL options</source>
+      <translation>Параметри JPEG XL</translation>
+    </message>
+    <message>
+      <source>Lossless</source>
+      <translation>Без втрат</translation>
+    </message>
+    <message>
+      <source>Lossy (much smaller)</source>
+      <translation>З втратами (набагато менший)</translation>
+    </message>
+    <message>
+      <source>Lossless keeps every pixel value at the chosen bit depth. Lossy makes a much smaller file for sharing a finished image; the open image is not changed.</source>
+      <translation>Без втрат зберігається значення кожного пікселя за вибраної бітової глибини. З втратами файл виходить набагато меншим і підходить для поширення готового зображення; відкрите зображення не змінюється.</translation>
+    </message>
+    <message>
+      <source>For lossy files. Higher keeps more detail and makes a larger file. 90 to 95 is typical for sharing finished images.</source>
+      <translation>Для файлів із втратами. Більше значення зберігає більше деталей і дає більший файл. Для поширення готових зображень типово від 90 до 95.</translation>
     </message>
   </context>
   <context>

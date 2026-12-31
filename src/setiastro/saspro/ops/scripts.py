@@ -752,8 +752,9 @@ class ScriptContext:
 
         Returns:
             True if the document now points at the new file. False if the file
-            is a lower-fidelity copy (JPEG/WebP or a lower bit depth): like
-            Save As, the open document then keeps its full-depth source.
+            is a lower-fidelity copy (JPEG, WebP, lossy JPEG XL or a lower bit
+            depth): like Save As, the open document then keeps its full-depth
+            source.
         """
         dm = self._docman()
         if dm is None:

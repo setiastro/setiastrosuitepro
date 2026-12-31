@@ -31,10 +31,13 @@ from typing import Optional, List, Set
 #
 #  3. doc_manager.py         (saspro/doc_manager.py)
 #                             - _ALLOWED_DEPTHS dict  same again, used by save pipeline validation
+#                             - _save_lowers_fidelity()  if the format can be lossy
 #
 #  4. image_manager.py       (saspro/legacy/image_manager.py)
 #                             - save_image()          add a new `if fmt == "xyz":` branch
 #                             - load_image()          add a new `elif filename.endswith('.xyz'):` branch
+#                             - read_embedded_metadata_header()  if the file can carry our header
+#                               (then also blink_fast_read._EMBEDDED_META_SUFFIXES)
 #                             - The actual writer/reader can live in saspro/imageops/
 #
 #  5. file_mixin.py          (saspro/gui/mixins/file_mixin.py)
@@ -53,7 +56,15 @@ from typing import Optional, List, Set
 #  8. shortcuts.py           (saspro/shortcuts.py)
 #                             - OPENABLE_ENDINGS     add .xyz, or drag-and-drop
 #                               onto the canvas will silently reject the file
-# That's 8 files / 8+ touchpoints. Yes, it's a lot. No, we can't easily collapse them
+#
+#  9. export_fits.py         (saspro/export_fits.py)
+#                             - FORMAT_CHOICES, _FORMAT_EXT, _OPTION_FORMATS  Save Checkpoint / Export
+#
+# 10. menu_spec.py           (saspro/gui/menu_spec.py)
+#                             - MENU_CONTENTS["file"]  add act_save_xyz
+#
+# 11. README.md              the Open / Save format lists
+# That's 11 files / 11+ touchpoints. Yes, it's a lot. No, we can't easily collapse them
 # without a larger refactor. This comment is the next best thing.
 #
 # READ-ONLY FORMATS
@@ -99,6 +110,7 @@ ALLOWED_BIT_DEPTHS = {
     "xisf": {"16-bit", "32-bit unsigned", "32-bit floating point"},
     "psb":  {"16-bit", "32-bit floating point"},
     "webp": {"8-bit"},
+    "jxl":  {"8-bit", "16-bit", "32-bit floating point"},
     # SYQ Core 1 samples are u8 / u16 / f32 / f64. SASpro is float32-internal
     # and has no 32-bit-unsigned or 64-bit-float export path, so we expose the
     # three depths SASpro can actually produce; the reader still accepts f64

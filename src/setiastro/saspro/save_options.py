@@ -35,6 +35,7 @@ _BIT_DEPTHS = {
     "xisf": ["16-bit", "32-bit unsigned", "32-bit floating point"],
     "psb":  ["16-bit", "32-bit floating point"], 
     "webp": ["8-bit"],
+    "jxl":  ["8-bit", "16-bit", "32-bit floating point"],
     # SYQ Core 1: u8 / u16 / f32 (SASpro is f32-internal; no u32 or f64 export).
     "syq":  ["8-bit", "16-bit", "32-bit floating point"],
 }
@@ -97,6 +98,11 @@ def export_opts_from_state(target_ext: str, st: Dict[str, Any]) -> Dict[str, Any
         opts["dpi"] = int(st.get("dpi", 300))
         opts["tiff_compression"] = _tiff_comp_value(st.get("tiff_comp", "LZW"))
 
+    # JPEG XL
+    if ext == "jxl":
+        opts["jxl_lossless"] = bool(st.get("jxl_lossless", True))
+        opts["jxl_quality"] = max(1, min(100, int(st.get("jxl_quality", 95))))
+
     # FITS (.fit / .fits / .fts / .fz). Absent = the document's own row order.
     if ext == "fits":
         ro = str(st.get("fits_row_order") or ROW_ORDER_SOURCE).strip().lower()
@@ -136,8 +142,8 @@ def bit_depth_from_state(st: Dict[str, Any]) -> Optional[str]:
 
 class ExportOptionsPanel(QWidget):
     """
-    The per-format save options (bit depth, colour management, JPEG / TIFF
-    settings, resize) as an embeddable widget. Save As shows it inside
+    The per-format save options (bit depth, colour management, JPEG / JPEG XL /
+    TIFF settings, resize) as an embeddable widget. Save As shows it inside
     ExportDialog; Checkpoint Save / Export embeds the same panel, so both
     always offer the same options for a format.
 
@@ -243,9 +249,11 @@ class ExportOptionsPanel(QWidget):
         # Format-specific panels
         # -----------------------------
         self.panel_jpg = self._build_jpg_panel(current_jpeg_quality)
+        self.panel_jxl = self._build_jxl_panel()
         self.panel_tif = self._build_tif_panel()
         self.panel_fits = self._build_fits_panel(source_bottom_up)
         lay.addWidget(self.panel_jpg)
+        lay.addWidget(self.panel_jxl)
         lay.addWidget(self.panel_tif)
         lay.addWidget(self.panel_fits)
 
@@ -298,6 +306,32 @@ class ExportOptionsPanel(QWidget):
 
         # future: subsampling toggle etc.
         return box
+
+    def _build_jxl_panel(self) -> QWidget:
+        box = QGroupBox(self.tr("JPEG XL options"))
+        form = QFormLayout(box)
+
+        self.jxl_mode_combo = QComboBox(self)
+        self.jxl_mode_combo.addItem(self.tr("Lossless"), True)
+        self.jxl_mode_combo.addItem(self.tr("Lossy (much smaller)"), False)
+        form.addRow(self.tr("Compression"), self.jxl_mode_combo)
+        self._tip_row(form, self.jxl_mode_combo, self.tr(
+            "Lossless keeps every pixel value at the chosen bit depth. Lossy makes a much "
+            "smaller file for sharing a finished image; the open image is not changed."))
+
+        self.jxl_quality_spin = QSpinBox(self)
+        self.jxl_quality_spin.setRange(1, 100)
+        self.jxl_quality_spin.setValue(95)
+        form.addRow(self.tr("Quality (1–100)"), self.jxl_quality_spin)
+        self._tip_row(form, self.jxl_quality_spin, self.tr(
+            "For lossy files. Higher keeps more detail and makes a larger file. 90 to 95 is "
+            "typical for sharing finished images."))
+        self.jxl_mode_combo.currentIndexChanged.connect(self._update_jxl_enable)
+        self._update_jxl_enable()
+        return box
+
+    def _update_jxl_enable(self, _i=0):
+        self.jxl_quality_spin.setEnabled(not self.jxl_mode_combo.currentData())
 
     def _build_tif_panel(self) -> QWidget:
         box = QGroupBox(self.tr("TIFF options"))
@@ -423,6 +457,7 @@ class ExportOptionsPanel(QWidget):
 
     def _apply_format_visibility(self):
         self.panel_jpg.setVisible(self._ext == "jpg")
+        self.panel_jxl.setVisible(self._ext == "jxl")
         self.panel_tif.setVisible(self._ext == "tif")
         self.panel_fits.setVisible(self._ext == "fits" and self._row_order_option)
 
@@ -466,6 +501,8 @@ class ExportOptionsPanel(QWidget):
         ).format(profile=self._color_space_label(color_key), names=names, dirs=dirs)
 
     def warn_if_profile_missing(self, parent=None):
+        if self._ext == "jxl" and self.combo_depth.currentText() != "8-bit":
+            return      # names its color space without a profile (imageops/jxl_io.py)
         if self.chk_embed_icc.isChecked() and not is_profile_available(self.combo_color_space.currentData()):
             QMessageBox.warning(
                 parent or self,
@@ -485,6 +522,8 @@ class ExportOptionsPanel(QWidget):
             "rendering_intent": self.combo_rendering_intent.currentData(),
             "black_point_compensation": bool(self.chk_black_point_compensation.isChecked()),
             "jpeg_quality": int(self.jpeg_quality_spin.value()),
+            "jxl_lossless": bool(self.jxl_mode_combo.currentData()),
+            "jxl_quality": int(self.jxl_quality_spin.value()),
             "dpi": int(self.tiff_dpi_spin.value()),
             "tiff_comp": self.tiff_comp_combo.currentText(),
             "fits_row_order": self.fits_row_order_combo.currentData(),
@@ -517,6 +556,10 @@ class ExportOptionsPanel(QWidget):
                 self.chk_black_point_compensation.setChecked(bool(st["black_point_compensation"]))
             if "jpeg_quality" in st:
                 self.jpeg_quality_spin.setValue(max(1, min(100, int(st["jpeg_quality"]))))
+            if "jxl_lossless" in st:
+                self.jxl_mode_combo.setCurrentIndex(0 if st["jxl_lossless"] else 1)
+            if "jxl_quality" in st:
+                self.jxl_quality_spin.setValue(max(1, min(100, int(st["jxl_quality"]))))
             if "dpi" in st:
                 self.tiff_dpi_spin.setValue(max(1, int(st["dpi"])))
             if st.get("tiff_comp"):
@@ -588,6 +631,12 @@ class ExportOptionsPanel(QWidget):
                 q = s.value(self._k("jpeg_quality"), 95, type=int)
                 self.jpeg_quality_spin.setValue(max(1, min(100, int(q))))
 
+            if self._ext == "jxl":
+                ll = s.value(self._k("jxl_lossless"), True, type=bool)
+                self.jxl_mode_combo.setCurrentIndex(0 if ll else 1)
+                q = s.value(self._k("jxl_quality"), 95, type=int)
+                self.jxl_quality_spin.setValue(max(1, min(100, int(q))))
+
             if self._ext == "tif":
                 dpi = s.value(self._k("dpi"), 300, type=int)
                 self.tiff_dpi_spin.setValue(max(1, int(dpi)))
@@ -626,6 +675,10 @@ class ExportOptionsPanel(QWidget):
 
             if self._ext == "jpg":
                 s.setValue(self._k("jpeg_quality"), int(self.jpeg_quality_spin.value()))
+
+            if self._ext == "jxl":
+                s.setValue(self._k("jxl_lossless"), bool(self.jxl_mode_combo.currentData()))
+                s.setValue(self._k("jxl_quality"), int(self.jxl_quality_spin.value()))
 
             if self._ext == "tif":
                 s.setValue(self._k("dpi"), int(self.tiff_dpi_spin.value()))
@@ -705,7 +758,7 @@ class ExportDialog(QDialog):
         fmt_lbl.setWordWrap(True)
         lay.addWidget(fmt_lbl)
 
-        # All options (bit depth, colour, JPEG/TIFF, resize)
+        # All options (bit depth, colour, JPEG / JPEG XL / TIFF, resize)
         self.panel = ExportOptionsPanel(
             self._ext, current_bit_depth, current_jpeg_quality,
             settings=settings, source_bottom_up=source_bottom_up,

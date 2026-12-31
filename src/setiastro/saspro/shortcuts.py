@@ -130,7 +130,7 @@ def toolbar_slot(act: QAction) -> str:
 # What a file dropped on the workspace or on a view may be: everything File >
 # Open lists (file_mixin.open_files) plus .fts.gz, which load_image reads.
 OPENABLE_ENDINGS = (
-    ".png", ".jpg", ".jpeg", ".webp",
+    ".png", ".jpg", ".jpeg", ".webp", ".jxl",
     ".tif", ".tiff",
     ".fits", ".fit", ".fts",
     ".fits.gz", ".fit.gz", ".fts.gz", ".fz",

@@ -5431,6 +5431,10 @@ Funga baadhi ya picha kisha ujaribu tena.</translation>
       <source>Keep Going</source>
       <translation>Endelea</translation>
     </message>
+    <message>
+      <source>JPEG XL (.jxl)</source>
+      <translation>JPEG XL (.jxl)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -53924,6 +53928,26 @@ Kama faili chanzo: chini kwenda juu picha ikitoka kwenye FITS ya chini kwenda ju
     <message>
       <source>Length of the longer side in pixels, e.g. 2048 or 4096 for sharing online.</source>
       <translation>Urefu wa upande mrefu kwa pixel, k.m. 2048 au 4096 kwa kushiriki mtandaoni.</translation>
+    </message>
+    <message>
+      <source>JPEG XL options</source>
+      <translation>Chaguo za JPEG XL</translation>
+    </message>
+    <message>
+      <source>Lossless</source>
+      <translation>Bila upotevu</translation>
+    </message>
+    <message>
+      <source>Lossy (much smaller)</source>
+      <translation>Yenye upotevu (ndogo zaidi sana)</translation>
+    </message>
+    <message>
+      <source>Lossless keeps every pixel value at the chosen bit depth. Lossy makes a much smaller file for sharing a finished image; the open image is not changed.</source>
+      <translation>Bila upotevu huhifadhi thamani ya kila pikseli kwa kina cha biti kilichochaguliwa. Yenye upotevu hutengeneza faili ndogo zaidi sana kwa kushiriki picha iliyokamilika; picha iliyo wazi haibadilishwi.</translation>
+    </message>
+    <message>
+      <source>For lossy files. Higher keeps more detail and makes a larger file. 90 to 95 is typical for sharing finished images.</source>
+      <translation>Kwa faili zenye upotevu. Juu zaidi huhifadhi undani zaidi na hutengeneza faili kubwa zaidi. 90 hadi 95 ni kawaida kwa kushiriki picha zilizokamilika.</translation>
     </message>
   </context>
   <context>

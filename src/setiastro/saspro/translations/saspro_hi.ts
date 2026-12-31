@@ -5431,6 +5431,10 @@ Close some images and try again.</source>
       <source>Keep Going</source>
       <translation>जारी रखें</translation>
     </message>
+    <message>
+      <source>JPEG XL (.jxl)</source>
+      <translation>JPEG XL (.jxl)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -53556,6 +53560,26 @@ Siril के लिए फ़ाइलों में नीचे से ऊ�
     <message>
       <source>Length of the longer side in pixels, e.g. 2048 or 4096 for sharing online.</source>
       <translation>लंबी भुजा की लंबाई पिक्सेल में, उदा. ऑनलाइन साझा करने के लिए 2048 या 4096।</translation>
+    </message>
+    <message>
+      <source>JPEG XL options</source>
+      <translation>JPEG XL विकल्प</translation>
+    </message>
+    <message>
+      <source>Lossless</source>
+      <translation>दोषरहित</translation>
+    </message>
+    <message>
+      <source>Lossy (much smaller)</source>
+      <translation>हानिपूर्ण (बहुत छोटी फ़ाइल)</translation>
+    </message>
+    <message>
+      <source>Lossless keeps every pixel value at the chosen bit depth. Lossy makes a much smaller file for sharing a finished image; the open image is not changed.</source>
+      <translation>दोषरहित चुनी गई बिट डेप्थ पर हर पिक्सेल का मान बनाए रखता है। हानिपूर्ण तैयार छवि साझा करने के लिए बहुत छोटी फ़ाइल बनाता है; खुली छवि नहीं बदलती।</translation>
+    </message>
+    <message>
+      <source>For lossy files. Higher keeps more detail and makes a larger file. 90 to 95 is typical for sharing finished images.</source>
+      <translation>हानिपूर्ण फ़ाइलों के लिए। अधिक मान अधिक विवरण रखता है और फ़ाइल बड़ी बनाता है। तैयार छवियाँ साझा करने के लिए 90 से 95 सामान्य है।</translation>
     </message>
   </context>
   <context>

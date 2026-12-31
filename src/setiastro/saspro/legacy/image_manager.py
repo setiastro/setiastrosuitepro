@@ -89,7 +89,7 @@ def _iter_header_items(hdr):
 # Embedded metadata (sidecar) for non-FITS/XISF formats
 # ---------------------------------------------------------------------
 # FITS and XISF preserve the full header/keyword set natively. For TIFF,
-# PNG, JPEG and WebP we serialize the same fits.Header we already carry
+# PNG, JPEG, WebP and JPEG XL we serialize the same fits.Header we already carry
 # internally (image_manager's ``original_header``) into that container's
 # text-metadata slot, so OBJECT/EXPTIME/FILTER/DATE-OBS/WCS/HISTORY survive
 # an export and are read back on the next load. Structural cards
@@ -180,7 +180,7 @@ def decode_metadata_sidecar(text) -> Optional[fits.Header]:
 
 
 def read_embedded_metadata_header(filename) -> Optional[fits.Header]:
-    """Extract an embedded SASpro header from a TIFF/PNG/JPEG/WebP file, if present."""
+    """Extract an embedded SASpro header from a TIFF/PNG/JPEG/WebP/JPEG XL file, if present."""
     ext = filename.lower()
     text = None
     try:
@@ -200,6 +200,9 @@ def read_embedded_metadata_header(filename) -> Optional[fits.Header]:
             with Image.open(filename) as im:
                 info = im.info or {}
                 text = info.get("xmp") or info.get("comment")
+        elif ext.endswith(".jxl"):
+            from setiastro.saspro.imageops.jxl_io import read_jxl_metadata
+            text = read_jxl_metadata(filename)
     except Exception as e:
         print(f"[metadata] Could not read embedded metadata from {filename}: {e}")
         return None
@@ -3158,6 +3161,14 @@ def load_image(filename, max_retries=3, wait_seconds=3, return_metadata: bool = 
 
                 image = arr.astype(np.float32) / 255.0                
 
+            elif filename.lower().endswith('.jxl'):
+                print(f"Loading JPEG XL file: {filename}")
+                from setiastro.saspro.imageops.jxl_io import load_jxl
+                if original_header is None:
+                    original_header = read_embedded_metadata_header(filename)
+                image, bit_depth, is_mono = load_jxl(filename)
+                image = _finalize_loaded_image(image)
+
             elif filename.lower().endswith('.psd'):
                 # Photoshop (.psd) — read-only. SASpro has no PSD export path,
                 # so this branch only lives in load_image; see file_utils.py's
@@ -4643,6 +4654,46 @@ def save_image(img_array,
             )
             print(f"Saved 8-bit WebP image to: {filename} "
                   f"(lossless={lossless}, quality={q})")
+            return
+        # ---------------------------------------------------------------------
+        # JPEG XL — 8/16-bit or 32-bit float; lossless by default
+        # ---------------------------------------------------------------------
+        if fmt == "jxl":
+            from setiastro.saspro.color_space_manager import (
+                get_key_from_icc_key, get_working_color_space_from_settings, is_profile_available)
+            from setiastro.saspro.imageops.jxl_io import BIT_DEPTHS as _JXL_DEPTHS, save_jxl
+
+            bd = bit_depth if bit_depth in _JXL_DEPTHS else "32-bit floating point"
+            lossless = bool(export_opts.get("jxl_lossless", True))
+            q = max(1, min(100, int(export_opts.get("jxl_quality", 95))))
+            if bd != "32-bit floating point" or not lossless:
+                # Lossless 32-bit float is left exactly as handed over, as in TIFF.
+                img_array = _coerce_unit_range(img_array, where=fmt)
+            img_array = _maybe_convert_export_profile(img_array, export_opts, bit_depth=bd)
+
+            # The file names its color space without an ICC profile, so the space
+            # is stated even when its profile is not installed. The exception is
+            # an 8-bit file that needed converting: that went to sRGB instead.
+            working = get_working_color_space_from_settings()
+            space = get_key_from_icc_key(export_opts.get("icc_color_space") or working)
+            if bd == "8-bit" and space != working and not is_profile_available(space):
+                space = "sRGB"
+            if not export_opts.get("embed_icc", True):
+                space = "sRGB"      # what a program assumes of an untagged file
+
+            if lossless and bd == "8-bit":
+                img_array = _quantize_unit_to_int(img_array, 255, np.uint8, where=fmt)
+            elif lossless and bd == "16-bit":
+                img_array = _quantize_unit_to_int(img_array, 65535, np.uint16, where=fmt)
+            else:
+                img_array = np.asarray(img_array, dtype=np.float32)
+            save_jxl(
+                filename, img_array, bit_depth=bd, lossless=lossless, quality=q, color_space=space,
+                metadata_text=(encode_metadata_sidecar(original_header)
+                               if export_opts.get("embed_metadata", True) else None),
+            )
+            print(f"Saved {bd} JPEG XL image to: {filename} "
+                  + ("(lossless)" if lossless else f"(lossy, quality={q})"))
             return
         # ---------------------------------------------------------------------
         # TIFF — honor bit depth (fallback to 32-bit floating point)

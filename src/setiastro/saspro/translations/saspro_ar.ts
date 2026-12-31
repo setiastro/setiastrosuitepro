@@ -5429,6 +5429,10 @@ Close some images and try again.</source>
       <source>Keep Going</source>
       <translation>متابعة</translation>
     </message>
+    <message>
+      <source>JPEG XL (.jxl)</source>
+      <translation>JPEG XL (.jxl)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -54728,6 +54732,26 @@ FITS (Siril's own files), top-down otherwise.</source>
     <message>
       <source>Length of the longer side in pixels, e.g. 2048 or 4096 for sharing online.</source>
       <translation>طول الضلع الأطول بالبكسل، مثلاً 2048 أو 4096 للمشاركة عبر الإنترنت.</translation>
+    </message>
+    <message>
+      <source>JPEG XL options</source>
+      <translation>خيارات JPEG XL</translation>
+    </message>
+    <message>
+      <source>Lossless</source>
+      <translation>بدون فقدان</translation>
+    </message>
+    <message>
+      <source>Lossy (much smaller)</source>
+      <translation>مع فقدان (أصغر بكثير)</translation>
+    </message>
+    <message>
+      <source>Lossless keeps every pixel value at the chosen bit depth. Lossy makes a much smaller file for sharing a finished image; the open image is not changed.</source>
+      <translation>الضغط بدون فقدان يحتفظ بقيمة كل بكسل عند عمق البت المختار. الضغط مع فقدان يصنع ملفاً أصغر بكثير لمشاركة صورة نهائية؛ ولا تتغير الصورة المفتوحة.</translation>
+    </message>
+    <message>
+      <source>For lossy files. Higher keeps more detail and makes a larger file. 90 to 95 is typical for sharing finished images.</source>
+      <translation>للملفات المضغوطة مع فقدان. الأعلى يحتفظ بتفاصيل أكثر ويصنع ملفاً أكبر. القيمة المعتادة لمشاركة الصور النهائية من 90 إلى 95.</translation>
     </message>
   </context>
   <context>

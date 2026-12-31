@@ -5722,6 +5722,10 @@ Cierre algunas imágenes e inténtelo de nuevo.</translation>
       <source>Keep Going</source>
       <translation>Continuar</translation>
     </message>
+    <message>
+      <source>JPEG XL (.jxl)</source>
+      <translation>JPEG XL (.jxl)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -54747,6 +54751,26 @@ arriba (los archivos propios de Siril); de arriba abajo en otro caso.</translati
     <message>
       <source>Length of the longer side in pixels, e.g. 2048 or 4096 for sharing online.</source>
       <translation>Longitud del lado más largo en píxeles, p. ej. 2048 o 4096 para compartir en línea.</translation>
+    </message>
+    <message>
+      <source>JPEG XL options</source>
+      <translation>Opciones de JPEG XL</translation>
+    </message>
+    <message>
+      <source>Lossless</source>
+      <translation>Sin pérdida</translation>
+    </message>
+    <message>
+      <source>Lossy (much smaller)</source>
+      <translation>Con pérdida (mucho más pequeño)</translation>
+    </message>
+    <message>
+      <source>Lossless keeps every pixel value at the chosen bit depth. Lossy makes a much smaller file for sharing a finished image; the open image is not changed.</source>
+      <translation>Sin pérdida conserva el valor de cada píxel en la profundidad de bits elegida. Con pérdida genera un archivo mucho más pequeño para compartir una imagen terminada; la imagen abierta no cambia.</translation>
+    </message>
+    <message>
+      <source>For lossy files. Higher keeps more detail and makes a larger file. 90 to 95 is typical for sharing finished images.</source>
+      <translation>Para archivos con pérdida. Más alto conserva más detalle y genera un archivo más grande. Lo habitual para compartir imágenes terminadas es de 90 a 95.</translation>
     </message>
   </context>
   <context>

@@ -503,7 +503,7 @@ def read_downsampled(path, step, *, cfa_mode="color"):
 # ---------------------------------------------------------------------------
 
 _COMPRESSED_FITS_SUFFIXES = (".fits.gz", ".fit.gz", ".fts.gz", ".fz")
-_EMBEDDED_META_SUFFIXES = (".tif", ".tiff", ".png", ".jpg", ".jpeg", ".webp")
+_EMBEDDED_META_SUFFIXES = (".tif", ".tiff", ".png", ".jpg", ".jpeg", ".webp", ".jxl")
 
 
 def probe_header(path):
@@ -515,7 +515,7 @@ def probe_header(path):
     * FITS (including .gz and .fz) and XISF give both -- these are the formats
       people point a 500-sub folder at, and both keep their metadata in a
       header block that costs a few KB to read.
-    * TIFF / PNG / JPEG / WebP give a header only if SASpro wrote one into
+    * TIFF / PNG / JPEG / WebP / JPEG XL give a header only if SASpro wrote one into
       them (``read_embedded_metadata_header``), and never a size.
     * RAW and anything else give nothing. Those frames land under
       "Object: Unknown" until they are first viewed, at which point the real

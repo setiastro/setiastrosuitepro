@@ -5419,6 +5419,10 @@ Schließen Sie einige Bilder und versuchen Sie es erneut.</translation>
       <source>Keep Going</source>
       <translation>Weitermachen</translation>
     </message>
+    <message>
+      <source>JPEG XL (.jxl)</source>
+      <translation>JPEG XL (.jxl)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -53739,6 +53743,26 @@ gespeicherten FITS stammt (Sirils eigene Dateien), sonst von oben nach unten.</t
     <message>
       <source>Length of the longer side in pixels, e.g. 2048 or 4096 for sharing online.</source>
       <translation>Länge der längeren Seite in Pixeln, z. B. 2048 oder 4096 zum Teilen im Internet.</translation>
+    </message>
+    <message>
+      <source>JPEG XL options</source>
+      <translation>JPEG-XL-Optionen</translation>
+    </message>
+    <message>
+      <source>Lossless</source>
+      <translation>Verlustfrei</translation>
+    </message>
+    <message>
+      <source>Lossy (much smaller)</source>
+      <translation>Verlustbehaftet (viel kleiner)</translation>
+    </message>
+    <message>
+      <source>Lossless keeps every pixel value at the chosen bit depth. Lossy makes a much smaller file for sharing a finished image; the open image is not changed.</source>
+      <translation>Verlustfrei behält jeden Pixelwert in der gewählten Bittiefe bei. Verlustbehaftet ergibt eine viel kleinere Datei zum Teilen eines fertigen Bildes; das geöffnete Bild wird nicht verändert.</translation>
+    </message>
+    <message>
+      <source>For lossy files. Higher keeps more detail and makes a larger file. 90 to 95 is typical for sharing finished images.</source>
+      <translation>Für verlustbehaftete Dateien. Höher behält mehr Details und ergibt eine größere Datei. 90 bis 95 ist üblich, um fertige Bilder zu teilen.</translation>
     </message>
   </context>
   <context>

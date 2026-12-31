@@ -102,6 +102,7 @@ class ToolbarMixin:
             save_menu.addAction(self.act_save_png)
             save_menu.addAction(self.act_save_jpeg)
             save_menu.addAction(self.act_save_webp)
+            save_menu.addAction(self.act_save_jxl)
             save_menu.addAction(self.act_save_psb)
             btn_save.setMenu(save_menu)
             btn_save.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)        
@@ -1393,6 +1394,7 @@ class ToolbarMixin:
                 save_menu.addAction(self.act_save_png)
                 save_menu.addAction(self.act_save_jpeg)
                 save_menu.addAction(self.act_save_webp)
+                save_menu.addAction(self.act_save_jxl)
                 save_menu.addAction(self.act_save_psb)
                 btn_save.setMenu(save_menu)
                 btn_save.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
@@ -1528,6 +1530,7 @@ class ToolbarMixin:
         self.act_save_png   = QAction(self.tr("PNG (.png)"),    self)
         self.act_save_jpeg  = QAction(self.tr("JPEG (.jpg)"),   self)
         self.act_save_webp  = QAction(self.tr("WebP (.webp)"),  self)
+        self.act_save_jxl   = QAction(self.tr("JPEG XL (.jxl)"), self)
         self.act_save_psb = QAction(self.tr("Photoshop Large Doc (.psb)"), self)
 
         self.act_save_fits.triggered.connect(lambda: self.save_active_as_format("fits"))
@@ -1537,6 +1540,7 @@ class ToolbarMixin:
         self.act_save_png.triggered.connect(lambda:  self.save_active_as_format("png"))
         self.act_save_jpeg.triggered.connect(lambda: self.save_active_as_format("jpeg"))
         self.act_save_webp.triggered.connect(lambda: self.save_active_as_format("webp"))
+        self.act_save_jxl.triggered.connect(lambda: self.save_active_as_format("jxl"))
         self.act_save_psb.triggered.connect(lambda: self.save_active_as_format("psb"))
 
         self.act_export_fits_bundle = QAction(self.tr("Export FITS Bundle..."), self)

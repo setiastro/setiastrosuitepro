@@ -1308,12 +1308,14 @@ def _depth_rank(label) -> int | None:
 _SHARE_ONLY_EXTS = {"jpg", "webp"}
 
 
-def _save_lowers_fidelity(ext: str, written_depth, doc_depth) -> bool:
+def _save_lowers_fidelity(ext: str, written_depth, doc_depth, export_opts=None) -> bool:
     """True when this write holds less than the open document does.
 
     The document is 32-bit float in memory; an unknown label counts as that.
     """
     if ext in _SHARE_ONLY_EXTS:
+        return True
+    if ext == "jxl" and not (export_opts or {}).get("jxl_lossless", True):
         return True
     w = _depth_rank(written_depth)
     d = _depth_rank(doc_depth)
@@ -1354,6 +1356,8 @@ _ALLOWED_DEPTHS = {
     "xisf": {"16-bit", "32-bit unsigned", "32-bit floating point"},
     "psb":  {"16-bit", "32-bit floating point"},
     "webp": ["8-bit"],
+    # float first: what a depth JPEG XL has no room for (32-bit unsigned) becomes
+    "jxl":  ["32-bit floating point", "16-bit", "8-bit"],
     # SYQ Core 1: u8 / u16 / f32 (SASpro is f32-internal; no u32 or f64 export).
     "syq":  {"8-bit", "16-bit", "32-bit floating point"},
 }
@@ -4747,7 +4751,7 @@ class DocManager(QObject):
 
         # --- Clip if needed for integer encodes ---------------------------
         needs_clip = (
-            ext in ("png", "jpg", "jpeg", "tif", "tiff")
+            ext in ("png", "jpg", "jpeg", "tif", "tiff", "jxl")
             and final_bit_depth in ("8-bit", "16-bit", "32-bit unsigned")
         )
         if needs_clip:
@@ -4862,12 +4866,12 @@ class DocManager(QObject):
 
         # ── Never downgrade the open document ─────────────────────────────
         # SASpro holds the image as 32-bit float whatever it is saved as. A
-        # write to JPEG / WebP, or to a lower bit depth than the document
+        # write to JPEG / WebP / lossy JPEG XL, or to a lower bit depth than the document
         # carries, is a copy for sharing: the document keeps its path, format,
         # bit depth and headers. Retargeting to that copy used to relabel the
         # document (e.g. 8-bit), and Checkpoint Save, bundle and plate-solve
         # saves and the next Save As then all wrote at that lower depth.
-        if _save_lowers_fidelity(ext, final_bit_depth, meta.get("bit_depth")):
+        if _save_lowers_fidelity(ext, final_bit_depth, meta.get("bit_depth"), export_opts):
             print(f"[save_document] Wrote a {final_bit_depth} copy; "
                   f"the document stays on its full-depth source: {path}")
             return False

@@ -28876,3 +28876,21 @@ _ADDITIONS_2026_12_31_PLANETARY_AMOUNT = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_PLANETARY_AMOUNT.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-31: JPEG XL in Save As and Save Checkpoint / Export.
+_ADDITIONS_2026_12_31_JPEG_XL = {
+    'AstroSuiteProMainWindow': {
+        'JPEG XL (.jxl)': 'JPEG XL (.jxl)',
+    },
+    'ExportOptionsPanel': {
+        'JPEG XL options': 'Options JPEG XL',
+        'Lossless': 'Sans perte',
+        'Lossy (much smaller)': 'Avec perte (beaucoup plus petit)',
+        'Lossless keeps every pixel value at the chosen bit depth. Lossy makes a much smaller file for sharing a finished image; the open image is not changed.': "Sans perte conserve la valeur de chaque pixel à la profondeur de bits choisie. Avec perte donne un fichier beaucoup plus petit pour partager une image finie; l'image ouverte n'est pas modifiée.",
+        'For lossy files. Higher keeps more detail and makes a larger file. 90 to 95 is typical for sharing finished images.': 'Pour les fichiers avec perte. Plus haut conserve plus de détails et donne un fichier plus gros. 90 à 95 est typique pour partager des images finies.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_JPEG_XL.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

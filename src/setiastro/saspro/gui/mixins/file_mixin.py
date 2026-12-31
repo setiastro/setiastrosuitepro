@@ -640,7 +640,7 @@ class FileMixin:
     def open_files(self):
         # One-stop "All Supported" plus focused groups the user can switch to
         filters = (
-            "All Supported (*.png *.jpg *.jpeg *.webp *.tif *.tiff "
+            "All Supported (*.png *.jpg *.jpeg *.webp *.jxl *.tif *.tiff "
             "*.fits *.fit *.fts *.fits.gz *.fit.gz *.fz *.xisf *.syq *.asdf *.pdf "
             "*.cr2 *.cr3 *.nef *.arw *.dng *.raf *.orf *.rw2 *.pef *.psb *.psd);;"
             "PDF (*.pdf);;"
@@ -649,7 +649,7 @@ class FileMixin:
             "ASDF (Roman Space Telescope) (*.asdf);;"
             "RAW Images (*.cr2 *.cr3 *.nef *.arw *.dng *.raf *.orf *.rw2 *.pef);;"
             "Photoshop Documents (*.psb *.psd);;"
-            "Common Images (*.png *.jpg *.jpeg *.webp *.tif *.tiff);;"
+            "Common Images (*.png *.jpg *.jpeg *.webp *.jxl *.tif *.tiff);;"
             "All Files (*)"
         )
 
@@ -837,6 +837,7 @@ class FileMixin:
             "PNG (*.png);;"
             "JPEG (*.jpg *.jpeg);;"
             "WebP (*.webp);;"
+            "JPEG XL (*.jxl);;"
             "Photoshop Large Doc (*.psb)"
         )
 
@@ -1293,7 +1294,7 @@ class FileMixin:
         """
         Save active document directly in a specific format,
         pre-populating the file dialog with the right extension.
-        fmt: 'fits', 'xisf', 'syq', 'tiff', 'png', 'jpeg', 'webp', 'psb'
+        fmt: 'fits', 'xisf', 'syq', 'tiff', 'png', 'jpeg', 'webp', 'jxl', 'psb'
         """
         from setiastro.saspro.main_helpers import (
             best_doc_name as _best_doc_name,
@@ -1314,6 +1315,7 @@ class FileMixin:
             "png":   ("PNG (*.png)",                      ".png"),
             "jpeg":  ("JPEG (*.jpg *.jpeg)",              ".jpg"),
             "webp":  ("WebP (*.webp)",                    ".webp"),
+            "jxl":   ("JPEG XL (*.jxl)",                  ".jxl"),
             "psb":   ("Photoshop Large Doc (*.psb)",      ".psb"),
         }
         if fmt not in fmt_map:
@@ -1339,6 +1341,7 @@ class FileMixin:
             "PNG (*.png)",
             "JPEG (*.jpg *.jpeg)",
             "WebP (*.webp)",
+            "JPEG XL (*.jxl)",
             "Photoshop Large Doc (*.psb)",
         ]
         # Move chosen filter to top
