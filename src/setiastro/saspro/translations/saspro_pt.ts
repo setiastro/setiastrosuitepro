@@ -27594,6 +27594,20 @@ por dados de imagem a partir dos pixels ao redor (o método PixelClip). A
 O empilhamento sempre lê o arquivo como ele é.
 Desmarque para abrir os pixels do arquivo sem alteração.</translation>
     </message>
+    <message>
+      <source>Keep only the last undo step in RAM</source>
+      <translation>Manter apenas o último passo de desfazer na RAM</translation>
+    </message>
+    <message>
+      <source>For very large images. Normally up to 5 GB of undo history stays in RAM.
+When this is on, only the last step does; older steps are read from the
+undo / history swap folder, so undoing several steps in a row is slower.
+No undo step is lost. Takes effect at once.</source>
+      <translation>Para imagens muito grandes. Normalmente, até 5 GB do histórico de desfazer ficam na RAM.
+Com esta opção ativada, só o último passo fica; os mais antigos são lidos da
+pasta de troca de desfazer / histórico, por isso desfazer vários passos seguidos é mais lento.
+Nenhum passo é perdido. Tem efeito imediato.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

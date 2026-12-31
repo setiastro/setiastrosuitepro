@@ -30550,6 +30550,20 @@ Uncheck to open the file's pixels unchanged.</source>
 Стекінг завжди читає файл таким, яким він є.
 Зніміть прапорець, щоб відкривати пікселі файлу без змін.</translation>
     </message>
+    <message>
+      <source>Keep only the last undo step in RAM</source>
+      <translation>Зберігати в ОЗП лише останній крок скасування</translation>
+    </message>
+    <message>
+      <source>For very large images. Normally up to 5 GB of undo history stays in RAM.
+When this is on, only the last step does; older steps are read from the
+undo / history swap folder, so undoing several steps in a row is slower.
+No undo step is lost. Takes effect at once.</source>
+      <translation>Для дуже великих зображень. Зазвичай в ОЗП зберігається до 5 ГБ історії скасування.
+Якщо ввімкнено, там залишається лише останній крок; старіші кроки читаються з
+папки підкачки скасування / історії, тому скасування кількох кроків поспіль повільніше.
+Жоден крок скасування не втрачається. Діє одразу.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

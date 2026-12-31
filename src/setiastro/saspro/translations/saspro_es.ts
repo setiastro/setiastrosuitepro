@@ -30551,6 +30551,20 @@ zona vacía alrededor del mosaico queda vacía, y la cabecera recibe una línea 
 El apilado siempre lee el archivo tal como es.
 Desmarque para abrir los píxeles del archivo sin cambios.</translation>
     </message>
+    <message>
+      <source>Keep only the last undo step in RAM</source>
+      <translation>Mantener solo el último paso de deshacer en la RAM</translation>
+    </message>
+    <message>
+      <source>For very large images. Normally up to 5 GB of undo history stays in RAM.
+When this is on, only the last step does; older steps are read from the
+undo / history swap folder, so undoing several steps in a row is slower.
+No undo step is lost. Takes effect at once.</source>
+      <translation>Para imágenes muy grandes. Normalmente, hasta 5 GB del historial de deshacer permanecen en la RAM.
+Con esta opción activada, solo permanece el último paso; los anteriores se leen de la
+carpeta de intercambio de deshacer / historial, por lo que deshacer varios pasos seguidos es más lento.
+No se pierde ningún paso. Se aplica de inmediato.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

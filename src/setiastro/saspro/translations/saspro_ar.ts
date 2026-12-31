@@ -27683,6 +27683,20 @@ Uncheck to open the file's pixels unchanged.</source>
 يقرأ التكديس الملف دائمًا كما هو.
 ألغِ التحديد لفتح بكسلات الملف من دون تغيير.</translation>
     </message>
+    <message>
+      <source>Keep only the last undo step in RAM</source>
+      <translation>الاحتفاظ بآخر خطوة تراجع فقط في ذاكرة RAM</translation>
+    </message>
+    <message>
+      <source>For very large images. Normally up to 5 GB of undo history stays in RAM.
+When this is on, only the last step does; older steps are read from the
+undo / history swap folder, so undoing several steps in a row is slower.
+No undo step is lost. Takes effect at once.</source>
+      <translation>للصور الكبيرة جدًا. عادةً يبقى ما يصل إلى 5 غيغابايت من سجل التراجع في ذاكرة RAM.
+عند تفعيل هذا الخيار تبقى الخطوة الأخيرة فقط؛ وتُقرأ الخطوات الأقدم من
+مجلد تبديل التراجع / السجل، لذا يكون التراجع عن عدة خطوات متتالية أبطأ.
+لا تُفقد أي خطوة تراجع. يسري فورًا.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

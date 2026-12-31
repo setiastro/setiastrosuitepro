@@ -27759,6 +27759,20 @@ Uncheck to open the file's pixels unchanged.</source>
 叠加始终按原样读取文件。
 取消选中则按原样打开文件的像素。</translation>
     </message>
+    <message>
+      <source>Keep only the last undo step in RAM</source>
+      <translation>内存中仅保留最近一步撤销</translation>
+    </message>
+    <message>
+      <source>For very large images. Normally up to 5 GB of undo history stays in RAM.
+When this is on, only the last step does; older steps are read from the
+undo / history swap folder, so undoing several steps in a row is slower.
+No undo step is lost. Takes effect at once.</source>
+      <translation>适用于非常大的图像。通常最多有 5 GB 的撤销历史保留在内存中。
+启用后，仅保留最近一步；更早的步骤从
+撤销 / 历史交换文件夹中读取，因此连续撤销多步会较慢。
+不会丢失任何撤销步骤。立即生效。</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

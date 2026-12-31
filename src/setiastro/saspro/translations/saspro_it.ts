@@ -29406,6 +29406,20 @@ zona vuota attorno al mosaico resta vuota, e l'header riceve una riga HISTORY.
 Lo stacking legge sempre il file così com'è.
 Disattiva per aprire i pixel del file senza modifiche.</translation>
     </message>
+    <message>
+      <source>Keep only the last undo step in RAM</source>
+      <translation>Mantieni in RAM solo l'ultimo passaggio di annullamento</translation>
+    </message>
+    <message>
+      <source>For very large images. Normally up to 5 GB of undo history stays in RAM.
+When this is on, only the last step does; older steps are read from the
+undo / history swap folder, so undoing several steps in a row is slower.
+No undo step is lost. Takes effect at once.</source>
+      <translation>Per immagini molto grandi. Normalmente fino a 5 GB della cronologia di annullamento restano in RAM.
+Con questa opzione attiva resta solo l'ultimo passaggio; quelli precedenti vengono letti dalla
+cartella di swap annulla / cronologia, quindi annullare più passaggi di seguito è più lento.
+Nessun passaggio va perso. Ha effetto immediato.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

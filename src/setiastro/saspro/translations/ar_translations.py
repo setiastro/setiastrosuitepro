@@ -29397,3 +29397,15 @@ _ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# Keep only the last undo step in RAM: Preferences
+_ADDITIONS_2026_12_31_LOW_RAM_HISTORY = {
+    'SettingsDialog': {
+        'Keep only the last undo step in RAM': 'الاحتفاظ بآخر خطوة تراجع فقط في ذاكرة RAM',
+        'For very large images. Normally up to 5 GB of undo history stays in RAM.\nWhen this is on, only the last step does; older steps are read from the\nundo / history swap folder, so undoing several steps in a row is slower.\nNo undo step is lost. Takes effect at once.': 'للصور الكبيرة جدًا. عادةً يبقى ما يصل إلى 5 غيغابايت من سجل التراجع في ذاكرة RAM.\nعند تفعيل هذا الخيار تبقى الخطوة الأخيرة فقط؛ وتُقرأ الخطوات الأقدم من\nمجلد تبديل التراجع / السجل، لذا يكون التراجع عن عدة خطوات متتالية أبطأ.\nلا تُفقد أي خطوة تراجع. يسري فورًا.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_LOW_RAM_HISTORY.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

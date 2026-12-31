@@ -29983,3 +29983,15 @@ _ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS.items():
     TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# Keep only the last undo step in RAM: Preferences
+_ADDITIONS_2026_12_31_LOW_RAM_HISTORY = {
+    'SettingsDialog': {
+        'Keep only the last undo step in RAM': "Mantieni in RAM solo l'ultimo passaggio di annullamento",
+        'For very large images. Normally up to 5 GB of undo history stays in RAM.\nWhen this is on, only the last step does; older steps are read from the\nundo / history swap folder, so undoing several steps in a row is slower.\nNo undo step is lost. Takes effect at once.': "Per immagini molto grandi. Normalmente fino a 5 GB della cronologia di annullamento restano in RAM.\nCon questa opzione attiva resta solo l'ultimo passaggio; quelli precedenti vengono letti dalla\ncartella di swap annulla / cronologia, quindi annullare più passaggi di seguito è più lento.\nNessun passaggio va perso. Ha effetto immediato.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_LOW_RAM_HISTORY.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

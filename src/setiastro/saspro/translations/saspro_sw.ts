@@ -27728,6 +27728,20 @@ tupu linalozunguka mosaic hubaki tupu, na header hupata mstari wa HISTORY.
 Stacking husoma faili kama ilivyo kila mara.
 Ondoa alama ili kufungua pixel za faili bila kubadilishwa.</translation>
     </message>
+    <message>
+      <source>Keep only the last undo step in RAM</source>
+      <translation>Weka hatua ya mwisho tu ya kutendua kwenye RAM</translation>
+    </message>
+    <message>
+      <source>For very large images. Normally up to 5 GB of undo history stays in RAM.
+When this is on, only the last step does; older steps are read from the
+undo / history swap folder, so undoing several steps in a row is slower.
+No undo step is lost. Takes effect at once.</source>
+      <translation>Kwa picha kubwa sana. Kwa kawaida hadi GB 5 za historia ya kutendua hubaki kwenye RAM.
+Hii ikiwashwa, hatua ya mwisho tu ndiyo hubaki; hatua za zamani husomwa kutoka
+folda ya swap ya kutendua / historia, hivyo kutendua hatua kadhaa mfululizo ni polepole zaidi.
+Hakuna hatua ya kutendua inayopotea. Huanza kutumika mara moja.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

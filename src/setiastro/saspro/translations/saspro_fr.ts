@@ -30431,6 +30431,20 @@ zone vide autour de la mosaïque reste vide, et l'en-tête reçoit une ligne HIS
 L'empilement lit toujours le fichier tel quel.
 Décochez pour ouvrir les pixels du fichier sans modification.</translation>
     </message>
+    <message>
+      <source>Keep only the last undo step in RAM</source>
+      <translation>Ne garder que la dernière étape d'annulation en RAM</translation>
+    </message>
+    <message>
+      <source>For very large images. Normally up to 5 GB of undo history stays in RAM.
+When this is on, only the last step does; older steps are read from the
+undo / history swap folder, so undoing several steps in a row is slower.
+No undo step is lost. Takes effect at once.</source>
+      <translation>Pour les très grandes images. Normalement, jusqu'à 5 Go d'historique d'annulation restent en RAM.
+Avec cette option, seule la dernière étape y reste; les plus anciennes sont lues dans le
+dossier d'échange d'annulation/historique: annuler plusieurs étapes de suite est donc plus lent.
+Aucune étape d'annulation n'est perdue. Prend effet immédiatement.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
