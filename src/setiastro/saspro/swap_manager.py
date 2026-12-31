@@ -60,6 +60,9 @@ import numpy as np
 # QSettings key for the user-chosen undo/history swap root.
 SWAP_WORKDIR_SETTINGS_KEY = "paths/swap_workdir"
 
+# QSettings key (bool, off by default): keep only the latest undo state in RAM.
+LOW_RAM_HISTORY_SETTINGS_KEY = "history/low_ram"
+
 # wait_for_writes: how much may wait for the disk while many states are saved.
 PENDING_WRITE_BYTES = 3_000_000_000
 
@@ -86,6 +89,15 @@ def resolve_swap_workdir() -> str:
         root = default_swap_workdir()
         os.makedirs(root, exist_ok=True)
     return root
+
+
+def low_ram_history_enabled() -> bool:
+    """The Preferences choice: only the latest undo state stays in RAM."""
+    try:
+        from PyQt6.QtCore import QSettings
+        return bool(QSettings().value(LOW_RAM_HISTORY_SETTINGS_KEY, False, type=bool))
+    except Exception:
+        return False
 
 
 # Each session dir names its owning process, so a second SASpro starting up
@@ -288,6 +300,11 @@ class SwapManager:
         self._told = 0                # 0 nothing, 1 "writes fail", 2 "over the RAM limit"
         self._listener = None
 
+        # Low-RAM history: the cache holds the latest saved state only, whatever
+        # is pinned; every other state is read back from its file.
+        self._low_ram = low_ram_history_enabled()
+        self._unwritten = set()       # low-RAM: states whose write failed, so RAM has the only copy
+
         self._max_hot_states = int(max_hot_states)
         self._write_immediately = bool(write_immediately)
 
@@ -332,6 +349,42 @@ class SwapManager:
         with self._pins_lock:
             return self._pins.get(swap_id, 0) > 0
 
+    # ---------------- low-RAM history ----------------
+
+    @property
+    def low_ram(self) -> bool:
+        return self._low_ram
+
+    def set_low_ram(self, on: bool) -> None:
+        """Switch low-RAM history on or off; takes effect at once."""
+        with self._cache_lock:
+            self._low_ram = bool(on)
+            if self._low_ram and self._cache:
+                self._keep_only_locked(next(reversed(self._cache)))
+
+    def _keep_only_locked(self, keep_id: str) -> None:
+        """Drop every cached state but keep_id. One still waiting for its write
+        is held by _pending_data until the file is there."""
+        for k in list(self._cache):
+            if k == keep_id or k in self._unwritten:
+                continue
+            v = self._cache.pop(k)
+            self._cache_used -= self._arr_nbytes(v)
+            if (k not in self._on_disk) and (k not in self._tombstone):
+                self._enqueue_write(k, v)
+
+    def _keep_unwritten(self, swap_id: str, arr: np.ndarray) -> None:
+        """A write failed (disk full): with low-RAM history nothing else may
+        hold this state, so it goes back to the cache and stays there."""
+        with self._cache_lock:
+            if swap_id in self._tombstone or swap_id not in self._pending_data:
+                return                      # deleted meanwhile
+            self._unwritten.add(swap_id)
+            if swap_id not in self._cache:
+                self._cache[swap_id] = arr
+                self._cache.move_to_end(swap_id, last=False)
+                self._cache_used += self._arr_nbytes(arr)
+
     # ---------------- RAM cache ----------------
 
     def _cache_put(self, swap_id: str, arr: np.ndarray, replacing: str | None = None):
@@ -350,7 +403,10 @@ class SwapManager:
             self._cache[swap_id] = arr
             self._cache_used += n
 
-            self._evict_if_needed_locked(self._arr_nbytes(self._cache.get(replacing)))
+            if self._low_ram:
+                self._keep_only_locked(swap_id)
+            else:
+                self._evict_if_needed_locked(self._arr_nbytes(self._cache.get(replacing)))
 
     def _cache_get(self, swap_id: str):
         with self._cache_lock:
@@ -458,9 +514,14 @@ class SwapManager:
                             os.makedirs(self.temp_dir, exist_ok=True)
                             _write_session_owner(self.temp_dir)
                         path = self.get_swap_path(swap_id)
-                        if _save_npy_interruptible(path, payload, self._stop):
-                            self._on_disk.add(swap_id)
-                            written = True
+                        try:
+                            if _save_npy_interruptible(path, payload, self._stop):
+                                self._on_disk.add(swap_id)
+                                written = True
+                        except Exception:
+                            if self._low_ram:
+                                self._keep_unwritten(swap_id, payload)
+                            raise
                     except Exception as e:
                         error = e
                     finally:
@@ -471,6 +532,8 @@ class SwapManager:
                     # A failed one keeps its state in RAM and waits for its retry.
                     if written:
                         self._write_worked(swap_id)
+                        with self._cache_lock:
+                            self._unwritten.discard(swap_id)
                         self._trim_cache()
                     elif error is not None:
                         self._write_failed(swap_id, n_bytes, error)
@@ -560,7 +623,8 @@ class SwapManager:
 
     # ---------------- public API ----------------
 
-    def save_state(self, image: np.ndarray, *, replacing: str | None = None) -> str | None:
+    def save_state(self, image: np.ndarray, *, latest: bool = True,
+                   replacing: str | None = None) -> str | None:
         """
         replacing: a state the caller deletes right after this one is stored
         (undo swaps the two), so nothing else has to leave RAM for it.
@@ -568,6 +632,9 @@ class SwapManager:
         Fast path:
         - store in RAM cache immediately
         - enqueue write in background (non-blocking) unless configured otherwise
+
+        latest=False: an older state being restored (opening a project). With
+        low-RAM history it goes to disk only.
         """
         if image is None:
             return None
@@ -581,11 +648,15 @@ class SwapManager:
 
             # Schedule disk write (non-blocking). Before the cache: a full cache
             # evicts what is not waiting to be written, which was this state itself.
-            if self._write_immediately:
+            # latest=False: an older state restored while a project opens; with
+            # low-RAM history it goes to disk only.
+            disk_only = self._low_ram and not latest
+            if self._write_immediately or disk_only:
                 self._enqueue_write(swap_id, arr)
 
-            # In RAM at once
-            self._cache_put(swap_id, arr, replacing)
+            # In RAM at once, unless this older state is disk-only.
+            if not disk_only:
+                self._cache_put(swap_id, arr, replacing)
 
             return swap_id
         except Exception as e:
@@ -621,7 +692,8 @@ class SwapManager:
                 # plus a 5GB-cache insert (critical for project save).
                 return mm
             arr = np.array(mm, copy=True)
-            self._cache_put(swap_id, arr)
+            if not self._low_ram:
+                self._cache_put(swap_id, arr)
             return arr
         except Exception as e:
             print(f"[SwapManager] Failed to load state {swap_id}: {e}")
@@ -636,6 +708,7 @@ class SwapManager:
             if old is not None:
                 self._cache_used -= self._arr_nbytes(old)
             self._failed.pop(swap_id, None)
+            self._unwritten.discard(swap_id)
 
         # No need to write it any more
         self._drop_pending(swap_id)

@@ -1134,7 +1134,7 @@ class ProjectReader:
                         continue
 
                     try:
-                        sid = sm.save_state(arr)
+                        sid = sm.save_state(arr, latest=False)
                         if sid:
                             doc._undo.append((sid, _decode_meta_objects(entry.get("meta") or {}),
                                               entry.get("name") or "Edit"))
@@ -1156,7 +1156,7 @@ class ProjectReader:
                         continue
 
                     try:
-                        sid = sm.save_state(arr)
+                        sid = sm.save_state(arr, latest=False)
                         if sid:
                             # you currently don't pin redo states (fine). If you want, you can pin here too.
                             # sm.pin_state(sid)
@@ -1533,7 +1533,7 @@ class LegacyProjectReader:
                 arr = np.asarray(arr).astype(np.float32, copy=False)
                 # Undo entries hold swap ids, as ProjectReader builds them; an
                 # array here made the first undo raise.
-                sid = get_swap_manager().save_state(arr)
+                sid = get_swap_manager().save_state(arr, latest=False)
                 if sid:
                     out.append((sid, meta, name))
             except Exception:
