@@ -1111,12 +1111,20 @@ class ProjectReader:
                 redo_entries = [e for e in (stack.get("redo") or [])
                                 if isinstance(e, dict) and e.get("file")]
 
+                def _load_state(arc):
+                    # The archive reads faster than the swap folder writes, and
+                    # what waits for the disk is held in RAM: let it catch up.
+                    if sm is not None:
+                        _call_pumped(pump, sm.wait_for_writes)
+                    return _load(arc)
+
                 # Recreate undo stack
                 for k, entry in enumerate(undo_entries, start=1):
                     fname = entry.get("file")
                     _tick(disp, f"undo {k}/{len(undo_entries)}")
+                    arr = None              # (the one before: not held while waiting)
                     try:
-                        arr = _load(f"{base}/{fname}")
+                        arr = _load_state(f"{base}/{fname}")
                     except Exception as e:
                         print(f"[Project] {disp}: {fname} could not be read: {e}")
                         continue
@@ -1137,8 +1145,9 @@ class ProjectReader:
                 for k, entry in enumerate(redo_entries, start=1):
                     fname = entry.get("file")
                     _tick(disp, f"redo {k}/{len(redo_entries)}")
+                    arr = None
                     try:
-                        arr = _load(f"{base}/{fname}")
+                        arr = _load_state(f"{base}/{fname}")
                     except Exception as e:
                         print(f"[Project] {disp}: {fname} could not be read: {e}")
                         continue
