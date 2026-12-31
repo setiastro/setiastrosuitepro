@@ -342,6 +342,17 @@ def _distance(quality: int) -> float:
 # ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
+def xmp_packet(text: str) -> bytes:
+    """SASpro's header sidecar as an XMP packet, which JPEG XL and WebP store."""
+    return (_XMP % escape(text)).encode("utf-8")
+
+
+def read_xmp_packet(data: bytes | None) -> str | None:
+    """The text xmp_packet stored, or None (no packet, or another program's)."""
+    m = _XMP_RE.search((data or b"").decode("utf-8", "replace"))
+    return unescape(m.group(1)) if m else None
+
+
 def save_jxl(path, img, *, bit_depth: str = "16-bit", lossless: bool = True,
              quality: int = 95, color_space: str = "sRGB", metadata_text: str | None = None):
     """
@@ -375,7 +386,7 @@ def save_jxl(path, img, *, bit_depth: str = "16-bit", lossless: bool = True,
     with open(path, "wb") as f:
         f.write(_SIGNATURE + _FTYP + level)
         if metadata_text:
-            f.write(_box(b"xml ", (_XMP % escape(metadata_text)).encode("utf-8")))
+            f.write(_box(b"xml ", xmp_packet(metadata_text)))
         f.write(_box(b"jxlc", codestream))
 
 
@@ -414,7 +425,7 @@ def read_jxl_metadata(path) -> str | None:
             return None
         for kind, n in _boxes(f):
             if kind == b"xml ":
-                m = _XMP_RE.search(f.read(n).decode("utf-8", "replace"))
-                if m:
-                    return unescape(m.group(1))
+                text = read_xmp_packet(f.read(n))
+                if text:
+                    return text
     return None

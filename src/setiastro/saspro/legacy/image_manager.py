@@ -107,6 +107,15 @@ _FITS_STRUCTURAL_KEYS = {
     "BSCALE", "BZERO", "END",
 }
 
+# A JPEG holds the sidecar in one comment segment, which tops out near 64 KB.
+_JPEG_COMMENT_MAX = 65500
+
+# Whole keywords, not prefixes: PixInsight's PSF* cards are not WCS.
+_WCS_CARD_RE = re.compile(
+    r"^(?:(?:CTYPE|CUNIT|CDELT|CRPIX|CRVAL|CROTA)\d+[A-Z]?|(?:PC|CD|PV|PS)\d+_\d+[A-Z]?|"
+    r"(?:A|B|AP|BP)_(?:\d+_\d+|ORDER|DMAX)|WCSAXES|WCSNAME|LONPOLE|LATPOLE|"
+    r"RADESYS|RADECSYS|EQUINOX)$")
+
 
 def _header_for_sidecar(original_header) -> Optional[fits.Header]:
     """Copy of the header with container-structural cards removed, or None."""
@@ -134,18 +143,71 @@ def _header_for_sidecar(original_header) -> Optional[fits.Header]:
     return hdr if len(hdr) else None
 
 
-def encode_metadata_sidecar(original_header) -> Optional[str]:
-    """Serialize a fits.Header into a compact JSON envelope for embedding."""
+def _sidecar_text(hdr: fits.Header) -> str:
+    return json.dumps({
+        "format":      _SASPRO_META_MAGIC,
+        "version":     _SASPRO_META_VERSION,
+        "fits_header": hdr.tostring(sep="\n", endcard=False, padding=False),
+    }, ensure_ascii=False)
+
+
+def _trim_header_to_fit(hdr: fits.Header, max_bytes: int) -> fits.Header:
+    """
+    The header cut down so its sidecar text fits in `max_bytes`: the WCS goes
+    in first, then every other keyword, then as many of the newest HISTORY /
+    COMMENT lines as there is room for. Kept cards stay in their order.
+    """
+    def cost(card):
+        return len(json.dumps(str(card) + "\n", ensure_ascii=False).encode("utf-8")) - 2
+
+    cards = list(hdr.cards)
+    commentary = [i for i, c in enumerate(cards) if c.keyword in ("HISTORY", "COMMENT", "")]
+    wcs = [i for i, c in enumerate(cards) if _WCS_CARD_RE.match(c.keyword)]
+    rest = sorted(set(range(len(cards))) - set(commentary) - set(wcs))
+
+    def note(n):
+        return fits.Card("HISTORY", f"SASpro: {n} older header lines left out (JPEG size limit)")
+
+    room = max_bytes - len(_sidecar_text(fits.Header()).encode("utf-8")) - cost(note(len(cards)))
+    keep = set()
+    for i in wcs + rest:
+        n = cost(cards[i])
+        if n <= room:
+            keep.add(i)
+            room -= n
+    newest = len(commentary)                     # commentary[newest:] is kept
+    while newest and cost(cards[commentary[newest - 1]]) <= room:
+        newest -= 1
+        room -= cost(cards[commentary[newest]])
+
+    dropped = len(wcs) + len(rest) - len(keep)
+    print(f"[metadata] Header too large for this format: left out the {newest} oldest "
+          f"HISTORY / COMMENT lines" + (f" and {dropped} other cards" if dropped else "")
+          + ("; the WCS is kept." if wcs else "."))
+    keep.update(commentary[newest:])
+    out = []
+    for i, c in enumerate(cards):
+        if newest and i == commentary[newest - 1]:
+            out.append(note(newest))             # where the missing lines ended
+        if i in keep:
+            out.append(c)
+    return fits.Header(out)
+
+
+def encode_metadata_sidecar(original_header, max_bytes: Optional[int] = None) -> Optional[str]:
+    """Serialize a fits.Header into a compact JSON envelope for embedding.
+
+    max_bytes: the most the container can hold. A larger header is trimmed to
+    fit (see _trim_header_to_fit) instead of being lost.
+    """
     hdr = _header_for_sidecar(original_header)
     if hdr is None:
         return None
     try:
-        payload = {
-            "format":      _SASPRO_META_MAGIC,
-            "version":     _SASPRO_META_VERSION,
-            "fits_header": hdr.tostring(sep="\n", endcard=False, padding=False),
-        }
-        return json.dumps(payload, ensure_ascii=False)
+        text = _sidecar_text(hdr)
+        if max_bytes is not None and len(text.encode("utf-8")) > max_bytes:
+            text = _sidecar_text(_trim_header_to_fit(hdr, max_bytes))
+        return text
     except Exception as e:
         print(f"[metadata] Failed to encode embedded metadata: {e}")
         return None
@@ -197,9 +259,9 @@ def read_embedded_metadata_header(filename) -> Optional[fits.Header]:
             with Image.open(filename) as im:
                 text = (im.info or {}).get("comment")
         elif ext.endswith(".webp"):
+            from setiastro.saspro.imageops.jxl_io import read_xmp_packet
             with Image.open(filename) as im:
-                info = im.info or {}
-                text = info.get("xmp") or info.get("comment")
+                text = read_xmp_packet((im.info or {}).get("xmp"))
         elif ext.endswith(".jxl"):
             from setiastro.saspro.imageops.jxl_io import read_jxl_metadata
             text = read_jxl_metadata(filename)
@@ -4589,10 +4651,10 @@ def save_image(img_array,
             if _jpg_icc is not None:
                 _jpg_kwargs["icc_profile"] = _jpg_icc   # PIL uses icc_profile (underscore)
             if export_opts.get("embed_metadata", True):
-                _meta_text = encode_metadata_sidecar(original_header)
+                _meta_text = encode_metadata_sidecar(original_header, _JPEG_COMMENT_MAX)
                 if _meta_text:
                     _mb = _meta_text.encode("utf-8")
-                    if len(_mb) <= 65500:   # JPEG COM marker caps at ~64 KB
+                    if len(_mb) <= _JPEG_COMMENT_MAX:
                         _jpg_kwargs["comment"] = _mb
                     else:
                         print(f"[metadata] JPEG comment too large ({len(_mb)} bytes); skipping.")
@@ -4625,24 +4687,6 @@ def save_image(img_array,
             icc = (_export_icc_profile_bytes(export_opts.get("icc_color_space", "P3"))
                    if export_opts.get("embed_icc", True) else None)
 
-            _webp_meta_kwargs = {}
-            if export_opts.get("embed_metadata", True):
-                _meta_text = encode_metadata_sidecar(original_header)
-                if _meta_text:
-                    try:
-                        import inspect as _inspect
-                        _params = _inspect.signature(save_webp).parameters
-                        if "xmp" in _params:
-                            _webp_meta_kwargs["xmp"] = _meta_text.encode("utf-8")
-                        elif "metadata" in _params:
-                            _webp_meta_kwargs["metadata"] = _meta_text
-                        elif "exif" in _params:
-                            _webp_meta_kwargs["exif"] = _meta_text.encode("utf-8")
-                        else:
-                            print("[metadata] save_webp accepts no metadata/xmp/exif "
-                                  "param; skipping embedded metadata for WebP.")
-                    except Exception as _mw:
-                        print(f"[metadata] WebP metadata probe failed: {_mw}")
             save_webp(
                 filename,
                 img_array,
@@ -4650,7 +4694,8 @@ def save_image(img_array,
                 quality=q,
                 method=int(export_opts.get("webp_method", 4)),
                 icc_profile=icc,
-                **_webp_meta_kwargs,
+                metadata_text=(encode_metadata_sidecar(original_header)
+                               if export_opts.get("embed_metadata", True) else None),
             )
             print(f"Saved 8-bit WebP image to: {filename} "
                   f"(lossless={lossless}, quality={q})")
