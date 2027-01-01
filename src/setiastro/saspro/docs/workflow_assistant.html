@@ -97,6 +97,7 @@
 <li><b>Add Lane</b> &mdash; prompts for a name and appends a new empty lane on the right. Names must be unique; blank names are rejected.</li>
 <li><b>Rename Lane</b> &mdash; asks which lane (the current one is preselected) and its new name. Every step in that lane gets its <code>lane</code> field updated so there's no orphaning, and links into the lane follow the new name.</li>
 <li><b>Remove Lane</b> &mdash; asks which lane to remove; the list shows how many steps each lane holds, so an empty lane is easy to spot. A lane with steps is removed with its steps, after a confirmation; an empty one goes straight away. A workflow always has at least one lane; the button refuses to delete the last one. In the graph, right-clicking a lane header removes or renames that lane directly.</li>
+<li><b>Choose Image&hellip;</b> &mdash; right-click the lane in the graph to say which open image it works on (<a href="#s8">section 8</a>).</li>
 </ul>
 <p>A lane is a column of the graph. In the list view it is a vertical card with a header label and a step list below, and the lane area scrolls sideways when there are more lanes than fit.</p>
 <div class="tip"><b>Cross-lane selection is single-select across the whole dialog.</b> Clicking a step in lane B clears the selection and current item in every other lane. This keeps &ldquo;the current step&rdquo; a single, unambiguous thing &mdash; Previous Step and Next Step walk a flat sequence across all lanes in order, and the step details panel always reflects exactly one step.</div>
@@ -172,6 +173,7 @@
 <ul>
 <li><b>Title</b> &mdash; the step's display label (catalog text, preset-derived label, or user override).</li>
 <li><b>Lane</b> &mdash; which lane the step lives in.</li>
+<li><b>Lane's image</b> &mdash; the open image the lane is working on, once it has one.</li>
 <li><b>Tool status tip</b> &mdash; for action steps, the tool's own description from its QAction.</li>
 <li><b>Note</b> &mdash; the step's instruction note, if any.</li>
 <li><b>Inputs / Outputs</b> &mdash; the named lineage tags, if any.</li>
@@ -198,12 +200,23 @@
 <li><b>Reset Progress</b> &mdash; clears every step's completed flag across every lane. The workflow structure is untouched; only the progress state resets.</li>
 </ul>
 <div class="tip"><b>Open Step does not wait</b> for the tool you opened to finish. It launches the tool and returns immediately: you do the work and Mark Complete when you're happy with the result. To have the steps run one after another without you, use <b>Run All</b> (next section).</div>
+<h3>Which image a step opens on</h3>
+<p>Tools work on the active image, and the active image is often another lane's: NBExtract opens Ha, then OIII, so OIII is the active one when you start on the Ha lane, and Remove Stars leaves a stars-only image in front. So each lane <b>remembers its image</b>, and Open Step makes that image active before it opens the tool. The step details name it as <b>Lane's image</b>.</p>
+<ul>
+<li><b>A lane named for a filter or line</b> (Ha, OIII, SII, L, R, G, B) takes the open image that says it is that one, by its FILTER card or its name.</li>
+<li><b>A starless lane</b> carries on with the image of the lane it branches from; <b>a stars lane</b> takes the stars-only image that lane's star removal opened.</li>
+<li><b>Any other lane</b> starts on the active image. If that is another lane's image, or one a step has just opened, SASpro asks which image the lane works on, once.</li>
+<li><b>To change a lane's image,</b> click another image before you open the step: the lane takes it, unless it is another lane's or is named for another line. Or right-click the lane in the graph and pick <b>Choose Image&hellip;</b>, which takes any open image. The lanes that branch from it start over from the new one.</li>
+<li><b>New results are followed:</b> after RGB Combination, Perfect Palette Picker, NB&rarr;RGB Stars, HDR Composition or Add Stars, the lane carries on with the combined image. Stars-only images and masks never take a lane over.</li>
+<li><b>Tools that take several images</b> (Perfect Palette Picker, Star Alignment, Add Stars) have pickers of their own, so SASpro never asks about those. Check the pickers: they start from the open images, not from the lanes.</li>
+</ul>
+<p>A lane's image that was minimized is brought back. A closed one is forgotten, and <b>Reset Progress</b> forgets them all.</p>
 <p>Completion state lives on each step as a <code>Qt.UserRole + 7</code> flag &mdash; it's a session state, not saved into the workflow JSON. Reopening a saved workflow starts everything uncompleted; completion resets on <b>New</b>, on <b>Load</b>, on picking a canned workflow, on <b>Clear Workflow</b>, and on <b>Reset Progress</b>.</p>
 
 <h2 id="s8b">8b. Run All</h2>
 <p><b>&#9654; Run All</b> (under the step buttons, and in the mini runner's button row) runs every unfinished step on the <b>active image</b>, one after another, without opening the tools. It is how a workflow becomes a one-click comparison: split into three lanes, sharpen, denoise and remove stars a different way in each, and come back to the source plus one result per lane (and any stars-only images the star removal opens).</p>
 <ul>
-<li><b>Click the image first.</b> The first lane works on the active image itself.</li>
+<li><b>Click the image first.</b> The first lane works on the active image itself. Lanes you have already worked on with Open Step carry on with their own images.</li>
 <li><b>Branches get copies.</b> Where a step branches into another lane (a split marker, or any step with a link into a lane), that lane gets its own copy of the image as the step left it, named after the lane: <code>M31_starless</code> for lane <i>starless</i>. The source is only changed by steps in its own lane. A link dropped on a lane's first step counts the same, when it is the only link into that lane.</li>
 <li><b>Order:</b> each step runs after the one above it and after anything linked into it. The leftmost lane goes first, and a lane is finished before the next one starts.</li>
 <li><b>Results that open in a new view</b> (Crop or Cosmic Clarity set to make a new view) are followed: the lane's next steps work on the new image, exactly as in a Function Bundle.</li>
@@ -378,6 +391,9 @@ remove_stars    + tool=starnet        &rarr; "Remove Stars — StarNet"</div>
 <h3>18b. How Run All runs a step</h3>
 <p>The run order is <code>workflow_run_order</code>: a topological order of the top-level steps over the lane order and the links (a branch adds an edge to the lane's first step, a join to its target), taking the leftmost ready lane first. Each step goes through the same calls a Function Bundle step makes: <code>arm_step_watch</code>, <code>MainWindow._handle_command_drop</code> with the step's <code>command_id</code> and <code>preset</code>, then <code>view_after_step</code>. Every drop branch has applied its edit when that call returns, so nothing is waited for.</p>
 <p>A step with an empty preset whose command has a preset editor (<code>_has_preset_editor_for_command</code>) is not run. After a step, a new visible top-level window (the process console's popup and docks left out) means the tool opened instead of running; no change to the image and no new image means it did nothing, except for the save and export commands Function Bundles also treat as no-ops. Branch copies are <code>DocManager.duplicate_document</code> under the name <code>&lt;image&gt;_&lt;lane&gt;</code>. The steps run from a <code>QTimer</code> chain, one per event-loop pass, so the window repaints and Stop is seen between steps.</p>
+
+<h3>18c. How a lane keeps its image</h3>
+<p><code>workflow_lane_images.LaneImages</code>, one per window, holds a weak reference to each lane's document. <code>open_workflow_command</code> calls it just before the tool opens. It listens to <code>DocManager.documentAdded</code> and the MDI area's <code>subWindowActivated</code>, tells an image the user clicked from one that came up by itself, and credits a new image to the step whose image its name starts with. The lane's line is matched with the same filter-name reader as the palette tools (<code>nb_filter_names</code>). Run All starts from these images and hands its own back when it stops. Nothing is saved with the workflow.</p>
 
 <h3>19. Autosave and session restore</h3>
 <p>Autosave triggers on <code>closeEvent</code> of the dialog, and on <code>reject</code> because Esc does not send one &mdash; the current workflow is synced from the UI, name and description are refreshed from the editable fields, and the whole thing serialises to <code>_autosave_last_session.json</code> in the workflows directory. The autosave is wrapped in a bare <code>try/except</code> that swallows every exception; closing the dialog must never fail because of a save issue.</p>
