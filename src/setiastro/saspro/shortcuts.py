@@ -4126,7 +4126,8 @@ class _MaskCreationPresetDialog(QDialog):
         form_core.addRow(self.tr("Mask type:"), self.cmb_type)
 
         self.sp_blur = QSpinBox()
-        self.sp_blur.setRange(0, 300)
+        from setiastro.saspro.mask_creation import EDGE_BLUR_MAX
+        self.sp_blur.setRange(0, EDGE_BLUR_MAX)
         self.sp_blur.setValue(int(init.get("blur_amount", 0)))
         self.sp_blur.setToolTip(self.tr(
             "Final blur of the finished mask, in pixels. 3-10 softens hard edges; "
