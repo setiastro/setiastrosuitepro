@@ -77315,6 +77315,38 @@ Master e frame trascinati su questa finestra, o aggiunti con i light, vengono sm
       <source>Each group needs at least two matching frames (same target, filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
       <translation>Ogni gruppo richiede almeno due frame compatibili (stesso target, filtro, esposizione e dimensione). Fai clic su Aggiungi File… o Aggiungi cartella…, oppure trascina altri frame su questa finestra.</translation>
     </message>
+    <message>
+      <source>Master darks and flats, as many as you have: one flat per filter, darks for each exposure. Each group in the list shows the dark and flat it will use, picked by size, then filter (flats) or gain, exposure and temperature (darks). Change any group's choice there.
+
+Single dark and flat frames work too: they are combined into masters in memory (trimmed mean) the first time a stack needs them, and nothing is written to disk. Darks are grouped by exposure, gain and size; flats by filter, size and night.
+
+Masters and frames dropped on this window, or added with the lights, are sorted out by themselves.</source>
+      <translation>Master dark e flat, quanti ne hai: un flat per filtro, dark per ogni esposizione. Ogni gruppo nella lista mostra il dark e il flat che userà, scelti per dimensione, poi filtro (flat) o guadagno, esposizione e temperatura (dark). Cambia lì la scelta di qualsiasi gruppo.
+
+Vanno bene anche singoli frame dark e flat: vengono combinati in master in memoria (media troncata) la prima volta che uno stack ne ha bisogno, e nulla viene scritto su disco. I dark sono raggruppati per esposizione, guadagno e dimensione; i flat per filtro, dimensione e notte.
+
+Master e frame trascinati su questa finestra, o aggiunti con i light, vengono smistati da soli.</translation>
+    </message>
+    <message>
+      <source>Auto picks by size, then gain, exposure and sensor temperature. Pick another master, or None, for this group only.</source>
+      <translation>Auto sceglie per dimensione, poi guadagno, esposizione e temperatura del sensore. Scegli un altro master, o Nessuno, solo per questo gruppo.</translation>
+    </message>
+    <message>
+      <source>{0} dark frames</source>
+      <translation>{0} frame dark</translation>
+    </message>
+    <message>
+      <source>⚠ {0:g} °C dark, {1:g} °C frames</source>
+      <translation>⚠ dark a {0:g} °C, frame a {1:g} °C</translation>
+    </message>
+    <message>
+      <source>⚠ no dark with it: the corners will come out too bright</source>
+      <translation>⚠ senza un dark per questo flat: gli angoli risulteranno troppo chiari</translation>
+    </message>
+    <message>
+      <source>its {0:g} s dark is taken off it first</source>
+      <translation>prima gli viene sottratto il suo dark da {0:g} s</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -100091,6 +100123,28 @@ Eseguilo di nuovo con Apri passo, oppure fai clic su Segna come completato per s
     <message>
       <source>▶  Run All</source>
       <translation>▶  Esegui tutto</translation>
+    </message>
+    <message>
+      <source>Choose Image…</source>
+      <translation>Scegli immagine…</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Lane's image:&lt;/b&gt; {0}</source>
+      <translation>&lt;b&gt;Immagine della corsia:&lt;/b&gt; {0}</translation>
+    </message>
+    <message>
+      <source>Choose the Lane's Image</source>
+      <translation>Scegli l'immagine della corsia</translation>
+    </message>
+    <message>
+      <source>Which image does the lane '{0}' work on?
+
+Its other steps will open on this image too. To change it later, right-click
+the lane in the graph and pick Choose Image…</source>
+      <translation>Su quale immagine lavora la corsia "{0}"?
+
+Anche gli altri suoi passi si apriranno su questa immagine. Per cambiarla in seguito, fai clic destro
+sulla corsia nel grafico e scegli "Scegli immagine…"</translation>
     </message>
   </context>
   <context>

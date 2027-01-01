@@ -29471,3 +29471,25 @@ _ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Workflow lane images, Quick Stack dark temperature and the dark taken off a flat.
+_ADDITIONS_2027_01_01_LANE_IMAGES_DWARF = {
+    'Workflows': {
+        'Choose Image…': "Choisir l'image…",
+        "<b>Lane's image:</b> {0}": '<b>Image de la voie :</b> {0}',
+        "Choose the Lane's Image": "Choisir l'image de la voie",
+        "Which image does the lane '{0}' work on?\n\nIts other steps will open on this image too. To change it later, right-click\nthe lane in the graph and pick Choose Image…": "Sur quelle image la voie « {0} » travaille-t-elle ?\n\nSes autres étapes s'ouvriront aussi sur cette image. Pour la changer plus tard, faites un clic droit\nsur la voie dans le graphe et choisissez « Choisir l'image… »",
+    },
+    'QuickStackDialog': {
+        "Master darks and flats, as many as you have: one flat per filter, darks for each exposure. Each group in the list shows the dark and flat it will use, picked by size, then filter (flats) or gain, exposure and temperature (darks). Change any group's choice there.\n\nSingle dark and flat frames work too: they are combined into masters in memory (trimmed mean) the first time a stack needs them, and nothing is written to disk. Darks are grouped by exposure, gain and size; flats by filter, size and night.\n\nMasters and frames dropped on this window, or added with the lights, are sorted out by themselves.": "Master darks et flats, autant que vous en avez: un flat par filtre, des darks pour chaque exposition. Chaque groupe de la liste montre le dark et le flat qu'il utilisera, choisis par taille, puis filtre (flats) ou gain, exposition et température (darks). Modifiez-y le choix de n'importe quel groupe.\n\nLes images dark et flat individuelles conviennent aussi: elles sont combinées en masters en mémoire (moyenne tronquée) la première fois qu'un empilement en a besoin, et rien n'est écrit sur le disque. Les darks sont regroupés par exposition, gain et taille; les flats par filtre, taille et nuit.\n\nLes masters et images déposés sur cette fenêtre, ou ajoutés avec les brutes, sont triés d'eux-mêmes.",
+        'Auto picks by size, then gain, exposure and sensor temperature. Pick another master, or None, for this group only.': 'Auto choisit par taille, puis gain, exposition et température du capteur. Choisissez un autre master, ou Aucun, pour ce groupe uniquement.',
+        '{0} dark frames': '{0} images dark',
+        '⚠ {0:g} °C dark, {1:g} °C frames': '⚠ dark à {0:g} °C, images à {1:g} °C',
+        '⚠ no dark with it: the corners will come out too bright': '⚠ sans dark pour ce flat : les coins seront trop clairs',
+        'its {0:g} s dark is taken off it first': "son dark de {0:g} s en est d'abord soustrait",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_LANE_IMAGES_DWARF.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

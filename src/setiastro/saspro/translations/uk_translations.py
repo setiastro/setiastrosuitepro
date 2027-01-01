@@ -29493,3 +29493,25 @@ _ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Workflow lane images, Quick Stack dark temperature and the dark taken off a flat.
+_ADDITIONS_2027_01_01_LANE_IMAGES_DWARF = {
+    'Workflows': {
+        'Choose Image…': 'Вибрати зображення…',
+        "<b>Lane's image:</b> {0}": '<b>Зображення доріжки:</b> {0}',
+        "Choose the Lane's Image": 'Вибір зображення доріжки',
+        "Which image does the lane '{0}' work on?\n\nIts other steps will open on this image too. To change it later, right-click\nthe lane in the graph and pick Choose Image…": 'З яким зображенням працює доріжка «{0}»?\n\nІнші її кроки теж відкриються з цим зображенням. Щоб змінити його пізніше, клацніть правою кнопкою\nдоріжку на графі й оберіть «Вибрати зображення…»',
+    },
+    'QuickStackDialog': {
+        "Master darks and flats, as many as you have: one flat per filter, darks for each exposure. Each group in the list shows the dark and flat it will use, picked by size, then filter (flats) or gain, exposure and temperature (darks). Change any group's choice there.\n\nSingle dark and flat frames work too: they are combined into masters in memory (trimmed mean) the first time a stack needs them, and nothing is written to disk. Darks are grouped by exposure, gain and size; flats by filter, size and night.\n\nMasters and frames dropped on this window, or added with the lights, are sorted out by themselves.": "Master Dark і Flat — скільки маєте: один flat на фільтр, dark для кожної експозиції. Кожна група в списку показує dark і flat, які вона використає, обрані за розміром, далі за фільтром (flat) або підсиленням, експозицією і температурою (dark). Змінюйте вибір будь-якої групи там.\n\nОкремі кадри dark і flat теж підходять: їх об'єднують у майстер-кадри в пам'яті (усічене середнє), коли вони вперше потрібні стеку, і на диск нічого не записується. Dark групуються за експозицією, підсиленням і розміром; flat — за фільтром, розміром і ніччю.\n\nМайстер-кадри й кадри, перетягнуті на це вікно або додані разом з лайтами, сортуються самі.",
+        'Auto picks by size, then gain, exposure and sensor temperature. Pick another master, or None, for this group only.': 'Авто обирає за розміром, далі за підсиленням, експозицією і температурою сенсора. Оберіть інший майстер-кадр або «Немає» лише для цієї групи.',
+        '{0} dark frames': 'Кадрів dark: {0}',
+        '⚠ {0:g} °C dark, {1:g} °C frames': '⚠ dark {0:g} °C, кадри {1:g} °C',
+        '⚠ no dark with it: the corners will come out too bright': '⚠ для нього немає dark: кути вийдуть занадто світлими',
+        'its {0:g} s dark is taken off it first': 'спочатку від нього віднімається його dark {0:g} с',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_LANE_IMAGES_DWARF.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

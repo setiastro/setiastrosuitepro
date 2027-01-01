@@ -72422,6 +72422,38 @@ Masters and frames dropped on this window, or added with the lights, are sorted 
       <source>Each group needs at least two matching frames (same target, filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
       <translation>В каждой группе должно быть не менее двух совместимых кадров (одинаковые цель, фильтр, выдержка и размер). Нажмите «Добавить файлы…» или «Добавить папку…» либо перетащите в это окно еще кадры.</translation>
     </message>
+    <message>
+      <source>Master darks and flats, as many as you have: one flat per filter, darks for each exposure. Each group in the list shows the dark and flat it will use, picked by size, then filter (flats) or gain, exposure and temperature (darks). Change any group's choice there.
+
+Single dark and flat frames work too: they are combined into masters in memory (trimmed mean) the first time a stack needs them, and nothing is written to disk. Darks are grouped by exposure, gain and size; flats by filter, size and night.
+
+Masters and frames dropped on this window, or added with the lights, are sorted out by themselves.</source>
+      <translation>Master Dark и Flat — сколько есть: один флэт на фильтр, дарки для каждой выдержки. Каждая группа в списке показывает дарк и флэт, которые она использует, выбранные по размеру, затем по фильтру (флэты) или усилению, выдержке и температуре (дарки). Меняйте выбор любой группы там.
+
+Отдельные дарк- и флэт-кадры тоже подходят: они объединяются в мастеры в памяти (усеченное среднее), когда впервые нужны стеку, и на диск ничего не пишется. Дарки группируются по выдержке, усилению и размеру; флэты — по фильтру, размеру и ночи.
+
+Мастеры и кадры, перетащенные в это окно или добавленные вместе с лайтами, сортируются сами.</translation>
+    </message>
+    <message>
+      <source>Auto picks by size, then gain, exposure and sensor temperature. Pick another master, or None, for this group only.</source>
+      <translation>Авто выбирает по размеру, затем по усилению, выдержке и температуре сенсора. Выберите другой мастер или «Нет» только для этой группы.</translation>
+    </message>
+    <message>
+      <source>{0} dark frames</source>
+      <translation>Дарк-кадров: {0}</translation>
+    </message>
+    <message>
+      <source>⚠ {0:g} °C dark, {1:g} °C frames</source>
+      <translation>⚠ дарк {0:g} °C, кадры {1:g} °C</translation>
+    </message>
+    <message>
+      <source>⚠ no dark with it: the corners will come out too bright</source>
+      <translation>⚠ для него нет дарка: углы получатся слишком светлыми</translation>
+    </message>
+    <message>
+      <source>its {0:g} s dark is taken off it first</source>
+      <translation>сначала из него вычитается его дарк {0:g} с</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -95333,6 +95365,28 @@ Run it again with Open Step, or click Mark Complete to skip it, then Run All to 
     <message>
       <source>▶  Run All</source>
       <translation>▶  Запустить все</translation>
+    </message>
+    <message>
+      <source>Choose Image…</source>
+      <translation>Выбрать изображение…</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Lane's image:&lt;/b&gt; {0}</source>
+      <translation>&lt;b&gt;Изображение дорожки:&lt;/b&gt; {0}</translation>
+    </message>
+    <message>
+      <source>Choose the Lane's Image</source>
+      <translation>Выбор изображения дорожки</translation>
+    </message>
+    <message>
+      <source>Which image does the lane '{0}' work on?
+
+Its other steps will open on this image too. To change it later, right-click
+the lane in the graph and pick Choose Image…</source>
+      <translation>С каким изображением работает дорожка «{0}»?
+
+Остальные её шаги тоже откроются с этим изображением. Чтобы сменить его позже, щёлкните правой кнопкой
+по дорожке на графе и выберите «Выбрать изображение…»</translation>
     </message>
   </context>
   <context>

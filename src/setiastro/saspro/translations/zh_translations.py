@@ -29205,3 +29205,25 @@ _ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Workflow lane images, Quick Stack dark temperature and the dark taken off a flat.
+_ADDITIONS_2027_01_01_LANE_IMAGES_DWARF = {
+    'Workflows': {
+        'Choose Image…': '选择图像…',
+        "<b>Lane's image:</b> {0}": '<b>泳道的图像：</b>{0}',
+        "Choose the Lane's Image": '选择泳道的图像',
+        "Which image does the lane '{0}' work on?\n\nIts other steps will open on this image too. To change it later, right-click\nthe lane in the graph and pick Choose Image…": '泳道“{0}”处理哪个图像？\n\n它的其他步骤也会在此图像上打开。以后要更改，请在图中右键单击\n该泳道并选择“选择图像…”',
+    },
+    'QuickStackDialog': {
+        "Master darks and flats, as many as you have: one flat per filter, darks for each exposure. Each group in the list shows the dark and flat it will use, picked by size, then filter (flats) or gain, exposure and temperature (darks). Change any group's choice there.\n\nSingle dark and flat frames work too: they are combined into masters in memory (trimmed mean) the first time a stack needs them, and nothing is written to disk. Darks are grouped by exposure, gain and size; flats by filter, size and night.\n\nMasters and frames dropped on this window, or added with the lights, are sorted out by themselves.": '主暗场和主平场，有多少都可以：每个滤镜一个平场，每种曝光一个暗场。列表中的每个组都显示它将使用的暗场和平场，先按尺寸选择，再按滤镜（平场）或增益、曝光和温度（暗场）。可在那里更改任何组的选择。\n\n单张暗场帧和平场帧也可以：叠加首次需要时，它们会在内存中合并为主校准帧（截尾均值），不会向磁盘写入任何内容。暗场按曝光、增益和尺寸分组；平场按滤镜、尺寸和夜晚分组。\n\n拖放到此窗口或与亮场一起添加的主校准帧和帧会自动分类。',
+        'Auto picks by size, then gain, exposure and sensor temperature. Pick another master, or None, for this group only.': '自动先按尺寸选择，再按增益、曝光和传感器温度。可仅为本组改选其他主校准帧，或选“无”。',
+        '{0} dark frames': '{0} 个暗场帧',
+        '⚠ {0:g} °C dark, {1:g} °C frames': '⚠ 暗场 {0:g} °C，帧 {1:g} °C',
+        '⚠ no dark with it: the corners will come out too bright': '⚠ 没有配套的暗场：四角会过亮',
+        'its {0:g} s dark is taken off it first': '先减去它的 {0:g} 秒暗场',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_LANE_IMAGES_DWARF.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

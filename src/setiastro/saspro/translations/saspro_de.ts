@@ -73505,6 +73505,38 @@ Master und Frames, die auf dieses Fenster gezogen oder mit den Lights hinzugefü
       <source>Each group needs at least two matching frames (same target, filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
       <translation>Jede Gruppe braucht mindestens zwei passende Frames (gleiches Ziel, gleicher Filter, gleiche Belichtung und Größe). Klicken Sie auf Dateien hinzufügen… oder Ordner hinzufügen…, oder ziehen Sie weitere Frames auf dieses Fenster.</translation>
     </message>
+    <message>
+      <source>Master darks and flats, as many as you have: one flat per filter, darks for each exposure. Each group in the list shows the dark and flat it will use, picked by size, then filter (flats) or gain, exposure and temperature (darks). Change any group's choice there.
+
+Single dark and flat frames work too: they are combined into masters in memory (trimmed mean) the first time a stack needs them, and nothing is written to disk. Darks are grouped by exposure, gain and size; flats by filter, size and night.
+
+Masters and frames dropped on this window, or added with the lights, are sorted out by themselves.</source>
+      <translation>Master-Darks und -Flats, so viele Sie haben: ein Flat pro Filter, Darks für jede Belichtung. Jede Gruppe in der Liste zeigt das Dark und das Flat, das sie verwendet, gewählt nach Größe, dann Filter (Flats) oder Gain, Belichtung und Temperatur (Darks). Ändern Sie dort die Wahl jeder Gruppe.
+
+Einzelne Dark- und Flat-Frames gehen auch: Sie werden beim ersten Stack, der sie braucht, im Speicher zu Mastern kombiniert (getrimmter Mittelwert), und nichts wird auf den Datenträger geschrieben. Darks werden nach Belichtung, Gain und Größe gruppiert, Flats nach Filter, Größe und Nacht.
+
+Master und Frames, die auf dieses Fenster gezogen oder mit den Lights hinzugefügt werden, werden von selbst einsortiert.</translation>
+    </message>
+    <message>
+      <source>Auto picks by size, then gain, exposure and sensor temperature. Pick another master, or None, for this group only.</source>
+      <translation>Auto wählt nach Größe, dann nach Gain, Belichtung und Sensortemperatur. Wählen Sie einen anderen Master oder Keine, nur für diese Gruppe.</translation>
+    </message>
+    <message>
+      <source>{0} dark frames</source>
+      <translation>{0} Dark-Frames</translation>
+    </message>
+    <message>
+      <source>⚠ {0:g} °C dark, {1:g} °C frames</source>
+      <translation>⚠ Dark {0:g} °C, Frames {1:g} °C</translation>
+    </message>
+    <message>
+      <source>⚠ no dark with it: the corners will come out too bright</source>
+      <translation>⚠ ohne zugehöriges Dark: Die Ecken werden zu hell</translation>
+    </message>
+    <message>
+      <source>its {0:g} s dark is taken off it first</source>
+      <translation>sein {0:g}-s-Dark wird zuerst davon abgezogen</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -96292,6 +96324,28 @@ Führen Sie den Schritt mit „Schritt öffnen“ erneut aus, oder klicken Sie a
     <message>
       <source>▶  Run All</source>
       <translation>▶  Alle ausführen</translation>
+    </message>
+    <message>
+      <source>Choose Image…</source>
+      <translation>Bild wählen…</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Lane's image:&lt;/b&gt; {0}</source>
+      <translation>&lt;b&gt;Bild der Bahn:&lt;/b&gt; {0}</translation>
+    </message>
+    <message>
+      <source>Choose the Lane's Image</source>
+      <translation>Bild der Bahn wählen</translation>
+    </message>
+    <message>
+      <source>Which image does the lane '{0}' work on?
+
+Its other steps will open on this image too. To change it later, right-click
+the lane in the graph and pick Choose Image…</source>
+      <translation>Mit welchem Bild arbeitet die Bahn „{0}“?
+
+Ihre anderen Schritte öffnen sich ebenfalls mit diesem Bild. Um es später zu ändern, klicken Sie mit der rechten Maustaste
+auf die Bahn im Graphen und wählen Sie „Bild wählen…“</translation>
     </message>
   </context>
   <context>

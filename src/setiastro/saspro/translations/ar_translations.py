@@ -29454,3 +29454,25 @@ _ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Workflow lane images, Quick Stack dark temperature and the dark taken off a flat.
+_ADDITIONS_2027_01_01_LANE_IMAGES_DWARF = {
+    'Workflows': {
+        'Choose Image…': 'اختيار الصورة…',
+        "<b>Lane's image:</b> {0}": '<b>صورة المسار:</b> {0}',
+        "Choose the Lane's Image": 'اختيار صورة المسار',
+        "Which image does the lane '{0}' work on?\n\nIts other steps will open on this image too. To change it later, right-click\nthe lane in the graph and pick Choose Image…": 'على أي صورة يعمل المسار «{0}»؟\n\nستُفتح خطواته الأخرى على هذه الصورة أيضًا. لتغييرها لاحقًا، انقر بالزر الأيمن\nعلى المسار في المخطط واختر «اختيار الصورة…»',
+    },
+    'QuickStackDialog': {
+        "Master darks and flats, as many as you have: one flat per filter, darks for each exposure. Each group in the list shows the dark and flat it will use, picked by size, then filter (flats) or gain, exposure and temperature (darks). Change any group's choice there.\n\nSingle dark and flat frames work too: they are combined into masters in memory (trimmed mean) the first time a stack needs them, and nothing is written to disk. Darks are grouped by exposure, gain and size; flats by filter, size and night.\n\nMasters and frames dropped on this window, or added with the lights, are sorted out by themselves.": 'ملفات Master Dark وFlat، بقدر ما لديك: Flat واحد لكل مرشح، وDark لكل تعرض. تعرض كل مجموعة في القائمة ملفي Dark وFlat اللذين ستستخدمهما، ويُختاران حسب الحجم، ثم المرشح (Flat) أو الكسب والتعرض ودرجة الحرارة (Dark). غيّر اختيار أي مجموعة هناك.\n\nتصلح أيضًا إطارات Dark وFlat المفردة: تُدمج في ملفات Master في الذاكرة (متوسط مقتطع) في أول مرة يحتاجها فيها تكديس، ولا يُكتب شيء على القرص. تُجمَّع إطارات Dark حسب التعرض والكسب والحجم، وإطارات Flat حسب المرشح والحجم والليلة.\n\nملفات Master والإطارات التي تُفلت على هذه النافذة، أو تُضاف مع إطارات Light، تُفرز تلقائيًا.',
+        'Auto picks by size, then gain, exposure and sensor temperature. Pick another master, or None, for this group only.': 'يختار التلقائي حسب الحجم، ثم الكسب والتعرض ودرجة حرارة المستشعر. اختر Master آخر، أو لا شيء، لهذه المجموعة فقط.',
+        '{0} dark frames': '{0} من إطارات Dark',
+        '⚠ {0:g} °C dark, {1:g} °C frames': '⚠ Dark عند {0:g} °C، الإطارات عند {1:g} °C',
+        '⚠ no dark with it: the corners will come out too bright': '⚠ لا يوجد Dark له: ستظهر الزوايا ساطعة أكثر من اللازم',
+        'its {0:g} s dark is taken off it first': 'يُطرح منه أولًا Dark الخاص به ومدته {0:g} ث',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_LANE_IMAGES_DWARF.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

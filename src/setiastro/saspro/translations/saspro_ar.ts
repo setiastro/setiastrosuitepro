@@ -74406,6 +74406,38 @@ Masters and frames dropped on this window, or added with the lights, are sorted 
       <source>Each group needs at least two matching frames (same target, filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
       <translation>تحتاج كل مجموعة إلى إطارين متطابقين على الأقل (الهدف والمرشح والتعرض والحجم نفسها). انقر «إضافة ملفات...» أو «إضافة مجلد…»، أو أفلت المزيد من الإطارات على هذه النافذة.</translation>
     </message>
+    <message>
+      <source>Master darks and flats, as many as you have: one flat per filter, darks for each exposure. Each group in the list shows the dark and flat it will use, picked by size, then filter (flats) or gain, exposure and temperature (darks). Change any group's choice there.
+
+Single dark and flat frames work too: they are combined into masters in memory (trimmed mean) the first time a stack needs them, and nothing is written to disk. Darks are grouped by exposure, gain and size; flats by filter, size and night.
+
+Masters and frames dropped on this window, or added with the lights, are sorted out by themselves.</source>
+      <translation>ملفات Master Dark وFlat، بقدر ما لديك: Flat واحد لكل مرشح، وDark لكل تعرض. تعرض كل مجموعة في القائمة ملفي Dark وFlat اللذين ستستخدمهما، ويُختاران حسب الحجم، ثم المرشح (Flat) أو الكسب والتعرض ودرجة الحرارة (Dark). غيّر اختيار أي مجموعة هناك.
+
+تصلح أيضًا إطارات Dark وFlat المفردة: تُدمج في ملفات Master في الذاكرة (متوسط مقتطع) في أول مرة يحتاجها فيها تكديس، ولا يُكتب شيء على القرص. تُجمَّع إطارات Dark حسب التعرض والكسب والحجم، وإطارات Flat حسب المرشح والحجم والليلة.
+
+ملفات Master والإطارات التي تُفلت على هذه النافذة، أو تُضاف مع إطارات Light، تُفرز تلقائيًا.</translation>
+    </message>
+    <message>
+      <source>Auto picks by size, then gain, exposure and sensor temperature. Pick another master, or None, for this group only.</source>
+      <translation>يختار التلقائي حسب الحجم، ثم الكسب والتعرض ودرجة حرارة المستشعر. اختر Master آخر، أو لا شيء، لهذه المجموعة فقط.</translation>
+    </message>
+    <message>
+      <source>{0} dark frames</source>
+      <translation>{0} من إطارات Dark</translation>
+    </message>
+    <message>
+      <source>⚠ {0:g} °C dark, {1:g} °C frames</source>
+      <translation>⚠ Dark عند {0:g} °C، الإطارات عند {1:g} °C</translation>
+    </message>
+    <message>
+      <source>⚠ no dark with it: the corners will come out too bright</source>
+      <translation>⚠ لا يوجد Dark له: ستظهر الزوايا ساطعة أكثر من اللازم</translation>
+    </message>
+    <message>
+      <source>its {0:g} s dark is taken off it first</source>
+      <translation>يُطرح منه أولًا Dark الخاص به ومدته {0:g} ث</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -97039,6 +97071,28 @@ Run it again with Open Step, or click Mark Complete to skip it, then Run All to 
     <message>
       <source>▶  Run All</source>
       <translation>▶  تشغيل الكل</translation>
+    </message>
+    <message>
+      <source>Choose Image…</source>
+      <translation>اختيار الصورة…</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Lane's image:&lt;/b&gt; {0}</source>
+      <translation>&lt;b&gt;صورة المسار:&lt;/b&gt; {0}</translation>
+    </message>
+    <message>
+      <source>Choose the Lane's Image</source>
+      <translation>اختيار صورة المسار</translation>
+    </message>
+    <message>
+      <source>Which image does the lane '{0}' work on?
+
+Its other steps will open on this image too. To change it later, right-click
+the lane in the graph and pick Choose Image…</source>
+      <translation>على أي صورة يعمل المسار «{0}»؟
+
+ستُفتح خطواته الأخرى على هذه الصورة أيضًا. لتغييرها لاحقًا، انقر بالزر الأيمن
+على المسار في المخطط واختر «اختيار الصورة…»</translation>
     </message>
   </context>
   <context>

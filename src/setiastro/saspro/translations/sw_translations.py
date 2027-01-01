@@ -29268,3 +29268,25 @@ _ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Workflow lane images, Quick Stack dark temperature and the dark taken off a flat.
+_ADDITIONS_2027_01_01_LANE_IMAGES_DWARF = {
+    'Workflows': {
+        'Choose Image…': 'Chagua Picha…',
+        "<b>Lane's image:</b> {0}": '<b>Picha ya njia:</b> {0}',
+        "Choose the Lane's Image": 'Chagua Picha ya Njia',
+        "Which image does the lane '{0}' work on?\n\nIts other steps will open on this image too. To change it later, right-click\nthe lane in the graph and pick Choose Image…": 'Njia \'{0}\' inafanya kazi kwenye picha gani?\n\nHatua zake nyingine pia zitafunguka kwenye picha hii. Ili kuibadilisha baadaye, bofya kulia\nnjia hiyo kwenye grafu na uchague "Chagua Picha…"',
+    },
+    'QuickStackDialog': {
+        "Master darks and flats, as many as you have: one flat per filter, darks for each exposure. Each group in the list shows the dark and flat it will use, picked by size, then filter (flats) or gain, exposure and temperature (darks). Change any group's choice there.\n\nSingle dark and flat frames work too: they are combined into masters in memory (trimmed mean) the first time a stack needs them, and nothing is written to disk. Darks are grouped by exposure, gain and size; flats by filter, size and night.\n\nMasters and frames dropped on this window, or added with the lights, are sorted out by themselves.": 'Master darks na flats, kadiri ulivyo nazo: flat moja kwa kila kichujio, darks kwa kila mfiduo. Kila kikundi katika orodha kinaonyesha dark na flat kitakachotumia, zilizochaguliwa kwa ukubwa, kisha kichujio (flats) au gain, mfiduo na halijoto (darks). Badilisha chaguo la kikundi chochote hapo.\n\nFremu moja moja za dark na flat zinafaa pia: zinaunganishwa kuwa masters kwenye kumbukumbu (trimmed mean) mara ya kwanza stack inapozihitaji, na hakuna kinachoandikwa kwenye diski. Darks huwekwa katika makundi kwa mfiduo, gain na ukubwa; flats kwa kichujio, ukubwa na usiku.\n\nMasters na fremu zinazodondoshwa kwenye dirisha hili, au kuongezwa pamoja na lights, hupangwa zenyewe.',
+        'Auto picks by size, then gain, exposure and sensor temperature. Pick another master, or None, for this group only.': 'Otomatiki huchagua kwa ukubwa, kisha gain, mfiduo na halijoto ya kihisi. Chagua master nyingine, au Hakuna, kwa kikundi hiki tu.',
+        '{0} dark frames': 'fremu {0} za dark',
+        '⚠ {0:g} °C dark, {1:g} °C frames': '⚠ dark ya {0:g} °C, fremu za {1:g} °C',
+        '⚠ no dark with it: the corners will come out too bright': '⚠ haina dark yake: pembe zitatoka zenye mwanga kupita kiasi',
+        'its {0:g} s dark is taken off it first': 'dark yake ya {0:g} s huondolewa kwanza',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_LANE_IMAGES_DWARF.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

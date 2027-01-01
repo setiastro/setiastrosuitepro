@@ -73686,6 +73686,38 @@ Masters na fremu zinazodondoshwa kwenye dirisha hili, au kuongezwa pamoja na lig
       <source>Each group needs at least two matching frames (same target, filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
       <translation>Kila kikundi kinahitaji angalau fremu mbili zinazolingana (lengo, kichujio, muda wa mfiduo na ukubwa sawa). Bofya Ongeza Faili… au Ongeza Folda…, au dondosha fremu zaidi kwenye dirisha hili.</translation>
     </message>
+    <message>
+      <source>Master darks and flats, as many as you have: one flat per filter, darks for each exposure. Each group in the list shows the dark and flat it will use, picked by size, then filter (flats) or gain, exposure and temperature (darks). Change any group's choice there.
+
+Single dark and flat frames work too: they are combined into masters in memory (trimmed mean) the first time a stack needs them, and nothing is written to disk. Darks are grouped by exposure, gain and size; flats by filter, size and night.
+
+Masters and frames dropped on this window, or added with the lights, are sorted out by themselves.</source>
+      <translation>Master darks na flats, kadiri ulivyo nazo: flat moja kwa kila kichujio, darks kwa kila mfiduo. Kila kikundi katika orodha kinaonyesha dark na flat kitakachotumia, zilizochaguliwa kwa ukubwa, kisha kichujio (flats) au gain, mfiduo na halijoto (darks). Badilisha chaguo la kikundi chochote hapo.
+
+Fremu moja moja za dark na flat zinafaa pia: zinaunganishwa kuwa masters kwenye kumbukumbu (trimmed mean) mara ya kwanza stack inapozihitaji, na hakuna kinachoandikwa kwenye diski. Darks huwekwa katika makundi kwa mfiduo, gain na ukubwa; flats kwa kichujio, ukubwa na usiku.
+
+Masters na fremu zinazodondoshwa kwenye dirisha hili, au kuongezwa pamoja na lights, hupangwa zenyewe.</translation>
+    </message>
+    <message>
+      <source>Auto picks by size, then gain, exposure and sensor temperature. Pick another master, or None, for this group only.</source>
+      <translation>Otomatiki huchagua kwa ukubwa, kisha gain, mfiduo na halijoto ya kihisi. Chagua master nyingine, au Hakuna, kwa kikundi hiki tu.</translation>
+    </message>
+    <message>
+      <source>{0} dark frames</source>
+      <translation>fremu {0} za dark</translation>
+    </message>
+    <message>
+      <source>⚠ {0:g} °C dark, {1:g} °C frames</source>
+      <translation>⚠ dark ya {0:g} °C, fremu za {1:g} °C</translation>
+    </message>
+    <message>
+      <source>⚠ no dark with it: the corners will come out too bright</source>
+      <translation>⚠ haina dark yake: pembe zitatoka zenye mwanga kupita kiasi</translation>
+    </message>
+    <message>
+      <source>its {0:g} s dark is taken off it first</source>
+      <translation>dark yake ya {0:g} s huondolewa kwanza</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -96473,6 +96505,28 @@ Iendeshe tena kwa Fungua Hatua, au bofya Weka Alama Imekamilika ili kuiruka, kis
     <message>
       <source>▶  Run All</source>
       <translation>▶  Endesha Zote</translation>
+    </message>
+    <message>
+      <source>Choose Image…</source>
+      <translation>Chagua Picha…</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Lane's image:&lt;/b&gt; {0}</source>
+      <translation>&lt;b&gt;Picha ya njia:&lt;/b&gt; {0}</translation>
+    </message>
+    <message>
+      <source>Choose the Lane's Image</source>
+      <translation>Chagua Picha ya Njia</translation>
+    </message>
+    <message>
+      <source>Which image does the lane '{0}' work on?
+
+Its other steps will open on this image too. To change it later, right-click
+the lane in the graph and pick Choose Image…</source>
+      <translation>Njia '{0}' inafanya kazi kwenye picha gani?
+
+Hatua zake nyingine pia zitafunguka kwenye picha hii. Ili kuibadilisha baadaye, bofya kulia
+njia hiyo kwenye grafu na uchague "Chagua Picha…"</translation>
     </message>
   </context>
   <context>

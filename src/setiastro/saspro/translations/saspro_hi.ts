@@ -73266,6 +73266,38 @@ Masters and frames dropped on this window, or added with the lights, are sorted 
       <source>Each group needs at least two matching frames (same target, filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
       <translation>हर समूह को कम से कम दो मेल खाते फ़्रेम चाहिए (समान लक्ष्य, फ़िल्टर, एक्सपोज़र और आकार)। फ़ाइलें जोड़ें… या फ़ोल्डर जोड़ें… पर क्लिक करें, या इस विंडो पर और फ़्रेम छोड़ें।</translation>
     </message>
+    <message>
+      <source>Master darks and flats, as many as you have: one flat per filter, darks for each exposure. Each group in the list shows the dark and flat it will use, picked by size, then filter (flats) or gain, exposure and temperature (darks). Change any group's choice there.
+
+Single dark and flat frames work too: they are combined into masters in memory (trimmed mean) the first time a stack needs them, and nothing is written to disk. Darks are grouped by exposure, gain and size; flats by filter, size and night.
+
+Masters and frames dropped on this window, or added with the lights, are sorted out by themselves.</source>
+      <translation>मास्टर डार्क और फ्लैट, जितने आपके पास हों: हर फ़िल्टर के लिए एक फ्लैट, हर एक्सपोज़र के लिए डार्क। सूची का हर समूह वह डार्क और फ्लैट दिखाता है जो वह उपयोग करेगा, जो आकार से, फिर फ़िल्टर (फ्लैट) या गेन, एक्सपोज़र और तापमान (डार्क) से चुने जाते हैं। किसी भी समूह का चयन वहीं बदलें।
+
+अलग-अलग डार्क और फ्लैट फ़्रेम भी चलते हैं: जब किसी स्टैक को पहली बार उनकी ज़रूरत होती है, वे मेमोरी में मास्टर में मिलाए जाते हैं (ट्रिम्ड मीन), और डिस्क पर कुछ नहीं लिखा जाता। डार्क एक्सपोज़र, गेन और आकार से समूहित होते हैं; फ्लैट फ़िल्टर, आकार और रात से।
+
+इस विंडो पर छोड़े गए, या लाइट के साथ जोड़े गए मास्टर और फ़्रेम अपने आप छँट जाते हैं।</translation>
+    </message>
+    <message>
+      <source>Auto picks by size, then gain, exposure and sensor temperature. Pick another master, or None, for this group only.</source>
+      <translation>स्वतः पहले आकार से चुनता है, फिर गेन, एक्सपोज़र और सेंसर तापमान से। केवल इस समूह के लिए कोई दूसरा मास्टर, या कोई नहीं, चुनें।</translation>
+    </message>
+    <message>
+      <source>{0} dark frames</source>
+      <translation>{0} डार्क फ़्रेम</translation>
+    </message>
+    <message>
+      <source>⚠ {0:g} °C dark, {1:g} °C frames</source>
+      <translation>⚠ {0:g} °C डार्क, {1:g} °C फ़्रेम</translation>
+    </message>
+    <message>
+      <source>⚠ no dark with it: the corners will come out too bright</source>
+      <translation>⚠ इसके साथ कोई डार्क नहीं: कोने बहुत चमकीले आएँगे</translation>
+    </message>
+    <message>
+      <source>its {0:g} s dark is taken off it first</source>
+      <translation>पहले इसमें से इसका {0:g} s डार्क घटाया जाता है</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -95921,6 +95953,28 @@ Run it again with Open Step, or click Mark Complete to skip it, then Run All to 
     <message>
       <source>▶  Run All</source>
       <translation>▶  सभी चलाएँ</translation>
+    </message>
+    <message>
+      <source>Choose Image…</source>
+      <translation>छवि चुनें…</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Lane's image:&lt;/b&gt; {0}</source>
+      <translation>&lt;b&gt;लेन की छवि:&lt;/b&gt; {0}</translation>
+    </message>
+    <message>
+      <source>Choose the Lane's Image</source>
+      <translation>लेन की छवि चुनें</translation>
+    </message>
+    <message>
+      <source>Which image does the lane '{0}' work on?
+
+Its other steps will open on this image too. To change it later, right-click
+the lane in the graph and pick Choose Image…</source>
+      <translation>लेन '{0}' किस छवि पर काम करती है?
+
+इसके बाकी चरण भी इसी छवि पर खुलेंगे। इसे बाद में बदलने के लिए, ग्राफ़ में लेन पर
+राइट-क्लिक करें और "छवि चुनें…" चुनें</translation>
     </message>
   </context>
   <context>

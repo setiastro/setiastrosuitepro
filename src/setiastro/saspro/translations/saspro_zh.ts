@@ -73536,6 +73536,38 @@ Masters and frames dropped on this window, or added with the lights, are sorted 
       <source>Each group needs at least two matching frames (same target, filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
       <translation>每个分组至少需要两个匹配的帧（相同目标、滤镜、曝光和尺寸）。单击 添加文件… 或 添加文件夹…，或将更多帧拖放到此窗口。</translation>
     </message>
+    <message>
+      <source>Master darks and flats, as many as you have: one flat per filter, darks for each exposure. Each group in the list shows the dark and flat it will use, picked by size, then filter (flats) or gain, exposure and temperature (darks). Change any group's choice there.
+
+Single dark and flat frames work too: they are combined into masters in memory (trimmed mean) the first time a stack needs them, and nothing is written to disk. Darks are grouped by exposure, gain and size; flats by filter, size and night.
+
+Masters and frames dropped on this window, or added with the lights, are sorted out by themselves.</source>
+      <translation>主暗场和主平场，有多少都可以：每个滤镜一个平场，每种曝光一个暗场。列表中的每个组都显示它将使用的暗场和平场，先按尺寸选择，再按滤镜（平场）或增益、曝光和温度（暗场）。可在那里更改任何组的选择。
+
+单张暗场帧和平场帧也可以：叠加首次需要时，它们会在内存中合并为主校准帧（截尾均值），不会向磁盘写入任何内容。暗场按曝光、增益和尺寸分组；平场按滤镜、尺寸和夜晚分组。
+
+拖放到此窗口或与亮场一起添加的主校准帧和帧会自动分类。</translation>
+    </message>
+    <message>
+      <source>Auto picks by size, then gain, exposure and sensor temperature. Pick another master, or None, for this group only.</source>
+      <translation>自动先按尺寸选择，再按增益、曝光和传感器温度。可仅为本组改选其他主校准帧，或选“无”。</translation>
+    </message>
+    <message>
+      <source>{0} dark frames</source>
+      <translation>{0} 个暗场帧</translation>
+    </message>
+    <message>
+      <source>⚠ {0:g} °C dark, {1:g} °C frames</source>
+      <translation>⚠ 暗场 {0:g} °C，帧 {1:g} °C</translation>
+    </message>
+    <message>
+      <source>⚠ no dark with it: the corners will come out too bright</source>
+      <translation>⚠ 没有配套的暗场：四角会过亮</translation>
+    </message>
+    <message>
+      <source>its {0:g} s dark is taken off it first</source>
+      <translation>先减去它的 {0:g} 秒暗场</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -96190,6 +96222,28 @@ Run it again with Open Step, or click Mark Complete to skip it, then Run All to 
     <message>
       <source>▶  Run All</source>
       <translation>▶  全部运行</translation>
+    </message>
+    <message>
+      <source>Choose Image…</source>
+      <translation>选择图像…</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Lane's image:&lt;/b&gt; {0}</source>
+      <translation>&lt;b&gt;泳道的图像：&lt;/b&gt;{0}</translation>
+    </message>
+    <message>
+      <source>Choose the Lane's Image</source>
+      <translation>选择泳道的图像</translation>
+    </message>
+    <message>
+      <source>Which image does the lane '{0}' work on?
+
+Its other steps will open on this image too. To change it later, right-click
+the lane in the graph and pick Choose Image…</source>
+      <translation>泳道“{0}”处理哪个图像？
+
+它的其他步骤也会在此图像上打开。以后要更改，请在图中右键单击
+该泳道并选择“选择图像…”</translation>
     </message>
   </context>
   <context>

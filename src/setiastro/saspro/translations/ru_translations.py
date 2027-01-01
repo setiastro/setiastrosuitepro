@@ -28979,3 +28979,25 @@ _ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Workflow lane images, Quick Stack dark temperature and the dark taken off a flat.
+_ADDITIONS_2027_01_01_LANE_IMAGES_DWARF = {
+    'Workflows': {
+        'Choose Image…': 'Выбрать изображение…',
+        "<b>Lane's image:</b> {0}": '<b>Изображение дорожки:</b> {0}',
+        "Choose the Lane's Image": 'Выбор изображения дорожки',
+        "Which image does the lane '{0}' work on?\n\nIts other steps will open on this image too. To change it later, right-click\nthe lane in the graph and pick Choose Image…": 'С каким изображением работает дорожка «{0}»?\n\nОстальные её шаги тоже откроются с этим изображением. Чтобы сменить его позже, щёлкните правой кнопкой\nпо дорожке на графе и выберите «Выбрать изображение…»',
+    },
+    'QuickStackDialog': {
+        "Master darks and flats, as many as you have: one flat per filter, darks for each exposure. Each group in the list shows the dark and flat it will use, picked by size, then filter (flats) or gain, exposure and temperature (darks). Change any group's choice there.\n\nSingle dark and flat frames work too: they are combined into masters in memory (trimmed mean) the first time a stack needs them, and nothing is written to disk. Darks are grouped by exposure, gain and size; flats by filter, size and night.\n\nMasters and frames dropped on this window, or added with the lights, are sorted out by themselves.": 'Master Dark и Flat — сколько есть: один флэт на фильтр, дарки для каждой выдержки. Каждая группа в списке показывает дарк и флэт, которые она использует, выбранные по размеру, затем по фильтру (флэты) или усилению, выдержке и температуре (дарки). Меняйте выбор любой группы там.\n\nОтдельные дарк- и флэт-кадры тоже подходят: они объединяются в мастеры в памяти (усеченное среднее), когда впервые нужны стеку, и на диск ничего не пишется. Дарки группируются по выдержке, усилению и размеру; флэты — по фильтру, размеру и ночи.\n\nМастеры и кадры, перетащенные в это окно или добавленные вместе с лайтами, сортируются сами.',
+        'Auto picks by size, then gain, exposure and sensor temperature. Pick another master, or None, for this group only.': 'Авто выбирает по размеру, затем по усилению, выдержке и температуре сенсора. Выберите другой мастер или «Нет» только для этой группы.',
+        '{0} dark frames': 'Дарк-кадров: {0}',
+        '⚠ {0:g} °C dark, {1:g} °C frames': '⚠ дарк {0:g} °C, кадры {1:g} °C',
+        '⚠ no dark with it: the corners will come out too bright': '⚠ для него нет дарка: углы получатся слишком светлыми',
+        'its {0:g} s dark is taken off it first': 'сначала из него вычитается его дарк {0:g} с',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_LANE_IMAGES_DWARF.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

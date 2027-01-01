@@ -29133,3 +29133,25 @@ _ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Workflow lane images, Quick Stack dark temperature and the dark taken off a flat.
+_ADDITIONS_2027_01_01_LANE_IMAGES_DWARF = {
+    'Workflows': {
+        'Choose Image…': '画像を選択…',
+        "<b>Lane's image:</b> {0}": '<b>レーンの画像:</b> {0}',
+        "Choose the Lane's Image": 'レーンの画像を選択',
+        "Which image does the lane '{0}' work on?\n\nIts other steps will open on this image too. To change it later, right-click\nthe lane in the graph and pick Choose Image…": 'レーン「{0}」はどの画像で作業しますか?\n\nこのレーンの他のステップもこの画像で開きます。後で変更するには、グラフの\nレーンを右クリックして「画像を選択…」を選んでください。',
+    },
+    'QuickStackDialog': {
+        "Master darks and flats, as many as you have: one flat per filter, darks for each exposure. Each group in the list shows the dark and flat it will use, picked by size, then filter (flats) or gain, exposure and temperature (darks). Change any group's choice there.\n\nSingle dark and flat frames work too: they are combined into masters in memory (trimmed mean) the first time a stack needs them, and nothing is written to disk. Darks are grouped by exposure, gain and size; flats by filter, size and night.\n\nMasters and frames dropped on this window, or added with the lights, are sorted out by themselves.": 'マスターダークとフラットは、あるだけ使えます: フィルターごとにフラット 1 枚、露出ごとにダーク。リストの各グループに、使用するダークとフラットが表示されます。サイズ、次にフィルター (フラット) またはゲイン、露出、温度 (ダーク) で選ばれます。どのグループの選択もそこで変更できます。\n\n個々のダークフレームとフラットフレームも使えます: スタックで初めて必要になったときにメモリ上でマスターに合成され (トリム平均)、ディスクには何も書き込まれません。ダークは露出、ゲイン、サイズで、フラットはフィルター、サイズ、夜でグループ化されます。\n\nこのウィンドウにドロップしたマスターとフレーム、またはライトと一緒に追加したものは、自動的に振り分けられます。',
+        'Auto picks by size, then gain, exposure and sensor temperature. Pick another master, or None, for this group only.': '自動ではサイズ、次にゲイン、露出、センサー温度で選びます。このグループだけ、別のマスターまたは「なし」を選べます。',
+        '{0} dark frames': 'ダークフレーム {0} 枚',
+        '⚠ {0:g} °C dark, {1:g} °C frames': '⚠ ダーク {0:g} °C、フレーム {1:g} °C',
+        '⚠ no dark with it: the corners will come out too bright': '⚠ フラット用のダークがありません: 四隅が明るくなりすぎます',
+        'its {0:g} s dark is taken off it first': '先に {0:g} 秒のダークを差し引きます',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_LANE_IMAGES_DWARF.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

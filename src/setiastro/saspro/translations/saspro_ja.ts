@@ -73351,6 +73351,38 @@ Masters and frames dropped on this window, or added with the lights, are sorted 
       <source>Each group needs at least two matching frames (same target, filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
       <translation>各グループには一致するフレーム (同じターゲット、フィルター、露出、サイズ) が少なくとも 2 枚必要です。「ファイルを追加…」または「フォルダを追加…」をクリックするか、このウィンドウにフレームをさらにドロップしてください。</translation>
     </message>
+    <message>
+      <source>Master darks and flats, as many as you have: one flat per filter, darks for each exposure. Each group in the list shows the dark and flat it will use, picked by size, then filter (flats) or gain, exposure and temperature (darks). Change any group's choice there.
+
+Single dark and flat frames work too: they are combined into masters in memory (trimmed mean) the first time a stack needs them, and nothing is written to disk. Darks are grouped by exposure, gain and size; flats by filter, size and night.
+
+Masters and frames dropped on this window, or added with the lights, are sorted out by themselves.</source>
+      <translation>マスターダークとフラットは、あるだけ使えます: フィルターごとにフラット 1 枚、露出ごとにダーク。リストの各グループに、使用するダークとフラットが表示されます。サイズ、次にフィルター (フラット) またはゲイン、露出、温度 (ダーク) で選ばれます。どのグループの選択もそこで変更できます。
+
+個々のダークフレームとフラットフレームも使えます: スタックで初めて必要になったときにメモリ上でマスターに合成され (トリム平均)、ディスクには何も書き込まれません。ダークは露出、ゲイン、サイズで、フラットはフィルター、サイズ、夜でグループ化されます。
+
+このウィンドウにドロップしたマスターとフレーム、またはライトと一緒に追加したものは、自動的に振り分けられます。</translation>
+    </message>
+    <message>
+      <source>Auto picks by size, then gain, exposure and sensor temperature. Pick another master, or None, for this group only.</source>
+      <translation>自動ではサイズ、次にゲイン、露出、センサー温度で選びます。このグループだけ、別のマスターまたは「なし」を選べます。</translation>
+    </message>
+    <message>
+      <source>{0} dark frames</source>
+      <translation>ダークフレーム {0} 枚</translation>
+    </message>
+    <message>
+      <source>⚠ {0:g} °C dark, {1:g} °C frames</source>
+      <translation>⚠ ダーク {0:g} °C、フレーム {1:g} °C</translation>
+    </message>
+    <message>
+      <source>⚠ no dark with it: the corners will come out too bright</source>
+      <translation>⚠ フラット用のダークがありません: 四隅が明るくなりすぎます</translation>
+    </message>
+    <message>
+      <source>its {0:g} s dark is taken off it first</source>
+      <translation>先に {0:g} 秒のダークを差し引きます</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -96004,6 +96036,28 @@ Run it again with Open Step, or click Mark Complete to skip it, then Run All to 
     <message>
       <source>▶  Run All</source>
       <translation>▶  すべて実行</translation>
+    </message>
+    <message>
+      <source>Choose Image…</source>
+      <translation>画像を選択…</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Lane's image:&lt;/b&gt; {0}</source>
+      <translation>&lt;b&gt;レーンの画像:&lt;/b&gt; {0}</translation>
+    </message>
+    <message>
+      <source>Choose the Lane's Image</source>
+      <translation>レーンの画像を選択</translation>
+    </message>
+    <message>
+      <source>Which image does the lane '{0}' work on?
+
+Its other steps will open on this image too. To change it later, right-click
+the lane in the graph and pick Choose Image…</source>
+      <translation>レーン「{0}」はどの画像で作業しますか?
+
+このレーンの他のステップもこの画像で開きます。後で変更するには、グラフの
+レーンを右クリックして「画像を選択…」を選んでください。</translation>
     </message>
   </context>
   <context>

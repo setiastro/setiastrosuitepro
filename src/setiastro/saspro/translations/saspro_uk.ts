@@ -74418,6 +74418,38 @@ Masters and frames dropped on this window, or added with the lights, are sorted 
       <source>Each group needs at least two matching frames (same target, filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
       <translation>Кожній групі потрібно щонайменше два відповідні кадри (та сама ціль, фільтр, експозиція і розмір). Натисніть «Додати файли…» чи «Додати папку…» або перетягніть більше кадрів у це вікно.</translation>
     </message>
+    <message>
+      <source>Master darks and flats, as many as you have: one flat per filter, darks for each exposure. Each group in the list shows the dark and flat it will use, picked by size, then filter (flats) or gain, exposure and temperature (darks). Change any group's choice there.
+
+Single dark and flat frames work too: they are combined into masters in memory (trimmed mean) the first time a stack needs them, and nothing is written to disk. Darks are grouped by exposure, gain and size; flats by filter, size and night.
+
+Masters and frames dropped on this window, or added with the lights, are sorted out by themselves.</source>
+      <translation>Master Dark і Flat — скільки маєте: один flat на фільтр, dark для кожної експозиції. Кожна група в списку показує dark і flat, які вона використає, обрані за розміром, далі за фільтром (flat) або підсиленням, експозицією і температурою (dark). Змінюйте вибір будь-якої групи там.
+
+Окремі кадри dark і flat теж підходять: їх об'єднують у майстер-кадри в пам'яті (усічене середнє), коли вони вперше потрібні стеку, і на диск нічого не записується. Dark групуються за експозицією, підсиленням і розміром; flat — за фільтром, розміром і ніччю.
+
+Майстер-кадри й кадри, перетягнуті на це вікно або додані разом з лайтами, сортуються самі.</translation>
+    </message>
+    <message>
+      <source>Auto picks by size, then gain, exposure and sensor temperature. Pick another master, or None, for this group only.</source>
+      <translation>Авто обирає за розміром, далі за підсиленням, експозицією і температурою сенсора. Оберіть інший майстер-кадр або «Немає» лише для цієї групи.</translation>
+    </message>
+    <message>
+      <source>{0} dark frames</source>
+      <translation>Кадрів dark: {0}</translation>
+    </message>
+    <message>
+      <source>⚠ {0:g} °C dark, {1:g} °C frames</source>
+      <translation>⚠ dark {0:g} °C, кадри {1:g} °C</translation>
+    </message>
+    <message>
+      <source>⚠ no dark with it: the corners will come out too bright</source>
+      <translation>⚠ для нього немає dark: кути вийдуть занадто світлими</translation>
+    </message>
+    <message>
+      <source>its {0:g} s dark is taken off it first</source>
+      <translation>спочатку від нього віднімається його dark {0:g} с</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -97240,6 +97272,28 @@ Run it again with Open Step, or click Mark Complete to skip it, then Run All to 
     <message>
       <source>▶  Run All</source>
       <translation>▶  Запустити все</translation>
+    </message>
+    <message>
+      <source>Choose Image…</source>
+      <translation>Вибрати зображення…</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Lane's image:&lt;/b&gt; {0}</source>
+      <translation>&lt;b&gt;Зображення доріжки:&lt;/b&gt; {0}</translation>
+    </message>
+    <message>
+      <source>Choose the Lane's Image</source>
+      <translation>Вибір зображення доріжки</translation>
+    </message>
+    <message>
+      <source>Which image does the lane '{0}' work on?
+
+Its other steps will open on this image too. To change it later, right-click
+the lane in the graph and pick Choose Image…</source>
+      <translation>З яким зображенням працює доріжка «{0}»?
+
+Інші її кроки теж відкриються з цим зображенням. Щоб змінити його пізніше, клацніть правою кнопкою
+доріжку на графі й оберіть «Вибрати зображення…»</translation>
     </message>
   </context>
   <context>
