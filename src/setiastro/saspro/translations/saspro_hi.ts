@@ -27747,6 +27747,20 @@ Uncheck to open the file's pixels unchanged.</source>
 स्टैकिंग हमेशा फ़ाइल को जैसी है वैसी ही पढ़ती है।
 फ़ाइल के पिक्सेल बिना बदलाव खोलने के लिए इसे अनचेक करें।</translation>
     </message>
+    <message>
+      <source>Keep only the last undo step in RAM</source>
+      <translation>RAM में केवल अंतिम पूर्ववत चरण रखें</translation>
+    </message>
+    <message>
+      <source>For very large images. Normally up to 5 GB of undo history stays in RAM.
+When this is on, only the last step does; older steps are read from the
+undo / history swap folder, so undoing several steps in a row is slower.
+No undo step is lost. Takes effect at once.</source>
+      <translation>बहुत बड़ी छवियों के लिए। सामान्यतः पूर्ववत इतिहास का 5 GB तक RAM में रहता है।
+चालू होने पर केवल अंतिम चरण RAM में रहता है; पुराने चरण
+पूर्ववत / इतिहास स्वैप फ़ोल्डर से पढ़े जाते हैं, इसलिए लगातार कई चरण पूर्ववत करना धीमा होता है।
+कोई पूर्ववत चरण नहीं खोता। तुरंत लागू होता है।</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -60421,6 +60435,10 @@ Their source views stay open.</source>
 M = midtones transfer at m = 1 − b,  b = Star brightness</source>
       <translation>1 − (1 − a)(1 − M(s))
 M = m = 1 − b पर मिडटोन वक्र,  b = तारों की चमक</translation>
+    </message>
+    <message>
+      <source>Full-resolution composite failed.</source>
+      <translation>पूर्ण रिज़ॉल्यूशन कम्पोज़िट विफल रहा।</translation>
     </message>
   </context>
   <context>

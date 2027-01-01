@@ -29148,3 +29148,26 @@ _ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# Keep only the last undo step in RAM: Preferences
+_ADDITIONS_2026_12_31_LOW_RAM_HISTORY = {
+    'SettingsDialog': {
+        'Keep only the last undo step in RAM': '内存中仅保留最近一步撤销',
+        'For very large images. Normally up to 5 GB of undo history stays in RAM.\nWhen this is on, only the last step does; older steps are read from the\nundo / history swap folder, so undoing several steps in a row is slower.\nNo undo step is lost. Takes effect at once.': '适用于非常大的图像。通常最多有 5 GB 的撤销历史保留在内存中。\n启用后，仅保留最近一步；更早的步骤从\n撤销 / 历史交换文件夹中读取，因此连续撤销多步会较慢。\n不会丢失任何撤销步骤。立即生效。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_LOW_RAM_HISTORY.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-31: Layers preview, full-resolution composite failed
+_ADDITIONS_2026_12_31_LAYERS_FULL_RES = {
+    'LayersDock': {
+        'Full-resolution composite failed.': '全分辨率合成失败。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_LAYERS_FULL_RES.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

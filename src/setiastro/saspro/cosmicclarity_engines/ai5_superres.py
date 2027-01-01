@@ -176,7 +176,7 @@ def run_superres(path, ema, img, scale, use_gpu, progress=lambda i, n: None, can
     from setiastro.saspro.cosmicclarity_engines import sharpen_engine as se
     from setiastro.saspro.cosmicclarity_engines.darkstar_engine import (add_border, remove_border,
                                                                          split_image_into_chunks_with_overlap,
-                                                                         stitch_chunks_soft_blend)
+                                                                         SoftBlendAccum)
     scale = int(scale)
     if scale not in SR_SCALES:
         raise ValueError(f"scale must be one of {SR_SCALES}")
@@ -210,7 +210,7 @@ def run_superres(path, ema, img, scale, use_gpu, progress=lambda i, n: None, can
         b = add_border(up, SR_PAD)                      # on the s x s block grid and the net's 16 px grid
         del up
         chunks = split_image_into_chunks_with_overlap(b, E.CHUNK, SR_OVERLAP)
-        outs = []
+        blend = SoftBlendAccum(b.shape, chunk_size=E.CHUNK, overlap=SR_OVERLAP, border_size=E.BORDER)
         ort_T = E._onnx_tile(net)                       # an ONNX twin: one tile size only, see E._onnx_window
         for k, (tile, i, j) in enumerate(chunks):
             if cancelled():
@@ -226,14 +226,13 @@ def run_superres(path, ema, img, scale, use_gpu, progress=lambda i, n: None, can
                 y, _ = net(t, c)
             # H, W, C laid out on the device, not after the copy (ai5_engine's tile loop: on the CPU that
             # re-layout wakes torch's thread pool at every tile and its threads then spin; the same values)
-            outs.append((torch_to_np(y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).contiguous())[:h, :w][oy:oy + th,
-                                                                                                          ox:ox + tw],
-                         i, j))
+            blend.add(torch_to_np(y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).contiguous())[:h, :w][oy:oy + th,
+                                                                                                      ox:ox + tw],
+                      i, j)
             progress(k + 1, len(chunks))
         step("stitch")
-        out = remove_border(stitch_chunks_soft_blend(outs, b.shape, chunk_size=E.CHUNK, overlap=SR_OVERLAP,
-                                                     border_size=E.BORDER), SR_PAD)    # here the tile-edge trim
-        del outs, b
+        out = remove_border(blend.finish(), SR_PAD)    # here the tile-edge trim
+        del blend, b
     finally:
         ran = E._ran_on((net,), dev)                   # after the run: DirectML may have given way to the CPU
         del net

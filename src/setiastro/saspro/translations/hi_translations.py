@@ -29044,3 +29044,26 @@ _ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# Keep only the last undo step in RAM: Preferences
+_ADDITIONS_2026_12_31_LOW_RAM_HISTORY = {
+    'SettingsDialog': {
+        'Keep only the last undo step in RAM': 'RAM में केवल अंतिम पूर्ववत चरण रखें',
+        'For very large images. Normally up to 5 GB of undo history stays in RAM.\nWhen this is on, only the last step does; older steps are read from the\nundo / history swap folder, so undoing several steps in a row is slower.\nNo undo step is lost. Takes effect at once.': 'बहुत बड़ी छवियों के लिए। सामान्यतः पूर्ववत इतिहास का 5 GB तक RAM में रहता है।\nचालू होने पर केवल अंतिम चरण RAM में रहता है; पुराने चरण\nपूर्ववत / इतिहास स्वैप फ़ोल्डर से पढ़े जाते हैं, इसलिए लगातार कई चरण पूर्ववत करना धीमा होता है।\nकोई पूर्ववत चरण नहीं खोता। तुरंत लागू होता है।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_LOW_RAM_HISTORY.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-31: Layers preview, full-resolution composite failed
+_ADDITIONS_2026_12_31_LAYERS_FULL_RES = {
+    'LayersDock': {
+        'Full-resolution composite failed.': 'पूर्ण रिज़ॉल्यूशन कम्पोज़िट विफल रहा।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_LAYERS_FULL_RES.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

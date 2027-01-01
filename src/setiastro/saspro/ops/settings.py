@@ -379,6 +379,13 @@ class SettingsDialog(QDialog):
         btn_swap_reset.setToolTip(self.tr("Clear the override and use the default location."))
         btn_swap_reset.clicked.connect(lambda: self.le_swap_workdir.clear())
 
+        self.chk_low_ram_history = QCheckBox(self.tr("Keep only the last undo step in RAM"))
+        self.chk_low_ram_history.setToolTip(self.tr(
+            "For very large images. Normally up to 5 GB of undo history stays in RAM.\n"
+            "When this is on, only the last step does; older steps are read from the\n"
+            "undo / history swap folder, so undoing several steps in a row is slower.\n"
+            "No undo step is lost. Takes effect at once."))
+
         # Path rows
         row_grax = QHBoxLayout()
         row_grax.setContentsMargins(0, 0, 0, 0)
@@ -594,6 +601,7 @@ class SettingsDialog(QDialog):
         w = QWidget(); w.setLayout(row_swap)
         left_col.addRow(self.tr("Undo / history swap folder:"), w)
         left_col.labelForField(w).setToolTip(self.le_swap_workdir.toolTip())
+        left_col.addRow(self.chk_low_ram_history)
 
         left_col.addRow(self.tr("Astrometry.net API key:"), self.le_astrometry)
         left_col.addRow(self.chk_save_shortcuts)
@@ -2918,6 +2926,9 @@ class SettingsDialog(QDialog):
         )
         self.le_swap_workdir.setPlaceholderText(self._swap_workdir_default)
         self._initial_swap_workdir = self.le_swap_workdir.text().strip()
+        from setiastro.saspro.swap_manager import LOW_RAM_HISTORY_SETTINGS_KEY
+        self.chk_low_ram_history.setChecked(
+            self.settings.value(LOW_RAM_HISTORY_SETTINGS_KEY, False, type=bool))
 
         # Display
         self._initial_start_panel = self.settings.value("ui/start_panel", True, type=bool)
@@ -3172,6 +3183,9 @@ class SettingsDialog(QDialog):
                 self.settings.remove(self._swap_workdir_key)
             except Exception:
                 self.settings.setValue(self._swap_workdir_key, "")
+        from setiastro.saspro.swap_manager import LOW_RAM_HISTORY_SETTINGS_KEY, get_swap_manager
+        self.settings.setValue(LOW_RAM_HISTORY_SETTINGS_KEY, self.chk_low_ram_history.isChecked())
+        get_swap_manager().set_low_ram(self.chk_low_ram_history.isChecked())   # at once, no restart
         self.settings.setValue("shortcuts/save_on_exit", self.chk_save_shortcuts.isChecked())
         self.settings.setValue("ui/confirm_exit", self.chk_confirm_exit.isChecked())
         self.settings.setValue("files/open_auxiliary_images", self.chk_open_all_hdus.isChecked())

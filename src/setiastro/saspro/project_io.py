@@ -1111,12 +1111,21 @@ class ProjectReader:
                 redo_entries = [e for e in (stack.get("redo") or [])
                                 if isinstance(e, dict) and e.get("file")]
 
+                def _load_state(arc):
+                    # The archive reads faster than the swap folder writes, and
+                    # what waits for the disk is held in RAM: let it catch up.
+                    # (asked first: the wait itself costs some 40 ms, also when there is nothing to wait for)
+                    if sm is not None and sm.writes_behind():
+                        _call_pumped(pump, sm.wait_for_writes)
+                    return _load(arc)
+
                 # Recreate undo stack
                 for k, entry in enumerate(undo_entries, start=1):
                     fname = entry.get("file")
                     _tick(disp, f"undo {k}/{len(undo_entries)}")
+                    arr = None              # (the one before: not held while waiting)
                     try:
-                        arr = _load(f"{base}/{fname}")
+                        arr = _load_state(f"{base}/{fname}")
                     except Exception as e:
                         print(f"[Project] {disp}: {fname} could not be read: {e}")
                         continue
@@ -1126,7 +1135,7 @@ class ProjectReader:
                         continue
 
                     try:
-                        sid = sm.save_state(arr)
+                        sid = sm.save_state(arr, latest=False)
                         if sid:
                             doc._undo.append((sid, _decode_meta_objects(entry.get("meta") or {}),
                                               entry.get("name") or "Edit"))
@@ -1137,8 +1146,9 @@ class ProjectReader:
                 for k, entry in enumerate(redo_entries, start=1):
                     fname = entry.get("file")
                     _tick(disp, f"redo {k}/{len(redo_entries)}")
+                    arr = None
                     try:
-                        arr = _load(f"{base}/{fname}")
+                        arr = _load_state(f"{base}/{fname}")
                     except Exception as e:
                         print(f"[Project] {disp}: {fname} could not be read: {e}")
                         continue
@@ -1147,7 +1157,7 @@ class ProjectReader:
                         continue
 
                     try:
-                        sid = sm.save_state(arr)
+                        sid = sm.save_state(arr, latest=False)
                         if sid:
                             # you currently don't pin redo states (fine). If you want, you can pin here too.
                             # sm.pin_state(sid)
@@ -1524,7 +1534,7 @@ class LegacyProjectReader:
                 arr = np.asarray(arr).astype(np.float32, copy=False)
                 # Undo entries hold swap ids, as ProjectReader builds them; an
                 # array here made the first undo raise.
-                sid = get_swap_manager().save_state(arr)
+                sid = get_swap_manager().save_state(arr, latest=False)
                 if sid:
                     out.append((sid, meta, name))
             except Exception:

@@ -5,12 +5,26 @@ import numpy as np
 
 from setiastro.saspro.widgets.wavelet_utils import (
     atrous_decompose as _atrous_decompose,
+    build_spaced_kernel as _build_spaced_kernel,
+    conv_sep_reflect as _conv_sep_reflect,
+    _smooth_and_detail_fast,
     rgb_to_lab as _rgb_to_lab,
     lab_to_rgb as _lab_to_rgb,
     gauss_blur as _gauss_blur,
     run_row_bands as _run_row_bands,
     B3_KERNEL as _B3,
 )
+
+
+def _atrous_step(current: np.ndarray, scale: int, base_k: np.ndarray):
+    """One à-trous scale, same operations as atrous_decompose: (smooth, detail)."""
+    k = _build_spaced_kernel(base_k, scale)
+    tmp = _conv_sep_reflect(current, k, axis=1)
+    fused = _smooth_and_detail_fast(tmp, current, k)
+    if fused is not None:
+        return fused
+    smooth = _conv_sep_reflect(tmp, k, axis=0)
+    return smooth, current - smooth
 
 def _resize_mask_nn(mask2d: np.ndarray, target_hw: tuple[int, int]) -> np.ndarray:
     H, W = target_hw
@@ -29,9 +43,18 @@ def _darkness_mask_base(L: np.ndarray, n_scales: int, base_k: np.ndarray) -> np.
     # Only planes[1:4] are read, and the à-trous planes below index 4 do not
     # depend on how many scales follow, so decomposing min(n, 4) scales gives
     # the same planes[1:4] (for n < 4 that slice includes the residual).
-    planes = _atrous_decompose(L, min(n_scales, 4), base_k)
+    # Planes outside that slice are dropped as soon as they are made: keeping
+    # every scale of a mosaic was a large part of the peak.
+    n = min(int(n_scales), 4)
+    current = L.astype(np.float32, copy=True)
+    planes = [None] * (n + 1)
+    for s in range(n):
+        current, detail = _atrous_step(current, s, base_k)
+        if 1 <= s < 4:
+            planes[s] = detail
+    planes[n] = current
     # mid-scales: 1:4 (0-based → skip 0)
-    sel = planes[1:4]
+    sel = [p for p in planes[1:4] if p is not None]
     if len(sel) == 0:
         return np.zeros_like(L, dtype=np.float32)
     # Elementwise steps run on row bands in parallel (numpy releases the GIL);
@@ -93,6 +116,66 @@ def _enhance_and_rebuild(planes: list, residual: np.ndarray, mask: np.ndarray,
     _run_row_bands(_rows, residual.shape[0])
     return out
 
+
+def _walk_twice(L: np.ndarray, n_scales: int, base_k: np.ndarray) -> bool:
+    """True where _enhance_L is the one to use: the scales would take more than a quarter of the free RAM.
+    It gives the same pixels without keeping them, but walks the scales twice (about a fifth slower).
+    Only while the kernel radius fits in the image: past that, SciPy's fallback is not repeatable, so the
+    planes must be computed once."""
+    try:
+        import psutil
+        if 4 * (int(n_scales) + 1) * L.size * 4 <= psutil.virtual_memory().available:
+            return False
+    except Exception:
+        return False
+    H, W = L.shape[:2]
+    for s in range(int(n_scales)):
+        if (_build_spaced_kernel(base_k, s).shape[0] // 2) > min(H, W):
+            return False
+    return True
+
+
+def _enhance_L(L: np.ndarray, mask: np.ndarray, n_scales: int, base_k: np.ndarray,
+               boost_factor: float, decay_rate: float, hi: float) -> np.ndarray:
+    """One Dark Enhancer iteration on the luminance, without keeping every scale.
+
+    Same values as decompose then _enhance_and_rebuild: the residual is the last
+    smoothed image, and each detail plane is added in scale order, with the same
+    float32 operations. The first walk only keeps the residual; the second walk
+    rebuilds one plane at a time.
+    """
+    n = int(n_scales)
+    current = L.astype(np.float32, copy=True)
+    for s in range(n):
+        current, _detail = _atrous_step(current, s, base_k)
+    residual = current
+    acc = np.empty(residual.shape, dtype=np.float32)
+
+    def _start(sl):
+        acc[sl] = residual[sl]
+    _run_row_bands(_start, residual.shape[0])
+
+    current = L.astype(np.float32, copy=True)
+    for s in range(n):
+        current, detail = _atrous_step(current, s, base_k)
+        decay = decay_rate ** s
+
+        def _rows(sl, detail=detail, decay=decay, s=s):
+            p = detail[sl]
+            if s != 0:
+                neg = np.clip(-p, 0, None)
+                enhancement = neg * mask[sl] * (boost_factor - 1.0) * decay
+                p = p - enhancement
+            acc[sl] += p
+        _run_row_bands(_rows, acc.shape[0])
+        del detail
+    current = None
+
+    def _clip(sl):
+        np.clip(acc[sl], 0.0, hi, out=acc[sl])
+    _run_row_bands(_clip, acc.shape[0])
+    return acc
+
 # Main compute (mono or RGB)
 def compute_wavescale_dse(image: np.ndarray,
                           n_scales: int = 6,
@@ -127,9 +210,12 @@ def compute_wavescale_dse(image: np.ndarray,
             if ext is not None:
                 mask = np.clip(mask * ext, 0.0, 1.0)  # ← combine here
 
-            planes = _atrous_decompose(L, n_scales, base_kernel)
-            residual = planes.pop()
-            L = _enhance_and_rebuild(planes, residual, mask, boost_factor, decay_rate, 1.0)
+            if _walk_twice(L, n_scales, base_kernel):
+                L = _enhance_L(L, mask, n_scales, base_kernel, boost_factor, decay_rate, 1.0)
+            else:
+                planes = _atrous_decompose(L, n_scales, base_kernel)
+                residual = planes.pop()
+                L = _enhance_and_rebuild(planes, residual, mask, boost_factor, decay_rate, 1.0)
 
         out = L.astype(np.float32, copy=False)
         return out, mask.astype(np.float32, copy=False)
@@ -144,9 +230,12 @@ def compute_wavescale_dse(image: np.ndarray,
         if ext is not None:
             mask = np.clip(mask * ext, 0.0, 1.0)  # ← combine here
 
-        planes = _atrous_decompose(L, n_scales, base_kernel)
-        residual = planes.pop()
-        L = _enhance_and_rebuild(planes, residual, mask, boost_factor, decay_rate, 100.0)
+        if _walk_twice(L, n_scales, base_kernel):
+            L = _enhance_L(L, mask, n_scales, base_kernel, boost_factor, decay_rate, 100.0)
+        else:
+            planes = _atrous_decompose(L, n_scales, base_kernel)
+            residual = planes.pop()
+            L = _enhance_and_rebuild(planes, residual, mask, boost_factor, decay_rate, 100.0)
 
     lab[..., 0] = L
     out_rgb = _lab_to_rgb(lab)

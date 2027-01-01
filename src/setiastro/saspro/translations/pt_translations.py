@@ -29141,3 +29141,26 @@ _ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS.items():
     TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# Keep only the last undo step in RAM: Preferences
+_ADDITIONS_2026_12_31_LOW_RAM_HISTORY = {
+    'SettingsDialog': {
+        'Keep only the last undo step in RAM': 'Manter apenas o último passo de desfazer na RAM',
+        'For very large images. Normally up to 5 GB of undo history stays in RAM.\nWhen this is on, only the last step does; older steps are read from the\nundo / history swap folder, so undoing several steps in a row is slower.\nNo undo step is lost. Takes effect at once.': 'Para imagens muito grandes. Normalmente, até 5 GB do histórico de desfazer ficam na RAM.\nCom esta opção ativada, só o último passo fica; os mais antigos são lidos da\npasta de troca de desfazer / histórico, por isso desfazer vários passos seguidos é mais lento.\nNenhum passo é perdido. Tem efeito imediato.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_LOW_RAM_HISTORY.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-31: Layers preview, full-resolution composite failed
+_ADDITIONS_2026_12_31_LAYERS_FULL_RES = {
+    'LayersDock': {
+        'Full-resolution composite failed.': 'Falha na composição em resolução total.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_LAYERS_FULL_RES.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

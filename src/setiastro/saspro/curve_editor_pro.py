@@ -6,6 +6,8 @@
 #  All rights reserved.
 # ============================================================
 from __future__ import annotations
+import weakref
+
 import numpy as np
 
 from PyQt6.QtCore import (Qt, QThread, pyqtSignal, QEvent, QPointF, QPoint, QTimer,
@@ -74,7 +76,8 @@ from setiastro.saspro.curves_math import (  # noqa: F401  (Qt-free math, kept im
     _apply_mode_any,
 )
 from setiastro.saspro.curves_math import (   # the one Curves calculation
-    LUT_SIZE, apply_curves, curve_lut, curve_luts, curves_image01, is_identity_points,
+    LUT_SIZE, apply_curves, blend_masked, curve_lut, curve_luts, curves_image01,
+    is_identity_points, mask_scale,
 )
 
 
@@ -3303,26 +3306,26 @@ class CurvesDialogPro(QDialog):
                 QTimer.singleShot(0, self._fit_once)
 
     def _active_mask_layer(self):
+        """(mask, id, name) of the active mask. The mask is the layer's own array,
+        not a copy: read only, and scaled by blend_masked."""
         mid = getattr(self.doc,"active_mask_id",None)
         if not mid: return None,None,None
         layer = getattr(self.doc,"masks",{}).get(mid)
         if layer is None: return None,None,None
-        m = np.asarray(getattr(layer,"data",None))
-        if m is None or m.size == 0: return None,None,None
-        m = m.astype(np.float32, copy=False)
-        if m.dtype.kind in "ui":
-            m /= float(np.iinfo(m.dtype).max)
-        else:
-            mx = float(m.max()) if m.size else 1.0
-            if mx > 1.0: m /= mx
-        return np.clip(m,0.0,1.0), mid, getattr(layer,"name","Mask")
+        data = getattr(layer,"data",None)
+        if data is None: return None,None,None
+        m = np.asarray(data)
+        if m.size == 0: return None,None,None
+        return m, mid, getattr(layer,"name","Mask")
 
-    def _resample_mask_if_needed(self, mask, out_hw):
-        mh,mw = mask.shape[:2]; th,tw = out_hw
-        if (mh,mw)==(th,tw): return mask
-        yi = np.linspace(0,mh-1,th).astype(np.int32)
-        xi = np.linspace(0,mw-1,tw).astype(np.int32)
-        return mask[yi][:,xi]
+    def _mask_scale(self, mask):
+        """mask_scale(mask), kept while the layer holds the same array: the
+        preview asks on every curve edit and the mask is full resolution."""
+        ref, scale = self.__dict__.get("_mask_scale_cache", (None, 1.0))
+        if ref is None or ref() is not mask:
+            scale = mask_scale(mask)
+            self._mask_scale_cache = (weakref.ref(mask), scale)
+        return scale
 
     def _blend_with_mask(self, processed):
         mask,_mid,_mname = self._active_mask_layer()
@@ -3330,11 +3333,7 @@ class CurvesDialogPro(QDialog):
         out = processed.astype(np.float32, copy=False)
         src = self._full_img if (hasattr(self,"_full_img") and self._full_img is not None
                                  and out.shape[:2]==self._full_img.shape[:2]) else self._preview_img
-        m = self._resample_mask_if_needed(mask, out.shape[:2])
-        if out.ndim == 3 and out.shape[2] == 3: m = m[...,None]
-        if src.ndim == 2 and out.ndim == 3: src = np.stack([src]*3, axis=-1)
-        elif src.ndim == 3 and out.ndim == 2: src = src[...,0]
-        return (m*out + (1.0-m)*src).astype(np.float32, copy=False)
+        return blend_masked(out, src, mask, self._mask_scale(mask))
 
     def closeEvent(self, ev):
         self._close_teardown()

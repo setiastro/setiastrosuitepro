@@ -606,7 +606,9 @@ class CosmicClarityEngineWorker(QThread):
             temp_stretch = bool(p.get("temp_stretch", False))
             target_median = float(p.get("target_median", 0.25))
             target_median = max(0.01, min(0.50, target_median))
-            img = np.clip(self._img, 0.0, 1.0).astype(np.float32, copy=False)
+            from setiastro.saspro.cosmicclarity_engines._fastops import clip01
+            img = clip01(self._img).astype(np.float32, copy=False)   # the dialog's own copy, already clipped
+            self._img = None
             apply_aberration = bool(p.get("aberration_first", False))
             # Cosmic Clarity 5 (AI5): Sharpen, Denoise, Super Resolution, and the Dust and Donut
             # Remover and Planetary Sharpening, which are AI5 only.

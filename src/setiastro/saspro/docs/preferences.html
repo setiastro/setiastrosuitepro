@@ -77,6 +77,7 @@ Hover over any row, its label or its control, for a short explanation. Change wh
 <tr><td><b>StarNet executable</b></td><td>Where StarNet++ is installed. Remove Stars uses it when you choose StarNet.</td></tr>
 <tr><td><b>ASTAP executable</b></td><td>Where the ASTAP plate solver is installed. The plate solver tries ASTAP when this is set; without it, the other solvers are used.</td></tr>
 <tr><td><b>Undo / history swap folder</b></td><td>The folder for undo and history files. Empty means the default, <code>SetiAstroSuitePro_Swap</code> in the system temp folder. <b>Default</b> clears your choice. On Linux, <code>/tmp</code> is often held in memory (tmpfs), so for large projects pick a folder on a real disk; SASpro warns you if you choose one under the temp folder. Takes effect after a restart.</td></tr>
+<tr><td><b>Keep only the last undo step in RAM</b></td><td>For very large images on a computer with little memory. Normally up to 5 GB of undo history stays in RAM. With this on, only the last step does and older steps are read back from the undo / history swap folder, so undoing several steps in a row is slower. No step is lost. Off by default; takes effect at once.</td></tr>
 <tr><td><b>Astrometry.net API key</b></td><td>Your key from a free account at nova.astrometry.net, for plate solving through the online astrometry.net service. The field hides what you type. Leave it empty if you solve offline.</td></tr>
 </table>
 
@@ -189,6 +190,7 @@ Hover over any row, its label or its control, for a short explanation. Change wh
 <tr><th>Setting</th><th>Key</th></tr>
 <tr><td>GraXpert / StarNet / ASTAP executable</td><td><code>paths/graxpert</code>, <code>paths/starnet</code>, <code>paths/astap</code></td></tr>
 <tr><td>Undo / history swap folder</td><td><code>paths/swap_workdir</code> (absent = default)</td></tr>
+<tr><td>Keep only the last undo step in RAM</td><td><code>history/low_ram</code> (off by default)</td></tr>
 <tr><td>Astrometry.net API key</td><td><code>api/astrometry_key</code></td></tr>
 <tr><td>Save desktop shortcuts / Always ask before exiting</td><td><code>shortcuts/save_on_exit</code>, <code>ui/confirm_exit</code></td></tr>
 <tr><td>Open All detected HDUs / Fill ASDF star cores</td><td><code>files/open_auxiliary_images</code>, <code>files/asdf_fill_nodata</code></td></tr>

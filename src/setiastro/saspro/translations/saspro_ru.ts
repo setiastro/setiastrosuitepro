@@ -25661,6 +25661,20 @@ Uncheck to open the file's pixels unchanged.</source>
 Стекинг всегда читает файл как есть.
 Снимите флажок, чтобы открывать пиксели файла без изменений.</translation>
     </message>
+    <message>
+      <source>Keep only the last undo step in RAM</source>
+      <translation>Хранить в ОЗУ только последний шаг отмены</translation>
+    </message>
+    <message>
+      <source>For very large images. Normally up to 5 GB of undo history stays in RAM.
+When this is on, only the last step does; older steps are read from the
+undo / history swap folder, so undoing several steps in a row is slower.
+No undo step is lost. Takes effect at once.</source>
+      <translation>Для очень больших изображений. Обычно в ОЗУ хранится до 5 ГБ истории отмены.
+Если включено, там остаётся только последний шаг; более старые шаги читаются из
+папки подкачки отмены / истории, поэтому отмена нескольких шагов подряд выполняется медленнее.
+Ни один шаг отмены не теряется. Действует сразу.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -59504,6 +59518,10 @@ Their source views stay open.</source>
 M = midtones transfer at m = 1 − b,  b = Star brightness</source>
       <translation>1 − (1 − a)(1 − M(s))
 M = кривая средних тонов при m = 1 − b,  b = яркость звезд</translation>
+    </message>
+    <message>
+      <source>Full-resolution composite failed.</source>
+      <translation>Не удалось создать композит в полном разрешении.</translation>
     </message>
   </context>
   <context>

@@ -27568,6 +27568,20 @@ leere Bereich um das Mosaik bleibt leer, und der Header erhält eine HISTORY-Zei
 Das Stacking liest die Datei immer so, wie sie ist.
 Deaktivieren, um die Pixel der Datei unverändert zu öffnen.</translation>
     </message>
+    <message>
+      <source>Keep only the last undo step in RAM</source>
+      <translation>Nur den letzten Rückgängig-Schritt im RAM behalten</translation>
+    </message>
+    <message>
+      <source>For very large images. Normally up to 5 GB of undo history stays in RAM.
+When this is on, only the last step does; older steps are read from the
+undo / history swap folder, so undoing several steps in a row is slower.
+No undo step is lost. Takes effect at once.</source>
+      <translation>Für sehr große Bilder. Normalerweise bleiben bis zu 5 GB des Rückgängig-Verlaufs im RAM.
+Wenn aktiviert, bleibt nur der letzte Schritt dort; ältere Schritte werden aus dem
+Auslagerungsordner für Rückgängig/Verlauf gelesen, daher ist das Rückgängigmachen mehrerer Schritte nacheinander langsamer.
+Es geht kein Schritt verloren. Wirkt sofort.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -60618,6 +60632,10 @@ Ihre Quellansichten bleiben geöffnet.</translation>
 M = midtones transfer at m = 1 − b,  b = Star brightness</source>
       <translation>1 − (1 − a)(1 − M(s))
 M = Mitteltonkurve bei m = 1 − b,  b = Sternhelligkeit</translation>
+    </message>
+    <message>
+      <source>Full-resolution composite failed.</source>
+      <translation>Komposit in voller Auflösung fehlgeschlagen.</translation>
     </message>
   </context>
   <context>

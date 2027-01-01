@@ -11,6 +11,7 @@ import dataclasses
 import json
 import math
 import time
+import weakref
 import numpy as np
 
 from PyQt6.QtCore import (
@@ -32,7 +33,7 @@ from PyQt6.QtGui import (
 from setiastro.saspro.layers import LayerTransform
 from setiastro.saspro.dnd_mime import MIME_VIEWSTATE, MIME_MASK
 from setiastro.saspro.layers import (
-    composite_stack, ImageLayer, BLEND_MODES, _apply_levels, _ensure_3c, _float01,
+    composite_stack, canvas_size, ImageLayer, BLEND_MODES,
     _is_identity_transform, collapse_mono_composite,
 )
 from setiastro.saspro.help_support import make_help_button
@@ -57,12 +58,20 @@ declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Shift+drag a view's ⧉ tab ont
 # Helpers
 # ─────────────────────────────────────────────────────────────
 
-def _arr_to_pixmap(arr: np.ndarray) -> QPixmap:
-    """float32 H×W×3 [0,1] → QPixmap."""
-    rgb8 = np.clip(arr[:, :, :3] * 255.0, 0, 255).astype(np.uint8)
-    h, w = rgb8.shape[:2]
-    img = QImage(rgb8.tobytes(), w, h, w * 3, QImage.Format.Format_RGB888)
-    return QPixmap.fromImage(img)
+def _composite_qimage(base: np.ndarray, layers: list, base_levels=None, *,
+                      max_dim=None, prep_cache=None, cancel=None) -> Optional[QImage]:
+    """The composite as a QImage, written straight into its pixels: the preview
+    needs 4 bytes a pixel, not the 12 of a float32 composite. None if cancelled."""
+    H, W = canvas_size(np.shape(base), max_dim)
+    img = QImage(W, H, QImage.Format.Format_RGB32)
+    if img.isNull():
+        raise MemoryError(f"no memory for a {W} x {H} preview")
+    ptr = img.bits()
+    ptr.setsize(img.sizeInBytes())
+    px = np.frombuffer(ptr, dtype=np.uint8).reshape(H, W, 4)
+    done = composite_stack(base, layers, max_dim=max_dim, prep_cache=prep_cache,
+                           base_levels=base_levels, out_rgb32=px, cancel=cancel)
+    return None if done is None else img
 
 
 # ─────────────────────────────────────────────────────────────
@@ -71,30 +80,29 @@ def _arr_to_pixmap(arr: np.ndarray) -> QPixmap:
 
 class _CompositeWorker(QObject):
     """
-    Runs composite_stack off the GUI thread.
-    Emits done(gen, result_array) — caller discards if gen < current_gen.
+    Renders the full-resolution composite off the GUI thread.
+    Emits done(gen, QImage or None) — caller discards if gen < current_gen.
     """
-    done = pyqtSignal(int, object)   # (generation, np.ndarray)
+    done = pyqtSignal(int, object)
 
-    def __init__(self, gen: int, working_base: np.ndarray,
-                 layers: list, parent=None):
+    def __init__(self, gen: int, base: np.ndarray, layers: list, base_levels, parent=None):
         super().__init__(parent)
         self._gen         = gen
-        self._working_base = working_base
+        self._base        = base
         self._layers      = layers
+        self._base_levels = base_levels
+        self.cancelled    = False      # set from the GUI thread: stop early
 
     def run(self):
+        img = None
         try:
-            if self._layers:
-                result = composite_stack(self._working_base, self._layers)
-                out = result if result is not None else self._working_base
-            else:
-                out = _ensure_3c(_float01(self._working_base))
-            self.done.emit(self._gen, out)
+            img = _composite_qimage(self._base, self._layers, self._base_levels,
+                                    cancel=lambda: self.cancelled)
         except Exception as ex:
             print("[CompositeWorker] error:", ex)
-            self.done.emit(self._gen, self._working_base)
-
+        # Nothing here may keep the images alive once the job is done.
+        self._base, self._layers = None, []
+        self.done.emit(self._gen, img)
 
 
 # ─────────────────────────────────────────────────────────────
@@ -286,6 +294,18 @@ class _PreviewCanvas(QWidget):
         self._after  = after
         self._fit_mode = True
         self._fit()
+        self.update()
+
+    def set_before(self, before: QPixmap):
+        """The same base again (after clear_images): zoom and pan stay."""
+        self._before = before
+        if self._fit_mode:
+            self._fit()
+        self.update()
+
+    def clear_images(self):
+        self._before = None
+        self._after = None
         self.update()
 
     def set_after(self, after: QPixmap):
@@ -725,7 +745,7 @@ class LayersPreviewWindow(QDialog):
         self.setWindowFlag(Qt.WindowType.Window, True)
         self.setWindowModality(Qt.WindowModality.NonModal)
         self.setModal(False)
-        self._last_before_id: int = 0
+        self._before_ref = None      # weakref to the base array on show
         try:
             self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, False)
         except Exception:
@@ -1032,39 +1052,36 @@ class LayersPreviewWindow(QDialog):
         self.canvas.set_split_mode(on)
         self.btn_split.setText(self.tr("⧉  Split Before/After") if on else self.tr("□  After Only"))
 
-    def update_composite(self, before_arr: Optional[np.ndarray],
-                          after_arr: Optional[np.ndarray]):
+    def update_composite(self, before_arr: Optional[np.ndarray], after: Optional[QImage]):
         """Called by the dock whenever a new composite is ready."""
         # Converting the full-size base is slow on a big image: only when it
         # changed (or there is none yet), never for each composite update.
-        before_id = id(before_arr) if before_arr is not None else 0
+        same = (before_arr is not None and self._before_ref is not None
+                and self._before_ref() is before_arr)
         before_px = None
-        if before_arr is not None and (before_id != self._last_before_id
-                                       or self.canvas._before is None):
-            before_px = _arr_to_pixmap(
-                _ensure_3c(_float01(np.asarray(before_arr, dtype=np.float32)))
-            )
+        if before_arr is not None and (not same or self.canvas._before is None):
+            before_px = QPixmap.fromImage(_composite_qimage(before_arr, []))
+        after_px = QPixmap.fromImage(after) if after is not None else None
 
-        if after_arr is not None:
-            after_px = _arr_to_pixmap(
-                _ensure_3c(_float01(np.asarray(after_arr, dtype=np.float32)))
-            )
-        else:
-            after_px = None
-
-        # set_images resets zoom/pan — only call when base actually changes.
-        # For parameter tweaks id() of before_arr stays the same → set_after only.
-        if before_id != self._last_before_id:
-            self._last_before_id = before_id
+        # set_images resets zoom/pan — only when the base actually changes.
+        if not same:
+            self._before_ref = weakref.ref(before_arr) if before_arr is not None else None
             self.canvas.set_images(before_px, after_px)
         else:
-            if before_px is not None and self.canvas._before is None:
-                self.canvas._before = before_px
+            if before_px is not None:
+                self.canvas.set_before(before_px)
             if after_px is not None:
                 self.canvas.set_after(after_px)
 
-        n_px = after_arr.size if after_arr is not None else 0
+        n_px = after.width() * after.height() if after is not None else 0
         self.lbl_info.setText(self.tr("Composite ready — {0:,} px").format(n_px))
+
+    def release_images(self):
+        """Drop the two full-size pixmaps (the window is hidden, not destroyed).
+        The zoom is kept for when it reopens on the same image."""
+        self._comparison.release()
+        self.canvas.clear_images()
+        self.lbl_info.setText(self.tr("Ready."))
 
     def closeEvent(self, ev):
         # Hide rather than destroy so the dock can reopen it cheaply.
@@ -1728,19 +1745,14 @@ class LayersDock(QDockWidget):
         # ── Preview window (lazy-created) ─────────────────────
         self._preview_win: Optional[LayersPreviewWindow] = None
 
-        # ── Cached composite (numpy float32) ─────────────────
-        # The base view is NEVER updated by layers — only push/merge touches it.
-        self._cached_composite: Optional[np.ndarray] = None
-        self._cached_before:    Optional[np.ndarray] = None   # raw base image
-
-        # Cached converted before — only rebuilt when base_doc.image identity changes
-        self._cached_before_display: Optional[np.ndarray] = None
-        self._cached_before_img_id:  int = 0
+        # No full-size composite is kept: the preview has its own 8-bit images,
+        # and a merge composites afresh. The base view is NEVER updated by
+        # layers — only push/merge touches it.
 
         # Full-resolution composite: one background job at a time. A change
         # while one runs queues exactly one more, started when it finishes.
         self._composite_gen:     int = 0
-        self._composite_job:     Optional[tuple] = None   # (QThread, _CompositeWorker)
+        self._composite_job:     Optional[tuple] = None   # (QThread, _CompositeWorker, base)
         self._composite_pending: bool = False
 
         # ── Timers ────────────────────────────────────────────
@@ -1781,10 +1793,6 @@ class LayersDock(QDockWidget):
         # Resized/converted sources kept between preview composites (GUI thread
         # only): an opacity or transform change then redoes only the blend.
         self._prep_cache: dict = {}
-
-        # Base levels applied to the full-size base, kept until they change.
-        self._leveled: Optional[np.ndarray] = None
-        self._leveled_key = None
 
         self._row_layers: list = []        # the view's layers in list order, at the last rebuild
         self._thumbs: dict = {}            # (key) -> QPixmap
@@ -2191,16 +2199,13 @@ class LayersDock(QDockWidget):
         """Re-pull source pixels and recomposite.
 
         composite_stack() reads each layer's src_doc.image live, so recompositing
-        picks up any edit made to a source view. We also drop the base-image
-        identity cache so an in-place edit to the base document is reflected too.
+        picks up any edit made to a source view. We also drop the
+        prepared-pixels cache so an in-place edit to a document is reflected too.
 
         Fully debounced via _schedule_composite() (fast preview ~80 ms, full-res
         ~350 ms) so a burst of document.changed signals coalesces into one pass.
         """
-        self._cached_before_img_id = 0
-        self._leveled_key = None
         self._prep_cache.clear()
-        self._cached_composite = None
         if self._preview_open():
             self._preview_win.lbl_info.setText(self.tr("Refreshing from source views…"))
         self._schedule_composite()
@@ -2279,29 +2284,42 @@ class LayersDock(QDockWidget):
         if on:
             pw = self._ensure_preview_win()
             pw.show(); pw.raise_(); pw.activateWindow()
-            # Show what we have at once, then bring it up to date.
-            if self._cached_before is not None or self._cached_composite is not None:
-                pw.update_composite(self._cached_before, self._cached_composite)
             self._schedule_composite()
         else:
             if self._preview_win is not None:
                 self._preview_win.hide()
+            self._release_preview()
 
     def _on_preview_win_closed(self, *_):
         self.btn_preview.blockSignals(True)
         self.btn_preview.setChecked(False)
         self.btn_preview.blockSignals(False)
+        self._release_preview()
+
+    def _release_preview(self):
+        """The preview was closed: stop its work and give its memory back.
+        The window is only hidden, so nothing goes by itself, and on a mosaic
+        this is gigabytes."""
+        for t in (self._preview_timer, self._composite_timer, self._live_timer, self._pause_timer):
+            t.stop()
+        self._composite_pending = False
+        self._composite_gen += 1               # a result still on its way is stale
+        if self._composite_job is not None:
+            self._composite_job[1].cancelled = True
+        self._prep_cache.clear()
+        if self._preview_win is not None:
+            self._preview_win.release_images()
+        QTimer.singleShot(0, self._trim_if_closed)
+
+    def _trim_if_closed(self):
+        if not self._preview_open():
+            from setiastro.saspro.free_torch_memory import trim_process_memory
+            trim_process_memory()
 
     def _on_dock_visibility_changed(self, visible: bool):
         if not visible and self._preview_win is not None:
             self._preview_win.hide()
             self._on_preview_win_closed()
-
-    def _push_to_preview(self):
-        """Send the current cached composite to the preview window (if open)."""
-        if not self._preview_open():
-            return
-        self._preview_win.update_composite(self._cached_before, self._cached_composite)
 
     # ─────────────────────────────────────────────────────────
     # Composite engine
@@ -2317,38 +2335,16 @@ class LayersDock(QDockWidget):
         self._preview_timer.start()
         self._composite_timer.start()
 
-    def _get_working_base(self, vw) -> Optional[np.ndarray]:
-        """
-        Return the base image with levels applied, using a cached
-        converted copy so we never re-convert on every composite call
-        unless base_doc.image actually changes.
-        """
-        base_doc = getattr(vw, "document", None)
-        if base_doc is None or getattr(base_doc, "image", None) is None:
-            return None
-
-        base_img = base_doc.image
-        img_id   = id(base_img)
-
-        # Cache raw before (for id() tracking in preview window)
-        if img_id != self._cached_before_img_id:
-            self._cached_before_img_id    = img_id
-            self._cached_before           = np.asarray(base_img, dtype=np.float32)
-            # Also invalidate the display-ready conversion
-            self._cached_before_display   = _ensure_3c(_float01(self._cached_before))
-
-        # Apply base levels on top of the cached 3c float version
-        base_levels = getattr(vw, "_base_levels", None)
-        if base_levels and base_levels.get("enabled", False):
-            key = (img_id,
-                   float(base_levels.get("black_point", 0.0)),
-                   float(base_levels.get("white_point", 1.0)),
-                   float(base_levels.get("midtones",    0.5)))
-            if key != self._leveled_key or self._leveled is None:
-                self._leveled = _apply_levels(self._cached_before_display, *key[1:])
-                self._leveled_key = key
-            return self._leveled
-        return self._cached_before_display
+    @staticmethod
+    def _get_base(vw) -> tuple:
+        """(base image, its levels or None). The document's own array: read only."""
+        base_img = getattr(getattr(vw, "document", None), "image", None)
+        lv = getattr(vw, "_base_levels", None)
+        if not (lv and lv.get("enabled", False)):
+            return base_img, None
+        return base_img, (float(lv.get("black_point", 0.0)),
+                          float(lv.get("white_point", 1.0)),
+                          float(lv.get("midtones", 0.5)))
 
     def _preview_layers(self, vw) -> list:
         """The stack as the preview shows it. With Difference view on, the
@@ -2375,8 +2371,8 @@ class LayersDock(QDockWidget):
         if vw is None:
             return
 
-        working_base = self._get_working_base(vw)
-        if working_base is None:
+        base, base_levels = self._get_base(vw)
+        if base is None:
             return
 
         # Determine a sensible max_dim from the preview canvas size
@@ -2391,18 +2387,14 @@ class LayersDock(QDockWidget):
 
         layers = self._preview_layers(vw)
         try:
-            if layers:
-                result = composite_stack(working_base, layers, max_dim=max_dim,
-                                         prep_cache=self._prep_cache)
-                fast_composite = result if result is not None else working_base
-            else:
-                fast_composite = _ensure_3c(_float01(working_base))
+            fast = _composite_qimage(base, layers, base_levels, max_dim=max_dim,
+                                     prep_cache=self._prep_cache)
         except Exception as ex:
             print("[LayersDock] fast preview error:", ex)
             return
 
         # Push fast result — will be overwritten by full-res shortly
-        self._preview_win.update_composite(self._cached_before, fast_composite)
+        self._preview_win.update_composite(base, fast)
         self._preview_win.lbl_info.setText(self.tr("Fast composite ready — rendering full resolution…"))
 
     def _run_composite_threaded(self):
@@ -2421,8 +2413,8 @@ class LayersDock(QDockWidget):
         if vw is None:
             return
 
-        working_base = self._get_working_base(vw)
-        if working_base is None:
+        base, base_levels = self._get_base(vw)
+        if base is None:
             return
 
         layers = self._preview_layers(vw)
@@ -2430,7 +2422,7 @@ class LayersDock(QDockWidget):
         self._composite_gen += 1
         gen = self._composite_gen
 
-        worker = _CompositeWorker(gen, working_base, layers)
+        worker = _CompositeWorker(gen, base, layers, base_levels)
         thread = QThread()                     # no parent: SASpro's QThread rule
         worker.moveToThread(thread)
         thread.started.connect(worker.run)
@@ -2438,7 +2430,7 @@ class LayersDock(QDockWidget):
         worker.done.connect(thread.quit)
         thread.finished.connect(self._on_composite_thread_finished)
         # Python owns both; they are dropped once the thread has finished.
-        self._composite_job = (thread, worker)
+        self._composite_job = (thread, worker, base)
         thread.start()
 
     def _on_composite_thread_finished(self):
@@ -2446,48 +2438,35 @@ class LayersDock(QDockWidget):
         if self._composite_pending:
             self._composite_pending = False
             self._run_composite_threaded()
+        elif not self._preview_open():
+            # Closed while it ran: its images only went now.
+            QTimer.singleShot(0, self._trim_if_closed)
 
     def _stop_composite_thread(self):
-        """At quit: let a running composite finish so Qt never destroys a
-        running thread."""
+        """At quit: stop a running composite and wait for it, so Qt never
+        destroys a running thread."""
         self._composite_pending = False
         job = self._composite_job
         if job is None:
             return
         try:
+            job[1].cancelled = True
             job[0].quit()
             job[0].wait(5000)
         except Exception:
             pass
 
-    def _on_composite_done(self, gen: int, result: np.ndarray):
-        """Receive full-res composite — discard if a newer render is pending."""
-        if gen < self._composite_gen:
-            return   # stale — a newer render is already in flight
-        self._cached_composite = result
-        self._push_to_preview()  # lbl_info updated inside update_composite
-
-    def _run_composite(self):
-        """
-        Synchronous full-res composite — used only by merge/push operations
-        where we need the result immediately on the calling thread.
-        """
-        vw = self.current_view()
-        if vw is None:
+    def _on_composite_done(self, gen: int, result):
+        """Receive the full-res composite — discard if a newer render is
+        pending or the preview was closed."""
+        if gen < self._composite_gen or not self._preview_open():
             return
-
-        working_base = self._get_working_base(vw)
-        if working_base is None:
+        if result is None:
+            self._preview_win.lbl_info.setText(self.tr("Full-resolution composite failed."))
             return
-
-        layers = list(getattr(vw, "_layers", []) or [])
-        if layers:
-            result = composite_stack(working_base, layers)
-            self._cached_composite = result if result is not None else working_base
-        else:
-            self._cached_composite = _ensure_3c(_float01(working_base))
-
-        self._push_to_preview()
+        # The base it was made from (the job is dropped after this, when its
+        # thread has finished). Updates lbl_info.
+        self._preview_win.update_composite(self._composite_job[2], result)
 
     # ─────────────────────────────────────────────────────────
     # View management
@@ -3438,7 +3417,7 @@ class LayersDock(QDockWidget):
         m.deleteLater()
 
     # ─────────────────────────────────────────────────────────
-    # Merge / push operations  (use cached composite)
+    # Merge / push operations
     # ─────────────────────────────────────────────────────────
 
     def _status(self, text: str):
@@ -3449,10 +3428,12 @@ class LayersDock(QDockWidget):
 
     def _get_composite_for_push(self) -> Optional[np.ndarray]:
         """A fresh full-resolution composite of the current stack."""
-        if not self.current_view():
+        vw = self.current_view()
+        if not vw:
             return None
-        self._run_composite()                   # synchronous — called directly
-        return self._cached_composite
+        base, base_levels = self._get_base(vw)
+        return composite_stack(base, list(getattr(vw, "_layers", []) or []),
+                               base_levels=base_levels)
 
     def _merge_and_push(self):
         vw = self.current_view()
@@ -3477,11 +3458,10 @@ class LayersDock(QDockWidget):
             meta = dict(getattr(base_doc, "metadata", {}) or {})
             meta["step_name"] = "Layers Merge"
             meta["is_mono"] = (merged.ndim == 2 or (merged.ndim == 3 and merged.shape[-1] == 1))
-            base_doc.apply_edit(merged.copy(), metadata=meta, step_name="Layers Merge")
+            base_doc.apply_edit(merged, metadata=meta, step_name="Layers Merge")
             vw._layers      = []
             vw._base_levels = None
             self._rewatch(vw)
-            self._cached_composite = None
             self._rebuild_list()
             # Tell the view to re-render normally now (no composite active)
             try: vw._render(rebuild=True)
@@ -3597,7 +3577,6 @@ class LayersDock(QDockWidget):
                 return
         vw._layers = []
         self._rewatch(vw)
-        self._cached_composite = None
         self._rebuild_list()
         # Restore the base view to its true pixels (drop any preview override).
         self._restore_base_view(vw)

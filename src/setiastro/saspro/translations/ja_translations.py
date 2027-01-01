@@ -29076,3 +29076,26 @@ _ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_SCRIPT_REPO_ADDRESS.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# Keep only the last undo step in RAM: Preferences
+_ADDITIONS_2026_12_31_LOW_RAM_HISTORY = {
+    'SettingsDialog': {
+        'Keep only the last undo step in RAM': '直前の「元に戻す」ステップだけを RAM に保持',
+        'For very large images. Normally up to 5 GB of undo history stays in RAM.\nWhen this is on, only the last step does; older steps are read from the\nundo / history swap folder, so undoing several steps in a row is slower.\nNo undo step is lost. Takes effect at once.': '非常に大きな画像向けです。通常は、元に戻す履歴が最大 5 GB まで RAM に保持されます。\nオンにすると直前のステップだけが保持され、それより古いステップは\n元に戻す / 履歴のスワップフォルダから読み込まれるため、続けて複数回元に戻すと遅くなります。\n元に戻すステップが失われることはありません。すぐに反映されます。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_LOW_RAM_HISTORY.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-31: Layers preview, full-resolution composite failed
+_ADDITIONS_2026_12_31_LAYERS_FULL_RES = {
+    'LayersDock': {
+        'Full-resolution composite failed.': 'フル解像度の合成に失敗しました。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_31_LAYERS_FULL_RES.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

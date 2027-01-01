@@ -27579,6 +27579,20 @@ Uncheck to open the file's pixels unchanged.</source>
 スタックでは常にファイルをそのまま読み込みます。
 オフにすると、ファイルのピクセルを変更せずに開きます。</translation>
     </message>
+    <message>
+      <source>Keep only the last undo step in RAM</source>
+      <translation>直前の「元に戻す」ステップだけを RAM に保持</translation>
+    </message>
+    <message>
+      <source>For very large images. Normally up to 5 GB of undo history stays in RAM.
+When this is on, only the last step does; older steps are read from the
+undo / history swap folder, so undoing several steps in a row is slower.
+No undo step is lost. Takes effect at once.</source>
+      <translation>非常に大きな画像向けです。通常は、元に戻す履歴が最大 5 GB まで RAM に保持されます。
+オンにすると直前のステップだけが保持され、それより古いステップは
+元に戻す / 履歴のスワップフォルダから読み込まれるため、続けて複数回元に戻すと遅くなります。
+元に戻すステップが失われることはありません。すぐに反映されます。</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -60506,6 +60520,10 @@ Their source views stay open.</source>
 M = midtones transfer at m = 1 − b,  b = Star brightness</source>
       <translation>1 − (1 − a)(1 − M(s))
 M = m = 1 − b での中間調カーブ,  b = 星の明るさ</translation>
+    </message>
+    <message>
+      <source>Full-resolution composite failed.</source>
+      <translation>フル解像度の合成に失敗しました。</translation>
     </message>
   </context>
   <context>
