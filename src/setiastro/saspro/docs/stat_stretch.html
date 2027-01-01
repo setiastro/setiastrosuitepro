@@ -233,7 +233,8 @@ S(M) = T            (the measured median lands on your target, exactly)</div>
       which neutralises a flat cast but can shift balance.</li>
   <li><b>Luminance-only</b> &mdash; a luminance <code>L</code> (profile weights,
       default Rec.709) is stretched with the same curve, then re-applied to the
-      original linear RGB by per-pixel ratio, preserving chroma:
+      original linear RGB by per-pixel ratio, preserving chroma. Curves boost and
+      highlight compression act on <code>L</code> before that:
       <div class="matheq">\mathrm{out}=\mathrm{rgb}\cdot\frac{L_{\mathrm{stretched}}}{L}</div>
       <b>Luma blend</b> &beta; linearly mixes a normal linked stretch
       (&beta;=0) with the luma-applied result (&beta;=1).</li>
@@ -250,8 +251,10 @@ S(M) = T            (the measured median lands on your target, exactly)</div>
   <li><b>HDR highlight compress</b> &mdash; a C1-continuous cubic-Hermite
       soft-knee above knee <code>k</code>; strength <code>a</code> sets the
       end-slope
-      <div class="matheq">m_1=\mathrm{clip}(1+4a,\,1,\,5)</div>
-      (&gt;1 compresses). For colour it is applied to luminance and recombined by
+      <div class="matheq">m_1=1+4a\quad(a\le 0.5)</div>
+      <div class="matheq">m_1=4-\frac{1}{4a-1}\quad(a>0.5)</div>
+      (&gt;1 compresses). The curve always rises, so a brighter pixel never comes out
+      darker than a fainter one, even at full strength. For colour it is applied to luminance and recombined by
       linear scaling, which avoids star bloat.</li>
   <li><b>Normalize</b> &mdash; divide by the maximum so the brightest pixel is 1.0.</li>
 </ul>
