@@ -5451,6 +5451,14 @@ Close some images and try again.</source>
       <source>Make the zip and the .sri file that let other people install and update your script</source>
       <translation>他の人があなたのスクリプトをインストールして更新できるように、zip と .sri ファイルを作成します</translation>
     </message>
+    <message>
+      <source>Planetary Ephemeris and Maps...</source>
+      <translation>Planetary Ephemeris and Maps...</translation>
+    </message>
+    <message>
+      <source>Central meridians and events of the planets; derotate, map and measure planet images</source>
+      <translation>惑星の中央子午線と現象、惑星画像のデローテーション、マップ作成、計測</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -58585,6 +58593,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Publishing Scripts (.sri Files)</source>
       <translation>スクリプトの公開（.sri ファイル）</translation>
     </message>
+    <message>
+      <source>Planetary Ephemeris and Maps</source>
+      <translation>Planetary Ephemeris and Maps</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -65606,6 +65618,32 @@ when it is finished.</source>
     <message>
       <source>Tones: matched with a curve, because the panels are already stretched</source>
       <translation>階調: パネルが既にストレッチ済みのため、カーブで合わせました</translation>
+    </message>
+    <message>
+      <source>Skip Plate Solve</source>
+      <translation>プレートソルブをスキップ</translation>
+    </message>
+    <message>
+      <source>Keep the finished mosaic with the plate solution it was
+built from, without solving it again (Esc).</source>
+      <translation>完成したモザイクを作成時のプレートソルブ結果のまま残し、
+再度のプレートソルブは行いません (Esc)。</translation>
+    </message>
+    <message>
+      <source>The mosaic is still being built. Closing this window stops the build.</source>
+      <translation>モザイクはまだ作成中です。このウィンドウを閉じると作成が停止します。</translation>
+    </message>
+    <message>
+      <source>Keep Building</source>
+      <translation>作成を続ける</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>停止して閉じる</translation>
+    </message>
+    <message>
+      <source>Nothing is kept from the unfinished mosaic.</source>
+      <translation>未完成のモザイクは何も残りません。</translation>
     </message>
   </context>
   <context>
@@ -108641,6 +108679,14 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
       <source>Run Stack first: Result shows the stack.</source>
       <translation>先に「スタック」を実行してください: 「結果」にはスタック結果が表示されます。</translation>
     </message>
+    <message>
+      <source>Close the Planetary Stacker? Rejected frames, points and a result you have not opened or saved are lost.</source>
+      <translation>Planetary Stacker を閉じますか? 除外したフレーム、ポイント、まだ開いていないか保存していない結果は失われます。</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>閉じる</translation>
+    </message>
   </context>
   <context>
     <name>SmartNamingDialog</name>
@@ -112046,6 +112092,1640 @@ With the id {2}, SASpro takes it for a different script, and people who have it 
       <translation>このスクリプトにはすでにパッケージ ID {0}(バージョン {1})があります。
 
 ID を {2} にすると、SASpro は別のスクリプトとみなし、すでに持っているユーザーにこのバージョンは案内されません。</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlanetMaps</name>
+    <message>
+      <source>Add Open Images…</source>
+      <translation>開いている画像を追加…</translation>
+    </message>
+    <message>
+      <source>Choose from the images open in SetiAstro Suite Pro</source>
+      <translation>SetiAstro Suite Pro で開いている画像から選択します</translation>
+    </message>
+    <message>
+      <source>Add Files…</source>
+      <translation>ファイルを追加…</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>フィルター</translation>
+    </message>
+    <message>
+      <source>Image</source>
+      <translation>画像</translation>
+    </message>
+    <message>
+      <source>Outline</source>
+      <translation>輪郭</translation>
+    </message>
+    <message>
+      <source>Time (UTC)</source>
+      <translation>時刻 (UTC)</translation>
+    </message>
+    <message>
+      <source>Finished images of one planet. Untick an image to leave it out of derotation, maps and movies.</source>
+      <translation>1 つの惑星の仕上がった画像です。チェックを外した画像は、デローテーション、マップ、動画に使われません。</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>削除</translation>
+    </message>
+    <message>
+      <source>Find All Outlines</source>
+      <translation>すべての輪郭を検出</translation>
+    </message>
+    <message>
+      <source>Find the planet in every image again, except where you placed the outline by hand</source>
+      <translation>すべての画像で惑星を検出し直します (輪郭を手動で配置した画像を除く)</translation>
+    </message>
+    <message>
+      <source>All from the same camera and telescope</source>
+      <translation>すべて同じカメラと望遠鏡で撮影</translation>
+    </message>
+    <message>
+      <source>The images share one scale and one orientation, so they can check each other. Turning or mirroring one image then turns or mirrors them all. Turn it off for images from different setups.</source>
+      <translation>画像のスケールと向きが同じなので、互いに照合できます。1 枚を回転または鏡像反転すると、すべての画像が同じように回転または反転します。異なる機材の画像ではオフにしてください。</translation>
+    </message>
+    <message>
+      <source>Selected image</source>
+      <translation>選択した画像</translation>
+    </message>
+    <message>
+      <source>When it was taken, in UTC: the middle of the capture. Jupiter turns 0.6° a minute, so a minute matters.</source>
+      <translation>撮影時刻 (UTC)。撮影の中央の時刻です。木星は 1 分間に 0.6° 自転するため、1 分の違いも影響します。</translation>
+    </message>
+    <message>
+      <source>Time (UTC):</source>
+      <translation>時刻 (UTC):</translation>
+    </message>
+    <message>
+      <source>The filter of a mono image. R, G and B images become one colour picture when derotated.</source>
+      <translation>モノクロ画像のフィルターです。R、G、B の画像は、デローテーションすると 1 枚のカラー画像になります。</translation>
+    </message>
+    <message>
+      <source>Filter:</source>
+      <translation>フィルター:</translation>
+    </message>
+    <message>
+      <source>Mirror image of the sky</source>
+      <translation>空の鏡像</translation>
+    </message>
+    <message>
+      <source>Tick it when the image was taken through an odd number of mirrors (a star diagonal, for example) and never flipped. Mars is checked for you.</source>
+      <translation>奇数枚のミラー (天頂ミラーなど) を通して撮影し、反転していない画像の場合にチェックします。火星は自動で確認されます。</translation>
+    </message>
+    <message>
+      <source>Find Outline</source>
+      <translation>輪郭を検出</translation>
+    </message>
+    <message>
+      <source>Turn North Around</source>
+      <translation>南北を入れ替え</translation>
+    </message>
+    <message>
+      <source>Swap the north and south ends. One image of Jupiter or Saturn can look the same both ways; two images half an hour apart settle it.</source>
+      <translation>北端と南端を入れ替えます。木星や土星は 1 枚の画像ではどちら向きでも同じに見えることがありますが、30 分離れた 2 枚の画像があれば確定できます。</translation>
+    </message>
+    <message>
+      <source>Half the planet's width along its equator</source>
+      <translation>赤道方向の惑星の幅の半分</translation>
+    </message>
+    <message>
+      <source>Direction of the planet's north pole, clockwise from up</source>
+      <translation>惑星の北極の方向 (上方向から時計回り)</translation>
+    </message>
+    <message>
+      <source>Centre, across:</source>
+      <translation>中心 (横):</translation>
+    </message>
+    <message>
+      <source>Centre, down:</source>
+      <translation>中心 (縦):</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>半径:</translation>
+    </message>
+    <message>
+      <source>North:</source>
+      <translation>北:</translation>
+    </message>
+    <message>
+      <source>North From the Sky</source>
+      <translation>天の北から設定</translation>
+    </message>
+    <message>
+      <source>For an image with the sky's north up: sets the planet's north from the ephemeris</source>
+      <translation>天の北が上の画像用: 天体暦から惑星の北を設定します</translation>
+    </message>
+    <message>
+      <source>By hand: drag the disk to move the outline, the dot on its edge to resize it, and the dot beyond the north pole to turn it.</source>
+      <translation>手動: ディスクをドラッグすると輪郭が移動し、縁の点でサイズ変更、北極の外側の点で回転できます。</translation>
+    </message>
+    <message>
+      <source>Add finished images of a planet: open images, files, or drag an image's tab here. Each needs the time it was taken.</source>
+      <translation>惑星の仕上がった画像を追加してください。開いている画像やファイルを追加するか、画像のタブをここにドラッグします。各画像に撮影時刻が必要です。</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag beside the planet: pan. Double-click: fit.</source>
+      <translation>ホイール: ズーム。惑星の外側をドラッグ: パン。ダブルクリック: 全体表示。</translation>
+    </message>
+    <message>
+      <source>Show outline</source>
+      <translation>輪郭を表示</translation>
+    </message>
+    <message>
+      <source>No images are open. Use Add Files, or open them first.</source>
+      <translation>開いている画像がありません。「ファイルを追加」を使うか、先に画像を開いてください。</translation>
+    </message>
+    <message>
+      <source>Add Open Images</source>
+      <translation>開いている画像を追加</translation>
+    </message>
+    <message>
+      <source>Images to add:</source>
+      <translation>追加する画像:</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>追加</translation>
+    </message>
+    <message>
+      <source>Add planet images</source>
+      <translation>惑星画像を追加</translation>
+    </message>
+    <message>
+      <source>Images ({0})</source>
+      <translation>画像 ({0})</translation>
+    </message>
+    <message>
+      <source>Opening images…</source>
+      <translation>画像を開いています…</translation>
+    </message>
+    <message>
+      <source>Could not open: {0}</source>
+      <translation>開けませんでした: {0}</translation>
+    </message>
+    <message>
+      <source>Enter the time each image was taken, then find the outlines.</source>
+      <translation>各画像の撮影時刻を入力してから、輪郭を検出してください。</translation>
+    </message>
+    <message>
+      <source>no time</source>
+      <translation>時刻なし</translation>
+    </message>
+    <message>
+      <source>by hand</source>
+      <translation>手動</translation>
+    </message>
+    <message>
+      <source>found</source>
+      <translation>検出済み</translation>
+    </message>
+    <message>
+      <source>not found</source>
+      <translation>未検出</translation>
+    </message>
+    <message>
+      <source>Entered by you</source>
+      <translation>手入力</translation>
+    </message>
+    <message>
+      <source>Fitting outlines…</source>
+      <translation>輪郭をフィット中…</translation>
+    </message>
+    <message>
+      <source>Finding the planet…</source>
+      <translation>惑星を検出中…</translation>
+    </message>
+    <message>
+      <source>Outlines found: {0} of {1}.</source>
+      <translation>検出した輪郭: {0} / {1}。</translation>
+    </message>
+    <message>
+      <source>North was set by matching the surface with a map of Mars.</source>
+      <translation>表面を火星のマップと照合して北を設定しました。</translation>
+    </message>
+    <message>
+      <source>The image is a mirror image of the sky.</source>
+      <translation>この画像は空の鏡像です。</translation>
+    </message>
+    <message>
+      <source>North was set from the ephemeris, for an image with the sky's north up. Check it.</source>
+      <translation>天の北が上の画像として、天体暦から北を設定しました。確認してください。</translation>
+    </message>
+    <message>
+      <source>The planet turns the right way in these images with north where it is marked now.</source>
+      <translation>現在の北の指定で、これらの画像の惑星は正しい向きに自転しています。</translation>
+    </message>
+    <message>
+      <source>One image can't tell north from south. If they are swapped, press Turn North Around.</source>
+      <translation>1 枚の画像では南北を区別できません。逆の場合は「南北を入れ替え」を押してください。</translation>
+    </message>
+    <message>
+      <source>The outline alone hardly shows where north is on this planet. Check it, or use North From the Sky.</source>
+      <translation>この惑星では、輪郭だけでは北の方向がほとんどわかりません。確認するか、「天の北から設定」を使ってください。</translation>
+    </message>
+    <message>
+      <source>Turn every image to</source>
+      <translation>全画像を合わせる時刻</translation>
+    </message>
+    <message>
+      <source>The first image</source>
+      <translation>最初の画像</translation>
+    </message>
+    <message>
+      <source>The middle of the set</source>
+      <translation>全体の中央</translation>
+    </message>
+    <message>
+      <source>Another time</source>
+      <translation>別の時刻</translation>
+    </message>
+    <message>
+      <source>The last image</source>
+      <translation>最後の画像</translation>
+    </message>
+    <message>
+      <source>How the planet is turned. The clouds of Jupiter and Saturn move faster near the equator, so each latitude is turned at its own rate unless you choose a system.</source>
+      <translation>惑星の自転のさせ方です。木星と土星の雲は赤道付近ほど速く動くため、体系を選ばない限り、緯度ごとにそれぞれの速度で回転させます。</translation>
+    </message>
+    <message>
+      <source>Rotation:</source>
+      <translation>自転:</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>結果</translation>
+    </message>
+    <message>
+      <source>Colour from R, G and B when all three are there</source>
+      <translation>R、G、B がそろっていればカラー合成</translation>
+    </message>
+    <message>
+      <source>Everything into one mono image</source>
+      <translation>すべてを 1 枚のモノクロ画像に合成</translation>
+    </message>
+    <message>
+      <source>One image for each filter</source>
+      <translation>フィルターごとに 1 枚の画像</translation>
+    </message>
+    <message>
+      <source>With an L image as well, it gives the colour picture its brightness</source>
+      <translation>L 画像もある場合は、カラー画像の輝度に使われます</translation>
+    </message>
+    <message>
+      <source>Planet's north up</source>
+      <translation>惑星の北が上</translation>
+    </message>
+    <message>
+      <source>Undo a mirror image</source>
+      <translation>鏡像を元に戻す</translation>
+    </message>
+    <message>
+      <source>Derotate</source>
+      <translation>デローテーション</translation>
+    </message>
+    <message>
+      <source>Create Image</source>
+      <translation>画像を作成</translation>
+    </message>
+    <message>
+      <source>Open the result as a new image, with its time in the name and the header</source>
+      <translation>結果を新しい画像として開きます。名前とヘッダーに時刻が入ります</translation>
+    </message>
+    <message>
+      <source>Rotation movie</source>
+      <translation>自転の動画</translation>
+    </message>
+    <message>
+      <source>Fill in between the images</source>
+      <translation>画像の間を補間</translation>
+    </message>
+    <message>
+      <source>Every frame is made from the two images around it, each turned to that moment, so the planet turns evenly. Off: the recorded images one after another.</source>
+      <translation>各フレームは前後 2 枚の画像をその時刻まで回転させて作るため、惑星がなめらかに自転します。オフ: 撮影した画像を順に表示します。</translation>
+    </message>
+    <message>
+      <source>Frames:</source>
+      <translation>フレーム数:</translation>
+    </message>
+    <message>
+      <source>Frames per second:</source>
+      <translation>1 秒あたりのフレーム数:</translation>
+    </message>
+    <message>
+      <source>Forward and back</source>
+      <translation>往復再生</translation>
+    </message>
+    <message>
+      <source>Write the time in the corner</source>
+      <translation>隅に時刻を表示</translation>
+    </message>
+    <message>
+      <source>Save Movie…</source>
+      <translation>動画を保存…</translation>
+    </message>
+    <message>
+      <source>The derotated image appears here.</source>
+      <translation>デローテーションした画像がここに表示されます。</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. Two or more images of the same planet can be turned to one moment and combined.</source>
+      <translation>先に「画像」タブで画像を追加してください。同じ惑星の画像が 2 枚以上あれば、同じ時刻に合わせて合成できます。</translation>
+    </message>
+    <message>
+      <source>{0} hours</source>
+      <translation>{0} 時間</translation>
+    </message>
+    <message>
+      <source>{0} minutes</source>
+      <translation>{0} 分</translation>
+    </message>
+    <message>
+      <source>{0} days</source>
+      <translation>{0} 日</translation>
+    </message>
+    <message>
+      <source>{0} images over {1}; the planet turned {2}° between the first and the last.</source>
+      <translation>画像 {0} 枚、期間 {1}。最初から最後までに惑星は {2}° 自転しました。</translation>
+    </message>
+    <message>
+      <source>One image. Add more of the same planet to combine them.</source>
+      <translation>画像は 1 枚です。同じ惑星の画像を追加すると合成できます。</translation>
+    </message>
+    <message>
+      <source>Settings changed. Press Derotate to update.</source>
+      <translation>設定が変更されました。「デローテーション」を押すと更新されます。</translation>
+    </message>
+    <message>
+      <source>{0}, images: {1}</source>
+      <translation>{0}、画像: {1}</translation>
+    </message>
+    <message>
+      <source>Turned to {0} UTC.</source>
+      <translation>{0} UTC に合わせました。</translation>
+    </message>
+    <message>
+      <source>Derotating…</source>
+      <translation>デローテーション中…</translation>
+    </message>
+    <message>
+      <source>Derotated image</source>
+      <translation>デローテーション画像</translation>
+    </message>
+    <message>
+      <source>New images opened: {0}</source>
+      <translation>新しく開いた画像: {0}</translation>
+    </message>
+    <message>
+      <source>A movie needs two images taken at different times.</source>
+      <translation>動画には、異なる時刻に撮影した画像が 2 枚必要です。</translation>
+    </message>
+    <message>
+      <source>Save Movie</source>
+      <translation>動画を保存</translation>
+    </message>
+    <message>
+      <source>GIF animation (*.gif)</source>
+      <translation>GIF アニメーション (*.gif)</translation>
+    </message>
+    <message>
+      <source>MP4 movie (*.mp4)</source>
+      <translation>MP4 動画 (*.mp4)</translation>
+    </message>
+    <message>
+      <source>Making the movie…</source>
+      <translation>動画を作成中…</translation>
+    </message>
+    <message>
+      <source>Movie saved: {0}</source>
+      <translation>動画を保存しました: {0}</translation>
+    </message>
+    <message>
+      <source>No video encoder works on this computer. Save a GIF instead.</source>
+      <translation>このコンピューターで動作する動画エンコーダーがありません。代わりに GIF で保存してください。</translation>
+    </message>
+    <message>
+      <source>Map</source>
+      <translation>マップ</translation>
+    </message>
+    <message>
+      <source>Cylindrical (even degrees)</source>
+      <translation>正距円筒図法 (度が等間隔)</translation>
+    </message>
+    <message>
+      <source>Mercator</source>
+      <translation>メルカトル図法</translation>
+    </message>
+    <message>
+      <source>Mollweide (equal area)</source>
+      <translation>モルワイデ図法 (正積)</translation>
+    </message>
+    <message>
+      <source>Sinusoidal (equal area)</source>
+      <translation>サンソン図法 (正積)</translation>
+    </message>
+    <message>
+      <source>Globe, seen from far away</source>
+      <translation>球体 (遠方から見た姿)</translation>
+    </message>
+    <message>
+      <source>Hammer (equal area)</source>
+      <translation>ハンメル図法 (正積)</translation>
+    </message>
+    <message>
+      <source>North pole</source>
+      <translation>北極</translation>
+    </message>
+    <message>
+      <source>South pole</source>
+      <translation>南極</translation>
+    </message>
+    <message>
+      <source>Projection:</source>
+      <translation>図法:</translation>
+    </message>
+    <message>
+      <source>Longitudes:</source>
+      <translation>経度:</translation>
+    </message>
+    <message>
+      <source>The longitude in the middle of the map</source>
+      <translation>マップ中央の経度</translation>
+    </message>
+    <message>
+      <source>Middle of Images</source>
+      <translation>画像の中央</translation>
+    </message>
+    <message>
+      <source>Put the longitude the images show best in the middle</source>
+      <translation>画像に最もよく写っている経度を中央に置きます</translation>
+    </message>
+    <message>
+      <source>Centre:</source>
+      <translation>中心:</translation>
+    </message>
+    <message>
+      <source>The latitude in the middle of the globe</source>
+      <translation>球体中央の緯度</translation>
+    </message>
+    <message>
+      <source>Centre latitude:</source>
+      <translation>中心の緯度:</translation>
+    </message>
+    <message>
+      <source>The latitude at the edge of a polar map</source>
+      <translation>極域マップの縁の緯度</translation>
+    </message>
+    <message>
+      <source>Edge latitude:</source>
+      <translation>縁の緯度:</translation>
+    </message>
+    <message>
+      <source>Planetographic</source>
+      <translation>惑理緯度</translation>
+    </message>
+    <message>
+      <source>Planetocentric</source>
+      <translation>惑心緯度</translation>
+    </message>
+    <message>
+      <source>Planetographic latitudes are the ones observers use. Planetocentric latitudes are angles at the centre of the planet; on Jupiter they are up to 4° smaller.</source>
+      <translation>惑理緯度 (planetographic) は、観測者が通常使う緯度です。惑心緯度 (planetocentric) は惑星の中心で測った角度で、木星では最大 4° 小さくなります。</translation>
+    </message>
+    <message>
+      <source>Latitudes:</source>
+      <translation>緯度:</translation>
+    </message>
+    <message>
+      <source>North up</source>
+      <translation>北が上</translation>
+    </message>
+    <message>
+      <source>South up</source>
+      <translation>南が上</translation>
+    </message>
+    <message>
+      <source>Orientation:</source>
+      <translation>向き:</translation>
+    </message>
+    <message>
+      <source>Width:</source>
+      <translation>幅:</translation>
+    </message>
+    <message>
+      <source>From the images</source>
+      <translation>画像から</translation>
+    </message>
+    <message>
+      <source>Follow the clouds</source>
+      <translation>雲に追従</translation>
+    </message>
+    <message>
+      <source>Images from different times join up at every latitude: each one is placed where its clouds were at the middle of the set. Off: everything turns with the longitude system of the map.</source>
+      <translation>異なる時刻の画像がどの緯度でもつながります。各画像は、全体の中央の時刻に雲があった位置に配置されます。オフ: すべてがマップの経度体系に従って回転します。</translation>
+    </message>
+    <message>
+      <source>Remove the darkening toward the edge</source>
+      <translation>周縁減光を除去</translation>
+    </message>
+    <message>
+      <source>Make Map</source>
+      <translation>マップを作成</translation>
+    </message>
+    <message>
+      <source>Open the map as a new image, without the grid</source>
+      <translation>マップを新しい画像として開きます (グリッドなし)</translation>
+    </message>
+    <message>
+      <source>Save Figure…</source>
+      <translation>図を保存…</translation>
+    </message>
+    <message>
+      <source>The map with its grid and labels on a white page, as PNG, PDF or SVG</source>
+      <translation>グリッドと目盛り付きのマップを白地に描いた図 (PNG、PDF、SVG)</translation>
+    </message>
+    <message>
+      <source>The map appears here.</source>
+      <translation>マップがここに表示されます。</translation>
+    </message>
+    <message>
+      <source>Grid</source>
+      <translation>グリッド</translation>
+    </message>
+    <message>
+      <source>Follow the sunspots</source>
+      <translation>黒点に追従</translation>
+    </message>
+    <message>
+      <source>Images in the map: {0}. Each one counts most where the planet faced it.</source>
+      <translation>マップに使用した画像: {0}。各画像は、惑星が正面を向いていた部分ほど重みが大きくなります。</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. One is enough for a map of the side it shows; images from other hours fill in the rest.</source>
+      <translation>先に「画像」タブで画像を追加してください。1 枚あれば写っている面のマップを作れます。別の時間帯の画像で残りの部分が埋まります。</translation>
+    </message>
+    <message>
+      <source>Map made. Images used: {0} ({1}).</source>
+      <translation>マップを作成しました。使用した画像: {0} ({1})。</translation>
+    </message>
+    <message>
+      <source>Drawing the map…</source>
+      <translation>マップを描画中…</translation>
+    </message>
+    <message>
+      <source>Longitude {0}   Latitude {1}</source>
+      <translation>経度 {0}   緯度 {1}</translation>
+    </message>
+    <message>
+      <source>Save Figure</source>
+      <translation>図を保存</translation>
+    </message>
+    <message>
+      <source>Could not save the figure: {0}</source>
+      <translation>図を保存できませんでした: {0}</translation>
+    </message>
+    <message>
+      <source>Figure saved: {0}</source>
+      <translation>図を保存しました: {0}</translation>
+    </message>
+    <message>
+      <source>Image:</source>
+      <translation>画像:</translation>
+    </message>
+    <message>
+      <source>The longitude system of the list and of the drift</source>
+      <translation>リストとドリフトに使う経度体系</translation>
+    </message>
+    <message>
+      <source>Measure</source>
+      <translation>計測</translation>
+    </message>
+    <message>
+      <source>Click a feature in the picture. Shift+drag across it for its size.</source>
+      <translation>画像上の模様をクリックします。大きさを測るには、模様を横切るように Shift+ドラッグします。</translation>
+    </message>
+    <message>
+      <source>Use the same name on every night: the drift is worked out from all measurements of one name</source>
+      <translation>毎晩同じ名前を使ってください。ドリフトは同じ名前のすべての計測値から求めます</translation>
+    </message>
+    <message>
+      <source>Name of the feature</source>
+      <translation>模様の名前</translation>
+    </message>
+    <message>
+      <source>Feature:</source>
+      <translation>模様:</translation>
+    </message>
+    <message>
+      <source>Add to List</source>
+      <translation>リストに追加</translation>
+    </message>
+    <message>
+      <source>Feature</source>
+      <translation>模様</translation>
+    </message>
+    <message>
+      <source>Latitude</source>
+      <translation>緯度</translation>
+    </message>
+    <message>
+      <source>Length</source>
+      <translation>長さ</translation>
+    </message>
+    <message>
+      <source>Longitude</source>
+      <translation>経度</translation>
+    </message>
+    <message>
+      <source>All your measurements of this planet. They are kept between sessions.</source>
+      <translation>この惑星のすべての計測値です。終了後も保存されます。</translation>
+    </message>
+    <message>
+      <source>Delete</source>
+      <translation>削除</translation>
+    </message>
+    <message>
+      <source>Save CSV…</source>
+      <translation>CSV を保存…</translation>
+    </message>
+    <message>
+      <source>When to See It</source>
+      <translation>見える時刻</translation>
+    </message>
+    <message>
+      <source>Look up when this feature is in the middle of the disk, using its measured drift</source>
+      <translation>計測したドリフトを使って、この模様がディスクの中央に来る時刻を調べます</translation>
+    </message>
+    <message>
+      <source>Report</source>
+      <translation>レポート</translation>
+    </message>
+    <message>
+      <source>Conditions:</source>
+      <translation>観測条件:</translation>
+    </message>
+    <message>
+      <source>Equipment:</source>
+      <translation>機材:</translation>
+    </message>
+    <message>
+      <source>Observer:</source>
+      <translation>観測者:</translation>
+    </message>
+    <message>
+      <source>Notes:</source>
+      <translation>メモ:</translation>
+    </message>
+    <message>
+      <source>Seeing and transparency</source>
+      <translation>シーイングと透明度</translation>
+    </message>
+    <message>
+      <source>Include the site's coordinates</source>
+      <translation>観測地の座標を含める</translation>
+    </message>
+    <message>
+      <source>Off by default: a shared report would show where you observe from</source>
+      <translation>既定ではオフです。共有したレポートから観測場所がわかってしまうためです</translation>
+    </message>
+    <message>
+      <source>The report holds the ephemeris for the night, the derotated image, the map if you made one, your measurements, drift charts and the brightness profile.</source>
+      <translation>レポートには、当夜の天体暦、デローテーション画像、マップ (作成した場合)、計測値、ドリフト図、輝度プロファイルが含まれます。</translation>
+    </message>
+    <message>
+      <source>Save Report…</source>
+      <translation>レポートを保存…</translation>
+    </message>
+    <message>
+      <source>As PDF, or as one HTML file with the pictures inside</source>
+      <translation>PDF、または画像を埋め込んだ 1 つの HTML ファイルとして保存します</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first.</source>
+      <translation>先に「画像」タブで画像を追加してください。</translation>
+    </message>
+    <message>
+      <source>Click: measure a position. Shift+drag: measure a length. Wheel: zoom. Drag: pan.</source>
+      <translation>クリック: 位置を計測。Shift+ドラッグ: 長さを計測。ホイール: ズーム。ドラッグ: パン。</translation>
+    </message>
+    <message>
+      <source>Show measured features</source>
+      <translation>計測した模様を表示</translation>
+    </message>
+    <message>
+      <source>Picture</source>
+      <translation>表示</translation>
+    </message>
+    <message>
+      <source>Brightness by Latitude</source>
+      <translation>緯度別の明るさ</translation>
+    </message>
+    <message>
+      <source>Drift</source>
+      <translation>ドリフト</translation>
+    </message>
+    <message>
+      <source>Great Red Spot</source>
+      <translation>大赤斑</translation>
+    </message>
+    <message>
+      <source>{0} km</source>
+      <translation>{0} km</translation>
+    </message>
+    <message>
+      <source>{0}: drift {1}° in 30 days, one turn in {2}, from {3} measurements over {4} days.</source>
+      <translation>{0}: ドリフト {1}°/30 日、自転周期 {2} ({4} 日間の計測 {3} 件から算出)。</translation>
+    </message>
+    <message>
+      <source>{0}: measure it again on another night to get its drift.</source>
+      <translation>{0}: ドリフトを求めるには、別の夜にもう一度計測してください。</translation>
+    </message>
+    <message>
+      <source>One pixel is {0}° of longitude and {1}° of latitude here.</source>
+      <translation>ここでの 1 ピクセルは、経度 {0}°、緯度 {1}° に相当します。</translation>
+    </message>
+    <message>
+      <source>Length {0} km, {1}° in longitude, {2}° in latitude</source>
+      <translation>長さ {0} km、経度方向 {1}°、緯度方向 {2}°</translation>
+    </message>
+    <message>
+      <source>Could not save the measurement: {0}</source>
+      <translation>計測値を保存できませんでした: {0}</translation>
+    </message>
+    <message>
+      <source>Select the measurements to delete in the list first.</source>
+      <translation>先にリストで削除する計測値を選択してください。</translation>
+    </message>
+    <message>
+      <source>Delete the selected measurements ({0})?</source>
+      <translation>選択した計測値 ({0}) を削除しますか？</translation>
+    </message>
+    <message>
+      <source>Save CSV</source>
+      <translation>CSV を保存</translation>
+    </message>
+    <message>
+      <source>CSV files (*.csv)</source>
+      <translation>CSV ファイル (*.csv)</translation>
+    </message>
+    <message>
+      <source>Saved: {0}</source>
+      <translation>保存しました: {0}</translation>
+    </message>
+    <message>
+      <source>Measure one feature on two or more nights to see its drift.</source>
+      <translation>1 つの模様を 2 晩以上計測すると、ドリフトが表示されます。</translation>
+    </message>
+    <message>
+      <source>Save Report</source>
+      <translation>レポートを保存</translation>
+    </message>
+    <message>
+      <source>PDF document (*.pdf)</source>
+      <translation>PDF ドキュメント (*.pdf)</translation>
+    </message>
+    <message>
+      <source>Web page (*.html)</source>
+      <translation>Web ページ (*.html)</translation>
+    </message>
+    <message>
+      <source>Could not save the report: {0}</source>
+      <translation>レポートを保存できませんでした: {0}</translation>
+    </message>
+    <message>
+      <source>Report saved: {0}</source>
+      <translation>レポートを保存しました: {0}</translation>
+    </message>
+    <message>
+      <source>Equipment</source>
+      <translation>機材</translation>
+    </message>
+    <message>
+      <source>Observer</source>
+      <translation>観測者</translation>
+    </message>
+    <message>
+      <source>Conditions</source>
+      <translation>観測条件</translation>
+    </message>
+    <message>
+      <source>Site</source>
+      <translation>観測地</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>画像</translation>
+    </message>
+    <message>
+      <source>Taken (UTC)</source>
+      <translation>撮影時刻 (UTC)</translation>
+    </message>
+    <message>
+      <source>Observation</source>
+      <translation>観測</translation>
+    </message>
+    <message>
+      <source>Central meridian</source>
+      <translation>中央子午線</translation>
+    </message>
+    <message>
+      <source>Central meridian, {0}</source>
+      <translation>中央子午線、{0}</translation>
+    </message>
+    <message>
+      <source>Tilt (latitude at the centre)</source>
+      <translation>傾き (ディスク中心の緯度)</translation>
+    </message>
+    <message>
+      <source>Apparent diameter</source>
+      <translation>視直径</translation>
+    </message>
+    <message>
+      <source>Magnitude</source>
+      <translation>等級</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>距離</translation>
+    </message>
+    <message>
+      <source>{0} au</source>
+      <translation>{0} au</translation>
+    </message>
+    <message>
+      <source>Elongation from the Sun</source>
+      <translation>太陽からの離角</translation>
+    </message>
+    <message>
+      <source>Phase angle</source>
+      <translation>位相角</translation>
+    </message>
+    <message>
+      <source>Altitude</source>
+      <translation>高度</translation>
+    </message>
+    <message>
+      <source>Season on Mars (Ls)</source>
+      <translation>火星の季節 (Ls)</translation>
+    </message>
+    <message>
+      <source>{0} at {1} UTC</source>
+      <translation>{0} ({1} UTC)</translation>
+    </message>
+    <message>
+      <source>Measurements</source>
+      <translation>計測値</translation>
+    </message>
+    <message>
+      <source>Longitude ({0})</source>
+      <translation>経度 ({0})</translation>
+    </message>
+    <message>
+      <source>Latitude (planetographic)</source>
+      <translation>惑理緯度 (planetographic)</translation>
+    </message>
+    <message>
+      <source>Brightness by latitude</source>
+      <translation>緯度別の明るさ</translation>
+    </message>
+    <message>
+      <source>Notes</source>
+      <translation>メモ</translation>
+    </message>
+    <message>
+      <source>Made with SetiAstro Suite Pro. Longitudes use the rotation elements of the International Astronomical Union (2015). Times are UTC.</source>
+      <translation>SetiAstro Suite Pro で作成。経度は国際天文学連合 (2015) の自転要素に基づきます。時刻は UTC です。</translation>
+    </message>
+    <message>
+      <source>Derotated to {0}. Images used: {1}.</source>
+      <translation>{0} にデローテーション。使用した画像: {1}。</translation>
+    </message>
+    <message>
+      <source>Planetary Ephemeris and Maps</source>
+      <translation>Planetary Ephemeris and Maps</translation>
+    </message>
+    <message>
+      <source>Planet:</source>
+      <translation>惑星:</translation>
+    </message>
+    <message>
+      <source>Observing site:</source>
+      <translation>観測地:</translation>
+    </message>
+    <message>
+      <source>Gives altitudes, rise and set times and whether an event can be seen from there. Shared with the Lunar Solver.</source>
+      <translation>高度、出没時刻、および現象がその場所から見えるかどうかを表示します。Lunar Solver と共通の設定です。</translation>
+    </message>
+    <message>
+      <source>Latitude. North is positive, south negative.</source>
+      <translation>緯度。北が正、南が負です。</translation>
+    </message>
+    <message>
+      <source>Longitude. East is positive, west negative.</source>
+      <translation>経度。東が正、西が負です。</translation>
+    </message>
+    <message>
+      <source>Latitude:</source>
+      <translation>緯度:</translation>
+    </message>
+    <message>
+      <source>Longitude (E+):</source>
+      <translation>経度 (E+):</translation>
+    </message>
+    <message>
+      <source>Ephemeris</source>
+      <translation>天体暦</translation>
+    </message>
+    <message>
+      <source>Measure and Report</source>
+      <translation>計測とレポート</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>The saved measurements could not be read. The file was kept as {0}.</source>
+      <translation>保存済みの計測値を読み込めませんでした。ファイルは {0} として残してあります。</translation>
+    </message>
+    <message>
+      <source>Untitled</source>
+      <translation>無題</translation>
+    </message>
+    <message>
+      <source>No open workspace to put the new image in.</source>
+      <translation>新しい画像を配置できるワークスペースが開いていません。</translation>
+    </message>
+    <message>
+      <source>Unexpected error: {0}</source>
+      <translation>予期しないエラー: {0}</translation>
+    </message>
+    <message>
+      <source>Cancelled.</source>
+      <translation>キャンセルしました。</translation>
+    </message>
+    <message>
+      <source>Stopping…</source>
+      <translation>停止中…</translation>
+    </message>
+    <message>
+      <source>Settings are back to their defaults. Images, outlines and measurements stay.</source>
+      <translation>設定を既定値に戻しました。画像、輪郭、計測値はそのまま残ります。</translation>
+    </message>
+    <message>
+      <source>Jupiter</source>
+      <translation>木星</translation>
+    </message>
+    <message>
+      <source>Mars</source>
+      <translation>火星</translation>
+    </message>
+    <message>
+      <source>Mercury</source>
+      <translation>水星</translation>
+    </message>
+    <message>
+      <source>Venus</source>
+      <translation>金星</translation>
+    </message>
+    <message>
+      <source>Neptune</source>
+      <translation>海王星</translation>
+    </message>
+    <message>
+      <source>Saturn</source>
+      <translation>土星</translation>
+    </message>
+    <message>
+      <source>Sun</source>
+      <translation>太陽</translation>
+    </message>
+    <message>
+      <source>Uranus</source>
+      <translation>天王星</translation>
+    </message>
+    <message>
+      <source>Callisto</source>
+      <translation>カリスト</translation>
+    </message>
+    <message>
+      <source>Europa</source>
+      <translation>エウロパ</translation>
+    </message>
+    <message>
+      <source>Ganymede</source>
+      <translation>ガニメデ</translation>
+    </message>
+    <message>
+      <source>Io</source>
+      <translation>イオ</translation>
+    </message>
+    <message>
+      <source>Dione</source>
+      <translation>ディオネ</translation>
+    </message>
+    <message>
+      <source>Enceladus</source>
+      <translation>エンケラドゥス</translation>
+    </message>
+    <message>
+      <source>Rhea</source>
+      <translation>レア</translation>
+    </message>
+    <message>
+      <source>Tethys</source>
+      <translation>テティス</translation>
+    </message>
+    <message>
+      <source>Titan</source>
+      <translation>タイタン</translation>
+    </message>
+    <message>
+      <source>Colour</source>
+      <translation>カラー</translation>
+    </message>
+    <message>
+      <source>System {0}</source>
+      <translation>体系 {0}</translation>
+    </message>
+    <message>
+      <source>Carrington</source>
+      <translation>Carrington</translation>
+    </message>
+    <message>
+      <source>Planet</source>
+      <translation>惑星</translation>
+    </message>
+    <message>
+      <source>As the Sun's surface turns</source>
+      <translation>太陽表面の自転に合わせる</translation>
+    </message>
+    <message>
+      <source>As the clouds turn (by latitude)</source>
+      <translation>雲の動きに合わせる (緯度別)</translation>
+    </message>
+    <message>
+      <source>As one solid globe</source>
+      <translation>1 つの剛体球として</translation>
+    </message>
+    <message>
+      <source>No planet found in this image.</source>
+      <translation>この画像に惑星が見つかりません。</translation>
+    </message>
+    <message>
+      <source>The planet is too small in this image to measure.</source>
+      <translation>この画像の惑星は小さすぎて計測できません。</translation>
+    </message>
+    <message>
+      <source>The outline did not settle on the planet. Place it by hand.</source>
+      <translation>輪郭が惑星に合いませんでした。手動で配置してください。</translation>
+    </message>
+    <message>
+      <source>Day</source>
+      <translation>昼</translation>
+    </message>
+    <message>
+      <source>Night</source>
+      <translation>夜</translation>
+    </message>
+    <message>
+      <source>Twilight</source>
+      <translation>薄明</translation>
+    </message>
+    <message>
+      <source>Middle of the capture, from the image header (DATE-AVG)</source>
+      <translation>撮影の中央の時刻 (画像ヘッダーの DATE-AVG から)</translation>
+    </message>
+    <message>
+      <source>Middle of the capture, from the image header (DATE-OBS, DATE-END)</source>
+      <translation>撮影の中央の時刻 (画像ヘッダーの DATE-OBS、DATE-END から)</translation>
+    </message>
+    <message>
+      <source>WinJUPOS time in the name</source>
+      <translation>名前に含まれる WinJUPOS 形式の時刻</translation>
+    </message>
+    <message>
+      <source>No time found: enter it</source>
+      <translation>時刻が見つかりません: 入力してください</translation>
+    </message>
+    <message>
+      <source>Now</source>
+      <translation>現在</translation>
+    </message>
+    <message>
+      <source>One step back</source>
+      <translation>1 ステップ戻る</translation>
+    </message>
+    <message>
+      <source>One step forward</source>
+      <translation>1 ステップ進む</translation>
+    </message>
+    <message>
+      <source>1 hour</source>
+      <translation>1 時間</translation>
+    </message>
+    <message>
+      <source>1 minute</source>
+      <translation>1 分</translation>
+    </message>
+    <message>
+      <source>10 minutes</source>
+      <translation>10 分</translation>
+    </message>
+    <message>
+      <source>1 day</source>
+      <translation>1 日</translation>
+    </message>
+    <message>
+      <source>1 turn of the planet</source>
+      <translation>惑星の 1 自転</translation>
+    </message>
+    <message>
+      <source>10 days</source>
+      <translation>10 日</translation>
+    </message>
+    <message>
+      <source>How far the arrows move the time</source>
+      <translation>矢印で時刻を動かす幅</translation>
+    </message>
+    <message>
+      <source>Sky north up</source>
+      <translation>天の北が上</translation>
+    </message>
+    <message>
+      <source>Sky south up</source>
+      <translation>天の南が上</translation>
+    </message>
+    <message>
+      <source>Planet's south up</source>
+      <translation>惑星の南が上</translation>
+    </message>
+    <message>
+      <source>Mirror image</source>
+      <translation>鏡像</translation>
+    </message>
+    <message>
+      <source>As seen through a star diagonal, or in a camera behind an odd number of mirrors</source>
+      <translation>天頂ミラー越しの眺め、または奇数枚のミラーを通したカメラの像</translation>
+    </message>
+    <message>
+      <source>Longitude and latitude lines</source>
+      <translation>経緯線</translation>
+    </message>
+    <message>
+      <source>Satellites and their shadows</source>
+      <translation>衛星とその影</translation>
+    </message>
+    <message>
+      <source>Zoom out to the satellites</source>
+      <translation>衛星が入るまで縮小</translation>
+    </message>
+    <message>
+      <source>Mark the chosen feature</source>
+      <translation>選択した模様に印を付ける</translation>
+    </message>
+    <message>
+      <source>The feature chosen below, under “Feature on the Meridian”</source>
+      <translation>下の「中央子午線上の模様」で選択した模様</translation>
+    </message>
+    <message>
+      <source>Value</source>
+      <translation>値</translation>
+    </message>
+    <message>
+      <source>Copy Values</source>
+      <translation>値をコピー</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag: pan. Double-click: fit.</source>
+      <translation>ホイール: ズーム。ドラッグ: パン。ダブルクリック: 全体表示。</translation>
+    </message>
+    <message>
+      <source>Feature on the Meridian</source>
+      <translation>中央子午線上の模様</translation>
+    </message>
+    <message>
+      <source>Satellite Events</source>
+      <translation>衛星の現象</translation>
+    </message>
+    <message>
+      <source>Ephemeris Table</source>
+      <translation>天体暦の表</translation>
+    </message>
+    <message>
+      <source>The Great Red Spot, a feature you have measured in the Measure and Report tab (with the drift measured for it), or any longitude</source>
+      <translation>大赤斑、「計測とレポート」タブで計測した模様 (計測したドリフトを使用)、または任意の経度</translation>
+    </message>
+    <message>
+      <source>Its longitude on the date beside it</source>
+      <translation>右の日付における経度</translation>
+    </message>
+    <message>
+      <source>The longitude system the number is in</source>
+      <translation>この数値の経度体系</translation>
+    </message>
+    <message>
+      <source>° / 30 days</source>
+      <translation>° / 30 日</translation>
+    </message>
+    <message>
+      <source>How its longitude changes in that system. 0 for a fixed feature.</source>
+      <translation>その体系での経度の変化です。動かない模様は 0 です。</translation>
+    </message>
+    <message>
+      <source>The date the longitude is for</source>
+      <translation>この経度に対応する日付</translation>
+    </message>
+    <message>
+      <source>Longitude:</source>
+      <translation>経度:</translation>
+    </message>
+    <message>
+      <source>Drift:</source>
+      <translation>ドリフト:</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>日付</translation>
+    </message>
+    <message>
+      <source> days</source>
+      <translation> 日</translation>
+    </message>
+    <message>
+      <source>How many days to search from the time above</source>
+      <translation>上の時刻から何日先まで検索するか</translation>
+    </message>
+    <message>
+      <source>Leave out times when the planet is lower than this at your site</source>
+      <translation>観測地で惑星の高度がこれより低い時刻を除外します</translation>
+    </message>
+    <message>
+      <source>Dark sky only</source>
+      <translation>暗い空のみ</translation>
+    </message>
+    <message>
+      <source>Leave out times when the Sun is less than 6° below the horizon</source>
+      <translation>太陽が地平線下 6° より浅い時刻を除外します</translation>
+    </message>
+    <message>
+      <source>Planet higher than:</source>
+      <translation>惑星の高度の下限:</translation>
+    </message>
+    <message>
+      <source>Search:</source>
+      <translation>検索期間:</translation>
+    </message>
+    <message>
+      <source>Local time</source>
+      <translation>現地時刻</translation>
+    </message>
+    <message>
+      <source>On the meridian (UTC)</source>
+      <translation>中央子午線通過 (UTC)</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>空</translation>
+    </message>
+    <message>
+      <source>Diameter</source>
+      <translation>直径</translation>
+    </message>
+    <message>
+      <source>Double-click a row to show that moment</source>
+      <translation>行をダブルクリックすると、その時刻を表示します</translation>
+    </message>
+    <message>
+      <source>Only when it can be seen</source>
+      <translation>見えるときのみ</translation>
+    </message>
+    <message>
+      <source>The planet above your horizon and the Sun at least 6° below it</source>
+      <translation>惑星が地平線より上にあり、太陽が地平線下 6° 以下にあるとき</translation>
+    </message>
+    <message>
+      <source>Event</source>
+      <translation>現象</translation>
+    </message>
+    <message>
+      <source>Satellite</source>
+      <translation>衛星</translation>
+    </message>
+    <message>
+      <source>5 days</source>
+      <translation>5 日</translation>
+    </message>
+    <message>
+      <source>30 days</source>
+      <translation>30 日</translation>
+    </message>
+    <message>
+      <source>Number of rows</source>
+      <translation>行数</translation>
+    </message>
+    <message>
+      <source>A row every:</source>
+      <translation>行の間隔:</translation>
+    </message>
+    <message>
+      <source>Rows:</source>
+      <translation>行数:</translation>
+    </message>
+    <message>
+      <source>Any longitude</source>
+      <translation>任意の経度</translation>
+    </message>
+    <message>
+      <source>Local time: {0}</source>
+      <translation>現地時刻: {0}</translation>
+    </message>
+    <message>
+      <source>Latitude under the Sun</source>
+      <translation>太陽直下点の緯度</translation>
+    </message>
+    <message>
+      <source>Direction of the north pole</source>
+      <translation>北極の方向</translation>
+    </message>
+    <message>
+      <source>Rings</source>
+      <translation>環</translation>
+    </message>
+    <message>
+      <source>Phase angle, lit part</source>
+      <translation>位相角、輝面比</translation>
+    </message>
+    <message>
+      <source>northern autumn</source>
+      <translation>北半球の秋</translation>
+    </message>
+    <message>
+      <source>northern spring</source>
+      <translation>北半球の春</translation>
+    </message>
+    <message>
+      <source>northern summer</source>
+      <translation>北半球の夏</translation>
+    </message>
+    <message>
+      <source>northern winter</source>
+      <translation>北半球の冬</translation>
+    </message>
+    <message>
+      <source>{0} au, light takes {1} min</source>
+      <translation>{0} au、光の到達に {1} 分</translation>
+    </message>
+    <message>
+      <source>evening sky</source>
+      <translation>夕方の空</translation>
+    </message>
+    <message>
+      <source>morning sky</source>
+      <translation>明け方の空</translation>
+    </message>
+    <message>
+      <source>Right ascension, declination</source>
+      <translation>赤経、赤緯</translation>
+    </message>
+    <message>
+      <source>Altitude, azimuth</source>
+      <translation>高度、方位角</translation>
+    </message>
+    <message>
+      <source>always up</source>
+      <translation>沈まない</translation>
+    </message>
+    <message>
+      <source>never up</source>
+      <translation>昇らない</translation>
+    </message>
+    <message>
+      <source>Rises / sets (local)</source>
+      <translation>出 / 没 (現地)</translation>
+    </message>
+    <message>
+      <source>Highest (local)</source>
+      <translation>最高 (現地)</translation>
+    </message>
+    <message>
+      <source>Values copied.</source>
+      <translation>値をコピーしました。</translation>
+    </message>
+    <message>
+      <source>Times when the longitude is in the middle of the disk: {0} in all, {1} of them visible.</source>
+      <translation>この経度がディスクの中央に来る時刻: 全 {0} 回、うち {1} 回が観測可能です。</translation>
+    </message>
+    <message>
+      <source>Times when the longitude is in the middle of the disk: {0}. Turn on the observing site to see which of them are visible from there.</source>
+      <translation>この経度がディスクの中央に来る時刻: {0} 回。観測地をオンにすると、そこから見えるものがわかります。</translation>
+    </message>
+    <message>
+      <source>The Red Spot wanders. Its position here is a published forecast for 2026; measure it in an image and choose your own measurement for the best times.</source>
+      <translation>大赤斑の位置は変動します。ここでの位置は公表された 2026 年の予報値です。より正確な時刻を得るには、画像で計測し、自分の計測値を選択してください。</translation>
+    </message>
+    <message>
+      <source>Satellite positions are available for the years 2000 to 2045.</source>
+      <translation>衛星の位置は 2000 年から 2045 年まで利用できます。</translation>
+    </message>
+    <message>
+      <source>leaves the disk</source>
+      <translation>ディスクから離れる</translation>
+    </message>
+    <message>
+      <source>starts to cross the disk</source>
+      <translation>ディスクの通過を開始</translation>
+    </message>
+    <message>
+      <source>shadow falls on the planet</source>
+      <translation>影が惑星面に落ちる</translation>
+    </message>
+    <message>
+      <source>shadow leaves the planet</source>
+      <translation>影が惑星面から離れる</translation>
+    </message>
+    <message>
+      <source>goes behind the planet</source>
+      <translation>惑星の背後に入る</translation>
+    </message>
+    <message>
+      <source>comes out from behind the planet</source>
+      <translation>惑星の背後から出る</translation>
+    </message>
+    <message>
+      <source>goes into the planet's shadow</source>
+      <translation>惑星の影に入る</translation>
+    </message>
+    <message>
+      <source>comes out of the planet's shadow</source>
+      <translation>惑星の影から出る</translation>
+    </message>
+    <message>
+      <source>Times are for the middle of the satellite or shadow crossing the edge; they are good to a few minutes.</source>
+      <translation>時刻は、衛星またはその影の中心が惑星の縁を横切る時刻です。精度は数分程度です。</translation>
+    </message>
+    <message>
+      <source>No events in this span.</source>
+      <translation>この期間に現象はありません。</translation>
+    </message>
+    <message>
+      <source>CM</source>
+      <translation>CM</translation>
+    </message>
+    <message>
+      <source>CM {0}</source>
+      <translation>CM {0}</translation>
+    </message>
+    <message>
+      <source>Distance (au)</source>
+      <translation>距離 (au)</translation>
+    </message>
+    <message>
+      <source>Phase</source>
+      <translation>位相角</translation>
+    </message>
+    <message>
+      <source>Pole</source>
+      <translation>北極方向</translation>
+    </message>
+    <message>
+      <source>Tilt</source>
+      <translation>傾き</translation>
+    </message>
+    <message>
+      <source>Dec</source>
+      <translation>赤緯</translation>
+    </message>
+    <message>
+      <source>Elongation</source>
+      <translation>離角</translation>
+    </message>
+    <message>
+      <source>RA</source>
+      <translation>赤経</translation>
+    </message>
+    <message>
+      <source>No grid</source>
+      <translation>グリッドなし</translation>
+    </message>
+    <message>
+      <source>Grid every {0}°</source>
+      <translation>グリッド {0}° ごと</translation>
+    </message>
+    <message>
+      <source>Lines of longitude and latitude</source>
+      <translation>経緯線</translation>
+    </message>
+    <message>
+      <source>Longitudes: {0}</source>
+      <translation>経度: {0}</translation>
+    </message>
+    <message>
+      <source>Side in View</source>
+      <translation>表示する面</translation>
+    </message>
+    <message>
+      <source>The longitude in the middle of the globe</source>
+      <translation>球体中央の経度</translation>
+    </message>
+    <message>
+      <source>As Photographed</source>
+      <translation>撮影時の向き</translation>
+    </message>
+    <message>
+      <source>Turn the globe back to the side the images show, with the tilt it had then</source>
+      <translation>画像に写っている面に球体を戻します。傾きも撮影時のものになります</translation>
+    </message>
+    <message>
+      <source>Surface</source>
+      <translation>表面</translation>
+    </message>
+    <message>
+      <source>Darken toward the edge</source>
+      <translation>周縁を暗くする</translation>
+    </message>
+    <message>
+      <source>Shades the globe so that it looks round. Off: every part is equally bright.</source>
+      <translation>球体が丸く見えるように陰影を付けます。オフ: どの部分も同じ明るさになります。</translation>
+    </message>
+    <message>
+      <source>Rotation</source>
+      <translation>回転</translation>
+    </message>
+    <message>
+      <source>Turn the Globe</source>
+      <translation>球体を回す</translation>
+    </message>
+    <message>
+      <source>How long one turn takes, here and in the movie</source>
+      <translation>1 回転にかかる時間 (ここと動画の両方)</translation>
+    </message>
+    <message>
+      <source>One turn:</source>
+      <translation>1 回転:</translation>
+    </message>
+    <message>
+      <source>Open this view of the globe as a new image, without the grid</source>
+      <translation>この向きの球体を新しい画像として開きます (グリッドなし)</translation>
+    </message>
+    <message>
+      <source>One full turn from this view, as MP4 or GIF. The grid is in it when it is shown here.</source>
+      <translation>この向きから 1 回転分を MP4 または GIF で保存します。ここでグリッドを表示していれば動画にも入ります。</translation>
+    </message>
+    <message>
+      <source>The globe appears here. Add images in the Images tab first.</source>
+      <translation>球体がここに表示されます。先に「画像」タブで画像を追加してください。</translation>
+    </message>
+    <message>
+      <source>Drag: turn the globe. Wheel: zoom. Middle button: move. Double-click: fit.</source>
+      <translation>ドラッグ: 球体を回す。ホイール: ズーム。中ボタン: 移動。ダブルクリック: 全体表示。</translation>
+    </message>
+    <message>
+      <source>Images on the globe: {0}. The side none of them shows stays dark.</source>
+      <translation>球体に使用した画像: {0}。どの画像にも写っていない面は暗いままです。</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. One is enough for the side it shows; images from other hours fill in the rest.</source>
+      <translation>先に「画像」タブで画像を追加してください。1 枚あれば写っている面を表示できます。別の時間帯の画像で残りの部分が埋まります。</translation>
+    </message>
+    <message>
+      <source>Globe made. Images used: {0} ({1}).</source>
+      <translation>球体を作成しました。使用した画像: {0} ({1})。</translation>
+    </message>
+    <message>
+      <source>Wrapping the images around the globe…</source>
+      <translation>画像を球体に貼り付け中…</translation>
+    </message>
+    <message>
+      <source>3D Globe</source>
+      <translation>3D 球体</translation>
+    </message>
+  </context>
+  <context>
+    <name>BuildProgress</name>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>Stop now (Esc). A mosaic built before this stays as it was.</source>
+      <translation>今すぐ停止します (Esc)。以前に作成したモザイクはそのまま残ります。</translation>
+    </message>
+    <message>
+      <source>Skipping this step…</source>
+      <translation>この手順をスキップ中…</translation>
+    </message>
+    <message>
+      <source>Cancelling…</source>
+      <translation>キャンセル中…</translation>
+    </message>
+    <message>
+      <source>Cancelling: waiting for the current step to end…</source>
+      <translation>キャンセル中: 現在の手順の終了を待っています…</translation>
     </message>
   </context>
 </TS>

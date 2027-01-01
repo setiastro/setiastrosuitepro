@@ -3262,10 +3262,11 @@ class PlanetaryStacker(QDialog):
 
     def keyPressEvent(self, ev):
         if ev.key() == Qt.Key.Key_Escape:
-            # a working window: Esc never closes it (a run, rejects and points would go)
+            ev.accept()
             if self._active_draw_tool():
                 self._uncheck_draw_tools()
-            ev.accept()
+            elif self._esc_closes():
+                self.close()
             return
         if self._on_key(ev):
             ev.accept()
@@ -3799,6 +3800,17 @@ class PlanetaryStacker(QDialog):
     # ═════════════════════════════════════════════════════════════════════
     # closing
     # ═════════════════════════════════════════════════════════════════════
+    def _esc_closes(self) -> bool:
+        """Esc is easily pressed by accident: with a video open it asks first."""
+        if self.reader is None or any(w.isRunning() for w in list(self._alive)) or (
+                self._trim_thread is not None and self._trim_thread.isRunning()):
+            return True                       # nothing to lose, or close() asks about the run
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        return ask_action(
+            self, self.tr("Planetary Stacker"),
+            self.tr("Close the Planetary Stacker? Rejected frames, points and a result you have not opened or saved are lost."),
+            [Action("close", self.tr("Close"), "risky")], cancel_label=self.tr("Keep Working")) == "close"
+
     def reject(self):
         # QDialog.reject() skips closeEvent (Qt >= 6.3): go through close()
         self.close()
@@ -3854,7 +3866,9 @@ class PlanetaryStacker(QDialog):
                 self.reader.close()
             except Exception:
                 pass
-        super().closeEvent(ev)
+        # not super(): QDialog's goes back through reject(), and with that calling
+        # close() the window then refused Esc and close()
+        ev.accept()
 
     def _sync_zoom_mode(self):
         self.zoom_bar._fit_mode = self.canvas.is_fit()

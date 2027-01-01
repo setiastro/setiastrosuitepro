@@ -156,7 +156,7 @@ Past 200&nbsp;% the view shows real pixels, not an interpolated blur.
 <b>&larr;</b> / <b>&rarr;</b>, <b>PgUp</b> / <b>PgDn</b> &mdash; previous / next frame.<br>
 <b>Home</b> / <b>End</b> &mdash; first / last frame.<br>
 <b>Space</b> &mdash; play / pause.<br>
-<b>Esc</b> &mdash; cancel Draw ROI or Draw Anchor (it never closes the window).<br>
+<b>Esc</b> &mdash; cancel Draw ROI or Draw Anchor; otherwise close the window (it asks first when a video is open).<br>
 <b>Shift+drag</b> &mdash; draw the ROI. <b>Ctrl+Shift+drag</b> (on a Mac <b>&#8963;&#8679;-drag</b> or <b>&#8984;&#8679;-drag</b>), or <b>Shift + right-drag</b> &mdash; draw the surface anchor.
 </div>
 <p><b>Zoom to ROI</b> zooms the view onto the ROI box. The view is drawn with the Display settings (&sect;12); they never change what is tracked or stacked.</p>
@@ -307,7 +307,7 @@ Past 200&nbsp;% the view shows real pixels, not an interpolated blur.
   <li><b>Batch Stack&hellip;</b> opens the <b>Batch Planetary Stacker</b> with the settings in this window (tracking, ROI, anchor, debayer, Keep %, corrections, alignment points, drizzle drop size, planet rotation; the derotation disk is fitted to each file's own reference). The clip open here is added to its list. The batch window is separate: it keeps running if you close this one.</li>
   <li><b>Reset</b> (lower right) puts every setting back to its default. It leaves the clip's own state alone: the frame, the trim range, the ROI and anchor, the display and the flat.</li>
   <li>Settings are remembered between sessions. Opening another clip resets the ROI to the whole frame and clears the analysis, rejections, result, hand-set disk and anchor.</li>
-  <li><b>Esc</b> doesn't close the window (a run, rejections and points would be lost); it cancels a Draw tool. Closing while a run is going asks first; the run then ends on its own in the background and nothing is opened from it.</li>
+  <li><b>Esc</b> cancels a Draw tool. With none active it closes the window, and asks first when a video is open, because rejections, points and an unsaved result would be lost. Closing while a run is going asks first; the run then ends on its own in the background and nothing is opened from it.</li>
 </ul>
 
 <h2 id="s14">14. Technical details</h2>

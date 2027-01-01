@@ -103,6 +103,7 @@ _DOC_TITLES: dict[str, str] = {
     "unwarp": QT_TRANSLATE_NOOP("HelpSupport", "Astrometric Unwarp"),
     "plate_solver": QT_TRANSLATE_NOOP("HelpSupport", "Plate Solver"),
     "lunar_solver": QT_TRANSLATE_NOOP("HelpSupport", "Lunar Solver"),
+    "planet_maps": QT_TRANSLATE_NOOP("HelpSupport", "Planetary Ephemeris and Maps"),
     "star_alignment": QT_TRANSLATE_NOOP("HelpSupport", "Stellar Alignment"),
     "star_registration": QT_TRANSLATE_NOOP("HelpSupport", "Star Registration"),
     "mosaic_master": QT_TRANSLATE_NOOP("HelpSupport", "Mosaic Master"),

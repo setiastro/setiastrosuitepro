@@ -32,7 +32,7 @@ from setiastro.saspro.resources import (
     pixelmath_path, histogram_path, mosaic_path, rescale_path, staralign_path,
     platesolve_path, psf_path, supernova_path, starregistration_path, csv_icon_path, collage_path,
     stacking_path, pedestal_icon_path, starspike_path, astrospike_path, dithericon_path,gaia_path,surfacemosaic_path,
-    lunarsolver_path,
+    lunarsolver_path, planetmaps_path,
     signature_icon_path, livestacking_path, quickstack_path, convoicon_path, spcc_icon_path, atlas_path,flythrough_path, unwarp_path,
     exoicon_path, peeker_icon, dse_icon_path, isophote_path, statstretch_path,resizecanvas_path,nbextract_icon,
     starstretch_path, curves_path, disk_path, uhs_path, blink_path, imagecompare_path, ppp_path, narrowbandnormalization_path,
@@ -370,6 +370,7 @@ class ToolbarMixin:
         tb_star.addAction(self.act_plate_solve)
         tb_star.addAction(self.act_unwarp)
         tb_star.addAction(self.act_lunar_solver)
+        tb_star.addAction(self.act_planet_maps)
         tb_star.addAction(self.act_supernova_hunter)
         tb_star.addAction(self.act_exo_detector)
         tb_star.addAction(self.act_isophote)
@@ -2226,6 +2227,11 @@ class ToolbarMixin:
         self.act_lunar_solver.setStatusTip(self.tr("Find where a lunar image sits on the Moon and label its features"))
         self.act_lunar_solver.triggered.connect(self._open_lunar_solver)
 
+        self.act_planet_maps = QAction(QIcon(planetmaps_path), self.tr("Planetary Ephemeris and Maps..."), self)
+        self.act_planet_maps.setIconVisibleInMenu(True)
+        self.act_planet_maps.setStatusTip(self.tr("Central meridians and events of the planets; derotate, map and measure planet images"))
+        self.act_planet_maps.triggered.connect(self._open_planet_maps)
+
         self.act_star_align = QAction(QIcon(staralign_path), self.tr("Stellar Alignment..."), self)
         self.act_star_align.setIconVisibleInMenu(True)
         self.act_star_align.setStatusTip(self.tr("Align images via astroalign / triangles"))
@@ -2560,6 +2566,7 @@ class ToolbarMixin:
         reg("cosmetic_correction", self.act_cosmetic_correction)
         reg("unwarp", self.act_unwarp)
         reg("lunar_solver", self.act_lunar_solver)
+        reg("planet_maps", self.act_planet_maps)
         reg("magnitude_tool", self.act_magnitude)
         reg("snr_tool", self.act_snr)
         # Its object name was its id already; registered, Essentials and

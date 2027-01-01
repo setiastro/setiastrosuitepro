@@ -5449,6 +5449,14 @@ Close some images and try again.</source>
       <source>Make the zip and the .sri file that let other people install and update your script</source>
       <translation>إنشاء ملف zip وملف .sri اللذين يتيحان للآخرين تثبيت نصك البرمجي وتحديثه</translation>
     </message>
+    <message>
+      <source>Planetary Ephemeris and Maps...</source>
+      <translation>Planetary Ephemeris and Maps...</translation>
+    </message>
+    <message>
+      <source>Central meridians and events of the planets; derotate, map and measure planet images</source>
+      <translation>خطوط الزوال المركزية وأحداث الكواكب؛ إلغاء دوران صور الكواكب ورسم خرائطها وقياسها</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -59672,6 +59680,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Publishing Scripts (.sri Files)</source>
       <translation>نشر النصوص البرمجية (ملفات .sri)</translation>
     </message>
+    <message>
+      <source>Planetary Ephemeris and Maps</source>
+      <translation>Planetary Ephemeris and Maps</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -66673,6 +66685,32 @@ when it is finished.</source>
     <message>
       <source>Tones: matched with a curve, because the panels are already stretched</source>
       <translation>الدرجات: طوبقت بمنحنى، لأن اللوحات ممددة بالفعل</translation>
+    </message>
+    <message>
+      <source>Skip Plate Solve</source>
+      <translation>تخطي حل اللوحة</translation>
+    </message>
+    <message>
+      <source>Keep the finished mosaic with the plate solution it was
+built from, without solving it again (Esc).</source>
+      <translation>الاحتفاظ بالفسيفساء المكتملة مع حل اللوحة الذي أُنشئت به،
+دون حلها مرة أخرى (Esc).</translation>
+    </message>
+    <message>
+      <source>The mosaic is still being built. Closing this window stops the build.</source>
+      <translation>لا تزال الفسيفساء قيد الإنشاء. إغلاق هذه النافذة يوقف الإنشاء.</translation>
+    </message>
+    <message>
+      <source>Keep Building</source>
+      <translation>متابعة الإنشاء</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>إيقاف وإغلاق</translation>
+    </message>
+    <message>
+      <source>Nothing is kept from the unfinished mosaic.</source>
+      <translation>لا يُحتفظ بأي شيء من الفسيفساء غير المكتملة.</translation>
     </message>
   </context>
   <context>
@@ -109676,6 +109714,14 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
       <source>Run Stack first: Result shows the stack.</source>
       <translation>شغّل «تكديس» أولاً: تعرض «النتيجة» التكديس.</translation>
     </message>
+    <message>
+      <source>Close the Planetary Stacker? Rejected frames, points and a result you have not opened or saved are lost.</source>
+      <translation>هل تريد إغلاق Planetary Stacker؟ ستُفقد الإطارات المرفوضة والنقاط وأي نتيجة لم تفتحها أو تحفظها.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>إغلاق</translation>
+    </message>
   </context>
   <context>
     <name>SmartNamingDialog</name>
@@ -113081,6 +113127,1640 @@ With the id {2}, SASpro takes it for a different script, and people who have it 
       <translation>لهذا النص البرمجي معرّف حزمة بالفعل: {0} (الإصدار {1}).
 
 مع المعرّف {2} يعدّه SASpro نصًا برمجيًا مختلفًا، ولن يُعرض هذا الإصدار على من لديهم هذا النص.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlanetMaps</name>
+    <message>
+      <source>Add Open Images…</source>
+      <translation>إضافة الصور المفتوحة…</translation>
+    </message>
+    <message>
+      <source>Choose from the images open in SetiAstro Suite Pro</source>
+      <translation>الاختيار من الصور المفتوحة في SetiAstro Suite Pro</translation>
+    </message>
+    <message>
+      <source>Add Files…</source>
+      <translation>إضافة ملفات…</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>المرشح</translation>
+    </message>
+    <message>
+      <source>Image</source>
+      <translation>الصورة</translation>
+    </message>
+    <message>
+      <source>Outline</source>
+      <translation>الحد الخارجي</translation>
+    </message>
+    <message>
+      <source>Time (UTC)</source>
+      <translation>الوقت (UTC)</translation>
+    </message>
+    <message>
+      <source>Finished images of one planet. Untick an image to leave it out of derotation, maps and movies.</source>
+      <translation>صور نهائية لكوكب واحد. ألغِ تحديد صورة لاستبعادها من إلغاء الدوران والخرائط والفيديو.</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>إزالة</translation>
+    </message>
+    <message>
+      <source>Find All Outlines</source>
+      <translation>إيجاد كل الحدود</translation>
+    </message>
+    <message>
+      <source>Find the planet in every image again, except where you placed the outline by hand</source>
+      <translation>البحث عن الكوكب مجددًا في كل الصور، ما عدا الصور التي وضعت فيها الحد الخارجي يدويًا</translation>
+    </message>
+    <message>
+      <source>All from the same camera and telescope</source>
+      <translation>كلها من الكاميرا والتلسكوب نفسيهما</translation>
+    </message>
+    <message>
+      <source>The images share one scale and one orientation, so they can check each other. Turning or mirroring one image then turns or mirrors them all. Turn it off for images from different setups.</source>
+      <translation>للصور مقياس واحد واتجاه واحد، لذا يمكن التحقق من كل منها بالأخرى. وعندئذٍ فإن تدوير صورة واحدة أو عكسها يطبَّق على الصور كلها. أوقف هذا الخيار للصور الملتقطة بمعدات مختلفة.</translation>
+    </message>
+    <message>
+      <source>Selected image</source>
+      <translation>الصورة المحددة</translation>
+    </message>
+    <message>
+      <source>When it was taken, in UTC: the middle of the capture. Jupiter turns 0.6° a minute, so a minute matters.</source>
+      <translation>وقت التقاط الصورة بتوقيت UTC: منتصف الالتقاط. يدور المشتري 0.6° في الدقيقة، لذا فإن الدقيقة الواحدة مهمة.</translation>
+    </message>
+    <message>
+      <source>Time (UTC):</source>
+      <translation>الوقت (UTC):</translation>
+    </message>
+    <message>
+      <source>The filter of a mono image. R, G and B images become one colour picture when derotated.</source>
+      <translation>مرشح الصورة الأحادية. تصبح صور R وG وB صورة ملونة واحدة عند إلغاء الدوران.</translation>
+    </message>
+    <message>
+      <source>Filter:</source>
+      <translation>المرشح:</translation>
+    </message>
+    <message>
+      <source>Mirror image of the sky</source>
+      <translation>صورة معكوسة للسماء</translation>
+    </message>
+    <message>
+      <source>Tick it when the image was taken through an odd number of mirrors (a star diagonal, for example) and never flipped. Mars is checked for you.</source>
+      <translation>حدّد هذا الخيار إذا التُقطت الصورة عبر عدد فردي من المرايا (مرآة قطرية مثلًا) ولم تُقلب بعد ذلك. يُتحقق من المريخ تلقائيًا.</translation>
+    </message>
+    <message>
+      <source>Find Outline</source>
+      <translation>إيجاد الحد الخارجي</translation>
+    </message>
+    <message>
+      <source>Turn North Around</source>
+      <translation>تبديل الشمال والجنوب</translation>
+    </message>
+    <message>
+      <source>Swap the north and south ends. One image of Jupiter or Saturn can look the same both ways; two images half an hour apart settle it.</source>
+      <translation>تبديل طرفي الشمال والجنوب. قد تبدو صورة واحدة للمشتري أو زحل متماثلة في الوضعين؛ وصورتان يفصل بينهما نصف ساعة تحسمان الأمر.</translation>
+    </message>
+    <message>
+      <source>Half the planet's width along its equator</source>
+      <translation>نصف عرض الكوكب على امتداد خط استوائه</translation>
+    </message>
+    <message>
+      <source>Direction of the planet's north pole, clockwise from up</source>
+      <translation>اتجاه القطب الشمالي للكوكب، مع عقارب الساعة بدءًا من الأعلى</translation>
+    </message>
+    <message>
+      <source>Centre, across:</source>
+      <translation>المركز، أفقيًا:</translation>
+    </message>
+    <message>
+      <source>Centre, down:</source>
+      <translation>المركز، رأسيًا:</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>نصف القطر:</translation>
+    </message>
+    <message>
+      <source>North:</source>
+      <translation>الشمال:</translation>
+    </message>
+    <message>
+      <source>North From the Sky</source>
+      <translation>الشمال من السماء</translation>
+    </message>
+    <message>
+      <source>For an image with the sky's north up: sets the planet's north from the ephemeris</source>
+      <translation>لصورة يكون فيها شمال السماء في الأعلى: يضبط شمال الكوكب من التقويم الفلكي</translation>
+    </message>
+    <message>
+      <source>By hand: drag the disk to move the outline, the dot on its edge to resize it, and the dot beyond the north pole to turn it.</source>
+      <translation>يدويًا: اسحب القرص لتحريك الحد الخارجي، والنقطة التي على حافته لتغيير حجمه، والنقطة التي وراء القطب الشمالي لتدويره.</translation>
+    </message>
+    <message>
+      <source>Add finished images of a planet: open images, files, or drag an image's tab here. Each needs the time it was taken.</source>
+      <translation>أضف صورًا نهائية لكوكب: صورًا مفتوحة أو ملفات، أو اسحب تبويب صورة إلى هنا. تحتاج كل صورة إلى وقت التقاطها.</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag beside the planet: pan. Double-click: fit.</source>
+      <translation>العجلة: تكبير. السحب بجانب الكوكب: تحريك. النقر المزدوج: ملاءمة.</translation>
+    </message>
+    <message>
+      <source>Show outline</source>
+      <translation>إظهار الحد الخارجي</translation>
+    </message>
+    <message>
+      <source>No images are open. Use Add Files, or open them first.</source>
+      <translation>لا توجد صور مفتوحة. استخدم «إضافة ملفات» أو افتح الصور أولًا.</translation>
+    </message>
+    <message>
+      <source>Add Open Images</source>
+      <translation>إضافة الصور المفتوحة</translation>
+    </message>
+    <message>
+      <source>Images to add:</source>
+      <translation>الصور المراد إضافتها:</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>إضافة</translation>
+    </message>
+    <message>
+      <source>Add planet images</source>
+      <translation>إضافة صور الكوكب</translation>
+    </message>
+    <message>
+      <source>Images ({0})</source>
+      <translation>الصور ({0})</translation>
+    </message>
+    <message>
+      <source>Opening images…</source>
+      <translation>جارٍ فتح الصور…</translation>
+    </message>
+    <message>
+      <source>Could not open: {0}</source>
+      <translation>تعذر الفتح: {0}</translation>
+    </message>
+    <message>
+      <source>Enter the time each image was taken, then find the outlines.</source>
+      <translation>أدخل وقت التقاط كل صورة، ثم أوجد الحدود الخارجية.</translation>
+    </message>
+    <message>
+      <source>no time</source>
+      <translation>بلا وقت</translation>
+    </message>
+    <message>
+      <source>by hand</source>
+      <translation>يدوي</translation>
+    </message>
+    <message>
+      <source>found</source>
+      <translation>موجود</translation>
+    </message>
+    <message>
+      <source>not found</source>
+      <translation>غير موجود</translation>
+    </message>
+    <message>
+      <source>Entered by you</source>
+      <translation>أدخلته أنت</translation>
+    </message>
+    <message>
+      <source>Fitting outlines…</source>
+      <translation>جارٍ ملاءمة الحدود الخارجية…</translation>
+    </message>
+    <message>
+      <source>Finding the planet…</source>
+      <translation>جارٍ البحث عن الكوكب…</translation>
+    </message>
+    <message>
+      <source>Outlines found: {0} of {1}.</source>
+      <translation>الحدود الخارجية التي عُثر عليها: {0} من {1}.</translation>
+    </message>
+    <message>
+      <source>North was set by matching the surface with a map of Mars.</source>
+      <translation>ضُبط الشمال بمطابقة السطح مع خريطة للمريخ.</translation>
+    </message>
+    <message>
+      <source>The image is a mirror image of the sky.</source>
+      <translation>الصورة معكوسة بالنسبة إلى السماء.</translation>
+    </message>
+    <message>
+      <source>North was set from the ephemeris, for an image with the sky's north up. Check it.</source>
+      <translation>ضُبط الشمال من التقويم الفلكي، لصورة يكون فيها شمال السماء في الأعلى. تحقق منه.</translation>
+    </message>
+    <message>
+      <source>The planet turns the right way in these images with north where it is marked now.</source>
+      <translation>يدور الكوكب في الاتجاه الصحيح في هذه الصور مع الشمال المحدد حاليًا.</translation>
+    </message>
+    <message>
+      <source>One image can't tell north from south. If they are swapped, press Turn North Around.</source>
+      <translation>لا يمكن تمييز الشمال من الجنوب بصورة واحدة. إذا كانا متبادلين، فاضغط «تبديل الشمال والجنوب».</translation>
+    </message>
+    <message>
+      <source>The outline alone hardly shows where north is on this planet. Check it, or use North From the Sky.</source>
+      <translation>الحد الخارجي وحده لا يكاد يبيّن موضع الشمال على هذا الكوكب. تحقق منه، أو استخدم «الشمال من السماء».</translation>
+    </message>
+    <message>
+      <source>Turn every image to</source>
+      <translation>تدوير كل الصور إلى</translation>
+    </message>
+    <message>
+      <source>The first image</source>
+      <translation>الصورة الأولى</translation>
+    </message>
+    <message>
+      <source>The middle of the set</source>
+      <translation>منتصف المجموعة</translation>
+    </message>
+    <message>
+      <source>Another time</source>
+      <translation>وقت آخر</translation>
+    </message>
+    <message>
+      <source>The last image</source>
+      <translation>الصورة الأخيرة</translation>
+    </message>
+    <message>
+      <source>How the planet is turned. The clouds of Jupiter and Saturn move faster near the equator, so each latitude is turned at its own rate unless you choose a system.</source>
+      <translation>كيفية تدوير الكوكب. تتحرك غيوم المشتري وزحل أسرع قرب خط الاستواء، لذا يُدار كل خط عرض بمعدله الخاص ما لم تختر نظامًا.</translation>
+    </message>
+    <message>
+      <source>Rotation:</source>
+      <translation>الدوران:</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>النتيجة</translation>
+    </message>
+    <message>
+      <source>Colour from R, G and B when all three are there</source>
+      <translation>صورة ملونة من R وG وB عند توفر الثلاث</translation>
+    </message>
+    <message>
+      <source>Everything into one mono image</source>
+      <translation>كل الصور في صورة أحادية واحدة</translation>
+    </message>
+    <message>
+      <source>One image for each filter</source>
+      <translation>صورة واحدة لكل مرشح</translation>
+    </message>
+    <message>
+      <source>With an L image as well, it gives the colour picture its brightness</source>
+      <translation>إذا توفرت صورة L أيضًا، فإنها تعطي الصورة الملونة سطوعها</translation>
+    </message>
+    <message>
+      <source>Planet's north up</source>
+      <translation>شمال الكوكب في الأعلى</translation>
+    </message>
+    <message>
+      <source>Undo a mirror image</source>
+      <translation>تصحيح الصورة المعكوسة</translation>
+    </message>
+    <message>
+      <source>Derotate</source>
+      <translation>إلغاء الدوران</translation>
+    </message>
+    <message>
+      <source>Create Image</source>
+      <translation>إنشاء صورة</translation>
+    </message>
+    <message>
+      <source>Open the result as a new image, with its time in the name and the header</source>
+      <translation>فتح النتيجة كصورة جديدة، مع كتابة وقتها في الاسم والترويسة</translation>
+    </message>
+    <message>
+      <source>Rotation movie</source>
+      <translation>فيديو الدوران</translation>
+    </message>
+    <message>
+      <source>Fill in between the images</source>
+      <translation>ملء الفواصل بين الصور</translation>
+    </message>
+    <message>
+      <source>Every frame is made from the two images around it, each turned to that moment, so the planet turns evenly. Off: the recorded images one after another.</source>
+      <translation>يُصنع كل إطار من الصورتين المحيطتين به بعد تدوير كل منهما إلى تلك اللحظة، فيدور الكوكب بانتظام. عند الإيقاف: الصور المسجلة واحدة تلو الأخرى.</translation>
+    </message>
+    <message>
+      <source>Frames:</source>
+      <translation>الإطارات:</translation>
+    </message>
+    <message>
+      <source>Frames per second:</source>
+      <translation>الإطارات في الثانية:</translation>
+    </message>
+    <message>
+      <source>Forward and back</source>
+      <translation>ذهابًا وإيابًا</translation>
+    </message>
+    <message>
+      <source>Write the time in the corner</source>
+      <translation>كتابة الوقت في الزاوية</translation>
+    </message>
+    <message>
+      <source>Save Movie…</source>
+      <translation>حفظ الفيديو…</translation>
+    </message>
+    <message>
+      <source>The derotated image appears here.</source>
+      <translation>تظهر هنا الصورة بعد إلغاء الدوران.</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. Two or more images of the same planet can be turned to one moment and combined.</source>
+      <translation>أضف الصور أولًا في تبويب «الصور». يمكن تدوير صورتين أو أكثر للكوكب نفسه إلى لحظة واحدة ودمجها.</translation>
+    </message>
+    <message>
+      <source>{0} hours</source>
+      <translation>{0} س</translation>
+    </message>
+    <message>
+      <source>{0} minutes</source>
+      <translation>{0} د</translation>
+    </message>
+    <message>
+      <source>{0} days</source>
+      <translation>{0} يوم</translation>
+    </message>
+    <message>
+      <source>{0} images over {1}; the planet turned {2}° between the first and the last.</source>
+      <translation>عدد الصور: {0} خلال {1}؛ دار الكوكب {2}° بين الأولى والأخيرة.</translation>
+    </message>
+    <message>
+      <source>One image. Add more of the same planet to combine them.</source>
+      <translation>صورة واحدة. أضف صورًا أخرى للكوكب نفسه لدمجها.</translation>
+    </message>
+    <message>
+      <source>Settings changed. Press Derotate to update.</source>
+      <translation>تغيرت الإعدادات. اضغط «إلغاء الدوران» للتحديث.</translation>
+    </message>
+    <message>
+      <source>{0}, images: {1}</source>
+      <translation>{0}، عدد الصور: {1}</translation>
+    </message>
+    <message>
+      <source>Turned to {0} UTC.</source>
+      <translation>تم التدوير إلى {0} UTC.</translation>
+    </message>
+    <message>
+      <source>Derotating…</source>
+      <translation>جارٍ إلغاء الدوران…</translation>
+    </message>
+    <message>
+      <source>Derotated image</source>
+      <translation>صورة ملغاة الدوران</translation>
+    </message>
+    <message>
+      <source>New images opened: {0}</source>
+      <translation>الصور الجديدة المفتوحة: {0}</translation>
+    </message>
+    <message>
+      <source>A movie needs two images taken at different times.</source>
+      <translation>يحتاج الفيديو إلى صورتين التُقطتا في وقتين مختلفين.</translation>
+    </message>
+    <message>
+      <source>Save Movie</source>
+      <translation>حفظ الفيديو</translation>
+    </message>
+    <message>
+      <source>GIF animation (*.gif)</source>
+      <translation>رسوم GIF متحركة (*.gif)</translation>
+    </message>
+    <message>
+      <source>MP4 movie (*.mp4)</source>
+      <translation>فيديو MP4 (*.mp4)</translation>
+    </message>
+    <message>
+      <source>Making the movie…</source>
+      <translation>جارٍ إنشاء الفيديو…</translation>
+    </message>
+    <message>
+      <source>Movie saved: {0}</source>
+      <translation>حُفظ الفيديو: {0}</translation>
+    </message>
+    <message>
+      <source>No video encoder works on this computer. Save a GIF instead.</source>
+      <translation>لا يعمل أي مرمّز فيديو على هذا الحاسوب. احفظ ملف GIF بدلًا من ذلك.</translation>
+    </message>
+    <message>
+      <source>Map</source>
+      <translation>الخريطة</translation>
+    </message>
+    <message>
+      <source>Cylindrical (even degrees)</source>
+      <translation>أسطواني (درجات متساوية)</translation>
+    </message>
+    <message>
+      <source>Mercator</source>
+      <translation>مركاتور</translation>
+    </message>
+    <message>
+      <source>Mollweide (equal area)</source>
+      <translation>مولفايده (متساوي المساحة)</translation>
+    </message>
+    <message>
+      <source>Sinusoidal (equal area)</source>
+      <translation>جيبي (متساوي المساحة)</translation>
+    </message>
+    <message>
+      <source>Globe, seen from far away</source>
+      <translation>كرة، كما تُرى من بعيد</translation>
+    </message>
+    <message>
+      <source>Hammer (equal area)</source>
+      <translation>هامر (متساوي المساحة)</translation>
+    </message>
+    <message>
+      <source>North pole</source>
+      <translation>القطب الشمالي</translation>
+    </message>
+    <message>
+      <source>South pole</source>
+      <translation>القطب الجنوبي</translation>
+    </message>
+    <message>
+      <source>Projection:</source>
+      <translation>الإسقاط:</translation>
+    </message>
+    <message>
+      <source>Longitudes:</source>
+      <translation>خطوط الطول:</translation>
+    </message>
+    <message>
+      <source>The longitude in the middle of the map</source>
+      <translation>خط الطول في وسط الخريطة</translation>
+    </message>
+    <message>
+      <source>Middle of Images</source>
+      <translation>وسط الصور</translation>
+    </message>
+    <message>
+      <source>Put the longitude the images show best in the middle</source>
+      <translation>وضع خط الطول الأوضح في الصور في الوسط</translation>
+    </message>
+    <message>
+      <source>Centre:</source>
+      <translation>المركز:</translation>
+    </message>
+    <message>
+      <source>The latitude in the middle of the globe</source>
+      <translation>خط العرض في وسط الكرة</translation>
+    </message>
+    <message>
+      <source>Centre latitude:</source>
+      <translation>خط عرض المركز:</translation>
+    </message>
+    <message>
+      <source>The latitude at the edge of a polar map</source>
+      <translation>خط العرض عند حافة الخريطة القطبية</translation>
+    </message>
+    <message>
+      <source>Edge latitude:</source>
+      <translation>خط عرض الحافة:</translation>
+    </message>
+    <message>
+      <source>Planetographic</source>
+      <translation>كوكبوغرافية</translation>
+    </message>
+    <message>
+      <source>Planetocentric</source>
+      <translation>مركزية كوكبية</translation>
+    </message>
+    <message>
+      <source>Planetographic latitudes are the ones observers use. Planetocentric latitudes are angles at the centre of the planet; on Jupiter they are up to 4° smaller.</source>
+      <translation>خطوط العرض الكوكبوغرافية هي التي يستخدمها الراصدون. أما خطوط العرض المركزية الكوكبية فهي زوايا عند مركز الكوكب؛ وهي على المشتري أصغر بما يصل إلى 4°.</translation>
+    </message>
+    <message>
+      <source>Latitudes:</source>
+      <translation>خطوط العرض:</translation>
+    </message>
+    <message>
+      <source>North up</source>
+      <translation>الشمال في الأعلى</translation>
+    </message>
+    <message>
+      <source>South up</source>
+      <translation>الجنوب في الأعلى</translation>
+    </message>
+    <message>
+      <source>Orientation:</source>
+      <translation>الاتجاه:</translation>
+    </message>
+    <message>
+      <source>Width:</source>
+      <translation>العرض:</translation>
+    </message>
+    <message>
+      <source>From the images</source>
+      <translation>من الصور</translation>
+    </message>
+    <message>
+      <source>Follow the clouds</source>
+      <translation>تتبع الغيوم</translation>
+    </message>
+    <message>
+      <source>Images from different times join up at every latitude: each one is placed where its clouds were at the middle of the set. Off: everything turns with the longitude system of the map.</source>
+      <translation>تتصل الصور الملتقطة في أوقات مختلفة عند كل خط عرض: توضع كل صورة حيث كانت غيومها في منتصف المجموعة. عند الإيقاف: يدور كل شيء مع نظام خطوط الطول للخريطة.</translation>
+    </message>
+    <message>
+      <source>Remove the darkening toward the edge</source>
+      <translation>إزالة الإعتام نحو الحافة</translation>
+    </message>
+    <message>
+      <source>Make Map</source>
+      <translation>إنشاء الخريطة</translation>
+    </message>
+    <message>
+      <source>Open the map as a new image, without the grid</source>
+      <translation>فتح الخريطة كصورة جديدة، بدون الشبكة</translation>
+    </message>
+    <message>
+      <source>Save Figure…</source>
+      <translation>حفظ الشكل…</translation>
+    </message>
+    <message>
+      <source>The map with its grid and labels on a white page, as PNG, PDF or SVG</source>
+      <translation>الخريطة مع شبكتها وتسمياتها على صفحة بيضاء، بصيغة PNG أو PDF أو SVG</translation>
+    </message>
+    <message>
+      <source>The map appears here.</source>
+      <translation>تظهر الخريطة هنا.</translation>
+    </message>
+    <message>
+      <source>Grid</source>
+      <translation>الشبكة</translation>
+    </message>
+    <message>
+      <source>Follow the sunspots</source>
+      <translation>تتبع البقع الشمسية</translation>
+    </message>
+    <message>
+      <source>Images in the map: {0}. Each one counts most where the planet faced it.</source>
+      <translation>الصور في الخريطة: {0}. يكون وزن كل صورة أكبر حيث كان الكوكب مواجهًا لنا.</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. One is enough for a map of the side it shows; images from other hours fill in the rest.</source>
+      <translation>أضف الصور أولًا في تبويب «الصور». تكفي صورة واحدة لخريطة الجانب الذي تُظهره؛ والصور الملتقطة في ساعات أخرى تملأ الباقي.</translation>
+    </message>
+    <message>
+      <source>Map made. Images used: {0} ({1}).</source>
+      <translation>أُنشئت الخريطة. الصور المستخدمة: {0} ({1}).</translation>
+    </message>
+    <message>
+      <source>Drawing the map…</source>
+      <translation>جارٍ رسم الخريطة…</translation>
+    </message>
+    <message>
+      <source>Longitude {0}   Latitude {1}</source>
+      <translation>خط الطول {0}   خط العرض {1}</translation>
+    </message>
+    <message>
+      <source>Save Figure</source>
+      <translation>حفظ الشكل</translation>
+    </message>
+    <message>
+      <source>Could not save the figure: {0}</source>
+      <translation>تعذر حفظ الشكل: {0}</translation>
+    </message>
+    <message>
+      <source>Figure saved: {0}</source>
+      <translation>حُفظ الشكل: {0}</translation>
+    </message>
+    <message>
+      <source>Image:</source>
+      <translation>الصورة:</translation>
+    </message>
+    <message>
+      <source>The longitude system of the list and of the drift</source>
+      <translation>نظام خطوط الطول للقائمة والانجراف</translation>
+    </message>
+    <message>
+      <source>Measure</source>
+      <translation>القياس</translation>
+    </message>
+    <message>
+      <source>Click a feature in the picture. Shift+drag across it for its size.</source>
+      <translation>انقر مَعلمًا في الصورة. اسحب عبره مع الضغط على Shift لقياس حجمه.</translation>
+    </message>
+    <message>
+      <source>Use the same name on every night: the drift is worked out from all measurements of one name</source>
+      <translation>استخدم الاسم نفسه كل ليلة: يُحسب الانجراف من كل القياسات التي تحمل الاسم نفسه</translation>
+    </message>
+    <message>
+      <source>Name of the feature</source>
+      <translation>اسم المَعلم</translation>
+    </message>
+    <message>
+      <source>Feature:</source>
+      <translation>المَعلم:</translation>
+    </message>
+    <message>
+      <source>Add to List</source>
+      <translation>إضافة إلى القائمة</translation>
+    </message>
+    <message>
+      <source>Feature</source>
+      <translation>المَعلم</translation>
+    </message>
+    <message>
+      <source>Latitude</source>
+      <translation>خط العرض</translation>
+    </message>
+    <message>
+      <source>Length</source>
+      <translation>الامتداد</translation>
+    </message>
+    <message>
+      <source>Longitude</source>
+      <translation>خط الطول</translation>
+    </message>
+    <message>
+      <source>All your measurements of this planet. They are kept between sessions.</source>
+      <translation>كل قياساتك لهذا الكوكب. تبقى محفوظة بين الجلسات.</translation>
+    </message>
+    <message>
+      <source>Delete</source>
+      <translation>حذف</translation>
+    </message>
+    <message>
+      <source>Save CSV…</source>
+      <translation>حفظ CSV…</translation>
+    </message>
+    <message>
+      <source>When to See It</source>
+      <translation>متى يُرى</translation>
+    </message>
+    <message>
+      <source>Look up when this feature is in the middle of the disk, using its measured drift</source>
+      <translation>معرفة متى يكون هذا المَعلم في وسط القرص، باستخدام انجرافه المقاس</translation>
+    </message>
+    <message>
+      <source>Report</source>
+      <translation>التقرير</translation>
+    </message>
+    <message>
+      <source>Conditions:</source>
+      <translation>ظروف الرصد:</translation>
+    </message>
+    <message>
+      <source>Equipment:</source>
+      <translation>المعدات:</translation>
+    </message>
+    <message>
+      <source>Observer:</source>
+      <translation>الراصد:</translation>
+    </message>
+    <message>
+      <source>Notes:</source>
+      <translation>ملاحظات:</translation>
+    </message>
+    <message>
+      <source>Seeing and transparency</source>
+      <translation>الرؤية الجوية والشفافية</translation>
+    </message>
+    <message>
+      <source>Include the site's coordinates</source>
+      <translation>تضمين إحداثيات الموقع</translation>
+    </message>
+    <message>
+      <source>Off by default: a shared report would show where you observe from</source>
+      <translation>متوقف افتراضيًا: لأن مشاركة التقرير ستكشف المكان الذي ترصد منه</translation>
+    </message>
+    <message>
+      <source>The report holds the ephemeris for the night, the derotated image, the map if you made one, your measurements, drift charts and the brightness profile.</source>
+      <translation>يحتوي التقرير على التقويم الفلكي لتلك الليلة، والصورة بعد إلغاء الدوران، والخريطة إن أنشأتها، وقياساتك، ومخططات الانجراف، ومنحنى السطوع.</translation>
+    </message>
+    <message>
+      <source>Save Report…</source>
+      <translation>حفظ التقرير…</translation>
+    </message>
+    <message>
+      <source>As PDF, or as one HTML file with the pictures inside</source>
+      <translation>بصيغة PDF، أو كملف HTML واحد يتضمن الصور</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first.</source>
+      <translation>أضف الصور أولًا في تبويب «الصور».</translation>
+    </message>
+    <message>
+      <source>Click: measure a position. Shift+drag: measure a length. Wheel: zoom. Drag: pan.</source>
+      <translation>النقر: قياس موضع. Shift+سحب: قياس امتداد. العجلة: تكبير. السحب: تحريك.</translation>
+    </message>
+    <message>
+      <source>Show measured features</source>
+      <translation>إظهار المعالم المقاسة</translation>
+    </message>
+    <message>
+      <source>Picture</source>
+      <translation>الصورة</translation>
+    </message>
+    <message>
+      <source>Brightness by Latitude</source>
+      <translation>السطوع حسب خط العرض</translation>
+    </message>
+    <message>
+      <source>Drift</source>
+      <translation>الانجراف</translation>
+    </message>
+    <message>
+      <source>Great Red Spot</source>
+      <translation>البقعة الحمراء العظيمة</translation>
+    </message>
+    <message>
+      <source>{0} km</source>
+      <translation>{0} كم</translation>
+    </message>
+    <message>
+      <source>{0}: drift {1}° in 30 days, one turn in {2}, from {3} measurements over {4} days.</source>
+      <translation>{0}: الانجراف {1}° في 30 يومًا، ودورة واحدة في {2}؛ عدد القياسات: {3} خلال {4} يوم.</translation>
+    </message>
+    <message>
+      <source>{0}: measure it again on another night to get its drift.</source>
+      <translation>{0}: قِسه مرة أخرى في ليلة ثانية للحصول على انجرافه.</translation>
+    </message>
+    <message>
+      <source>One pixel is {0}° of longitude and {1}° of latitude here.</source>
+      <translation>البكسل الواحد هنا يساوي {0}° من خط الطول و{1}° من خط العرض.</translation>
+    </message>
+    <message>
+      <source>Length {0} km, {1}° in longitude, {2}° in latitude</source>
+      <translation>الامتداد {0} كم، {1}° في خط الطول، {2}° في خط العرض</translation>
+    </message>
+    <message>
+      <source>Could not save the measurement: {0}</source>
+      <translation>تعذر حفظ القياس: {0}</translation>
+    </message>
+    <message>
+      <source>Select the measurements to delete in the list first.</source>
+      <translation>حدّد أولًا في القائمة القياسات المراد حذفها.</translation>
+    </message>
+    <message>
+      <source>Delete the selected measurements ({0})?</source>
+      <translation>حذف القياسات المحددة ({0})؟</translation>
+    </message>
+    <message>
+      <source>Save CSV</source>
+      <translation>حفظ CSV</translation>
+    </message>
+    <message>
+      <source>CSV files (*.csv)</source>
+      <translation>ملفات CSV (*.csv)</translation>
+    </message>
+    <message>
+      <source>Saved: {0}</source>
+      <translation>تم الحفظ: {0}</translation>
+    </message>
+    <message>
+      <source>Measure one feature on two or more nights to see its drift.</source>
+      <translation>قِس مَعلمًا واحدًا في ليلتين أو أكثر لرؤية انجرافه.</translation>
+    </message>
+    <message>
+      <source>Save Report</source>
+      <translation>حفظ التقرير</translation>
+    </message>
+    <message>
+      <source>PDF document (*.pdf)</source>
+      <translation>مستند PDF (*.pdf)</translation>
+    </message>
+    <message>
+      <source>Web page (*.html)</source>
+      <translation>صفحة ويب (*.html)</translation>
+    </message>
+    <message>
+      <source>Could not save the report: {0}</source>
+      <translation>تعذر حفظ التقرير: {0}</translation>
+    </message>
+    <message>
+      <source>Report saved: {0}</source>
+      <translation>حُفظ التقرير: {0}</translation>
+    </message>
+    <message>
+      <source>Equipment</source>
+      <translation>المعدات</translation>
+    </message>
+    <message>
+      <source>Observer</source>
+      <translation>الراصد</translation>
+    </message>
+    <message>
+      <source>Conditions</source>
+      <translation>ظروف الرصد</translation>
+    </message>
+    <message>
+      <source>Site</source>
+      <translation>الموقع</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>الصور</translation>
+    </message>
+    <message>
+      <source>Taken (UTC)</source>
+      <translation>وقت الالتقاط (UTC)</translation>
+    </message>
+    <message>
+      <source>Observation</source>
+      <translation>الرصد</translation>
+    </message>
+    <message>
+      <source>Central meridian</source>
+      <translation>خط الزوال المركزي</translation>
+    </message>
+    <message>
+      <source>Central meridian, {0}</source>
+      <translation>خط الزوال المركزي، {0}</translation>
+    </message>
+    <message>
+      <source>Tilt (latitude at the centre)</source>
+      <translation>الميلان (خط العرض عند المركز)</translation>
+    </message>
+    <message>
+      <source>Apparent diameter</source>
+      <translation>القطر الظاهري</translation>
+    </message>
+    <message>
+      <source>Magnitude</source>
+      <translation>القدر</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>المسافة</translation>
+    </message>
+    <message>
+      <source>{0} au</source>
+      <translation>{0} وحدة فلكية</translation>
+    </message>
+    <message>
+      <source>Elongation from the Sun</source>
+      <translation>الاستطالة عن الشمس</translation>
+    </message>
+    <message>
+      <source>Phase angle</source>
+      <translation>زاوية الطور</translation>
+    </message>
+    <message>
+      <source>Altitude</source>
+      <translation>الارتفاع</translation>
+    </message>
+    <message>
+      <source>Season on Mars (Ls)</source>
+      <translation>الفصل على المريخ (Ls)</translation>
+    </message>
+    <message>
+      <source>{0} at {1} UTC</source>
+      <translation>{0} في {1} UTC</translation>
+    </message>
+    <message>
+      <source>Measurements</source>
+      <translation>القياسات</translation>
+    </message>
+    <message>
+      <source>Longitude ({0})</source>
+      <translation>خط الطول ({0})</translation>
+    </message>
+    <message>
+      <source>Latitude (planetographic)</source>
+      <translation>خط العرض (كوكبوغرافي)</translation>
+    </message>
+    <message>
+      <source>Brightness by latitude</source>
+      <translation>السطوع حسب خط العرض</translation>
+    </message>
+    <message>
+      <source>Notes</source>
+      <translation>ملاحظات</translation>
+    </message>
+    <message>
+      <source>Made with SetiAstro Suite Pro. Longitudes use the rotation elements of the International Astronomical Union (2015). Times are UTC.</source>
+      <translation>أُنشئ بواسطة SetiAstro Suite Pro. تعتمد خطوط الطول على عناصر الدوران الصادرة عن الاتحاد الفلكي الدولي (2015). الأوقات بتوقيت UTC.</translation>
+    </message>
+    <message>
+      <source>Derotated to {0}. Images used: {1}.</source>
+      <translation>أُلغي الدوران إلى {0}. الصور المستخدمة: {1}.</translation>
+    </message>
+    <message>
+      <source>Planetary Ephemeris and Maps</source>
+      <translation>Planetary Ephemeris and Maps</translation>
+    </message>
+    <message>
+      <source>Planet:</source>
+      <translation>الكوكب:</translation>
+    </message>
+    <message>
+      <source>Observing site:</source>
+      <translation>موقع الرصد:</translation>
+    </message>
+    <message>
+      <source>Gives altitudes, rise and set times and whether an event can be seen from there. Shared with the Lunar Solver.</source>
+      <translation>يعطي الارتفاعات وأوقات الشروق والغروب وما إذا كان يمكن رؤية الحدث من هناك. مشترك مع Lunar Solver.</translation>
+    </message>
+    <message>
+      <source>Latitude. North is positive, south negative.</source>
+      <translation>خط العرض. الشمال موجب والجنوب سالب.</translation>
+    </message>
+    <message>
+      <source>Longitude. East is positive, west negative.</source>
+      <translation>خط الطول. الشرق موجب والغرب سالب.</translation>
+    </message>
+    <message>
+      <source>Latitude:</source>
+      <translation>خط العرض:</translation>
+    </message>
+    <message>
+      <source>Longitude (E+):</source>
+      <translation>خط الطول (E+):</translation>
+    </message>
+    <message>
+      <source>Ephemeris</source>
+      <translation>التقويم الفلكي</translation>
+    </message>
+    <message>
+      <source>Measure and Report</source>
+      <translation>القياس والتقرير</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
+    </message>
+    <message>
+      <source>The saved measurements could not be read. The file was kept as {0}.</source>
+      <translation>تعذرت قراءة القياسات المحفوظة. احتُفظ بالملف باسم {0}.</translation>
+    </message>
+    <message>
+      <source>Untitled</source>
+      <translation>بدون عنوان</translation>
+    </message>
+    <message>
+      <source>No open workspace to put the new image in.</source>
+      <translation>لا توجد مساحة عمل مفتوحة لوضع الصورة الجديدة فيها.</translation>
+    </message>
+    <message>
+      <source>Unexpected error: {0}</source>
+      <translation>خطأ غير متوقع: {0}</translation>
+    </message>
+    <message>
+      <source>Cancelled.</source>
+      <translation>تم الإلغاء.</translation>
+    </message>
+    <message>
+      <source>Stopping…</source>
+      <translation>جارٍ الإيقاف…</translation>
+    </message>
+    <message>
+      <source>Settings are back to their defaults. Images, outlines and measurements stay.</source>
+      <translation>عادت الإعدادات إلى قيمها الافتراضية. تبقى الصور والحدود الخارجية والقياسات.</translation>
+    </message>
+    <message>
+      <source>Jupiter</source>
+      <translation>المشتري</translation>
+    </message>
+    <message>
+      <source>Mars</source>
+      <translation>المريخ</translation>
+    </message>
+    <message>
+      <source>Mercury</source>
+      <translation>عطارد</translation>
+    </message>
+    <message>
+      <source>Venus</source>
+      <translation>الزهرة</translation>
+    </message>
+    <message>
+      <source>Neptune</source>
+      <translation>نبتون</translation>
+    </message>
+    <message>
+      <source>Saturn</source>
+      <translation>زحل</translation>
+    </message>
+    <message>
+      <source>Sun</source>
+      <translation>الشمس</translation>
+    </message>
+    <message>
+      <source>Uranus</source>
+      <translation>أورانوس</translation>
+    </message>
+    <message>
+      <source>Callisto</source>
+      <translation>كاليستو</translation>
+    </message>
+    <message>
+      <source>Europa</source>
+      <translation>أوروبا</translation>
+    </message>
+    <message>
+      <source>Ganymede</source>
+      <translation>غانيميد</translation>
+    </message>
+    <message>
+      <source>Io</source>
+      <translation>آيو</translation>
+    </message>
+    <message>
+      <source>Dione</source>
+      <translation>ديوني</translation>
+    </message>
+    <message>
+      <source>Enceladus</source>
+      <translation>إنسيلادوس</translation>
+    </message>
+    <message>
+      <source>Rhea</source>
+      <translation>ريا</translation>
+    </message>
+    <message>
+      <source>Tethys</source>
+      <translation>تيثيس</translation>
+    </message>
+    <message>
+      <source>Titan</source>
+      <translation>تيتان</translation>
+    </message>
+    <message>
+      <source>Colour</source>
+      <translation>ملونة</translation>
+    </message>
+    <message>
+      <source>System {0}</source>
+      <translation>النظام {0}</translation>
+    </message>
+    <message>
+      <source>Carrington</source>
+      <translation>Carrington</translation>
+    </message>
+    <message>
+      <source>Planet</source>
+      <translation>الكوكب</translation>
+    </message>
+    <message>
+      <source>As the Sun's surface turns</source>
+      <translation>كما يدور سطح الشمس</translation>
+    </message>
+    <message>
+      <source>As the clouds turn (by latitude)</source>
+      <translation>كما تدور الغيوم (حسب خط العرض)</translation>
+    </message>
+    <message>
+      <source>As one solid globe</source>
+      <translation>ككرة صلبة واحدة</translation>
+    </message>
+    <message>
+      <source>No planet found in this image.</source>
+      <translation>لم يُعثر على كوكب في هذه الصورة.</translation>
+    </message>
+    <message>
+      <source>The planet is too small in this image to measure.</source>
+      <translation>الكوكب في هذه الصورة أصغر من أن يُقاس.</translation>
+    </message>
+    <message>
+      <source>The outline did not settle on the planet. Place it by hand.</source>
+      <translation>لم يستقر الحد الخارجي على الكوكب. ضعه يدويًا.</translation>
+    </message>
+    <message>
+      <source>Day</source>
+      <translation>نهار</translation>
+    </message>
+    <message>
+      <source>Night</source>
+      <translation>ليل</translation>
+    </message>
+    <message>
+      <source>Twilight</source>
+      <translation>شفق</translation>
+    </message>
+    <message>
+      <source>Middle of the capture, from the image header (DATE-AVG)</source>
+      <translation>منتصف الالتقاط، من ترويسة الصورة (DATE-AVG)</translation>
+    </message>
+    <message>
+      <source>Middle of the capture, from the image header (DATE-OBS, DATE-END)</source>
+      <translation>منتصف الالتقاط، من ترويسة الصورة (DATE-OBS، DATE-END)</translation>
+    </message>
+    <message>
+      <source>WinJUPOS time in the name</source>
+      <translation>وقت WinJUPOS في الاسم</translation>
+    </message>
+    <message>
+      <source>No time found: enter it</source>
+      <translation>لم يُعثر على وقت: أدخله</translation>
+    </message>
+    <message>
+      <source>Now</source>
+      <translation>الآن</translation>
+    </message>
+    <message>
+      <source>One step back</source>
+      <translation>خطوة إلى الخلف</translation>
+    </message>
+    <message>
+      <source>One step forward</source>
+      <translation>خطوة إلى الأمام</translation>
+    </message>
+    <message>
+      <source>1 hour</source>
+      <translation>ساعة واحدة</translation>
+    </message>
+    <message>
+      <source>1 minute</source>
+      <translation>دقيقة واحدة</translation>
+    </message>
+    <message>
+      <source>10 minutes</source>
+      <translation>10 دقائق</translation>
+    </message>
+    <message>
+      <source>1 day</source>
+      <translation>يوم واحد</translation>
+    </message>
+    <message>
+      <source>1 turn of the planet</source>
+      <translation>دورة واحدة للكوكب</translation>
+    </message>
+    <message>
+      <source>10 days</source>
+      <translation>10 أيام</translation>
+    </message>
+    <message>
+      <source>How far the arrows move the time</source>
+      <translation>مقدار تغيير الأسهم للوقت</translation>
+    </message>
+    <message>
+      <source>Sky north up</source>
+      <translation>شمال السماء في الأعلى</translation>
+    </message>
+    <message>
+      <source>Sky south up</source>
+      <translation>جنوب السماء في الأعلى</translation>
+    </message>
+    <message>
+      <source>Planet's south up</source>
+      <translation>جنوب الكوكب في الأعلى</translation>
+    </message>
+    <message>
+      <source>Mirror image</source>
+      <translation>صورة معكوسة</translation>
+    </message>
+    <message>
+      <source>As seen through a star diagonal, or in a camera behind an odd number of mirrors</source>
+      <translation>كما يُرى عبر مرآة قطرية، أو في كاميرا خلف عدد فردي من المرايا</translation>
+    </message>
+    <message>
+      <source>Longitude and latitude lines</source>
+      <translation>خطوط الطول والعرض</translation>
+    </message>
+    <message>
+      <source>Satellites and their shadows</source>
+      <translation>الأقمار وظلالها</translation>
+    </message>
+    <message>
+      <source>Zoom out to the satellites</source>
+      <translation>التصغير حتى ظهور الأقمار</translation>
+    </message>
+    <message>
+      <source>Mark the chosen feature</source>
+      <translation>تمييز المَعلم المختار</translation>
+    </message>
+    <message>
+      <source>The feature chosen below, under “Feature on the Meridian”</source>
+      <translation>المَعلم المختار أدناه، ضمن «المَعلم على خط الزوال»</translation>
+    </message>
+    <message>
+      <source>Value</source>
+      <translation>القيمة</translation>
+    </message>
+    <message>
+      <source>Copy Values</source>
+      <translation>نسخ القيم</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag: pan. Double-click: fit.</source>
+      <translation>العجلة: تكبير. السحب: تحريك. النقر المزدوج: ملاءمة.</translation>
+    </message>
+    <message>
+      <source>Feature on the Meridian</source>
+      <translation>المَعلم على خط الزوال</translation>
+    </message>
+    <message>
+      <source>Satellite Events</source>
+      <translation>أحداث الأقمار</translation>
+    </message>
+    <message>
+      <source>Ephemeris Table</source>
+      <translation>جدول التقويم الفلكي</translation>
+    </message>
+    <message>
+      <source>The Great Red Spot, a feature you have measured in the Measure and Report tab (with the drift measured for it), or any longitude</source>
+      <translation>البقعة الحمراء العظيمة، أو مَعلم قسته في تبويب «القياس والتقرير» (مع الانجراف المقاس له)، أو أي خط طول</translation>
+    </message>
+    <message>
+      <source>Its longitude on the date beside it</source>
+      <translation>خط طوله في التاريخ المذكور بجانبه</translation>
+    </message>
+    <message>
+      <source>The longitude system the number is in</source>
+      <translation>نظام خطوط الطول الذي ينتمي إليه الرقم</translation>
+    </message>
+    <message>
+      <source>° / 30 days</source>
+      <translation>° / 30 يومًا</translation>
+    </message>
+    <message>
+      <source>How its longitude changes in that system. 0 for a fixed feature.</source>
+      <translation>كيف يتغير خط طوله في ذلك النظام. 0 لمَعلم ثابت.</translation>
+    </message>
+    <message>
+      <source>The date the longitude is for</source>
+      <translation>التاريخ الذي يخصه خط الطول</translation>
+    </message>
+    <message>
+      <source>Longitude:</source>
+      <translation>خط الطول:</translation>
+    </message>
+    <message>
+      <source>Drift:</source>
+      <translation>الانجراف:</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>بتاريخ</translation>
+    </message>
+    <message>
+      <source> days</source>
+      <translation> يوم</translation>
+    </message>
+    <message>
+      <source>How many days to search from the time above</source>
+      <translation>عدد الأيام التي يشملها البحث بدءًا من الوقت المذكور أعلاه</translation>
+    </message>
+    <message>
+      <source>Leave out times when the planet is lower than this at your site</source>
+      <translation>استبعاد الأوقات التي يكون فيها الكوكب أدنى من هذا الارتفاع في موقعك</translation>
+    </message>
+    <message>
+      <source>Dark sky only</source>
+      <translation>السماء المظلمة فقط</translation>
+    </message>
+    <message>
+      <source>Leave out times when the Sun is less than 6° below the horizon</source>
+      <translation>استبعاد الأوقات التي تكون فيها الشمس أقل من 6° تحت الأفق</translation>
+    </message>
+    <message>
+      <source>Planet higher than:</source>
+      <translation>الكوكب أعلى من:</translation>
+    </message>
+    <message>
+      <source>Search:</source>
+      <translation>البحث:</translation>
+    </message>
+    <message>
+      <source>Local time</source>
+      <translation>الوقت المحلي</translation>
+    </message>
+    <message>
+      <source>On the meridian (UTC)</source>
+      <translation>على خط الزوال (UTC)</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>السماء</translation>
+    </message>
+    <message>
+      <source>Diameter</source>
+      <translation>القطر</translation>
+    </message>
+    <message>
+      <source>Double-click a row to show that moment</source>
+      <translation>انقر صفًا نقرًا مزدوجًا لعرض تلك اللحظة</translation>
+    </message>
+    <message>
+      <source>Only when it can be seen</source>
+      <translation>فقط عندما يمكن رؤيته</translation>
+    </message>
+    <message>
+      <source>The planet above your horizon and the Sun at least 6° below it</source>
+      <translation>الكوكب فوق أفقك والشمس تحته بمقدار 6° على الأقل</translation>
+    </message>
+    <message>
+      <source>Event</source>
+      <translation>الحدث</translation>
+    </message>
+    <message>
+      <source>Satellite</source>
+      <translation>القمر</translation>
+    </message>
+    <message>
+      <source>5 days</source>
+      <translation>5 أيام</translation>
+    </message>
+    <message>
+      <source>30 days</source>
+      <translation>30 يومًا</translation>
+    </message>
+    <message>
+      <source>Number of rows</source>
+      <translation>عدد الصفوف</translation>
+    </message>
+    <message>
+      <source>A row every:</source>
+      <translation>صف كل:</translation>
+    </message>
+    <message>
+      <source>Rows:</source>
+      <translation>الصفوف:</translation>
+    </message>
+    <message>
+      <source>Any longitude</source>
+      <translation>أي خط طول</translation>
+    </message>
+    <message>
+      <source>Local time: {0}</source>
+      <translation>الوقت المحلي: {0}</translation>
+    </message>
+    <message>
+      <source>Latitude under the Sun</source>
+      <translation>خط العرض تحت الشمس</translation>
+    </message>
+    <message>
+      <source>Direction of the north pole</source>
+      <translation>اتجاه القطب الشمالي</translation>
+    </message>
+    <message>
+      <source>Rings</source>
+      <translation>الحلقات</translation>
+    </message>
+    <message>
+      <source>Phase angle, lit part</source>
+      <translation>زاوية الطور، الجزء المضاء</translation>
+    </message>
+    <message>
+      <source>northern autumn</source>
+      <translation>خريف النصف الشمالي</translation>
+    </message>
+    <message>
+      <source>northern spring</source>
+      <translation>ربيع النصف الشمالي</translation>
+    </message>
+    <message>
+      <source>northern summer</source>
+      <translation>صيف النصف الشمالي</translation>
+    </message>
+    <message>
+      <source>northern winter</source>
+      <translation>شتاء النصف الشمالي</translation>
+    </message>
+    <message>
+      <source>{0} au, light takes {1} min</source>
+      <translation>{0} وحدة فلكية، يستغرق الضوء {1} د</translation>
+    </message>
+    <message>
+      <source>evening sky</source>
+      <translation>سماء المساء</translation>
+    </message>
+    <message>
+      <source>morning sky</source>
+      <translation>سماء الصباح</translation>
+    </message>
+    <message>
+      <source>Right ascension, declination</source>
+      <translation>المطلع المستقيم، الميل</translation>
+    </message>
+    <message>
+      <source>Altitude, azimuth</source>
+      <translation>الارتفاع، السمت</translation>
+    </message>
+    <message>
+      <source>always up</source>
+      <translation>لا يغرب</translation>
+    </message>
+    <message>
+      <source>never up</source>
+      <translation>لا يشرق</translation>
+    </message>
+    <message>
+      <source>Rises / sets (local)</source>
+      <translation>الشروق / الغروب (محلي)</translation>
+    </message>
+    <message>
+      <source>Highest (local)</source>
+      <translation>أعلى ارتفاع (محلي)</translation>
+    </message>
+    <message>
+      <source>Values copied.</source>
+      <translation>نُسخت القيم.</translation>
+    </message>
+    <message>
+      <source>Times when the longitude is in the middle of the disk: {0} in all, {1} of them visible.</source>
+      <translation>الأوقات التي يكون فيها خط الطول في وسط القرص: {0} إجمالًا، والمرئي منها {1}.</translation>
+    </message>
+    <message>
+      <source>Times when the longitude is in the middle of the disk: {0}. Turn on the observing site to see which of them are visible from there.</source>
+      <translation>الأوقات التي يكون فيها خط الطول في وسط القرص: {0}. فعّل موقع الرصد لمعرفة أيها يمكن رؤيته من هناك.</translation>
+    </message>
+    <message>
+      <source>The Red Spot wanders. Its position here is a published forecast for 2026; measure it in an image and choose your own measurement for the best times.</source>
+      <translation>البقعة الحمراء تتحرك. موضعها هنا توقع منشور لعام 2026؛ قِسها في صورة واختر قياسك الخاص للحصول على أدق الأوقات.</translation>
+    </message>
+    <message>
+      <source>Satellite positions are available for the years 2000 to 2045.</source>
+      <translation>مواضع الأقمار متاحة للأعوام من 2000 إلى 2045.</translation>
+    </message>
+    <message>
+      <source>leaves the disk</source>
+      <translation>يغادر القرص</translation>
+    </message>
+    <message>
+      <source>starts to cross the disk</source>
+      <translation>يبدأ عبور القرص</translation>
+    </message>
+    <message>
+      <source>shadow falls on the planet</source>
+      <translation>يسقط ظله على الكوكب</translation>
+    </message>
+    <message>
+      <source>shadow leaves the planet</source>
+      <translation>يغادر ظله الكوكب</translation>
+    </message>
+    <message>
+      <source>goes behind the planet</source>
+      <translation>يدخل خلف الكوكب</translation>
+    </message>
+    <message>
+      <source>comes out from behind the planet</source>
+      <translation>يخرج من خلف الكوكب</translation>
+    </message>
+    <message>
+      <source>goes into the planet's shadow</source>
+      <translation>يدخل ظل الكوكب</translation>
+    </message>
+    <message>
+      <source>comes out of the planet's shadow</source>
+      <translation>يخرج من ظل الكوكب</translation>
+    </message>
+    <message>
+      <source>Times are for the middle of the satellite or shadow crossing the edge; they are good to a few minutes.</source>
+      <translation>الأوقات هي لعبور منتصف القمر أو ظله حافة الكوكب؛ ودقتها بضع دقائق.</translation>
+    </message>
+    <message>
+      <source>No events in this span.</source>
+      <translation>لا توجد أحداث في هذه الفترة.</translation>
+    </message>
+    <message>
+      <source>CM</source>
+      <translation>CM</translation>
+    </message>
+    <message>
+      <source>CM {0}</source>
+      <translation>CM {0}</translation>
+    </message>
+    <message>
+      <source>Distance (au)</source>
+      <translation>المسافة (و.ف.)</translation>
+    </message>
+    <message>
+      <source>Phase</source>
+      <translation>زاوية الطور</translation>
+    </message>
+    <message>
+      <source>Pole</source>
+      <translation>القطب</translation>
+    </message>
+    <message>
+      <source>Tilt</source>
+      <translation>الميلان</translation>
+    </message>
+    <message>
+      <source>Dec</source>
+      <translation>Dec</translation>
+    </message>
+    <message>
+      <source>Elongation</source>
+      <translation>الاستطالة</translation>
+    </message>
+    <message>
+      <source>RA</source>
+      <translation>RA</translation>
+    </message>
+    <message>
+      <source>No grid</source>
+      <translation>بدون شبكة</translation>
+    </message>
+    <message>
+      <source>Grid every {0}°</source>
+      <translation>شبكة كل {0}°</translation>
+    </message>
+    <message>
+      <source>Lines of longitude and latitude</source>
+      <translation>خطوط الطول والعرض</translation>
+    </message>
+    <message>
+      <source>Longitudes: {0}</source>
+      <translation>خطوط الطول: {0}</translation>
+    </message>
+    <message>
+      <source>Side in View</source>
+      <translation>الجانب الظاهر</translation>
+    </message>
+    <message>
+      <source>The longitude in the middle of the globe</source>
+      <translation>خط الطول في وسط الكرة</translation>
+    </message>
+    <message>
+      <source>As Photographed</source>
+      <translation>كما في الصورة</translation>
+    </message>
+    <message>
+      <source>Turn the globe back to the side the images show, with the tilt it had then</source>
+      <translation>إعادة الكرة إلى الجانب الذي تُظهره الصور، بالميل الذي كان لها حينها</translation>
+    </message>
+    <message>
+      <source>Surface</source>
+      <translation>السطح</translation>
+    </message>
+    <message>
+      <source>Darken toward the edge</source>
+      <translation>تعتيم نحو الحافة</translation>
+    </message>
+    <message>
+      <source>Shades the globe so that it looks round. Off: every part is equally bright.</source>
+      <translation>يظلّل الكرة لتبدو مستديرة. عند الإيقاف: تتساوى كل الأجزاء في السطوع.</translation>
+    </message>
+    <message>
+      <source>Rotation</source>
+      <translation>الدوران</translation>
+    </message>
+    <message>
+      <source>Turn the Globe</source>
+      <translation>تدوير الكرة</translation>
+    </message>
+    <message>
+      <source>How long one turn takes, here and in the movie</source>
+      <translation>مدة الدورة الواحدة، هنا وفي الفيديو</translation>
+    </message>
+    <message>
+      <source>One turn:</source>
+      <translation>دورة واحدة:</translation>
+    </message>
+    <message>
+      <source>Open this view of the globe as a new image, without the grid</source>
+      <translation>فتح هذا المنظر للكرة كصورة جديدة، بدون الشبكة</translation>
+    </message>
+    <message>
+      <source>One full turn from this view, as MP4 or GIF. The grid is in it when it is shown here.</source>
+      <translation>دورة كاملة واحدة بدءًا من هذا المنظر، بصيغة MP4 أو GIF. تظهر الشبكة فيها إذا كانت ظاهرة هنا.</translation>
+    </message>
+    <message>
+      <source>The globe appears here. Add images in the Images tab first.</source>
+      <translation>تظهر الكرة هنا. أضف الصور أولًا في تبويب «الصور».</translation>
+    </message>
+    <message>
+      <source>Drag: turn the globe. Wheel: zoom. Middle button: move. Double-click: fit.</source>
+      <translation>السحب: تدوير الكرة. العجلة: تكبير. الزر الأوسط: تحريك. النقر المزدوج: ملاءمة.</translation>
+    </message>
+    <message>
+      <source>Images on the globe: {0}. The side none of them shows stays dark.</source>
+      <translation>الصور على الكرة: {0}. الجانب الذي لا تُظهره أي صورة يبقى معتمًا.</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. One is enough for the side it shows; images from other hours fill in the rest.</source>
+      <translation>أضف الصور أولًا في تبويب «الصور». تكفي صورة واحدة للجانب الذي تُظهره؛ والصور الملتقطة في ساعات أخرى تملأ الباقي.</translation>
+    </message>
+    <message>
+      <source>Globe made. Images used: {0} ({1}).</source>
+      <translation>أُنشئت الكرة. الصور المستخدمة: {0} ({1}).</translation>
+    </message>
+    <message>
+      <source>Wrapping the images around the globe…</source>
+      <translation>جارٍ لفّ الصور حول الكرة…</translation>
+    </message>
+    <message>
+      <source>3D Globe</source>
+      <translation>كرة ثلاثية الأبعاد</translation>
+    </message>
+  </context>
+  <context>
+    <name>BuildProgress</name>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
+    </message>
+    <message>
+      <source>Stop now (Esc). A mosaic built before this stays as it was.</source>
+      <translation>إيقاف الآن (Esc). تبقى الفسيفساء المُنشأة سابقًا كما كانت.</translation>
+    </message>
+    <message>
+      <source>Skipping this step…</source>
+      <translation>جارٍ تخطي هذه الخطوة…</translation>
+    </message>
+    <message>
+      <source>Cancelling…</source>
+      <translation>جارٍ الإلغاء…</translation>
+    </message>
+    <message>
+      <source>Cancelling: waiting for the current step to end…</source>
+      <translation>جارٍ الإلغاء: في انتظار انتهاء الخطوة الحالية…</translation>
     </message>
   </context>
 </TS>

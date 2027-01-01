@@ -5742,6 +5742,14 @@ Fermez quelques images et réessayez.</translation>
       <source>Make the zip and the .sri file that let other people install and update your script</source>
       <translation>Créer le zip et le fichier .sri qui permettent à d'autres d'installer votre script et de le mettre à jour</translation>
     </message>
+    <message>
+      <source>Planetary Ephemeris and Maps...</source>
+      <translation>Planetary Ephemeris and Maps...</translation>
+    </message>
+    <message>
+      <source>Central meridians and events of the planets; derotate, map and measure planet images</source>
+      <translation>Méridiens centraux et événements des planètes; dérotation, cartes et mesures sur les images de planètes</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -59393,6 +59401,10 @@ Déposez directement sur une image pour les appliquer sans interface.</translati
       <source>Publishing Scripts (.sri Files)</source>
       <translation>Publier des scripts (fichiers .sri)</translation>
     </message>
+    <message>
+      <source>Planetary Ephemeris and Maps</source>
+      <translation>Planetary Ephemeris and Maps</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -66414,6 +66426,32 @@ une fois terminée.</translation>
     <message>
       <source>Tones: matched with a curve, because the panels are already stretched</source>
       <translation>Tons: ajustés par une courbe, car les panneaux sont déjà étirés</translation>
+    </message>
+    <message>
+      <source>Skip Plate Solve</source>
+      <translation>Ignorer la résolution astrométrique</translation>
+    </message>
+    <message>
+      <source>Keep the finished mosaic with the plate solution it was
+built from, without solving it again (Esc).</source>
+      <translation>Garder la mosaïque terminée avec la solution astrométrique qui a
+servi à la construire, sans la résoudre à nouveau (Échap).</translation>
+    </message>
+    <message>
+      <source>The mosaic is still being built. Closing this window stops the build.</source>
+      <translation>La mosaïque est encore en construction. Fermer cette fenêtre arrête la construction.</translation>
+    </message>
+    <message>
+      <source>Keep Building</source>
+      <translation>Continuer la construction</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>Arrêter et fermer</translation>
+    </message>
+    <message>
+      <source>Nothing is kept from the unfinished mosaic.</source>
+      <translation>Rien n'est conservé de la mosaïque inachevée.</translation>
     </message>
   </context>
   <context>
@@ -109800,6 +109838,14 @@ Pour le réempiler rapidement, ouvrez-le ici avec Ouvrir un clip…, réglez Sui
       <source>Run Stack first: Result shows the stack.</source>
       <translation>Lancez d'abord Empiler: Résultat montre l'empilement.</translation>
     </message>
+    <message>
+      <source>Close the Planetary Stacker? Rejected frames, points and a result you have not opened or saved are lost.</source>
+      <translation>Fermer le Planetary Stacker? Les images rejetées, les points et un résultat ni ouvert ni enregistré seront perdus.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Fermer</translation>
+    </message>
   </context>
   <context>
     <name>SmartNamingDialog</name>
@@ -113205,6 +113251,1640 @@ With the id {2}, SASpro takes it for a different script, and people who have it 
       <translation>Ce script a déjà l'identifiant de paquet {0} (version {1}).
 
 Avec l'identifiant {2}, SASpro le prend pour un autre script, et cette version n'est pas proposée aux personnes qui l'ont.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlanetMaps</name>
+    <message>
+      <source>Add Open Images…</source>
+      <translation>Ajouter des images ouvertes…</translation>
+    </message>
+    <message>
+      <source>Choose from the images open in SetiAstro Suite Pro</source>
+      <translation>Choisir parmi les images ouvertes dans SetiAstro Suite Pro</translation>
+    </message>
+    <message>
+      <source>Add Files…</source>
+      <translation>Ajouter des fichiers…</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>Filtre</translation>
+    </message>
+    <message>
+      <source>Image</source>
+      <translation>Image</translation>
+    </message>
+    <message>
+      <source>Outline</source>
+      <translation>Contour</translation>
+    </message>
+    <message>
+      <source>Time (UTC)</source>
+      <translation>Heure (UTC)</translation>
+    </message>
+    <message>
+      <source>Finished images of one planet. Untick an image to leave it out of derotation, maps and movies.</source>
+      <translation>Images finies d'une même planète. Décochez une image pour l'exclure de la dérotation, des cartes et des films.</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>Supprimer</translation>
+    </message>
+    <message>
+      <source>Find All Outlines</source>
+      <translation>Trouver tous les contours</translation>
+    </message>
+    <message>
+      <source>Find the planet in every image again, except where you placed the outline by hand</source>
+      <translation>Chercher à nouveau la planète dans chaque image, sauf là où vous avez placé le contour à la main</translation>
+    </message>
+    <message>
+      <source>All from the same camera and telescope</source>
+      <translation>Toutes avec la même caméra et le même télescope</translation>
+    </message>
+    <message>
+      <source>The images share one scale and one orientation, so they can check each other. Turning or mirroring one image then turns or mirrors them all. Turn it off for images from different setups.</source>
+      <translation>Les images ont la même échelle et la même orientation, elles peuvent donc se contrôler entre elles. Tourner ou inverser une image s'applique alors à toutes. Désactivez cette option pour des images issues de configurations différentes.</translation>
+    </message>
+    <message>
+      <source>Selected image</source>
+      <translation>Image sélectionnée</translation>
+    </message>
+    <message>
+      <source>When it was taken, in UTC: the middle of the capture. Jupiter turns 0.6° a minute, so a minute matters.</source>
+      <translation>Heure de la prise de vue, en UTC: le milieu de la capture. Jupiter tourne de 0.6° par minute, une minute compte donc.</translation>
+    </message>
+    <message>
+      <source>Time (UTC):</source>
+      <translation>Heure (UTC):</translation>
+    </message>
+    <message>
+      <source>The filter of a mono image. R, G and B images become one colour picture when derotated.</source>
+      <translation>Le filtre d'une image mono. Les images R, G et B donnent une seule image couleur lors de la dérotation.</translation>
+    </message>
+    <message>
+      <source>Filter:</source>
+      <translation>Filtre:</translation>
+    </message>
+    <message>
+      <source>Mirror image of the sky</source>
+      <translation>Image miroir du ciel</translation>
+    </message>
+    <message>
+      <source>Tick it when the image was taken through an odd number of mirrors (a star diagonal, for example) and never flipped. Mars is checked for you.</source>
+      <translation>À cocher quand l'image a été prise à travers un nombre impair de miroirs (un renvoi coudé, par exemple) et n'a jamais été retournée. Pour Mars, la vérification est automatique.</translation>
+    </message>
+    <message>
+      <source>Find Outline</source>
+      <translation>Trouver le contour</translation>
+    </message>
+    <message>
+      <source>Turn North Around</source>
+      <translation>Inverser nord/sud</translation>
+    </message>
+    <message>
+      <source>Swap the north and south ends. One image of Jupiter or Saturn can look the same both ways; two images half an hour apart settle it.</source>
+      <translation>Échanger les extrémités nord et sud. Une seule image de Jupiter ou de Saturne peut sembler identique dans les deux sens; deux images prises à une demi-heure d'intervalle lèvent le doute.</translation>
+    </message>
+    <message>
+      <source>Half the planet's width along its equator</source>
+      <translation>Demi-largeur de la planète le long de son équateur</translation>
+    </message>
+    <message>
+      <source>Direction of the planet's north pole, clockwise from up</source>
+      <translation>Direction du pôle nord de la planète, dans le sens horaire depuis le haut</translation>
+    </message>
+    <message>
+      <source>Centre, across:</source>
+      <translation>Centre, horizontal:</translation>
+    </message>
+    <message>
+      <source>Centre, down:</source>
+      <translation>Centre, vertical:</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>Rayon:</translation>
+    </message>
+    <message>
+      <source>North:</source>
+      <translation>Nord:</translation>
+    </message>
+    <message>
+      <source>North From the Sky</source>
+      <translation>Nord par éphéméride</translation>
+    </message>
+    <message>
+      <source>For an image with the sky's north up: sets the planet's north from the ephemeris</source>
+      <translation>Pour une image avec le nord du ciel en haut: place le nord de la planète d'après l'éphéméride</translation>
+    </message>
+    <message>
+      <source>By hand: drag the disk to move the outline, the dot on its edge to resize it, and the dot beyond the north pole to turn it.</source>
+      <translation>À la main: faites glisser le disque pour déplacer le contour, le point sur son bord pour le redimensionner, et le point au-delà du pôle nord pour le tourner.</translation>
+    </message>
+    <message>
+      <source>Add finished images of a planet: open images, files, or drag an image's tab here. Each needs the time it was taken.</source>
+      <translation>Ajoutez des images finies d'une planète: images ouvertes ou fichiers, ou glissez ici l'onglet d'une image. Il faut l'heure de prise de vue de chacune.</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag beside the planet: pan. Double-click: fit.</source>
+      <translation>Molette: zoom. Glisser à côté de la planète: déplacer. Double-clic: ajuster.</translation>
+    </message>
+    <message>
+      <source>Show outline</source>
+      <translation>Afficher le contour</translation>
+    </message>
+    <message>
+      <source>No images are open. Use Add Files, or open them first.</source>
+      <translation>Aucune image n'est ouverte. Utilisez « Ajouter des fichiers », ou ouvrez d'abord les images.</translation>
+    </message>
+    <message>
+      <source>Add Open Images</source>
+      <translation>Ajouter des images ouvertes</translation>
+    </message>
+    <message>
+      <source>Images to add:</source>
+      <translation>Images à ajouter:</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>Ajouter</translation>
+    </message>
+    <message>
+      <source>Add planet images</source>
+      <translation>Ajouter des images de planète</translation>
+    </message>
+    <message>
+      <source>Images ({0})</source>
+      <translation>Images ({0})</translation>
+    </message>
+    <message>
+      <source>Opening images…</source>
+      <translation>Ouverture des images…</translation>
+    </message>
+    <message>
+      <source>Could not open: {0}</source>
+      <translation>Impossible d'ouvrir: {0}</translation>
+    </message>
+    <message>
+      <source>Enter the time each image was taken, then find the outlines.</source>
+      <translation>Saisissez l'heure de prise de vue de chaque image, puis trouvez les contours.</translation>
+    </message>
+    <message>
+      <source>no time</source>
+      <translation>sans heure</translation>
+    </message>
+    <message>
+      <source>by hand</source>
+      <translation>à la main</translation>
+    </message>
+    <message>
+      <source>found</source>
+      <translation>trouvé</translation>
+    </message>
+    <message>
+      <source>not found</source>
+      <translation>non trouvé</translation>
+    </message>
+    <message>
+      <source>Entered by you</source>
+      <translation>Saisie par vos soins</translation>
+    </message>
+    <message>
+      <source>Fitting outlines…</source>
+      <translation>Ajustement des contours…</translation>
+    </message>
+    <message>
+      <source>Finding the planet…</source>
+      <translation>Recherche de la planète…</translation>
+    </message>
+    <message>
+      <source>Outlines found: {0} of {1}.</source>
+      <translation>Contours trouvés: {0} sur {1}.</translation>
+    </message>
+    <message>
+      <source>North was set by matching the surface with a map of Mars.</source>
+      <translation>Le nord a été déterminé en comparant la surface à une carte de Mars.</translation>
+    </message>
+    <message>
+      <source>The image is a mirror image of the sky.</source>
+      <translation>L'image est une image miroir du ciel.</translation>
+    </message>
+    <message>
+      <source>North was set from the ephemeris, for an image with the sky's north up. Check it.</source>
+      <translation>Le nord a été placé d'après l'éphéméride, pour une image avec le nord du ciel en haut. Vérifiez-le.</translation>
+    </message>
+    <message>
+      <source>The planet turns the right way in these images with north where it is marked now.</source>
+      <translation>Avec le nord tel qu'il est marqué maintenant, la planète tourne dans le bon sens sur ces images.</translation>
+    </message>
+    <message>
+      <source>One image can't tell north from south. If they are swapped, press Turn North Around.</source>
+      <translation>Une seule image ne permet pas de distinguer le nord du sud. S'ils sont intervertis, cliquez sur « Inverser nord/sud ».</translation>
+    </message>
+    <message>
+      <source>The outline alone hardly shows where north is on this planet. Check it, or use North From the Sky.</source>
+      <translation>Sur cette planète, le contour seul n'indique guère où est le nord. Vérifiez-le, ou utilisez « Nord par éphéméride ».</translation>
+    </message>
+    <message>
+      <source>Turn every image to</source>
+      <translation>Ramener toutes les images au même instant</translation>
+    </message>
+    <message>
+      <source>The first image</source>
+      <translation>La première image</translation>
+    </message>
+    <message>
+      <source>The middle of the set</source>
+      <translation>Le milieu de la série</translation>
+    </message>
+    <message>
+      <source>Another time</source>
+      <translation>Un autre instant</translation>
+    </message>
+    <message>
+      <source>The last image</source>
+      <translation>La dernière image</translation>
+    </message>
+    <message>
+      <source>How the planet is turned. The clouds of Jupiter and Saturn move faster near the equator, so each latitude is turned at its own rate unless you choose a system.</source>
+      <translation>Manière de faire tourner la planète. Les nuages de Jupiter et de Saturne se déplacent plus vite près de l'équateur; chaque latitude tourne donc à sa propre vitesse, sauf si vous choisissez un système.</translation>
+    </message>
+    <message>
+      <source>Rotation:</source>
+      <translation>Rotation:</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>Résultat</translation>
+    </message>
+    <message>
+      <source>Colour from R, G and B when all three are there</source>
+      <translation>Couleur depuis R, G et B si les trois sont là</translation>
+    </message>
+    <message>
+      <source>Everything into one mono image</source>
+      <translation>Tout dans une seule image mono</translation>
+    </message>
+    <message>
+      <source>One image for each filter</source>
+      <translation>Une image par filtre</translation>
+    </message>
+    <message>
+      <source>With an L image as well, it gives the colour picture its brightness</source>
+      <translation>S'il y a aussi une image L, elle fournit la luminosité de l'image couleur</translation>
+    </message>
+    <message>
+      <source>Planet's north up</source>
+      <translation>Nord de la planète en haut</translation>
+    </message>
+    <message>
+      <source>Undo a mirror image</source>
+      <translation>Annuler l'effet miroir</translation>
+    </message>
+    <message>
+      <source>Derotate</source>
+      <translation>Dérotation</translation>
+    </message>
+    <message>
+      <source>Create Image</source>
+      <translation>Créer l'image</translation>
+    </message>
+    <message>
+      <source>Open the result as a new image, with its time in the name and the header</source>
+      <translation>Ouvrir le résultat comme nouvelle image, avec son heure dans le nom et l'en-tête</translation>
+    </message>
+    <message>
+      <source>Rotation movie</source>
+      <translation>Film de rotation</translation>
+    </message>
+    <message>
+      <source>Fill in between the images</source>
+      <translation>Créer les images intermédiaires</translation>
+    </message>
+    <message>
+      <source>Every frame is made from the two images around it, each turned to that moment, so the planet turns evenly. Off: the recorded images one after another.</source>
+      <translation>Chaque image du film est tirée des deux prises de vue qui l'encadrent, ramenées à cet instant, pour que la planète tourne régulièrement. Désactivé: les images enregistrées l'une après l'autre.</translation>
+    </message>
+    <message>
+      <source>Frames:</source>
+      <translation>Images du film:</translation>
+    </message>
+    <message>
+      <source>Frames per second:</source>
+      <translation>Images par seconde:</translation>
+    </message>
+    <message>
+      <source>Forward and back</source>
+      <translation>Aller-retour</translation>
+    </message>
+    <message>
+      <source>Write the time in the corner</source>
+      <translation>Écrire l'heure dans le coin</translation>
+    </message>
+    <message>
+      <source>Save Movie…</source>
+      <translation>Enregistrer le film…</translation>
+    </message>
+    <message>
+      <source>The derotated image appears here.</source>
+      <translation>L'image dérotatée apparaît ici.</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. Two or more images of the same planet can be turned to one moment and combined.</source>
+      <translation>Ajoutez d'abord des images dans l'onglet « Images ». Deux images ou plus de la même planète peuvent être ramenées au même instant et combinées.</translation>
+    </message>
+    <message>
+      <source>{0} hours</source>
+      <translation>{0} h</translation>
+    </message>
+    <message>
+      <source>{0} minutes</source>
+      <translation>{0} min</translation>
+    </message>
+    <message>
+      <source>{0} days</source>
+      <translation>{0} jours</translation>
+    </message>
+    <message>
+      <source>{0} images over {1}; the planet turned {2}° between the first and the last.</source>
+      <translation>{0} images, durée {1}; la planète a tourné de {2}° entre la première et la dernière.</translation>
+    </message>
+    <message>
+      <source>One image. Add more of the same planet to combine them.</source>
+      <translation>Une seule image. Ajoutez-en d'autres de la même planète pour les combiner.</translation>
+    </message>
+    <message>
+      <source>Settings changed. Press Derotate to update.</source>
+      <translation>Réglages modifiés. Cliquez sur « Dérotation » pour mettre à jour.</translation>
+    </message>
+    <message>
+      <source>{0}, images: {1}</source>
+      <translation>{0}, images: {1}</translation>
+    </message>
+    <message>
+      <source>Turned to {0} UTC.</source>
+      <translation>Images ramenées au {0} UTC.</translation>
+    </message>
+    <message>
+      <source>Derotating…</source>
+      <translation>Dérotation en cours…</translation>
+    </message>
+    <message>
+      <source>Derotated image</source>
+      <translation>Image dérotatée</translation>
+    </message>
+    <message>
+      <source>New images opened: {0}</source>
+      <translation>Nouvelles images ouvertes: {0}</translation>
+    </message>
+    <message>
+      <source>A movie needs two images taken at different times.</source>
+      <translation>Un film demande deux images prises à des heures différentes.</translation>
+    </message>
+    <message>
+      <source>Save Movie</source>
+      <translation>Enregistrer le film</translation>
+    </message>
+    <message>
+      <source>GIF animation (*.gif)</source>
+      <translation>Animation GIF (*.gif)</translation>
+    </message>
+    <message>
+      <source>MP4 movie (*.mp4)</source>
+      <translation>Film MP4 (*.mp4)</translation>
+    </message>
+    <message>
+      <source>Making the movie…</source>
+      <translation>Création du film…</translation>
+    </message>
+    <message>
+      <source>Movie saved: {0}</source>
+      <translation>Film enregistré: {0}</translation>
+    </message>
+    <message>
+      <source>No video encoder works on this computer. Save a GIF instead.</source>
+      <translation>Aucun encodeur vidéo ne fonctionne sur cet ordinateur. Enregistrez plutôt un GIF.</translation>
+    </message>
+    <message>
+      <source>Map</source>
+      <translation>Carte</translation>
+    </message>
+    <message>
+      <source>Cylindrical (even degrees)</source>
+      <translation>Cylindrique (degrés égaux)</translation>
+    </message>
+    <message>
+      <source>Mercator</source>
+      <translation>Mercator</translation>
+    </message>
+    <message>
+      <source>Mollweide (equal area)</source>
+      <translation>Mollweide (aires égales)</translation>
+    </message>
+    <message>
+      <source>Sinusoidal (equal area)</source>
+      <translation>Sinusoïdale (aires égales)</translation>
+    </message>
+    <message>
+      <source>Globe, seen from far away</source>
+      <translation>Globe, vu de très loin</translation>
+    </message>
+    <message>
+      <source>Hammer (equal area)</source>
+      <translation>Hammer (aires égales)</translation>
+    </message>
+    <message>
+      <source>North pole</source>
+      <translation>Pôle nord</translation>
+    </message>
+    <message>
+      <source>South pole</source>
+      <translation>Pôle sud</translation>
+    </message>
+    <message>
+      <source>Projection:</source>
+      <translation>Projection:</translation>
+    </message>
+    <message>
+      <source>Longitudes:</source>
+      <translation>Longitudes:</translation>
+    </message>
+    <message>
+      <source>The longitude in the middle of the map</source>
+      <translation>La longitude au milieu de la carte</translation>
+    </message>
+    <message>
+      <source>Middle of Images</source>
+      <translation>Centre des images</translation>
+    </message>
+    <message>
+      <source>Put the longitude the images show best in the middle</source>
+      <translation>Placer au milieu la longitude que les images montrent le mieux</translation>
+    </message>
+    <message>
+      <source>Centre:</source>
+      <translation>Centre:</translation>
+    </message>
+    <message>
+      <source>The latitude in the middle of the globe</source>
+      <translation>La latitude au milieu du globe</translation>
+    </message>
+    <message>
+      <source>Centre latitude:</source>
+      <translation>Latitude du centre:</translation>
+    </message>
+    <message>
+      <source>The latitude at the edge of a polar map</source>
+      <translation>La latitude au bord d'une carte polaire</translation>
+    </message>
+    <message>
+      <source>Edge latitude:</source>
+      <translation>Latitude du bord:</translation>
+    </message>
+    <message>
+      <source>Planetographic</source>
+      <translation>Planétographique</translation>
+    </message>
+    <message>
+      <source>Planetocentric</source>
+      <translation>Planétocentrique</translation>
+    </message>
+    <message>
+      <source>Planetographic latitudes are the ones observers use. Planetocentric latitudes are angles at the centre of the planet; on Jupiter they are up to 4° smaller.</source>
+      <translation>Les latitudes planétographiques sont celles qu'utilisent les observateurs. Les latitudes planétocentriques sont des angles au centre de la planète; sur Jupiter, elles sont jusqu'à 4° plus petites.</translation>
+    </message>
+    <message>
+      <source>Latitudes:</source>
+      <translation>Latitudes:</translation>
+    </message>
+    <message>
+      <source>North up</source>
+      <translation>Nord en haut</translation>
+    </message>
+    <message>
+      <source>South up</source>
+      <translation>Sud en haut</translation>
+    </message>
+    <message>
+      <source>Orientation:</source>
+      <translation>Orientation:</translation>
+    </message>
+    <message>
+      <source>Width:</source>
+      <translation>Largeur:</translation>
+    </message>
+    <message>
+      <source>From the images</source>
+      <translation>À partir des images</translation>
+    </message>
+    <message>
+      <source>Follow the clouds</source>
+      <translation>Suivre les nuages</translation>
+    </message>
+    <message>
+      <source>Images from different times join up at every latitude: each one is placed where its clouds were at the middle of the set. Off: everything turns with the longitude system of the map.</source>
+      <translation>Les images prises à des heures différentes se raccordent à toutes les latitudes: chacune est placée là où étaient ses nuages au milieu de la série. Désactivé: tout tourne avec le système de longitude de la carte.</translation>
+    </message>
+    <message>
+      <source>Remove the darkening toward the edge</source>
+      <translation>Supprimer l'assombrissement centre-bord</translation>
+    </message>
+    <message>
+      <source>Make Map</source>
+      <translation>Créer la carte</translation>
+    </message>
+    <message>
+      <source>Open the map as a new image, without the grid</source>
+      <translation>Ouvrir la carte comme nouvelle image, sans la grille</translation>
+    </message>
+    <message>
+      <source>Save Figure…</source>
+      <translation>Enregistrer la figure…</translation>
+    </message>
+    <message>
+      <source>The map with its grid and labels on a white page, as PNG, PDF or SVG</source>
+      <translation>La carte avec sa grille et ses légendes sur une page blanche, en PNG, PDF ou SVG</translation>
+    </message>
+    <message>
+      <source>The map appears here.</source>
+      <translation>La carte apparaît ici.</translation>
+    </message>
+    <message>
+      <source>Grid</source>
+      <translation>Grille</translation>
+    </message>
+    <message>
+      <source>Follow the sunspots</source>
+      <translation>Suivre les taches solaires</translation>
+    </message>
+    <message>
+      <source>Images in the map: {0}. Each one counts most where the planet faced it.</source>
+      <translation>Images dans la carte: {0}. Chacune compte le plus là où la planète lui faisait face.</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. One is enough for a map of the side it shows; images from other hours fill in the rest.</source>
+      <translation>Ajoutez d'abord des images dans l'onglet « Images ». Une seule suffit pour une carte de la face qu'elle montre; des images prises à d'autres heures complètent le reste.</translation>
+    </message>
+    <message>
+      <source>Map made. Images used: {0} ({1}).</source>
+      <translation>Carte créée. Images utilisées: {0} ({1}).</translation>
+    </message>
+    <message>
+      <source>Drawing the map…</source>
+      <translation>Tracé de la carte…</translation>
+    </message>
+    <message>
+      <source>Longitude {0}   Latitude {1}</source>
+      <translation>Longitude {0}   Latitude {1}</translation>
+    </message>
+    <message>
+      <source>Save Figure</source>
+      <translation>Enregistrer la figure</translation>
+    </message>
+    <message>
+      <source>Could not save the figure: {0}</source>
+      <translation>Impossible d'enregistrer la figure: {0}</translation>
+    </message>
+    <message>
+      <source>Figure saved: {0}</source>
+      <translation>Figure enregistrée: {0}</translation>
+    </message>
+    <message>
+      <source>Image:</source>
+      <translation>Image:</translation>
+    </message>
+    <message>
+      <source>The longitude system of the list and of the drift</source>
+      <translation>Le système de longitude de la liste et de la dérive</translation>
+    </message>
+    <message>
+      <source>Measure</source>
+      <translation>Mesure</translation>
+    </message>
+    <message>
+      <source>Click a feature in the picture. Shift+drag across it for its size.</source>
+      <translation>Cliquez sur une formation dans l'image. Maj+glisser en travers pour mesurer sa taille.</translation>
+    </message>
+    <message>
+      <source>Use the same name on every night: the drift is worked out from all measurements of one name</source>
+      <translation>Utilisez le même nom chaque nuit: la dérive est calculée à partir de toutes les mesures portant le même nom</translation>
+    </message>
+    <message>
+      <source>Name of the feature</source>
+      <translation>Nom de la formation</translation>
+    </message>
+    <message>
+      <source>Feature:</source>
+      <translation>Formation:</translation>
+    </message>
+    <message>
+      <source>Add to List</source>
+      <translation>Ajouter à la liste</translation>
+    </message>
+    <message>
+      <source>Feature</source>
+      <translation>Formation</translation>
+    </message>
+    <message>
+      <source>Latitude</source>
+      <translation>Latitude</translation>
+    </message>
+    <message>
+      <source>Length</source>
+      <translation>Longueur</translation>
+    </message>
+    <message>
+      <source>Longitude</source>
+      <translation>Longitude</translation>
+    </message>
+    <message>
+      <source>All your measurements of this planet. They are kept between sessions.</source>
+      <translation>Toutes vos mesures de cette planète. Elles sont conservées d'une session à l'autre.</translation>
+    </message>
+    <message>
+      <source>Delete</source>
+      <translation>Supprimer</translation>
+    </message>
+    <message>
+      <source>Save CSV…</source>
+      <translation>Enregistrer en CSV…</translation>
+    </message>
+    <message>
+      <source>When to See It</source>
+      <translation>Quand l'observer</translation>
+    </message>
+    <message>
+      <source>Look up when this feature is in the middle of the disk, using its measured drift</source>
+      <translation>Chercher quand cette formation est au milieu du disque, d'après sa dérive mesurée</translation>
+    </message>
+    <message>
+      <source>Report</source>
+      <translation>Rapport</translation>
+    </message>
+    <message>
+      <source>Conditions:</source>
+      <translation>Conditions:</translation>
+    </message>
+    <message>
+      <source>Equipment:</source>
+      <translation>Équipement:</translation>
+    </message>
+    <message>
+      <source>Observer:</source>
+      <translation>Observateur:</translation>
+    </message>
+    <message>
+      <source>Notes:</source>
+      <translation>Remarques:</translation>
+    </message>
+    <message>
+      <source>Seeing and transparency</source>
+      <translation>Turbulence et transparence</translation>
+    </message>
+    <message>
+      <source>Include the site's coordinates</source>
+      <translation>Inclure les coordonnées du site</translation>
+    </message>
+    <message>
+      <source>Off by default: a shared report would show where you observe from</source>
+      <translation>Désactivé par défaut: un rapport partagé montrerait d'où vous observez</translation>
+    </message>
+    <message>
+      <source>The report holds the ephemeris for the night, the derotated image, the map if you made one, your measurements, drift charts and the brightness profile.</source>
+      <translation>Le rapport contient l'éphéméride de la nuit, l'image dérotatée, la carte si vous en avez créé une, vos mesures, les graphiques de dérive et le profil de luminosité.</translation>
+    </message>
+    <message>
+      <source>Save Report…</source>
+      <translation>Enregistrer le rapport…</translation>
+    </message>
+    <message>
+      <source>As PDF, or as one HTML file with the pictures inside</source>
+      <translation>En PDF, ou en un seul fichier HTML contenant les images</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first.</source>
+      <translation>Ajoutez d'abord des images dans l'onglet « Images ».</translation>
+    </message>
+    <message>
+      <source>Click: measure a position. Shift+drag: measure a length. Wheel: zoom. Drag: pan.</source>
+      <translation>Clic: mesurer une position. Maj+glisser: mesurer une longueur. Molette: zoom. Glisser: déplacer.</translation>
+    </message>
+    <message>
+      <source>Show measured features</source>
+      <translation>Afficher les formations mesurées</translation>
+    </message>
+    <message>
+      <source>Picture</source>
+      <translation>Image</translation>
+    </message>
+    <message>
+      <source>Brightness by Latitude</source>
+      <translation>Luminosité par latitude</translation>
+    </message>
+    <message>
+      <source>Drift</source>
+      <translation>Dérive</translation>
+    </message>
+    <message>
+      <source>Great Red Spot</source>
+      <translation>Grande Tache rouge</translation>
+    </message>
+    <message>
+      <source>{0} km</source>
+      <translation>{0} km</translation>
+    </message>
+    <message>
+      <source>{0}: drift {1}° in 30 days, one turn in {2}, from {3} measurements over {4} days.</source>
+      <translation>{0}: dérive {1}° en 30 jours, un tour en {2}, d'après {3} mesures sur {4} jours.</translation>
+    </message>
+    <message>
+      <source>{0}: measure it again on another night to get its drift.</source>
+      <translation>{0}: refaites la mesure une autre nuit pour obtenir la dérive.</translation>
+    </message>
+    <message>
+      <source>One pixel is {0}° of longitude and {1}° of latitude here.</source>
+      <translation>Ici, un pixel représente {0}° en longitude et {1}° en latitude.</translation>
+    </message>
+    <message>
+      <source>Length {0} km, {1}° in longitude, {2}° in latitude</source>
+      <translation>Longueur {0} km, {1}° en longitude, {2}° en latitude</translation>
+    </message>
+    <message>
+      <source>Could not save the measurement: {0}</source>
+      <translation>Impossible d'enregistrer la mesure: {0}</translation>
+    </message>
+    <message>
+      <source>Select the measurements to delete in the list first.</source>
+      <translation>Sélectionnez d'abord dans la liste les mesures à supprimer.</translation>
+    </message>
+    <message>
+      <source>Delete the selected measurements ({0})?</source>
+      <translation>Supprimer les mesures sélectionnées ({0})?</translation>
+    </message>
+    <message>
+      <source>Save CSV</source>
+      <translation>Enregistrer en CSV</translation>
+    </message>
+    <message>
+      <source>CSV files (*.csv)</source>
+      <translation>Fichiers CSV (*.csv)</translation>
+    </message>
+    <message>
+      <source>Saved: {0}</source>
+      <translation>Enregistré: {0}</translation>
+    </message>
+    <message>
+      <source>Measure one feature on two or more nights to see its drift.</source>
+      <translation>Mesurez une formation pendant deux nuits ou plus pour voir sa dérive.</translation>
+    </message>
+    <message>
+      <source>Save Report</source>
+      <translation>Enregistrer le rapport</translation>
+    </message>
+    <message>
+      <source>PDF document (*.pdf)</source>
+      <translation>Document PDF (*.pdf)</translation>
+    </message>
+    <message>
+      <source>Web page (*.html)</source>
+      <translation>Page web (*.html)</translation>
+    </message>
+    <message>
+      <source>Could not save the report: {0}</source>
+      <translation>Impossible d'enregistrer le rapport: {0}</translation>
+    </message>
+    <message>
+      <source>Report saved: {0}</source>
+      <translation>Rapport enregistré: {0}</translation>
+    </message>
+    <message>
+      <source>Equipment</source>
+      <translation>Équipement</translation>
+    </message>
+    <message>
+      <source>Observer</source>
+      <translation>Observateur</translation>
+    </message>
+    <message>
+      <source>Conditions</source>
+      <translation>Conditions</translation>
+    </message>
+    <message>
+      <source>Site</source>
+      <translation>Site</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>Images</translation>
+    </message>
+    <message>
+      <source>Taken (UTC)</source>
+      <translation>Prise de vue (UTC)</translation>
+    </message>
+    <message>
+      <source>Observation</source>
+      <translation>Observation</translation>
+    </message>
+    <message>
+      <source>Central meridian</source>
+      <translation>Méridien central</translation>
+    </message>
+    <message>
+      <source>Central meridian, {0}</source>
+      <translation>Méridien central, {0}</translation>
+    </message>
+    <message>
+      <source>Tilt (latitude at the centre)</source>
+      <translation>Inclinaison (latitude du centre)</translation>
+    </message>
+    <message>
+      <source>Apparent diameter</source>
+      <translation>Diamètre apparent</translation>
+    </message>
+    <message>
+      <source>Magnitude</source>
+      <translation>Magnitude</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>Distance</translation>
+    </message>
+    <message>
+      <source>{0} au</source>
+      <translation>{0} UA</translation>
+    </message>
+    <message>
+      <source>Elongation from the Sun</source>
+      <translation>Élongation par rapport au Soleil</translation>
+    </message>
+    <message>
+      <source>Phase angle</source>
+      <translation>Angle de phase</translation>
+    </message>
+    <message>
+      <source>Altitude</source>
+      <translation>Hauteur</translation>
+    </message>
+    <message>
+      <source>Season on Mars (Ls)</source>
+      <translation>Saison sur Mars (Ls)</translation>
+    </message>
+    <message>
+      <source>{0} at {1} UTC</source>
+      <translation>{0} le {1} UTC</translation>
+    </message>
+    <message>
+      <source>Measurements</source>
+      <translation>Mesures</translation>
+    </message>
+    <message>
+      <source>Longitude ({0})</source>
+      <translation>Longitude ({0})</translation>
+    </message>
+    <message>
+      <source>Latitude (planetographic)</source>
+      <translation>Latitude (planétographique)</translation>
+    </message>
+    <message>
+      <source>Brightness by latitude</source>
+      <translation>Luminosité par latitude</translation>
+    </message>
+    <message>
+      <source>Notes</source>
+      <translation>Remarques</translation>
+    </message>
+    <message>
+      <source>Made with SetiAstro Suite Pro. Longitudes use the rotation elements of the International Astronomical Union (2015). Times are UTC.</source>
+      <translation>Créé avec SetiAstro Suite Pro. Les longitudes suivent les éléments de rotation de l'Union astronomique internationale (2015). Les heures sont en UTC.</translation>
+    </message>
+    <message>
+      <source>Derotated to {0}. Images used: {1}.</source>
+      <translation>Dérotation au {0}. Images utilisées: {1}.</translation>
+    </message>
+    <message>
+      <source>Planetary Ephemeris and Maps</source>
+      <translation>Planetary Ephemeris and Maps</translation>
+    </message>
+    <message>
+      <source>Planet:</source>
+      <translation>Planète:</translation>
+    </message>
+    <message>
+      <source>Observing site:</source>
+      <translation>Site d'observation:</translation>
+    </message>
+    <message>
+      <source>Gives altitudes, rise and set times and whether an event can be seen from there. Shared with the Lunar Solver.</source>
+      <translation>Donne les hauteurs, les heures de lever et de coucher, et indique si un événement est visible depuis ce lieu. Partagé avec le Lunar Solver.</translation>
+    </message>
+    <message>
+      <source>Latitude. North is positive, south negative.</source>
+      <translation>Latitude. Nord positif, sud négatif.</translation>
+    </message>
+    <message>
+      <source>Longitude. East is positive, west negative.</source>
+      <translation>Longitude. Est positif, ouest négatif.</translation>
+    </message>
+    <message>
+      <source>Latitude:</source>
+      <translation>Latitude:</translation>
+    </message>
+    <message>
+      <source>Longitude (E+):</source>
+      <translation>Longitude (E+):</translation>
+    </message>
+    <message>
+      <source>Ephemeris</source>
+      <translation>Éphémérides</translation>
+    </message>
+    <message>
+      <source>Measure and Report</source>
+      <translation>Mesures et rapport</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Annuler</translation>
+    </message>
+    <message>
+      <source>The saved measurements could not be read. The file was kept as {0}.</source>
+      <translation>Impossible de lire les mesures enregistrées. Le fichier a été conservé sous le nom {0}.</translation>
+    </message>
+    <message>
+      <source>Untitled</source>
+      <translation>Sans titre</translation>
+    </message>
+    <message>
+      <source>No open workspace to put the new image in.</source>
+      <translation>Aucun espace de travail ouvert où placer la nouvelle image.</translation>
+    </message>
+    <message>
+      <source>Unexpected error: {0}</source>
+      <translation>Erreur inattendue: {0}</translation>
+    </message>
+    <message>
+      <source>Cancelled.</source>
+      <translation>Annulé.</translation>
+    </message>
+    <message>
+      <source>Stopping…</source>
+      <translation>Arrêt…</translation>
+    </message>
+    <message>
+      <source>Settings are back to their defaults. Images, outlines and measurements stay.</source>
+      <translation>Les réglages sont revenus à leurs valeurs par défaut. Les images, les contours et les mesures sont conservés.</translation>
+    </message>
+    <message>
+      <source>Jupiter</source>
+      <translation>Jupiter</translation>
+    </message>
+    <message>
+      <source>Mars</source>
+      <translation>Mars</translation>
+    </message>
+    <message>
+      <source>Mercury</source>
+      <translation>Mercure</translation>
+    </message>
+    <message>
+      <source>Venus</source>
+      <translation>Vénus</translation>
+    </message>
+    <message>
+      <source>Neptune</source>
+      <translation>Neptune</translation>
+    </message>
+    <message>
+      <source>Saturn</source>
+      <translation>Saturne</translation>
+    </message>
+    <message>
+      <source>Sun</source>
+      <translation>Soleil</translation>
+    </message>
+    <message>
+      <source>Uranus</source>
+      <translation>Uranus</translation>
+    </message>
+    <message>
+      <source>Callisto</source>
+      <translation>Callisto</translation>
+    </message>
+    <message>
+      <source>Europa</source>
+      <translation>Europe</translation>
+    </message>
+    <message>
+      <source>Ganymede</source>
+      <translation>Ganymède</translation>
+    </message>
+    <message>
+      <source>Io</source>
+      <translation>Io</translation>
+    </message>
+    <message>
+      <source>Dione</source>
+      <translation>Dioné</translation>
+    </message>
+    <message>
+      <source>Enceladus</source>
+      <translation>Encelade</translation>
+    </message>
+    <message>
+      <source>Rhea</source>
+      <translation>Rhéa</translation>
+    </message>
+    <message>
+      <source>Tethys</source>
+      <translation>Téthys</translation>
+    </message>
+    <message>
+      <source>Titan</source>
+      <translation>Titan</translation>
+    </message>
+    <message>
+      <source>Colour</source>
+      <translation>Couleur</translation>
+    </message>
+    <message>
+      <source>System {0}</source>
+      <translation>Système {0}</translation>
+    </message>
+    <message>
+      <source>Carrington</source>
+      <translation>Carrington</translation>
+    </message>
+    <message>
+      <source>Planet</source>
+      <translation>Planète</translation>
+    </message>
+    <message>
+      <source>As the Sun's surface turns</source>
+      <translation>Comme la surface du Soleil</translation>
+    </message>
+    <message>
+      <source>As the clouds turn (by latitude)</source>
+      <translation>Comme les nuages (selon la latitude)</translation>
+    </message>
+    <message>
+      <source>As one solid globe</source>
+      <translation>Comme un globe rigide</translation>
+    </message>
+    <message>
+      <source>No planet found in this image.</source>
+      <translation>Aucune planète trouvée dans cette image.</translation>
+    </message>
+    <message>
+      <source>The planet is too small in this image to measure.</source>
+      <translation>La planète est trop petite dans cette image pour être mesurée.</translation>
+    </message>
+    <message>
+      <source>The outline did not settle on the planet. Place it by hand.</source>
+      <translation>Le contour n'a pas pu se caler sur la planète. Placez-le à la main.</translation>
+    </message>
+    <message>
+      <source>Day</source>
+      <translation>Jour</translation>
+    </message>
+    <message>
+      <source>Night</source>
+      <translation>Nuit</translation>
+    </message>
+    <message>
+      <source>Twilight</source>
+      <translation>Crépuscule</translation>
+    </message>
+    <message>
+      <source>Middle of the capture, from the image header (DATE-AVG)</source>
+      <translation>Milieu de la capture, d'après l'en-tête de l'image (DATE-AVG)</translation>
+    </message>
+    <message>
+      <source>Middle of the capture, from the image header (DATE-OBS, DATE-END)</source>
+      <translation>Milieu de la capture, d'après l'en-tête de l'image (DATE-OBS, DATE-END)</translation>
+    </message>
+    <message>
+      <source>WinJUPOS time in the name</source>
+      <translation>Heure WinJUPOS dans le nom</translation>
+    </message>
+    <message>
+      <source>No time found: enter it</source>
+      <translation>Aucune heure trouvée: saisissez-la</translation>
+    </message>
+    <message>
+      <source>Now</source>
+      <translation>Maintenant</translation>
+    </message>
+    <message>
+      <source>One step back</source>
+      <translation>Un pas en arrière</translation>
+    </message>
+    <message>
+      <source>One step forward</source>
+      <translation>Un pas en avant</translation>
+    </message>
+    <message>
+      <source>1 hour</source>
+      <translation>1 heure</translation>
+    </message>
+    <message>
+      <source>1 minute</source>
+      <translation>1 minute</translation>
+    </message>
+    <message>
+      <source>10 minutes</source>
+      <translation>10 minutes</translation>
+    </message>
+    <message>
+      <source>1 day</source>
+      <translation>1 jour</translation>
+    </message>
+    <message>
+      <source>1 turn of the planet</source>
+      <translation>1 tour de la planète</translation>
+    </message>
+    <message>
+      <source>10 days</source>
+      <translation>10 jours</translation>
+    </message>
+    <message>
+      <source>How far the arrows move the time</source>
+      <translation>De combien les flèches décalent l'heure</translation>
+    </message>
+    <message>
+      <source>Sky north up</source>
+      <translation>Nord du ciel en haut</translation>
+    </message>
+    <message>
+      <source>Sky south up</source>
+      <translation>Sud du ciel en haut</translation>
+    </message>
+    <message>
+      <source>Planet's south up</source>
+      <translation>Sud de la planète en haut</translation>
+    </message>
+    <message>
+      <source>Mirror image</source>
+      <translation>Image miroir</translation>
+    </message>
+    <message>
+      <source>As seen through a star diagonal, or in a camera behind an odd number of mirrors</source>
+      <translation>Comme à travers un renvoi coudé, ou dans une caméra derrière un nombre impair de miroirs</translation>
+    </message>
+    <message>
+      <source>Longitude and latitude lines</source>
+      <translation>Lignes de longitude et de latitude</translation>
+    </message>
+    <message>
+      <source>Satellites and their shadows</source>
+      <translation>Satellites et leurs ombres</translation>
+    </message>
+    <message>
+      <source>Zoom out to the satellites</source>
+      <translation>Élargir la vue aux satellites</translation>
+    </message>
+    <message>
+      <source>Mark the chosen feature</source>
+      <translation>Marquer la formation choisie</translation>
+    </message>
+    <message>
+      <source>The feature chosen below, under “Feature on the Meridian”</source>
+      <translation>La formation choisie plus bas, sous « Formation au méridien »</translation>
+    </message>
+    <message>
+      <source>Value</source>
+      <translation>Valeur</translation>
+    </message>
+    <message>
+      <source>Copy Values</source>
+      <translation>Copier les valeurs</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag: pan. Double-click: fit.</source>
+      <translation>Molette: zoom. Glisser: déplacer. Double-clic: ajuster.</translation>
+    </message>
+    <message>
+      <source>Feature on the Meridian</source>
+      <translation>Formation au méridien</translation>
+    </message>
+    <message>
+      <source>Satellite Events</source>
+      <translation>Événements des satellites</translation>
+    </message>
+    <message>
+      <source>Ephemeris Table</source>
+      <translation>Table d'éphémérides</translation>
+    </message>
+    <message>
+      <source>The Great Red Spot, a feature you have measured in the Measure and Report tab (with the drift measured for it), or any longitude</source>
+      <translation>La Grande Tache rouge, une formation que vous avez mesurée dans l'onglet « Mesures et rapport » (avec la dérive mesurée), ou une longitude quelconque</translation>
+    </message>
+    <message>
+      <source>Its longitude on the date beside it</source>
+      <translation>Sa longitude à la date indiquée à côté</translation>
+    </message>
+    <message>
+      <source>The longitude system the number is in</source>
+      <translation>Le système de longitude dans lequel la valeur est donnée</translation>
+    </message>
+    <message>
+      <source>° / 30 days</source>
+      <translation>° / 30 jours</translation>
+    </message>
+    <message>
+      <source>How its longitude changes in that system. 0 for a fixed feature.</source>
+      <translation>Évolution de sa longitude dans ce système. 0 pour une formation fixe.</translation>
+    </message>
+    <message>
+      <source>The date the longitude is for</source>
+      <translation>La date à laquelle correspond la longitude</translation>
+    </message>
+    <message>
+      <source>Longitude:</source>
+      <translation>Longitude:</translation>
+    </message>
+    <message>
+      <source>Drift:</source>
+      <translation>Dérive:</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>le</translation>
+    </message>
+    <message>
+      <source> days</source>
+      <translation> jours</translation>
+    </message>
+    <message>
+      <source>How many days to search from the time above</source>
+      <translation>Nombre de jours à parcourir à partir de l'heure ci-dessus</translation>
+    </message>
+    <message>
+      <source>Leave out times when the planet is lower than this at your site</source>
+      <translation>Exclure les moments où la planète est plus basse que cette hauteur depuis votre site</translation>
+    </message>
+    <message>
+      <source>Dark sky only</source>
+      <translation>Ciel sombre uniquement</translation>
+    </message>
+    <message>
+      <source>Leave out times when the Sun is less than 6° below the horizon</source>
+      <translation>Exclure les moments où le Soleil est à moins de 6° sous l'horizon</translation>
+    </message>
+    <message>
+      <source>Planet higher than:</source>
+      <translation>Planète à plus de:</translation>
+    </message>
+    <message>
+      <source>Search:</source>
+      <translation>Chercher sur:</translation>
+    </message>
+    <message>
+      <source>Local time</source>
+      <translation>Heure locale</translation>
+    </message>
+    <message>
+      <source>On the meridian (UTC)</source>
+      <translation>Au méridien (UTC)</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>Ciel</translation>
+    </message>
+    <message>
+      <source>Diameter</source>
+      <translation>Diamètre</translation>
+    </message>
+    <message>
+      <source>Double-click a row to show that moment</source>
+      <translation>Double-cliquez sur une ligne pour afficher cet instant</translation>
+    </message>
+    <message>
+      <source>Only when it can be seen</source>
+      <translation>Seulement si visible</translation>
+    </message>
+    <message>
+      <source>The planet above your horizon and the Sun at least 6° below it</source>
+      <translation>La planète au-dessus de votre horizon et le Soleil au moins 6° en dessous</translation>
+    </message>
+    <message>
+      <source>Event</source>
+      <translation>Événement</translation>
+    </message>
+    <message>
+      <source>Satellite</source>
+      <translation>Satellite</translation>
+    </message>
+    <message>
+      <source>5 days</source>
+      <translation>5 jours</translation>
+    </message>
+    <message>
+      <source>30 days</source>
+      <translation>30 jours</translation>
+    </message>
+    <message>
+      <source>Number of rows</source>
+      <translation>Nombre de lignes</translation>
+    </message>
+    <message>
+      <source>A row every:</source>
+      <translation>Intervalle:</translation>
+    </message>
+    <message>
+      <source>Rows:</source>
+      <translation>Lignes:</translation>
+    </message>
+    <message>
+      <source>Any longitude</source>
+      <translation>Longitude quelconque</translation>
+    </message>
+    <message>
+      <source>Local time: {0}</source>
+      <translation>Heure locale: {0}</translation>
+    </message>
+    <message>
+      <source>Latitude under the Sun</source>
+      <translation>Latitude subsolaire</translation>
+    </message>
+    <message>
+      <source>Direction of the north pole</source>
+      <translation>Direction du pôle nord</translation>
+    </message>
+    <message>
+      <source>Rings</source>
+      <translation>Anneaux</translation>
+    </message>
+    <message>
+      <source>Phase angle, lit part</source>
+      <translation>Angle de phase, partie éclairée</translation>
+    </message>
+    <message>
+      <source>northern autumn</source>
+      <translation>automne boréal</translation>
+    </message>
+    <message>
+      <source>northern spring</source>
+      <translation>printemps boréal</translation>
+    </message>
+    <message>
+      <source>northern summer</source>
+      <translation>été boréal</translation>
+    </message>
+    <message>
+      <source>northern winter</source>
+      <translation>hiver boréal</translation>
+    </message>
+    <message>
+      <source>{0} au, light takes {1} min</source>
+      <translation>{0} UA, la lumière met {1} min</translation>
+    </message>
+    <message>
+      <source>evening sky</source>
+      <translation>ciel du soir</translation>
+    </message>
+    <message>
+      <source>morning sky</source>
+      <translation>ciel du matin</translation>
+    </message>
+    <message>
+      <source>Right ascension, declination</source>
+      <translation>Ascension droite, déclinaison</translation>
+    </message>
+    <message>
+      <source>Altitude, azimuth</source>
+      <translation>Hauteur, azimut</translation>
+    </message>
+    <message>
+      <source>always up</source>
+      <translation>ne se couche pas</translation>
+    </message>
+    <message>
+      <source>never up</source>
+      <translation>ne se lève pas</translation>
+    </message>
+    <message>
+      <source>Rises / sets (local)</source>
+      <translation>Lever / coucher (heure locale)</translation>
+    </message>
+    <message>
+      <source>Highest (local)</source>
+      <translation>Culmination (heure locale)</translation>
+    </message>
+    <message>
+      <source>Values copied.</source>
+      <translation>Valeurs copiées.</translation>
+    </message>
+    <message>
+      <source>Times when the longitude is in the middle of the disk: {0} in all, {1} of them visible.</source>
+      <translation>Instants où la longitude est au milieu du disque: {0} au total, dont visibles: {1}.</translation>
+    </message>
+    <message>
+      <source>Times when the longitude is in the middle of the disk: {0}. Turn on the observing site to see which of them are visible from there.</source>
+      <translation>Instants où la longitude est au milieu du disque: {0}. Activez le site d'observation pour savoir lesquels sont visibles depuis ce lieu.</translation>
+    </message>
+    <message>
+      <source>The Red Spot wanders. Its position here is a published forecast for 2026; measure it in an image and choose your own measurement for the best times.</source>
+      <translation>La Tache rouge se déplace. Sa position ici est une prévision publiée pour 2026; mesurez-la dans une image et choisissez votre propre mesure pour obtenir les heures les plus justes.</translation>
+    </message>
+    <message>
+      <source>Satellite positions are available for the years 2000 to 2045.</source>
+      <translation>Les positions des satellites sont disponibles pour les années 2000 à 2045.</translation>
+    </message>
+    <message>
+      <source>leaves the disk</source>
+      <translation>quitte le disque</translation>
+    </message>
+    <message>
+      <source>starts to cross the disk</source>
+      <translation>commence à traverser le disque</translation>
+    </message>
+    <message>
+      <source>shadow falls on the planet</source>
+      <translation>l'ombre atteint la planète</translation>
+    </message>
+    <message>
+      <source>shadow leaves the planet</source>
+      <translation>l'ombre quitte la planète</translation>
+    </message>
+    <message>
+      <source>goes behind the planet</source>
+      <translation>passe derrière la planète</translation>
+    </message>
+    <message>
+      <source>comes out from behind the planet</source>
+      <translation>ressort de derrière la planète</translation>
+    </message>
+    <message>
+      <source>goes into the planet's shadow</source>
+      <translation>entre dans l'ombre de la planète</translation>
+    </message>
+    <message>
+      <source>comes out of the planet's shadow</source>
+      <translation>sort de l'ombre de la planète</translation>
+    </message>
+    <message>
+      <source>Times are for the middle of the satellite or shadow crossing the edge; they are good to a few minutes.</source>
+      <translation>Les heures correspondent au passage du centre du satellite ou de l'ombre sur le bord; elles sont justes à quelques minutes près.</translation>
+    </message>
+    <message>
+      <source>No events in this span.</source>
+      <translation>Aucun événement dans cet intervalle.</translation>
+    </message>
+    <message>
+      <source>CM</source>
+      <translation>MC</translation>
+    </message>
+    <message>
+      <source>CM {0}</source>
+      <translation>MC {0}</translation>
+    </message>
+    <message>
+      <source>Distance (au)</source>
+      <translation>Distance (UA)</translation>
+    </message>
+    <message>
+      <source>Phase</source>
+      <translation>Phase</translation>
+    </message>
+    <message>
+      <source>Pole</source>
+      <translation>Pôle</translation>
+    </message>
+    <message>
+      <source>Tilt</source>
+      <translation>Inclin.</translation>
+    </message>
+    <message>
+      <source>Dec</source>
+      <translation>Déc</translation>
+    </message>
+    <message>
+      <source>Elongation</source>
+      <translation>Élongation</translation>
+    </message>
+    <message>
+      <source>RA</source>
+      <translation>AD</translation>
+    </message>
+    <message>
+      <source>No grid</source>
+      <translation>Pas de grille</translation>
+    </message>
+    <message>
+      <source>Grid every {0}°</source>
+      <translation>Grille tous les {0}°</translation>
+    </message>
+    <message>
+      <source>Lines of longitude and latitude</source>
+      <translation>Lignes de longitude et de latitude</translation>
+    </message>
+    <message>
+      <source>Longitudes: {0}</source>
+      <translation>Longitudes: {0}</translation>
+    </message>
+    <message>
+      <source>Side in View</source>
+      <translation>Face visible</translation>
+    </message>
+    <message>
+      <source>The longitude in the middle of the globe</source>
+      <translation>La longitude au milieu du globe</translation>
+    </message>
+    <message>
+      <source>As Photographed</source>
+      <translation>Comme photographié</translation>
+    </message>
+    <message>
+      <source>Turn the globe back to the side the images show, with the tilt it had then</source>
+      <translation>Ramener le globe à la face montrée par les images, avec l'inclinaison qu'il avait alors</translation>
+    </message>
+    <message>
+      <source>Surface</source>
+      <translation>Surface</translation>
+    </message>
+    <message>
+      <source>Darken toward the edge</source>
+      <translation>Assombrir vers le bord</translation>
+    </message>
+    <message>
+      <source>Shades the globe so that it looks round. Off: every part is equally bright.</source>
+      <translation>Ombre le globe pour qu'il paraisse rond. Désactivé: toutes les parties ont la même luminosité.</translation>
+    </message>
+    <message>
+      <source>Rotation</source>
+      <translation>Rotation</translation>
+    </message>
+    <message>
+      <source>Turn the Globe</source>
+      <translation>Faire tourner le globe</translation>
+    </message>
+    <message>
+      <source>How long one turn takes, here and in the movie</source>
+      <translation>Durée d'un tour, ici et dans le film</translation>
+    </message>
+    <message>
+      <source>One turn:</source>
+      <translation>Un tour:</translation>
+    </message>
+    <message>
+      <source>Open this view of the globe as a new image, without the grid</source>
+      <translation>Ouvrir cette vue du globe comme nouvelle image, sans la grille</translation>
+    </message>
+    <message>
+      <source>One full turn from this view, as MP4 or GIF. The grid is in it when it is shown here.</source>
+      <translation>Un tour complet à partir de cette vue, en MP4 ou GIF. La grille y figure quand elle est affichée ici.</translation>
+    </message>
+    <message>
+      <source>The globe appears here. Add images in the Images tab first.</source>
+      <translation>Le globe apparaît ici. Ajoutez d'abord des images dans l'onglet « Images ».</translation>
+    </message>
+    <message>
+      <source>Drag: turn the globe. Wheel: zoom. Middle button: move. Double-click: fit.</source>
+      <translation>Glisser: tourner le globe. Molette: zoom. Bouton central: déplacer. Double-clic: ajuster.</translation>
+    </message>
+    <message>
+      <source>Images on the globe: {0}. The side none of them shows stays dark.</source>
+      <translation>Images sur le globe: {0}. La face qu'aucune ne montre reste sombre.</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. One is enough for the side it shows; images from other hours fill in the rest.</source>
+      <translation>Ajoutez d'abord des images dans l'onglet « Images ». Une seule suffit pour la face qu'elle montre; des images prises à d'autres heures complètent le reste.</translation>
+    </message>
+    <message>
+      <source>Globe made. Images used: {0} ({1}).</source>
+      <translation>Globe créé. Images utilisées: {0} ({1}).</translation>
+    </message>
+    <message>
+      <source>Wrapping the images around the globe…</source>
+      <translation>Les images sont plaquées sur le globe…</translation>
+    </message>
+    <message>
+      <source>3D Globe</source>
+      <translation>Globe 3D</translation>
+    </message>
+  </context>
+  <context>
+    <name>BuildProgress</name>
+    <message>
+      <source>Cancel</source>
+      <translation>Annuler</translation>
+    </message>
+    <message>
+      <source>Stop now (Esc). A mosaic built before this stays as it was.</source>
+      <translation>Arrêter maintenant (Échap). Une mosaïque construite auparavant reste telle quelle.</translation>
+    </message>
+    <message>
+      <source>Skipping this step…</source>
+      <translation>Cette étape est ignorée…</translation>
+    </message>
+    <message>
+      <source>Cancelling…</source>
+      <translation>Annulation…</translation>
+    </message>
+    <message>
+      <source>Cancelling: waiting for the current step to end…</source>
+      <translation>Annulation: attente de la fin de l'étape en cours…</translation>
     </message>
   </context>
 </TS>

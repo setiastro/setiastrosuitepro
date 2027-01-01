@@ -5742,6 +5742,14 @@ Close some images and try again.</source>
       <source>Make the zip and the .sri file that let other people install and update your script</source>
       <translation>Створення zip-архіву та файлу .sri, з якими інші люди зможуть встановити й оновлювати ваш скрипт</translation>
     </message>
+    <message>
+      <source>Planetary Ephemeris and Maps...</source>
+      <translation>Planetary Ephemeris and Maps...</translation>
+    </message>
+    <message>
+      <source>Central meridians and events of the planets; derotate, map and measure planet images</source>
+      <translation>Центральні меридіани та явища планет; деротація, карти й вимірювання на знімках планет</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -59610,6 +59618,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Publishing Scripts (.sri Files)</source>
       <translation>Публікація скриптів (файли .sri)</translation>
     </message>
+    <message>
+      <source>Planetary Ephemeris and Maps</source>
+      <translation>Planetary Ephemeris and Maps</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -66631,6 +66643,32 @@ when it is finished.</source>
     <message>
       <source>Tones: matched with a curve, because the panels are already stretched</source>
       <translation>Тони: узгоджено кривою, бо панелі вже розтягнуті</translation>
+    </message>
+    <message>
+      <source>Skip Plate Solve</source>
+      <translation>Пропустити вирішення координат</translation>
+    </message>
+    <message>
+      <source>Keep the finished mosaic with the plate solution it was
+built from, without solving it again (Esc).</source>
+      <translation>Залишити готову мозаїку з координатами, за якими її
+побудовано, без повторного вирішення (Esc).</translation>
+    </message>
+    <message>
+      <source>The mosaic is still being built. Closing this window stops the build.</source>
+      <translation>Мозаїка ще будується. Якщо закрити це вікно, побудову буде зупинено.</translation>
+    </message>
+    <message>
+      <source>Keep Building</source>
+      <translation>Продовжити побудову</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>Зупинити й закрити</translation>
+    </message>
+    <message>
+      <source>Nothing is kept from the unfinished mosaic.</source>
+      <translation>Від незавершеної мозаїки нічого не зберігається.</translation>
     </message>
   </context>
   <context>
@@ -110052,6 +110090,14 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
       <source>Run Stack first: Result shows the stack.</source>
       <translation>Спершу запустіть «Скласти»: «Результат» показує стек.</translation>
     </message>
+    <message>
+      <source>Close the Planetary Stacker? Rejected frames, points and a result you have not opened or saved are lost.</source>
+      <translation>Закрити Planetary Stacker? Відхилені кадри, точки та результат, який ви не відкрили й не зберегли, буде втрачено.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Закрити</translation>
+    </message>
   </context>
   <context>
     <name>SmartNamingDialog</name>
@@ -113457,6 +113503,1640 @@ With the id {2}, SASpro takes it for a different script, and people who have it 
       <translation>Цей скрипт уже має ідентифікатор пакета {0} (версія {1}).
 
 З ідентифікатором {2} SASpro вважатиме його іншим скриптом, і тим, у кого він установлений, цю версію не буде запропоновано.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlanetMaps</name>
+    <message>
+      <source>Add Open Images…</source>
+      <translation>Додати відкриті…</translation>
+    </message>
+    <message>
+      <source>Choose from the images open in SetiAstro Suite Pro</source>
+      <translation>Вибрати із зображень, відкритих у SetiAstro Suite Pro</translation>
+    </message>
+    <message>
+      <source>Add Files…</source>
+      <translation>Додати файли…</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>Фільтр</translation>
+    </message>
+    <message>
+      <source>Image</source>
+      <translation>Зображення</translation>
+    </message>
+    <message>
+      <source>Outline</source>
+      <translation>Контур</translation>
+    </message>
+    <message>
+      <source>Time (UTC)</source>
+      <translation>Час (UTC)</translation>
+    </message>
+    <message>
+      <source>Finished images of one planet. Untick an image to leave it out of derotation, maps and movies.</source>
+      <translation>Готові зображення однієї планети. Зніміть позначку із зображення, щоб не використовувати його для деротації, карт і відео.</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>Видалити</translation>
+    </message>
+    <message>
+      <source>Find All Outlines</source>
+      <translation>Знайти всі контури</translation>
+    </message>
+    <message>
+      <source>Find the planet in every image again, except where you placed the outline by hand</source>
+      <translation>Знову знайти планету на всіх зображеннях, крім тих, де ви розмістили контур вручну</translation>
+    </message>
+    <message>
+      <source>All from the same camera and telescope</source>
+      <translation>Усі з однієї камери й одного телескопа</translation>
+    </message>
+    <message>
+      <source>The images share one scale and one orientation, so they can check each other. Turning or mirroring one image then turns or mirrors them all. Turn it off for images from different setups.</source>
+      <translation>Зображення мають один масштаб і одну орієнтацію, тому їх можна перевіряти одне за одним. Поворот або віддзеркалення одного зображення тоді застосовується до всіх. Вимкніть для зображень, знятих на різному обладнанні.</translation>
+    </message>
+    <message>
+      <source>Selected image</source>
+      <translation>Вибране зображення</translation>
+    </message>
+    <message>
+      <source>When it was taken, in UTC: the middle of the capture. Jupiter turns 0.6° a minute, so a minute matters.</source>
+      <translation>Коли зроблено знімок, за UTC: середина зйомки. Юпітер повертається на 0.6° за хвилину, тож важлива кожна хвилина.</translation>
+    </message>
+    <message>
+      <source>Time (UTC):</source>
+      <translation>Час (UTC):</translation>
+    </message>
+    <message>
+      <source>The filter of a mono image. R, G and B images become one colour picture when derotated.</source>
+      <translation>Фільтр монохромного зображення. Під час деротації зображення R, G і B складаються в одне кольорове.</translation>
+    </message>
+    <message>
+      <source>Filter:</source>
+      <translation>Фільтр:</translation>
+    </message>
+    <message>
+      <source>Mirror image of the sky</source>
+      <translation>Дзеркальне зображення неба</translation>
+    </message>
+    <message>
+      <source>Tick it when the image was taken through an odd number of mirrors (a star diagonal, for example) and never flipped. Mars is checked for you.</source>
+      <translation>Позначте, якщо знімок зроблено через непарну кількість дзеркал (наприклад, з діагональним дзеркалом) і його не віддзеркалено назад. Для Марса це перевіряється автоматично.</translation>
+    </message>
+    <message>
+      <source>Find Outline</source>
+      <translation>Знайти контур</translation>
+    </message>
+    <message>
+      <source>Turn North Around</source>
+      <translation>Поміняти північ і південь</translation>
+    </message>
+    <message>
+      <source>Swap the north and south ends. One image of Jupiter or Saturn can look the same both ways; two images half an hour apart settle it.</source>
+      <translation>Поміняти місцями північний і південний кінці. На одному знімку Юпітер або Сатурн може виглядати однаково в обох положеннях; два знімки з інтервалом пів години вирішують питання.</translation>
+    </message>
+    <message>
+      <source>Half the planet's width along its equator</source>
+      <translation>Половина ширини планети вздовж екватора</translation>
+    </message>
+    <message>
+      <source>Direction of the planet's north pole, clockwise from up</source>
+      <translation>Напрямок на північний полюс планети, за годинниковою стрілкою від вертикалі</translation>
+    </message>
+    <message>
+      <source>Centre, across:</source>
+      <translation>Центр по гориз.:</translation>
+    </message>
+    <message>
+      <source>Centre, down:</source>
+      <translation>Центр по верт.:</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>Радіус:</translation>
+    </message>
+    <message>
+      <source>North:</source>
+      <translation>Північ:</translation>
+    </message>
+    <message>
+      <source>North From the Sky</source>
+      <translation>Північ за небом</translation>
+    </message>
+    <message>
+      <source>For an image with the sky's north up: sets the planet's north from the ephemeris</source>
+      <translation>Для зображення, на якому північ неба вгорі: задає північ планети за ефемеридами</translation>
+    </message>
+    <message>
+      <source>By hand: drag the disk to move the outline, the dot on its edge to resize it, and the dot beyond the north pole to turn it.</source>
+      <translation>Вручну: перетягніть диск, щоб зсунути контур, точку на його краю — щоб змінити розмір, точку за північним полюсом — щоб повернути.</translation>
+    </message>
+    <message>
+      <source>Add finished images of a planet: open images, files, or drag an image's tab here. Each needs the time it was taken.</source>
+      <translation>Додайте готові зображення планети: відкриті зображення, файли або перетягніть сюди вкладку зображення. Для кожного потрібен час зйомки.</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag beside the planet: pan. Double-click: fit.</source>
+      <translation>Коліщатко — масштаб. Перетягування поруч із планетою — зсув. Подвійний клік — вписати.</translation>
+    </message>
+    <message>
+      <source>Show outline</source>
+      <translation>Показати контур</translation>
+    </message>
+    <message>
+      <source>No images are open. Use Add Files, or open them first.</source>
+      <translation>Немає відкритих зображень. Натисніть «Додати файли» або спершу відкрийте їх.</translation>
+    </message>
+    <message>
+      <source>Add Open Images</source>
+      <translation>Додати відкриті зображення</translation>
+    </message>
+    <message>
+      <source>Images to add:</source>
+      <translation>Додати зображення:</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>Додати</translation>
+    </message>
+    <message>
+      <source>Add planet images</source>
+      <translation>Додати зображення планети</translation>
+    </message>
+    <message>
+      <source>Images ({0})</source>
+      <translation>Зображення ({0})</translation>
+    </message>
+    <message>
+      <source>Opening images…</source>
+      <translation>Відкриття зображень…</translation>
+    </message>
+    <message>
+      <source>Could not open: {0}</source>
+      <translation>Не вдалося відкрити: {0}</translation>
+    </message>
+    <message>
+      <source>Enter the time each image was taken, then find the outlines.</source>
+      <translation>Введіть час зйомки кожного зображення, потім знайдіть контури.</translation>
+    </message>
+    <message>
+      <source>no time</source>
+      <translation>немає часу</translation>
+    </message>
+    <message>
+      <source>by hand</source>
+      <translation>вручну</translation>
+    </message>
+    <message>
+      <source>found</source>
+      <translation>знайдено</translation>
+    </message>
+    <message>
+      <source>not found</source>
+      <translation>не знайдено</translation>
+    </message>
+    <message>
+      <source>Entered by you</source>
+      <translation>Введено вами</translation>
+    </message>
+    <message>
+      <source>Fitting outlines…</source>
+      <translation>Підгонка контурів…</translation>
+    </message>
+    <message>
+      <source>Finding the planet…</source>
+      <translation>Пошук планети…</translation>
+    </message>
+    <message>
+      <source>Outlines found: {0} of {1}.</source>
+      <translation>Знайдено контурів: {0} з {1}.</translation>
+    </message>
+    <message>
+      <source>North was set by matching the surface with a map of Mars.</source>
+      <translation>Північ визначено зіставленням поверхні з картою Марса.</translation>
+    </message>
+    <message>
+      <source>The image is a mirror image of the sky.</source>
+      <translation>Це дзеркальне зображення неба.</translation>
+    </message>
+    <message>
+      <source>North was set from the ephemeris, for an image with the sky's north up. Check it.</source>
+      <translation>Північ задано за ефемеридами, як для зображення з північчю неба вгорі. Перевірте її.</translation>
+    </message>
+    <message>
+      <source>The planet turns the right way in these images with north where it is marked now.</source>
+      <translation>З позначеною зараз північчю планета на цих зображеннях обертається в правильний бік.</translation>
+    </message>
+    <message>
+      <source>One image can't tell north from south. If they are swapped, press Turn North Around.</source>
+      <translation>За одним зображенням не можна відрізнити північ від півдня. Якщо їх переплутано, натисніть «Поміняти північ і південь».</translation>
+    </message>
+    <message>
+      <source>The outline alone hardly shows where north is on this planet. Check it, or use North From the Sky.</source>
+      <translation>За самим контуром цієї планети майже не видно, де північ. Перевірте напрямок або натисніть «Північ за небом».</translation>
+    </message>
+    <message>
+      <source>Turn every image to</source>
+      <translation>Привести всі зображення до моменту</translation>
+    </message>
+    <message>
+      <source>The first image</source>
+      <translation>Перше зображення</translation>
+    </message>
+    <message>
+      <source>The middle of the set</source>
+      <translation>Середина серії</translation>
+    </message>
+    <message>
+      <source>Another time</source>
+      <translation>Інший час</translation>
+    </message>
+    <message>
+      <source>The last image</source>
+      <translation>Останнє зображення</translation>
+    </message>
+    <message>
+      <source>How the planet is turned. The clouds of Jupiter and Saturn move faster near the equator, so each latitude is turned at its own rate unless you choose a system.</source>
+      <translation>Як повертати планету. Хмари Юпітера й Сатурна рухаються швидше біля екватора, тому кожна широта повертається з власною швидкістю, якщо ви не вибрали систему.</translation>
+    </message>
+    <message>
+      <source>Rotation:</source>
+      <translation>Обертання:</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>Результат</translation>
+    </message>
+    <message>
+      <source>Colour from R, G and B when all three are there</source>
+      <translation>Кольорове з R, G і B, якщо є всі три</translation>
+    </message>
+    <message>
+      <source>Everything into one mono image</source>
+      <translation>Усе в одне монохромне зображення</translation>
+    </message>
+    <message>
+      <source>One image for each filter</source>
+      <translation>Одне зображення для кожного фільтра</translation>
+    </message>
+    <message>
+      <source>With an L image as well, it gives the colour picture its brightness</source>
+      <translation>Якщо є й зображення L, яскравість кольорового зображення береться з нього</translation>
+    </message>
+    <message>
+      <source>Planet's north up</source>
+      <translation>Північ планети вгорі</translation>
+    </message>
+    <message>
+      <source>Undo a mirror image</source>
+      <translation>Виправити дзеркальність</translation>
+    </message>
+    <message>
+      <source>Derotate</source>
+      <translation>Деротувати</translation>
+    </message>
+    <message>
+      <source>Create Image</source>
+      <translation>Створити зображення</translation>
+    </message>
+    <message>
+      <source>Open the result as a new image, with its time in the name and the header</source>
+      <translation>Відкрити результат як нове зображення, з часом у назві та в заголовку</translation>
+    </message>
+    <message>
+      <source>Rotation movie</source>
+      <translation>Відео обертання</translation>
+    </message>
+    <message>
+      <source>Fill in between the images</source>
+      <translation>Заповнити проміжки між зображеннями</translation>
+    </message>
+    <message>
+      <source>Every frame is made from the two images around it, each turned to that moment, so the planet turns evenly. Off: the recorded images one after another.</source>
+      <translation>Кожен кадр будується з двох сусідніх за часом зображень, повернутих до цього моменту, тому планета обертається рівномірно. Вимкнено: зняті зображення одне за одним.</translation>
+    </message>
+    <message>
+      <source>Frames:</source>
+      <translation>Кадри:</translation>
+    </message>
+    <message>
+      <source>Frames per second:</source>
+      <translation>Кадрів за секунду:</translation>
+    </message>
+    <message>
+      <source>Forward and back</source>
+      <translation>Вперед і назад</translation>
+    </message>
+    <message>
+      <source>Write the time in the corner</source>
+      <translation>Показувати час у кутку</translation>
+    </message>
+    <message>
+      <source>Save Movie…</source>
+      <translation>Зберегти відео…</translation>
+    </message>
+    <message>
+      <source>The derotated image appears here.</source>
+      <translation>Тут з'явиться деротоване зображення.</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. Two or more images of the same planet can be turned to one moment and combined.</source>
+      <translation>Спершу додайте зображення на вкладці «Зображення». Два й більше зображень однієї планети можна привести до одного моменту та скласти.</translation>
+    </message>
+    <message>
+      <source>{0} hours</source>
+      <translation>{0} год</translation>
+    </message>
+    <message>
+      <source>{0} minutes</source>
+      <translation>{0} хв</translation>
+    </message>
+    <message>
+      <source>{0} days</source>
+      <translation>{0} дн.</translation>
+    </message>
+    <message>
+      <source>{0} images over {1}; the planet turned {2}° between the first and the last.</source>
+      <translation>Зображень: {0} за {1}; між першим і останнім планета повернулася на {2}°.</translation>
+    </message>
+    <message>
+      <source>One image. Add more of the same planet to combine them.</source>
+      <translation>Одне зображення. Додайте інші зображення тієї самої планети, щоб скласти їх.</translation>
+    </message>
+    <message>
+      <source>Settings changed. Press Derotate to update.</source>
+      <translation>Налаштування змінено. Натисніть «Деротувати», щоб оновити.</translation>
+    </message>
+    <message>
+      <source>{0}, images: {1}</source>
+      <translation>{0}, зображень: {1}</translation>
+    </message>
+    <message>
+      <source>Turned to {0} UTC.</source>
+      <translation>Приведено до моменту {0} UTC.</translation>
+    </message>
+    <message>
+      <source>Derotating…</source>
+      <translation>Деротація…</translation>
+    </message>
+    <message>
+      <source>Derotated image</source>
+      <translation>Деротоване зображення</translation>
+    </message>
+    <message>
+      <source>New images opened: {0}</source>
+      <translation>Відкрито нових зображень: {0}</translation>
+    </message>
+    <message>
+      <source>A movie needs two images taken at different times.</source>
+      <translation>Для відео потрібні два зображення, зняті в різний час.</translation>
+    </message>
+    <message>
+      <source>Save Movie</source>
+      <translation>Зберегти відео</translation>
+    </message>
+    <message>
+      <source>GIF animation (*.gif)</source>
+      <translation>Анімація GIF (*.gif)</translation>
+    </message>
+    <message>
+      <source>MP4 movie (*.mp4)</source>
+      <translation>Відео MP4 (*.mp4)</translation>
+    </message>
+    <message>
+      <source>Making the movie…</source>
+      <translation>Створення відео…</translation>
+    </message>
+    <message>
+      <source>Movie saved: {0}</source>
+      <translation>Відео збережено: {0}</translation>
+    </message>
+    <message>
+      <source>No video encoder works on this computer. Save a GIF instead.</source>
+      <translation>На цьому комп'ютері не працює жоден відеокодер. Збережіть GIF.</translation>
+    </message>
+    <message>
+      <source>Map</source>
+      <translation>Карта</translation>
+    </message>
+    <message>
+      <source>Cylindrical (even degrees)</source>
+      <translation>Циліндрична (рівнопроміжна)</translation>
+    </message>
+    <message>
+      <source>Mercator</source>
+      <translation>Меркатора</translation>
+    </message>
+    <message>
+      <source>Mollweide (equal area)</source>
+      <translation>Мольвейде (рівновелика)</translation>
+    </message>
+    <message>
+      <source>Sinusoidal (equal area)</source>
+      <translation>Синусоїдальна (рівновелика)</translation>
+    </message>
+    <message>
+      <source>Globe, seen from far away</source>
+      <translation>Глобус, вигляд здалеку</translation>
+    </message>
+    <message>
+      <source>Hammer (equal area)</source>
+      <translation>Гаммера (рівновелика)</translation>
+    </message>
+    <message>
+      <source>North pole</source>
+      <translation>Північний полюс</translation>
+    </message>
+    <message>
+      <source>South pole</source>
+      <translation>Південний полюс</translation>
+    </message>
+    <message>
+      <source>Projection:</source>
+      <translation>Проєкція:</translation>
+    </message>
+    <message>
+      <source>Longitudes:</source>
+      <translation>Довготи:</translation>
+    </message>
+    <message>
+      <source>The longitude in the middle of the map</source>
+      <translation>Довгота посередині карти</translation>
+    </message>
+    <message>
+      <source>Middle of Images</source>
+      <translation>Середина зображень</translation>
+    </message>
+    <message>
+      <source>Put the longitude the images show best in the middle</source>
+      <translation>Помістити посередині довготу, яку зображення показують найкраще</translation>
+    </message>
+    <message>
+      <source>Centre:</source>
+      <translation>Центр:</translation>
+    </message>
+    <message>
+      <source>The latitude in the middle of the globe</source>
+      <translation>Широта посередині глобуса</translation>
+    </message>
+    <message>
+      <source>Centre latitude:</source>
+      <translation>Широта центру:</translation>
+    </message>
+    <message>
+      <source>The latitude at the edge of a polar map</source>
+      <translation>Широта на краю полярної карти</translation>
+    </message>
+    <message>
+      <source>Edge latitude:</source>
+      <translation>Широта краю:</translation>
+    </message>
+    <message>
+      <source>Planetographic</source>
+      <translation>Планетографічні</translation>
+    </message>
+    <message>
+      <source>Planetocentric</source>
+      <translation>Планетоцентричні</translation>
+    </message>
+    <message>
+      <source>Planetographic latitudes are the ones observers use. Planetocentric latitudes are angles at the centre of the planet; on Jupiter they are up to 4° smaller.</source>
+      <translation>Планетографічними широтами користуються спостерігачі. Планетоцентричні широти — це кути при центрі планети; на Юпітері вони менші на величину до 4°.</translation>
+    </message>
+    <message>
+      <source>Latitudes:</source>
+      <translation>Широти:</translation>
+    </message>
+    <message>
+      <source>North up</source>
+      <translation>Північ угорі</translation>
+    </message>
+    <message>
+      <source>South up</source>
+      <translation>Південь угорі</translation>
+    </message>
+    <message>
+      <source>Orientation:</source>
+      <translation>Орієнтація:</translation>
+    </message>
+    <message>
+      <source>Width:</source>
+      <translation>Ширина:</translation>
+    </message>
+    <message>
+      <source>From the images</source>
+      <translation>За зображеннями</translation>
+    </message>
+    <message>
+      <source>Follow the clouds</source>
+      <translation>Слідувати за хмарами</translation>
+    </message>
+    <message>
+      <source>Images from different times join up at every latitude: each one is placed where its clouds were at the middle of the set. Off: everything turns with the longitude system of the map.</source>
+      <translation>Зображення, зняті в різний час, стикуються на кожній широті: кожне розміщується там, де його хмари були в середині серії. Вимкнено: усе обертається разом із системою довгот карти.</translation>
+    </message>
+    <message>
+      <source>Remove the darkening toward the edge</source>
+      <translation>Прибрати потемніння до краю</translation>
+    </message>
+    <message>
+      <source>Make Map</source>
+      <translation>Побудувати карту</translation>
+    </message>
+    <message>
+      <source>Open the map as a new image, without the grid</source>
+      <translation>Відкрити карту як нове зображення, без сітки</translation>
+    </message>
+    <message>
+      <source>Save Figure…</source>
+      <translation>Зберегти рисунок…</translation>
+    </message>
+    <message>
+      <source>The map with its grid and labels on a white page, as PNG, PDF or SVG</source>
+      <translation>Карта із сіткою та підписами на білому аркуші, у форматі PNG, PDF або SVG</translation>
+    </message>
+    <message>
+      <source>The map appears here.</source>
+      <translation>Тут з'явиться карта.</translation>
+    </message>
+    <message>
+      <source>Grid</source>
+      <translation>Сітка</translation>
+    </message>
+    <message>
+      <source>Follow the sunspots</source>
+      <translation>Слідувати за плямами</translation>
+    </message>
+    <message>
+      <source>Images in the map: {0}. Each one counts most where the planet faced it.</source>
+      <translation>Зображень на карті: {0}. Кожне дає найбільший внесок там, де планета була обернена до нас.</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. One is enough for a map of the side it shows; images from other hours fill in the rest.</source>
+      <translation>Спершу додайте зображення на вкладці «Зображення». Для карти видимого на знімку боку вистачить одного; зображення, зняті в інші години, заповнять решту.</translation>
+    </message>
+    <message>
+      <source>Map made. Images used: {0} ({1}).</source>
+      <translation>Карту побудовано. Використано зображень: {0} ({1}).</translation>
+    </message>
+    <message>
+      <source>Drawing the map…</source>
+      <translation>Побудова карти…</translation>
+    </message>
+    <message>
+      <source>Longitude {0}   Latitude {1}</source>
+      <translation>Довгота {0}   Широта {1}</translation>
+    </message>
+    <message>
+      <source>Save Figure</source>
+      <translation>Зберегти рисунок</translation>
+    </message>
+    <message>
+      <source>Could not save the figure: {0}</source>
+      <translation>Не вдалося зберегти рисунок: {0}</translation>
+    </message>
+    <message>
+      <source>Figure saved: {0}</source>
+      <translation>Рисунок збережено: {0}</translation>
+    </message>
+    <message>
+      <source>Image:</source>
+      <translation>Зображення:</translation>
+    </message>
+    <message>
+      <source>The longitude system of the list and of the drift</source>
+      <translation>Система довгот для списку та дрейфу</translation>
+    </message>
+    <message>
+      <source>Measure</source>
+      <translation>Вимірювання</translation>
+    </message>
+    <message>
+      <source>Click a feature in the picture. Shift+drag across it for its size.</source>
+      <translation>Клацніть деталь на знімку. Щоб дізнатися її розмір, проведіть по ній мишею з натиснутою клавішею Shift.</translation>
+    </message>
+    <message>
+      <source>Use the same name on every night: the drift is worked out from all measurements of one name</source>
+      <translation>Використовуйте ту саму назву щоночі: дрейф обчислюється за всіма вимірюваннями з однією назвою</translation>
+    </message>
+    <message>
+      <source>Name of the feature</source>
+      <translation>Назва деталі</translation>
+    </message>
+    <message>
+      <source>Feature:</source>
+      <translation>Деталь:</translation>
+    </message>
+    <message>
+      <source>Add to List</source>
+      <translation>Додати до списку</translation>
+    </message>
+    <message>
+      <source>Feature</source>
+      <translation>Деталь</translation>
+    </message>
+    <message>
+      <source>Latitude</source>
+      <translation>Широта</translation>
+    </message>
+    <message>
+      <source>Length</source>
+      <translation>Довжина</translation>
+    </message>
+    <message>
+      <source>Longitude</source>
+      <translation>Довгота</translation>
+    </message>
+    <message>
+      <source>All your measurements of this planet. They are kept between sessions.</source>
+      <translation>Усі ваші вимірювання цієї планети. Вони зберігаються між сеансами.</translation>
+    </message>
+    <message>
+      <source>Delete</source>
+      <translation>Видалити</translation>
+    </message>
+    <message>
+      <source>Save CSV…</source>
+      <translation>Зберегти CSV…</translation>
+    </message>
+    <message>
+      <source>When to See It</source>
+      <translation>Коли спостерігати</translation>
+    </message>
+    <message>
+      <source>Look up when this feature is in the middle of the disk, using its measured drift</source>
+      <translation>Дізнатися, коли ця деталь буде посередині диска, з урахуванням виміряного дрейфу</translation>
+    </message>
+    <message>
+      <source>Report</source>
+      <translation>Звіт</translation>
+    </message>
+    <message>
+      <source>Conditions:</source>
+      <translation>Умови:</translation>
+    </message>
+    <message>
+      <source>Equipment:</source>
+      <translation>Обладнання:</translation>
+    </message>
+    <message>
+      <source>Observer:</source>
+      <translation>Спостерігач:</translation>
+    </message>
+    <message>
+      <source>Notes:</source>
+      <translation>Примітки:</translation>
+    </message>
+    <message>
+      <source>Seeing and transparency</source>
+      <translation>Сіїнг і прозорість</translation>
+    </message>
+    <message>
+      <source>Include the site's coordinates</source>
+      <translation>Додати координати місця</translation>
+    </message>
+    <message>
+      <source>Off by default: a shared report would show where you observe from</source>
+      <translation>За замовчуванням вимкнено: з надісланого звіту було б видно, звідки ви спостерігаєте</translation>
+    </message>
+    <message>
+      <source>The report holds the ephemeris for the night, the derotated image, the map if you made one, your measurements, drift charts and the brightness profile.</source>
+      <translation>До звіту входять ефемериди на цю ніч, деротоване зображення, карта, якщо ви її побудували, ваші вимірювання, графіки дрейфу та профіль яскравості.</translation>
+    </message>
+    <message>
+      <source>Save Report…</source>
+      <translation>Зберегти звіт…</translation>
+    </message>
+    <message>
+      <source>As PDF, or as one HTML file with the pictures inside</source>
+      <translation>У PDF або в одному файлі HTML із зображеннями всередині</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first.</source>
+      <translation>Спершу додайте зображення на вкладці «Зображення».</translation>
+    </message>
+    <message>
+      <source>Click: measure a position. Shift+drag: measure a length. Wheel: zoom. Drag: pan.</source>
+      <translation>Клік — виміряти положення. Shift+перетягування — виміряти довжину. Коліщатко — масштаб. Перетягування — зсув.</translation>
+    </message>
+    <message>
+      <source>Show measured features</source>
+      <translation>Показати виміряні деталі</translation>
+    </message>
+    <message>
+      <source>Picture</source>
+      <translation>Вигляд</translation>
+    </message>
+    <message>
+      <source>Brightness by Latitude</source>
+      <translation>Яскравість за широтою</translation>
+    </message>
+    <message>
+      <source>Drift</source>
+      <translation>Дрейф</translation>
+    </message>
+    <message>
+      <source>Great Red Spot</source>
+      <translation>Велика червона пляма</translation>
+    </message>
+    <message>
+      <source>{0} km</source>
+      <translation>{0} км</translation>
+    </message>
+    <message>
+      <source>{0}: drift {1}° in 30 days, one turn in {2}, from {3} measurements over {4} days.</source>
+      <translation>{0}: дрейф {1}° за 30 днів, один оберт за {2}; вимірювань: {3} за {4} дн.</translation>
+    </message>
+    <message>
+      <source>{0}: measure it again on another night to get its drift.</source>
+      <translation>{0}: виміряйте ще раз іншої ночі, щоб отримати дрейф.</translation>
+    </message>
+    <message>
+      <source>One pixel is {0}° of longitude and {1}° of latitude here.</source>
+      <translation>Один піксель тут — {0}° за довготою та {1}° за широтою.</translation>
+    </message>
+    <message>
+      <source>Length {0} km, {1}° in longitude, {2}° in latitude</source>
+      <translation>Довжина {0} км, {1}° за довготою, {2}° за широтою</translation>
+    </message>
+    <message>
+      <source>Could not save the measurement: {0}</source>
+      <translation>Не вдалося зберегти вимірювання: {0}</translation>
+    </message>
+    <message>
+      <source>Select the measurements to delete in the list first.</source>
+      <translation>Спершу виберіть у списку вимірювання для видалення.</translation>
+    </message>
+    <message>
+      <source>Delete the selected measurements ({0})?</source>
+      <translation>Видалити вибрані вимірювання ({0})?</translation>
+    </message>
+    <message>
+      <source>Save CSV</source>
+      <translation>Зберегти CSV</translation>
+    </message>
+    <message>
+      <source>CSV files (*.csv)</source>
+      <translation>Файли CSV (*.csv)</translation>
+    </message>
+    <message>
+      <source>Saved: {0}</source>
+      <translation>Збережено: {0}</translation>
+    </message>
+    <message>
+      <source>Measure one feature on two or more nights to see its drift.</source>
+      <translation>Виміряйте одну деталь протягом двох або більше ночей, щоб побачити її дрейф.</translation>
+    </message>
+    <message>
+      <source>Save Report</source>
+      <translation>Зберегти звіт</translation>
+    </message>
+    <message>
+      <source>PDF document (*.pdf)</source>
+      <translation>Документ PDF (*.pdf)</translation>
+    </message>
+    <message>
+      <source>Web page (*.html)</source>
+      <translation>Вебсторінка (*.html)</translation>
+    </message>
+    <message>
+      <source>Could not save the report: {0}</source>
+      <translation>Не вдалося зберегти звіт: {0}</translation>
+    </message>
+    <message>
+      <source>Report saved: {0}</source>
+      <translation>Звіт збережено: {0}</translation>
+    </message>
+    <message>
+      <source>Equipment</source>
+      <translation>Обладнання</translation>
+    </message>
+    <message>
+      <source>Observer</source>
+      <translation>Спостерігач</translation>
+    </message>
+    <message>
+      <source>Conditions</source>
+      <translation>Умови</translation>
+    </message>
+    <message>
+      <source>Site</source>
+      <translation>Місце</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>Зображення</translation>
+    </message>
+    <message>
+      <source>Taken (UTC)</source>
+      <translation>Знято (UTC)</translation>
+    </message>
+    <message>
+      <source>Observation</source>
+      <translation>Спостереження</translation>
+    </message>
+    <message>
+      <source>Central meridian</source>
+      <translation>Центральний меридіан</translation>
+    </message>
+    <message>
+      <source>Central meridian, {0}</source>
+      <translation>Центральний меридіан, {0}</translation>
+    </message>
+    <message>
+      <source>Tilt (latitude at the centre)</source>
+      <translation>Нахил (широта центру)</translation>
+    </message>
+    <message>
+      <source>Apparent diameter</source>
+      <translation>Видимий діаметр</translation>
+    </message>
+    <message>
+      <source>Magnitude</source>
+      <translation>Зоряна величина</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>Відстань</translation>
+    </message>
+    <message>
+      <source>{0} au</source>
+      <translation>{0} а. о.</translation>
+    </message>
+    <message>
+      <source>Elongation from the Sun</source>
+      <translation>Елонгація від Сонця</translation>
+    </message>
+    <message>
+      <source>Phase angle</source>
+      <translation>Фазовий кут</translation>
+    </message>
+    <message>
+      <source>Altitude</source>
+      <translation>Висота</translation>
+    </message>
+    <message>
+      <source>Season on Mars (Ls)</source>
+      <translation>Сезон на Марсі (Ls)</translation>
+    </message>
+    <message>
+      <source>{0} at {1} UTC</source>
+      <translation>{0}, {1} UTC</translation>
+    </message>
+    <message>
+      <source>Measurements</source>
+      <translation>Вимірювання</translation>
+    </message>
+    <message>
+      <source>Longitude ({0})</source>
+      <translation>Довгота ({0})</translation>
+    </message>
+    <message>
+      <source>Latitude (planetographic)</source>
+      <translation>Широта (планетографічна)</translation>
+    </message>
+    <message>
+      <source>Brightness by latitude</source>
+      <translation>Яскравість за широтою</translation>
+    </message>
+    <message>
+      <source>Notes</source>
+      <translation>Примітки</translation>
+    </message>
+    <message>
+      <source>Made with SetiAstro Suite Pro. Longitudes use the rotation elements of the International Astronomical Union (2015). Times are UTC.</source>
+      <translation>Створено в SetiAstro Suite Pro. Довготи обчислено за елементами обертання Міжнародного астрономічного союзу (2015). Час указано за UTC.</translation>
+    </message>
+    <message>
+      <source>Derotated to {0}. Images used: {1}.</source>
+      <translation>Деротовано до {0}. Використано зображень: {1}.</translation>
+    </message>
+    <message>
+      <source>Planetary Ephemeris and Maps</source>
+      <translation>Planetary Ephemeris and Maps</translation>
+    </message>
+    <message>
+      <source>Planet:</source>
+      <translation>Планета:</translation>
+    </message>
+    <message>
+      <source>Observing site:</source>
+      <translation>Місце спостереження:</translation>
+    </message>
+    <message>
+      <source>Gives altitudes, rise and set times and whether an event can be seen from there. Shared with the Lunar Solver.</source>
+      <translation>Дає висоти, час сходу й заходу та показує, чи видно звідти подію. Спільне з Lunar Solver.</translation>
+    </message>
+    <message>
+      <source>Latitude. North is positive, south negative.</source>
+      <translation>Широта. Північна додатна, південна від'ємна.</translation>
+    </message>
+    <message>
+      <source>Longitude. East is positive, west negative.</source>
+      <translation>Довгота. Східна додатна, західна від'ємна.</translation>
+    </message>
+    <message>
+      <source>Latitude:</source>
+      <translation>Широта:</translation>
+    </message>
+    <message>
+      <source>Longitude (E+):</source>
+      <translation>Довгота (Сх+):</translation>
+    </message>
+    <message>
+      <source>Ephemeris</source>
+      <translation>Ефемериди</translation>
+    </message>
+    <message>
+      <source>Measure and Report</source>
+      <translation>Вимірювання і звіт</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Скасувати</translation>
+    </message>
+    <message>
+      <source>The saved measurements could not be read. The file was kept as {0}.</source>
+      <translation>Не вдалося прочитати збережені вимірювання. Файл залишено під назвою {0}.</translation>
+    </message>
+    <message>
+      <source>Untitled</source>
+      <translation>Без назви</translation>
+    </message>
+    <message>
+      <source>No open workspace to put the new image in.</source>
+      <translation>Немає відкритого робочого простору, куди можна помістити нове зображення.</translation>
+    </message>
+    <message>
+      <source>Unexpected error: {0}</source>
+      <translation>Неочікувана помилка: {0}</translation>
+    </message>
+    <message>
+      <source>Cancelled.</source>
+      <translation>Скасовано.</translation>
+    </message>
+    <message>
+      <source>Stopping…</source>
+      <translation>Зупинка…</translation>
+    </message>
+    <message>
+      <source>Settings are back to their defaults. Images, outlines and measurements stay.</source>
+      <translation>Відновлено налаштування за замовчуванням. Зображення, контури та вимірювання збережено.</translation>
+    </message>
+    <message>
+      <source>Jupiter</source>
+      <translation>Юпітер</translation>
+    </message>
+    <message>
+      <source>Mars</source>
+      <translation>Марс</translation>
+    </message>
+    <message>
+      <source>Mercury</source>
+      <translation>Меркурій</translation>
+    </message>
+    <message>
+      <source>Venus</source>
+      <translation>Венера</translation>
+    </message>
+    <message>
+      <source>Neptune</source>
+      <translation>Нептун</translation>
+    </message>
+    <message>
+      <source>Saturn</source>
+      <translation>Сатурн</translation>
+    </message>
+    <message>
+      <source>Sun</source>
+      <translation>Сонце</translation>
+    </message>
+    <message>
+      <source>Uranus</source>
+      <translation>Уран</translation>
+    </message>
+    <message>
+      <source>Callisto</source>
+      <translation>Каллісто</translation>
+    </message>
+    <message>
+      <source>Europa</source>
+      <translation>Європа</translation>
+    </message>
+    <message>
+      <source>Ganymede</source>
+      <translation>Ганімед</translation>
+    </message>
+    <message>
+      <source>Io</source>
+      <translation>Іо</translation>
+    </message>
+    <message>
+      <source>Dione</source>
+      <translation>Діона</translation>
+    </message>
+    <message>
+      <source>Enceladus</source>
+      <translation>Енцелад</translation>
+    </message>
+    <message>
+      <source>Rhea</source>
+      <translation>Рея</translation>
+    </message>
+    <message>
+      <source>Tethys</source>
+      <translation>Тефія</translation>
+    </message>
+    <message>
+      <source>Titan</source>
+      <translation>Титан</translation>
+    </message>
+    <message>
+      <source>Colour</source>
+      <translation>Кольорове</translation>
+    </message>
+    <message>
+      <source>System {0}</source>
+      <translation>Система {0}</translation>
+    </message>
+    <message>
+      <source>Carrington</source>
+      <translation>Carrington</translation>
+    </message>
+    <message>
+      <source>Planet</source>
+      <translation>Планета</translation>
+    </message>
+    <message>
+      <source>As the Sun's surface turns</source>
+      <translation>Як обертається поверхня Сонця</translation>
+    </message>
+    <message>
+      <source>As the clouds turn (by latitude)</source>
+      <translation>Як обертаються хмари (за широтою)</translation>
+    </message>
+    <message>
+      <source>As one solid globe</source>
+      <translation>Як одна тверда куля</translation>
+    </message>
+    <message>
+      <source>No planet found in this image.</source>
+      <translation>На цьому зображенні планету не знайдено.</translation>
+    </message>
+    <message>
+      <source>The planet is too small in this image to measure.</source>
+      <translation>Планета на цьому зображенні замала для вимірювань.</translation>
+    </message>
+    <message>
+      <source>The outline did not settle on the planet. Place it by hand.</source>
+      <translation>Контур не вдалося сумістити з планетою. Розмістіть його вручну.</translation>
+    </message>
+    <message>
+      <source>Day</source>
+      <translation>День</translation>
+    </message>
+    <message>
+      <source>Night</source>
+      <translation>Ніч</translation>
+    </message>
+    <message>
+      <source>Twilight</source>
+      <translation>Сутінки</translation>
+    </message>
+    <message>
+      <source>Middle of the capture, from the image header (DATE-AVG)</source>
+      <translation>Середина зйомки, із заголовка зображення (DATE-AVG)</translation>
+    </message>
+    <message>
+      <source>Middle of the capture, from the image header (DATE-OBS, DATE-END)</source>
+      <translation>Середина зйомки, із заголовка зображення (DATE-OBS, DATE-END)</translation>
+    </message>
+    <message>
+      <source>WinJUPOS time in the name</source>
+      <translation>Час WinJUPOS у назві файлу</translation>
+    </message>
+    <message>
+      <source>No time found: enter it</source>
+      <translation>Час не знайдено: введіть його</translation>
+    </message>
+    <message>
+      <source>Now</source>
+      <translation>Зараз</translation>
+    </message>
+    <message>
+      <source>One step back</source>
+      <translation>На крок назад</translation>
+    </message>
+    <message>
+      <source>One step forward</source>
+      <translation>На крок уперед</translation>
+    </message>
+    <message>
+      <source>1 hour</source>
+      <translation>1 година</translation>
+    </message>
+    <message>
+      <source>1 minute</source>
+      <translation>1 хвилина</translation>
+    </message>
+    <message>
+      <source>10 minutes</source>
+      <translation>10 хвилин</translation>
+    </message>
+    <message>
+      <source>1 day</source>
+      <translation>1 день</translation>
+    </message>
+    <message>
+      <source>1 turn of the planet</source>
+      <translation>1 оберт планети</translation>
+    </message>
+    <message>
+      <source>10 days</source>
+      <translation>10 днів</translation>
+    </message>
+    <message>
+      <source>How far the arrows move the time</source>
+      <translation>На скільки стрілки зсувають час</translation>
+    </message>
+    <message>
+      <source>Sky north up</source>
+      <translation>Північ неба вгорі</translation>
+    </message>
+    <message>
+      <source>Sky south up</source>
+      <translation>Південь неба вгорі</translation>
+    </message>
+    <message>
+      <source>Planet's south up</source>
+      <translation>Південь планети вгорі</translation>
+    </message>
+    <message>
+      <source>Mirror image</source>
+      <translation>Дзеркальне зображення</translation>
+    </message>
+    <message>
+      <source>As seen through a star diagonal, or in a camera behind an odd number of mirrors</source>
+      <translation>Як видно через діагональне дзеркало або на камері після непарної кількості дзеркал</translation>
+    </message>
+    <message>
+      <source>Longitude and latitude lines</source>
+      <translation>Лінії довготи й широти</translation>
+    </message>
+    <message>
+      <source>Satellites and their shadows</source>
+      <translation>Супутники та їхні тіні</translation>
+    </message>
+    <message>
+      <source>Zoom out to the satellites</source>
+      <translation>Зменшити масштаб до супутників</translation>
+    </message>
+    <message>
+      <source>Mark the chosen feature</source>
+      <translation>Позначити вибрану деталь</translation>
+    </message>
+    <message>
+      <source>The feature chosen below, under “Feature on the Meridian”</source>
+      <translation>Деталь, вибрана нижче, на вкладці «Деталь на меридіані»</translation>
+    </message>
+    <message>
+      <source>Value</source>
+      <translation>Значення</translation>
+    </message>
+    <message>
+      <source>Copy Values</source>
+      <translation>Копіювати значення</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag: pan. Double-click: fit.</source>
+      <translation>Коліщатко — масштаб. Перетягування — зсув. Подвійний клік — вписати.</translation>
+    </message>
+    <message>
+      <source>Feature on the Meridian</source>
+      <translation>Деталь на меридіані</translation>
+    </message>
+    <message>
+      <source>Satellite Events</source>
+      <translation>Явища супутників</translation>
+    </message>
+    <message>
+      <source>Ephemeris Table</source>
+      <translation>Таблиця ефемерид</translation>
+    </message>
+    <message>
+      <source>The Great Red Spot, a feature you have measured in the Measure and Report tab (with the drift measured for it), or any longitude</source>
+      <translation>Велика червона пляма, деталь, яку ви виміряли на вкладці «Вимірювання і звіт» (з виміряним для неї дрейфом), або будь-яка довгота</translation>
+    </message>
+    <message>
+      <source>Its longitude on the date beside it</source>
+      <translation>Її довгота на вказану поруч дату</translation>
+    </message>
+    <message>
+      <source>The longitude system the number is in</source>
+      <translation>Система довгот, у якій задано число</translation>
+    </message>
+    <message>
+      <source>° / 30 days</source>
+      <translation>° / 30 днів</translation>
+    </message>
+    <message>
+      <source>How its longitude changes in that system. 0 for a fixed feature.</source>
+      <translation>Як змінюється її довгота в цій системі. 0 для нерухомої деталі.</translation>
+    </message>
+    <message>
+      <source>The date the longitude is for</source>
+      <translation>Дата, якої стосується довгота</translation>
+    </message>
+    <message>
+      <source>Longitude:</source>
+      <translation>Довгота:</translation>
+    </message>
+    <message>
+      <source>Drift:</source>
+      <translation>Дрейф:</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>на</translation>
+    </message>
+    <message>
+      <source> days</source>
+      <translation> дн.</translation>
+    </message>
+    <message>
+      <source>How many days to search from the time above</source>
+      <translation>На скільки днів уперед шукати від указаного вище часу</translation>
+    </message>
+    <message>
+      <source>Leave out times when the planet is lower than this at your site</source>
+      <translation>Пропускати моменти, коли планета у вашому місці спостереження нижче цієї висоти</translation>
+    </message>
+    <message>
+      <source>Dark sky only</source>
+      <translation>Лише темне небо</translation>
+    </message>
+    <message>
+      <source>Leave out times when the Sun is less than 6° below the horizon</source>
+      <translation>Пропускати моменти, коли Сонце менш ніж на 6° нижче горизонту</translation>
+    </message>
+    <message>
+      <source>Planet higher than:</source>
+      <translation>Планета вище:</translation>
+    </message>
+    <message>
+      <source>Search:</source>
+      <translation>Пошук:</translation>
+    </message>
+    <message>
+      <source>Local time</source>
+      <translation>Місцевий час</translation>
+    </message>
+    <message>
+      <source>On the meridian (UTC)</source>
+      <translation>На меридіані (UTC)</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>Небо</translation>
+    </message>
+    <message>
+      <source>Diameter</source>
+      <translation>Діаметр</translation>
+    </message>
+    <message>
+      <source>Double-click a row to show that moment</source>
+      <translation>Двічі клацніть рядок, щоб показати цей момент</translation>
+    </message>
+    <message>
+      <source>Only when it can be seen</source>
+      <translation>Лише коли це видно</translation>
+    </message>
+    <message>
+      <source>The planet above your horizon and the Sun at least 6° below it</source>
+      <translation>Планета над вашим горизонтом, а Сонце щонайменше на 6° нижче нього</translation>
+    </message>
+    <message>
+      <source>Event</source>
+      <translation>Явище</translation>
+    </message>
+    <message>
+      <source>Satellite</source>
+      <translation>Супутник</translation>
+    </message>
+    <message>
+      <source>5 days</source>
+      <translation>5 днів</translation>
+    </message>
+    <message>
+      <source>30 days</source>
+      <translation>30 днів</translation>
+    </message>
+    <message>
+      <source>Number of rows</source>
+      <translation>Кількість рядків</translation>
+    </message>
+    <message>
+      <source>A row every:</source>
+      <translation>Крок рядків:</translation>
+    </message>
+    <message>
+      <source>Rows:</source>
+      <translation>Рядки:</translation>
+    </message>
+    <message>
+      <source>Any longitude</source>
+      <translation>Будь-яка довгота</translation>
+    </message>
+    <message>
+      <source>Local time: {0}</source>
+      <translation>Місцевий час: {0}</translation>
+    </message>
+    <message>
+      <source>Latitude under the Sun</source>
+      <translation>Широта підсонячної точки</translation>
+    </message>
+    <message>
+      <source>Direction of the north pole</source>
+      <translation>Напрямок на північний полюс</translation>
+    </message>
+    <message>
+      <source>Rings</source>
+      <translation>Кільця</translation>
+    </message>
+    <message>
+      <source>Phase angle, lit part</source>
+      <translation>Фазовий кут, освітлена частина</translation>
+    </message>
+    <message>
+      <source>northern autumn</source>
+      <translation>осінь у північній півкулі</translation>
+    </message>
+    <message>
+      <source>northern spring</source>
+      <translation>весна в північній півкулі</translation>
+    </message>
+    <message>
+      <source>northern summer</source>
+      <translation>літо в північній півкулі</translation>
+    </message>
+    <message>
+      <source>northern winter</source>
+      <translation>зима в північній півкулі</translation>
+    </message>
+    <message>
+      <source>{0} au, light takes {1} min</source>
+      <translation>{0} а. о., світло йде {1} хв</translation>
+    </message>
+    <message>
+      <source>evening sky</source>
+      <translation>вечірня видимість</translation>
+    </message>
+    <message>
+      <source>morning sky</source>
+      <translation>ранкова видимість</translation>
+    </message>
+    <message>
+      <source>Right ascension, declination</source>
+      <translation>Пряме піднесення, схилення</translation>
+    </message>
+    <message>
+      <source>Altitude, azimuth</source>
+      <translation>Висота, азимут</translation>
+    </message>
+    <message>
+      <source>always up</source>
+      <translation>не заходить</translation>
+    </message>
+    <message>
+      <source>never up</source>
+      <translation>не сходить</translation>
+    </message>
+    <message>
+      <source>Rises / sets (local)</source>
+      <translation>Схід / захід (місц.)</translation>
+    </message>
+    <message>
+      <source>Highest (local)</source>
+      <translation>Найвище (місц.)</translation>
+    </message>
+    <message>
+      <source>Values copied.</source>
+      <translation>Значення скопійовано.</translation>
+    </message>
+    <message>
+      <source>Times when the longitude is in the middle of the disk: {0} in all, {1} of them visible.</source>
+      <translation>Моменти, коли довгота посередині диска: усього {0}, з них видимих {1}.</translation>
+    </message>
+    <message>
+      <source>Times when the longitude is in the middle of the disk: {0}. Turn on the observing site to see which of them are visible from there.</source>
+      <translation>Моменти, коли довгота посередині диска: {0}. Увімкніть місце спостереження, щоб дізнатися, які з них видно звідти.</translation>
+    </message>
+    <message>
+      <source>The Red Spot wanders. Its position here is a published forecast for 2026; measure it in an image and choose your own measurement for the best times.</source>
+      <translation>Червона пляма зміщується. Її положення тут — опублікований прогноз на 2026 рік; щоб час був якнайточнішим, виміряйте пляму на знімку та виберіть власне вимірювання.</translation>
+    </message>
+    <message>
+      <source>Satellite positions are available for the years 2000 to 2045.</source>
+      <translation>Положення супутників доступні для 2000–2045 років.</translation>
+    </message>
+    <message>
+      <source>leaves the disk</source>
+      <translation>сходить із диска</translation>
+    </message>
+    <message>
+      <source>starts to cross the disk</source>
+      <translation>вступає на диск</translation>
+    </message>
+    <message>
+      <source>shadow falls on the planet</source>
+      <translation>тінь вступає на диск</translation>
+    </message>
+    <message>
+      <source>shadow leaves the planet</source>
+      <translation>тінь сходить із диска</translation>
+    </message>
+    <message>
+      <source>goes behind the planet</source>
+      <translation>заходить за планету</translation>
+    </message>
+    <message>
+      <source>comes out from behind the planet</source>
+      <translation>виходить з-за планети</translation>
+    </message>
+    <message>
+      <source>goes into the planet's shadow</source>
+      <translation>входить у тінь планети</translation>
+    </message>
+    <message>
+      <source>comes out of the planet's shadow</source>
+      <translation>виходить із тіні планети</translation>
+    </message>
+    <message>
+      <source>Times are for the middle of the satellite or shadow crossing the edge; they are good to a few minutes.</source>
+      <translation>Указано час, коли край планети перетинає середина супутника або його тіні; точність — кілька хвилин.</translation>
+    </message>
+    <message>
+      <source>No events in this span.</source>
+      <translation>За цей період явищ немає.</translation>
+    </message>
+    <message>
+      <source>CM</source>
+      <translation>ЦМ</translation>
+    </message>
+    <message>
+      <source>CM {0}</source>
+      <translation>ЦМ {0}</translation>
+    </message>
+    <message>
+      <source>Distance (au)</source>
+      <translation>Відстань (а. о.)</translation>
+    </message>
+    <message>
+      <source>Phase</source>
+      <translation>Фаз. кут</translation>
+    </message>
+    <message>
+      <source>Pole</source>
+      <translation>Полюс</translation>
+    </message>
+    <message>
+      <source>Tilt</source>
+      <translation>Нахил</translation>
+    </message>
+    <message>
+      <source>Dec</source>
+      <translation>Dec</translation>
+    </message>
+    <message>
+      <source>Elongation</source>
+      <translation>Елонгація</translation>
+    </message>
+    <message>
+      <source>RA</source>
+      <translation>RA</translation>
+    </message>
+    <message>
+      <source>No grid</source>
+      <translation>Без сітки</translation>
+    </message>
+    <message>
+      <source>Grid every {0}°</source>
+      <translation>Сітка через {0}°</translation>
+    </message>
+    <message>
+      <source>Lines of longitude and latitude</source>
+      <translation>Лінії довготи й широти</translation>
+    </message>
+    <message>
+      <source>Longitudes: {0}</source>
+      <translation>Довготи: {0}</translation>
+    </message>
+    <message>
+      <source>Side in View</source>
+      <translation>Видимий бік</translation>
+    </message>
+    <message>
+      <source>The longitude in the middle of the globe</source>
+      <translation>Довгота посередині глобуса</translation>
+    </message>
+    <message>
+      <source>As Photographed</source>
+      <translation>Як на знімку</translation>
+    </message>
+    <message>
+      <source>Turn the globe back to the side the images show, with the tilt it had then</source>
+      <translation>Повернути глобус до боку, який видно на зображеннях, з тодішнім нахилом</translation>
+    </message>
+    <message>
+      <source>Surface</source>
+      <translation>Поверхня</translation>
+    </message>
+    <message>
+      <source>Darken toward the edge</source>
+      <translation>Затемнювати до краю</translation>
+    </message>
+    <message>
+      <source>Shades the globe so that it looks round. Off: every part is equally bright.</source>
+      <translation>Додає тіні, щоб глобус виглядав круглим. Вимкнено: усі частини однаково яскраві.</translation>
+    </message>
+    <message>
+      <source>Rotation</source>
+      <translation>Обертання</translation>
+    </message>
+    <message>
+      <source>Turn the Globe</source>
+      <translation>Обертати глобус</translation>
+    </message>
+    <message>
+      <source>How long one turn takes, here and in the movie</source>
+      <translation>Скільки триває один оберт, тут і у відео</translation>
+    </message>
+    <message>
+      <source>One turn:</source>
+      <translation>Один оберт:</translation>
+    </message>
+    <message>
+      <source>Open this view of the globe as a new image, without the grid</source>
+      <translation>Відкрити цей вигляд глобуса як нове зображення, без сітки</translation>
+    </message>
+    <message>
+      <source>One full turn from this view, as MP4 or GIF. The grid is in it when it is shown here.</source>
+      <translation>Один повний оберт від цього вигляду, у форматі MP4 або GIF. Сітка буде у відео, якщо її показано тут.</translation>
+    </message>
+    <message>
+      <source>The globe appears here. Add images in the Images tab first.</source>
+      <translation>Тут з'явиться глобус. Спершу додайте зображення на вкладці «Зображення».</translation>
+    </message>
+    <message>
+      <source>Drag: turn the globe. Wheel: zoom. Middle button: move. Double-click: fit.</source>
+      <translation>Перетягування — обертати глобус. Коліщатко — масштаб. Середня кнопка — зсув. Подвійний клік — вписати.</translation>
+    </message>
+    <message>
+      <source>Images on the globe: {0}. The side none of them shows stays dark.</source>
+      <translation>Зображень на глобусі: {0}. Бік, якого немає на жодному, залишається темним.</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. One is enough for the side it shows; images from other hours fill in the rest.</source>
+      <translation>Спершу додайте зображення на вкладці «Зображення». Для видимого на знімку боку вистачить одного; зображення, зняті в інші години, заповнять решту.</translation>
+    </message>
+    <message>
+      <source>Globe made. Images used: {0} ({1}).</source>
+      <translation>Глобус побудовано. Використано зображень: {0} ({1}).</translation>
+    </message>
+    <message>
+      <source>Wrapping the images around the globe…</source>
+      <translation>Накладання зображень на глобус…</translation>
+    </message>
+    <message>
+      <source>3D Globe</source>
+      <translation>3D-глобус</translation>
+    </message>
+  </context>
+  <context>
+    <name>BuildProgress</name>
+    <message>
+      <source>Cancel</source>
+      <translation>Скасувати</translation>
+    </message>
+    <message>
+      <source>Stop now (Esc). A mosaic built before this stays as it was.</source>
+      <translation>Зупинити зараз (Esc). Мозаїка, побудована раніше, залишається без змін.</translation>
+    </message>
+    <message>
+      <source>Skipping this step…</source>
+      <translation>Пропуск цього кроку…</translation>
+    </message>
+    <message>
+      <source>Cancelling…</source>
+      <translation>Скасування…</translation>
+    </message>
+    <message>
+      <source>Cancelling: waiting for the current step to end…</source>
+      <translation>Скасування: очікування завершення поточного кроку…</translation>
     </message>
   </context>
 </TS>

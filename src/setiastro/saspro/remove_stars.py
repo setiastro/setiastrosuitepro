@@ -4025,6 +4025,72 @@ def darkstar_starless_from_array(
 
     return starless, (stars_only if output_stars_only else None), bool(was_mono)
 
+
+def darkstar_models_ready() -> str:
+    """The Dark Star this computer can run: "AI5" (a Cosmic Clarity 5 licence with its
+    models), else "AI4" (the free models), else ""."""
+    try:
+        from setiastro.saspro.cosmicclarity_engines import ai5_engine
+        if ai5_engine.ready(ai5_engine.needs("darkstar"))[0]:
+            return "AI5"
+    except Exception as e:
+        print(f"Dark Star: Cosmic Clarity 5 is not usable here ({type(e).__name__}: {e})")
+    return "AI4" if _darkstar_ai4_installed() else ""
+
+
+def _darkstar_ai4_installed() -> bool:
+    from setiastro.saspro.resources import get_resources
+    try:
+        return os.path.exists(str(get_resources().CC_DARKSTAR_MONO_PTH))
+    except Exception:
+        return False                     # the lookup raises when it isn't installed
+
+
+def darkstar_starless_plane(plane, models: str = "AI5", *, headers=None, use_gpu: bool = True,
+                            progress=None, status=None, cancelled=None) -> np.ndarray:
+    """One channel with its stars removed, on the scale it came in, for a tool that needs
+    starless images on the way (Continuum Subtract). `models`: darkstar_models_ready()'s
+    answer. Galaxies are protected as in Dark Star's own window, by the same saved setting;
+    `headers` are the ones that may hold the plate solution for that. Blocking: call it
+    from a worker thread. Raises when the run fails or `cancelled()` says to stop (AI4
+    only looks between its own steps, so there the answer comes at the end)."""
+    from setiastro.saspro.cosmicclarity_engines import ai5_engine
+    cancelled = cancelled or (lambda: False)
+    progress = progress or (lambda done, total: None)
+    status = status or print
+    v = _darkstar_saved_values()
+    a = np.asarray(plane)
+    if a.ndim == 3:
+        a = a[..., 0]
+    x = np.nan_to_num(a.astype(np.float32), nan=0.0, posinf=0.0, neginf=0.0)
+    if a.dtype.kind in "ui":
+        x /= np.float32(255.0 if a.dtype == np.uint8 else 65535.0)
+    scale = max(1.0, float(x.max()) if x.size else 1.0)
+    x = np.clip(x / np.float32(scale), 0.0, 1.0)
+
+    given, shield = x, None
+    if v["protect_galaxies"] and headers:
+        from setiastro.saspro.galaxy_protect import Shield
+        shield = Shield(headers=headers)
+        x = shield.take(x, status, cancelled)
+    if models == "AI5":
+        out, _stars, info = ai5_engine.run_stage(
+            "darkstar", x, {"processing_path": "mono_per_channel"}, use_gpu=use_gpu,
+            progress=lambda d, t: progress(int(d), int(t)), cancelled=cancelled)
+        status(str(info))
+    else:
+        out, _stars, _mono = darkstar_starless_from_array(
+            x, use_gpu=use_gpu, chunk_size=v["chunk_size"], overlap_frac=v["overlap_frac"],
+            processing_path="mono_per_channel", edge_padding=v["edge_padding"],
+            compatibility_mode=v["compatibility_mode"],
+            progress_cb=lambda d, t, _stage: progress(d, t), status_cb=status)
+    if cancelled():
+        raise ai5_engine.EngineCancelled("cancelled")
+    out = np.asarray(out, dtype=np.float32).reshape(x.shape[:2] + (-1,)).mean(axis=2)
+    if x is not given:
+        out = shield.put_back(out)
+    return np.clip(out, 0.0, 1.0).astype(np.float32, copy=False) * np.float32(scale)
+
 def _run_sxt(main, doc, icon_path=None):
     """Open the RC-Astro dialog with the StarXTerminator tab pre-selected."""
     from setiastro.saspro.rcastro import open_rcastro_dialog

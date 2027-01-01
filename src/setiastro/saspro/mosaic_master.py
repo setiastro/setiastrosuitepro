@@ -65,7 +65,8 @@ from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import make_reset_button
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
-from setiastro.saspro.mosaic_master_ui import coverage_polygon
+from setiastro.saspro.mosaic_master_ui import (
+    BuildCancelled, BuildGate, BuildProgress, coverage_polygon)
 try:
     from setiastro.saspro.imageops.stretch import stretch_mono_image, stretch_color_image
 except Exception:
@@ -3109,6 +3110,12 @@ class MosaicMasterDialog(QDialog):
                                          "match and blend all panels into the mosaic."))
         self.buildBtn.clicked.connect(self._on_build)
         bar.addWidget(self.buildBtn)
+        # while a build runs: a bar and Cancel where those two buttons stand
+        self.buildProgress = BuildProgress(self.status_label, self)
+        self.buildProgress.canceled.connect(lambda: self._solve_cancel_event().set())
+        self.cancelBtn = self.buildProgress.cancelBtn
+        self._gate = BuildGate(self)
+        bar.addWidget(self.buildProgress)
         self.resetBtn = make_reset_button(self)
         self.resetBtn.clicked.connect(self._reset_to_factory)
         bar.addWidget(self.resetBtn)
@@ -3278,13 +3285,18 @@ class MosaicMasterDialog(QDialog):
                   self.starRefineCombo, self.blendSharpSlider, self._prepGroup,
                   self.addFolderBtn, self.seestarRejectCheck, self.watchBuildCheck,
                   self._starGroup, self._outGroup, self.fullPreviewBtn,
-                  self.mapToggleBtn, self.resultFilterCombo):
+                  self.mapToggleBtn, self.resultFilterCombo, self.resetBtn):
             w.setEnabled(not on)
         self.buildBtn.setEnabled(not on)
+        self.buildBtn.setVisible(not on)
+        self.openViewBtn.setVisible(not on)
         if on:
-            self.buildBtn.setText(self.tr("Building…"))
             self.openViewBtn.setEnabled(False)
+            self.buildProgress.begin()
+            self._gate.start()
         else:
+            self._gate.stop()
+            self.buildProgress.end()
             # only a build that produced a mosaic (_show_result) clears "stale"
             self._on_source_changed()
             self._update_action_buttons()
@@ -3303,20 +3315,101 @@ class MosaicMasterDialog(QDialog):
                          self.tr("Click + Files… (or + Views… for images open in SASpro), "
                                  "or drag panel files onto the Panels list."))
             return
+        import concurrent.futures as cf
+        before = {k: getattr(self, k, None) for k in self._RESULT_STATE}
         self._building = True
         self._build_report = None
+        self._build_shown = False
+        self._adv_dir = None
+        self._solve_cancel_event().clear()
+        self._helper = cf.ThreadPoolExecutor(max_workers=1, thread_name_prefix="mosaic")
         self._set_building(True)
         try:
             self.align_images()
+        except BuildCancelled:
+            print("[Mosaic] cancelled.")
+            self.status_label.setText(self.tr("Cancelled."))
         except Exception as e:
             traceback.print_exc()
             QMessageBox.critical(self, self.tr("Mosaic Master"), self.tr("The build failed:\n{0}").format(e))
         finally:
             self._building = False
+            self._helper.shutdown(wait=True)
+            self._helper = None
+            if self._adv_dir:
+                shutil.rmtree(self._adv_dir, ignore_errors=True)
+            if not self._build_shown:
+                # Nothing was finished: the mosaic from before is the result
+                # again, not the half-built one on the canvas.
+                for k, v in before.items():
+                    setattr(self, k, v)
+            if self.spinnerMovie:
+                self.spinnerMovie.stop()
+            self.spinnerLabel.hide()
             # a watched build that stopped short puts the map back as it was
             self._end_live_view()
             self._set_building(False)
             self._refresh_panels()
+
+    # what a build replaces, and a build that stops short puts back
+    _RESULT_STATE = ("final_mosaic", "weight_mosaic", "wcs_metadata", "_build_report",
+                     "_mosaic_results", "_result_idx", "_result_filter_name", "was_single_channel",
+                     "stretch_original_mins", "stretch_original_medians")
+
+    def cancel_build(self):
+        """Stop the build that is running (Cancel, Esc, or the window closing)."""
+        if getattr(self, "_building", False):
+            self.buildProgress.cancel()
+
+    def _check_cancel(self):
+        if getattr(self, "_building", False) and self.buildProgress.wasCanceled():
+            raise BuildCancelled()
+
+    def _step(self, fn, *a, poll=None, **k):
+        """Run one step of the build on the build's helper thread, so the
+        window keeps painting and Cancel answers; then stop here if it was
+        pressed. fn must not touch a widget; poll() is called on the GUI
+        thread while it runs (for a step that reports its progress)."""
+        import concurrent.futures as cf
+        helper = getattr(self, "_helper", None)
+        if helper is None:
+            return self._run_live(fn, *a, **k)
+        f = helper.submit(fn, *a, **k)
+        try:
+            while not f.done():
+                cf.wait([f], timeout=0.03)
+                if poll is not None:
+                    poll()
+                QApplication.processEvents()
+        finally:
+            cf.wait([f])            # never leave it working on the mosaic behind us
+        self._check_cancel()
+        return f.result()
+
+    def reject(self):
+        """Esc: stops a running build first, and closes the window otherwise."""
+        if getattr(self, "_building", False) and not getattr(self, "_closing", False):
+            self.cancel_build()
+            return
+        super().reject()
+
+    def closeEvent(self, ev):
+        if getattr(self, "_building", False):
+            if ev.spontaneous() and not self.buildProgress.wasCanceled():
+                if ask_action(
+                    self, self.tr("Mosaic Master"),
+                    self.tr("The mosaic is still being built. Closing this window stops the build."),
+                    [Action("close", self.tr("Stop and Close"), "risky",
+                            self.tr("Nothing is kept from the unfinished mosaic."))],
+                        cancel_label=self.tr("Keep Building")) != "close":
+                    ev.ignore()
+                    return
+            self.cancel_build()
+        self._closing = True
+        try:
+            super().closeEvent(ev)
+        finally:
+            self._closing = False
 
     # ── panel table + sky map ─────────────────────────────────────────────
     def _panel_info(self, item):
@@ -4099,13 +4192,9 @@ class MosaicMasterDialog(QDialog):
         items = list(self.loaded_images)
         if not items:
             return
-        progress = QProgressDialog(self.tr("Plate solving frames…"), self.tr("Cancel"), 0, len(items), self)
-        progress.setWindowTitle(self.tr("Mosaic Master — Seestar"))
-        progress.setWindowModality(Qt.WindowModality.WindowModal)
-        progress.setAutoClose(False)
-        progress.setAutoReset(False)
-        progress.setMinimumDuration(0)
-        progress.show()
+        progress = self.buildProgress
+        progress.setRange(0, len(items))
+        progress.setLabelText(self.tr("Plate solving frames…"))
         self.spinnerLabel.show()
         if self.spinnerMovie:
             self.spinnerMovie.start()
@@ -4383,7 +4472,7 @@ class MosaicMasterDialog(QDialog):
                 o += sk[None, None, :C]
                 o[~cv] = 0.0
                 return o, np.array(stack.Wt, dtype=np.float32)
-            out, self.weight_mosaic = self._run_live(_finish)
+            out, self.weight_mosaic = self._step(_finish)
             self.final_mosaic = out[..., 0] if C == 1 else out
             hdr = cw.to_header(relax=True)
             hdr["NAXIS"] = 2
@@ -4426,6 +4515,7 @@ class MosaicMasterDialog(QDialog):
             if clip:
                 rej = self.tr(", {0:.2f}% of samples "
                               "rejected as outliers").format(100.0 * stack.rejected / max(stack.considered, 1))
+            progress.lock()
             self._mosaic_results = []          # one mosaic, not one per filter
             self._result_filter_name = ""
             self._sync_result_combo()
@@ -4450,10 +4540,6 @@ class MosaicMasterDialog(QDialog):
                 _sg.DEBUG = _sg_debug
             if pool is not None:
                 pool.shutdown(wait=False, cancel_futures=True)
-            try:
-                progress.close()
-            except Exception:
-                pass
             if self.spinnerMovie:
                 self.spinnerMovie.stop()
             self.spinnerLabel.hide()
@@ -4466,16 +4552,6 @@ class MosaicMasterDialog(QDialog):
     def _watch_build_on(self) -> bool:
         chk = getattr(self, "watchBuildCheck", None)
         return bool(chk is not None and chk.isChecked() and not self._opt_seestar())
-
-    def _move_off_map(self, dlg):
-        """Put a progress dialog over the panel list, so it does not hide the
-        map the mosaic is being drawn on."""
-        try:
-            dlg.adjustSize()
-            c = self.panel_table.mapToGlobal(self.panel_table.rect().center())
-            dlg.move(c.x() - dlg.width() // 2, c.y() - dlg.height() // 2)
-        except Exception:
-            pass
 
     def _live_start(self, H, W):
         """One filter's watched build. The picture is kept as block sums of
@@ -4571,6 +4647,7 @@ class MosaicMasterDialog(QDialog):
     # ── result ────────────────────────────────────────────────────────────
     def _show_result(self, display_image, title="Mosaic"):
         """Show the finished mosaic in the map pane with its panel map."""
+        self._build_shown = True
         try:
             from setiastro.saspro.imageops.stretch import stretch_color_image
             src_img = self.final_mosaic if self.final_mosaic is not None else display_image
@@ -4906,16 +4983,14 @@ class MosaicMasterDialog(QDialog):
                 "hx": max(0.5 * (x1 - x0), 1.0), "hy": max(0.5 * (y1 - y0), 1.0)}
 
     def _adv_rematch(self, adv, is_color, _tick):
-        """Joint solve over every overlap, then rebuild the mosaic with it.
-        Returns False if cancelled."""
+        """Joint solve over every overlap, then rebuild the mosaic with it."""
         recs = adv["recs"]
         if len(recs) < 2:
-            return True
-        if not _tick(text=self.tr("Advanced matching: solving {0} panels together…").format(len(recs))):
-            return False
-        params, n_pairs, seams = solve_global_panel_match(recs, self._ref_bg, ref=0)
+            return
+        _tick(text=self.tr("Advanced matching: solving {0} panels together…").format(len(recs)))
+        params, n_pairs, seams = self._step(solve_global_panel_match, recs, self._ref_bg, ref=0)
         if n_pairs == 0:
-            return True
+            return
         rep = getattr(self, "_build_report", None)
         if rep is not None and len(rep.get("panels", [])) == len(recs):
             for k in range(len(recs)):
@@ -4927,13 +5002,12 @@ class MosaicMasterDialog(QDialog):
         self.weight_mosaic.fill(0.0)
         uncut_so_far = None
         for k, rec in enumerate(recs):
-            if not _tick(text=self.tr("Advanced matching: rebuilding with panel "
-                                      "{0}/{1} ({2})").format(k + 1, len(recs), rec['name'])):
-                return False
+            _tick(text=self.tr("Advanced matching: rebuilding with panel "
+                               "{0}/{1} ({2})").format(k + 1, len(recs), rec['name']))
             img = _adv_load(rec["img_path"], mmap=False)
             cov = _adv_load(rec["cov_path"], mmap=False)
             w = _adv_load(rec["smooth_path"], mmap=False)
-            corr = apply_panel_match(img, cov, rec, params[k], self._ref_bg)
+            corr = self._step(apply_panel_match, img, cov, rec, params[k], self._ref_bg)
             y0, y1, x0, x1 = rec["bbox"]
             uncut = trust = None
             if rec.get("trust_path"):
@@ -4944,9 +5018,9 @@ class MosaicMasterDialog(QDialog):
                 trust[y0:y1, x0:x1] &= uncut
             if k and qs_bool(self.settings, "mosaic/seam_level", True):
                 try:
-                    corr = level_seam(corr, np.asarray(cov, bool), self.final_mosaic, self.weight_mosaic,
-                                      pivot=self._ref_bg, name=rec["name"], box=rec["bbox"],
-                                      trust=trust)
+                    corr = self._step(
+                        level_seam, corr, np.asarray(cov, bool), self.final_mosaic, self.weight_mosaic,
+                        pivot=self._ref_bg, name=rec["name"], box=rec["bbox"], trust=trust)
                 except Exception as e:
                     print(f"[Mosaic+] seam levelling skipped: {type(e).__name__}: {e}")
             if uncut is not None:
@@ -4961,7 +5035,14 @@ class MosaicMasterDialog(QDialog):
             self.weight_mosaic[y0:y1, x0:x1] += w
             del corr, w
         print(f"[Mosaic+] mosaic rebuilt from a joint solve over {n_pairs} overlaps")
-        return True
+
+    def _mosaic_so_far(self, clean=True):
+        """The mosaic as the panels placed so far make it (0 where there is none)."""
+        with np.errstate(divide="ignore", invalid="ignore"):
+            out = self.final_mosaic / np.maximum(
+                self.weight_mosaic[..., None] if self.final_mosaic.ndim == 3
+                else self.weight_mosaic, 1e-12)
+        return np.nan_to_num(out, nan=0.0, posinf=0.0, neginf=0.0) if clean else out
 
     @staticmethod
     def _strip_pedestal(img, ped, coverage):
@@ -5541,11 +5622,21 @@ class MosaicMasterDialog(QDialog):
 
     def _add_paths(self, paths):
         """Load panel files (from the file dialog or dropped on the list)."""
+        if getattr(self, "_building", False):
+            return
+        paths = list(paths)
         have = {str(it.get("path")) for it in self.loaded_images}
         added, failed = 0, []
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        # as during a build: the window answers, and Cancel keeps what is in
+        self._building = True
+        self._set_building(True)
+        progress = self.buildProgress
+        progress.setRange(0, max(1, len(paths)))
         try:
-            for path in paths:
+            for k, path in enumerate(paths):
+                if progress.wasCanceled():
+                    break
+                progress.setValue(k)
                 if not path or str(path) in have or os.path.isdir(path):
                     continue
                 if self._opt_seestar() and str(path).lower().endswith(
@@ -5556,13 +5647,12 @@ class MosaicMasterDialog(QDialog):
                         have.add(str(path))
                         added += 1
                         if added % 25 == 0:
-                            self.status_label.setText(self.tr("Adding frames… {0}").format(added))
+                            progress.setLabelText(self.tr("Adding frames… {0}").format(added))
                             QApplication.processEvents()
                         continue
-                self.status_label.setText(self.tr("Loading {0}…").format(os.path.basename(path)))
-                QApplication.processEvents()
+                progress.setLabelText(self.tr("Loading {0}…").format(os.path.basename(path)))
                 try:
-                    arr, header, bitdepth, ismono = load_image(path)
+                    arr, header, bitdepth, ismono = self._run_live(load_image, path)
                 except Exception as e:
                     print(f"[Mosaic] could not load {path}: {e}")
                     arr = None
@@ -5584,7 +5674,8 @@ class MosaicMasterDialog(QDialog):
                 have.add(str(path))
                 added += 1
         finally:
-            QApplication.restoreOverrideCursor()
+            self._building = False
+            self._set_building(False)
         self._refresh_sip_autodisable()
         self._refresh_panels()
         if added:
@@ -5681,6 +5772,8 @@ class MosaicMasterDialog(QDialog):
     def _add_view_entries(self, chosen):
         """Add open views as panels: the + Views… picker's choice, or a view
         dropped on the Panels list. `chosen`: _collect_view_candidates entries."""
+        if getattr(self, "_building", False):
+            return
         for e in chosen:
             img = e["image"]
             meta = e["meta"]
@@ -6014,21 +6107,23 @@ class MosaicMasterDialog(QDialog):
             return None
 
     def _run_live_label(self, fn, progress, last):
-        """_run_live, showing last[0] on the progress dialog as it changes.
-        The work itself can't be interrupted (a network fetch); a Cancel
-        pressed meanwhile is honoured when it returns."""
+        """_run_live, showing last[0] on the progress as it changes. The work
+        itself can't be interrupted (a network fetch); after a Cancel it is
+        left to end on its own, and what it returns is dropped."""
         import concurrent.futures as cf
-        with cf.ThreadPoolExecutor(max_workers=1) as ex:
+        ex = cf.ThreadPoolExecutor(max_workers=1)
+        try:
             f = ex.submit(fn)
             while not f.done():
                 cf.wait([f], timeout=0.1)
                 if progress is not None:
                     progress.setLabelText(str(last[0])[:160])
                 QApplication.processEvents()
-            res = f.result()
-        if progress is not None and progress.wasCanceled():
-            raise InterruptedError("cancelled")
-        return res
+                if progress is not None and progress.wasCanceled():
+                    raise InterruptedError("cancelled")
+            return f.result()
+        finally:
+            ex.shutdown(wait=False)
 
     def _srgc_area_reference(self, wcs_list, shapes, progress):
         """The survey reference over every frame's area. The last one is
@@ -6395,12 +6490,22 @@ class MosaicMasterDialog(QDialog):
                     self.status_label.setText(self.tr("Cancelled."))
                     return False
 
-                def _cb(msg, _label=label, _tick=tick):
-                    _tick(text=f"SRGC {_label}: {msg}")
+                shown = own_progress or self.buildProgress
+                last = [None, None]                # the newest message, the one on screen
+
+                def _cb(msg, _last=last, _shown=shown):        # on the helper thread
+                    _last[0] = msg
+                    if _shown.wasCanceled():
+                        raise BuildCancelled()
+
+                def _poll(_label=label, _last=last, _shown=shown):
+                    if _last[0] is not _last[1]:
+                        _last[1] = _last[0]
+                        _shown.setLabelText(f"SRGC {_label}: {_last[1]}")
 
                 try:
-                    res = self._run_srgc_on_panel(
-                        item, params=params, progress_cb=_cb)
+                    res = self._step(self._run_srgc_on_panel, item, params=params,
+                                     progress_cb=_cb, poll=_poll)
                     cov = float(res.get("coverage", 0.0)) * 100.0
                     print(f"[Mosaic] SRGC done: {label} "
                           f"(survey={params['survey']}, coverage={cov:.1f}%)")
@@ -6482,14 +6587,10 @@ class MosaicMasterDialog(QDialog):
         self._stash_panel_sources()
 
         n = len(self.loaded_images)
-        progress = QProgressDialog(self.tr("Preparing panels..."), self.tr("Cancel"), 0, max(1, n), self)
-        progress.setWindowTitle(self.tr("Mosaic Master"))
-        progress.setWindowModality(Qt.WindowModality.WindowModal)
-        progress.setAutoClose(False)
-        progress.setAutoReset(False)
-        progress.setMinimumDuration(0)
+        progress = self.buildProgress
+        progress.setRange(0, max(1, n))
         progress.setValue(0)
-        progress.show()
+        progress.setLabelText(self.tr("Preparing panels..."))
         QApplication.processEvents()
 
         def _cancelled():
@@ -6524,12 +6625,6 @@ class MosaicMasterDialog(QDialog):
                 self, self.tr("Mosaic Master"),
                 self.tr("Could not prepare the panels:\n{0}").format(e))
             return False
-        finally:
-            try:
-                progress.close()
-            except Exception:
-                pass
-            QApplication.processEvents()
 
         self._sync_list_labels()
         self._refresh_sip_autodisable()
@@ -6548,7 +6643,10 @@ class MosaicMasterDialog(QDialog):
 
         # Frames added header-only (Seestar mode) need their pixels here.
         for it in self.loaded_images:
-            if it.get("image") is None and not self._ensure_loaded(it):
+            if it.get("image") is not None:
+                continue
+            self.buildProgress.setLabelText(self.tr("Loading {0}…").format(self._item_label(it)))
+            if not self._step(self._ensure_loaded, it):
                 QMessageBox.warning(self, self.tr("Mosaic Master"),
                                     self.tr("Could not read {0}.").format(self._item_label(it)))
                 return
@@ -6582,37 +6680,27 @@ class MosaicMasterDialog(QDialog):
         QApplication.processEvents()
 
         # ------------------------------------------------------------
-        #sasprogress dialog. Re-ranged per phase; _tick() also pumps the
-        # event loop so Cancel stays responsive during long panels.
+        # Progress, in the button row. Re-ranged per phase; _tick() also pumps
+        # the event loop, and stops the build there once Cancel was pressed.
         # ------------------------------------------------------------
-        progress = QProgressDialog(self.tr("Preparing..."), self.tr("Cancel"), 0, 1, self)
-        progress.setWindowTitle(self.tr("Mosaic Master"))
-        progress.setWindowModality(Qt.WindowModality.WindowModal)
-        progress.setAutoClose(False)
-        progress.setAutoReset(False)
-        progress.setMinimumDuration(0)
+        progress = self.buildProgress
+        progress.setRange(0, 1)
         progress.setValue(0)
-        progress.show()
-        if self._watch_build_on():
-            self._move_off_map(progress)
+        progress.setLabelText(self.tr("Preparing..."))
         QApplication.processEvents()
 
         def _tick(value=None, text=None):
-            """Advance the bar, mirror the text to the status label, pump the
-            event loop. Returns False if the user pressed Cancel."""
+            """Advance the bar, show the text, pump the event loop. Raises
+            BuildCancelled (_on_build handles it) once Cancel was pressed."""
             if text is not None:
                 progress.setLabelText(text)
-                self.status_label.setText(text)
             if value is not None:
                 progress.setValue(int(value))
             QApplication.processEvents()
-            return not progress.wasCanceled()
+            self._check_cancel()
+            return True
 
         def _finish():
-            try:
-                progress.close()
-            except Exception:
-                pass
             if self.spinnerMovie:
                 self.spinnerMovie.stop()
             self.spinnerLabel.hide()
@@ -6631,15 +6719,10 @@ class MosaicMasterDialog(QDialog):
             progress.setRange(0, len(images_to_process))
             _tick(0, self.tr("Plate solving 0/{0}...").format(len(images_to_process)))
 
-        self._solve_cancel_event().clear()
         self._astrometry_skip = False
         for _i_solve, item in enumerate(images_to_process):
-            if not _tick(_i_solve,
-                         self.tr("Plate solving {0}/{1}: "
-                                 "{2}").format(_i_solve + 1, len(images_to_process), self._item_label(item))):
-                _finish()
-                self.status_label.setText(self.tr("Cancelled."))
-                return
+            _tick(_i_solve, self.tr("Plate solving {0}/{1}: "
+                                    "{2}").format(_i_solve + 1, len(images_to_process), self._item_label(item)))
 
             # In-house Gaia blind solve, then Astrometry.net if that fails.
             # perform_blind_solve attaches item["wcs"] itself. Rebuilding that
@@ -6647,9 +6730,7 @@ class MosaicMasterDialog(QDialog):
             # own FOCALLEN history card, so a finished solve was thrown away.
             solved_header = self.perform_blind_solve(item)
             if solved_header is _SOLVE_CANCELLED:
-                _finish()
-                self.status_label.setText(self.tr("Cancelled."))
-                return
+                raise BuildCancelled()
             if solved_header is not None and item.get("wcs") is None:
                 try:
                     solved_header = self._normalize_wcs_header(
@@ -6784,7 +6865,7 @@ class MosaicMasterDialog(QDialog):
                 gitems, g_tick = wcs_items, _tick
             res = self._build_filter_mosaic(gitems, mosaic_wcs, mosaic_height, mosaic_width,
                                             blend_sharp, progress, g_tick, _finish)
-            if res is None:            # cancelled (it has closed the progress already)
+            if res is None:            # stopped at the mixed-panels question
                 return
             res.update(name=gname, n_panels=len(gitems), wcs=geo_header.copy())
             results.append(res)
@@ -6803,13 +6884,18 @@ class MosaicMasterDialog(QDialog):
             best = max(range(len(results)),
                        key=lambda k: int(np.count_nonzero(np.asarray(results[k]["weight"]) > 0)))
             self._use_result(best)
-            _tick(text=self.tr("Plate solving the finished mosaic…"))
-            gaia_ok = self._gaia_solve_final_mosaic(
-                say=lambda m: _tick(text=m))
+            # The mosaic is finished: from here the button only leaves this out.
+            progress.offer_skip(self.tr("Skip Plate Solve"),
+                                self.tr("Keep the finished mosaic with the plate solution it was\n"
+                                        "built from, without solving it again (Esc)."))
+            progress.setLabelText(self.tr("Plate solving the finished mosaic…"))
+            QApplication.processEvents()
+            gaia_ok = self._gaia_solve_final_mosaic()
             if gaia_ok:
                 for r in results:
                     r["wcs"] = self.wcs_metadata.copy()
 
+        progress.lock()
         for r in results:
             r["title"] = (self.tr("Final Mosaic (WCS-only)") if wcs_only else self.tr("Final Mosaic"))
             if multi:
@@ -6819,9 +6905,10 @@ class MosaicMasterDialog(QDialog):
         QApplication.processEvents()
 
         self._use_result(0)
-        display_image = self._result_display_image(0)
-
-        _tick(text=self.tr("Final Mosaic Ready."))
+        f0 = results[0]["final"]
+        stretch_it = self.autostretchPreviewCheck.isChecked()
+        display_image = self._run_live(lambda: self._autostretch_if_requested(
+            np.stack([f0] * 3, axis=-1) if f0.ndim == 2 else f0, stretch_it))
         _finish()
 
         self._sync_result_combo()
@@ -6845,8 +6932,8 @@ class MosaicMasterDialog(QDialog):
         """Steps 4-8 of align_images for one filter's panels (wcs_items,
         reference first) on the shared canvas. Leaves the mosaic in
         self.final_mosaic / self.weight_mosaic and returns
-        {"final", "weight", "report", "wcs_only"}; None when the build stops
-        (cancelled, or mixed panel scales), after closing the progress."""
+        {"final", "weight", "report", "wcs_only"}; None when the user stops at
+        the mixed-panels question. Cancel raises BuildCancelled."""
         # ------------------------------------------------------------
         # 4) Allocate accumulators
         # ------------------------------------------------------------
@@ -6887,7 +6974,7 @@ class MosaicMasterDialog(QDialog):
             mads = []
             for itm in wcs_items:
                 try:
-                    mads.append((self._item_label(itm), _panel_mad(itm["image"])))
+                    mads.append((self._item_label(itm), self._step(_panel_mad, itm["image"])))
                 except Exception:
                     mads.append((self._item_label(itm), 0.0))
 
@@ -6899,7 +6986,7 @@ class MosaicMasterDialog(QDialog):
                 states = []
                 mixed = False
                 if mad_ratio > 8.0:
-                    states = [_panel_stretch_state(itm["image"]) for itm in wcs_items]
+                    states = [self._step(_panel_stretch_state, itm["image"]) for itm in wcs_items]
                     mixed = ("linear" in states) and any(st != "linear" for st in states)
                     if not mixed:
                         print(f"[Mosaic] panels differ {mad_ratio:.1f}x in pixel spread, but all "
@@ -6940,7 +7027,7 @@ class MosaicMasterDialog(QDialog):
         # their black sky is data, and they are matched with a tone curve.
         stretched_set = False
         if qs_bool(self.settings, "mosaic/tone_match", True):
-            kinds = [_panel_stretch_state(itm["image"]) for itm in wcs_items]
+            kinds = [self._step(_panel_stretch_state, itm["image"]) for itm in wcs_items]
             stretched_set = "stretched" in kinds and "linear" not in kinds
             if stretched_set:
                 print("[Mosaic] panels are already stretched: matching their tones, "
@@ -6955,10 +7042,10 @@ class MosaicMasterDialog(QDialog):
         if did_normalize:
             try:
                 ref_raw = wcs_items[0]["image"].astype(np.float32, copy=False)
-                ref_valid = (_stretched_valid_mask(ref_raw)[0] if stretched_set
-                             else _valid_data_mask(ref_raw))
-                self._ref_bg, self._ref_sig = estimate_background_level(
-                    ref_raw, valid=ref_valid)
+                ref_valid = (self._step(_stretched_valid_mask, ref_raw)[0] if stretched_set
+                             else self._step(_valid_data_mask, ref_raw))
+                self._ref_bg, self._ref_sig = self._step(
+                    estimate_background_level, ref_raw, valid=ref_valid)
                 print(f"[Mosaic] reference sky level = {self._ref_bg} "
                       f"(sigma {self._ref_sig}) measured over "
                       f"{100.0 * _valid_frac(ref_valid):.1f}% of "
@@ -6987,6 +7074,7 @@ class MosaicMasterDialog(QDialog):
                   "(Normalize on, sky measurable); using the standard match.")
         elif want_adv:
             adv = {"dir": tempfile.mkdtemp(prefix="saspro_mosaic_"), "recs": []}
+            self._adv_dir = adv["dir"]         # a cancelled build clears it (_on_build)
             print(f"[Mosaic+] advanced panel matching on; panels kept in {adv['dir']}")
         # Advanced levels its seams in the rebuild, from its own solve
         seam_level = adv is None and qs_bool(self.settings, "mosaic/seam_level", True)
@@ -7036,10 +7124,7 @@ class MosaicMasterDialog(QDialog):
             _base = idx * SUBSTEPS
             _name = self._item_label(itm)
 
-            if not _tick(_base, self.tr("Panel {0}/{1} — reprojecting {2}").format(idx + 1, n_panels, _name)):
-                _finish()
-                self.status_label.setText(self.tr("Cancelled."))
-                return
+            _tick(_base, self.tr("Panel {0}/{1} — reprojecting {2}").format(idx + 1, n_panels, _name))
 
             img_lin = arr.astype(np.float32, copy=False)
 
@@ -7052,12 +7137,12 @@ class MosaicMasterDialog(QDialog):
             # only edge that needs trimming is the frame's outside edge, after
             # the warp (_footprint_trim).
             if stretched_set:
-                src_valid, cut_share = _stretched_valid_mask(img_lin)
+                src_valid, cut_share = self._step(_stretched_valid_mask, img_lin)
                 if cut_share > 0.0005:
                     print(f"[Mosaic] {_name}: {100.0 * cut_share:.1f}% of the frame is sky "
                           f"cut to black by its stretch (kept as data)")
             else:
-                src_valid = _valid_data_mask(img_lin, erode_px=0)
+                src_valid = self._step(_valid_data_mask, img_lin, erode_px=0)
             src_vfrac = _valid_frac(src_valid)
             if src_vfrac < 0.999:
                 print(f"[Mosaic] {_name}: {100.0 * (1.0 - src_vfrac):.1f}% of the "
@@ -7067,23 +7152,23 @@ class MosaicMasterDialog(QDialog):
                 continue
 
             # --- stats kept only for the legacy unstretch path ---
-            mono_for_stats = img_lin if img_lin.ndim == 2 else np.mean(img_lin, axis=2)
-            _sv = mono_for_stats[src_valid]
-            self.stretch_original_mins.append(
-                float(np.nanmin(_sv)) if _sv.size else 0.0)
-            self.stretch_original_medians.append(
-                float(np.nanmedian(_sv)) if _sv.size else 0.0)
+            def _stats(im=img_lin, ok=src_valid):
+                v = (im if im.ndim == 2 else np.mean(im, axis=2))[ok]
+                return (float(np.nanmin(v)), float(np.nanmedian(v))) if v.size else (0.0, 0.0)
+            _lo, _med = self._step(_stats)
+            self.stretch_original_mins.append(_lo)
+            self.stretch_original_medians.append(_med)
 
             # --- background match: shift this panel's sky onto the reference sky ---
             if use_bg_match:
-                lev_i, _ = estimate_background_level(img_lin, valid=src_valid)
+                lev_i, _ = self._step(estimate_background_level, img_lin, valid=src_valid)
                 img_lin = (img_lin
                            - self._bg_offset(lev_i, img_lin)
                            + self._bg_offset(self._ref_bg, img_lin)).astype(np.float32, copy=False)
                 print(f"[Mosaic] {_name}: sky {lev_i} -> {self._ref_bg}")
             elif did_normalize:
-                img_lin = self._normalize_linear(img_lin, float(self._mosaic_target_median),
-                                                 valid=src_valid)
+                img_lin = self._step(self._normalize_linear, img_lin,
+                                     float(self._mosaic_target_median), valid=src_valid)
 
             # --- the panel's sky: fills its no-data, and the world outside it --
             # Left alone, no-data inside the frame (after the sky shift above)
@@ -7111,26 +7196,38 @@ class MosaicMasterDialog(QDialog):
             mode = self.reprojectModeCombo.currentData() or ""
 
             if mode.startswith("Fast — Homography"):
-                reprojected, cov_warp = self._warp_via_wcs_homography(
-                    img_ped, itm["wcs"], mosaic_wcs, (mosaic_height, mosaic_width),
+                reprojected, cov_warp = self._step(
+                    self._warp_via_wcs_homography, img_ped, itm["wcs"], mosaic_wcs, (mosaic_height, mosaic_width),
                     H_cache=self._H_cache, src_mask=src_valid, border_value=border_ped
                 )
-                reprojected = self._polish_reprojected(
-                    reprojected.astype(np.float32, copy=False))
+                reprojected = self._step(self._polish_reprojected,
+                                         reprojected.astype(np.float32, copy=False))
 
             else:
                 # Exact SIP-aware remap. This IS the full spherical transform --
                 # dst pixel -> world -> src pixel, per pixel, SIP on the source.
                 # Also the default for any unrecognized/legacy mode string.
-                reprojected, cov_warp = self._warp_via_wcs_remap_exact(
+                done = [0.0, 0.0]                  # share warped, share on screen
+
+                def _warped(f, _done=done):        # on the helper thread, every 8 tiles
+                    _done[0] = f
+                    if progress.wasCanceled():
+                        raise BuildCancelled()
+
+                def _show_warped(_done=done, i=idx, nm=_name):
+                    if _done[0] != _done[1]:
+                        _done[1] = _done[0]
+                        progress.setLabelText(
+                            self.tr("Panel {0}/{1} — reprojecting {2} "
+                                    "({3:.0f}%)").format(i + 1, n_panels, nm, _done[1] * 100))
+
+                reprojected, cov_warp = self._step(
+                    self._warp_via_wcs_remap_exact,
                     img_ped, itm["wcs"], mosaic_wcs, (mosaic_height, mosaic_width),
                     tile=512, src_mask=src_valid, border_value=border_ped,
-                    progress_cb=lambda f, b=_base, i=idx, nm=_name: _tick(
-                        b + f, self.tr("Panel {0}/{1} — reprojecting {2} "
-                                       "({3:.0f}%)").format(i + 1, n_panels, nm, f * 100))
-                )
-                reprojected = self._polish_reprojected(
-                    reprojected.astype(np.float32, copy=False))
+                    progress_cb=_warped, poll=_show_warped)
+                reprojected = self._step(self._polish_reprojected,
+                                         reprojected.astype(np.float32, copy=False))
 
             # Any pixel whose warped mask is not essentially 1 drew part of its
             # value from no-data and is not trustworthy.
@@ -7141,7 +7238,8 @@ class MosaicMasterDialog(QDialog):
 
             # Pedestal-free grayscale for star detection (astroalign never sees PED)
             cov_r = cov_warp >= MASK_KEEP
-            reproj_red = self._strip_pedestal(
+            reproj_red = self._step(
+                self._strip_pedestal,
                 reprojected if reprojected.ndim == 2 else reprojected[..., 0], PED, cov_r
             )
 
@@ -7169,12 +7267,10 @@ class MosaicMasterDialog(QDialog):
                     aligned = reprojected
                 else:
                     transform_method = self._opt_transform()
-                    with np.errstate(divide="ignore", invalid="ignore"):
-                        mos_now = self.final_mosaic / np.maximum(
-                            self.weight_mosaic[..., None] if self.final_mosaic.ndim == 3
-                            else self.weight_mosaic, 1e-12)
-                    mos_now = np.nan_to_num(mos_now, nan=0.0, posinf=0.0, neginf=0.0)
-                    mosaic_gray = mos_now if mos_now.ndim == 2 else np.mean(mos_now, axis=-1)
+                    def _gray_so_far():
+                        m_ = self._mosaic_so_far()
+                        return m_ if m_.ndim == 2 else np.mean(m_, axis=-1)
+                    mosaic_gray = self._step(_gray_so_far)
 
                     self.status_label.setText(self.tr("Computing affine transform with astroalign..."))
                     QApplication.processEvents()
@@ -7200,7 +7296,8 @@ class MosaicMasterDialog(QDialog):
                         print(f"[astroalign] overlap box {x1 - x0}x{y1 - y0}, "
                               f"{int(m.sum())} px")
                         try:
-                            transform_obj, (src_pts, dst_pts) = _aa_find_transform_with_backoff(tgt, ref)
+                            transform_obj, (src_pts, dst_pts) = self._step(
+                                _aa_find_transform_with_backoff, tgt, ref)
                             transform_matrix = transform_obj.params[0:2, :].astype(np.float32)
                             align_note = self.tr("stars ({0} matched)").format(len(src_pts))
                         except Exception as e:
@@ -7210,15 +7307,15 @@ class MosaicMasterDialog(QDialog):
                             align_note = self.tr("WCS placement (star matching failed)")
                             transform_matrix = np.eye(2, 3, dtype=np.float32)
 
-                    affine_aligned = cv2.warpAffine(
-                        reprojected, transform_matrix, (mosaic_width, mosaic_height),
+                    affine_aligned = self._step(
+                        cv2.warpAffine, reprojected, transform_matrix, (mosaic_width, mosaic_height),
                         flags=cv2.INTER_LANCZOS4
                     )
                     aligned = affine_aligned
                     # The validity mask has to take the same ride, or it stops
                     # describing the image it belongs to.
-                    cov_warp = cv2.warpAffine(
-                        cov_warp, transform_matrix, (mosaic_width, mosaic_height),
+                    cov_warp = self._step(
+                        cv2.warpAffine, cov_warp, transform_matrix, (mosaic_width, mosaic_height),
                         flags=cv2.INTER_LINEAR,
                         borderMode=cv2.BORDER_CONSTANT, borderValue=0.0)
 
@@ -7228,6 +7325,7 @@ class MosaicMasterDialog(QDialog):
                         refined_result = self.refined_alignment(
                             affine_aligned, mosaic_gray, method=transform_method,
                             extra_mask=cov_warp, valid=cov_r)
+                        self._check_cancel()
                         if refined_result is not None:
                             aligned, best_inliers2, cov_warp = refined_result
                             align_note += self.tr(", {0} refinement ({1} inliers)").format(
@@ -7254,14 +7352,14 @@ class MosaicMasterDialog(QDialog):
             # mask, which grew every isolated bad pixel into a black dot,
             # GitHub issue #138.)
             EDGE_TRIM = 4
-            coverage = _footprint_trim(np.asarray(cov_warp) >= MASK_KEEP, EDGE_TRIM)
+            coverage = self._step(_footprint_trim, np.asarray(cov_warp) >= MASK_KEEP, EDGE_TRIM)
 
             if not coverage.any():
                 print(f"[Mosaic] {_name}: empty footprint, skipping.")
                 continue
             print(f"[Mosaic] {_name}: coverage {100.0 * _valid_frac(coverage):.1f}% "
                   f"of canvas ({int(coverage.sum())} px)")
-            aligned = self._strip_pedestal(aligned, PED, coverage)
+            aligned = self._step(self._strip_pedestal, aligned, PED, coverage)
 
             # --- stretched panels: match the tone curve first ---
             tone_used = False
@@ -7273,13 +7371,10 @@ class MosaicMasterDialog(QDialog):
                 try:
                     ov = coverage & (self.weight_mosaic > 0)
                     if int(ov.sum()) > 5000:
-                        with np.errstate(divide="ignore", invalid="ignore"):
-                            so_far = self.final_mosaic / np.maximum(
-                                self.weight_mosaic[..., None] if self.final_mosaic.ndim == 3
-                                else self.weight_mosaic, 1e-12)
-                        got = match_tone(aligned, so_far, ov, src_black=panel_black,
-                                         src_white=1.0 + panel_black, name=_name)
-                        del so_far
+                        def _tone(im=aligned, on=ov, blk=panel_black, nm=_name):
+                            return match_tone(im, self._mosaic_so_far(clean=False), on, src_black=blk,
+                                              src_white=1.0 + blk, name=nm)
+                        got = self._step(_tone)
                         if got is not None:
                             aligned, lands = got
                             aligned[~coverage] = 0.0
@@ -7292,13 +7387,14 @@ class MosaicMasterDialog(QDialog):
             # this panel or in the ones placed before it.
             uncut = trust = None
             if stretched_set:
-                uncut = _uncut_mask(aligned, panel_black)
+                uncut = self._step(_uncut_mask, aligned, panel_black)
                 trust = uncut if uncut_so_far is None else (uncut & uncut_so_far)
 
             adv_rec = None
             if adv is not None:
                 try:
-                    adv_rec = self._adv_store_panel(adv, idx, _name, aligned, coverage, uncut)
+                    adv_rec = self._step(self._adv_store_panel, adv, idx, _name, aligned,
+                                         coverage, uncut)
                 except Exception as e:
                     print(f"[Mosaic+] could not store {_name} ({type(e).__name__}: {e}); "
                           f"advanced matching off")
@@ -7312,18 +7408,14 @@ class MosaicMasterDialog(QDialog):
                 overlap = coverage & (self.weight_mosaic > 0)
                 n_ov = int(overlap.sum())
                 if n_ov > 5000:
-                    with np.errstate(divide="ignore", invalid="ignore"):
-                        mos_est = self.final_mosaic / np.maximum(
-                            self.weight_mosaic[..., None] if self.final_mosaic.ndim == 3
-                            else self.weight_mosaic, 1e-12)
-                    mos_est = np.nan_to_num(mos_est, nan=0.0, posinf=0.0, neginf=0.0)
+                    mos_est = self._step(self._mosaic_so_far)
                     fit_on = overlap if trust is None else (overlap & trust)
                     if int(fit_on.sum()) <= 5000:
                         fit_on = overlap
-                    S0, R0 = _overlap_blocks(aligned, mos_est, fit_on)
-                    a, b, n = solve_linear_match(aligned, mos_est, fit_on,
-                                                 fit_scale=self._bg_fit_gain,
-                                                 pivot=self._ref_bg)
+                    S0, R0 = self._step(_overlap_blocks, aligned, mos_est, fit_on)
+                    a, b, n = self._step(solve_linear_match, aligned, mos_est, fit_on,
+                                         fit_scale=self._bg_fit_gain,
+                                         pivot=self._ref_bg)
                     pv = self._bg_offset(self._ref_bg, aligned)
                     aligned = ((aligned - pv) * self._bg_offset(a, aligned)
                                + pv + self._bg_offset(b, aligned)
@@ -7333,13 +7425,13 @@ class MosaicMasterDialog(QDialog):
                     panel_offset = float(np.mean(b))
                     if seam_level:
                         try:
-                            aligned = level_seam(aligned, coverage, self.final_mosaic, self.weight_mosaic,
-                                                 pivot=self._ref_bg, name=self._item_label(itm),
-                                                 trust=trust)
+                            aligned = self._step(
+                                level_seam, aligned, coverage, self.final_mosaic, self.weight_mosaic,
+                                pivot=self._ref_bg, name=self._item_label(itm), trust=trust)
                         except Exception as e:
                             print(f"[Mosaic] seam levelling skipped: {type(e).__name__}: {e}")
                     try:
-                        S1, R1 = _overlap_blocks(aligned, mos_est, fit_on)
+                        S1, R1 = self._step(_overlap_blocks, aligned, mos_est, fit_on)
                         if S0 is not None and S1 is not None:
                             seam_rec = {"i": len(report["panels"]), "j": None,
                                         "poly": coverage_polygon(overlap),
@@ -7363,17 +7455,20 @@ class MosaicMasterDialog(QDialog):
             # where overlap is generous, tight where it's thin. The raised-cosine
             # shaping controls how sharp the handoff is within that span.
 
-            binary_mask = coverage.astype(np.uint8)
-            d = cv2.distanceTransform(binary_mask, cv2.DIST_L2, 5).astype(np.float32)
-            d = cv2.GaussianBlur(d, (15, 15), 0)
-            d *= binary_mask
-            d /= 100.0   # scale-invariant; keeps d**p in float32 range at high p
+            def _feather(cov=coverage):
+                binary_mask = cov.astype(np.uint8)
+                d = cv2.distanceTransform(binary_mask, cv2.DIST_L2, 5).astype(np.float32)
+                d = cv2.GaussianBlur(d, (15, 15), 0)
+                d *= binary_mask
+                d /= 100.0   # scale-invariant; keeps d**p in float32 range at high p
 
-            # Raise the distance to a power BEFORE accumulation. After all panels
-            # are summed, w_i / sum(w_j) = d_i^p / sum(d_j^p), which is the
-            # overlap-relative feather. p=1 recovers the old linear ratio.
-            smooth_mask = np.power(d, blend_sharp, dtype=np.float32)
-            smooth_mask *= binary_mask
+                # Raise the distance to a power BEFORE accumulation. After all panels
+                # are summed, w_i / sum(w_j) = d_i^p / sum(d_j^p), which is the
+                # overlap-relative feather. p=1 recovers the old linear ratio.
+                sm = np.power(d, blend_sharp, dtype=np.float32)
+                sm *= binary_mask
+                return sm
+            smooth_mask = self._step(_feather)
             if adv is not None and adv_rec is not None:
                 y0_, y1_, x0_, x1_ = adv_rec["bbox"]
                 np.save(adv_rec["smooth_path"],
@@ -7383,20 +7478,24 @@ class MosaicMasterDialog(QDialog):
             _tick(_base + 3, self.tr("Panel {0}/{1} — blending {2}").format(idx + 1, n_panels, _name))
 
             # --- Accumulate ---
-            if is_color:
-                self.final_mosaic += aligned * smooth_mask[..., np.newaxis]
-            else:
-                self.final_mosaic += gray_aligned * smooth_mask
-            self.weight_mosaic += smooth_mask
+            def _accumulate(im=aligned, gray=gray_aligned, wt=smooth_mask):
+                if is_color:
+                    self.final_mosaic += im * wt[..., np.newaxis]
+                else:
+                    self.final_mosaic += gray * wt
+                self.weight_mosaic += wt
+            self._step(_accumulate)
             if uncut is not None:
                 uncut_so_far = ((uncut | ~coverage) if uncut_so_far is None
                                 else uncut_so_far & (uncut | ~coverage))
 
+            def _outline(cov=coverage):
+                return coverage_polygon(cv2.morphologyEx(
+                    cov.astype(np.uint8), cv2.MORPH_CLOSE,
+                    cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))).astype(bool))
             report["panels"].append({
                 "idx": next((k for k, x in enumerate(self.loaded_images) if x is itm), None),
-                "name": _name, "poly": coverage_polygon(cv2.morphologyEx(
-                    coverage.astype(np.uint8), cv2.MORPH_CLOSE,
-                    cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))).astype(bool)),
+                "name": _name, "poly": self._step(_outline),
                 "align": align_note, "gain": panel_gain, "offset": panel_offset,
                 "tone": tone_used,
                 "ref": not report["panels"]})
@@ -7416,10 +7515,7 @@ class MosaicMasterDialog(QDialog):
 
         if adv is not None:
             try:
-                if not self._adv_rematch(adv, is_color, _tick):
-                    _finish()
-                    self.status_label.setText(self.tr("Cancelled."))
-                    return
+                self._adv_rematch(adv, is_color, _tick)
             except Exception as e:
                 traceback.print_exc()
                 print(f"[Mosaic+] advanced matching failed ({type(e).__name__}: {e}); "
@@ -7434,18 +7530,20 @@ class MosaicMasterDialog(QDialog):
         # ------------------------------------------------------------
         # 7) Final blend
         # ------------------------------------------------------------
-        if is_color:
-            self.final_mosaic = np.where(
-                self.weight_mosaic[..., None] > 0,
-                self.final_mosaic / np.maximum(self.weight_mosaic[..., None], 1e-12),
-                self.final_mosaic
-            )
-        else:
-            nz = (self.weight_mosaic > 0)
-            self.final_mosaic[nz] = self.final_mosaic[nz] / np.maximum(self.weight_mosaic[nz], 1e-12)
+        def _final_blend():
+            if is_color:
+                self.final_mosaic = np.where(
+                    self.weight_mosaic[..., None] > 0,
+                    self.final_mosaic / np.maximum(self.weight_mosaic[..., None], 1e-12),
+                    self.final_mosaic
+                )
+            else:
+                nz = (self.weight_mosaic > 0)
+                self.final_mosaic[nz] = self.final_mosaic[nz] / np.maximum(self.weight_mosaic[nz], 1e-12)
+        self._step(_final_blend)
         if stretched_set:
-            report["lift"] = lift_stretched_black(self.final_mosaic, self.weight_mosaic > 0,
-                                                  tone_black)
+            report["lift"] = self._step(lift_stretched_black, self.final_mosaic,
+                                        self.weight_mosaic > 0, tone_black)
 
         self.status_label.setText(self.tr("Mosaic built. De-normalizing mosaic..."))
         QApplication.processEvents()
@@ -7541,8 +7639,11 @@ class MosaicMasterDialog(QDialog):
                 s.sync()
 
             ok, res = _solve_with_GAIA_threaded(
-                self, s, img, seed, force_blind=(seed is None))
+                self, s, img, seed, force_blind=(seed is None),
+                cancel_event=self._solve_cancel_event())
 
+            if not ok and self._solve_cancel_event().is_set():
+                raise SolveCancelled()
             if not ok and seed is not None:
                 # The seed was perfect by construction, so a failure means the
                 # fit itself could not close -- not that the pointing was
@@ -7550,8 +7651,8 @@ class MosaicMasterDialog(QDialog):
                 # mosaic is a big, star-rich field, which is the case blind
                 # solving handles best.
                 _say(f"Seeded Gaia solve failed ({res}); retrying blind…")
-                ok, res = _solve_with_GAIA_threaded(self, s, img, None,
-                                                    force_blind=True)
+                ok, res = _solve_with_GAIA_threaded(self, s, img, None, force_blind=True,
+                                                    cancel_event=self._solve_cancel_event())
             if ok and isinstance(res, Header):
                 solved = res
         except SolveCancelled:
@@ -9144,7 +9245,10 @@ class MosaicMasterDialog(QDialog):
         see during a solve that takes minutes.
         """
         try:
-            self.status_label.setText(text)
+            if getattr(self, "_building", False):
+                self.buildProgress.setLabelText(text)
+            else:
+                self.status_label.setText(text)
         except Exception:
             pass
         try:
@@ -9164,7 +9268,8 @@ class MosaicMasterDialog(QDialog):
         return event
 
     def _solve_was_cancelled(self) -> bool:
-        """True once the plate-solve progress dialog has been cancelled.
+        """True once the build, or the plate-solve progress dialog, has been
+        cancelled.
 
         The flag stays set so the in-house worker, which only notices at its
         next status line, and the Astrometry.net poll loop see the same answer.

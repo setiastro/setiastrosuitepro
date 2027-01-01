@@ -3160,4 +3160,6 @@ class LunarSolverDialog(QDialog):
         self._edit_timer.stop()
         self._stop_elev_worker()            # cancelled; released when it ends, never reports here
         self._watch_doc(None)
-        super().closeEvent(ev)
+        # not super(): QDialog's goes back through reject(), and with that calling
+        # close() the window then refused Esc and close()
+        ev.accept()
