@@ -38592,6 +38592,30 @@ Jedes Bild + der Master: misst zusätzlich in jedem Bild Rot und Blau gegen Grü
       <source>colour channels aligned per frame</source>
       <translation>Farbkanäle pro Bild ausgerichtet</translation>
     </message>
+    <message>
+      <source>Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.
+
+Smaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.
+
+Has no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.</source>
+      <translation>Nur im Modus „Genau“. Die Verfeinerung in 3 Durchgängen endet, wenn die mediane Verschiebung pro Stern zwischen den Durchgängen unter diesen Wert fällt, d. h. die Ausrichtung ist konvergiert.
+
+Kleiner = engere Konvergenz, mehr Aufwand pro Frame. Größer = endet früher, weniger präzise.
+
+Keine Wirkung im Modus „Schnell“, der einen einzigen Durchgang ausführt und jede von astroalign gelieferte Transformation akzeptiert.</translation>
+    </message>
+    <message>
+      <source>Reject if still shifting after 3 passes (px):</source>
+      <translation>Ablehnen, wenn nach 3 Durchgängen noch verschoben (px):</translation>
+    </message>
+    <message>
+      <source>Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.
+
+This does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.</source>
+      <translation>Nur bei Genau (3 Durchgänge). Jeder Durchgang korrigiert, was der vorherige übrig gelassen hat; im letzten Durchgang bewegt sich ein guter Frame daher nur noch um einen Bruchteil eines Pixels. Ein Frame, den der letzte Durchgang noch um mehr als diesen Wert verschiebt, hat nie eine stabile Ausrichtung gefunden und wird nicht in den Stack aufgenommen.
+
+Dieser Wert begrenzt nicht, wie weit Ihre Frames gegeneinander versetzt oder gedreht sein dürfen: Jeder Versatz und jede Drehung zwischen den Nächten ist in Ordnung. Ein höherer Wert lässt nur schlecht ausgerichtete Frames durch. Standard 2. Wird im Modus Schnell und bei Kometen-Stacks nicht verwendet.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

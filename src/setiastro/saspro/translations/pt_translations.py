@@ -29164,3 +29164,16 @@ _ADDITIONS_2026_12_31_LAYERS_FULL_RES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_LAYERS_FULL_RES.items():
     TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Stacking Suite, the reject-if-still-shifting setting (was Accept max shift).
+_ADDITIONS_2027_01_01_MAX_SHIFT = {
+    'StackingSuiteDialog': {
+        'Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.\n\nSmaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.\n\nHas no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.': 'Somente no modo Preciso. O refinamento em 3 passagens para quando o deslocamento mediano por estrela entre passagens fica abaixo deste valor, o que significa que o alinhamento convergiu.\n\nMenor = convergência mais rigorosa, mais trabalho por frame. Maior = para mais cedo, menos preciso.\n\nNão tem efeito no modo Rápido, que executa uma única passagem e aceita qualquer transformação que o astroalign retornar.',
+        'Reject if still shifting after 3 passes (px):': 'Rejeitar se ainda se deslocar após 3 passagens (px):',
+        'Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.\n\nThis does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.': 'Apenas em Preciso (3 passagens). Cada passagem corrige o que a anterior deixou, por isso na última um bom frame se move apenas uma fração de pixel. Um frame que a última passagem ainda move mais do que este valor nunca chegou a um alinhamento estável e fica fora do empilhamento.\n\nIsto não limita o deslocamento nem a rotação entre os seus frames: qualquer deslocamento ou rotação entre noites é aceitável. Aumentar o valor só deixa entrar frames mal alinhados. Padrão 2. Não usado no modo Rápido nem em empilhamentos de cometa.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_MAX_SHIFT.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -29459,3 +29459,16 @@ _ADDITIONS_2026_12_31_LAYERS_FULL_RES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_LAYERS_FULL_RES.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Stacking Suite, the reject-if-still-shifting setting (was Accept max shift).
+_ADDITIONS_2027_01_01_MAX_SHIFT = {
+    'StackingSuiteDialog': {
+        'Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.\n\nSmaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.\n\nHas no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.': 'Лише в точному режимі. Трипрохідне уточнення зупиняється, коли медіанний зсув зірок між проходами падає нижче цього значення, тобто вирівнювання зійшлося.\n\nМенше = точніша збіжність, більше роботи на кадр. Більше = раніша зупинка, менша точність.\n\nНе впливає на швидкий режим, який виконує один прохід і приймає будь-яку трансформацію, яку повертає astroalign.',
+        'Reject if still shifting after 3 passes (px):': 'Відхиляти, якщо кадр зсувається і після 3 проходів (px):',
+        'Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.\n\nThis does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.': 'Лише для «Точно (3 проходи)». Кожен прохід виправляє те, що залишилося після попереднього, тому на останньому хороший кадр зсувається лише на частку пікселя. Кадр, який останній прохід усе ще зсуває більш ніж на це значення, так і не знайшов стійкого вирівнювання і не потрапляє до стека.\n\nЦе не обмежує, наскільки кадри зсунуті чи повернуті один відносно одного: прийнятний будь-який зсув і поворот між ночами. Збільшення значення лише пропускає погано вирівняні кадри. Типово 2. Не використовується у швидкому режимі та для стеків комет.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_MAX_SHIFT.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

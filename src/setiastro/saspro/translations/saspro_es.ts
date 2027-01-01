@@ -40079,6 +40079,30 @@ Cada fotograma + el máster: además mide el rojo y el azul frente al verde en c
       <source>colour channels aligned per frame</source>
       <translation>canales de color alineados por fotograma</translation>
     </message>
+    <message>
+      <source>Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.
+
+Smaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.
+
+Has no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.</source>
+      <translation>Solo en modo Preciso. El refinamiento en 3 pasadas se detiene cuando el desplazamiento mediano por estrella entre pasadas cae por debajo de este valor, lo que significa que la alineación ha convergido.
+
+Más pequeño = convergencia más estricta, más trabajo por cuadro. Más grande = se detiene antes, menos preciso.
+
+No tiene efecto en el modo Rápido, que ejecuta una sola pasada y acepta la transformación que devuelva astroalign.</translation>
+    </message>
+    <message>
+      <source>Reject if still shifting after 3 passes (px):</source>
+      <translation>Rechazar si aún se desplaza tras 3 pasadas (px):</translation>
+    </message>
+    <message>
+      <source>Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.
+
+This does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.</source>
+      <translation>Solo con Preciso (3 pasadas). Cada pasada corrige lo que dejó la anterior, así que en la última un buen cuadro se mueve solo una fracción de píxel. Un cuadro que la última pasada aún mueve más que este valor nunca llegó a una alineación estable y queda fuera del apilado.
+
+Esto no limita cuánto pueden estar desplazados o girados sus cuadros: cualquier desplazamiento o rotación entre noches es válido. Subirlo solo deja entrar cuadros mal alineados. Valor predeterminado: 2. No se usa en modo Rápido ni en los apilados de cometas.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

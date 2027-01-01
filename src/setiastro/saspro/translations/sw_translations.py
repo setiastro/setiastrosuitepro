@@ -29234,3 +29234,16 @@ _ADDITIONS_2026_12_31_LAYERS_FULL_RES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_LAYERS_FULL_RES.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Stacking Suite, the reject-if-still-shifting setting (was Accept max shift).
+_ADDITIONS_2027_01_01_MAX_SHIFT = {
+    'StackingSuiteDialog': {
+        'Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.\n\nSmaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.\n\nHas no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.': 'Hali ya Sahihi pekee. Uboreshaji wa mizunguko 3 husimama wakati median ya shift kwa kila nyota kati ya mizunguko inaposhuka chini ya thamani hii, ikimaanisha upangiliaji umetulia.\n\nNdogo = utulivu mkali zaidi, kazi zaidi kwa kila fremu. Kubwa = husimama mapema, usahihi mdogo.\n\nHaina athari katika hali ya Haraka, inayoendesha mzunguko mmoja na kukubali transformation yoyote ambayo astroalign inarudisha.',
+        'Reject if still shifting after 3 passes (px):': 'Kataa ikiwa bado inasogea baada ya mizunguko 3 (px):',
+        'Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.\n\nThis does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.': 'Kwa Sahihi (mizunguko 3) pekee. Kila mzunguko husahihisha kilichoachwa na uliotangulia, kwa hiyo katika mzunguko wa mwisho fremu nzuri husogea sehemu ndogo tu ya pixel. Fremu ambayo mzunguko wa mwisho bado unaisogeza zaidi ya thamani hii haikuwahi kutulia kwenye upangiliaji, na huachwa nje ya stack.\n\nHii haiwekei kikomo umbali au mzunguko kati ya fremu zako: tofauti yoyote ya nafasi au mzunguko kati ya usiku mmoja na mwingine ni sawa. Kuiongeza huruhusu tu fremu zilizopangiliwa vibaya. Chaguo-msingi ni 2. Haitumiki katika hali ya Haraka wala kwa stacks za comet.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_MAX_SHIFT.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

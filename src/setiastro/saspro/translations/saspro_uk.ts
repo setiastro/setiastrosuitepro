@@ -40075,6 +40075,30 @@ Every frame + the master: also measures red and blue against green on every fram
       <source>colour channels aligned per frame</source>
       <translation>колірні канали вирівняно по кадрах</translation>
     </message>
+    <message>
+      <source>Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.
+
+Smaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.
+
+Has no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.</source>
+      <translation>Лише в точному режимі. Трипрохідне уточнення зупиняється, коли медіанний зсув зірок між проходами падає нижче цього значення, тобто вирівнювання зійшлося.
+
+Менше = точніша збіжність, більше роботи на кадр. Більше = раніша зупинка, менша точність.
+
+Не впливає на швидкий режим, який виконує один прохід і приймає будь-яку трансформацію, яку повертає astroalign.</translation>
+    </message>
+    <message>
+      <source>Reject if still shifting after 3 passes (px):</source>
+      <translation>Відхиляти, якщо кадр зсувається і після 3 проходів (px):</translation>
+    </message>
+    <message>
+      <source>Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.
+
+This does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.</source>
+      <translation>Лише для «Точно (3 проходи)». Кожен прохід виправляє те, що залишилося після попереднього, тому на останньому хороший кадр зсувається лише на частку пікселя. Кадр, який останній прохід усе ще зсуває більш ніж на це значення, так і не знайшов стійкого вирівнювання і не потрапляє до стека.
+
+Це не обмежує, наскільки кадри зсунуті чи повернуті один відносно одного: прийнятний будь-який зсув і поворот між ночами. Збільшення значення лише пропускає погано вирівняні кадри. Типово 2. Не використовується у швидкому режимі та для стеків комет.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

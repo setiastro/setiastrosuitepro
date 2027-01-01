@@ -6472,6 +6472,11 @@ def _finalize_write_job(args):
                     src_xy, tgt_xy = _near
                     dbg(f"[finalize] {base}: final star match not used ({_was}); "
                         f"{len(src_xy)} stars matched in place instead")
+                elif _why and model in ("poly3", "poly4"):
+                    # The fit on the full-size stars needs no pairs: it can
+                    # start from the passes' alignment, and it refuses a
+                    # wrong one. What to do without it is decided there.
+                    src_xy = tgt_xy = np.empty((0, 2), np.float32)
                 elif _why:
                     if not passes_settled:
                         raise RuntimeError(f"{_why} (finalize)")
@@ -6514,7 +6519,18 @@ def _finalize_write_job(args):
                 if full_fit is not None:
                     dbg(f"[poly] order={order} fit on {full_note} "
                         f"(solve grid: {poly_note})")
+                    if not len(src_xy):
+                        dbg(f"[finalize] {base}: final star match not used ({_why}); "
+                            f"the polynomial was fitted from the refinement passes' "
+                            f"alignment instead")
                     poly_fit, poly_note = full_fit, full_note
+                elif not len(src_xy):
+                    # no usable match and no full-frame fit
+                    if not passes_settled:
+                        raise RuntimeError(f"{_why} (finalize)")
+                    keep_passes = True
+                    dbg(f"⚠️ {model} not used for {base}: {_why}; full frame: {full_note}. "
+                        f"The alignment from the refinement passes stands (affine).")
                 elif poly_fit is None:
                     # Too little support for a polynomial. A homography is the
                     # next model down, and it takes the solve-grid pairs.

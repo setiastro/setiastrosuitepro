@@ -29478,3 +29478,16 @@ _ADDITIONS_2026_12_31_LAYERS_FULL_RES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_LAYERS_FULL_RES.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Stacking Suite, the reject-if-still-shifting setting (was Accept max shift).
+_ADDITIONS_2027_01_01_MAX_SHIFT = {
+    'StackingSuiteDialog': {
+        'Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.\n\nSmaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.\n\nHas no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.': 'Solo en modo Preciso. El refinamiento en 3 pasadas se detiene cuando el desplazamiento mediano por estrella entre pasadas cae por debajo de este valor, lo que significa que la alineación ha convergido.\n\nMás pequeño = convergencia más estricta, más trabajo por cuadro. Más grande = se detiene antes, menos preciso.\n\nNo tiene efecto en el modo Rápido, que ejecuta una sola pasada y acepta la transformación que devuelva astroalign.',
+        'Reject if still shifting after 3 passes (px):': 'Rechazar si aún se desplaza tras 3 pasadas (px):',
+        'Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.\n\nThis does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.': 'Solo con Preciso (3 pasadas). Cada pasada corrige lo que dejó la anterior, así que en la última un buen cuadro se mueve solo una fracción de píxel. Un cuadro que la última pasada aún mueve más que este valor nunca llegó a una alineación estable y queda fuera del apilado.\n\nEsto no limita cuánto pueden estar desplazados o girados sus cuadros: cualquier desplazamiento o rotación entre noches es válido. Subirlo solo deja entrar cuadros mal alineados. Valor predeterminado: 2. No se usa en modo Rápido ni en los apilados de cometas.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_MAX_SHIFT.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

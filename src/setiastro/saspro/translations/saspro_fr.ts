@@ -39771,6 +39771,30 @@ Chaque image + le master : mesure aussi le rouge et le bleu par rapport au vert 
       <source>colour channels aligned per frame</source>
       <translation>canaux couleur alignés par image</translation>
     </message>
+    <message>
+      <source>Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.
+
+Smaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.
+
+Has no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.</source>
+      <translation>Mode Précis uniquement. L'affinage en 3 passes s'arrête lorsque le décalage médian par étoile entre deux passes descend sous cette valeur, ce qui signifie que l'alignement a convergé.
+
+Plus petit = convergence plus stricte, plus de travail par image. Plus grand = arrêt plus tôt, moins précis.
+
+Sans effet en mode Rapide, qui effectue une seule passe et accepte la transformation renvoyée par astroalign.</translation>
+    </message>
+    <message>
+      <source>Reject if still shifting after 3 passes (px):</source>
+      <translation>Rejeter si encore décalée après 3 passes (px) :</translation>
+    </message>
+    <message>
+      <source>Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.
+
+This does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.</source>
+      <translation>Précis (3 passes) uniquement. Chaque passe corrige ce que la précédente a laissé ; à la dernière, une bonne image ne bouge donc plus que d'une fraction de pixel. Une image que la dernière passe déplace encore de plus que cette valeur n'a jamais trouvé d'alignement stable et est laissée hors de l'empilement.
+
+Cela ne limite ni l'écart ni la rotation entre vos images : tout décalage ou toute rotation d'une nuit à l'autre convient. Augmenter cette valeur ne fait qu'accepter des images mal alignées. Par défaut 2. Non utilisé en mode Rapide ni pour les empilements de comète.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

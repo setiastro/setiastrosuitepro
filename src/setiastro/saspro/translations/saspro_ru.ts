@@ -35718,6 +35718,30 @@ Every frame + the master: also measures red and blue against green on every fram
       <source>colour channels aligned per frame</source>
       <translation>цветовые каналы выровнены по кадрам</translation>
     </message>
+    <message>
+      <source>Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.
+
+Smaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.
+
+Has no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.</source>
+      <translation>Только для точного режима. Трехпроходное уточнение останавливается, когда медианный сдвиг звезд между проходами становится меньше этого значения, т. е. выравнивание сошлось.
+
+Меньше = более строгая сходимость, больше работы на кадр. Больше = остановка раньше, меньше точность.
+
+Не влияет на быстрый режим, который делает один проход и принимает любое преобразование, возвращенное astroalign.</translation>
+    </message>
+    <message>
+      <source>Reject if still shifting after 3 passes (px):</source>
+      <translation>Отклонять, если кадр смещается и после 3 проходов (px):</translation>
+    </message>
+    <message>
+      <source>Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.
+
+This does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.</source>
+      <translation>Только для «Точный (3 прохода)». Каждый проход исправляет то, что осталось от предыдущего, поэтому на последнем хороший кадр сдвигается лишь на долю пикселя. Кадр, который последний проход все еще сдвигает больше чем на это значение, так и не нашел устойчивого выравнивания и не попадает в стек.
+
+Это не ограничивает, насколько кадры сдвинуты или повернуты относительно друг друга: допустим любой сдвиг и поворот между ночами. Увеличение значения лишь пропускает плохо выровненные кадры. По умолчанию 2. Не используется в быстром режиме и для стеков комет.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

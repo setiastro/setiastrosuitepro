@@ -29067,3 +29067,16 @@ _ADDITIONS_2026_12_31_LAYERS_FULL_RES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_LAYERS_FULL_RES.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Stacking Suite, the reject-if-still-shifting setting (was Accept max shift).
+_ADDITIONS_2027_01_01_MAX_SHIFT = {
+    'StackingSuiteDialog': {
+        'Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.\n\nSmaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.\n\nHas no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.': 'केवल सटीक मोड। 3-पास परिशोधन तब रुकता है जब पासों के बीच प्रति-तारा माध्यिका विस्थापन इस मान से नीचे आ जाता है, यानी संरेखण अभिसरित हो गया है।\n\nछोटा = अधिक सख्त अभिसरण, प्रति फ़्रेम अधिक काम। बड़ा = जल्दी रुकता है, कम सटीक।\n\nतेज़ मोड में इसका कोई प्रभाव नहीं, जो एक ही पास चलाता है और astroalign जो भी ट्रांसफ़ॉर्मेशन लौटाए उसे स्वीकार करता है।',
+        'Reject if still shifting after 3 passes (px):': '3 पास के बाद भी खिसके तो अस्वीकार करें (px):',
+        'Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.\n\nThis does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.': 'केवल सटीक (3 पास) के लिए। हर पास पिछले पास की बची हुई त्रुटि सुधारता है, इसलिए अंतिम पास में अच्छा फ़्रेम एक पिक्सेल के अंश भर ही खिसकता है। जिस फ़्रेम को अंतिम पास अब भी इस मान से अधिक खिसकाता है, उसका संरेखण कभी स्थिर नहीं हुआ, और उसे स्टैक से बाहर रखा जाता है।\n\nयह इस बात की सीमा नहीं है कि आपके फ़्रेम एक-दूसरे से कितने खिसके या घूमे हुए हो सकते हैं: रातों के बीच कोई भी विस्थापन या घुमाव ठीक है। इसे बढ़ाने से केवल खराब संरेखित फ़्रेम अंदर आते हैं। डिफ़ॉल्ट 2। तेज़ मोड में और धूमकेतु स्टैक के लिए उपयोग नहीं होता।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_MAX_SHIFT.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

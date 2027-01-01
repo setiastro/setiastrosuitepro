@@ -29437,3 +29437,16 @@ _ADDITIONS_2026_12_31_LAYERS_FULL_RES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_LAYERS_FULL_RES.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Stacking Suite, the reject-if-still-shifting setting (was Accept max shift).
+_ADDITIONS_2027_01_01_MAX_SHIFT = {
+    'StackingSuiteDialog': {
+        'Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.\n\nSmaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.\n\nHas no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.': "Mode Précis uniquement. L'affinage en 3 passes s'arrête lorsque le décalage médian par étoile entre deux passes descend sous cette valeur, ce qui signifie que l'alignement a convergé.\n\nPlus petit = convergence plus stricte, plus de travail par image. Plus grand = arrêt plus tôt, moins précis.\n\nSans effet en mode Rapide, qui effectue une seule passe et accepte la transformation renvoyée par astroalign.",
+        'Reject if still shifting after 3 passes (px):': 'Rejeter si encore décalée après 3 passes (px) :',
+        'Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.\n\nThis does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.': "Précis (3 passes) uniquement. Chaque passe corrige ce que la précédente a laissé ; à la dernière, une bonne image ne bouge donc plus que d'une fraction de pixel. Une image que la dernière passe déplace encore de plus que cette valeur n'a jamais trouvé d'alignement stable et est laissée hors de l'empilement.\n\nCela ne limite ni l'écart ni la rotation entre vos images : tout décalage ou toute rotation d'une nuit à l'autre convient. Augmenter cette valeur ne fait qu'accepter des images mal alignées. Par défaut 2. Non utilisé en mode Rapide ni pour les empilements de comète.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_MAX_SHIFT.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

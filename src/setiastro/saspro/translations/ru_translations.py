@@ -28945,3 +28945,16 @@ _ADDITIONS_2026_12_31_LAYERS_FULL_RES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_LAYERS_FULL_RES.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Stacking Suite, the reject-if-still-shifting setting (was Accept max shift).
+_ADDITIONS_2027_01_01_MAX_SHIFT = {
+    'StackingSuiteDialog': {
+        'Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.\n\nSmaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.\n\nHas no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.': 'Только для точного режима. Трехпроходное уточнение останавливается, когда медианный сдвиг звезд между проходами становится меньше этого значения, т. е. выравнивание сошлось.\n\nМеньше = более строгая сходимость, больше работы на кадр. Больше = остановка раньше, меньше точность.\n\nНе влияет на быстрый режим, который делает один проход и принимает любое преобразование, возвращенное astroalign.',
+        'Reject if still shifting after 3 passes (px):': 'Отклонять, если кадр смещается и после 3 проходов (px):',
+        'Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.\n\nThis does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.': 'Только для «Точный (3 прохода)». Каждый проход исправляет то, что осталось от предыдущего, поэтому на последнем хороший кадр сдвигается лишь на долю пикселя. Кадр, который последний проход все еще сдвигает больше чем на это значение, так и не нашел устойчивого выравнивания и не попадает в стек.\n\nЭто не ограничивает, насколько кадры сдвинуты или повернуты относительно друг друга: допустим любой сдвиг и поворот между ночами. Увеличение значения лишь пропускает плохо выровненные кадры. По умолчанию 2. Не используется в быстром режиме и для стеков комет.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_MAX_SHIFT.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

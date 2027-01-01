@@ -39738,6 +39738,30 @@ Every frame + the master: also measures red and blue against green on every fram
       <source>colour channels aligned per frame</source>
       <translation>قنوات الألوان محاذاة لكل إطار</translation>
     </message>
+    <message>
+      <source>Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.
+
+Smaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.
+
+Has no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.</source>
+      <translation>الوضع الدقيق فقط. يتوقف التحسين ثلاثي المراحل عندما يقل وسيط إزاحة النجوم بين المراحل عن هذه القيمة، مما يعني أن المحاذاة قد تقاربت.
+
+أصغر = تقارب أدق، عمل أكثر لكل إطار. أكبر = يتوقف أسرع، دقة أقل.
+
+لا تأثير له في الوضع السريع، الذي يُجري مرحلة واحدة ويقبل أي تحويل يُرجعه astroalign.</translation>
+    </message>
+    <message>
+      <source>Reject if still shifting after 3 passes (px):</source>
+      <translation>رفض الإطار إذا ظل يتحرك بعد 3 تمريرات (px):</translation>
+    </message>
+    <message>
+      <source>Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.
+
+This does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.</source>
+      <translation>لوضع «دقيق (3 تمريرات)» فقط. تصحح كل تمريرة ما تركته التمريرة السابقة، لذلك لا يتحرك الإطار الجيد في آخر تمريرة إلا بجزء من البكسل. الإطار الذي لا تزال آخر تمريرة تحركه أكثر من هذه القيمة لم يستقر على محاذاة قط، ويُستبعد من التكديس.
+
+هذا لا يحدّ من مقدار الإزاحة أو الدوران بين إطاراتك: أي إزاحة أو دوران بين الليالي مقبول. رفع القيمة لا يفعل سوى إدخال إطارات سيئة المحاذاة. الافتراضي 2. لا يُستخدم في الوضع السريع ولا لتكديسات المذنب.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

@@ -38816,6 +38816,30 @@ Kila fremu + master: pia hupima nyekundu na bluu dhidi ya kijani kwenye kila fre
       <source>colour channels aligned per frame</source>
       <translation>chaneli za rangi zimepangwa kwa kila fremu</translation>
     </message>
+    <message>
+      <source>Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.
+
+Smaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.
+
+Has no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.</source>
+      <translation>Hali ya Sahihi pekee. Uboreshaji wa mizunguko 3 husimama wakati median ya shift kwa kila nyota kati ya mizunguko inaposhuka chini ya thamani hii, ikimaanisha upangiliaji umetulia.
+
+Ndogo = utulivu mkali zaidi, kazi zaidi kwa kila fremu. Kubwa = husimama mapema, usahihi mdogo.
+
+Haina athari katika hali ya Haraka, inayoendesha mzunguko mmoja na kukubali transformation yoyote ambayo astroalign inarudisha.</translation>
+    </message>
+    <message>
+      <source>Reject if still shifting after 3 passes (px):</source>
+      <translation>Kataa ikiwa bado inasogea baada ya mizunguko 3 (px):</translation>
+    </message>
+    <message>
+      <source>Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.
+
+This does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.</source>
+      <translation>Kwa Sahihi (mizunguko 3) pekee. Kila mzunguko husahihisha kilichoachwa na uliotangulia, kwa hiyo katika mzunguko wa mwisho fremu nzuri husogea sehemu ndogo tu ya pixel. Fremu ambayo mzunguko wa mwisho bado unaisogeza zaidi ya thamani hii haikuwahi kutulia kwenye upangiliaji, na huachwa nje ya stack.
+
+Hii haiwekei kikomo umbali au mzunguko kati ya fremu zako: tofauti yoyote ya nafasi au mzunguko kati ya usiku mmoja na mwingine ni sawa. Kuiongeza huruhusu tu fremu zilizopangiliwa vibaya. Chaguo-msingi ni 2. Haitumiki katika hali ya Haraka wala kwa stacks za comet.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

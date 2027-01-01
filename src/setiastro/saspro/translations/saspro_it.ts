@@ -40618,6 +40618,30 @@ Ogni fotogramma + il master: misura anche rosso e blu rispetto al verde su ogni 
       <source>colour channels aligned per frame</source>
       <translation>canali colore allineati per fotogramma</translation>
     </message>
+    <message>
+      <source>Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.
+
+Smaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.
+
+Has no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.</source>
+      <translation>Solo modalità Accurata. L'affinamento a 3 passaggi si ferma quando lo spostamento mediano per stella tra i passaggi scende sotto questo valore, cioè quando l'allineamento è convergente.
+
+Più piccolo = convergenza più stretta, più lavoro per frame. Più grande = si ferma prima, meno preciso.
+
+Non ha effetto in modalità Veloce, che esegue un solo passaggio e accetta la trasformazione restituita da astroalign.</translation>
+    </message>
+    <message>
+      <source>Reject if still shifting after 3 passes (px):</source>
+      <translation>Rifiuta se ancora in spostamento dopo 3 passate (px):</translation>
+    </message>
+    <message>
+      <source>Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.
+
+This does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.</source>
+      <translation>Solo Accurato (3 passate). Ogni passata corregge ciò che ha lasciato la precedente, quindi all'ultima un buon frame si sposta solo di una frazione di pixel. Un frame che l'ultima passata sposta ancora più di questo valore non ha mai raggiunto un allineamento stabile e viene escluso dallo stack.
+
+Questo non limita quanto i frame possano essere spostati o ruotati tra loro: qualsiasi spostamento o rotazione tra una notte e l'altra va bene. Aumentarlo fa solo entrare frame allineati male. Predefinito 2. Non usato in modalità Veloce né per gli stack cometari.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

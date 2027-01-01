@@ -38782,6 +38782,30 @@ Every frame + the master: also measures red and blue against green on every fram
       <source>colour channels aligned per frame</source>
       <translation>颜色通道已逐帧对齐</translation>
     </message>
+    <message>
+      <source>Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.
+
+Smaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.
+
+Has no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.</source>
+      <translation>仅限精确模式。当两次迭代之间每颗星位移的中位数低于此值时，三次细化过程停止，表示对齐已收敛。
+
+越小 = 收敛越严格，每帧计算量越大。越大 = 更早停止，精度较低。
+
+在快速模式下无效，该模式只运行一次并接受 astroalign 返回的任何变换。</translation>
+    </message>
+    <message>
+      <source>Reject if still shifting after 3 passes (px):</source>
+      <translation>3 次迭代后仍在移动则剔除 (px)：</translation>
+    </message>
+    <message>
+      <source>Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.
+
+This does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.</source>
+      <translation>仅用于“精确 (3 次迭代)”。每次迭代都会修正上一次留下的偏差，因此到最后一次，正常的帧只会移动不到一个像素。如果最后一次迭代仍使某帧移动超过此值，说明它始终没有稳定对齐，将不会进入叠加。
+
+此设置不限制各帧之间的偏移或旋转：不同夜晚之间的任何偏移或旋转都没有问题。调高它只会让对齐不良的帧混入。默认值为 2。快速模式和彗星叠加不使用此项。</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

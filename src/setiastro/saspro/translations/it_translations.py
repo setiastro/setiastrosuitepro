@@ -30006,3 +30006,16 @@ _ADDITIONS_2026_12_31_LAYERS_FULL_RES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_LAYERS_FULL_RES.items():
     TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Stacking Suite, the reject-if-still-shifting setting (was Accept max shift).
+_ADDITIONS_2027_01_01_MAX_SHIFT = {
+    'StackingSuiteDialog': {
+        'Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.\n\nSmaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.\n\nHas no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.': "Solo modalità Accurata. L'affinamento a 3 passaggi si ferma quando lo spostamento mediano per stella tra i passaggi scende sotto questo valore, cioè quando l'allineamento è convergente.\n\nPiù piccolo = convergenza più stretta, più lavoro per frame. Più grande = si ferma prima, meno preciso.\n\nNon ha effetto in modalità Veloce, che esegue un solo passaggio e accetta la trasformazione restituita da astroalign.",
+        'Reject if still shifting after 3 passes (px):': 'Rifiuta se ancora in spostamento dopo 3 passate (px):',
+        'Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.\n\nThis does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.': "Solo Accurato (3 passate). Ogni passata corregge ciò che ha lasciato la precedente, quindi all'ultima un buon frame si sposta solo di una frazione di pixel. Un frame che l'ultima passata sposta ancora più di questo valore non ha mai raggiunto un allineamento stabile e viene escluso dallo stack.\n\nQuesto non limita quanto i frame possano essere spostati o ruotati tra loro: qualsiasi spostamento o rotazione tra una notte e l'altra va bene. Aumentarlo fa solo entrare frame allineati male. Predefinito 2. Non usato in modalità Veloce né per gli stack cometari.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_MAX_SHIFT.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -38622,6 +38622,30 @@ Cada quadro + o master: também mede o vermelho e o azul em relação ao verde e
       <source>colour channels aligned per frame</source>
       <translation>canais de cor alinhados por quadro</translation>
     </message>
+    <message>
+      <source>Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.
+
+Smaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.
+
+Has no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.</source>
+      <translation>Somente no modo Preciso. O refinamento em 3 passagens para quando o deslocamento mediano por estrela entre passagens fica abaixo deste valor, o que significa que o alinhamento convergiu.
+
+Menor = convergência mais rigorosa, mais trabalho por frame. Maior = para mais cedo, menos preciso.
+
+Não tem efeito no modo Rápido, que executa uma única passagem e aceita qualquer transformação que o astroalign retornar.</translation>
+    </message>
+    <message>
+      <source>Reject if still shifting after 3 passes (px):</source>
+      <translation>Rejeitar se ainda se deslocar após 3 passagens (px):</translation>
+    </message>
+    <message>
+      <source>Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.
+
+This does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.</source>
+      <translation>Apenas em Preciso (3 passagens). Cada passagem corrige o que a anterior deixou, por isso na última um bom frame se move apenas uma fração de pixel. Um frame que a última passagem ainda move mais do que este valor nunca chegou a um alinhamento estável e fica fora do empilhamento.
+
+Isto não limita o deslocamento nem a rotação entre os seus frames: qualquer deslocamento ou rotação entre noites é aceitável. Aumentar o valor só deixa entrar frames mal alinhados. Padrão 2. Não usado no modo Rápido nem em empilhamentos de cometa.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

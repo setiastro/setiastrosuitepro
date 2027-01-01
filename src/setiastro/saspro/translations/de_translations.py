@@ -29149,3 +29149,16 @@ _ADDITIONS_2026_12_31_LAYERS_FULL_RES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_LAYERS_FULL_RES.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Stacking Suite, the reject-if-still-shifting setting (was Accept max shift).
+_ADDITIONS_2027_01_01_MAX_SHIFT = {
+    'StackingSuiteDialog': {
+        'Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.\n\nSmaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.\n\nHas no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.': 'Nur im Modus „Genau“. Die Verfeinerung in 3 Durchgängen endet, wenn die mediane Verschiebung pro Stern zwischen den Durchgängen unter diesen Wert fällt, d. h. die Ausrichtung ist konvergiert.\n\nKleiner = engere Konvergenz, mehr Aufwand pro Frame. Größer = endet früher, weniger präzise.\n\nKeine Wirkung im Modus „Schnell“, der einen einzigen Durchgang ausführt und jede von astroalign gelieferte Transformation akzeptiert.',
+        'Reject if still shifting after 3 passes (px):': 'Ablehnen, wenn nach 3 Durchgängen noch verschoben (px):',
+        'Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.\n\nThis does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.': 'Nur bei Genau (3 Durchgänge). Jeder Durchgang korrigiert, was der vorherige übrig gelassen hat; im letzten Durchgang bewegt sich ein guter Frame daher nur noch um einen Bruchteil eines Pixels. Ein Frame, den der letzte Durchgang noch um mehr als diesen Wert verschiebt, hat nie eine stabile Ausrichtung gefunden und wird nicht in den Stack aufgenommen.\n\nDieser Wert begrenzt nicht, wie weit Ihre Frames gegeneinander versetzt oder gedreht sein dürfen: Jeder Versatz und jede Drehung zwischen den Nächten ist in Ordnung. Ein höherer Wert lässt nur schlecht ausgerichtete Frames durch. Standard 2. Wird im Modus Schnell und bei Kometen-Stacks nicht verwendet.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_MAX_SHIFT.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -29420,3 +29420,16 @@ _ADDITIONS_2026_12_31_LAYERS_FULL_RES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_31_LAYERS_FULL_RES.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Stacking Suite, the reject-if-still-shifting setting (was Accept max shift).
+_ADDITIONS_2027_01_01_MAX_SHIFT = {
+    'StackingSuiteDialog': {
+        'Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.\n\nSmaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.\n\nHas no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.': 'الوضع الدقيق فقط. يتوقف التحسين ثلاثي المراحل عندما يقل وسيط إزاحة النجوم بين المراحل عن هذه القيمة، مما يعني أن المحاذاة قد تقاربت.\n\nأصغر = تقارب أدق، عمل أكثر لكل إطار. أكبر = يتوقف أسرع، دقة أقل.\n\nلا تأثير له في الوضع السريع، الذي يُجري مرحلة واحدة ويقبل أي تحويل يُرجعه astroalign.',
+        'Reject if still shifting after 3 passes (px):': 'رفض الإطار إذا ظل يتحرك بعد 3 تمريرات (px):',
+        'Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.\n\nThis does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.': 'لوضع «دقيق (3 تمريرات)» فقط. تصحح كل تمريرة ما تركته التمريرة السابقة، لذلك لا يتحرك الإطار الجيد في آخر تمريرة إلا بجزء من البكسل. الإطار الذي لا تزال آخر تمريرة تحركه أكثر من هذه القيمة لم يستقر على محاذاة قط، ويُستبعد من التكديس.\n\nهذا لا يحدّ من مقدار الإزاحة أو الدوران بين إطاراتك: أي إزاحة أو دوران بين الليالي مقبول. رفع القيمة لا يفعل سوى إدخال إطارات سيئة المحاذاة. الافتراضي 2. لا يُستخدم في الوضع السريع ولا لتكديسات المذنب.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_MAX_SHIFT.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

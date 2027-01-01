@@ -38566,6 +38566,30 @@ Every frame + the master: also measures red and blue against green on every fram
       <source>colour channels aligned per frame</source>
       <translation>カラーチャンネル: フレームごとに整列</translation>
     </message>
+    <message>
+      <source>Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.
+
+Smaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.
+
+Has no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.</source>
+      <translation>正確モードのみ。3 パスの精緻化は、パス間の星ごとのシフトの中央値がこの値を下回ると停止します (整列が収束したことを意味します)。
+
+小さい = より厳密に収束、フレームごとの処理が増加。大きい = 早く停止、精度は低下。
+
+高速モードでは効果がありません (1 パスのみ実行し、astroalign が返す変換をそのまま受け入れます)。</translation>
+    </message>
+    <message>
+      <source>Reject if still shifting after 3 passes (px):</source>
+      <translation>3パス後もまだ動くフレームを除外 (px):</translation>
+    </message>
+    <message>
+      <source>Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.
+
+This does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.</source>
+      <translation>正確 (3パス) のみ。各パスは前のパスで残ったずれを補正するため、最後のパスでは良好なフレームは 1 ピクセル未満しか動きません。最後のパスでもこの値より大きく動くフレームは位置合わせが定まらなかったものなので、スタックから除外されます。
+
+フレーム同士のずれや回転の大きさを制限する設定ではありません。夜ごとのずれや回転はどれだけ大きくても問題ありません。値を上げても、位置合わせの悪いフレームが入るだけです。既定値は 2。高速モードと彗星スタックでは使用されません。</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
