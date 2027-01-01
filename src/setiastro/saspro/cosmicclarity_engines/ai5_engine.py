@@ -1146,6 +1146,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
 
     round_note = ""
     round_k, round_x = 0, None                          # stars rounded; the image as it was before the Correct pass
+    star_top = None                                     # brightest channel of the image Sharpen reads, kept after x goes
 
     # The two star rules need what Sharpen was given. After a Correct pass that is a whole-frame unstretch (5.6 s
     # of the wait after the last tile on a 62-megapixel frame, Frank 12-15): it is worked out on the CPU while
@@ -1192,6 +1193,10 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                     del r, g
                 round_note = ", round-stars step: " + ar.note(round_k, r_n, r_med)
             if kind == "sharpen" and len(passes) > 1:
+                # The star light rule reads this peak. x itself is dropped: only the image
+                # Sharpen is given is read from here. After rounding, x is the rounded image.
+                star_top = (np.array(x[..., 0], dtype=np.float32, copy=True) if mono
+                            else x.max(axis=2))
                 x = None                                # from here only the image Sharpen is given is read
             if kind == "sharpen" and (spike_rule or (want_heads and len(passes) > 1)):
                 given_job = threading.Thread(target=given_early, name="ai5-given", daemon=True)
@@ -1377,7 +1382,8 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         out, note = sc.keep_colour(sharpen_given(), out, star_heads[-1],
                                    star_heads[-2] if len(star_heads) > 1 else None, cancelled,
                                    light=want_light, mono=mono, progress=lambda d, t: say(rule, d, t),
-                                   top=x[..., 0] if mono else x.max(2))
+                                   top=(star_top if star_top is not None
+                                        else (x[..., 0] if mono else x.max(2))))
         if cancelled():
             raise Cancelled("Cancelled.")
         colour_note = (", star light rule: " if mono else ", star colour rule: ") + note
