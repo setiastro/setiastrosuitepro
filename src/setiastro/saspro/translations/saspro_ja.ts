@@ -51172,6 +51172,26 @@ RGGB / BGGR / GRBG / GBRG: そのパターンを強制し、各ピクセルを�
       <source>{0}: {1}…</source>
       <translation>{0}: {1}…</translation>
     </message>
+    <message>
+      <source>{0} (block {1} of {2})</source>
+      <translation>{0} (ブロック {1}/{2})</translation>
+    </message>
+    <message>
+      <source>There is not enough free memory (RAM) for an image of this size.</source>
+      <translation>このサイズの画像に必要な空きメモリ (RAM) が足りません。</translation>
+    </message>
+    <message>
+      <source>Image: {0} x {1} pixels, {2} megapixels</source>
+      <translation>画像: {0} x {1} ピクセル、{2} メガピクセル</translation>
+    </message>
+    <message>
+      <source>Memory free now: {0} GB</source>
+      <translation>現在の空きメモリ: {0} GB</translation>
+    </message>
+    <message>
+      <source>Close other images and programs, or crop the image or resample it to a smaller size, and run it again.</source>
+      <translation>他の画像やプログラムを閉じるか、画像を切り抜くか小さいサイズにリサンプルしてから、もう一度実行してください。</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -75795,6 +75815,14 @@ match in size (for example R, G and B stacked separately).</source>
     <message>
       <source>, {0} skipped</source>
       <translation>、{0} 件スキップ</translation>
+    </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.</source>
+      <translation>完成したスタックを撮影時刻とともにまとめて Planetary Ephemeris and Maps に送り、1 つの時刻へのデローテーションや 1 枚のマップの作成に使います。まだ開いているスタックは、シャープ化も含めて現在の状態で送ります。</translation>
     </message>
   </context>
   <context>
@@ -108687,6 +108715,14 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
       <source>Close</source>
       <translation>閉じる</translation>
     </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.</source>
+      <translation>このスタックを撮影時刻とともに Planetary Ephemeris and Maps に送り、デローテーション、マップ作成、計測を行えるようにします。開いた画像をシャープ化してある場合は、シャープ化後の画像を送ります。同じ惑星のスタックは 1 つのウィンドウにまとめられます。</translation>
+    </message>
   </context>
   <context>
     <name>SmartNamingDialog</name>
@@ -113703,6 +113739,22 @@ ID を {2} にすると、SASpro は別のスクリプトとみなし、すで�
     <message>
       <source>3D Globe</source>
       <translation>3D 球体</translation>
+    </message>
+    <message>
+      <source>Time of the Selected Image</source>
+      <translation>選択した画像の時刻</translation>
+    </message>
+    <message>
+      <source>Show the planet at the time of the image selected in the Images tab</source>
+      <translation>「画像」タブで選択した画像の時刻の惑星を表示します</translation>
+    </message>
+    <message>
+      <source>Follows the image selected in Images: {0}</source>
+      <translation>「画像」で選択した画像に連動: {0}</translation>
+    </message>
+    <message>
+      <source>The Red Spot's position here comes from measurements made at the time, good to a few degrees.</source>
+      <translation>ここでの大赤斑の位置は当時の計測値に基づき、誤差は数度以内です。</translation>
     </message>
   </context>
   <context>

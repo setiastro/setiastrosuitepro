@@ -5589,13 +5589,8 @@ class AstroSuiteProMainWindow(
         w.show()
 
     def _open_planet_maps(self):
-        from setiastro.saspro.planet_maps_dialog import PlanetMapsDialog
-        dm = getattr(self, "docman", None) or getattr(self, "doc_manager", None)
-        w = PlanetMapsDialog(parent=self, doc_manager=dm)
-        w.setWindowFlag(Qt.WindowType.Window, True)
-        w.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
-        w.setWindowIcon(QIcon(planetmaps_path))
-        w.show()
+        from setiastro.saspro.planet_maps_dialog import open_planet_maps
+        open_planet_maps(self)
 
     def _open_finder_chart(self):
         doc = self._active_doc()

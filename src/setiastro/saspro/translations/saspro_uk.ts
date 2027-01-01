@@ -52123,6 +52123,26 @@ RGGB / BGGR / GRBG / GBRG: примусово цей шаблон, щоб кож
       <source>{0}: {1}…</source>
       <translation>{0}: {1}…</translation>
     </message>
+    <message>
+      <source>{0} (block {1} of {2})</source>
+      <translation>{0} (блок {1} з {2})</translation>
+    </message>
+    <message>
+      <source>There is not enough free memory (RAM) for an image of this size.</source>
+      <translation>Недостатньо вільної пам'яті (ОЗП) для зображення такого розміру.</translation>
+    </message>
+    <message>
+      <source>Image: {0} x {1} pixels, {2} megapixels</source>
+      <translation>Зображення: {0} x {1} пікселів, {2} мегапікселів</translation>
+    </message>
+    <message>
+      <source>Memory free now: {0} GB</source>
+      <translation>Зараз вільно пам'яті: {0} ГБ</translation>
+    </message>
+    <message>
+      <source>Close other images and programs, or crop the image or resample it to a smaller size, and run it again.</source>
+      <translation>Закрийте інші зображення та програми або обріжте зображення чи зменште його розмір і запустіть знову.</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -76862,6 +76882,14 @@ match in size (for example R, G and B stacked separately).</source>
     <message>
       <source>, {0} skipped</source>
       <translation>, пропущено: {0}</translation>
+    </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.</source>
+      <translation>Надіслати готові стеки разом із часом знімання до Planetary Ephemeris and Maps, щоб деротувати їх до одного моменту або побудувати одну карту. Ще відкриті стеки надсилаються такими, якими вони є зараз, разом із підвищеною різкістю.</translation>
     </message>
   </context>
   <context>
@@ -110098,6 +110126,14 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
       <source>Close</source>
       <translation>Закрити</translation>
     </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.</source>
+      <translation>Надіслати цей стек із часом знімання до Planetary Ephemeris and Maps, щоб деротувати його, побудувати карту чи виконати вимірювання. Якщо ви підвищили різкість зображення, у якому його відкрито, буде надіслано саме його. Стеки однієї планети збираються в одному вікні.</translation>
+    </message>
   </context>
   <context>
     <name>SmartNamingDialog</name>
@@ -115114,6 +115150,22 @@ With the id {2}, SASpro takes it for a different script, and people who have it 
     <message>
       <source>3D Globe</source>
       <translation>3D-глобус</translation>
+    </message>
+    <message>
+      <source>Time of the Selected Image</source>
+      <translation>Час вибраного зображення</translation>
+    </message>
+    <message>
+      <source>Show the planet at the time of the image selected in the Images tab</source>
+      <translation>Показати планету в момент знімка, вибраного на вкладці «Зображення»</translation>
+    </message>
+    <message>
+      <source>Follows the image selected in Images: {0}</source>
+      <translation>За знімком, вибраним у «Зображення»: {0}</translation>
+    </message>
+    <message>
+      <source>The Red Spot's position here comes from measurements made at the time, good to a few degrees.</source>
+      <translation>Положення Червоної плями тут узято з вимірювань того часу, з точністю до кількох градусів.</translation>
     </message>
   </context>
   <context>

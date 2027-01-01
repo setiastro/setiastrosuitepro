@@ -29963,3 +29963,40 @@ _ADDITIONS_2027_01_01_GLOBE_CANCEL = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_GLOBE_CANCEL.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: stacks go to Planetary Ephemeris and Maps, its time follows the image.
+_ADDITIONS_2027_01_01_STACK_TO_MAPS = {
+    'PlanetMaps': {
+        'Time of the Selected Image': 'Час вибраного зображення',
+        'Show the planet at the time of the image selected in the Images tab': 'Показати планету в момент знімка, вибраного на вкладці «Зображення»',
+        'Follows the image selected in Images: {0}': 'За знімком, вибраним у «Зображення»: {0}',
+        "The Red Spot's position here comes from measurements made at the time, good to a few degrees.": 'Положення Червоної плями тут узято з вимірювань того часу, з точністю до кількох градусів.',
+    },
+    'PlanetaryStacker': {
+        'Ephemeris and Maps…': 'Ephemeris and Maps…',
+        'Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.': 'Надіслати цей стек із часом знімання до Planetary Ephemeris and Maps, щоб деротувати його, побудувати карту чи виконати вимірювання. Якщо ви підвищили різкість зображення, у якому його відкрито, буде надіслано саме його. Стеки однієї планети збираються в одному вікні.',
+    },
+    'SERBatchDialog': {
+        'Ephemeris and Maps…': 'Ephemeris and Maps…',
+        'Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.': 'Надіслати готові стеки разом із часом знімання до Planetary Ephemeris and Maps, щоб деротувати їх до одного моменту або побудувати одну карту. Ще відкриті стеки надсилаються такими, якими вони є зараз, разом із підвищеною різкістю.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_STACK_TO_MAPS.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2027-01-01: Cosmic Clarity on images larger than the free memory
+_ADDITIONS_2027_01_01_CC_BLOCKS = {
+    'CosmicClarity': {
+        '{0} (block {1} of {2})': '{0} (блок {1} з {2})',
+        'There is not enough free memory (RAM) for an image of this size.': "Недостатньо вільної пам'яті (ОЗП) для зображення такого розміру.",
+        'Image: {0} x {1} pixels, {2} megapixels': 'Зображення: {0} x {1} пікселів, {2} мегапікселів',
+        'Memory free now: {0} GB': "Зараз вільно пам'яті: {0} ГБ",
+        'Close other images and programs, or crop the image or resample it to a smaller size, and run it again.': 'Закрийте інші зображення та програми або обріжте зображення чи зменште його розмір і запустіть знову.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_CC_BLOCKS.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -29675,3 +29675,40 @@ _ADDITIONS_2027_01_01_GLOBE_CANCEL = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_GLOBE_CANCEL.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: stacks go to Planetary Ephemeris and Maps, its time follows the image.
+_ADDITIONS_2027_01_01_STACK_TO_MAPS = {
+    'PlanetMaps': {
+        'Time of the Selected Image': '所选图像的时间',
+        'Show the planet at the time of the image selected in the Images tab': '显示“图像”选项卡中所选图像拍摄时刻的行星',
+        'Follows the image selected in Images: {0}': '跟随“图像”中所选的图像：{0}',
+        "The Red Spot's position here comes from measurements made at the time, good to a few degrees.": '此处大红斑的位置来自当时的实测，误差在几度以内。',
+    },
+    'PlanetaryStacker': {
+        'Ephemeris and Maps…': 'Ephemeris and Maps…',
+        'Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.': '将此叠加结果连同其拍摄时间发送到 Planetary Ephemeris and Maps，以便消旋、绘制地图或测量。如果您已对打开的图像做过锐化，则发送锐化后的图像。同一行星的叠加结果会集中在一个窗口中。',
+    },
+    'SERBatchDialog': {
+        'Ephemeris and Maps…': 'Ephemeris and Maps…',
+        'Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.': '将完成的叠加结果连同各自的拍摄时间一起发送到 Planetary Ephemeris and Maps，以便消旋到同一时刻或绘制一张地图。仍处于打开状态的叠加结果按当前状态发送，包括锐化。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_STACK_TO_MAPS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2027-01-01: Cosmic Clarity on images larger than the free memory
+_ADDITIONS_2027_01_01_CC_BLOCKS = {
+    'CosmicClarity': {
+        '{0} (block {1} of {2})': '{0}（第 {1}/{2} 块）',
+        'There is not enough free memory (RAM) for an image of this size.': '可用内存 (RAM) 不足，无法处理此尺寸的图像。',
+        'Image: {0} x {1} pixels, {2} megapixels': '图像：{0} x {1} 像素，{2} 百万像素',
+        'Memory free now: {0} GB': '当前可用内存：{0} GB',
+        'Close other images and programs, or crop the image or resample it to a smaller size, and run it again.': '请关闭其他图像和程序，或裁剪图像、将其重采样到较小尺寸，然后重新运行。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_CC_BLOCKS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

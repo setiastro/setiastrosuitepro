@@ -52214,6 +52214,26 @@ RGGB / BGGR / GRBG / GBRG: fuerzan ese patrón, para que cada píxel se compare 
       <source>{0}: {1}…</source>
       <translation>{0}: {1}…</translation>
     </message>
+    <message>
+      <source>{0} (block {1} of {2})</source>
+      <translation>{0} (bloque {1} de {2})</translation>
+    </message>
+    <message>
+      <source>There is not enough free memory (RAM) for an image of this size.</source>
+      <translation>No hay suficiente memoria libre (RAM) para una imagen de este tamaño.</translation>
+    </message>
+    <message>
+      <source>Image: {0} x {1} pixels, {2} megapixels</source>
+      <translation>Imagen: {0} x {1} píxeles, {2} megapíxeles</translation>
+    </message>
+    <message>
+      <source>Memory free now: {0} GB</source>
+      <translation>Memoria libre ahora: {0} GB</translation>
+    </message>
+    <message>
+      <source>Close other images and programs, or crop the image or resample it to a smaller size, and run it again.</source>
+      <translation>Cierre otras imágenes y programas, o recorte la imagen o remuestréela a un tamaño menor, y vuelva a ejecutarlo.</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -76953,6 +76973,14 @@ coincidir en tamaño (por ejemplo, R, G y B apilados por separado).</translation
     <message>
       <source>, {0} skipped</source>
       <translation>, {0} omitidos</translation>
+    </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.</source>
+      <translation>Envía juntos los apilados terminados a Planetary Ephemeris and Maps, con sus horas de captura, para desrotarlos a un mismo instante o dibujar un solo mapa. Los apilados que siguen abiertos se envían tal como están ahora, enfoque incluido.</translation>
     </message>
   </context>
   <context>
@@ -110154,6 +110182,14 @@ Para volver a apilarlo rápido, ábralo aquí con Abrir clip…, ponga Seguimien
       <source>Close</source>
       <translation>Cerrar</translation>
     </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.</source>
+      <translation>Envía este apilado a Planetary Ephemeris and Maps, con su hora de captura, para desrotarlo, cartografiarlo o medirlo. Si ha enfocado la imagen con la que se abrió, se envía la imagen enfocada. Los apilados del mismo planeta se reúnen en una sola ventana.</translation>
+    </message>
   </context>
   <context>
     <name>SmartNamingDialog</name>
@@ -115170,6 +115206,22 @@ Con el ID {2}, SASpro lo toma por un script distinto y esta versión no se ofrec
     <message>
       <source>3D Globe</source>
       <translation>Globo 3D</translation>
+    </message>
+    <message>
+      <source>Time of the Selected Image</source>
+      <translation>Hora de la imagen seleccionada</translation>
+    </message>
+    <message>
+      <source>Show the planet at the time of the image selected in the Images tab</source>
+      <translation>Muestra el planeta a la hora de la imagen seleccionada en la pestaña Imágenes</translation>
+    </message>
+    <message>
+      <source>Follows the image selected in Images: {0}</source>
+      <translation>Sigue la imagen seleccionada en Imágenes: {0}</translation>
+    </message>
+    <message>
+      <source>The Red Spot's position here comes from measurements made at the time, good to a few degrees.</source>
+      <translation>La posición de la Mancha Roja procede aquí de mediciones hechas en esa época, con un margen de unos pocos grados.</translation>
     </message>
   </context>
   <context>

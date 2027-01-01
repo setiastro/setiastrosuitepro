@@ -29571,3 +29571,40 @@ _ADDITIONS_2027_01_01_GLOBE_CANCEL = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_GLOBE_CANCEL.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: stacks go to Planetary Ephemeris and Maps, its time follows the image.
+_ADDITIONS_2027_01_01_STACK_TO_MAPS = {
+    'PlanetMaps': {
+        'Time of the Selected Image': 'चयनित छवि का समय',
+        'Show the planet at the time of the image selected in the Images tab': 'छवियाँ टैब में चयनित छवि के समय पर ग्रह दिखाएँ',
+        'Follows the image selected in Images: {0}': 'छवियाँ में चयनित छवि के अनुसार: {0}',
+        "The Red Spot's position here comes from measurements made at the time, good to a few degrees.": 'यहाँ लाल धब्बे की स्थिति उसी समय किए गए मापों से ली गई है और कुछ डिग्री तक सटीक है।',
+    },
+    'PlanetaryStacker': {
+        'Ephemeris and Maps…': 'Ephemeris and Maps…',
+        'Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.': 'इस स्टैक को उसके कैप्चर समय के साथ Planetary Ephemeris and Maps में भेजें, ताकि उसे डीरोटेट किया जा सके, उसका नक्शा बनाया जा सके या उसे मापा जा सके। यदि आपने उस छवि को शार्प किया है जिसके रूप में यह खुला था, तो शार्प की गई छवि भेजी जाती है। एक ही ग्रह के स्टैक एक विंडो में इकट्ठे होते हैं।',
+    },
+    'SERBatchDialog': {
+        'Ephemeris and Maps…': 'Ephemeris and Maps…',
+        'Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.': 'तैयार स्टैक को उनके कैप्चर समय के साथ एक साथ Planetary Ephemeris and Maps में भेजें, ताकि उन्हें एक ही क्षण पर डीरोटेट किया जा सके या एक नक्शा बनाया जा सके। जो स्टैक अभी खुले हैं, वे शार्पनिंग सहित अपनी वर्तमान स्थिति में भेजे जाते हैं।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_STACK_TO_MAPS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2027-01-01: Cosmic Clarity on images larger than the free memory
+_ADDITIONS_2027_01_01_CC_BLOCKS = {
+    'CosmicClarity': {
+        '{0} (block {1} of {2})': '{0} (ब्लॉक {1} / {2})',
+        'There is not enough free memory (RAM) for an image of this size.': 'इस आकार की छवि के लिए पर्याप्त खाली मेमोरी (RAM) नहीं है।',
+        'Image: {0} x {1} pixels, {2} megapixels': 'छवि: {0} x {1} पिक्सेल, {2} मेगापिक्सेल',
+        'Memory free now: {0} GB': 'अभी खाली मेमोरी: {0} GB',
+        'Close other images and programs, or crop the image or resample it to a smaller size, and run it again.': 'अन्य छवियाँ और प्रोग्राम बंद करें, या छवि को क्रॉप करें या छोटे आकार में रीसैंपल करें, और फिर से चलाएँ।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_CC_BLOCKS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -129,6 +129,7 @@ def _amp(torch, dev):
 
 DN_SCALE_LO, DN_SCALE_HI, DN_SCALE_DEFAULT = 1.5, 32.0, 6.0   # px; dn_generator's scale control (log 1.5 - 32)
 CHUNK, OVERLAP, BORDER, TLC = 512, 64, 5, 256
+LINEAR_BELOW = {"sharpen": 0.08, "denoise": 0.05}      # an image whose median lies less than this above its minimum is linear
 # AI5 Denoise has its own tiling, whatever CHUNK becomes: full-size tiles at steps of half a tile, blended with
 # weights that fall to 0 at a tile's edges over half the tile, so the image is built from tile centres (_dn_starts,
 # _dn_window, _DnBlend); an image that fits one tile is one pass. Frank 2026-12-12, n6 at the engines' tiling
@@ -877,9 +878,11 @@ def _dn_window(n, lo_edge, hi_edge):
     return np.maximum(w, 1e-4)
 
 
-def _dn_tiles(img, t):
-    """AI5 Denoise tiling: [(tile view, row, column)] of img (HWC) for t px tiles, see DN_TILE_GPU."""
-    return [(img[i:i + t, j:j + t], i, j) for i in _dn_starts(img.shape[0], t) for j in _dn_starts(img.shape[1], t)]
+def _dn_tiles(img, t, rows=None, cols=None):
+    """AI5 Denoise tiling: [(tile view, row, column)] of img (HWC) for t px tiles, see DN_TILE_GPU.
+    rows, cols: where the tiles start, when img is a block of a larger frame (ai5_blocks)."""
+    return [(img[i:i + t, j:j + t], i, j) for i in (rows or _dn_starts(img.shape[0], t))
+            for j in (cols or _dn_starts(img.shape[1], t))]
 
 
 class _DnBlend:
@@ -918,14 +921,16 @@ class _DnBlend:
 EQ_BG_KINDS = ("sharpen", "denoise")
 
 
-def _eq_backgrounds(x):
-    """x HWC in 0..1 -> (x with equal channel medians, k per channel or None when they already are)."""
+def _eq_backgrounds(x, k=None):
+    """x HWC in 0..1 -> (x with equal channel medians, k per channel or None when they already are).
+    k: the factors of the frame x was cut from, used instead of its own."""
     from setiastro.saspro.cosmicclarity_engines._fastops import channel_medians, for_rows
-    med = channel_medians(x).astype(np.float64)
-    ref = float(med.max())
-    if not (ref < 0.5 and ref - float(med.min()) > 1e-6):
-        return x, None
-    k = ((1.0 - ref) / (1.0 - med)).astype(np.float32)
+    if k is None:
+        med = channel_medians(x).astype(np.float64)
+        ref = float(med.max())
+        if not (ref < 0.5 and ref - float(med.min()) > 1e-6):
+            return x, None
+        k = ((1.0 - ref) / (1.0 - med)).astype(np.float32)
     y = np.empty(x.shape, np.float32)
 
     def band(sl):
@@ -954,12 +959,15 @@ def _fill_nodata(x):
     return fill_nodata(x)
 
 
-@mps_fallback
-def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, pre=None,
+def _run_frame(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, pre=None,
               blend=None, gate=None, keep_above=DN_KEEP_ABOVE, normal_trained=False, banding=False, equalize=None,
               spike_rule=False, star_colour=False, star_light=False, status=None, round_stars=False,
-              round_final=False, bright_cores=False):
-    """img: the view's image (HW, HW1 or HWC float). -> (result like img, star layer or None, info).
+              round_final=False, bright_cores=False, frame=None, given_only=False):
+    """run_model's run of an image in one piece.
+    given_only: stop after the Correct network; the result is the image Sharpen would be given.
+    frame: the numbers of the frame img was cut from (ai5_blocks.Frame), for a block of a very large image.
+
+    img: the view's image (HW, HW1 or HWC float). -> (result like img, star layer or None, info).
     status: called as status(key, done, total) when the run starts a step, so a progress window can say what the
     run is doing (Frank 12-15: after the last Sharpen tile of a 62-megapixel colour frame the bar stood full for
     50 s while the star rules ran). Keys: prepare; correct / sharpen / denoise / darkstar = a pass over the tiles
@@ -1028,21 +1036,26 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     mono = a.ndim == 2 or a.shape[2] == 1
     x = np.repeat(a.reshape(a.shape[0], a.shape[1], 1), 3, 2) if mono else np.ascontiguousarray(a[..., :3])
     x = clip01(x)                                       # both engines clip their input first (x may be img itself)
-    x, nodata = _fill_nodata(x)                         # 0.0 = no-data stays out of the stretch (NODATA_FILL)
+    # 0.0 = no-data stays out of the stretch (NODATA_FILL)
+    x, nodata = _fill_nodata(x) if frame is None else frame.fill_nodata(x)
 
     # Each engine's own linear test, stretch and unstretch, so AI4 and AI5 differ only by the network.
     # Sharpen: sharpen_engine (median - min < 0.08, one global min); Dark Star: darkstar_engine (< 0.125,
     # per-channel min). Was the exact inverse + min, unclipped: stretched 1.0 came back as 1 + min (> 1), and
     # the view treats max > 1 as HDR and rescales the whole display (Frank 2026-12-08, hiddengalaxy max 1.051).
-    linear = median_above_min(x) < {"sharpen": 0.08, "denoise": 0.05}.get(kind, 0.125)
+    linear = median_above_min(x) < LINEAR_BELOW.get(kind, 0.125) if frame is None else frame.linear
     xs, eq = x, None                                    # xs = what the engine stretches; x stays the image itself
-    if linear and not mono and (kind in EQ_BG_KINDS if equalize is None else equalize):
+    if frame is not None:
+        if linear and frame.k is not None:
+            xs, eq = _eq_backgrounds(x, frame.k)
+    elif linear and not mono and (kind in EQ_BG_KINDS if equalize is None else equalize):
         xs, eq = _eq_backgrounds(x)
     if linear:
         if kind == "sharpen":
-            s, mn, meds, used = se.stretch_image_unlinked_rgb(xs, 0.25)
+            s, mn, meds, used = se.stretch_image_unlinked_rgb(xs, 0.25, given=frame.stretch if frame is not None else None)
         elif kind == "denoise":                         # denoise_rgb01: < 0.05, one global min
-            s, mn, meds = de.stretch_image_unlinked(xs, 0.25)
+            s, mn, meds = de.stretch_image_unlinked(xs, 0.25, given=(frame.stretch[0], frame.stretch[2])
+                                                    if frame is not None else None)
         else:
             s, mn, meds = ds.stretch_image_unlinked_rgb(xs, 0.25)
     else:
@@ -1065,7 +1078,8 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     dn = kind == "denoise"                              # its own tiling, see DN_TILE_GPU
     if dn:                                              # the ONNX twin is exported for the GPU tile
         chunk = DN_TILE_GPU if (dev.type in ("cuda", "mps") or _onnx_run(path, use_gpu, dev)) else _dn_cpu_tile()
-        n_tiles = len(_dn_tiles(s, chunk))
+        at = (frame.rows, frame.cols) if frame is not None else (None, None)
+        n_tiles = len(_dn_tiles(s, chunk, *at))
     else:
         n_tiles = len(split_image_into_chunks_with_overlap(add_border(s, BORDER), chunk, OVERLAP))
     descs = []
@@ -1109,7 +1123,8 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         if spike_rule and kind == "sharpen":
             try:
                 from setiastro.saspro.cosmicclarity_engines import ai5_spikes as sg_
-                spike_pre.append(sg_.measure_ahead(g, linear=linear, cancelled=cancelled))
+                spike_pre.append(sg_.measure_ahead(g, linear=linear, cancelled=cancelled,
+                                                   frame=frame.spikes if frame is not None else None))
             except Exception:
                 pass
 
@@ -1139,6 +1154,8 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     for p, (pkind, ppath, pctrl) in enumerate(passes):
         if p == len(passes) - 1 and not modes:
             s_last_in = s
+            if given_only:
+                return sharpen_given(), None, ""
             if round_stars and kind == "sharpen" and len(passes) > 1:       # see ai5_round
                 from setiastro.saspro.cosmicclarity_engines import ai5_round as ar
                 step("round")
@@ -1194,9 +1211,9 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             # it the image's first row and column come out black), their split, their stitch
             if dn:                                      # Denoise: large half-overlapped tiles, no border needed
                 b = s_in if modes else s
-                chunks = _dn_tiles(b, chunk)
+                chunks = _dn_tiles(b, chunk, *at)
             else:
-                b = add_border(s_in if modes else s, BORDER)
+                b = add_border(s_in if modes else s, BORDER) if frame is None else frame.bordered(s, BORDER)
                 if kind == "sharpen":                   # the bordered copy holds the same pixels: keep one of them
                     s_last_in = remove_border(b, BORDER) if p == len(passes) - 1 else None
                     s_keep = remove_border(b, BORDER) if (bright_cores and linear) else None
@@ -1285,7 +1302,8 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                 step("round")
                 s, said = co.mend(s_given, s, lambda q: xs[..., q] - mn, meds, used, run_windows, tile=ort_T,
                                   batch=8 if dev.type == "cuda" else 1, mono=mono, cancelled=cancelled,
-                                  sharpen=tuple(pctrl[:2]) != (0.0, 0.0))      # 0 / 0 / 1 = the Correct net
+                                  sharpen=tuple(pctrl[:2]) != (0.0, 0.0),      # 0 / 0 / 1 = the Correct net
+                                  dark=frame.dark if frame is not None else None, at=frame.at if frame is not None else None)
                 s_keep = None
                 del run_windows, s_given                # (it holds the net)
                 if said:
@@ -1360,7 +1378,8 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         out, note = sc.keep_colour(sharpen_given(), out, star_heads[-1],
                                    star_heads[-2] if len(star_heads) > 1 else None, cancelled,
                                    light=want_light, mono=mono, progress=lambda d, t: say(rule, d, t),
-                                   top=top_px if top_px is not None else (x[..., 0] if mono else x.max(2)))
+                                   top=top_px if top_px is not None else (x[..., 0] if mono else x.max(2)),
+                                   cells=frame.cells if frame is not None else None)
         if cancelled():
             raise Cancelled("Cancelled.")
         colour_note = (", star light rule: " if mono else ", star colour rule: ") + note
@@ -1421,6 +1440,67 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
               + round_note
             + (f", {int(nodata.sum())} no-data pixels (0.0) kept out of the stretch" if nodata is not None else ""))
     return out, stars, info
+
+
+@mps_fallback
+def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, **kw):
+    """One Cosmic Clarity 5 run: _run_frame's arguments (the options after `cancelled` by name) and result.
+    An image that does not fit in the free memory that way is worked in large blocks (ai5_blocks), where the options
+    allow it; a run that is refused memory on the way is started again like that. Every other run is _run_frame's."""
+    from setiastro.saspro.cosmicclarity_engines import ai5_blocks as bl
+    shape = np.shape(img)
+    # Banding reads whole lines and Low frequency the whole sky: those stay in one piece
+    can = kind in bl.COPIES and not kw.get("banding") and not (kw.get("gate") and "low" in (kw.get("blend") or {}))
+    if not (can and bl.wanted(kind, shape)):
+        try:
+            return _run_frame(kind, path, ema, img, ctrl, use_gpu, progress, cancelled, **kw)
+        except Exception as e:
+            if not bl.is_memory_error(e):
+                raise
+            if not can or shape[0] * shape[1] < bl.MIN_PIXELS:
+                raise bl.NotEnoughMemory(bl.message(shape)) from None
+        print("Cosmic Clarity 5: not enough free memory to work this image in one piece. Starting again in blocks.")
+        import gc
+        gc.collect()
+    try:
+        return _run_blocks(kind, path, ema, np.asarray(img, np.float32), ctrl, use_gpu, progress, cancelled, kw)
+    except MemoryError as e:
+        if isinstance(e, bl.NotEnoughMemory):
+            raise
+        raise bl.NotEnoughMemory(bl.message(shape)) from None
+
+
+def _run_blocks(kind, path, ema, a, ctrl, use_gpu, progress, cancelled, kw):
+    """run_model for an image that does not fit in the free memory."""
+    from setiastro.saspro.cosmicclarity_engines import ai5_blocks as bl
+    from setiastro.saspro.runtime_torch import import_torch
+    status, kw = kw.get("status"), dict(kw)
+    if status is not None:
+        status("prepare", None, None)
+    free = bl.free_memory()                             # before the first network is loaded: bl.RESERVE stands for it
+    dev = ai5_device(import_torch(prefer_cuda=bool(use_gpu), prefer_xpu=False, prefer_dml=False, status_cb=print), use_gpu)
+    eq = kw.get("equalize")
+    frame = bl.measure(kind, a, kind in EQ_BG_KINDS if eq is None else bool(eq), kind == "sharpen" and bool(kw.get("spike_rule")),
+                       LINEAR_BELOW[kind], NODATA_FILL)
+    step, starts, tile = CHUNK - OVERLAP, None, CHUNK
+    if kind == "denoise":
+        tile = DN_TILE_GPU if (dev.type in ("cuda", "mps") or _onnx_run(path, use_gpu, dev)) else _dn_cpu_tile()
+        starts = (_dn_starts(a.shape[0], tile), _dn_starts(a.shape[1], tile))
+    # the rounding for phone lenses is one decision for the whole frame, after the Correct net: not made here
+    rounding = bool(kw.pop("round_stars", False)) | bool(kw.pop("round_final", False))
+
+    if kind == "sharpen" and kw.get("pre") and frame.spikes is not None and frame.spikes["arms"]:
+        quiet = dict(kw, spike_rule=False, star_colour=False, star_light=False, given_only=True)
+        room = 0.95 * (8 * 2 ** 30 if free is None else free) - bl.RESERVE - a.nbytes
+        bl.spikes_after_correct(a, frame, lambda p, fr: _run_frame(
+            kind, path, ema, p, ctrl, use_gpu, lambda i, n: None, cancelled, frame=fr, **quiet)[0],
+            step, room / (bl.BLOCK_COPIES[kind] * 12), cancelled)
+
+    def one(part, fr, prog):
+        out, _, info = _run_frame(kind, path, ema, part, ctrl, use_gpu, prog, cancelled, frame=fr, **kw)
+        return out, info
+    out, info, note = bl.run(kind, a, one, frame, step, starts, tile, progress, status, free, cancelled)
+    return out, None, str(info) + " (star counts: the first block's)" * (kind == "sharpen") + note + ("; the round-stars step is left out in blocks" if rounding else "")
 
 
 def _is_ai5net_ckpt(torch, path) -> bool:

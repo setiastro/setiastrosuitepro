@@ -51357,6 +51357,26 @@ RGGB / BGGR / GRBG / GBRG：强制使用该模式，使每个像素与同色的�
       <source>{0}: {1}…</source>
       <translation>{0}：{1}…</translation>
     </message>
+    <message>
+      <source>{0} (block {1} of {2})</source>
+      <translation>{0}（第 {1}/{2} 块）</translation>
+    </message>
+    <message>
+      <source>There is not enough free memory (RAM) for an image of this size.</source>
+      <translation>可用内存 (RAM) 不足，无法处理此尺寸的图像。</translation>
+    </message>
+    <message>
+      <source>Image: {0} x {1} pixels, {2} megapixels</source>
+      <translation>图像：{0} x {1} 像素，{2} 百万像素</translation>
+    </message>
+    <message>
+      <source>Memory free now: {0} GB</source>
+      <translation>当前可用内存：{0} GB</translation>
+    </message>
+    <message>
+      <source>Close other images and programs, or crop the image or resample it to a smaller size, and run it again.</source>
+      <translation>请关闭其他图像和程序，或裁剪图像、将其重采样到较小尺寸，然后重新运行。</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -75980,6 +76000,14 @@ match in size (for example R, G and B stacked separately).</source>
     <message>
       <source>, {0} skipped</source>
       <translation>，已跳过 {0} 个</translation>
+    </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.</source>
+      <translation>将完成的叠加结果连同各自的拍摄时间一起发送到 Planetary Ephemeris and Maps，以便消旋到同一时刻或绘制一张地图。仍处于打开状态的叠加结果按当前状态发送，包括锐化。</translation>
     </message>
   </context>
   <context>
@@ -108873,6 +108901,14 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
       <source>Close</source>
       <translation>关闭</translation>
     </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.</source>
+      <translation>将此叠加结果连同其拍摄时间发送到 Planetary Ephemeris and Maps，以便消旋、绘制地图或测量。如果您已对打开的图像做过锐化，则发送锐化后的图像。同一行星的叠加结果会集中在一个窗口中。</translation>
+    </message>
   </context>
   <context>
     <name>SmartNamingDialog</name>
@@ -113889,6 +113925,22 @@ With the id {2}, SASpro takes it for a different script, and people who have it 
     <message>
       <source>3D Globe</source>
       <translation>3D 球体</translation>
+    </message>
+    <message>
+      <source>Time of the Selected Image</source>
+      <translation>所选图像的时间</translation>
+    </message>
+    <message>
+      <source>Show the planet at the time of the image selected in the Images tab</source>
+      <translation>显示“图像”选项卡中所选图像拍摄时刻的行星</translation>
+    </message>
+    <message>
+      <source>Follows the image selected in Images: {0}</source>
+      <translation>跟随“图像”中所选的图像：{0}</translation>
+    </message>
+    <message>
+      <source>The Red Spot's position here comes from measurements made at the time, good to a few degrees.</source>
+      <translation>此处大红斑的位置来自当时的实测，误差在几度以内。</translation>
     </message>
   </context>
   <context>

@@ -29738,3 +29738,40 @@ _ADDITIONS_2027_01_01_GLOBE_CANCEL = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_GLOBE_CANCEL.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: stacks go to Planetary Ephemeris and Maps, its time follows the image.
+_ADDITIONS_2027_01_01_STACK_TO_MAPS = {
+    'PlanetMaps': {
+        'Time of the Selected Image': 'Wakati wa picha iliyochaguliwa',
+        'Show the planet at the time of the image selected in the Images tab': 'Onyesha sayari kwa wakati wa picha iliyochaguliwa kwenye kichupo cha Picha',
+        'Follows the image selected in Images: {0}': 'Hufuata picha iliyochaguliwa kwenye Picha: {0}',
+        "The Red Spot's position here comes from measurements made at the time, good to a few degrees.": 'Nafasi ya Doa Jekundu hapa inatokana na vipimo vilivyofanywa wakati huo, na ni sahihi ndani ya digrii chache.',
+    },
+    'PlanetaryStacker': {
+        'Ephemeris and Maps…': 'Ephemeris and Maps…',
+        'Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.': 'Tuma stack hii kwa Planetary Ephemeris and Maps, pamoja na wakati wake wa kunasa, ili kuifanyia derotation, kuichorea ramani au kuipima. Ikiwa umeinoa picha ambayo ilifunguliwa nayo, picha iliyonolewa ndiyo hutumwa. Stack za sayari moja hukusanywa kwenye dirisha moja.',
+    },
+    'SERBatchDialog': {
+        'Ephemeris and Maps…': 'Ephemeris and Maps…',
+        'Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.': 'Tuma stack zilizokamilika pamoja kwa Planetary Ephemeris and Maps, pamoja na nyakati zake za kunasa, ili kuzifanyia derotation hadi wakati mmoja au kuchora ramani moja. Stack ambazo bado ziko wazi hutumwa zilivyo sasa, pamoja na unoaji.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_STACK_TO_MAPS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2027-01-01: Cosmic Clarity on images larger than the free memory
+_ADDITIONS_2027_01_01_CC_BLOCKS = {
+    'CosmicClarity': {
+        '{0} (block {1} of {2})': '{0} (kizuizi {1} kati ya {2})',
+        'There is not enough free memory (RAM) for an image of this size.': 'Hakuna kumbukumbu huru (RAM) ya kutosha kwa picha ya ukubwa huu.',
+        'Image: {0} x {1} pixels, {2} megapixels': 'Picha: pikseli {0} x {1}, megapikseli {2}',
+        'Memory free now: {0} GB': 'Kumbukumbu huru sasa: {0} GB',
+        'Close other images and programs, or crop the image or resample it to a smaller size, and run it again.': 'Funga picha na programu nyingine, au punguza picha au ibadilishe iwe ndogo zaidi, kisha uendeshe tena.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_CC_BLOCKS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -404,6 +404,39 @@ def image_planet(meta: dict, *names) -> str:
 # a month (Sky & Telescope's forecast for 2026). It wanders, so both are editable.
 RED_SPOT = dict(system="II", lon=91.0, drift=1.75, epoch=_dt.datetime(2026, 6, 1), lat=-22.5, size=(11.0, 8.0))
 
+# Where it was before that: (year, month, day, System II longitude, counted on past
+# 360). Measured: JUPOS since 2010, Sky & Telescope / ALPO before, as collected by
+# Project Pluto (projectpluto.com/grs_lon.txt).
+RED_SPOT_PAST = (
+    (1995, 5, 1, 42), (1995, 6, 1, 42), (1995, 9, 1, 49), (1996, 7, 1, 51), (1996, 8, 1, 51),
+    (1996, 9, 1, 61), (1997, 5, 1, 62), (1998, 11, 1, 64), (1999, 12, 1, 66), (2000, 10, 1, 74),
+    (2000, 11, 1, 76), (2001, 9, 1, 76), (2001, 10, 1, 77), (2002, 1, 1, 77), (2002, 2, 1, 80),
+    (2003, 1, 1, 80), (2003, 9, 1, 84), (2003, 11, 1, 84), (2004, 10, 1, 94), (2004, 12, 1, 94),
+    (2005, 1, 1, 98), (2005, 3, 1, 98), (2006, 3, 1, 104), (2006, 6, 1, 109), (2007, 5, 1, 114),
+    (2008, 3, 1, 121), (2008, 7, 15, 127), (2009, 7, 15, 138), (2010, 10, 10, 156), (2011, 2, 1, 163),
+    (2011, 8, 1, 168), (2012, 1, 1, 174), (2012, 8, 1, 182), (2013, 10, 1, 202), (2014, 2, 1, 209),
+    (2014, 4, 1, 212), (2014, 9, 1, 216), (2015, 1, 1, 226), (2015, 5, 1, 227), (2015, 12, 1, 236),
+    (2016, 4, 1, 244), (2016, 9, 1, 253), (2016, 12, 1, 258), (2017, 8, 1, 276), (2017, 10, 1, 280),
+    (2018, 4, 1, 288), (2018, 6, 1, 288), (2018, 11, 1, 296), (2019, 1, 1, 300), (2019, 5, 1, 309),
+    (2019, 7, 1, 313), (2019, 9, 1, 315), (2019, 11, 1, 320), (2020, 4, 1, 330), (2020, 8, 1, 339),
+    (2020, 12, 1, 347), (2021, 4, 1, 357), (2021, 9, 1, 362), (2021, 12, 1, 365), (2022, 5, 1, 374),
+    (2022, 11, 1, 386), (2024, 1, 1, 410), (2024, 10, 1, 421), (2025, 12, 1, 439),
+)
+
+
+def red_spot(t: _dt.datetime) -> tuple:
+    """(longitude in System II, drift in degrees per 30 days, the date both are for)
+    of the Great Red Spot around a time: measured for the past, then the forecast."""
+    last = RED_SPOT["epoch"]
+    if t >= last:
+        return RED_SPOT["lon"], RED_SPOT["drift"], last
+    days = [(_dt.datetime(y, m, d) - last).days for y, m, d, _l in RED_SPOT_PAST] + [0]
+    lons = [r[3] for r in RED_SPOT_PAST] + [RED_SPOT["lon"] + 360.0]
+    a = _dt.datetime(t.year, t.month, 1)
+    b = _dt.datetime(t.year + t.month // 12, t.month % 12 + 1, 1)
+    la, lb = np.interp([(a - last).days, (b - last).days], days, lons)
+    return float(la) % 360.0, float(lb - la) / (b - a).days * 30.0, a
+
 
 class EphemerisTab(QWidget):
     def __init__(self, dlg):
@@ -416,6 +449,8 @@ class EphemerisTab(QWidget):
         self._job = None
         self._again = False
         self._live = {}                       # which table holds results for which question
+        self._from = None                     # (image, its time) the time above was taken from
+        self._spot_hand = False               # the Red Spot's numbers were edited by hand
         self._draw = QTimer(self)
         self._draw.setSingleShot(True)
         self._draw.setInterval(15)
@@ -453,6 +488,13 @@ class EphemerisTab(QWidget):
         v.addLayout(row)
         self.lbl_local = note()
         v.addWidget(self.lbl_local)
+        self.btn_image = QPushButton(_tr("Time of the Selected Image"))
+        self.btn_image.setToolTip(_tr("Show the planet at the time of the image selected in the Images tab"))
+        self.btn_image.hide()
+        v.addWidget(self.btn_image, 0, Qt.AlignmentFlag.AlignLeft)
+        self.lbl_image = note()
+        self.lbl_image.hide()
+        v.addWidget(self.lbl_image)
         left.addWidget(gb)
 
         gb = QGroupBox(_tr("Picture"))
@@ -520,6 +562,7 @@ class EphemerisTab(QWidget):
         lay.addWidget(split(sc, vs))
 
         self.btn_now.clicked.connect(lambda: self.go(utc_now()))
+        self.btn_image.clicked.connect(lambda: self.follow(self.d.images.current(), True))
         self.btn_back.clicked.connect(lambda: self._step(-1))
         self.btn_fwd.clicked.connect(lambda: self._step(1))
         self.edit.dateTimeChanged.connect(self._time_changed)
@@ -585,6 +628,9 @@ class EphemerisTab(QWidget):
                   self.ed_epoch.dateTimeChanged, self.sp_days.valueChanged, self.sp_alt.valueChanged,
                   self.chk_dark.toggled):
             s.connect(lambda *_a: self._ask())
+        for s in (self.sp_lon.valueChanged, self.sp_drift.valueChanged, self.cmb_sys.currentIndexChanged,
+                  self.ed_epoch.dateTimeChanged):
+            s.connect(self._feature_edited)
         return w
 
     def _moons_page(self):
@@ -660,8 +706,37 @@ class EphemerisTab(QWidget):
         self.go(self.when() + _dt.timedelta(minutes=sgn * k))
 
     def _time_changed(self, *_a):
+        if self.cmb_feat.currentData() == "red_spot" and not self._spot_hand:
+            self._place_spot()
+        self._show_from()
         self._draw.start()
         self._ask()
+
+    def _at_image(self) -> bool:
+        return self._from is not None and abs((self.when() - self._from[1]).total_seconds()) < 1.0
+
+    def follow(self, it, now=False):
+        """Show the planet at an image's time: at once for a new image (now). Selecting
+        another image only moves a time that came from an image, never one the user chose."""
+        t = it.utc if it is not None else None
+        if t is not None and (now or self._at_image()):
+            self._from = (it, t)
+            self.go(t)
+        self._show_from()
+
+    def _show_from(self):
+        cur = self.d.images.current()
+        if self._from is not None and self._from[0] not in self.d.items:
+            self._from = None
+        self.btn_image.setVisible(any(x.utc is not None for x in self.d.items))
+        self.btn_image.setEnabled(cur is not None and cur.utc is not None)
+        on = self._at_image()
+        self.lbl_image.setVisible(on)
+        if on:
+            n = self._from[0].name            # a long name without spaces would widen the column
+            self.lbl_image.setText(_tr("Follows the image selected in Images: {0}").format(
+                self.lbl_image.fontMetrics().elidedText(n, Qt.TextElideMode.ElideMiddle, 250)))
+            self.lbl_image.setToolTip(n)
 
     def planet_changed(self):
         name_grid(self.cmb_grid, self.d.key, G.BODIES[self.d.key].systems[0])
@@ -714,8 +789,9 @@ class EphemerisTab(QWidget):
 
     def _feature_chosen(self):
         k = self.cmb_feat.currentData()
+        self._spot_hand = False
         if k == "red_spot":
-            self._set_feature(RED_SPOT["lon"], RED_SPOT["system"], RED_SPOT["drift"], RED_SPOT["epoch"])
+            self._place_spot()
         elif isinstance(k, str) and k.startswith("m:"):
             sysid = self.d.feature_system(k[2:])
             fit = self.d.store.drift(self.d.key, k[2:], sysid)
@@ -726,6 +802,15 @@ class EphemerisTab(QWidget):
             elif rows:
                 self._set_feature(rows[-1]["lon"].get(sysid, 0.0), sysid, 0.0, G._naive_utc(rows[-1]["utc"]))
         self._ask()
+
+    def _place_spot(self):
+        lon, drift, epoch = red_spot(self.when())
+        if epoch != get_time(self.ed_epoch) or self.cmb_sys.currentData() != RED_SPOT["system"] \
+                or abs(self.sp_lon.value() - lon) > 0.06:
+            self._set_feature(lon, RED_SPOT["system"], drift, epoch)
+
+    def _feature_edited(self, *_a):
+        self._spot_hand = True
 
     def _set_feature(self, lon, sysid, drift, epoch):
         ws = (self.sp_lon, self.cmb_sys, self.sp_drift, self.ed_epoch)
@@ -1020,8 +1105,11 @@ class EphemerisTab(QWidget):
             "Times when the longitude is in the middle of the disk: {0}. Turn on the observing site to see which of "
             "them are visible from there.").format(len(r))
         if self.cmb_feat.currentData() == "red_spot":
-            t += " " + _tr("The Red Spot wanders. Its position here is a published forecast for 2026; measure it in an "
-                           "image and choose your own measurement for the best times.")
+            last = _dt.datetime(*RED_SPOT_PAST[-1][:3])
+            t += " " + (_tr("The Red Spot's position here comes from measurements made at the time, good to a few degrees.")
+                        if self.when() < last and not self._spot_hand else
+                        _tr("The Red Spot wanders. Its position here is a published forecast for 2026; measure it in an "
+                            "image and choose your own measurement for the best times."))
         self.lbl_feat.setText(t)
 
     def _show_moons(self, r):

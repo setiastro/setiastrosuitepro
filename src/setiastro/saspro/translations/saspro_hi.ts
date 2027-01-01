@@ -51087,6 +51087,26 @@ RGGB / BGGR / GRBG / GBRG: वह पैटर्न लागू करें, 
       <source>{0}: {1}…</source>
       <translation>{0}: {1}…</translation>
     </message>
+    <message>
+      <source>{0} (block {1} of {2})</source>
+      <translation>{0} (ब्लॉक {1} / {2})</translation>
+    </message>
+    <message>
+      <source>There is not enough free memory (RAM) for an image of this size.</source>
+      <translation>इस आकार की छवि के लिए पर्याप्त खाली मेमोरी (RAM) नहीं है।</translation>
+    </message>
+    <message>
+      <source>Image: {0} x {1} pixels, {2} megapixels</source>
+      <translation>छवि: {0} x {1} पिक्सेल, {2} मेगापिक्सेल</translation>
+    </message>
+    <message>
+      <source>Memory free now: {0} GB</source>
+      <translation>अभी खाली मेमोरी: {0} GB</translation>
+    </message>
+    <message>
+      <source>Close other images and programs, or crop the image or resample it to a smaller size, and run it again.</source>
+      <translation>अन्य छवियाँ और प्रोग्राम बंद करें, या छवि को क्रॉप करें या छोटे आकार में रीसैंपल करें, और फिर से चलाएँ।</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -75710,6 +75730,14 @@ match in size (for example R, G and B stacked separately).</source>
     <message>
       <source>, {0} skipped</source>
       <translation>, {0} छोड़ी गईं</translation>
+    </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.</source>
+      <translation>तैयार स्टैक को उनके कैप्चर समय के साथ एक साथ Planetary Ephemeris and Maps में भेजें, ताकि उन्हें एक ही क्षण पर डीरोटेट किया जा सके या एक नक्शा बनाया जा सके। जो स्टैक अभी खुले हैं, वे शार्पनिंग सहित अपनी वर्तमान स्थिति में भेजे जाते हैं।</translation>
     </message>
   </context>
   <context>
@@ -108604,6 +108632,14 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
       <source>Close</source>
       <translation>बंद करें</translation>
     </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.</source>
+      <translation>इस स्टैक को उसके कैप्चर समय के साथ Planetary Ephemeris and Maps में भेजें, ताकि उसे डीरोटेट किया जा सके, उसका नक्शा बनाया जा सके या उसे मापा जा सके। यदि आपने उस छवि को शार्प किया है जिसके रूप में यह खुला था, तो शार्प की गई छवि भेजी जाती है। एक ही ग्रह के स्टैक एक विंडो में इकट्ठे होते हैं।</translation>
+    </message>
   </context>
   <context>
     <name>SmartNamingDialog</name>
@@ -113620,6 +113656,22 @@ With the id {2}, SASpro takes it for a different script, and people who have it 
     <message>
       <source>3D Globe</source>
       <translation>3D गोला</translation>
+    </message>
+    <message>
+      <source>Time of the Selected Image</source>
+      <translation>चयनित छवि का समय</translation>
+    </message>
+    <message>
+      <source>Show the planet at the time of the image selected in the Images tab</source>
+      <translation>छवियाँ टैब में चयनित छवि के समय पर ग्रह दिखाएँ</translation>
+    </message>
+    <message>
+      <source>Follows the image selected in Images: {0}</source>
+      <translation>छवियाँ में चयनित छवि के अनुसार: {0}</translation>
+    </message>
+    <message>
+      <source>The Red Spot's position here comes from measurements made at the time, good to a few degrees.</source>
+      <translation>यहाँ लाल धब्बे की स्थिति उसी समय किए गए मापों से ली गई है और कुछ डिग्री तक सटीक है।</translation>
     </message>
   </context>
   <context>

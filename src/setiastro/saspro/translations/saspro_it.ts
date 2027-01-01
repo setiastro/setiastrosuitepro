@@ -55020,6 +55020,26 @@ RGGB / BGGR / GRBG / GBRG: forza quello schema, così ogni pixel viene confronta
       <source>{0}: {1}…</source>
       <translation>{0}: {1}…</translation>
     </message>
+    <message>
+      <source>{0} (block {1} of {2})</source>
+      <translation>{0} (blocco {1} di {2})</translation>
+    </message>
+    <message>
+      <source>There is not enough free memory (RAM) for an image of this size.</source>
+      <translation>Non c'è abbastanza memoria libera (RAM) per un'immagine di queste dimensioni.</translation>
+    </message>
+    <message>
+      <source>Image: {0} x {1} pixels, {2} megapixels</source>
+      <translation>Immagine: {0} x {1} pixel, {2} megapixel</translation>
+    </message>
+    <message>
+      <source>Memory free now: {0} GB</source>
+      <translation>Memoria libera ora: {0} GB</translation>
+    </message>
+    <message>
+      <source>Close other images and programs, or crop the image or resample it to a smaller size, and run it again.</source>
+      <translation>Chiudere altre immagini e programmi, oppure ritagliare l'immagine o ricampionarla a dimensioni minori, e riprovare.</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -79759,6 +79779,14 @@ avere le stesse dimensioni (ad esempio R, G e B elaborati separatamente).</trans
     <message>
       <source>, {0} skipped</source>
       <translation>, {0} saltati</translation>
+    </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.</source>
+      <translation>Invia insieme gli stack finiti a Planetary Ephemeris and Maps, con le loro ore di acquisizione, per derotarli a un unico istante o disegnare un'unica mappa. Gli stack ancora aperti vengono inviati come sono ora, nitidezza compresa.</translation>
     </message>
   </context>
   <context>
@@ -112949,6 +112977,14 @@ Per rifarne rapidamente lo stack, aprilo qui con Apri clip…, imposta Tracciame
       <source>Close</source>
       <translation>Chiudi</translation>
     </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.</source>
+      <translation>Invia questo stack a Planetary Ephemeris and Maps, con la sua ora di acquisizione, per derotarlo, mapparlo o misurarlo. Se hai aumentato la nitidezza dell'immagine con cui è stato aperto, viene inviata quella versione. Gli stack dello stesso pianeta vengono raccolti in un'unica finestra.</translation>
+    </message>
   </context>
   <context>
     <name>SmartNamingDialog</name>
@@ -117965,6 +118001,22 @@ Con l'ID {2}, SASpro lo considera uno script diverso e questa versione non viene
     <message>
       <source>3D Globe</source>
       <translation>Globo 3D</translation>
+    </message>
+    <message>
+      <source>Time of the Selected Image</source>
+      <translation>Ora dell'immagine selezionata</translation>
+    </message>
+    <message>
+      <source>Show the planet at the time of the image selected in the Images tab</source>
+      <translation>Mostra il pianeta all'ora dell'immagine selezionata nella scheda Immagini</translation>
+    </message>
+    <message>
+      <source>Follows the image selected in Images: {0}</source>
+      <translation>Segue l'immagine selezionata in Immagini: {0}</translation>
+    </message>
+    <message>
+      <source>The Red Spot's position here comes from measurements made at the time, good to a few degrees.</source>
+      <translation>La posizione della Macchia Rossa qui deriva da misure fatte in quel periodo, precise entro pochi gradi.</translation>
     </message>
   </context>
   <context>

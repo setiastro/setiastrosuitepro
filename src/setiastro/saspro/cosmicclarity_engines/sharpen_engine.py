@@ -234,22 +234,27 @@ def blend_images(before: np.ndarray, after: np.ndarray, amount: float) -> np.nda
 
 # ---------------- Stretch / unstretch ----------------
 
-def stretch_image_unlinked_rgb(image_rgb: np.ndarray, target_median: float = 0.25):
+def stretch_image_unlinked_rgb(image_rgb: np.ndarray, target_median: float = 0.25, given=None):
     """
+    given: (orig_min, orig_meds, used_meds) of the frame image_rgb was cut from, used instead of its own.
     Returns (stretched, orig_min, orig_meds, used_meds). used_meds are the
     medians each channel was stretched by: the true median, or a higher one
     where stretch_median bounded the stretch (a full-disc image, which the
     plain stretch would drive against 1.0).
     """
     x = image_rgb.astype(np.float32, copy=True)
-    orig_min = float(np.min(x))
-    x -= orig_min
-    orig_meds = [float(m) for m in channel_medians(x[..., :3])]
-    used_meds = list(orig_meds)
-    for c in range(3):
-        m = orig_meds[c]
-        if m != 0:
-            used_meds[c] = stretch_median(x[..., c], m, target_median)
+    if given is not None:
+        orig_min, orig_meds, used_meds = float(given[0]), list(given[1]), list(given[2])
+        x -= orig_min
+    else:
+        orig_min = float(np.min(x))
+        x -= orig_min
+        orig_meds = [float(m) for m in channel_medians(x[..., :3])]
+        used_meds = list(orig_meds)
+        for c in range(3):
+            m = orig_meds[c]
+            if m != 0:
+                used_meds[c] = stretch_median(x[..., c], m, target_median)
 
     def _band(s):                       # per pixel, in place: no full-frame temporaries
         xb = x[s]

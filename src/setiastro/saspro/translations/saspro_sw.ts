@@ -51391,6 +51391,26 @@ RGGB / BGGR / GRBG / GBRG: lazimisha mpangilio huo, ili kila pixel ilinganishwe 
       <source>{0}: {1}…</source>
       <translation>{0}: {1}…</translation>
     </message>
+    <message>
+      <source>{0} (block {1} of {2})</source>
+      <translation>{0} (kizuizi {1} kati ya {2})</translation>
+    </message>
+    <message>
+      <source>There is not enough free memory (RAM) for an image of this size.</source>
+      <translation>Hakuna kumbukumbu huru (RAM) ya kutosha kwa picha ya ukubwa huu.</translation>
+    </message>
+    <message>
+      <source>Image: {0} x {1} pixels, {2} megapixels</source>
+      <translation>Picha: pikseli {0} x {1}, megapikseli {2}</translation>
+    </message>
+    <message>
+      <source>Memory free now: {0} GB</source>
+      <translation>Kumbukumbu huru sasa: {0} GB</translation>
+    </message>
+    <message>
+      <source>Close other images and programs, or crop the image or resample it to a smaller size, and run it again.</source>
+      <translation>Funga picha na programu nyingine, au punguza picha au ibadilishe iwe ndogo zaidi, kisha uendeshe tena.</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -76130,6 +76150,14 @@ zilingane kwa ukubwa (kwa mfano R, G na B zilizofanyiwa stack kando).</translati
     <message>
       <source>, {0} skipped</source>
       <translation>, {0} zimerukwa</translation>
+    </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.</source>
+      <translation>Tuma stack zilizokamilika pamoja kwa Planetary Ephemeris and Maps, pamoja na nyakati zake za kunasa, ili kuzifanyia derotation hadi wakati mmoja au kuchora ramani moja. Stack ambazo bado ziko wazi hutumwa zilivyo sasa, pamoja na unoaji.</translation>
     </message>
   </context>
   <context>
@@ -109331,6 +109359,14 @@ Ili kuifanyia stack upya haraka, ifungue hapa kwa Fungua Klipu…, weka Ufuatili
       <source>Close</source>
       <translation>Funga</translation>
     </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.</source>
+      <translation>Tuma stack hii kwa Planetary Ephemeris and Maps, pamoja na wakati wake wa kunasa, ili kuifanyia derotation, kuichorea ramani au kuipima. Ikiwa umeinoa picha ambayo ilifunguliwa nayo, picha iliyonolewa ndiyo hutumwa. Stack za sayari moja hukusanywa kwenye dirisha moja.</translation>
+    </message>
   </context>
   <context>
     <name>SmartNamingDialog</name>
@@ -114347,6 +114383,22 @@ Kwa kitambulisho {2}, SASpro itaichukulia kuwa hati tofauti, na watu walio nayo 
     <message>
       <source>3D Globe</source>
       <translation>Tufe la 3D</translation>
+    </message>
+    <message>
+      <source>Time of the Selected Image</source>
+      <translation>Wakati wa picha iliyochaguliwa</translation>
+    </message>
+    <message>
+      <source>Show the planet at the time of the image selected in the Images tab</source>
+      <translation>Onyesha sayari kwa wakati wa picha iliyochaguliwa kwenye kichupo cha Picha</translation>
+    </message>
+    <message>
+      <source>Follows the image selected in Images: {0}</source>
+      <translation>Hufuata picha iliyochaguliwa kwenye Picha: {0}</translation>
+    </message>
+    <message>
+      <source>The Red Spot's position here comes from measurements made at the time, good to a few degrees.</source>
+      <translation>Nafasi ya Doa Jekundu hapa inatokana na vipimo vilivyofanywa wakati huo, na ni sahihi ndani ya digrii chache.</translation>
     </message>
   </context>
   <context>

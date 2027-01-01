@@ -201,7 +201,7 @@ class ImagesTab(QWidget):
         self.btn_one.clicked.connect(lambda: self.find([self.d.items.index(it) for it in self._selected()]))
         self.btn_flip.clicked.connect(self._flip)
         self.btn_sky.clicked.connect(self._north_from_sky)
-        self.tree.currentItemChanged.connect(lambda *_a: self.show_current())
+        self.tree.currentItemChanged.connect(lambda *_a: self._selected_one())
         self.tree.itemChanged.connect(self._ticked)
         self.edit.editingFinished.connect(self._time_edited)
         self.cmb_ch.activated.connect(self._channel_edited)
@@ -254,6 +254,9 @@ class ImagesTab(QWidget):
         if not paths:
             return
         s.setValue(_S + "folder", os.path.dirname(paths[0]))
+        self.add_files(paths)
+
+    def add_files(self, paths):
         from setiastro.saspro.legacy.image_manager import load_image
 
         def work(progress, cancelled):
@@ -280,7 +283,32 @@ class ImagesTab(QWidget):
     def drop(self, dv):
         self.d.tabs.setCurrentWidget(self)
         meta = getattr(dv.doc, "metadata", None) or {}
-        self.add([(dv.image, meta, dv.title, dv.doc)])
+        self.d.when_free(lambda: self.add([(dv.image, meta, dv.title, dv.doc)]))
+
+    @staticmethod
+    def _pixels(img):
+        """A float copy, grey or RGB"""
+        a = np.array(img, dtype=np.float32, copy=True)
+        if a.ndim == 3:
+            a = a[..., 0].copy() if a.shape[2] < 3 else a[..., :3].copy()
+        if np.asarray(img).dtype.kind in "ui":
+            a /= float(np.iinfo(np.asarray(img).dtype).max)
+        return np.nan_to_num(a)
+
+    def _again(self, img, doc) -> bool:
+        """An open image that is already in the list, sent again (sharpened since, for
+        example): it gets the new pixels and keeps its outline."""
+        for it in self.d.items:
+            if doc is not None and it.meta.get("_doc") is doc and it.pi is not None:
+                a = self._pixels(img)
+                if a.shape != it.image.shape:
+                    return False
+                it.image = it.pi.image = a
+                self._shown = None
+                self.refill(it)
+                self.d.images_changed()
+                return True
+        return False
 
     def add(self, found: list):
         """found: [(image, metadata, name, document or None)]"""
@@ -290,12 +318,7 @@ class ImagesTab(QWidget):
                 bad.append(name)
                 continue
             path = str(meta.get("file_path") or "")
-            a = np.array(img, dtype=np.float32, copy=True)
-            if a.ndim == 3:
-                a = a[..., 0].copy() if a.shape[2] < 3 else a[..., :3].copy()
-            if np.asarray(img).dtype.kind in "ui":
-                a /= float(np.iinfo(np.asarray(img).dtype).max)
-            a = np.nan_to_num(a)
+            a = self._pixels(img)
             t, src = image_time(meta, path, name)
             it = Item(a, name, t, src, image_channel(a, meta, name, path), path)
             it.meta = dict(meta)
@@ -312,6 +335,7 @@ class ImagesTab(QWidget):
             return
         self.d.make_views(new)
         self.refill(new[0])
+        self.d.ephemeris.follow(next((it for it in new if it.utc is not None), None), True)
         idx = [self.d.items.index(it) for it in new if it.pi is not None]
         if idx:
             self.find(idx)
@@ -322,6 +346,7 @@ class ImagesTab(QWidget):
         for it in self._selected():
             self.d.items.remove(it)
         self.refill()
+        self.d.ephemeris.follow(self.current())
         self.d.images_changed()
 
     # ---- the list ----
@@ -370,6 +395,11 @@ class ImagesTab(QWidget):
         if 0 <= i < len(self.d.items) and self.d.items[i].use != on:
             self.d.items[i].use = on
             self.d.images_changed()
+
+    def _selected_one(self):
+        self.show_current()
+        if not self._filling:
+            self.d.ephemeris.follow(self.current())
 
     def show_current(self):
         it = self.current()
@@ -460,6 +490,7 @@ class ImagesTab(QWidget):
         self.lbl_src.setText(it.src)
         self.d.make_views([it])
         self._row(it)
+        self.d.ephemeris.follow(it, first)
         if first:
             self.find([self.d.items.index(it)])
         else:
@@ -2129,6 +2160,7 @@ class PlanetMapsDialog(QDialog):
         self.closed = False
         self.job = None
         self._busy = ()
+        self._later = []                      # what waits for the running job to end
         self.items: list[Item] = []
         self.key = "jupiter"
         self.store = R.Measurements()
@@ -2417,6 +2449,28 @@ class PlanetMapsDialog(QDialog):
             except Exception as e:
                 traceback.print_exc()
                 self.say(_tr("Unexpected error: {0}").format(e))
+        while self._later and self.job is None:
+            self._later.pop(0)()
+
+    def when_free(self, fn):
+        """Do it now, or once the running job has ended."""
+        if self.job is None:
+            fn()
+        else:
+            self._later.append(fn)
+
+    def receive(self, found=(), files=(), planet=""):
+        """Images sent by another tool: see open_planet_maps."""
+        def add():
+            if planet and not self.items:
+                self.set_planet(planet)
+            new = [f for f in found if not self.images._again(f[0], f[3])]
+            if new:
+                self.images.add(new)
+            if files:
+                self.when_free(lambda: self.images.add_files(list(files)))
+        self.tabs.setCurrentWidget(self.images)
+        self.when_free(add)
 
     def _cancel(self):
         if self.job is not None:
@@ -2486,3 +2540,33 @@ class PlanetMapsDialog(QDialog):
             self.job.cancel()
             self.job = None
         e.accept()                            # not QDialog's: it calls reject(), which comes back here
+
+
+def open_planet_maps(main, found=(), files=(), planet=""):
+    """Open the window, or hand it images: found = [(image, metadata, name, document or
+    None)], files = paths. They go into a window that is already open on that planet, so
+    stacks sent one after another end up together. planet: used when nothing in the
+    images says which one it is."""
+    w = None
+    if found or files:
+        k = next((k for k in [image_planet(m, n, str((m or {}).get("file_path") or "")) for _a, m, n, _d in found]
+                  + [image_planet({}, os.path.basename(p), p) for p in files] if k), "")
+        hint = str(planet or "").split(" ")[0].lower()        # "Jupiter (System III)" in the stacker
+        planet = k or (hint if hint in KEYS else "")
+        w = next((x for x in main.findChildren(PlanetMapsDialog)
+                  if not x.closed and (not x.items or not planet or x.key == planet)), None)
+    if w is None:
+        from PyQt6.QtGui import QIcon
+        from setiastro.saspro.resources import planetmaps_path
+        w = PlanetMapsDialog(parent=main, doc_manager=getattr(main, "docman", None) or getattr(main, "doc_manager", None))
+        w.setWindowFlag(Qt.WindowType.Window, True)
+        w.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        w.setWindowIcon(QIcon(planetmaps_path))
+        w.show()
+    elif w.isMinimized():
+        w.showNormal()
+    if found or files:
+        w.receive(found, files, planet)
+        w.raise_()
+        w.activateWindow()
+    return w

@@ -52259,6 +52259,26 @@ RGGB / BGGR / GRBG / GBRG: فرض ذلك النمط، ليُقارن كل بكس
       <source>{0}: {1}…</source>
       <translation>{0}: {1}…</translation>
     </message>
+    <message>
+      <source>{0} (block {1} of {2})</source>
+      <translation>{0} (الكتلة {1} من {2})</translation>
+    </message>
+    <message>
+      <source>There is not enough free memory (RAM) for an image of this size.</source>
+      <translation>لا توجد ذاكرة حرة (RAM) كافية لصورة بهذا الحجم.</translation>
+    </message>
+    <message>
+      <source>Image: {0} x {1} pixels, {2} megapixels</source>
+      <translation>الصورة: {0} x {1} بكسل، {2} ميغابكسل</translation>
+    </message>
+    <message>
+      <source>Memory free now: {0} GB</source>
+      <translation>الذاكرة الحرة الآن: {0} غيغابايت</translation>
+    </message>
+    <message>
+      <source>Close other images and programs, or crop the image or resample it to a smaller size, and run it again.</source>
+      <translation>أغلق الصور والبرامج الأخرى، أو اقتص الصورة أو أعد تحجيمها إلى حجم أصغر، ثم شغّلها من جديد.</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -76850,6 +76870,14 @@ match in size (for example R, G and B stacked separately).</source>
     <message>
       <source>, {0} skipped</source>
       <translation>، تم تخطي {0}</translation>
+    </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.</source>
+      <translation>إرسال التكديسات المكتملة معًا مع أوقات التقاطها إلى Planetary Ephemeris and Maps لإلغاء دورانها إلى لحظة واحدة أو رسم خريطة واحدة. تُرسل التكديسات التي لا تزال مفتوحة كما هي الآن، بما في ذلك زيادة الحدة.</translation>
     </message>
   </context>
   <context>
@@ -109722,6 +109750,14 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
       <source>Close</source>
       <translation>إغلاق</translation>
     </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.</source>
+      <translation>إرسال هذا التكديس مع وقت التقاطه إلى Planetary Ephemeris and Maps لإلغاء دورانه أو رسم خريطته أو قياسه. إذا كنت قد زدت حدة الصورة التي فُتح بها، فتُرسل الصورة المحسّنة. تُجمع تكديسات الكوكب نفسه في نافذة واحدة.</translation>
+    </message>
   </context>
   <context>
     <name>SmartNamingDialog</name>
@@ -114738,6 +114774,22 @@ With the id {2}, SASpro takes it for a different script, and people who have it 
     <message>
       <source>3D Globe</source>
       <translation>كرة ثلاثية الأبعاد</translation>
+    </message>
+    <message>
+      <source>Time of the Selected Image</source>
+      <translation>وقت الصورة المحددة</translation>
+    </message>
+    <message>
+      <source>Show the planet at the time of the image selected in the Images tab</source>
+      <translation>عرض الكوكب في وقت الصورة المحددة في تبويب الصور</translation>
+    </message>
+    <message>
+      <source>Follows the image selected in Images: {0}</source>
+      <translation>يتبع الصورة المحددة في الصور: {0}</translation>
+    </message>
+    <message>
+      <source>The Red Spot's position here comes from measurements made at the time, good to a few degrees.</source>
+      <translation>موضع البقعة الحمراء هنا مأخوذ من قياسات أُجريت في ذلك الوقت، بدقة بضع درجات.</translation>
     </message>
   </context>
   <context>

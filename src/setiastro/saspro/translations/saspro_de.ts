@@ -51206,6 +51206,26 @@ RGGB / BGGR / GRBG / GBRG: dieses Muster erzwingen, sodass jedes Pixel mit Nachb
       <source>{0}: {1}…</source>
       <translation>{0}: {1}…</translation>
     </message>
+    <message>
+      <source>{0} (block {1} of {2})</source>
+      <translation>{0} (Block {1} von {2})</translation>
+    </message>
+    <message>
+      <source>There is not enough free memory (RAM) for an image of this size.</source>
+      <translation>Für ein Bild dieser Größe ist nicht genug freier Arbeitsspeicher (RAM) vorhanden.</translation>
+    </message>
+    <message>
+      <source>Image: {0} x {1} pixels, {2} megapixels</source>
+      <translation>Bild: {0} x {1} Pixel, {2} Megapixel</translation>
+    </message>
+    <message>
+      <source>Memory free now: {0} GB</source>
+      <translation>Derzeit freier Speicher: {0} GB</translation>
+    </message>
+    <message>
+      <source>Close other images and programs, or crop the image or resample it to a smaller size, and run it again.</source>
+      <translation>Schließen Sie andere Bilder und Programme, oder schneiden Sie das Bild zu bzw. verkleinern Sie es, und starten Sie erneut.</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -75949,6 +75969,14 @@ gleich groß sein müssen (zum Beispiel R, G und B getrennt gestackt).</translat
     <message>
       <source>, {0} skipped</source>
       <translation>, {0} übersprungen</translation>
+    </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.</source>
+      <translation>Die fertigen Stacks zusammen mit ihren Aufnahmezeiten an Planetary Ephemeris and Maps senden, um sie auf einen Zeitpunkt zu derotieren oder eine Karte zu zeichnen. Noch geöffnete Stacks werden so gesendet, wie sie jetzt sind, einschließlich Schärfung.</translation>
     </message>
   </context>
   <context>
@@ -109150,6 +109178,14 @@ Um es schnell erneut zu stacken, öffnen Sie es hier mit Clip öffnen…, stelle
       <source>Close</source>
       <translation>Schließen</translation>
     </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.</source>
+      <translation>Diesen Stack mit seiner Aufnahmezeit an Planetary Ephemeris and Maps senden, um ihn zu derotieren, zu kartieren oder zu vermessen. Haben Sie das Bild, als das er geöffnet wurde, geschärft, wird das geschärfte Bild gesendet. Stacks desselben Planeten werden in einem Fenster gesammelt.</translation>
+    </message>
   </context>
   <context>
     <name>SmartNamingDialog</name>
@@ -114166,6 +114202,22 @@ Mit der ID {2} hält SASpro es für ein anderes Skript, und wer es hat, bekommt 
     <message>
       <source>3D Globe</source>
       <translation>3D-Globus</translation>
+    </message>
+    <message>
+      <source>Time of the Selected Image</source>
+      <translation>Zeit des ausgewählten Bildes</translation>
+    </message>
+    <message>
+      <source>Show the planet at the time of the image selected in the Images tab</source>
+      <translation>Den Planeten zur Zeit des im Reiter „Bilder“ ausgewählten Bildes zeigen</translation>
+    </message>
+    <message>
+      <source>Follows the image selected in Images: {0}</source>
+      <translation>Folgt dem unter „Bilder“ ausgewählten Bild: {0}</translation>
+    </message>
+    <message>
+      <source>The Red Spot's position here comes from measurements made at the time, good to a few degrees.</source>
+      <translation>Die Position des Roten Flecks stammt hier aus Messungen von damals und ist auf wenige Grad genau.</translation>
     </message>
   </context>
   <context>

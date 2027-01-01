@@ -82,9 +82,11 @@ Open it from Analysis &rarr; Astrometry. To plan a night, <b>Ephemeris</b> is al
 </table>
 <p>Tick <b>Observing site</b> and enter your coordinates to get altitude, rise and set times, and whether an event happens in a dark sky. The site is shared with the Lunar Solver. It stays on your computer.</p>
 
+<p><b>The time follows your images.</b> Adding an image sets the date and time to when it was taken, and selecting another image in <b>Images</b>, or correcting its time, moves them along. Once you pick a time yourself (with <b>Now</b>, the arrows, or by typing), it stays yours until you add another image or press <b>Time of the Selected Image</b>. An image without a known time changes nothing until you enter one.</p>
+
 <h3>Feature on the Meridian</h3>
 <p>Lists when a longitude crosses the middle of the disk, which is the best time to image it. Choose the <b>Great Red Spot</b>, a feature you have measured yourself (with the drift you measured), or type any longitude with a date and a drift. Double-click a row to show that moment.</p>
-<div class="warn"><b>The Red Spot wanders.</b> Its starting value is a published forecast for 2026 (91&deg; in System II in June, moving 1.75&deg; a month), and the error grows with time. Measure it in one of your own images and choose that measurement instead. An error of 6&deg; shifts the time by ten minutes.</div>
+<div class="warn"><b>The Red Spot wanders.</b> For dates from 1995 to the end of 2025 its position is interpolated from measurements made at the time, good to a few degrees. After that it is a published forecast (91&deg; in System II in June 2026, moving 1.75&deg; a month), and the error grows with time. Measure it in one of your own images and choose that measurement instead. An error of 6&deg; shifts the time by ten minutes.</div>
 
 <h3>Satellite Events</h3>
 <p>Transits, shadow transits, occultations and eclipses of Io, Europa, Ganymede and Callisto, and of Enceladus, Tethys, Dione, Rhea and Titan. With a site, tick <b>Only when it can be seen</b>. Available for the years 2000 to 2045.</p>
@@ -205,7 +207,7 @@ tan(planetographic) = tan(planetocentric) / (1 &minus; f)&sup2;     f = flatteni
 <li><b>Limb darkening</b> &mdash; Minnaert, M. (1941). &ldquo;The reciprocity principle in lunar photometry.&rdquo; <i>Astrophysical Journal</i> 93, 403&ndash;410.</li>
 <li><b>Map of Mars</b> &mdash; albedo from the Thermal Emission Spectrometer on Mars Global Surveyor: Christensen, P. R. et al. (2001). <i>Journal of Geophysical Research</i> 106, 23823&ndash;23871. NASA/JPL/ASU.</li>
 <li><b>Satellites</b> &mdash; short series fitted by SASpro to the satellite orbits of <b>JPL Horizons</b> (NASA/JPL Solar System Dynamics).</li>
-<li><b>Great Red Spot</b> &mdash; starting position from the forecast published by <i>Sky &amp; Telescope</i>.</li>
+<li><b>Great Red Spot</b> &mdash; past positions measured by the JUPOS project (since 2010) and published by <i>Sky &amp; Telescope</i> and ALPO (before), as collected by Bill Gray of Project Pluto; the forecast from June 2026 is <i>Sky &amp; Telescope</i>'s.</li>
 <li><b>Positions</b> &mdash; the <b>astropy</b> and <b>ERFA</b> libraries.</li>
 </ul>
 Derotating planet images at this level was made popular by Grischa Hahn's <b>WinJUPOS</b>. SASpro follows its file-name convention so that images can go back and forth. No WinJUPOS code is used.

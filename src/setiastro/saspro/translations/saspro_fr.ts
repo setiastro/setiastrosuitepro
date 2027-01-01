@@ -51906,6 +51906,26 @@ RGGB / BGGR / GRBG / GBRG: force ce motif, pour que chaque pixel soit comparé a
       <source>{0}: {1}…</source>
       <translation>{0}: {1}…</translation>
     </message>
+    <message>
+      <source>{0} (block {1} of {2})</source>
+      <translation>{0} (bloc {1} sur {2})</translation>
+    </message>
+    <message>
+      <source>There is not enough free memory (RAM) for an image of this size.</source>
+      <translation>Il n'y a pas assez de mémoire libre (RAM) pour une image de cette taille.</translation>
+    </message>
+    <message>
+      <source>Image: {0} x {1} pixels, {2} megapixels</source>
+      <translation>Image: {0} x {1} pixels, {2} mégapixels</translation>
+    </message>
+    <message>
+      <source>Memory free now: {0} GB</source>
+      <translation>Mémoire libre actuellement: {0} Go</translation>
+    </message>
+    <message>
+      <source>Close other images and programs, or crop the image or resample it to a smaller size, and run it again.</source>
+      <translation>Fermez d'autres images et programmes, ou recadrez l'image ou rééchantillonnez-la à une taille plus petite, puis relancez.</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -76645,6 +76665,14 @@ avoir la même taille (par exemple R, G et B empilés séparément).</translatio
     <message>
       <source>, {0} skipped</source>
       <translation>, {0} ignoré(s)</translation>
+    </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.</source>
+      <translation>Envoie ensemble les empilements terminés à Planetary Ephemeris and Maps, avec leurs heures de capture, pour les dérotater à un même instant ou dessiner une seule carte. Les empilements encore ouverts sont envoyés tels qu'ils sont maintenant, accentuation comprise.</translation>
     </message>
   </context>
   <context>
@@ -109846,6 +109874,14 @@ Pour le réempiler rapidement, ouvrez-le ici avec Ouvrir un clip…, réglez Sui
       <source>Close</source>
       <translation>Fermer</translation>
     </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.</source>
+      <translation>Envoie cet empilement à Planetary Ephemeris and Maps, avec son heure de capture, pour le dérotater, le cartographier ou le mesurer. Si vous avez accentué l'image dans laquelle il a été ouvert, c'est l'image accentuée qui est envoyée. Les empilements d'une même planète sont réunis dans une seule fenêtre.</translation>
+    </message>
   </context>
   <context>
     <name>SmartNamingDialog</name>
@@ -114862,6 +114898,22 @@ Avec l'identifiant {2}, SASpro le prend pour un autre script, et cette version n
     <message>
       <source>3D Globe</source>
       <translation>Globe 3D</translation>
+    </message>
+    <message>
+      <source>Time of the Selected Image</source>
+      <translation>Heure de l'image sélectionnée</translation>
+    </message>
+    <message>
+      <source>Show the planet at the time of the image selected in the Images tab</source>
+      <translation>Affiche la planète à l'heure de l'image sélectionnée dans l'onglet Images</translation>
+    </message>
+    <message>
+      <source>Follows the image selected in Images: {0}</source>
+      <translation>Suit l'image sélectionnée dans Images : {0}</translation>
+    </message>
+    <message>
+      <source>The Red Spot's position here comes from measurements made at the time, good to a few degrees.</source>
+      <translation>La position de la Tache rouge vient ici de mesures faites à l'époque, justes à quelques degrés près.</translation>
     </message>
   </context>
   <context>

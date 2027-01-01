@@ -29941,3 +29941,40 @@ _ADDITIONS_2027_01_01_GLOBE_CANCEL = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_GLOBE_CANCEL.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: stacks go to Planetary Ephemeris and Maps, its time follows the image.
+_ADDITIONS_2027_01_01_STACK_TO_MAPS = {
+    'PlanetMaps': {
+        'Time of the Selected Image': "Heure de l'image sélectionnée",
+        'Show the planet at the time of the image selected in the Images tab': "Affiche la planète à l'heure de l'image sélectionnée dans l'onglet Images",
+        'Follows the image selected in Images: {0}': "Suit l'image sélectionnée dans Images : {0}",
+        "The Red Spot's position here comes from measurements made at the time, good to a few degrees.": "La position de la Tache rouge vient ici de mesures faites à l'époque, justes à quelques degrés près.",
+    },
+    'PlanetaryStacker': {
+        'Ephemeris and Maps…': 'Ephemeris and Maps…',
+        'Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.': "Envoie cet empilement à Planetary Ephemeris and Maps, avec son heure de capture, pour le dérotater, le cartographier ou le mesurer. Si vous avez accentué l'image dans laquelle il a été ouvert, c'est l'image accentuée qui est envoyée. Les empilements d'une même planète sont réunis dans une seule fenêtre.",
+    },
+    'SERBatchDialog': {
+        'Ephemeris and Maps…': 'Ephemeris and Maps…',
+        'Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.': "Envoie ensemble les empilements terminés à Planetary Ephemeris and Maps, avec leurs heures de capture, pour les dérotater à un même instant ou dessiner une seule carte. Les empilements encore ouverts sont envoyés tels qu'ils sont maintenant, accentuation comprise.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_STACK_TO_MAPS.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2027-01-01: Cosmic Clarity on images larger than the free memory
+_ADDITIONS_2027_01_01_CC_BLOCKS = {
+    'CosmicClarity': {
+        '{0} (block {1} of {2})': '{0} (bloc {1} sur {2})',
+        'There is not enough free memory (RAM) for an image of this size.': "Il n'y a pas assez de mémoire libre (RAM) pour une image de cette taille.",
+        'Image: {0} x {1} pixels, {2} megapixels': 'Image: {0} x {1} pixels, {2} mégapixels',
+        'Memory free now: {0} GB': 'Mémoire libre actuellement: {0} Go',
+        'Close other images and programs, or crop the image or resample it to a smaller size, and run it again.': "Fermez d'autres images et programmes, ou recadrez l'image ou rééchantillonnez-la à une taille plus petite, puis relancez.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_CC_BLOCKS.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

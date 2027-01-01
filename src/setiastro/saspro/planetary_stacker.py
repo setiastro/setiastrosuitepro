@@ -25,6 +25,7 @@ import os
 import platform as _platform
 import threading
 import traceback
+import weakref
 
 import numpy as np
 
@@ -44,7 +45,8 @@ from setiastro.saspro.ser_stack_config import SERStackConfig
 from setiastro.saspro.ser_stacker import AnalyzeResult, auto_crop_log_line
 from setiastro.saspro.ser_stacker_dialog import (
     QualityGraph, _AnalyzeWorker, _ExportAlignedWorker, _PLANET_ROT_PRESETS_DEG_PER_MIN,
-    _ReAlignWorker, _StackWorker, _push_as_new_doc)
+    _ReAlignWorker, _StackWorker, _push_as_new_doc, stack_for_planet_maps,
+)
 from setiastro.saspro.widgets.collapsible_section import CollapsibleSection
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, restore_controls, snapshot_controls)
@@ -669,6 +671,7 @@ class PlanetaryStacker(QDialog):
         self._blink_i = 0
         self._blink_cache = None
         self._result = None               # (out, diag) of the last stack
+        self._result_doc = None           # weak reference to the image it was opened as
         self._derot_disk = None           # Set Disk result + the ROI it was set in
         self._flat_path = None
         self._chain: list = []            # the steps Stack runs after the current one
@@ -1126,9 +1129,15 @@ class PlanetaryStacker(QDialog):
         self.chk_auto_open.setToolTip(self.tr(
             "Open every finished stack as a new image window. Untick it to compare stacks here "
             "first and open only the one you keep."))
+        self.btn_maps = QPushButton(self.tr("Ephemeris and Maps…"), w)
+        self.btn_maps.setToolTip(self.tr(
+            "Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. "
+            "If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet "
+            "are collected in one window."))
         row.addWidget(self.lbl_result, 1)
-        row.addWidget(self.chk_auto_open)
         row.addWidget(self.btn_open_result)
+        row.addWidget(self.btn_maps)
+        v.addWidget(self.chk_auto_open, 0, Qt.AlignmentFlag.AlignRight)
         return w
 
     # ── right: the steps ────────────────────────────────────────────────
@@ -1659,6 +1668,7 @@ class PlanetaryStacker(QDialog):
         self.btn_keep_all.clicked.connect(self._keep_all)
 
         self.btn_open_result.clicked.connect(self._open_result_as_image)
+        self.btn_maps.clicked.connect(self._result_to_maps)
 
         self.cmb_track.currentIndexChanged.connect(self._on_track_changed)
         self.sld_thresh.valueChanged.connect(self._on_thresh_slider)
@@ -2084,6 +2094,7 @@ class PlanetaryStacker(QDialog):
         for w in (self.btn_reject, self.btn_keep_all):
             w.setEnabled(an and not busy)
         self.btn_open_result.setEnabled(self._result is not None)
+        self.btn_maps.setVisible(self._main is not None and self._result_is_planet())
 
         self._update_anchor_label()
         self._update_disk_label()
@@ -3512,6 +3523,7 @@ class PlanetaryStacker(QDialog):
     def _on_stack_ok(self, out, diag):
         diag = diag if isinstance(diag, dict) else {}
         self._result = (out, diag)
+        self._result_doc = None
         self._log(f"Done. Kept {diag.get('frames_kept')} / {diag.get('frames_total')}; "
                   f"tracking {diag.get('track_mode')}; ROI {diag.get('roi_used')}")
         line = auto_crop_log_line(diag)
@@ -3534,6 +3546,7 @@ class PlanetaryStacker(QDialog):
         newdoc = _push_as_new_doc(self._main, None, out, title_suffix="_stack",
                                   source="Planetary Stacker", source_path=self._source_spec, diag=diag)
         if newdoc is not None:
+            self._result_doc = weakref.ref(newdoc)
             try:
                 md = getattr(newdoc, "metadata", None)
                 if md is None:
@@ -3545,6 +3558,24 @@ class PlanetaryStacker(QDialog):
             self._log("Stack opened as a new image.")
         else:
             self._log("The stack could not be opened as a new image (no document manager).")
+
+    def _result_is_planet(self) -> bool:
+        """Planetary Ephemeris and Maps knows the planets and the Sun, not the Moon or a
+        close-up without the whole disk."""
+        if self._result is None:
+            return False
+        diag = self._result[1]
+        target = str((diag.get("observation") or {}).get("object") or "").strip().lower()
+        return diag.get("track_mode") != "surface" and target not in ("moon", "lunar", "luna")
+
+    def _result_to_maps(self):
+        if self._result is None:
+            return
+        from setiastro.saspro.planet_maps_dialog import open_planet_maps
+        out, diag = self._result
+        doc = self._result_doc() if self._result_doc is not None else None
+        open_planet_maps(self._main, [stack_for_planet_maps(self._main, doc, out, self._source_spec, diag)],
+                         planet=str(self.cmb_planet.currentData() or "") if diag.get("derotated") else "")
 
     # ── export aligned SER ──────────────────────────────────────────────
     def _export_aligned(self):

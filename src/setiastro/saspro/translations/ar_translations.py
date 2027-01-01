@@ -29924,3 +29924,40 @@ _ADDITIONS_2027_01_01_GLOBE_CANCEL = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_GLOBE_CANCEL.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: stacks go to Planetary Ephemeris and Maps, its time follows the image.
+_ADDITIONS_2027_01_01_STACK_TO_MAPS = {
+    'PlanetMaps': {
+        'Time of the Selected Image': 'وقت الصورة المحددة',
+        'Show the planet at the time of the image selected in the Images tab': 'عرض الكوكب في وقت الصورة المحددة في تبويب الصور',
+        'Follows the image selected in Images: {0}': 'يتبع الصورة المحددة في الصور: {0}',
+        "The Red Spot's position here comes from measurements made at the time, good to a few degrees.": 'موضع البقعة الحمراء هنا مأخوذ من قياسات أُجريت في ذلك الوقت، بدقة بضع درجات.',
+    },
+    'PlanetaryStacker': {
+        'Ephemeris and Maps…': 'Ephemeris and Maps…',
+        'Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.': 'إرسال هذا التكديس مع وقت التقاطه إلى Planetary Ephemeris and Maps لإلغاء دورانه أو رسم خريطته أو قياسه. إذا كنت قد زدت حدة الصورة التي فُتح بها، فتُرسل الصورة المحسّنة. تُجمع تكديسات الكوكب نفسه في نافذة واحدة.',
+    },
+    'SERBatchDialog': {
+        'Ephemeris and Maps…': 'Ephemeris and Maps…',
+        'Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.': 'إرسال التكديسات المكتملة معًا مع أوقات التقاطها إلى Planetary Ephemeris and Maps لإلغاء دورانها إلى لحظة واحدة أو رسم خريطة واحدة. تُرسل التكديسات التي لا تزال مفتوحة كما هي الآن، بما في ذلك زيادة الحدة.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_STACK_TO_MAPS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2027-01-01: Cosmic Clarity on images larger than the free memory
+_ADDITIONS_2027_01_01_CC_BLOCKS = {
+    'CosmicClarity': {
+        '{0} (block {1} of {2})': '{0} (الكتلة {1} من {2})',
+        'There is not enough free memory (RAM) for an image of this size.': 'لا توجد ذاكرة حرة (RAM) كافية لصورة بهذا الحجم.',
+        'Image: {0} x {1} pixels, {2} megapixels': 'الصورة: {0} x {1} بكسل، {2} ميغابكسل',
+        'Memory free now: {0} GB': 'الذاكرة الحرة الآن: {0} غيغابايت',
+        'Close other images and programs, or crop the image or resample it to a smaller size, and run it again.': 'أغلق الصور والبرامج الأخرى، أو اقتص الصورة أو أعد تحجيمها إلى حجم أصغر، ثم شغّلها من جديد.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_CC_BLOCKS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

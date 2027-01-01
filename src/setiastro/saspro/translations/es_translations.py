@@ -29982,3 +29982,40 @@ _ADDITIONS_2027_01_01_GLOBE_CANCEL = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_GLOBE_CANCEL.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: stacks go to Planetary Ephemeris and Maps, its time follows the image.
+_ADDITIONS_2027_01_01_STACK_TO_MAPS = {
+    'PlanetMaps': {
+        'Time of the Selected Image': 'Hora de la imagen seleccionada',
+        'Show the planet at the time of the image selected in the Images tab': 'Muestra el planeta a la hora de la imagen seleccionada en la pestaña Imágenes',
+        'Follows the image selected in Images: {0}': 'Sigue la imagen seleccionada en Imágenes: {0}',
+        "The Red Spot's position here comes from measurements made at the time, good to a few degrees.": 'La posición de la Mancha Roja procede aquí de mediciones hechas en esa época, con un margen de unos pocos grados.',
+    },
+    'PlanetaryStacker': {
+        'Ephemeris and Maps…': 'Ephemeris and Maps…',
+        'Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.': 'Envía este apilado a Planetary Ephemeris and Maps, con su hora de captura, para desrotarlo, cartografiarlo o medirlo. Si ha enfocado la imagen con la que se abrió, se envía la imagen enfocada. Los apilados del mismo planeta se reúnen en una sola ventana.',
+    },
+    'SERBatchDialog': {
+        'Ephemeris and Maps…': 'Ephemeris and Maps…',
+        'Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.': 'Envía juntos los apilados terminados a Planetary Ephemeris and Maps, con sus horas de captura, para desrotarlos a un mismo instante o dibujar un solo mapa. Los apilados que siguen abiertos se envían tal como están ahora, enfoque incluido.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_STACK_TO_MAPS.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2027-01-01: Cosmic Clarity on images larger than the free memory
+_ADDITIONS_2027_01_01_CC_BLOCKS = {
+    'CosmicClarity': {
+        '{0} (block {1} of {2})': '{0} (bloque {1} de {2})',
+        'There is not enough free memory (RAM) for an image of this size.': 'No hay suficiente memoria libre (RAM) para una imagen de este tamaño.',
+        'Image: {0} x {1} pixels, {2} megapixels': 'Imagen: {0} x {1} píxeles, {2} megapíxeles',
+        'Memory free now: {0} GB': 'Memoria libre ahora: {0} GB',
+        'Close other images and programs, or crop the image or resample it to a smaller size, and run it again.': 'Cierre otras imágenes y programas, o recorte la imagen o remuestréela a un tamaño menor, y vuelva a ejecutarlo.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_CC_BLOCKS.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

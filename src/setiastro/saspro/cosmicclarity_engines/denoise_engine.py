@@ -1023,9 +1023,10 @@ def _by_rows(plane: np.ndarray, fn) -> None:
     for_rows(band, plane.shape[0])
 
 
-def stretch_image_unlinked(image: np.ndarray, target_median: float = 0.25):
+def stretch_image_unlinked(image: np.ndarray, target_median: float = 0.25, given=None):
+    """given (colour): (orig_min, medians used) of the frame the image was cut from, used instead of its own."""
     x = np.asarray(image, np.float32).copy()
-    orig_min = float(np.min(x))
+    orig_min = float(np.min(x)) if given is None else float(given[0])
     x -= orig_min
 
     t = float(target_median)
@@ -1047,9 +1048,9 @@ def stretch_image_unlinked(image: np.ndarray, target_median: float = 0.25):
             _by_rows(x, lambda b: fwd(b, m0))
         return x, orig_min, orig_meds
 
-    orig_meds = [float(m) for m in channel_medians(x[..., :3])]
+    orig_meds = [float(m) for m in channel_medians(x[..., :3])] if given is None else [float(m) for m in given[1]]
     for c in range(3):
-        if orig_meds[c] != 0.0:
+        if orig_meds[c] != 0.0 and given is None:
             orig_meds[c] = stretch_median(x[..., c], orig_meds[c], t)
         m0 = float(orig_meds[c])
         if m0 != 0.0:

@@ -29603,3 +29603,40 @@ _ADDITIONS_2027_01_01_GLOBE_CANCEL = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_GLOBE_CANCEL.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: stacks go to Planetary Ephemeris and Maps, its time follows the image.
+_ADDITIONS_2027_01_01_STACK_TO_MAPS = {
+    'PlanetMaps': {
+        'Time of the Selected Image': '選択した画像の時刻',
+        'Show the planet at the time of the image selected in the Images tab': '「画像」タブで選択した画像の時刻の惑星を表示します',
+        'Follows the image selected in Images: {0}': '「画像」で選択した画像に連動: {0}',
+        "The Red Spot's position here comes from measurements made at the time, good to a few degrees.": 'ここでの大赤斑の位置は当時の計測値に基づき、誤差は数度以内です。',
+    },
+    'PlanetaryStacker': {
+        'Ephemeris and Maps…': 'Ephemeris and Maps…',
+        'Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.': 'このスタックを撮影時刻とともに Planetary Ephemeris and Maps に送り、デローテーション、マップ作成、計測を行えるようにします。開いた画像をシャープ化してある場合は、シャープ化後の画像を送ります。同じ惑星のスタックは 1 つのウィンドウにまとめられます。',
+    },
+    'SERBatchDialog': {
+        'Ephemeris and Maps…': 'Ephemeris and Maps…',
+        'Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.': '完成したスタックを撮影時刻とともにまとめて Planetary Ephemeris and Maps に送り、1 つの時刻へのデローテーションや 1 枚のマップの作成に使います。まだ開いているスタックは、シャープ化も含めて現在の状態で送ります。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_STACK_TO_MAPS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2027-01-01: Cosmic Clarity on images larger than the free memory
+_ADDITIONS_2027_01_01_CC_BLOCKS = {
+    'CosmicClarity': {
+        '{0} (block {1} of {2})': '{0} (ブロック {1}/{2})',
+        'There is not enough free memory (RAM) for an image of this size.': 'このサイズの画像に必要な空きメモリ (RAM) が足りません。',
+        'Image: {0} x {1} pixels, {2} megapixels': '画像: {0} x {1} ピクセル、{2} メガピクセル',
+        'Memory free now: {0} GB': '現在の空きメモリ: {0} GB',
+        'Close other images and programs, or crop the image or resample it to a smaller size, and run it again.': '他の画像やプログラムを閉じるか、画像を切り抜くか小さいサイズにリサンプルしてから、もう一度実行してください。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_CC_BLOCKS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
