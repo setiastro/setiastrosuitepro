@@ -59,6 +59,9 @@ MIN_TRIM_FRAMES = 6        # below this a plain mean; 6-14 drop 1 high and 1 low
 FULL_TRIM_FRAMES = 15
 MIN_INLIERS = 10           # a match needs at least this many stars, and this share of the stars
 MIN_INLIER_FRACTION = 0.25 # available: unrelated fields reach ~9 by chance, a true match far more
+STILL_PX = 0.35            # hot pixels sit this close to the same place in every frame (solve grid) ...
+STILL_MIN = 5              # ... at least this many of them, and with a typical width this much
+STILL_WIDTH = 0.9          # below the frame's other points: a star is wider than a pixel
 SOLVE_GRID_MP = 3.0        # the solve grid is about this many megapixels, so star detection costs
 MAX_SOLVE_DOWNSAMPLE = 3   # about the same on any sensor; small frames are solved at full resolution
 
@@ -1905,8 +1908,26 @@ def _seed_detection() -> None:
         (ctypes.cdll.ucrtbase if os.name == "nt" else ctypes.CDLL(None)).srand(1)
 
 
+def points_to_match(x, y, width, shape, limit):
+    """(N, 3) float32 x, y, width: the matcher's pick from a flux-sorted star
+    list, at most 25 per cell of a 4 x 4 grid and `limit` in all."""
+    from setiastro.saspro import star_alignment as sa
+    x, y = np.asarray(x, np.float32), np.asarray(y, np.float32)
+    pts = sa._grid_balance_uniform(x, y, int(shape[0]), int(shape[1]), (4, 4), 25, limit)
+    if len(pts) == 0:
+        return np.empty((0, 3), np.float32)
+
+    def key(a, b):                              # the pick keeps x and y only; find its widths again
+        return (np.ascontiguousarray(a).view(np.uint32).astype(np.uint64) << np.uint64(32)
+                | np.ascontiguousarray(b).view(np.uint32))
+    k = key(x, y)
+    order = np.argsort(k)
+    at = order[np.searchsorted(k[order], key(pts[:, 0], pts[:, 1]))]
+    return np.column_stack([pts, np.asarray(width, np.float32)[at]])
+
+
 def _detect(gray_ds, sigma, cfg):
-    """Stars on the solve grid: (points to match, stars found).
+    """Stars on the solve grid: (points to match with their widths, stars found).
 
     star_alignment._detect_stars_uniform's SEP path, which keeps only its
     points: at most 25 per cell of a 4 x 4 grid (and limit_stars in all), so
@@ -1914,7 +1935,6 @@ def _detect(gray_ds, sigma, cfg):
     count is every source that passed the star filters, before that cap. SEP
     always, never the GPU detector, so every frame of a run is counted alike."""
     import sep
-    from setiastro.saspro import star_alignment as sa
     img32 = np.asarray(gray_ds, np.float32, order="C")
     H, W = img32.shape[:2]
     minarea = int(cfg["minarea"])
@@ -1930,7 +1950,7 @@ def _detect(gray_ds, sigma, cfg):
     objs = sep.extract(img32 - bkg.back(), thresh, minarea=minarea, mask=mask,
                        segmentation_map=False)
     if objs is None or len(objs) == 0:
-        return np.empty((0, 2), np.float32), 0
+        return np.empty((0, 3), np.float32), 0
     a2 = objs["a"].astype(np.float32)
     b2 = objs["b"].astype(np.float32)
     fwhm_approx = 2.0 * np.sqrt(2.0 * np.log(2.0)) * a2
@@ -1946,12 +1966,10 @@ def _detect(gray_ds, sigma, cfg):
         valid = npix >= max(2, minarea // 2)
     objs = objs[valid]
     if len(objs) == 0:
-        return np.empty((0, 2), np.float32), stars
-    order = np.argsort(objs["flux"])[::-1]
-    pts = sa._grid_balance_uniform(objs["x"][order].astype(np.float32),
-                                   objs["y"][order].astype(np.float32),
-                                   H, W, (4, 4), 25, cfg["limit_stars"])
-    return pts, stars
+        return np.empty((0, 3), np.float32), stars
+    objs = objs[np.argsort(objs["flux"])[::-1]]
+    return points_to_match(objs["x"], objs["y"], np.sqrt(objs["a"] * objs["b"]), (H, W),
+                           cfg["limit_stars"]), stars
 
 
 def _similarity_once(src_pts, ref_pts, cfg, last):
@@ -1986,16 +2004,52 @@ def _similarity_once(src_pts, ref_pts, cfg, last):
     return np.asarray(A, np.float64).reshape(2, 3)
 
 
-def solve_points(src_pts, ref_pts, shape, cfg):
-    """Similarity taking one star list to another, on the solve grid.
+def _hot_pixels(src, ref):
+    """(mask over src, mask over ref) of the points that are hot pixels, or None.
 
-    star_alignment._solve_with_meridian_check on point lists: a result near a
-    quarter turn is solved again on the list turned by exactly that (the
-    points np.rot90 would give), so only a small residual is left to fit.
-    Returns (T_2x3, {"inliers", "rms" (solve-grid px)}) or (None, reason)."""
+    Without a dark they pass for stars, and since they sit on the same pixels
+    in every frame they agree perfectly that nothing moved: a frame with more
+    of them than stars was stacked where it lay. They are the points found at
+    the same place in both frames, when those are sharper than the frame's
+    other points. On frames that really did not move the still points are the
+    stars, as wide as any other, and nothing is taken out."""
+    from scipy.spatial import cKDTree
+    if src.shape[1] < 3 or min(len(src), len(ref)) < STILL_MIN:
+        return None
+    d, j = cKDTree(ref[:, :2]).query(src[:, :2])
+    _, i = cKDTree(src[:, :2]).query(ref[:, :2])
+    still = (d <= STILL_PX) & (i[j] == np.arange(len(src)))
+    if int(still.sum()) < STILL_MIN or still.all():
+        return None
+    if not np.median(src[still, 2]) < STILL_WIDTH * np.median(src[~still, 2]):
+        return None
+    there = np.zeros(len(ref), bool)
+    there[j[still]] = True
+    return still, there
+
+
+def solve_points(src_pts, ref_pts, shape, cfg):
+    """Similarity taking one star list (x, y, width) to another, on the solve grid.
+
+    Hot pixels are left out when the other points match without them and did
+    move. Returns (T_2x3, {"inliers", "rms" (solve-grid px), "hot" (points
+    left out)}) or (None, reason)."""
+    src, ref = np.asarray(src_pts, np.float32), np.asarray(ref_pts, np.float32)
+    hot = _hot_pixels(src, ref)
+    if hot is not None:
+        p = src[~hot[0], :2]
+        T, info = _solve_lists(p, ref[~hot[1], :2], shape, cfg)
+        if T is not None and np.median(np.hypot(*(p @ T[:, :2].T + T[:, 2] - p).T)) > STILL_PX:
+            return T, {**info, "hot": int(hot[0].sum())}
+    return _solve_lists(src[:, :2], ref[:, :2], shape, cfg)
+
+
+def _solve_lists(src_pts, ref_pts, shape, cfg):
+    """star_alignment._solve_with_meridian_check on point lists: a result near
+    a quarter turn is solved again on the list turned by exactly that (the
+    points np.rot90 would give), so only a small residual is left to fit."""
     from setiastro.saspro import star_alignment as sa
     last = {"why": "no stars found", "inliers": 0, "rms": float("nan")}
-    src_pts = np.asarray(src_pts, np.float32)
     H, W = int(shape[0]), int(shape[1])
     T = _similarity_once(src_pts, ref_pts, cfg, last)
     if T is None:
@@ -2057,7 +2111,8 @@ def solve_delta(gray_ds, ref_ds, ref_wh, cfg, ref_key=None):
     if T_full is None:
         return None, bad
     return T_full, {"inliers": info["inliers"], "rms": info["rms"] * ds,
-                    "angle": rotation_deg(T_full), "stars": int(stars or 0)}
+                    "angle": rotation_deg(T_full), "stars": int(stars or 0),
+                    "hot": info.get("hot", 0)}
 
 
 def channel_sky(img: np.ndarray) -> np.ndarray:
@@ -2383,7 +2438,7 @@ def _frame_job(task) -> tuple:
             return "skip", path, "colour channels differ from the reference"
         sky = channel_sky(img)
         angle = 0.0
-        inliers, rms = 0, 0.0
+        inliers, rms, hot = 0, 0.0, 0
         if is_ref:
             T = np.array([[1.0, 0, 0], [0, 1.0, 0]])
             stars = _G["ref_stars"]
@@ -2394,6 +2449,7 @@ def _frame_job(task) -> tuple:
             if T is None:
                 return "skip", path, info
             angle, inliers, rms, stars = info["angle"], info["inliers"], info["rms"], info["stars"]
+            hot = info["hot"]
         if _G["stop"].is_set():
             return "stop", path, None
         q = frame_code(stars, _G["weighted"])
@@ -2413,7 +2469,8 @@ def _frame_job(task) -> tuple:
             with _G["locks"][b]:
                 accumulate(A, src, inv, off, q, y0, y1)
         return "ok", path, {"angle": angle, "inliers": inliers, "rms": rms,
-                            "offset": float(off.mean()), "stars": int(stars), "weight": float(wt)}
+                            "offset": float(off.mean()), "stars": int(stars), "weight": float(wt),
+                            "hot": hot}
     except Exception as e:
         return "skip", path, f"{type(e).__name__}: {e}"
 
@@ -2432,7 +2489,7 @@ class StackResult:
     rms: float
     seconds: float
     coverage_max: int
-    frames: list = field(default_factory=list)   # (path, {"angle", "inliers", "rms", "offset", "stars", "weight"})
+    frames: list = field(default_factory=list)   # (path, {"angle", "inliers", "rms", "offset", "stars", "weight", "hot"})
     engine: str = "CPU"
     weighted: bool = True                         # by star count; False: every frame the same
     ref: str = ""                                 # the frame the stack is aligned to
@@ -2523,6 +2580,11 @@ def make_result(image, ref_hdr, nch, oks, skipped, paths, cov, t0, say, engine="
         line = weights_line(oks, weighted, ref_stars)
         if line:
             say(line)
+    hot = [d["hot"] for _, d in oks if d.get("hot")]
+    if hot:
+        say(f"Hot pixels: about {int(np.median(hot))} points stayed on the same pixels while the stars "
+            f"moved, in {len(hot)} frames. They were left out of the alignment."
+            + ("" if masters and masters.dark else " A dark takes them out of the frames as well."))
     if flipped and flipped < used:
         say("Both pier sides are in this stack. They are aligned by position, rotation and "
             "scale only, so stars can look slightly soft, most near the corners.")
