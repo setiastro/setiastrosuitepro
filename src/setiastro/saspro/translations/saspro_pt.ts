@@ -112173,6 +112173,22 @@ Fluxo de linha igual — o mesmo fluxo de linha de emissão através de cada fil
       <source>Update {0} of {1}</source>
       <translation>Atualizar {0} de {1}</translation>
     </message>
+    <message>
+      <source>Later asks again the next time SASpro starts. Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>Depois pergunta novamente na próxima vez que o SASpro iniciar. Você pode vê-las a qualquer momento em Scripts &gt; Repositórios de Scripts.</translation>
+    </message>
+    <message>
+      <source>Skip This Version</source>
+      <translation>Pular Esta Versão</translation>
+    </message>
+    <message>
+      <source>Skip These Versions</source>
+      <translation>Pular Estas Versões</translation>
+    </message>
+    <message>
+      <source>Stops offering the ticked versions at startup. You are still told about newer ones.</source>
+      <translation>As versões marcadas não são mais oferecidas ao iniciar. Você continua sendo avisado sobre as mais novas.</translation>
+    </message>
   </context>
   <context>
     <name>PublishScriptsDialog</name>
@@ -112433,6 +112449,30 @@ Envie ambos para o seu repositório. Esta versão será oferecida a quem já tem
     <message>
       <source>Installs the zip here, the way other people will get it.</source>
       <translation>Instala o zip aqui, do mesmo modo que outras pessoas o receberão.</translation>
+    </message>
+    <message>
+      <source>Use the Existing Id</source>
+      <translation>Usar o Id Existente</translation>
+    </message>
+    <message>
+      <source>Use the New Id</source>
+      <translation>Usar o Novo Id</translation>
+    </message>
+    <message>
+      <source>People who have the script are offered this version.</source>
+      <translation>Esta versão é oferecida a quem tem o script.</translation>
+    </message>
+    <message>
+      <source>Only if this is a different script.</source>
+      <translation>Somente se for um script diferente.</translation>
+    </message>
+    <message>
+      <source>This script already has the package id {0} (version {1}).
+
+With the id {2}, SASpro takes it for a different script, and people who have it are not offered this version.</source>
+      <translation>Este script já tem o id do pacote {0} (versão {1}).
+
+Com o id {2}, o SASpro o considera um script diferente, e esta versão não é oferecida a quem o tem.</translation>
     </message>
   </context>
 </TS>

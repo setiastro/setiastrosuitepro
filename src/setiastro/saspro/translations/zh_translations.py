@@ -29184,3 +29184,24 @@ _ADDITIONS_2027_01_01_MAX_SHIFT = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_MAX_SHIFT.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: script updates: Skip This Version; Publish Scripts asks about a second package id.
+_ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT = {
+    'ScriptUpdatesDialog': {
+        'Later asks again the next time SASpro starts. Scripts > Script Repositories shows these any time.': '“稍后”会在下次启动 SASpro 时再次询问。可随时在 脚本 > 脚本仓库 中查看这些更新。',
+        'Skip This Version': '跳过此版本',
+        'Skip These Versions': '跳过这些版本',
+        'Stops offering the ticked versions at startup. You are still told about newer ones.': '启动时不再提示已勾选的版本。有更新的版本时仍会通知你。',
+    },
+    'PublishScriptsDialog': {
+        'Use the Existing Id': '使用现有 ID',
+        'Use the New Id': '使用新 ID',
+        'People who have the script are offered this version.': '会向已安装此脚本的用户提供此版本。',
+        'Only if this is a different script.': '仅当这是另一个脚本时使用。',
+        'This script already has the package id {0} (version {1}).\n\nWith the id {2}, SASpro takes it for a different script, and people who have it are not offered this version.': '此脚本已有软件包 ID {0}（版本 {1}）。\n\n如果使用 ID {2}，SASpro 会把它当作另一个脚本，已安装此脚本的用户将不会收到此版本。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -112336,6 +112336,22 @@ Flux sawa kwa kila mstari — flux sawa ya mstari wa utoaji kupitia kila kichuji
       <source>Update {0} of {1}</source>
       <translation>Sasisha {0} kati ya {1}</translation>
     </message>
+    <message>
+      <source>Later asks again the next time SASpro starts. Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>Ukichagua Baadaye, SASpro itauliza tena itakapoanzishwa wakati ujao. Unaweza kuona masasisho haya wakati wowote kwenye Hati &gt; Hazina za Hati.</translation>
+    </message>
+    <message>
+      <source>Skip This Version</source>
+      <translation>Ruka Toleo Hili</translation>
+    </message>
+    <message>
+      <source>Skip These Versions</source>
+      <translation>Ruka Matoleo Haya</translation>
+    </message>
+    <message>
+      <source>Stops offering the ticked versions at startup. You are still told about newer ones.</source>
+      <translation>Matoleo yaliyowekewa alama hayatapendekezwa tena wakati wa kuanza. Bado utaarifiwa kuhusu matoleo mapya zaidi.</translation>
+    </message>
   </context>
   <context>
     <name>PublishScriptsDialog</name>
@@ -112596,6 +112612,30 @@ Pakia zote mbili kwenye hazina yako. Watu walio na hati hii watapewa toleo hili 
     <message>
       <source>Installs the zip here, the way other people will get it.</source>
       <translation>Inasakinisha zip hapa, jinsi watu wengine watakavyoipata.</translation>
+    </message>
+    <message>
+      <source>Use the Existing Id</source>
+      <translation>Tumia Kitambulisho Kilichopo</translation>
+    </message>
+    <message>
+      <source>Use the New Id</source>
+      <translation>Tumia Kitambulisho Kipya</translation>
+    </message>
+    <message>
+      <source>People who have the script are offered this version.</source>
+      <translation>Watu wenye hati hii watapewa toleo hili.</translation>
+    </message>
+    <message>
+      <source>Only if this is a different script.</source>
+      <translation>Ikiwa tu hii ni hati tofauti.</translation>
+    </message>
+    <message>
+      <source>This script already has the package id {0} (version {1}).
+
+With the id {2}, SASpro takes it for a different script, and people who have it are not offered this version.</source>
+      <translation>Hati hii tayari ina kitambulisho cha kifurushi {0} (toleo {1}).
+
+Kwa kitambulisho {2}, SASpro itaichukulia kuwa hati tofauti, na watu walio nayo hawatapewa toleo hili.</translation>
     </message>
   </context>
 </TS>

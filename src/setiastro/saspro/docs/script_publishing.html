@@ -146,7 +146,7 @@ table = HERE / "data" / "catalog.csv"</div>
 <h3>About each package</h3>
 <table>
 <tr><th>Field</th><th>Needed</th><th>What it holds</th></tr>
-<tr><td><code>id</code></td><td>Yes</td><td>3 to 80 lowercase letters, digits, dots, dashes or underscores: <code>yourname.scriptname</code>. It ties an update to the script people installed, so never change it.</td></tr>
+<tr><td><code>id</code></td><td>Yes</td><td>3 to 80 lowercase letters, digits, dots, dashes or underscores: <code>yourname.scriptname</code>. It ties an update to the script people installed, so never change it. <b>Publish Scripts</b> asks first if the script already has another id on your computer or in your repository folder.</td></tr>
 <tr><td><code>name</code></td><td>Yes</td><td>The name people see.</td></tr>
 <tr><td><code>version</code></td><td>Yes</td><td>Numbers with dots: <code>1.0</code>, <code>1.4.2</code>. An update is offered only when it goes up. 1.10 is newer than 1.9.</td></tr>
 <tr><td><code>scripts</code></td><td>Yes</td><td>The <code>.py</code> files to show in the Scripts menu, with their folder inside the zip: <code>["star_tool.py", "extra/report.py"]</code>. Each needs a <code>run(ctx)</code>. Leave helper files out.</td></tr>

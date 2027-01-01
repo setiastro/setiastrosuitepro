@@ -111692,6 +111692,22 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <source>Update {0} of {1}</source>
       <translation>{1} 個中 {0} 個を更新</translation>
     </message>
+    <message>
+      <source>Later asks again the next time SASpro starts. Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>「後で」を選ぶと、次回の SASpro 起動時にもう一度確認します。更新は スクリプト &gt; スクリプトリポジトリ でいつでも確認できます。</translation>
+    </message>
+    <message>
+      <source>Skip This Version</source>
+      <translation>このバージョンをスキップ</translation>
+    </message>
+    <message>
+      <source>Skip These Versions</source>
+      <translation>これらのバージョンをスキップ</translation>
+    </message>
+    <message>
+      <source>Stops offering the ticked versions at startup. You are still told about newer ones.</source>
+      <translation>チェックしたバージョンは起動時に案内されなくなります。より新しいバージョンは引き続き案内されます。</translation>
+    </message>
   </context>
   <context>
     <name>PublishScriptsDialog</name>
@@ -111952,6 +111968,30 @@ Upload both to your repository. People who have the script are offered this vers
     <message>
       <source>Installs the zip here, the way other people will get it.</source>
       <translation>他の人が入手するときと同じ方法で、zip をこのコンピューターにインストールします。</translation>
+    </message>
+    <message>
+      <source>Use the Existing Id</source>
+      <translation>既存の ID を使う</translation>
+    </message>
+    <message>
+      <source>Use the New Id</source>
+      <translation>新しい ID を使う</translation>
+    </message>
+    <message>
+      <source>People who have the script are offered this version.</source>
+      <translation>このスクリプトを持っているユーザーに、このバージョンが案内されます。</translation>
+    </message>
+    <message>
+      <source>Only if this is a different script.</source>
+      <translation>別のスクリプトの場合のみ選んでください。</translation>
+    </message>
+    <message>
+      <source>This script already has the package id {0} (version {1}).
+
+With the id {2}, SASpro takes it for a different script, and people who have it are not offered this version.</source>
+      <translation>このスクリプトにはすでにパッケージ ID {0}(バージョン {1})があります。
+
+ID を {2} にすると、SASpro は別のスクリプトとみなし、すでに持っているユーザーにこのバージョンは案内されません。</translation>
     </message>
   </context>
 </TS>

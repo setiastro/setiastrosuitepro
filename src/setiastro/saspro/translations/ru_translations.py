@@ -28958,3 +28958,24 @@ _ADDITIONS_2027_01_01_MAX_SHIFT = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_MAX_SHIFT.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: script updates: Skip This Version; Publish Scripts asks about a second package id.
+_ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT = {
+    'ScriptUpdatesDialog': {
+        'Later asks again the next time SASpro starts. Scripts > Script Repositories shows these any time.': 'Кнопка «Позже»: SASpro спросит снова при следующем запуске. Обновления всегда можно посмотреть в разделе Скрипты > Репозитории скриптов.',
+        'Skip This Version': 'Пропустить эту версию',
+        'Skip These Versions': 'Пропустить эти версии',
+        'Stops offering the ticked versions at startup. You are still told about newer ones.': 'Отмеченные версии больше не будут предлагаться при запуске. О более новых вы по-прежнему узнаете.',
+    },
+    'PublishScriptsDialog': {
+        'Use the Existing Id': 'Оставить прежний идентификатор',
+        'Use the New Id': 'Использовать новый идентификатор',
+        'People who have the script are offered this version.': 'Тем, у кого есть этот скрипт, будет предложена эта версия.',
+        'Only if this is a different script.': 'Только если это другой скрипт.',
+        'This script already has the package id {0} (version {1}).\n\nWith the id {2}, SASpro takes it for a different script, and people who have it are not offered this version.': 'У этого скрипта уже есть идентификатор пакета {0} (версия {1}).\n\nС идентификатором {2} SASpro примет его за другой скрипт, и тем, у кого он установлен, эта версия не будет предложена.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

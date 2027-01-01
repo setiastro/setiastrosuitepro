@@ -29162,3 +29162,24 @@ _ADDITIONS_2027_01_01_MAX_SHIFT = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_MAX_SHIFT.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: script updates: Skip This Version; Publish Scripts asks about a second package id.
+_ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT = {
+    'ScriptUpdatesDialog': {
+        'Later asks again the next time SASpro starts. Scripts > Script Repositories shows these any time.': 'Später fragt beim nächsten Start von SASpro erneut. Sie finden diese Updates jederzeit unter Skripte > Skript-Repositorys.',
+        'Skip This Version': 'Diese Version überspringen',
+        'Skip These Versions': 'Diese Versionen überspringen',
+        'Stops offering the ticked versions at startup. You are still told about newer ones.': 'Die angehakten Versionen werden beim Start nicht mehr angeboten. Über neuere werden Sie weiterhin informiert.',
+    },
+    'PublishScriptsDialog': {
+        'Use the Existing Id': 'Vorhandene ID verwenden',
+        'Use the New Id': 'Neue ID verwenden',
+        'People who have the script are offered this version.': 'Wer das Skript hat, bekommt diese Version angeboten.',
+        'Only if this is a different script.': 'Nur wenn es ein anderes Skript ist.',
+        'This script already has the package id {0} (version {1}).\n\nWith the id {2}, SASpro takes it for a different script, and people who have it are not offered this version.': 'Dieses Skript hat bereits die Paket-ID {0} (Version {1}).\n\nMit der ID {2} hält SASpro es für ein anderes Skript, und wer es hat, bekommt diese Version nicht angeboten.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

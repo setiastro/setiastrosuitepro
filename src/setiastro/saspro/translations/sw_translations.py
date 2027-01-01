@@ -29247,3 +29247,24 @@ _ADDITIONS_2027_01_01_MAX_SHIFT = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_MAX_SHIFT.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: script updates: Skip This Version; Publish Scripts asks about a second package id.
+_ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT = {
+    'ScriptUpdatesDialog': {
+        'Later asks again the next time SASpro starts. Scripts > Script Repositories shows these any time.': 'Ukichagua Baadaye, SASpro itauliza tena itakapoanzishwa wakati ujao. Unaweza kuona masasisho haya wakati wowote kwenye Hati > Hazina za Hati.',
+        'Skip This Version': 'Ruka Toleo Hili',
+        'Skip These Versions': 'Ruka Matoleo Haya',
+        'Stops offering the ticked versions at startup. You are still told about newer ones.': 'Matoleo yaliyowekewa alama hayatapendekezwa tena wakati wa kuanza. Bado utaarifiwa kuhusu matoleo mapya zaidi.',
+    },
+    'PublishScriptsDialog': {
+        'Use the Existing Id': 'Tumia Kitambulisho Kilichopo',
+        'Use the New Id': 'Tumia Kitambulisho Kipya',
+        'People who have the script are offered this version.': 'Watu wenye hati hii watapewa toleo hili.',
+        'Only if this is a different script.': 'Ikiwa tu hii ni hati tofauti.',
+        'This script already has the package id {0} (version {1}).\n\nWith the id {2}, SASpro takes it for a different script, and people who have it are not offered this version.': 'Hati hii tayari ina kitambulisho cha kifurushi {0} (toleo {1}).\n\nKwa kitambulisho {2}, SASpro itaichukulia kuwa hati tofauti, na watu walio nayo hawatapewa toleo hili.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

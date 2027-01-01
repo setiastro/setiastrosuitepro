@@ -29433,3 +29433,24 @@ _ADDITIONS_2027_01_01_MAX_SHIFT = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_MAX_SHIFT.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: script updates: Skip This Version; Publish Scripts asks about a second package id.
+_ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT = {
+    'ScriptUpdatesDialog': {
+        'Later asks again the next time SASpro starts. Scripts > Script Repositories shows these any time.': 'عند اختيار "لاحقًا" يسألك SASpro مجددًا عند تشغيله في المرة القادمة. تجد هذه التحديثات في أي وقت في نصوص برمجية > مستودعات النصوص البرمجية.',
+        'Skip This Version': 'تخطي هذا الإصدار',
+        'Skip These Versions': 'تخطي هذه الإصدارات',
+        'Stops offering the ticked versions at startup. You are still told about newer ones.': 'لن تُعرض الإصدارات المحددة عند بدء التشغيل بعد الآن. وستظل تصلك إشعارات بالإصدارات الأحدث.',
+    },
+    'PublishScriptsDialog': {
+        'Use the Existing Id': 'استخدام المعرّف الحالي',
+        'Use the New Id': 'استخدام المعرّف الجديد',
+        'People who have the script are offered this version.': 'يُعرض هذا الإصدار على من لديهم هذا النص البرمجي.',
+        'Only if this is a different script.': 'فقط إذا كان هذا نصًا برمجيًا مختلفًا.',
+        'This script already has the package id {0} (version {1}).\n\nWith the id {2}, SASpro takes it for a different script, and people who have it are not offered this version.': 'لهذا النص البرمجي معرّف حزمة بالفعل: {0} (الإصدار {1}).\n\nمع المعرّف {2} يعدّه SASpro نصًا برمجيًا مختلفًا، ولن يُعرض هذا الإصدار على من لديهم هذا النص.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

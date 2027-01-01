@@ -111878,6 +111878,22 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <source>Update {0} of {1}</source>
       <translation>更新 {0} 个（共 {1} 个）</translation>
     </message>
+    <message>
+      <source>Later asks again the next time SASpro starts. Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>“稍后”会在下次启动 SASpro 时再次询问。可随时在 脚本 &gt; 脚本仓库 中查看这些更新。</translation>
+    </message>
+    <message>
+      <source>Skip This Version</source>
+      <translation>跳过此版本</translation>
+    </message>
+    <message>
+      <source>Skip These Versions</source>
+      <translation>跳过这些版本</translation>
+    </message>
+    <message>
+      <source>Stops offering the ticked versions at startup. You are still told about newer ones.</source>
+      <translation>启动时不再提示已勾选的版本。有更新的版本时仍会通知你。</translation>
+    </message>
   </context>
   <context>
     <name>PublishScriptsDialog</name>
@@ -112138,6 +112154,30 @@ Upload both to your repository. People who have the script are offered this vers
     <message>
       <source>Installs the zip here, the way other people will get it.</source>
       <translation>在本机安装该 zip，方式与其他用户安装时相同。</translation>
+    </message>
+    <message>
+      <source>Use the Existing Id</source>
+      <translation>使用现有 ID</translation>
+    </message>
+    <message>
+      <source>Use the New Id</source>
+      <translation>使用新 ID</translation>
+    </message>
+    <message>
+      <source>People who have the script are offered this version.</source>
+      <translation>会向已安装此脚本的用户提供此版本。</translation>
+    </message>
+    <message>
+      <source>Only if this is a different script.</source>
+      <translation>仅当这是另一个脚本时使用。</translation>
+    </message>
+    <message>
+      <source>This script already has the package id {0} (version {1}).
+
+With the id {2}, SASpro takes it for a different script, and people who have it are not offered this version.</source>
+      <translation>此脚本已有软件包 ID {0}（版本 {1}）。
+
+如果使用 ID {2}，SASpro 会把它当作另一个脚本，已安装此脚本的用户将不会收到此版本。</translation>
     </message>
   </context>
 </TS>

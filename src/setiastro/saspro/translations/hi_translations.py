@@ -29080,3 +29080,24 @@ _ADDITIONS_2027_01_01_MAX_SHIFT = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_MAX_SHIFT.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: script updates: Skip This Version; Publish Scripts asks about a second package id.
+_ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT = {
+    'ScriptUpdatesDialog': {
+        'Later asks again the next time SASpro starts. Scripts > Script Repositories shows these any time.': '"बाद में" चुनने पर SASpro अगली बार शुरू होने पर फिर पूछेगा। इन्हें कभी भी स्क्रिप्ट > स्क्रिप्ट रिपॉज़िटरी में देखा जा सकता है।',
+        'Skip This Version': 'यह संस्करण छोड़ें',
+        'Skip These Versions': 'ये संस्करण छोड़ें',
+        'Stops offering the ticked versions at startup. You are still told about newer ones.': 'चुने हुए संस्करण शुरू होने पर फिर नहीं दिखाए जाएँगे। इनसे नए संस्करणों की सूचना मिलती रहेगी।',
+    },
+    'PublishScriptsDialog': {
+        'Use the Existing Id': 'मौजूदा आईडी रखें',
+        'Use the New Id': 'नई आईडी इस्तेमाल करें',
+        'People who have the script are offered this version.': 'जिनके पास यह स्क्रिप्ट है, उन्हें यह संस्करण दिया जाएगा।',
+        'Only if this is a different script.': 'केवल तभी, जब यह कोई दूसरी स्क्रिप्ट हो।',
+        'This script already has the package id {0} (version {1}).\n\nWith the id {2}, SASpro takes it for a different script, and people who have it are not offered this version.': 'इस स्क्रिप्ट की पैकेज आईडी पहले से {0} है (संस्करण {1})।\n\nआईडी {2} के साथ SASpro इसे दूसरी स्क्रिप्ट मानेगा, और जिनके पास यह है, उन्हें यह संस्करण नहीं दिया जाएगा।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

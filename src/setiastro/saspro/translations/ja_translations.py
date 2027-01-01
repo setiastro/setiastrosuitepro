@@ -29112,3 +29112,24 @@ _ADDITIONS_2027_01_01_MAX_SHIFT = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_MAX_SHIFT.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: script updates: Skip This Version; Publish Scripts asks about a second package id.
+_ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT = {
+    'ScriptUpdatesDialog': {
+        'Later asks again the next time SASpro starts. Scripts > Script Repositories shows these any time.': '「後で」を選ぶと、次回の SASpro 起動時にもう一度確認します。更新は スクリプト > スクリプトリポジトリ でいつでも確認できます。',
+        'Skip This Version': 'このバージョンをスキップ',
+        'Skip These Versions': 'これらのバージョンをスキップ',
+        'Stops offering the ticked versions at startup. You are still told about newer ones.': 'チェックしたバージョンは起動時に案内されなくなります。より新しいバージョンは引き続き案内されます。',
+    },
+    'PublishScriptsDialog': {
+        'Use the Existing Id': '既存の ID を使う',
+        'Use the New Id': '新しい ID を使う',
+        'People who have the script are offered this version.': 'このスクリプトを持っているユーザーに、このバージョンが案内されます。',
+        'Only if this is a different script.': '別のスクリプトの場合のみ選んでください。',
+        'This script already has the package id {0} (version {1}).\n\nWith the id {2}, SASpro takes it for a different script, and people who have it are not offered this version.': 'このスクリプトにはすでにパッケージ ID {0}(バージョン {1})があります。\n\nID を {2} にすると、SASpro は別のスクリプトとみなし、すでに持っているユーザーにこのバージョンは案内されません。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_SCRIPT_UPDATE_PROMPT.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
