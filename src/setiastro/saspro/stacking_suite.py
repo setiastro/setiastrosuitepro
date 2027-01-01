@@ -13219,35 +13219,40 @@ class StackingSuiteDialog(QDialog):
             "Smaller = tighter convergence, more work per frame. Larger = "
             "stops sooner, less precise.\n\n"
             "Has no effect in Fast mode, which runs a single pass and accepts "
-            "whatever transformation astroalign returns. To let more frames "
-            "pass alignment, raise 'Accept max shift (px)' below instead."
+            "whatever transformation astroalign returns."
         ))
         self._shift_tol_label = QLabel(self.tr("Convergence tolerance (px):"))
         fl_align.addRow(self._shift_tol_label, self.shift_tol_spin)
-
-        def _toggle_tol_enable():
-            # Fast mode (index 0) = single pass, no convergence loop, this
-            # value is literally never consulted. Grey it out so users don't
-            # think bumping it will relax alignment.
-            is_accurate = (self.align_passes_combo.currentIndex() >= 1)
-            self._shift_tol_label.setEnabled(is_accurate)
-            self.shift_tol_spin.setEnabled(is_accurate)
-
-        _toggle_tol_enable()
-        self.align_passes_combo.currentIndexChanged.connect(lambda _: _toggle_tol_enable())
 
         self.accept_shift_spin = QDoubleSpinBox()
         self.accept_shift_spin.setRange(0.0, 50.0)
         self.accept_shift_spin.setDecimals(2)
         self.accept_shift_spin.setSingleStep(0.1)
-        self.accept_shift_spin.setToolTip(self.tr(
-            "Accurate mode only: a frame whose last refinement pass still moved it by more "
-            "than this many pixels is dropped as not aligned. Ignored in Fast mode and for "
-            "comet stacks."))
         self.accept_shift_spin.setValue(
             self.settings.value("stacking/accept_shift_px", 2.0, type=float)
         )
-        fl_align.addRow(self.tr("Accept max shift (px):"), self.accept_shift_spin)
+        self._accept_shift_label = QLabel(self.tr("Reject if still shifting after 3 passes (px):"))
+        fl_align.addRow(self._accept_shift_label, self.accept_shift_spin)
+        _tip(fl_align, self.accept_shift_spin, self.tr(
+            "Accurate (3 passes) only. Each pass corrects what the one before left over, so "
+            "by the last pass a good frame moves by a fraction of a pixel. A frame the last "
+            "pass still moves by more than this never settled on an alignment, and is left "
+            "out of the stack.\n\n"
+            "This does not limit how far apart or how rotated your frames may be: any offset "
+            "or rotation between nights is fine. Raising it only lets badly aligned frames "
+            "in. Default 2. Not used in Fast mode or for comet stacks."))
+
+        def _toggle_tol_enable():
+            # Fast mode (index 0) = single pass: no convergence loop and no
+            # last-pass shift to judge, so neither value is ever consulted.
+            # Grey them out so users don't think bumping them relaxes alignment.
+            is_accurate = (self.align_passes_combo.currentIndex() >= 1)
+            for _w in (self._shift_tol_label, self.shift_tol_spin,
+                       self._accept_shift_label, self.accept_shift_spin):
+                _w.setEnabled(is_accurate)
+
+        _toggle_tol_enable()
+        self.align_passes_combo.currentIndexChanged.connect(lambda _: _toggle_tol_enable())
 
         # Star detection sigma (used by astroalign / your detector)
         self.align_det_sigma = QDoubleSpinBox()
@@ -37234,7 +37239,8 @@ class StackingSuiteDialog(QDialog):
         self.update_status(f"{prefix}Alignment summary: {len(accepted)} succeeded, {n_rejected} rejected.")
         QApplication.processEvents()
         if (not fast_mode) and rejected:
-            self.update_status(f"🚨 Rejected {len(rejected)} frame(s) due to shift > {accept_thresh}px.")
+            self.update_status(f"🚨 Rejected {len(rejected)} frame(s): no alignment found, or the last "
+                f"pass still moved them by more than {accept_thresh:g}px.")
             for rf in rejected:
                 self.update_status(f"  ❌ {os.path.basename(rf)}")
 
@@ -45411,6 +45417,20 @@ class StackingSuiteDialog(QDialog):
                     img_data = _prefetch.get(pixel_path)      # was: load_image(pixel_path)[0-ish]
                     if img_data is None:
                         log(f"⚠️ Failed to read {os.path.basename(pixel_path)} – skipping")
+                        continue
+                if fwd is None and not pixels_are_registered:
+                    # A transform that squashes the frame would pile its pixels
+                    # hundreds deep on one spot and outweigh every good frame
+                    # there. Registration no longer lets one through; frames
+                    # registered before 2027-01 can still carry one.
+                    from setiastro.saspro.star_alignment import transform_problem
+                    _bad = transform_problem(X, img_data.shape[1], img_data.shape[0])
+                    if _bad:
+                        log(f"🚫 Left out of the drizzle: {os.path.basename(orig_file)}. Its stored "
+                            f"alignment is not usable ({_bad}). Register the frames again to get it back.")
+                        # not counted in the file name, NCOMBINE or the dates
+                        file_list = [f for f in file_list
+                                     if os.path.normpath(f) != aligned_file]
                         continue
                 if fwd is not None:
                     _pm = _dzp.model_of(X)

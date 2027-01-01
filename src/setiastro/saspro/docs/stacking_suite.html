@@ -475,8 +475,8 @@ Cards go <b style="color:#ff6b6b">red</b> when nothing is loaded, <b style="colo
 <h3>7.3 Alignment</h3>
 <ul>
   <li><b>Refinement</b> &mdash; Fast (1 pass) or Accurate (3 passes).</li>
-  <li><b>Accept tolerance (px)</b> &mdash; 0.05&ndash;5.0 (default 0.2). Residual the solver must get under for success.</li>
-  <li><b>Accept max shift (px)</b> &mdash; 0&ndash;50 (default 2.0). Reject frames whose residual shift exceeds this after alignment.</li>
+  <li><b>Convergence tolerance (px)</b> &mdash; 0.05&ndash;5.0 (default 0.2). Accurate only. A frame that a pass moved by less than this is finished and skips the remaining passes.</li>
+  <li><b>Reject if still shifting after 3 passes (px)</b> &mdash; 0&ndash;50 (default 2.0). Accurate only. Each pass corrects what the one before left over, so a good frame barely moves in the last one. A frame the last pass still moves by more than this never settled on an alignment and is left out of the stack. It does not limit the offset or rotation between frames or nights, and raising it only lets badly aligned frames in. Not used for comet stacks.</li>
   <li><b>Star detect &sigma;</b> &mdash; 0.5&ndash;50 (default 20). Detection threshold above background.</li>
   <li><b>Auto threshold (fit Max stars on reference)</b> &mdash; tries SEP thresholds 50&rarr;25&rarr;12&rarr;6&rarr;3&sigma; on the reference and picks the lowest that does not exceed Max&nbsp;stars. Prevents oversaturation in dense fields.</li>
   <li><b>Min star area (px)</b> &mdash; connected-pixel floor (default 10). Rejects hot pixels and noise.</li>
@@ -747,7 +747,9 @@ GPU wins: 4 workers, 48.47 frames/s &mdash; 1.60x the best CPU (32 workers, 30.6
 <div class="matheq">x' = \sum_{i+j \leq N} a_{ij}\,x^i\,y^j</div>
     used for wide-field or lens-distorted systems. The first fit comes from the star pairs of the solve. The suite then looks up the reference frame's stars (up to 1,200, spread evenly over the frame) in the full-size frame, measures each one's centre there, and fits the polynomial again on those. The log line <code>[poly] order=3 fit on K of M stars measured on the full frame, rms R px</code> reports it. The second fit is kept only when at least half of the measured stars agree and the rms is 0.75 px or less; otherwise the first fit stands, and when that one is not usable either the frame is registered with a homography and the log says so.</li>
 </ul>
-<p>Accurate mode re-runs the solve 3 times with the previous solution as warm start; shift tolerance and max shift gate acceptance. Rejected frames are logged and skipped.</p>
+<p>Accurate mode re-runs the solve 3 times with the previous solution as warm start; a frame the last pass still moves by more than the <b>Reject if still shifting</b> limit is dropped. Rejected frames are logged and skipped.</p>
+<p>Every model except Affine is solved once more at the end, on a frame the passes have already put in place, so that last solve must come out as a small correction. It is checked: matches have to rest on different reference stars, and an answer that squashes, folds or moves the frame is refused. On a bright nebula with few stars, knots of gas can pass for stars and lead to such an answer. The suite then matches each star with the one at the same place on the reference. If that finds too few stars, an Accurate run keeps the alignment its passes settled on, and a Fast run drops the frame. The log says so with <code>final star match not used</code>.</p>
+<p>There is no limit on rotation between frames. Frames from different nights, or from an alt-az mount, can be turned by any amount. The corners that only some of them cover get fewer frames; <b>Auto-crop output</b> (&sect;6.2) trims them off the master.</p>
 
 <a id="tech-weights"></a>
 <h3>9.6 Frame weighting</h3>

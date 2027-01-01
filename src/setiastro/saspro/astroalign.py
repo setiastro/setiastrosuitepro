@@ -805,6 +805,14 @@ def _match_controlpoints(src_cp, tgt_cp, w, h, pix_tol=PIXEL_TOL,
         sp, tp, L, t, reflect, resid = _rematch_full(
             src_cp, tgt_cp, L, t, tol0=coarse_tol, min_keep=min_final_eff
         )
+        # SASPRO_COLLAPSE_GUARD_V1: the re-match takes the nearest target for
+        # every source point, so an answer that shrinks the whole frame onto
+        # a tight clump of targets (the knots of a bright nebula) matches
+        # everything with a residual near zero. What gives it away is how few
+        # DIFFERENT targets carry it. A real answer has nearly one each.
+        n_diff = len(np.unique(tp, axis=0)) if len(tp) else 0
+        if n_diff < max(3, min_final_eff - 1) or 2 * n_diff <= len(tp):
+            return None
         if len(sp) >= min_final_eff and resid < max(pix_tol * 2.0, 3.0):
             T = _to_skimage_transform(L, t, reflect)
             return (T, sp.astype(np.float32), tp.astype(np.float32),
