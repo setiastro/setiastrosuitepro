@@ -98,7 +98,7 @@ def _run(doc, p, ctx) -> None:
             _run_without_gui(doc, p, ctx)
             return
     from setiastro.saspro.rgbalign import run_rgb_align_headless
-    run_rgb_align_headless(ctx.main, doc, p)
+    run_rgb_align_headless(ctx.main, doc, p, raise_errors=getattr(ctx, "raise_errors", False))
 
 
 SPEC = DECL.bind(core=core, step_name=step_name, run=_run)

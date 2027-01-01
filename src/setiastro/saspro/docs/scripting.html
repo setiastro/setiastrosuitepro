@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { background:#1b1b1b; color:#dcdcdc; font-family:"Segoe UI",sans-serif;
+         font-size:13px; line-height:1.55; margin:18px; }
+  h1 { color:#3dbf9f; font-size:21px; margin:0 0 4px 0; }
+  h2 { color:#3dbf9f; font-size:16px; margin:22px 0 6px 0;
+       border-bottom:1px solid #333; padding-bottom:3px; }
+  h3 { color:#8fd7c6; font-size:14px; margin:14px 0 4px 0; }
+  p, li, td, th { color:#dcdcdc; }
+  b, strong { color:#ffffff; }
+  code { background:#2a2a2a; color:#9fe0cf; padding:1px 4px; border-radius:3px;
+         font-family:Consolas,"DejaVu Sans Mono",monospace; }
+  .eq { background:#141414; border:1px solid #333; border-left:3px solid #3dbf9f;
+        padding:9px 13px; margin:9px 0; color:#e6e6e6;
+        font-family:Consolas,"DejaVu Sans Mono",monospace; font-size:13px;
+        white-space:pre-wrap; }
+  ul { margin:4px 0; } li { margin:3px 0; }
+  table { border-collapse:collapse; margin:8px 0; }
+  th, td { border:1px solid #333; padding:5px 10px; text-align:left; vertical-align:top; }
+  th { background:#262626; color:#3dbf9f; }
+  .sub { color:#9a9a9a; font-size:12px; margin-top:0; }
+  .tip { background:#20302c; border-left:3px solid #3dbf9f; padding:8px 12px;
+         margin:10px 0; color:#cfe8e0; }
+  .warn { background:#302820; border-left:3px solid #d4a037; padding:8px 12px;
+          margin:10px 0; color:#e8d9b8; }
+  .workflow { background:#17202a; border:1px solid #2c4860; border-left:3px solid #4aa0d4;
+              padding:8px 12px; margin:10px 0; color:#cde3f0; }
+  pre { color:#e6e6e6; font-family:Consolas,"DejaVu Sans Mono",monospace; font-size:13px; line-height:1.35; margin:0; }
+  a { color:#5fd0b5; }
+</style>
+</head>
+<body>
+
+<h1>Scripting</h1>
+<p class="sub">Write your own SASpro tools in Python: one-click recipes, batch jobs, your own windows, or a new algorithm. You need no extra software; everything on this page comes with SASpro.</p>
+
+<div class="workflow"><b>Your first script, in two minutes</b><br>
+1. Open <b>Scripts &amp; Workflows &rarr; Scripts &rarr; Script Editor&hellip;</b> and click <b>New</b>. Type a name.<br>
+2. Replace what is there with the script in <a href="#first">chapter 1</a>.<br>
+3. Open an image and click <b>Run</b>. Ctrl+Z undoes it.<br>
+Your script is now in the Scripts menu, and stays there.
+</div>
+
+<h3>The five scripting pages</h3>
+<table>
+<tr><th>Page</th><th>What it holds</th></tr>
+<tr><td><b>Scripting</b> (this page)</td><td>The guide, in chapters. Read 1 to 7 once and you can write most scripts.</td></tr>
+<tr><td><a href="scripting_cookbook.html">Script Cookbook</a></td><td>14 complete scripts to copy and change: batch a folder, live preview, star measuring, aligning, background work and more.</td></tr>
+<tr><td><a href="scripting_api.html">Script API Reference</a></td><td>Every function of <code>ctx</code> and of the image documents, with what each returns.</td></tr>
+<tr><td><a href="script_publishing.html">Publishing Scripts</a></td><td>How to share a script so that others can install it and get your updates.</td></tr>
+<tr><td><a href="script_repositories.html">Script Repositories</a></td><td>How to install scripts that other people share.</td></tr>
+</table>
+<p>The settings of every SASpro tool a script can run are in <b>Command Help</b>, a button in the Script Editor. The wiki has them on one page too: <a href="https://github.com/setiastro/setiastrosuitepro/wiki/Scripting:-Command-Reference">Command Reference</a>.</p>
+
+<h3>Chapters</h3>
+<table>
+<tr><td valign="top">
+<a href="#first">1. Your first script</a><br>
+<a href="#where">2. Where scripts live</a><br>
+<a href="#editor">3. The Script Editor</a><br>
+<a href="#anatomy">4. What a script is made of</a><br>
+<a href="#pixels">5. Images are NumPy arrays</a><br>
+<a href="#which">6. Choosing which image to work on</a><br>
+<a href="#tools">7. Running SASpro's own tools</a><br>
+<a href="#masks">8. Masks</a><br>
+<a href="#files">9. Files, headers and plate solutions</a></td><td valign="top">
+<a href="#windows">10. Your own windows</a><br>
+<a href="#long">11. Long jobs</a><br>
+<a href="#libraries">12. Python libraries you can import</a><br>
+<a href="#inside">13. Using SASpro's own code</a><br>
+<a href="#run">14. Ways to run a script</a><br>
+<a href="#share">15. Sharing a script</a><br>
+<a href="#trouble">16. When something goes wrong</a><br>
+<a href="#ai">17. Writing scripts with an AI assistant</a><br>
+<a href="#safety">18. Compatibility and safety</a></td></tr>
+</table>
+
+<h2 id="first">1. Your first script</h2>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">SCRIPT_NAME = "Brighten"
+SCRIPT_GROUP = "My Scripts"
+
+import numpy as np
+
+def run(ctx):
+    img = ctx.get_image()                    # the image you are looking at
+    if img is None:
+        ctx.log("Open an image first.")
+        return
+    out = np.clip(img, 0, 1) ** 0.8          # your maths
+    ctx.set_image(out, step_name="Brighten") # one step in the Undo history</pre></td></tr></table>
+<p>That is the whole idea. SASpro calls <code>run</code> and hands it <code>ctx</code>, the <b>script context</b>, which is your way into SASpro. You take the image, do something with it, and hand it back.</p>
+<p>A script can also let SASpro's own tools do the work:</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">SCRIPT_NAME = "Clean and Stretch"
+SCRIPT_GROUP = "My Scripts"
+
+def run(ctx):
+    ctx.run_command("abe", {"degree": 2})
+    ctx.run_command("remove_green", {"amount": 0.8})
+    ctx.run_command("stat_stretch", {"target_median": 0.25})</pre></td></tr></table>
+<p>Both are complete. Paste either one into the Script Editor and run it.</p>
+
+<h2 id="where">2. Where scripts live</h2>
+<p>A script is a Python file (<code>.py</code>) in your scripts folder. <b>Scripts &rarr; Open Scripts Folder&hellip;</b> shows it:</p>
+<table>
+<tr><th>System</th><th>Folder</th></tr>
+<tr><td>Windows</td><td><code>%LOCALAPPDATA%\SASpro\scripts</code></td></tr>
+<tr><td>macOS</td><td><code>~/Library/Application Support/SASpro/scripts</code></td></tr>
+<tr><td>Linux</td><td><code>~/.local/share/SASpro/scripts</code>, or <code>$XDG_DATA_HOME/SASpro/scripts</code></td></tr>
+</table>
+<h3>Getting a script in there</h3>
+<ul>
+<li><b>Someone sent you a file:</b> drop the <code>.py</code> on SASpro, or use <b>Scripts &rarr; Add Script&hellip;</b></li>
+<li><b>Someone gave you a repository address:</b> use <b>Scripts &rarr; Script Repositories&hellip;</b> It also keeps those scripts up to date.</li>
+<li><b>You are writing one:</b> click <b>New</b> in the Script Editor, or save a file into the folder with any editor you like.</li>
+</ul>
+<p>SASpro watches the folder. A script you add, change or delete there shows up in the menu about a second later; <b>Reload Scripts</b> does it at once.</p>
+<h3>Folders and names</h3>
+<ul>
+<li>Scripts in subfolders are found too. The subfolder's name becomes the submenu, unless the script sets its own <code>SCRIPT_GROUP</code>.</li>
+<li>Files that start with <code>_</code> or <code>.</code> are left out of the menu. Use that for helper files: <code>_helpers.py</code>.</li>
+<li>Scripts you install from a repository live in <code>SASpro/script_packages</code>, apart from your own. An update replaces them, so copy one into your scripts folder before you change it.</li>
+</ul>
+<p>New to this? <b>Scripts &rarr; Create Sample Scripts&hellip;</b> puts three working examples into your folder.</p>
+
+<h2 id="editor">3. The Script Editor</h2>
+<p>Open it with <b>Scripts &rarr; Script Editor&hellip;</b> Your scripts are on the left; double-click one to open it.</p>
+<table>
+<tr><th>Button</th><th>What it does</th></tr>
+<tr><td><b>Run</b></td><td>Saves the script, checks it for typing mistakes, and runs it on the active image. If a Preview tab is active, it runs on that preview.</td></tr>
+<tr><td><b>Run on Base</b></td><td>The same, but always on the full image, even when a Preview tab is active.</td></tr>
+<tr><td><b>Find</b>, <b>Replace</b></td><td>Ctrl+F and Ctrl+H. F3 and Shift+F3 step through the matches.</td></tr>
+<tr><td><b>Command Help</b></td><td>Every tool a script can run, with its settings and examples. <b>Insert First Example</b> puts one at your cursor.</td></tr>
+<tr><td><b>Reload Scripts</b></td><td>Reads the scripts folder again.</td></tr>
+</table>
+<h3>Where messages go</h3>
+<ul>
+<li><code>ctx.log("text")</code> writes to SASpro's log panel, marked <code>[Script]</code>. Use this in finished scripts: it works however the script was started.</li>
+<li><code>print("text")</code> appears in the editor's Output panel once the script has finished.</li>
+<li>If the script fails, a message says why, and <b>Open in Script Editor</b> jumps to the line. The full error text is in the log.</li>
+</ul>
+<p>You can use another editor, such as VS Code, just as well. Save into the scripts folder and run from the menu: SASpro picks up your latest version.</p>
+
+<h2 id="anatomy">4. What a script is made of</h2>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">SCRIPT_NAME = "My Tool"              # the name in the menu
+SCRIPT_GROUP = "My Scripts"          # the submenu it goes in
+SCRIPT_SHORTCUT = "Ctrl+Alt+M"       # optional
+
+import numpy as np
+
+def helper(img):
+    return img * 0.5
+
+def run(ctx):                        # SASpro calls this
+    img = ctx.get_image()
+    if img is not None:
+        ctx.set_image(helper(img), step_name="My Tool")</pre></td></tr></table>
+<table>
+<tr><th>Name</th><th>Needed?</th><th>What it is for</th></tr>
+<tr><td><code>run(ctx)</code></td><td><b>Yes</b></td><td>The function SASpro calls. <code>main(ctx)</code> works too. A file with neither is not listed.</td></tr>
+<tr><td><code>SCRIPT_NAME</code></td><td>No</td><td>The name in the menu. Without it, the file name is used.</td></tr>
+<tr><td><code>SCRIPT_GROUP</code></td><td>No</td><td>The submenu. Without it, the subfolder's name is used.</td></tr>
+<tr><td><code>SCRIPT_SHORTCUT</code></td><td>No</td><td>A default keyboard shortcut. Pick one that SASpro does not use already; <b>Help &rarr; Keyboard Shortcut Cheat Sheet</b> lists them.</td></tr>
+<tr><td><code>SCRIPT_ID</code></td><td>No</td><td>A fixed name for the script. Set it if you may rename the file later: shortcuts, pinned icons and bundles find the script by it.</td></tr>
+<tr><td><code>SCRIPT_VERSION</code>, <code>SCRIPT_AUTHOR</code></td><td>No</td><td>Filled in for you when you publish the script.</td></tr>
+</table>
+<div class="warn"><b>Everything outside a function runs when SASpro starts</b>, because SASpro has to read the file to find its name. Keep that part to names, imports and functions. Never open a window or a file there, and import anything slow inside <code>run</code>.</div>
+<h3>Scripts with more than one file</h3>
+<p>Put them in a subfolder of your scripts folder and import with a dot:</p>
+<div class="eq">scripts
+└── star_tools
+    ├── measure_stars.py       has run(ctx), shows in the menu
+    ├── compare_stars.py       has run(ctx), shows in the menu
+    └── _shared.py             used by both, not in the menu</div>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">from ._shared import find_stars           # in measure_stars.py</pre></td></tr></table>
+<p>The dot only works in a subfolder, not for files directly in the scripts folder. For a file of your own beside the script (a table, a picture), use its path:</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">from pathlib import Path
+HERE = Path(__file__).parent
+table = HERE / "catalog.csv"</pre></td></tr></table>
+
+<h2 id="pixels">5. Images are NumPy arrays</h2>
+<p><code>ctx.get_image()</code> gives you a plain NumPy array. There is nothing special about it, so anything you find about NumPy, SciPy or OpenCV online applies.</p>
+<table>
+<tr><th></th><th></th></tr>
+<tr><td><b>Shape</b></td><td><code>(height, width)</code> for mono, <code>(height, width, 3)</code> for colour, in the order red, green, blue.</td></tr>
+<tr><td><b>Numbers</b></td><td>32-bit float. Black is 0 and white is 1. Values above 1 are possible, in a file made by other software for example, so do not count on the limit.</td></tr>
+<tr><td><b>Direction</b></td><td><code>img[0, 0]</code> is the top left pixel. The row comes first: <code>img[y, x]</code>.</td></tr>
+<tr><td><b>Exactly 0</b></td><td>Means <b>no data</b>, such as the empty border after stacking or aligning. Leave those pixels at 0 and keep them out of your statistics.</td></tr>
+</table>
+<h3>Three rules</h3>
+<p><b>1. Never change the array you were given.</b> It is the open image itself, not a copy. Make a new array and hand that back. Otherwise Undo cannot bring the old one back.</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">def run(ctx):
+    img = ctx.get_image()
+    if img is None:
+        return
+    # wrong:  img *= 0.9        changes the open image behind SASpro's back
+    out = img * 0.9           # right: a new array
+    # or:     out = img.copy(), then change out as you like
+    ctx.set_image(out, step_name="Dim")</pre></td></tr></table>
+<p><b>2. <code>set_image</code> takes your numbers as they are.</b> It converts to 32-bit float and nothing else. It does not clip, and it does not rescale: an array with values from 0 to 65535 stays that way and shows as white. Bring your result to 0&ndash;1 yourself.</p>
+<p><b>3. Expect both mono and colour.</b></p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">import numpy as np
+
+def per_channel(img, func):
+    """Run func on a mono image, or on each channel of a colour image."""
+    if img.ndim == 2:
+        return func(img)
+    return np.dstack([func(img[..., c]) for c in range(img.shape[2])])
+
+def statistics(channel):
+    """Median and noise, without the empty pixels."""
+    v = channel[np.isfinite(channel) &amp; (channel != 0)]
+    med = np.median(v)
+    return med, 1.4826 * np.median(np.abs(v - med))
+
+def run(ctx):
+    img = ctx.get_image()
+    if img is None:
+        return
+    gray = img if img.ndim == 2 else img.mean(axis=2)
+    med, noise = statistics(gray)
+    ctx.log(f"median {med:.5f}, noise {noise:.5f}")
+    ctx.set_image(per_channel(img, lambda ch: np.clip(ch - ch[ch != 0].min(), 0, None)),
+                  step_name="Subtract Minimum")</pre></td></tr></table>
+<p>Your result may have another size, or turn colour into mono. <code>set_image</code> accepts both.</p>
+
+<h2 id="which">6. Choosing which image to work on</h2>
+<p>A window on the workspace is a <b>view</b>. What it shows is a <b>document</b>: the pixels, their header and their Undo history. One document can have several views.</p>
+<table>
+<tr><th>You want</th><th>Use</th></tr>
+<tr><td>The image the user is looking at</td><td><code>ctx.get_image()</code> and <code>ctx.set_image(out)</code></td></tr>
+<tr><td>The same, but never just a Preview tab</td><td><code>doc = ctx.base_document()</code>, then <code>doc.image</code> and <code>doc.apply_edit(out, step_name="&hellip;")</code></td></tr>
+<tr><td>A certain open image</td><td><code>ctx.get_document("M31")</code>, by document name, window title or <code>uid</code></td></tr>
+<tr><td>All open images</td><td><code>ctx.list_image_views()</code>, a list of (window title, document)</td></tr>
+<tr><td>A new window for your result</td><td><code>ctx.open_new_document(out, name="Result")</code></td></tr>
+</table>
+<h3>Preview tabs</h3>
+<p>If the user has drawn a Preview and its tab is active, <code>ctx.get_image()</code> gives you only that part, and <code>ctx.set_image()</code> changes only the preview. That is handy for trying a slow script on a small area first. Use <code>ctx.base_document()</code> when a script needs the whole image, for example to count stars or read the header.</p>
+<h3>Hold on to the document</h3>
+<p>The user can click another window while your script is busy or has a window open. Take the document once, at the start, and use that from then on:</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">def run(ctx):
+    doc = ctx.base_document()
+    if doc is None or doc.image is None:
+        ctx.log("Open an image first.")
+        return
+    ctx.run_command("abe", {"degree": 2}, target_doc=doc)     # always this image
+    doc.apply_edit(doc.image * 0.95, step_name="Dim")         # and this one</pre></td></tr></table>
+<p>The same goes for images you open yourself: keep what <code>open_new_document</code> returns. The new window comes to the front a moment later, so a command sent "to the active image" right after it may still hit the old one.</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">import numpy as np
+
+def run(ctx):
+    img = ctx.get_image()
+    if img is None or img.ndim != 3:
+        ctx.log("Open a colour image first.")
+        return
+    lum = ctx.open_new_document(img.mean(axis=2), name="Luminance")
+    ctx.run_command("stat_stretch", {"target_median": 0.2}, target_doc=lum)</pre></td></tr></table>
+
+<h2 id="tools">7. Running SASpro's own tools</h2>
+<p><code>ctx.run_command(name, settings)</code> runs a tool without opening its window. The tool honours the active mask, adds its own Undo step, and is finished when the line returns.</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">def run(ctx):
+    ctx.run_command("background_neutral", {"mode": "auto"})
+    ctx.run_command("ghs", {"alpha": 1.5, "beta": 1.0})
+    ctx.run_command("curves", {"mode": "K (Brightness)",
+                               "points_norm": [[0, 0], [0.25, 0.20], [0.75, 0.82], [1, 1]]})</pre></td></tr></table>
+<p>Settings you leave out keep the tool's defaults. <b>Command Help</b> in the Script Editor lists every tool with its settings, their limits and examples. Its search box also finds settings by name.</p>
+<table>
+<tr><th>Add this</th><th>And the tool</th></tr>
+<tr><td><code>target_doc=doc</code></td><td>works on that document, whichever one is active</td></tr>
+<tr><td><code>on_base=True</code></td><td>works on the full image, even if a Preview tab is active</td></tr>
+<tr><td><code>open_ui=True</code></td><td>opens its window, so the user can set it by hand. Flips, 90&deg; turns, Invert, Function Bundles, Aberration AI and the SyQon tools have none to open.</td></tr>
+</table>
+<h3>The tools by what they do</h3>
+<table>
+<tr><th>Job</th><th>Names for run_command</th></tr>
+<tr><td>Background</td><td><code>abe</code>, <code>background_neutral</code>, <code>graxpert</code>, <code>srgc</code>, <code>pedestal</code></td></tr>
+<tr><td>Colour</td><td><code>white_balance</code>, <code>remove_green</code>, <code>sfcc</code> (SPCC), <code>sssc</code>, <code>linear_fit</code>, <code>satchroma</code> (Saturation / Chroma), <code>rgb_align</code></td></tr>
+<tr><td>Stretch</td><td><code>stat_stretch</code>, <code>ghs</code>, <code>star_stretch</code>, <code>curves</code>, <code>levels</code> (Histogram Transform)</td></tr>
+<tr><td>Contrast</td><td><code>clahe</code>, <code>texture_clarity</code>, <code>wavescale_hdr</code>, <code>wavescale_dark_enhance</code></td></tr>
+<tr><td>Sharpen and denoise</td><td><code>cosmic_clarity</code>, <code>syqon_prism</code>, <code>aberration_ai</code>, <code>convo</code></td></tr>
+<tr><td>Stars</td><td><code>remove_stars</code>, <code>syqon_starless</code>, <code>halo_b_gon</code>, <code>plate_solve</code></td></tr>
+<tr><td>Channels</td><td><code>extract_luminance</code> (the image becomes its luminance), <code>recombine_luminance</code>, <code>nbextract</code>, <code>debayer</code></td></tr>
+<tr><td>Geometry</td><td><code>geom_rescale</code>, <code>geom_rotate_clockwise</code>, <code>geom_rotate_counterclockwise</code>, <code>geom_rotate_180</code>, <code>geom_flip_horizontal</code>, <code>geom_flip_vertical</code>, <code>geom_invert</code></td></tr>
+<tr><td>Other</td><td><code>morphology</code>, <code>banding_blaster</code>, <code>export_fits</code>, <code>function_bundle</code></td></tr>
+</table>
+<h3>Function Bundles</h3>
+<p>A Function Bundle is a list of steps that run one after the other. You can write the steps in the script itself. Three tools have no name for <code>run_command</code> and work only as such a step:</p>
+<table>
+<tr><th>Step</th><th>What it does</th><th>Settings</th></tr>
+<tr><td><code>pixel_math</code></td><td>a PixelMath expression</td><td><code>mode</code> "single" with <code>expr</code>, or "rgb" with <code>expr_r</code>, <code>expr_g</code>, <code>expr_b</code></td></tr>
+<tr><td><code>geom_rotate_any</code></td><td>turn by any angle</td><td><code>angle_deg</code></td></tr>
+<tr><td><code>geom_resize_canvas</code></td><td>change the canvas size</td><td><code>width</code>, <code>height</code></td></tr>
+</table>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">def run(ctx):
+    ctx.run_command("function_bundle", {"steps": [
+        {"command_id": "geom_rotate_any", "preset": {"angle_deg": 12.5}},
+        {"command_id": "clahe", "preset": {"clip_limit": 2.0, "blend": 0.5}},
+    ]})</pre></td></tr></table>
+<p>To run a bundle you saved in the Function Bundles window, use its name:</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">def run(ctx):
+    ctx.run_command("function_bundle", {"bundle_name": "My Recipe"})
+    # on every open image: {"bundle_name": "My Recipe", "targets": "all_open"}</pre></td></tr></table>
+<h3>When a tool cannot run</h3>
+<p><code>run_command</code> raises an error for a name it does not know, a setting outside its limits, and when no image is open. Catch it if the script should carry on:</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">def run(ctx):
+    try:
+        ctx.run_command("stat_stretch", {"target_median": 0.25})
+    except Exception as e:
+        ctx.log(f"Stretch skipped: {e}")</pre></td></tr></table>
+<div class="warn"><b>Two things to watch</b><br>
+&bull; A setting whose name is spelled wrong does not stop the tool. It runs without that setting, and SASpro's log says so: <i>stat_stretch: 'target_medain' is not one of its settings. Did you mean 'target_median'?</i><br>
+&bull; Some tools, and all Function Bundle steps, report a problem in a message or in the log instead of raising an error. If the next step depends on it, check the result yourself.</div>
+<div class="tip"><b>New in SASpro 2.3.10</b><br>
+<code>clahe</code>, <code>levels</code>, <code>pedestal</code>, <code>rgb_align</code>, <code>satchroma</code> and <code>texture_clarity</code> have their own names for <code>run_command</code>, the log names misspelled settings, and <code>open_ui=True</code> works for every tool with a window. If you share a script with people on older versions, run those six as Function Bundle steps. That works in both.</div>
+<p>Cosmic Clarity, Remove Stars, GraXpert and the SyQon tools need their models or programs installed, as they do from the menu, and the script waits until they are done.</p>
+
+<h2 id="masks">8. Masks</h2>
+<p>Tools you run with <code>run_command</code> honour the active mask by themselves. Your own maths does not: <code>ctx.set_image()</code> writes every pixel you give it. Blend it yourself:</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">from setiastro.saspro.ops.apply_result import active_mask_array, blend_with_mask_array
+
+def run(ctx):
+    doc = ctx.base_document()
+    if doc is None or doc.image is None:
+        return
+    out = doc.image * 0.7                                  # your edit
+    mask = active_mask_array(doc)                          # None when there is no mask
+    if mask is not None:
+        out = blend_with_mask_array(doc.image, out, mask)  # 1 = edited, 0 = protected
+    doc.apply_edit(out, step_name="Darken")</pre></td></tr></table>
+<p>A script can make a mask too. It is an array of the image's height and width, from 0 (protected) to 1 (edited):</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">import numpy as np
+
+def run(ctx):
+    doc = ctx.base_document()
+    if doc is None or doc.image is None:
+        return
+    gray = doc.image if doc.image.ndim == 2 else doc.image.mean(axis=2)
+    mask = np.clip((gray - 0.1) / 0.4, 0, 1).astype(np.float32)
+    doc.add_mask(mask, "Bright parts")                     # also makes it the active mask
+    doc.changed.emit()                                     # show it
+    ctx.run_command("curves", {"shape": "s_mild", "amount": 0.5}, target_doc=doc)</pre></td></tr></table>
+
+<h2 id="files">9. Files, headers and plate solutions</h2>
+<p>There are two ways to work with files.</p>
+<table>
+<tr><th></th><th>Open it in SASpro</th><th>Only read and write</th></tr>
+<tr><td><b>Open</b></td><td><code>doc = ctx.main_window().doc_manager.open_path(path)</code></td><td><code>img, header, depth, mono = ctx.load_image(path)</code></td></tr>
+<tr><td><b>Save</b></td><td><code>ctx.save_document(path, doc)</code></td><td><code>ctx.save_image(img, path, original_header=header)</code></td></tr>
+<tr><td><b>Use it when</b></td><td>you want to run SASpro's tools on it, or the user should see it</td><td>you only need the pixels, for example for hundreds of files</td></tr>
+<tr><td><b>If the file is missing or damaged</b></td><td>an error is raised</td><td>all four are <code>None</code>, so check <code>img</code></td></tr>
+</table>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">from pathlib import Path
+
+def run(ctx):
+    src = Path.home() / "Pictures" / "M31.fits"
+    img, header, depth, mono = ctx.load_image(str(src))
+    if img is None:
+        ctx.log(f"Could not read {src}")
+        return
+    ctx.save_image(img * 0.9, str(src.with_name("M31_dim.fits")), original_header=header)</pre></td></tr></table>
+<ul>
+<li>The file's ending decides the format: FITS, XISF, TIFF, PNG, JPG and the others SASpro can write.</li>
+<li><code>save_image</code> writes 32-bit float FITS. For TIFF it writes 16 bits unless you add <code>bit_depth="32-bit floating point"</code>.</li>
+<li><code>save_document</code> works like File &rarr; Save As: header, plate solution and bit depth go along.</li>
+<li>Write to a new name or folder. Scripts overwrite without asking.</li>
+</ul>
+<h3>The header</h3>
+<p>Everything SASpro knows about a document is in <code>doc.metadata</code>, a dictionary. The FITS header is in there as an Astropy <code>Header</code>:</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">from astropy.io import fits
+
+def header_of(doc):
+    for key in ("original_header", "fits_header"):       # the order a save uses
+        if isinstance(doc.metadata.get(key), fits.Header):
+            return doc.metadata[key]
+    return None
+
+def run(ctx):
+    doc = ctx.base_document()
+    header = header_of(doc) if doc is not None else None
+    if header is None:
+        ctx.log("This image has no header.")
+        return
+    ctx.log(f"{header.get('OBJECT', '?')}, {header.get('EXPTIME', '?')} s")
+    header["OBSERVER"] = ("My Name", "Who took it")
+    doc.changed.emit()                                   # SASpro refreshes what it shows</pre></td></tr></table>
+<h3>The plate solution</h3>
+<p>For a solved image, this gives an Astropy <code>WCS</code> that turns pixels into sky positions and back:</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">from setiastro.saspro.finder_chart import get_doc_wcs_from_metadata
+
+def run(ctx):
+    doc = ctx.base_document()
+    wcs = get_doc_wcs_from_metadata(doc.metadata) if doc is not None else None
+    if wcs is None:
+        ctx.log("Solve the image first, or run the plate_solve command.")
+        return
+    sky = wcs.pixel_to_world(100, 50)                    # x first, then y
+    ctx.log(sky.icrs.to_string("hmsdms"))</pre></td></tr></table>
+<p>If you crop, flip, rotate or rescale with NumPy, the plate solution no longer fits. Use the <code>geom_</code> commands for that: they correct it.</p>
+
+<h2 id="windows">10. Your own windows</h2>
+<p>SASpro is built with PyQt6, and scripts can use all of it. For one question, a ready-made dialog is enough:</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">from PyQt6.QtWidgets import QFileDialog, QInputDialog, QMessageBox
+
+def run(ctx):
+    mw = ctx.main_window()              # the parent of every window you open
+    amount, ok = QInputDialog.getDouble(mw, "My Tool", "Amount:", 0.5, 0.0, 1.0, 2)
+    if not ok:
+        return
+    folder = QFileDialog.getExistingDirectory(mw, "Choose a folder")
+    if not folder:
+        return
+    QMessageBox.information(mw, "My Tool", f"Amount {amount}, folder {folder}")</pre></td></tr></table>
+<p>For more than that, make a <code>QDialog</code>:</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">from PyQt6.QtCore import QSettings
+from PyQt6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
+                             QFormLayout)
+
+class Options(QDialog):
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.setWindowTitle("Darken")
+        s = QSettings()
+        self.amount = QDoubleSpinBox(minimum=0.0, maximum=1.0, singleStep=0.05)
+        self.amount.setValue(float(s.value("scripts/darken/amount", 0.3)))
+        self.new_window = QCheckBox("Put the result in a new window")
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
+                                   | QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        form = QFormLayout(self)
+        form.addRow("Amount:", self.amount)
+        form.addRow(self.new_window)
+        form.addRow(buttons)
+
+def run(ctx):
+    img = ctx.get_image()
+    if img is None:
+        ctx.log("Open an image first.")
+        return
+    dlg = Options(ctx.main_window())
+    if dlg.exec() != QDialog.DialogCode.Accepted:
+        return                                           # cancelled
+    amount = dlg.amount.value()
+    QSettings().setValue("scripts/darken/amount", amount)    # remembered for next time
+    out = img * (1 - amount)
+    if dlg.new_window.isChecked():
+        ctx.open_new_document(out, name="Darkened")
+    else:
+        ctx.set_image(out, step_name="Darken")</pre></td></tr></table>
+<ul>
+<li><b><code>exec()</code> or <code>show()</code>:</b> <code>exec()</code> waits for the answer and blocks the rest of SASpro. For a window that stays open beside the image, use <code>show()</code>, give it the main window as parent, and set <code>WA_DeleteOnClose</code>. The <a href="scripting_cookbook.html#live">live preview</a> script does that.</li>
+<li><b>Follow the image the user clicks:</b> connect to <code>ctx.main_window().currentDocumentChanged</code>, and disconnect when your window closes.</li>
+<li><b>Remember settings:</b> use <code>QSettings()</code> with names that start with <code>scripts/</code> and your script's name, so that they never collide with SASpro's.</li>
+<li><b>Never call <code>app.quit()</code> or make a second <code>QApplication</code>.</b> Your script runs inside SASpro's.</li>
+<li><b>Charts:</b> use Matplotlib's <code>Figure</code> and <code>FigureCanvasQTAgg</code> in your own window, as <a href="scripting_cookbook.html#stars">this script</a> does. Avoid <code>pyplot</code>: it brings its own windows, which do not get along with SASpro's.</li>
+</ul>
+
+<h2 id="long">11. Long jobs</h2>
+<p>A script runs on the same thread as SASpro's windows. While it computes, SASpro does not react. For a second or two that is fine. For longer jobs you have two choices.</p>
+<p><b>Simple: a progress bar.</b> Good for a list of files or images. Let SASpro breathe between two items:</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QApplication, QProgressDialog
+
+def run(ctx):
+    views = ctx.list_image_views()
+    bar = QProgressDialog("Working ...", "Cancel", 0, len(views), ctx.main_window())
+    bar.setWindowModality(Qt.WindowModality.WindowModal)     # no clicks elsewhere meanwhile
+    bar.setMinimumDuration(0)
+    for i, (title, doc) in enumerate(views):
+        bar.setValue(i)
+        bar.setLabelText(title)
+        QApplication.processEvents()                         # redraw, and notice Cancel
+        if bar.wasCanceled():
+            break
+        ctx.run_command("remove_green", {"amount": 0.5}, target_doc=doc)
+    bar.setValue(len(views))</pre></td></tr></table>
+<p><b>Better for one long calculation: a worker thread.</b> SASpro stays usable while it runs. The Cookbook has a <a href="scripting_cookbook.html#worker">complete one to copy</a>. Its rules:</p>
+<ul>
+<li>In the worker, only calculate. Everything that touches SASpro or a window (<code>ctx</code>, <code>doc.apply_edit</code>, <code>run_command</code>, message boxes) belongs on the main thread. Send the result back with a signal.</li>
+<li>Give the <code>QThread</code> no parent, and start it with <code>start_owned_thread</code> from <code>setiastro.saspro.thread_keeper</code>. That keeps it alive until it is done. A thread that Python throws away while it runs takes SASpro down with it.</li>
+<li>Check <code>isInterruptionRequested()</code> now and then, so that Cancel works.</li>
+</ul>
+<h3>Making it fast</h3>
+<ul>
+<li>Work on whole arrays, not pixel by pixel in a Python loop.</li>
+<li>For loops you cannot avoid, put Numba's <code>@njit</code> on the function. The first run is slower, because it gets compiled.</li>
+<li>OpenCV (<code>cv2</code>) is usually the fastest choice for blurring, resizing and filtering 32-bit images.</li>
+<li>For the graphics card, see the <a href="scripting_cookbook.html#gpu">GPU script</a>.</li>
+</ul>
+
+<h2 id="libraries">12. Python libraries you can import</h2>
+<p>SASpro brings its own Python. These libraries are part of it, and a script can import them on every computer that runs SASpro:</p>
+<table>
+<tr><th>For</th><th>import</th></tr>
+<tr><td>Numbers and arrays</td><td><code>numpy</code>, <code>scipy</code>, <code>numba</code>, <code>pandas</code>, <code>sympy</code></td></tr>
+<tr><td>Images</td><td><code>cv2</code> (OpenCV), <code>skimage</code> (scikit-image), <code>PIL</code> (Pillow), <code>pywt</code> (wavelets), <code>imageio</code>, <code>tifffile</code>, <code>imagecodecs</code></td></tr>
+<tr><td>Camera raw and EXIF</td><td><code>rawpy</code>, <code>exifread</code></td></tr>
+<tr><td>Astronomy</td><td><code>astropy</code>, <code>photutils</code>, <code>sep</code> (star detection), <code>reproject</code>, <code>astroquery</code>, <code>lightkurve</code>, <code>skyfield</code>, <code>jplephem</code>, <code>gaiaxpy</code>, <code>astropy_healpix</code>, <code>asdf</code></td></tr>
+<tr><td>Machine learning</td><td><code>sklearn</code> (scikit-learn), <code>onnx</code>, <code>onnxruntime</code></td></tr>
+<tr><td>Charts</td><td><code>matplotlib</code>, <code>plotly</code>, <code>pyqtgraph</code></td></tr>
+<tr><td>Windows</td><td><code>PyQt6</code></td></tr>
+<tr><td>Web</td><td><code>requests</code>, <code>bs4</code> (Beautiful Soup)</td></tr>
+<tr><td>Files and system</td><td><code>lz4</code>, <code>zstandard</code>, <code>yaml</code>, <code>psd_tools</code> (Photoshop files), <code>pypdfium2</code> (PDF), <code>psutil</code>, <code>pytz</code>, <code>tzlocal</code></td></tr>
+</table>
+<p>All of Python's standard library is there too.</p>
+<h3>Three that work differently</h3>
+<table>
+<tr><th>Library</th><th>In SASpro</th></tr>
+<tr><td>astroalign</td><td>SASpro has its own version, rewritten for speed. There is no separate astroalign package, so <code>import astroalign</code> fails. Write <code>from setiastro.saspro import astroalign</code>. It has <code>find_transform</code>, <code>apply_transform</code>, <code>register</code>, <code>estimate_transform</code> and <code>matrix_transform</code>; the <a href="scripting_cookbook.html#align">aligning script</a> uses it.</td></tr>
+<tr><td>PyTorch</td><td>Not built in: the user installs it with <b>Settings &rarr; Preferences &rarr; Install/Repair Hardware Acceleration&hellip;</b> Get it with <code>from setiastro.saspro.runtime_torch import import_torch, best_device</code>. Calling <code>import_torch()</code> raises an error if it is not installed, so have a CPU path ready.</td></tr>
+<tr><td>xisf</td><td>You rarely need it, since <code>ctx.load_image</code> reads XISF. SASpro's copy is <code>from setiastro.saspro.legacy.xisf import XISF</code>.</td></tr>
+</table>
+<p><b>A library that is not listed</b> cannot be added with <code>pip</code> to the installed SASpro app. If it is pure Python, you can put its folder inside your script's own subfolder and import it with a dot. Test for a library you are not sure about:</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">def run(ctx):
+    try:
+        import h5py
+    except ImportError:
+        ctx.log("This script needs h5py, which this SASpro does not have.")
+        return
+    ctx.log(f"h5py {h5py.__version__}")</pre></td></tr></table>
+
+<h2 id="inside">13. Using SASpro's own code</h2>
+<p>A script can import anything from SASpro itself. These pieces are useful and have been stable:</p>
+<table>
+<tr><th>Import</th><th>What it gives you</th></tr>
+<tr><td><code>from setiastro.saspro import astroalign</code></td><td>Aligning two star fields</td></tr>
+<tr><td><code>from setiastro.saspro.ops.apply_result import active_mask_array, blend_with_mask_array</code></td><td>The active mask, and blending with it</td></tr>
+<tr><td><code>from setiastro.saspro.finder_chart import get_doc_wcs_from_metadata</code></td><td>The plate solution of a document</td></tr>
+<tr><td><code>from setiastro.saspro.thread_keeper import start_owned_thread</code></td><td>Starting a worker thread safely</td></tr>
+<tr><td><code>from setiastro.saspro.runtime_torch import import_torch, best_device, np_to_torch, torch_to_np</code></td><td>PyTorch on the graphics card, see the <a href="scripting_api.html#gpu">API Reference</a></td></tr>
+<tr><td><code>ctx.main_window().doc_manager</code></td><td>Opening files and making tables, see the <a href="scripting_api.html#docmanager">API Reference</a></td></tr>
+</table>
+<p>SASpro is open source, so you can read how any tool works: <code>github.com/setiastro/setiastrosuitepro</code>, in <code>src/setiastro/saspro</code>. Only <code>ctx</code> and the pieces above are meant to stay the same. Anything else may change from one version to the next, so prefer <code>run_command</code> where it does the job.</p>
+
+<h2 id="run">14. Ways to run a script</h2>
+<table>
+<tr><th>How</th><th>Good for</th></tr>
+<tr><td><b>Scripts menu</b></td><td>Every script is there, in its group.</td></tr>
+<tr><td><b>Keyboard shortcut</b></td><td>Set <code>SCRIPT_SHORTCUT</code> in the script (<a href="#anatomy">chapter 4</a>).</td></tr>
+<tr><td><b>Icon on the canvas</b></td><td><b>Scripts &rarr; Pin Script to Canvas</b> puts an icon on the workspace. Double-click it to run the script, or drag it onto an image to run it on that one.</td></tr>
+<tr><td><b>Function Bundle</b></td><td>Drag a script's icon into a bundle to make it a step between other tools.</td></tr>
+<tr><td><b>Workflow Assistant</b></td><td>Your scripts are in its tool list, so a script can be a step of a workflow.</td></tr>
+<tr><td><b>From another program</b></td><td>With SASpro open: <code>setiastrosuitepro --run-script my_script.py</code>. It waits for the script and passes its messages and errors back. See the <a href="https://github.com/setiastro/setiastrosuitepro/wiki/CLI:-Command-Line-Interface">CLI page</a> of the wiki.</td></tr>
+</table>
+
+<h2 id="share">15. Sharing a script</h2>
+<ul>
+<li><b>Quickest:</b> send the <code>.py</code> file. The other person drops it on SASpro.</li>
+<li><b>With updates:</b> <b>Scripts &rarr; Publish Scripts&hellip;</b> packs it for your own GitHub page. People add your address once and are offered every new version. See <a href="script_publishing.html">Publishing Scripts</a>.</li>
+<li><b>To show it or ask about it:</b> <b>Scripts &rarr; Open Scripts Forum (Discord)&hellip;</b></li>
+</ul>
+<p>Before you share one, try it with no image open, with a mono image and with a colour image, and take out paths that only exist on your computer.</p>
+
+<h2 id="trouble">16. When something goes wrong</h2>
+<table>
+<tr><th>What you see</th><th>What it usually is</th></tr>
+<tr><td>The script is not in the menu</td><td>It has no <code>run(ctx)</code>, its name starts with <code>_</code>, or it failed to load. In the last case the log says <code>[Scripts] Failed to load</code> and why.</td></tr>
+<tr><td><code>ModuleNotFoundError</code></td><td>The library is not part of SASpro. See <a href="#libraries">chapter 12</a>; for astroalign and PyTorch, the import is different.</td></tr>
+<tr><td><code>'NoneType' object has no attribute &hellip;</code></td><td>No image was open, or a name did not match, and the script did not check for <code>None</code>.</td></tr>
+<tr><td>The image turns white</td><td>Your values are not in 0&ndash;1. Divide, for example by 65535 for 16-bit numbers.</td></tr>
+<tr><td>Black spots or holes</td><td>Dividing by zero, a root or a logarithm of a negative number. Clip first, or use <code>np.nan_to_num(out)</code>.</td></tr>
+<tr><td>Undo does not bring the image back</td><td>The script changed the array from <code>get_image()</code> in place. Work on a new array (<a href="#pixels">chapter 5</a>).</td></tr>
+<tr><td><code>Unknown command_id</code></td><td><code>run_command</code> does not know the name. Compare it with Command Help. Three tools run only as a bundle step, and six need SASpro 2.3.10 (<a href="#tools">chapter 7</a>).</td></tr>
+<tr><td>A setting has no effect</td><td>Its name may be spelled wrong. SASpro's log says so and names the nearest real setting.</td></tr>
+<tr><td>It changed the wrong image</td><td>The user clicked elsewhere, or a new window came to the front. Keep the document and pass <code>target_doc=</code> (<a href="#which">chapter 6</a>).</td></tr>
+<tr><td>Only a small part was processed</td><td>A Preview tab was active. Use <code>ctx.base_document()</code>, or <b>Run on Base</b>.</td></tr>
+<tr><td>The mask was ignored</td><td><code>set_image</code> does not apply it. Blend it yourself (<a href="#masks">chapter 8</a>).</td></tr>
+<tr><td>SASpro stops reacting</td><td>The script is still computing. See <a href="#long">chapter 11</a>.</td></tr>
+<tr><td>SASpro closes without a message</td><td>A worker thread touched a window, or was thrown away while it ran (<a href="#long">chapter 11</a>).</td></tr>
+<tr><td><code>shapes &hellip; not aligned</code> or <code>could not be broadcast</code></td><td>Mono and colour mixed, or two images of different size. Log <code>img.shape</code> for both.</td></tr>
+</table>
+<p>To see what your script is working with, one line goes a long way:</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">def run(ctx):
+    img = ctx.get_image()
+    if img is not None:
+        ctx.log(f"{img.shape} {img.dtype} from {img.min():.5f} to {img.max():.5f}")</pre></td></tr></table>
+
+<h2 id="ai">17. Writing scripts with an AI assistant</h2>
+<p>Claude, ChatGPT and others write good SASpro scripts once they know the rules. Without them they tend to invent functions that do not exist. Paste this first, then say what you want:</p>
+<div class="eq">Write a Python script for SetiAstro Suite Pro (SASpro).
+
+- One file with SCRIPT_NAME, SCRIPT_GROUP and run(ctx).
+- img = ctx.get_image() is a NumPy float32 array, (H, W) mono or (H, W, 3) RGB,
+  values 0 to 1, or None if nothing is open. Never change it in place.
+- ctx.set_image(out, step_name="...") writes the result back. It does not clip or
+  rescale. Handle both mono and colour. Pixels that are exactly 0 mean no data.
+- doc = ctx.base_document() is the open document: doc.image, doc.metadata,
+  doc.apply_edit(out, step_name="...").
+- ctx.list_image_views() gives [(title, doc), ...].
+  ctx.open_new_document(out, name="...") opens a result.
+- ctx.run_command("stat_stretch", {"target_median": 0.25}, target_doc=doc) runs a
+  SASpro tool. Only use names and settings I give you.
+- ctx.log("...") writes to the log. ctx.main_window() is the parent for PyQt6 dialogs.
+- Use PyQt6 for windows. No pyplot windows, no QApplication, no pip installs.
+- Available: numpy, scipy, cv2, skimage, numba, astropy, photutils, sep, pandas,
+  matplotlib. For astroalign: from setiastro.saspro import astroalign.
+- Work that takes longer than a few seconds goes into a QThread without a parent,
+  started with start_owned_thread from setiastro.saspro.thread_keeper. Only the main
+  thread may touch ctx, documents or windows.
+- Nothing may happen when the file is imported, only in run(ctx).</div>
+<p>If the script should run SASpro's tools, also paste their pages from Command Help; <b>Copy Markdown</b> there is made for that. When it fails, paste the full error text from the log back into the chat. Read the script before you run it, and try it on a copy of your image.</p>
+
+<h2 id="safety">18. Compatibility and safety</h2>
+<ul>
+<li><b>Scripts are programs.</b> They can read and change any file you can. Run only scripts from people you trust, and read them first: they are plain text.</li>
+<li><b>The functions in the API Reference stay.</b> New ones may be added. If your script needs one that older versions lack, check for it: <code>if hasattr(ctx, "save_document"):</code></li>
+<li><b>Windows, macOS and Linux:</b> build paths with <code>pathlib</code>, and do not count on capital letters being ignored in file names.</li>
+<li><b>NumPy:</b> SASpro on older Macs uses NumPy 1. Avoid features that only exist in NumPy 2.</li>
+</ul>
+<p class="sub">Questions, or a script to show? <b>Scripts &rarr; Open Scripts Forum (Discord)&hellip;</b></p>
+
+</body>
+</html>

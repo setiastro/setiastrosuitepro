@@ -24,5 +24,6 @@ DECL = declare(
     run='run',
     params=PARAMS,
     aliases=['saturation', 'saturation_chroma', 'sat_chroma'],
+    supports_mono=False,      # the command line and scripts refuse a mono image
     notes='Mono images are refused: there is no colour to adjust.',
 )

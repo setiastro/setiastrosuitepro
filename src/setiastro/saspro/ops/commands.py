@@ -1340,8 +1340,9 @@ register(CommandSpec(
     ui_method="_extract_luminance",                 # now accepts preset optionally
     headless_method="_apply_extract_luminance_preset_to_doc",
     summary=(
-        "Create a new mono luminance document from RGB using selectable methods "
-        "(Rec.709/601/2020, max, median, equal, or SNR-weighted)."
+        "Replaces an RGB image with its luminance (mono), by a selectable method: "
+        "Rec.709/601/2020, max, median, equal, or SNR-weighted. To keep the colour "
+        "image, work on a copy."
     ),
     presets=[
         PresetSpec(

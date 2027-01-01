@@ -1,12 +1,107 @@
 # ops/command_runner.py
 from __future__ import annotations
+from types import SimpleNamespace
 from typing import Any, Dict, Optional, Callable
+import difflib
 import inspect
 
 from setiastro.saspro.ops.commands import get_spec, normalize_cid, CommandSpec
 
 class CommandError(RuntimeError):
     pass
+
+
+def _registry_tool(name: str):
+    """The tool registry's entry (ops/tool_registry.py) for an id or alias, or None."""
+    try:
+        import importlib
+        importlib.import_module("setiastro.saspro.tool_cores")   # registers the tool specs; no cores load
+        from setiastro.saspro.ops.tool_registry import resolve
+        return resolve(name)
+    except Exception:
+        return None
+
+
+# Settings a tool reads that its help doesn't list (older spellings, paths a
+# preset carries). _hint_unknown_settings stays quiet about them.
+_SYQON_KEYS = {
+    "ai5", "cli_path", "device", "disable_gpu", "engine_mode", "exe", "exe_path", "family", "linear",
+    "make_stars", "mode", "model_kind", "model_path", "mtf_target_median", "overlap", "pad_edges",
+    "pad_pixels", "processing_path", "protect_galaxies", "shadow_clip", "show_extracted_stars",
+    "starnet_exe", "stars_extract", "stride", "tile_size", "tool", "use_mtf",
+}
+_ALSO_READ = {
+    "abe": {"exclusion_areas", "exclusion_polygons", "manual_sample_count", "multiscale", "seed"},
+    "background_neutral": {"pedestal", "rect_px"},
+    "convo": {"bil_d", "bil_sigma_color", "bil_sigma_space", "center", "denoise_algo", "gau_sigma",
+              "lum_only", "med_size", "nlm_dist", "nlm_h", "nlm_patch", "wav_mode", "wav_sigma",
+              "wav_wavelet"},
+    "cosmic_clarity": {"chunk_size", "compat_mode", "correct_conservative", "correct_model_version",
+                       "denoise_compat_mode", "denoise_lite", "denoise_walking", "overlap", "overlap_pct",
+                       "stellar_correct_mode", "target_median", "temp_stretch"},
+    "curves": {"control_points", "handles", "kind", "name", "scene_points"},
+    "export_fits": {"auto_number", "beside_source", "dest_mode", "fmt", "folder", "format",
+                    "format_options", "include_paired_stars", "mode_all_open", "output_dir", "tag"},
+    "function_bundle": {"targets"},
+    "geom_rescale": {"method", "scale"},
+    "ghs": {"function", "ghs_BP", "ghs_D", "ghs_HP", "ghs_LP", "ghs_b", "name", "strength"},
+    "graxpert": {"settings"},
+    "levels": {"step_name"},
+    "linear_fit": {"ref_idx", "ref_name", "ref_uid"},
+    "nbextract": {"filter"},
+    "plate_solve": {"blind", "force_blind", "preference", "scale_arcsec", "solver_pref"},
+    "remove_green": {"neutral_mode", "preserve", "strength", "target_channel", "value"},
+    "remove_stars": _SYQON_KEYS,
+    "satchroma": {"use_mask"},
+    "sfcc": {"camera_label", "max_stars", "n_ctrl"},
+    "srgc": {"name"},
+    "sssc": {"sensor"},
+    "star_stretch": {"amount", "saturation", "scnr", "stretch_amount"},
+    "stat_stretch": {"match_reference_image"},
+    "syqon_prism": _SYQON_KEYS,
+    "syqon_starless": _SYQON_KEYS,
+    "white_balance": {"fallback", "no_fallback", "reuse_cached_sources", "sigma", "white_balance_fallback"},
+}
+
+
+def _hint_unknown_settings(ctx, spec: CommandSpec, preset: Dict[str, Any]) -> None:
+    """Log settings the tool doesn't have, with the nearest real name. Only a hint: the tool still runs."""
+    known = {ps.key for ps in spec.presets} | _tool_filled_keys(spec.id)
+    quiet = _ALSO_READ.get(spec.id, set())
+    for key in preset:
+        name = str(key)
+        if name in known or name in quiet or name.startswith("_"):
+            continue
+        if spec.id.startswith("syqon_") and name.startswith(("studio_", "parallax_", "prism_", "starless_")):
+            continue
+        near = difflib.get_close_matches(name.lower(), sorted(known), n=1, cutoff=0.6)
+        if near:
+            tail = f"Did you mean '{near[0]}'?"
+        elif known:
+            tail = "Its settings: " + ", ".join(sorted(known)) + "."
+        else:
+            tail = "It has no settings."
+        try:
+            ctx.log(f"{spec.id}: '{name}' is not one of its settings. {tail}")
+        except Exception:
+            pass
+
+
+def _hint_unknown_step_settings(ctx, steps) -> None:
+    """The same hint for the steps a script gives function_bundle."""
+    for st in steps if isinstance(steps, (list, tuple)) else ():
+        if not isinstance(st, dict) or not isinstance(st.get("preset"), dict):
+            continue
+        cid = str(st.get("command_id") or "")
+        tool = None if get_spec(cid) else _registry_tool(cid)
+        spec = _tool_command_spec(tool) if tool is not None else get_spec(cid)
+        if spec is not None:            # steps such as pixel_math have no settings list to check
+            _hint_unknown_settings(ctx, spec, st["preset"])
+
+
+def _tool_command_spec(tool) -> CommandSpec:
+    from setiastro.saspro.ops.tool_command_adapter import script_spec_for
+    return script_spec_for(tool)
 
 
 def _tool_filled_keys(cid: str) -> set:
@@ -146,6 +241,52 @@ def _load_callable(spec: CommandSpec, app_window=None) -> Callable:
     raise CommandError(f"{spec.id}: no executor defined in CommandSpec")
 
 
+def _open_tool_window(ctx, spec: CommandSpec, preset: Dict[str, Any]):
+    """
+    Open the tool's window for the user. `preset` holds the script's own settings
+    only, so without any the window opens the way the menu opens it. The opener is
+    a main window method, a function of the tool's module, or the menu action.
+    """
+    app = getattr(ctx, "app", None)
+    opener = getattr(app, spec.ui_method, None) if spec.ui_method else None
+    if callable(opener):
+        takes = "preset" in inspect.signature(opener).parameters
+        return opener(preset=preset) if takes else opener()
+    if preset and spec.ui_method and spec.import_path:
+        opener = getattr(__import__(spec.import_path, fromlist=[spec.ui_method]), spec.ui_method, None)
+        if callable(opener) and "preset" in inspect.signature(opener).parameters:
+            return opener(app, preset=preset)
+    # A command without settings (Flip, Invert) has no window: its action runs it.
+    find = getattr(app, "_find_action_by_cid", None)
+    act = find(spec.id) if spec.presets and callable(find) else None
+    if act is None:
+        raise CommandError(f"{spec.id}: has no window to open")
+    act.trigger()
+    return None
+
+
+def _run_registry_tool(ctx, tool, preset: Dict[str, Any], *, target_doc, on_base: bool):
+    """Run a tool that has a registry entry but no row in the command table."""
+    doc = _resolve_target_doc(ctx, target_doc=target_doc, on_base=on_base)
+    if getattr(doc, "image", None) is None:
+        raise CommandError(f"{tool.id}: the document has no image")
+    # No .main: the edit may go to an image that isn't the active view, and a
+    # failure has to reach the script, not a message box.
+    run_ctx = SimpleNamespace(log=ctx.log, warn=ctx.log, main=None, raise_errors=True)
+    try:
+        tool.run(doc, preset, run_ctx)
+    except Exception as e:
+        from setiastro.saspro.ops.tool_command_adapter import as_setting_names
+        raise CommandError(f"{tool.id}: {as_setting_names(str(e))}") from e
+    remember = getattr(getattr(ctx, "app", None), "remember_last_headless_command", None)
+    if callable(remember):
+        try:
+            remember(command_id=tool.id, preset=dict(preset), description=tool.name)
+        except Exception:
+            pass
+    return None
+
+
 def run_command(ctx, command_id: str, preset: Optional[Dict[str, Any]] = None,
                 *, target_doc=None, on_base: bool=False, open_ui: bool=False):
     """
@@ -158,21 +299,31 @@ def run_command(ctx, command_id: str, preset: Optional[Dict[str, Any]] = None,
     """
     cid = normalize_cid(command_id)
     spec = get_spec(cid)
+    tool = None
     if spec is None:
-        raise CommandError(f"Unknown command_id '{command_id}' (normalized='{cid}')")
+        # CLAHE, Levels, Pedestal, RGB Align, Saturation and Texture & Clarity
+        # are described by the tool registry only.
+        tool = _registry_tool(cid)
+        if tool is None:
+            raise CommandError(f"Unknown command_id '{command_id}' (normalized='{cid}')")
+        spec = get_spec(tool.id)        # a name only the registry knows, of a listed command
+        if spec is not None:
+            tool = None
+        else:
+            spec = _tool_command_spec(tool)
 
+    _hint_unknown_settings(ctx, spec, preset or {})
+    if spec.id == "function_bundle":
+        _hint_unknown_step_settings(ctx, (preset or {}).get("steps"))
+
+    given = set(preset or {})
     preset = _merge_defaults(spec, dict(preset or {}))
     _validate_preset(spec, preset)
 
-    # if scripts want UI, allow only if spec has ui_method
     if open_ui:
-        if not spec.ui_method:
-            raise CommandError(f"{spec.id}: has no UI opener")
-        app = getattr(ctx, "app", None)
-        m = getattr(app, spec.ui_method, None)
-        if not callable(m):
-            raise CommandError(f"{spec.id}: UI method '{spec.ui_method}' not found on app")
-        return m(preset) if preset else m()
+        return _open_tool_window(ctx, spec, {k: v for k, v in preset.items() if k in given})
+    if tool is not None:
+        return _run_registry_tool(ctx, tool, preset, target_doc=target_doc, on_base=on_base)
 
     doc = _resolve_target_doc(ctx, target_doc=target_doc, on_base=on_base)
     app = getattr(ctx, "app", None)

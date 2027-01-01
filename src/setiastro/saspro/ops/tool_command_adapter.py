@@ -19,12 +19,15 @@ and require an empty list. No Qt, no numpy: both modules are plain dataclasses.
 """
 from __future__ import annotations
 
+import re
+from dataclasses import replace
 from typing import Any
 
 from setiastro.saspro.ops.commands import CommandSpec, PresetSpec
 from setiastro.saspro.ops.tool_registry import Param, ToolSpec
 
-__all__ = ["preset_spec_for", "command_spec_for", "compare_with_command_spec"]
+__all__ = ["preset_spec_for", "command_spec_for", "compare_with_command_spec",
+           "as_setting_names", "script_spec_for"]
 
 # Param.type -> PresetSpec.type (the other types have the same name in both).
 _TYPE_TO_PRESET = {"choice": "enum", "json": "dict"}
@@ -66,6 +69,34 @@ def command_spec_for(tool_spec: ToolSpec) -> CommandSpec:
         aliases=list(tool_spec.aliases),
         **{flag: bool(getattr(tool_spec, flag)) for flag in _MODE_FLAGS},
     )
+
+
+def as_setting_names(text: str) -> str:
+    """Text written for the command line, with its options as settings: --tile-px -> tile_px."""
+    return re.sub(r"--([a-z][a-z-]*)", lambda m: m.group(1).replace("-", "_"), text or "")
+
+
+# The tools the command table (ops/commands.py) doesn't list: where the script
+# help shows them, and settings that make a useful example.
+_SCRIPT_HELP = {
+    "clahe": ("Contrast", {"clip_limit": 2.0, "tile_px": 128, "blend": 0.5}),
+    "levels": ("Stretch", {"black": 0.02, "mid": 0.4, "white": 1.0}),
+    "pedestal": ("Background", {"mode": "percentile", "percentile": 0.1}),
+    "rgb_align": ("Color", {"model": "edge", "sep_sigma": 3.0}),
+    "satchroma": ("Color", {"mode": "saturation", "points": [[0.0, 1.3], [1.0, 1.3]]}),
+    "texture_clarity": ("Contrast", {"t_amt": 0.3, "c_amt": 0.2}),
+}
+
+
+def script_spec_for(tool_spec: ToolSpec) -> CommandSpec:
+    """The CommandSpec of a tool only the registry describes, for ctx.run_command and its help."""
+    spec = command_spec_for(tool_spec)
+    for ps in spec.presets:
+        ps.desc = as_setting_names(ps.desc)
+    group, example = _SCRIPT_HELP.get(tool_spec.id, ("General", {}))
+    notes = (spec.notes[:1].upper() + spec.notes[1:] + " " + (tool_spec.notes or "")).strip()
+    return replace(spec, group=group, notes=notes, summary=notes,
+                   examples=[f"ctx.run_command({tool_spec.id!r}, {example!r})"])
 
 
 def _same(a: Any, b: Any) -> bool:

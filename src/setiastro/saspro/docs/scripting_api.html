@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { background:#1b1b1b; color:#dcdcdc; font-family:"Segoe UI",sans-serif;
+         font-size:13px; line-height:1.55; margin:18px; }
+  h1 { color:#3dbf9f; font-size:21px; margin:0 0 4px 0; }
+  h2 { color:#3dbf9f; font-size:16px; margin:22px 0 6px 0;
+       border-bottom:1px solid #333; padding-bottom:3px; }
+  h3 { color:#8fd7c6; font-size:14px; margin:14px 0 4px 0; }
+  p, li, td, th { color:#dcdcdc; }
+  b, strong { color:#ffffff; }
+  code { background:#2a2a2a; color:#9fe0cf; padding:1px 4px; border-radius:3px;
+         font-family:Consolas,"DejaVu Sans Mono",monospace; }
+  .eq { background:#141414; border:1px solid #333; border-left:3px solid #3dbf9f;
+        padding:9px 13px; margin:9px 0; color:#e6e6e6;
+        font-family:Consolas,"DejaVu Sans Mono",monospace; font-size:13px;
+        white-space:pre-wrap; }
+  ul { margin:4px 0; } li { margin:3px 0; }
+  table { border-collapse:collapse; margin:8px 0; }
+  th, td { border:1px solid #333; padding:5px 10px; text-align:left; vertical-align:top; }
+  th { background:#262626; color:#3dbf9f; }
+  .sub { color:#9a9a9a; font-size:12px; margin-top:0; }
+  .tip { background:#20302c; border-left:3px solid #3dbf9f; padding:8px 12px;
+         margin:10px 0; color:#cfe8e0; }
+  .warn { background:#302820; border-left:3px solid #d4a037; padding:8px 12px;
+          margin:10px 0; color:#e8d9b8; }
+  .workflow { background:#17202a; border:1px solid #2c4860; border-left:3px solid #4aa0d4;
+              padding:8px 12px; margin:10px 0; color:#cde3f0; }
+  pre { color:#e6e6e6; font-family:Consolas,"DejaVu Sans Mono",monospace; font-size:13px; line-height:1.35; margin:0; }
+  a { color:#5fd0b5; }
+</style>
+</head>
+<body>
+
+<h1>Script API Reference</h1>
+<p class="sub">Every function a script gets from SASpro, and what each one returns. New to scripting? Start with the <a href="scripting.html">Scripting guide</a>.</p>
+
+<table>
+<tr><td valign="top">
+<a href="#overview">Quick overview</a><br>
+<a href="#pixels">The active image</a><br>
+<a href="#views">Open images and windows</a><br>
+<a href="#names">Renaming</a><br>
+<a href="#new">New images</a><br>
+<a href="#commands">Running SASpro's tools</a><br>
+<a href="#files">Files</a></td><td valign="top">
+<a href="#log">Log and main window</a><br>
+<a href="#document">The document object</a><br>
+<a href="#metadata">What is in doc.metadata</a><br>
+<a href="#docmanager">The document manager</a><br>
+<a href="#gpu">The graphics card</a><br>
+<a href="#errors">Errors</a><br>
+<a href="#script">Names SASpro reads from a script</a></td></tr>
+</table>
+
+<h2 id="overview">Quick overview</h2>
+<p>A name in quotes can be a document name, a window title or a document's <code>uid</code>.</p>
+<table>
+<tr><th>Function</th><th>In short</th></tr>
+<tr><td><code>ctx.get_image()</code></td><td>Pixels of the active image, or <code>None</code></td></tr>
+<tr><td><code>ctx.set_image(img, step_name="Script")</code></td><td>Put a result back, with Undo</td></tr>
+<tr><td><code>ctx.base_document()</code></td><td>The active document, full image</td></tr>
+<tr><td><code>ctx.active_document()</code></td><td>The active document, or the active Preview</td></tr>
+<tr><td><code>ctx.list_image_views()</code></td><td>All open images: (window title, document)</td></tr>
+<tr><td><code>ctx.list_views()</code></td><td>All open windows, with details</td></tr>
+<tr><td><code>ctx.list_view_names()</code></td><td>Only the document names</td></tr>
+<tr><td><code>ctx.get_document("M31")</code></td><td>One open document</td></tr>
+<tr><td><code>ctx.get_image_for("M31")</code></td><td>Its pixels</td></tr>
+<tr><td><code>ctx.set_image_for("M31", img, step_name="Script")</code></td><td>Change it, with Undo</td></tr>
+<tr><td><code>ctx.activate_view("M31")</code></td><td>Bring its window to the front</td></tr>
+<tr><td><code>ctx.open_new_document(img, metadata=None, name=None)</code></td><td>Show an array in a new window</td></tr>
+<tr><td><code>ctx.close_document(doc=None, force=False)</code></td><td>Close an image</td></tr>
+<tr><td><code>ctx.run_command("abe", {"degree": 2})</code></td><td>Run a SASpro tool</td></tr>
+<tr><td><code>ctx.load_image(path)</code>, <code>ctx.save_image(img, path)</code></td><td>Read and write files without opening them</td></tr>
+<tr><td><code>ctx.save_document(path, doc=None)</code></td><td>Save an open image</td></tr>
+<tr><td><code>ctx.log("text")</code></td><td>Write to the log</td></tr>
+<tr><td><code>ctx.main_window()</code></td><td>The main window, parent for your dialogs</td></tr>
+</table>
+
+<h2 id="pixels">The active image</h2>
+<h3>ctx.get_image()</h3>
+<p>Returns the pixels of the active image as a NumPy array of 32-bit floats: <code>(height, width)</code> for mono, <code>(height, width, 3)</code> for colour. Returns <code>None</code> if nothing is open or a table is in front. If a Preview tab is active, you get that part only.</p>
+<p>This is the open image itself, not a copy. Do not change it in place.</p>
+<h3>ctx.set_image(img, step_name="Script")</h3>
+<p>Replaces the active image, or the active Preview, and adds one step to its Undo history under <code>step_name</code>. The array is converted to 32-bit float; it is not clipped or rescaled, and may have another size or number of channels. The active mask is not applied (<a href="scripting.html#masks">how to apply it</a>). Raises <code>RuntimeError</code> if nothing is open.</p>
+
+<h2 id="views">Open images and windows</h2>
+<h3>ctx.base_document() and ctx.active_document()</h3>
+<p>Both return the active <a href="#document">document</a>, or <code>None</code>. They differ when a Preview tab is active: <code>base_document()</code> is the full image, <code>active_document()</code> is the preview. Use <code>base_document()</code> for headers, masks, names and plate solutions.</p>
+<h3>ctx.list_image_views()</h3>
+<p>Returns a list of <code>(window title, document)</code>, one for each window that shows an image. Tables are left out.</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">def run(ctx):
+    for title, doc in ctx.list_image_views():
+        ctx.log(f"{title}: {doc.image.shape}")
+    open_images = dict(ctx.list_image_views())      # by window title
+    if "Ha" in open_images:
+        ctx.log(str(open_images["Ha"].image.mean()))</pre></td></tr></table>
+<h3>ctx.list_views()</h3>
+<p>Returns a list of dictionaries, one for each open window:</p>
+<table>
+<tr><th>Key</th><th>Value</th></tr>
+<tr><td><code>title</code></td><td>The window's title</td></tr>
+<tr><td><code>name</code></td><td>The document's name</td></tr>
+<tr><td><code>uid</code></td><td>An identifier that stays the same while the document is open, even if it is renamed</td></tr>
+<tr><td><code>file_path</code></td><td>The file it came from, or an empty text</td></tr>
+<tr><td><code>is_active</code></td><td><code>True</code> for the window in front</td></tr>
+</table>
+<p><code>ctx.list_view_names()</code> returns only the names.</p>
+<h3>ctx.get_document(name, prefer_title=False)</h3>
+<p>Returns the open document with that name, window title or <code>uid</code>, always the full image. Returns <code>None</code> if there is none. With <code>prefer_title=True</code> window titles are tried first.</p>
+<h3>ctx.get_image_for(name) and ctx.set_image_for(name, img, step_name="Script")</h3>
+<p>Like <code>get_image</code> and <code>set_image</code>, for an image that need not be active. The first returns <code>None</code> if the name is not open; the second raises <code>RuntimeError</code>.</p>
+<h3>ctx.get_document_by_view_name(title) and ctx.get_image_by_view_name(title)</h3>
+<p>Look only at window titles. The beginning of a title is enough if only one window fits. Return <code>None</code> otherwise.</p>
+<h3>ctx.activate_view(name)</h3>
+<p>Brings a window to the front. Returns <code>False</code> if it is not open. To run a tool on an image, prefer <code>target_doc=</code> (<a href="#commands">below</a>): it does not disturb the user.</p>
+<h3>ctx.active_subwindow() and ctx.active_view()</h3>
+<p>The Qt window of the active image, and the widget inside it, or <code>None</code>. Most scripts never need them.</p>
+<h3>ctx.close_document(doc=None, force=False)</h3>
+<p>Closes all windows of a document and frees its memory. Without <code>doc</code> it closes the active one. If the image has unsaved changes the user is asked; <code>force=True</code> closes it without asking. Returns <code>False</code> if the user kept it open.</p>
+
+<h2 id="names">Renaming</h2>
+<p>A document has a name, which SASpro shows everywhere. Each of its windows can also have a title of its own.</p>
+<table>
+<tr><th>Function</th><th>Renames</th></tr>
+<tr><td><code>ctx.rename_active_document(new_name)</code></td><td>the active document</td></tr>
+<tr><td><code>ctx.rename_document(name, new_name)</code></td><td>another open document</td></tr>
+<tr><td><code>ctx.rename_active_view(new_title)</code></td><td>only the active window's title</td></tr>
+<tr><td><code>ctx.rename_view(name, new_title)</code></td><td>only another window's title</td></tr>
+</table>
+<p>All four return <code>True</code>, or <code>False</code> if nothing matched. If a name is taken, SASpro makes the new one unique.</p>
+
+<h2 id="new">New images</h2>
+<h3>ctx.open_new_document(img, metadata=None, name=None)</h3>
+<p>Opens an array in a new window and returns its document. Keep that document: the window comes to the front a moment later, so do not count on it being the active one in the next line.</p>
+<p>A new image has no header. To keep the one of the image you started from, pass it along:</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">def run(ctx):
+    doc = ctx.base_document()
+    if doc is None or doc.image is None:
+        return
+    keep = ("original_header", "fits_header", "wcs_header", "wcs")
+    meta = {k: doc.metadata[k] for k in keep if doc.metadata.get(k) is not None}
+    name = f"{doc.display_name()} inverted"
+    ctx.open_new_document(1.0 - doc.image, metadata=meta, name=name)</pre></td></tr></table>
+<p>Leave out <code>wcs_header</code> and <code>wcs</code> if your result has another size or orientation: the plate solution would be wrong.</p>
+
+<h2 id="commands">Running SASpro's tools</h2>
+<h3>ctx.run_command(command_id, preset=None, *, target_doc=None, on_base=False, open_ui=False)</h3>
+<table>
+<tr><th>Argument</th><th>Meaning</th></tr>
+<tr><td><code>command_id</code></td><td>The tool's name or one of its other names, as Command Help shows them</td></tr>
+<tr><td><code>preset</code></td><td>A dictionary of settings. Settings you leave out keep the tool's defaults.</td></tr>
+<tr><td><code>target_doc</code></td><td>The document to work on. Without it, the active image.</td></tr>
+<tr><td><code>on_base</code></td><td>Work on the full image even if a Preview tab is active</td></tr>
+<tr><td><code>open_ui</code></td><td>Open the tool's window instead of running it. Raises <code>CommandError</code> for the few that have none, such as Invert.</td></tr>
+</table>
+<p>The tool is finished when the call returns. It honours the active mask and adds its own Undo step. What it returns differs from tool to tool, so look at the image, not at the return value.</p>
+<p>Raises <code>CommandError</code>, a kind of <code>RuntimeError</code>, for an unknown name, a setting outside its limits, or when no image is open. A setting the tool does not have raises nothing: the tool runs without it, and SASpro's log names it with the nearest real setting.</p>
+<h3>Function Bundles</h3>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">def run(ctx):
+    # a bundle saved in the Function Bundles window
+    ctx.run_command("function_bundle", {"bundle_name": "My Recipe"})
+    # steps written here
+    ctx.run_command("function_bundle", {"steps": [
+        {"command_id": "levels", "preset": {"black": 0.02, "mid": 0.5, "white": 1.0}},
+        {"command_id": "clahe",  "preset": {"clip_limit": 2.0, "blend": 0.5}},
+    ]})</pre></td></tr></table>
+<table>
+<tr><th>Setting</th><th>Meaning</th></tr>
+<tr><td><code>bundle_name</code></td><td>The saved bundle to run</td></tr>
+<tr><td><code>steps</code></td><td>Or a list of steps, each with <code>command_id</code> and <code>preset</code></td></tr>
+<tr><td><code>targets</code></td><td><code>"all_open"</code> runs it on every open image</td></tr>
+</table>
+<p>An unknown bundle name raises <code>CommandError</code>. A step that fails does not: it is reported in the log or in a message.</p>
+
+<h2 id="files">Files</h2>
+<h3>ctx.load_image(path, return_metadata=False, max_retries=3, wait_seconds=3)</h3>
+<p>Reads a file without opening it in SASpro. Returns four values: the pixels, the FITS header, the bit depth as text, and whether it is mono. If the file cannot be read, all four are <code>None</code>. <code>ctx.open_image</code> is another name for the same function.</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">img, header, depth, mono = ctx.load_image(r"D:\data\M31.fits")</pre></td></tr></table>
+<p>Images are always the right way up: SASpro turns files that are stored bottom-up.</p>
+<h3>ctx.save_image(img, path, original_format=None, bit_depth=None, original_header=None, is_mono=False, image_meta=None, file_meta=None)</h3>
+<p>Writes an array to a file. The file's ending decides the format unless you give <code>original_format</code>. Pass the header you got from <code>load_image</code> as <code>original_header</code> to keep it. FITS is written as 32-bit float. TIFF is written with 16 bits unless you ask for more:</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">ctx.save_image(img, r"D:\data\M31.tif", bit_depth="32-bit floating point")</pre></td></tr></table>
+<p><code>ctx.write_image</code> is another name for the same function. An existing file is overwritten.</p>
+<h3>ctx.save_document(path, doc=None, *, bit_depth=None, jpeg_quality=None, export_opts=None)</h3>
+<p>Saves an open document like File &rarr; Save As, without the window. Header and plate solution are written too. Without <code>doc</code> it saves the active image.</p>
+<ul>
+<li><code>bit_depth</code>: for example <code>"32-bit floating point"</code>, <code>"16-bit"</code> or <code>"8-bit"</code>. Without it, the document's own.</li>
+<li><code>jpeg_quality</code>: 1 to 100.</li>
+<li>Returns <code>True</code> if the document now belongs to the new file, and <code>False</code> if the file is a reduced copy, such as a JPG or a 16-bit version. The file is written in both cases.</li>
+</ul>
+
+<h2 id="log">Log and main window</h2>
+<table>
+<tr><th>Function</th><th>What it does</th></tr>
+<tr><td><code>ctx.log(text)</code></td><td>Writes a line to SASpro's log, marked <code>[Script]</code></td></tr>
+<tr><td><code>ctx.main_window()</code></td><td>Returns SASpro's main window. Use it as the parent of your dialogs. <code>ctx.app</code> is the same object.</td></tr>
+<tr><td><code>ctx.main_window().currentDocumentChanged</code></td><td>A Qt signal, sent when the user activates another image</td></tr>
+<tr><td><code>ctx.is_frozen()</code></td><td><code>True</code> in the installed app, <code>False</code> when SASpro runs from source or pip</td></tr>
+</table>
+
+<h2 id="document">The document object</h2>
+<p>This is what <code>base_document()</code>, <code>get_document()</code>, <code>list_image_views()</code> and <code>open_new_document()</code> give you.</p>
+<table>
+<tr><th>Member</th><th>Meaning</th></tr>
+<tr><td><code>doc.image</code></td><td>The pixels, as with <code>get_image()</code>. <code>None</code> if there are none. A table document has no <code>image</code>, so use <code>getattr(doc, "image", None)</code> where one may turn up.</td></tr>
+<tr><td><code>doc.metadata</code></td><td>A dictionary with the header and everything else SASpro knows, see <a href="#metadata">below</a></td></tr>
+<tr><td><code>doc.uid</code></td><td>Identifier, stays the same while it is open</td></tr>
+<tr><td><code>doc.display_name()</code></td><td>The document's name</td></tr>
+<tr><td><code>doc.apply_edit(img, metadata=None, step_name="Edit")</code></td><td>Replaces the pixels with one Undo step. Entries in <code>metadata</code> are added to <code>doc.metadata</code>, and Undo takes them back too.</td></tr>
+<tr><td><code>doc.undo()</code>, <code>doc.redo()</code></td><td>One step back or forward. Return the step's name, or <code>None</code>.</td></tr>
+<tr><td><code>doc.can_undo()</code>, <code>doc.can_redo()</code></td><td>Whether there is a step to go to</td></tr>
+<tr><td><code>doc.add_mask(mask, mask_id=None, make_active=True)</code></td><td>Adds a mask: an array (height, width), 0 protects and 1 edits. Returns its name.</td></tr>
+<tr><td><code>doc.remove_mask(mask_id)</code></td><td>Removes it</td></tr>
+<tr><td><code>doc.get_active_mask()</code></td><td>The active mask as SASpro stores it. For a ready-to-use array, call <code>active_mask_array(doc)</code> (<a href="scripting.html#masks">Masks</a>).</td></tr>
+<tr><td><code>doc.changed</code></td><td>A Qt signal. Call <code>doc.changed.emit()</code> after you change <code>doc.metadata</code> or a mask, so that SASpro shows it.</td></tr>
+</table>
+
+<h2 id="metadata">What is in doc.metadata</h2>
+<p>Which entries are there depends on where the image came from. Read them with <code>doc.metadata.get("&hellip;")</code>, which gives <code>None</code> for a missing one.</p>
+<table>
+<tr><th>Entry</th><th>Content</th></tr>
+<tr><td><code>original_header</code></td><td>The FITS header (Astropy <code>Header</code>). If it is there, this is the one that is saved.</td></tr>
+<tr><td><code>fits_header</code></td><td>The FITS header as read from the file. Saved if there is no <code>original_header</code>.</td></tr>
+<tr><td><code>wcs</code></td><td>The plate solution (Astropy <code>WCS</code>). Read it with <code>get_doc_wcs_from_metadata(doc.metadata)</code>, which also finds it in the headers.</td></tr>
+<tr><td><code>wcs_header</code></td><td>The plate solution as a header</td></tr>
+<tr><td><code>file_path</code></td><td>The file it came from</td></tr>
+<tr><td><code>display_name</code></td><td>The document's name. To change it, use the <a href="#names">rename functions</a>.</td></tr>
+<tr><td><code>bit_depth</code></td><td>For example <code>"32-bit floating point"</code></td></tr>
+<tr><td><code>mono</code></td><td><code>True</code> or <code>False</code></td></tr>
+</table>
+
+<h2 id="docmanager">The document manager</h2>
+<p><code>dm = ctx.main_window().doc_manager</code> is the part of SASpro that opens and keeps documents. Two of its functions are useful in scripts:</p>
+<table>
+<tr><th>Function</th><th>What it does</th></tr>
+<tr><td><code>dm.open_path(path)</code></td><td>Opens a file like File &rarr; Open and returns its document. Raises <code>IOError</code> if it cannot be read.</td></tr>
+<tr><td><code>dm.create_table_document(headers, rows, title="New Table")</code></td><td>Shows a table in a window. <code>headers</code> is a list of column names, <code>rows</code> a list of lists.</td></tr>
+</table>
+
+<h2 id="gpu">The graphics card</h2>
+<p>PyTorch is there if the user has installed hardware acceleration in Preferences. All four functions come from <code>setiastro.saspro.runtime_torch</code>:</p>
+<table>
+<tr><th>Function</th><th>What it does</th></tr>
+<tr><td><code>torch = import_torch()</code></td><td>Returns PyTorch. Raises <code>RuntimeError</code> if it is not installed.</td></tr>
+<tr><td><code>best_device(torch)</code></td><td>The device to use: NVIDIA, AMD under Linux (ROCm) or Apple graphics, otherwise the CPU. Add <code>prefer_xpu=True</code> for Intel graphics and <code>prefer_dml=True</code> for DirectML on Windows.</td></tr>
+<tr><td><code>np_to_torch(array, device=dev)</code></td><td>NumPy array to tensor. Use this instead of <code>torch.from_numpy</code>.</td></tr>
+<tr><td><code>torch_to_np(tensor)</code></td><td>Back to NumPy. Use this instead of <code>tensor.numpy()</code>.</td></tr>
+</table>
+<p>The Cookbook has a <a href="scripting_cookbook.html#gpu">complete example</a> that falls back to the CPU.</p>
+
+<h2 id="errors">Errors</h2>
+<table>
+<tr><th>What you called</th><th>When it does not work</th></tr>
+<tr><td><code>get_image</code>, <code>base_document</code>, <code>active_document</code>, <code>get_document</code>, <code>get_image_for</code></td><td>returns <code>None</code></td></tr>
+<tr><td><code>activate_view</code> and the rename functions</td><td>return <code>False</code></td></tr>
+<tr><td><code>load_image</code></td><td>returns <code>(None, None, None, None)</code></td></tr>
+<tr><td><code>set_image</code>, <code>set_image_for</code>, <code>save_document</code></td><td>raise <code>RuntimeError</code></td></tr>
+<tr><td><code>run_command</code></td><td>raises <code>CommandError</code>, or the tool shows a message</td></tr>
+<tr><td><code>doc_manager.open_path</code></td><td>raises <code>IOError</code></td></tr>
+</table>
+<p>An error that your script does not catch ends the script, not SASpro. The user sees a message, with a button that opens the script at the line. To stop a script with a message of your own, use <code>raise SystemExit("Please open two images.")</code></p>
+
+<h2 id="script">Names SASpro reads from a script</h2>
+<table>
+<tr><th>Name</th><th>Meaning</th></tr>
+<tr><td><code>run(ctx)</code> or <code>main(ctx)</code></td><td>The function SASpro calls</td></tr>
+<tr><td><code>SCRIPT_NAME</code></td><td>Name in the menu. Otherwise the file name.</td></tr>
+<tr><td><code>SCRIPT_GROUP</code></td><td>Submenu. Otherwise the subfolder's name.</td></tr>
+<tr><td><code>SCRIPT_SHORTCUT</code></td><td>Keyboard shortcut, for example <code>"Ctrl+Alt+M"</code></td></tr>
+<tr><td><code>SCRIPT_ID</code></td><td>Fixed identifier, so that pinned icons and bundles still find the script when its file is renamed</td></tr>
+<tr><td><code>SCRIPT_VERSION</code>, <code>SCRIPT_AUTHOR</code></td><td>Used when you <a href="script_publishing.html">publish</a> the script</td></tr>
+</table>
+<p>The names may also be written in lower case.</p>
+
+</body>
+</html>

@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { background:#1b1b1b; color:#dcdcdc; font-family:"Segoe UI",sans-serif;
+         font-size:13px; line-height:1.55; margin:18px; }
+  h1 { color:#3dbf9f; font-size:21px; margin:0 0 4px 0; }
+  h2 { color:#3dbf9f; font-size:16px; margin:22px 0 6px 0;
+       border-bottom:1px solid #333; padding-bottom:3px; }
+  h3 { color:#8fd7c6; font-size:14px; margin:14px 0 4px 0; }
+  p, li, td, th { color:#dcdcdc; }
+  b, strong { color:#ffffff; }
+  code { background:#2a2a2a; color:#9fe0cf; padding:1px 4px; border-radius:3px;
+         font-family:Consolas,"DejaVu Sans Mono",monospace; }
+  .eq { background:#141414; border:1px solid #333; border-left:3px solid #3dbf9f;
+        padding:9px 13px; margin:9px 0; color:#e6e6e6;
+        font-family:Consolas,"DejaVu Sans Mono",monospace; font-size:13px;
+        white-space:pre-wrap; }
+  ul { margin:4px 0; } li { margin:3px 0; }
+  table { border-collapse:collapse; margin:8px 0; }
+  th, td { border:1px solid #333; padding:5px 10px; text-align:left; vertical-align:top; }
+  th { background:#262626; color:#3dbf9f; }
+  .sub { color:#9a9a9a; font-size:12px; margin-top:0; }
+  .tip { background:#20302c; border-left:3px solid #3dbf9f; padding:8px 12px;
+         margin:10px 0; color:#cfe8e0; }
+  .warn { background:#302820; border-left:3px solid #d4a037; padding:8px 12px;
+          margin:10px 0; color:#e8d9b8; }
+  .workflow { background:#17202a; border:1px solid #2c4860; border-left:3px solid #4aa0d4;
+              padding:8px 12px; margin:10px 0; color:#cde3f0; }
+  pre { color:#e6e6e6; font-family:Consolas,"DejaVu Sans Mono",monospace; font-size:13px; line-height:1.35; margin:0; }
+  a { color:#5fd0b5; }
+</style>
+</head>
+<body>
+
+<h1>Script Cookbook</h1>
+<p class="sub">Fourteen complete scripts to copy, run and change. Each one works as it is: click <b>New</b> in the Script Editor, paste it over what is there, and click <b>Run</b>.</p>
+
+<table>
+<tr><th>Script</th><th>What it shows</th></tr>
+<tr><td><a href="#gamma">Gamma</a></td><td>Ask for a number, change the pixels</td></tr>
+<tr><td><a href="#masked">Honour the mask</a></td><td>Blend your own edit with the active mask</td></tr>
+<tr><td><a href="#recipe">A recipe</a></td><td>Several SASpro tools in a row</td></tr>
+<tr><td><a href="#hoo">HOO from two images</a></td><td>A window that lets the user pick images; combine them into a new one</td></tr>
+<tr><td><a href="#all_open">Every open image</a></td><td>Do the same to all of them</td></tr>
+<tr><td><a href="#batch">Batch a folder</a></td><td>Open, process, save and close many files, with Cancel</td></tr>
+<tr><td><a href="#stats">Statistics table</a></td><td>Measure, and show a table</td></tr>
+<tr><td><a href="#stars">Star sizes</a></td><td>Find stars, and draw a chart</td></tr>
+<tr><td><a href="#align">Align two images</a></td><td>SASpro's own astroalign</td></tr>
+<tr><td><a href="#where">Where is this image?</a></td><td>Plate solve, and read the solution</td></tr>
+<tr><td><a href="#header">Change the header</a></td><td>Read and write FITS keywords</td></tr>
+<tr><td><a href="#live">Live preview window</a></td><td>A slider with a preview that follows the image you click</td></tr>
+<tr><td><a href="#worker">Work in the background</a></td><td>A thread with progress and Cancel</td></tr>
+<tr><td><a href="#gpu">Use the graphics card</a></td><td>PyTorch, with the CPU as a fallback</td></tr>
+</table>
+<p>The <a href="scripting.html">Scripting guide</a> explains the ideas behind them, and the <a href="scripting_api.html">API Reference</a> lists every function.</p>
+
+<h2 id="gamma">Gamma</h2>
+<p>The pattern of most small tools: take the image, ask for a setting, calculate, put it back.</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">SCRIPT_NAME = "Gamma"
+SCRIPT_GROUP = "My Scripts"
+
+import numpy as np
+from PyQt6.QtWidgets import QInputDialog
+
+def run(ctx):
+    img = ctx.get_image()
+    if img is None:
+        ctx.log("Open an image first.")
+        return
+
+    gamma, ok = QInputDialog.getDouble(
+        ctx.main_window(), "Gamma", "Gamma (below 1 brightens):", 0.8, 0.05, 5.0, 2)
+    if not ok:
+        return
+
+    out = np.clip(img, 0.0, 1.0) ** gamma
+    ctx.set_image(out, step_name=f"Gamma {gamma:.2f}")</pre></td></tr></table>
+
+<h2 id="masked">Honour the mask</h2>
+<p><code>set_image</code> and <code>apply_edit</code> write every pixel. These two helpers limit your edit to what the active mask allows.</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">SCRIPT_NAME = "Darken (honours the mask)"
+SCRIPT_GROUP = "My Scripts"
+
+from setiastro.saspro.ops.apply_result import active_mask_array, blend_with_mask_array
+
+def run(ctx):
+    doc = ctx.base_document()              # masks belong to the full image
+    if doc is None or doc.image is None:
+        ctx.log("Open an image first.")
+        return
+
+    original = doc.image
+    out = original * 0.7                   # your own edit goes here
+
+    mask = active_mask_array(doc)          # height x width, 0 to 1; None without a mask
+    if mask is not None:
+        out = blend_with_mask_array(original, out, mask)
+
+    doc.apply_edit(out, step_name="Darken")</pre></td></tr></table>
+
+<h2 id="recipe">A recipe</h2>
+<p>Your usual steps in one click. Look up the settings in Command Help and change them to taste. <code>target_doc</code> keeps all steps on the same image, even if you click another window.</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">SCRIPT_NAME = "Quick Colour Stretch"
+SCRIPT_GROUP = "My Scripts"
+
+def run(ctx):
+    doc = ctx.base_document()
+    if doc is None or doc.image is None or doc.image.ndim != 3:
+        ctx.log("This recipe needs a colour image.")
+        return
+
+    steps = [
+        ("background_neutral", {"mode": "auto"}),
+        ("abe",                {"degree": 2, "samples": 150}),
+        ("remove_green",       {"amount": 0.8}),
+        ("stat_stretch",       {"target_median": 0.20, "linked": True}),
+        ("curves", {"mode": "K (Brightness)",
+                    "points_norm": [[0, 0], [0.25, 0.20], [0.75, 0.82], [1, 1]]}),
+    ]
+    for command, settings in steps:
+        ctx.log(f"Running {command} ...")
+        ctx.run_command(command, settings, target_doc=doc)
+    ctx.log("Done. Each step can be undone on its own.")</pre></td></tr></table>
+
+<h2 id="hoo">HOO from two images</h2>
+<p>The window guesses the right images from their titles. The new image keeps the header and the plate solution of the Ha image.</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">SCRIPT_NAME = "HOO from Two Images"
+SCRIPT_GROUP = "My Scripts"
+
+import numpy as np
+from PyQt6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QFormLayout,
+                             QLabel, QMessageBox)
+
+class PickTwo(QDialog):
+    def __init__(self, parent, titles):
+        super().__init__(parent)
+        self.setWindowTitle("HOO from Two Images")
+        form = QFormLayout(self)
+        form.addRow(QLabel("Both images must be mono and already aligned."))
+        self.ha, self.oiii = QComboBox(), QComboBox()
+        for box, word in ((self.ha, "ha"), (self.oiii, "oiii")):
+            box.addItems(titles)
+            # start on the first title that contains the filter's name
+            hits = [i for i, t in enumerate(titles) if word in t.lower()]
+            box.setCurrentIndex(hits[0] if hits else 0)
+        form.addRow("Ha:", self.ha)
+        form.addRow("OIII:", self.oiii)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
+                                   | QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        form.addRow(buttons)
+
+def run(ctx):
+    views = ctx.list_image_views()                  # [(window title, document), ...]
+    if len(views) &lt; 2:
+        QMessageBox.information(ctx.main_window(), SCRIPT_NAME,
+                                "Open the Ha and OIII images first.")
+        return
+    dlg = PickTwo(ctx.main_window(), [title for title, _ in views])
+    if dlg.exec() != QDialog.DialogCode.Accepted:
+        return
+
+    ha_doc = views[dlg.ha.currentIndex()][1]
+    ha = np.squeeze(ha_doc.image)
+    oiii = np.squeeze(views[dlg.oiii.currentIndex()][1].image)
+    if ha.ndim != 2 or ha.shape != oiii.shape:
+        QMessageBox.warning(ctx.main_window(), SCRIPT_NAME,
+                            "Both images must be mono and the same size.\n"
+                            f"Ha: {ha.shape}\nOIII: {oiii.shape}")
+        return
+
+    # Keep the Ha image's header and plate solution for the new image.
+    keep = ("original_header", "fits_header", "wcs_header", "wcs")
+    meta = {k: ha_doc.metadata[k] for k in keep if ha_doc.metadata.get(k) is not None}
+    ctx.open_new_document(np.dstack([ha, oiii, oiii]), metadata=meta, name="HOO")</pre></td></tr></table>
+
+<h2 id="all_open">Every open image</h2>
+<p>An error in one image does not stop the others.</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">SCRIPT_NAME = "Stretch Every Open Image"
+SCRIPT_GROUP = "My Scripts"
+
+def run(ctx):
+    names = [v["name"] for v in ctx.list_views()]
+    for name in names:
+        doc = ctx.get_document(name)
+        if doc is None or getattr(doc, "image", None) is None:
+            continue                                # a table, for example
+        try:
+            ctx.run_command("stat_stretch", {"target_median": 0.25}, target_doc=doc)
+            ctx.log(f"{name}: done")
+        except Exception as e:
+            ctx.log(f"{name}: {e}")                 # carry on with the others</pre></td></tr></table>
+
+<h2 id="batch">Batch a folder</h2>
+<p>Put your own steps into <code>process</code>. Results go into a new folder, <code>processed</code>, as FITS files. Each image is closed again before the next is opened, so the folder can be as big as you like.</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">SCRIPT_NAME = "Batch a Folder"
+SCRIPT_GROUP = "My Scripts"
+
+from pathlib import Path
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QApplication, QFileDialog, QProgressDialog
+
+TYPES = {".fit", ".fits", ".fts", ".xisf", ".tif", ".tiff"}
+
+def process(ctx, doc):
+    """What to do with each image. Change this part."""
+    ctx.run_command("abe", {"degree": 2}, target_doc=doc)
+    ctx.run_command("stat_stretch", {"target_median": 0.25}, target_doc=doc)
+
+def run(ctx):
+    mw = ctx.main_window()
+    folder = QFileDialog.getExistingDirectory(mw, "Folder of images")
+    if not folder:
+        return
+    files = sorted(p for p in Path(folder).iterdir() if p.suffix.lower() in TYPES)
+    out_dir = Path(folder) / "processed"            # the originals are never touched
+    out_dir.mkdir(exist_ok=True)
+
+    bar = QProgressDialog("Starting ...", "Cancel", 0, len(files), mw)
+    bar.setWindowTitle(SCRIPT_NAME)
+    bar.setWindowModality(Qt.WindowModality.WindowModal)
+    bar.setMinimumDuration(0)
+
+    done, failed = 0, []
+    for i, path in enumerate(files):
+        bar.setValue(i)
+        bar.setLabelText(path.name)
+        QApplication.processEvents()
+        if bar.wasCanceled():
+            break
+        doc = None
+        try:
+            doc = mw.doc_manager.open_path(str(path))
+            process(ctx, doc)
+            ctx.save_document(str(out_dir / f"{path.stem}.fits"), doc)
+            done += 1
+        except Exception as e:
+            failed.append(path.name)
+            ctx.log(f"{path.name}: {e}")
+        finally:
+            if doc is not None:
+                ctx.close_document(doc, force=True)  # frees the memory
+    bar.setValue(len(files))
+    ctx.log(f"Batch finished: {done} saved in {out_dir}")
+    if failed:
+        ctx.log(f"{len(failed)} failed: {', '.join(failed)}")</pre></td></tr></table>
+
+<h2 id="stats">Statistics table</h2>
+<p>Opens a table with one row per channel of every open image. Empty pixels are left out.</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">SCRIPT_NAME = "Statistics Table"
+SCRIPT_GROUP = "My Scripts"
+
+import numpy as np
+
+def run(ctx):
+    rows = []
+    for title, doc in ctx.list_image_views():
+        img = doc.image
+        channels = [img] if img.ndim == 2 else [img[..., c] for c in range(img.shape[2])]
+        names = ["Mono"] if len(channels) == 1 else ["R", "G", "B"]
+        for name, ch in zip(names, channels):
+            v = ch[np.isfinite(ch) &amp; (ch != 0)]      # 0 means "no data" in SASpro
+            if v.size == 0:
+                continue
+            med = float(np.median(v))
+            noise = 1.4826 * float(np.median(np.abs(v - med)))
+            numbers = (med, noise, v.min(), v.max())
+            rows.append([title, name] + [f"{n:.6f}" for n in numbers])
+    if not rows:
+        ctx.log("No images are open.")
+        return
+    ctx.main_window().doc_manager.create_table_document(
+        ["Image", "Channel", "Median", "Noise (MAD)", "Minimum", "Maximum"],
+        rows, title="Statistics")</pre></td></tr></table>
+
+<h2 id="stars">Star sizes</h2>
+<p>Finds stars with SEP, leaves out saturated and overlapping ones, and shows how wide they are. FWHM is the width of a star at half its brightness.</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">SCRIPT_NAME = "Star Sizes"
+SCRIPT_GROUP = "My Scripts"
+
+import numpy as np
+import sep
+from PyQt6.QtWidgets import QDialog, QVBoxLayout
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+from matplotlib.figure import Figure
+
+def measure(img):
+    """(x, y, FWHM in pixels) of the clean stars in an image."""
+    gray = img if img.ndim == 2 else img.mean(axis=2)
+    gray = np.ascontiguousarray(gray, dtype=np.float32)
+    bkg = sep.Background(gray)
+    found = sep.extract(gray - bkg, 5.0, err=bkg.globalrms)
+    single = found["flag"] == 0                            # no overlapping stars
+    unsaturated = found["peak"] + bkg.globalback &lt; 0.95
+    found = found[single &amp; unsaturated]
+    fwhm = 2.3548 * np.sqrt((found["a"] ** 2 + found["b"] ** 2) / 2)
+    return found["x"], found["y"], fwhm
+
+def run(ctx):
+    img = ctx.get_image()
+    if img is None:
+        ctx.log("Open an image first.")
+        return
+    x, y, fwhm = measure(img)
+    if len(fwhm) == 0:
+        ctx.log("No stars found.")
+        return
+    ctx.log(f"{len(fwhm)} stars, median FWHM {np.median(fwhm):.2f} px")
+
+    dlg = QDialog(ctx.main_window())
+    dlg.setWindowTitle(f"{len(fwhm)} stars, median FWHM {np.median(fwhm):.2f} px")
+    fig = Figure(figsize=(6, 4), layout="constrained")     # not pyplot: see the guide
+    ax = fig.add_subplot()
+    ax.hist(fwhm, bins=40)
+    ax.set_xlabel("FWHM (pixels)")
+    ax.set_ylabel("Stars")
+    QVBoxLayout(dlg).addWidget(FigureCanvasQTAgg(fig))
+    dlg.exec()</pre></td></tr></table>
+
+<h2 id="align">Align two images</h2>
+<p>Matches the stars of two images and moves one onto the other. This is SASpro's own astroalign, which is why it is imported from <code>setiastro.saspro</code>. For whole sets of images, use Star Registration or the Stacking Suite.</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">SCRIPT_NAME = "Align to Another Image"
+SCRIPT_GROUP = "My Scripts"
+
+import numpy as np
+from PyQt6.QtWidgets import QInputDialog, QMessageBox
+from setiastro.saspro import astroalign          # SASpro's own: see the guide, chapter 12
+
+def gray(img):
+    mono = img if img.ndim == 2 else img.mean(axis=2)
+    return np.ascontiguousarray(mono, dtype=np.float32)
+
+def run(ctx):
+    doc = ctx.base_document()
+    others = [v["name"] for v in ctx.list_views() if doc and v["uid"] != doc.uid]
+    if not others:
+        ctx.log("Open the image to align, the reference image, and click the one to align.")
+        return
+    name, ok = QInputDialog.getItem(ctx.main_window(), SCRIPT_NAME,
+                                    f"Align '{doc.display_name()}' to:", others, 0, False)
+    if not ok:
+        return
+    ref = ctx.get_image_for(name)
+    try:
+        t, (stars, _) = astroalign.find_transform(gray(doc.image), gray(ref))
+    except Exception as e:                        # too few stars, or no match
+        QMessageBox.warning(ctx.main_window(), SCRIPT_NAME, f"Could not align:\n{e}")
+        return
+    aligned, outside = astroalign.apply_transform(t, doc.image, ref)
+    aligned = np.array(aligned, dtype=np.float32)
+    aligned[outside] = 0.0                        # 0 = no data outside the overlap
+    dx, dy = t.params[0, 2], t.params[1, 2]
+    ctx.log(f"Aligned with {len(stars)} stars, shift {dx:.2f}, {dy:.2f} px")
+    ctx.open_new_document(aligned, name=f"{doc.display_name()} aligned")</pre></td></tr></table>
+
+<h2 id="where">Where is this image?</h2>
+<p>Solves the image if that has not been done yet, then shows its centre, scale and size.</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">SCRIPT_NAME = "Where Is This Image?"
+SCRIPT_GROUP = "My Scripts"
+
+from astropy.wcs.utils import proj_plane_pixel_scales
+from PyQt6.QtWidgets import QMessageBox
+from setiastro.saspro.finder_chart import get_doc_wcs_from_metadata
+
+def run(ctx):
+    doc = ctx.base_document()
+    if doc is None or doc.image is None:
+        ctx.log("Open an image first.")
+        return
+
+    wcs = get_doc_wcs_from_metadata(doc.metadata)
+    if wcs is None:                                   # not solved yet: solve it now
+        ctx.run_command("plate_solve", {"seed_mode": "auto"}, target_doc=doc)
+        wcs = get_doc_wcs_from_metadata(doc.metadata)
+    if wcs is None:
+        QMessageBox.warning(ctx.main_window(), SCRIPT_NAME,
+                            "The image could not be plate solved.")
+        return
+
+    h, w = doc.image.shape[:2]
+    centre = wcs.pixel_to_world((w - 1) / 2, (h - 1) / 2).icrs     # x first, then y
+    scale = proj_plane_pixel_scales(wcs)[0] * 3600
+    text = (f"Centre: {centre.to_string('hmsdms', precision=1)}\n"
+            f"Scale: {scale:.3f} arcsec per pixel\n"
+            f"Field: {w * scale / 60:.1f} x {h * scale / 60:.1f} arcmin")
+    ctx.log(text)
+    QMessageBox.information(ctx.main_window(), SCRIPT_NAME, text)</pre></td></tr></table>
+
+<h2 id="header">Change the header</h2>
+<p>Reads two keywords and sets a third. A change to the header has no Undo step; it is written to the file when you save.</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">SCRIPT_NAME = "Set the Object Name"
+SCRIPT_GROUP = "My Scripts"
+
+from astropy.io import fits
+from PyQt6.QtWidgets import QInputDialog
+
+def current_header(doc):
+    """The header a save will write: original_header, else fits_header, else a new one."""
+    for key in ("original_header", "fits_header"):
+        if isinstance(doc.metadata.get(key), fits.Header):
+            return doc.metadata[key]
+    doc.metadata["original_header"] = fits.Header()
+    return doc.metadata["original_header"]
+
+def run(ctx):
+    doc = ctx.base_document()
+    if doc is None:
+        ctx.log("Open an image first.")
+        return
+    header = current_header(doc)
+    ctx.log(f"Exposure {header.get('EXPTIME', '?')} s, filter {header.get('FILTER', '?')}")
+
+    name, ok = QInputDialog.getText(ctx.main_window(), SCRIPT_NAME, "Object:",
+                                    text=str(header.get("OBJECT", "")))
+    if ok and name.strip():
+        header["OBJECT"] = (name.strip(), "Name of the object")
+        doc.changed.emit()                    # the Header panel shows the change
+        ctx.log("OBJECT set. Save the image to keep it in the file.")</pre></td></tr></table>
+
+<h2 id="live">Live preview window</h2>
+<p>A small window beside the image, as SASpro's own tools have. It shows a reduced copy, which is fast to calculate, and uses the full image only when you click Apply. It remembers its slider, follows the image you click, and lets go of SASpro when it closes.</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">SCRIPT_NAME = "Live Gamma"
+SCRIPT_GROUP = "My Scripts"
+
+import numpy as np
+from PyQt6.QtCore import QSettings, Qt, QTimer
+from PyQt6.QtGui import QImage, QPixmap
+from PyQt6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QSlider, QVBoxLayout
+
+KEY = "scripts/live_gamma/"                   # where this script keeps its settings
+
+class LiveGamma(QDialog):
+    def __init__(self, ctx):
+        super().__init__(ctx.main_window())
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.setWindowTitle(SCRIPT_NAME)
+        self.ctx, self.doc, self.small = ctx, None, None
+
+        self.name = QLabel()
+        self.picture = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
+        self.picture.setMinimumSize(480, 360)
+        self.slider = QSlider(Qt.Orientation.Horizontal, minimum=20, maximum=300)
+        self.slider.setValue(int(QSettings().value(KEY + "gamma", 80)))
+        self.value = QLabel()
+        self.apply_btn = QPushButton("Apply")
+        row = QHBoxLayout()
+        for w in (self.slider, self.value, self.apply_btn):
+            row.addWidget(w)
+        box = QVBoxLayout(self)
+        box.addWidget(self.name)
+        box.addWidget(self.picture, 1)
+        box.addLayout(row)
+
+        # Redraw a moment after the slider stops moving, not for every pixel of travel.
+        self.timer = QTimer(self, singleShot=True, interval=60)
+        self.timer.timeout.connect(self.redraw)
+        self.slider.valueChanged.connect(lambda _v: self.timer.start())
+        self.apply_btn.clicked.connect(self.apply)
+
+        # Follow the image the user clicks.
+        ctx.main_window().currentDocumentChanged.connect(self.follow)
+        self.follow()
+
+    def follow(self, _doc=None):
+        doc = self.ctx.base_document()
+        if doc is None or getattr(doc, "image", None) is None:
+            return                             # keep showing the last one
+        self.doc = doc
+        step = max(1, max(doc.image.shape[:2]) // 800)
+        self.small = np.clip(doc.image[::step, ::step], 0, 1)   # a small copy is fast
+        self.name.setText(doc.display_name())
+        self.redraw()
+
+    def gamma(self):
+        return self.slider.value() / 100
+
+    def redraw(self):
+        self.value.setText(f"{self.gamma():.2f}")
+        if self.small is None:
+            return
+        view = (self.small ** self.gamma() * 255).astype(np.uint8)
+        if view.ndim == 2:
+            view = np.dstack([view] * 3)
+        view = np.ascontiguousarray(view[..., :3])
+        h, w = view.shape[:2]
+        qimg = QImage(view.data, w, h, 3 * w, QImage.Format.Format_RGB888)
+        self.picture.setPixmap(QPixmap.fromImage(qimg).scaled(
+            self.picture.size(), Qt.AspectRatioMode.KeepAspectRatio,
+            Qt.TransformationMode.SmoothTransformation))
+
+    def apply(self):
+        if self.doc is None:
+            return
+        out = np.clip(self.doc.image, 0, 1) ** self.gamma()
+        self.doc.apply_edit(out, step_name=f"Gamma {self.gamma():.2f}")
+        self.follow()
+
+    def done(self, result):                    # OK, Cancel, Esc and the X all end here
+        QSettings().setValue(KEY + "gamma", self.slider.value())
+        try:
+            self.ctx.main_window().currentDocumentChanged.disconnect(self.follow)
+        except TypeError:
+            pass
+        super().done(result)
+
+def run(ctx):
+    LiveGamma(ctx).show()                      # show(), not exec(): SASpro stays usable</pre></td></tr></table>
+
+<h2 id="worker">Work in the background</h2>
+<p>For a calculation that takes more than a few seconds. The thread does only the maths and reports back with signals; the image is changed on the main thread. Replace what is between <code>for y in</code> and <code>self.progress</code> with your own work.</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">SCRIPT_NAME = "Median Filter (Background)"
+SCRIPT_GROUP = "My Scripts"
+
+import numpy as np
+from PyQt6.QtCore import QThread, Qt, pyqtSignal
+from PyQt6.QtWidgets import QMessageBox, QProgressDialog
+from setiastro.saspro.thread_keeper import start_owned_thread
+
+class Worker(QThread):
+    progress = pyqtSignal(int)
+    result = pyqtSignal(object)
+    failed = pyqtSignal(str)
+
+    def __init__(self, img):
+        super().__init__()                     # no parent
+        self.img = img
+
+    def run(self):                             # in the thread: no windows, no ctx
+        try:
+            from scipy.ndimage import median_filter
+            img, out = self.img, np.empty_like(self.img)
+            h, band, pad = img.shape[0], 128, 2
+            size = (5, 5) + (1,) * (img.ndim - 2)
+            for y in range(0, h, band):
+                if self.isInterruptionRequested():
+                    return
+                top = max(0, y - pad)
+                part = median_filter(img[top:y + band + pad], size=size)
+                out[y:y + band] = part[y - top:y - top + min(band, h - y)]
+                self.progress.emit(int(100 * min(h, y + band) / h))
+            self.result.emit(out)
+        except Exception as e:
+            self.failed.emit(f"{type(e).__name__}: {e}")
+
+def run(ctx):
+    doc = ctx.base_document()                  # remember it: the user may click elsewhere
+    if doc is None or doc.image is None:
+        ctx.log("Open an image first.")
+        return
+    bar = QProgressDialog("Filtering ...", "Cancel", 0, 100, ctx.main_window())
+    bar.setWindowTitle(SCRIPT_NAME)
+    bar.setWindowModality(Qt.WindowModality.WindowModal)
+    bar.setMinimumDuration(0)
+
+    worker = Worker(doc.image)
+    # setValue() on a cancelled bar would show it again
+    worker.progress.connect(lambda v: bar.wasCanceled() or bar.setValue(v))
+    worker.result.connect(lambda out: doc.apply_edit(out, step_name="Median Filter"))
+    worker.failed.connect(
+        lambda msg: QMessageBox.warning(ctx.main_window(), SCRIPT_NAME, msg))
+    worker.finished.connect(bar.close)
+    bar.canceled.connect(worker.requestInterruption)
+    start_owned_thread(worker)                 # keeps it alive until it has finished</pre></td></tr></table>
+
+<h2 id="gpu">Use the graphics card</h2>
+<p>Blurs the image with PyTorch. If hardware acceleration is not installed, or the card runs out of memory, the same blur runs on the CPU.</p>
+<table class="code" width="100%" cellspacing="0" cellpadding="9" style="border:1px solid #333; background:#141414; margin:9px 0;"><tr><td style="border:none;"><pre class="py">SCRIPT_NAME = "Blur (Graphics Card)"
+SCRIPT_GROUP = "My Scripts"
+
+import numpy as np
+
+def blur_gpu(img, sigma):
+    from setiastro.saspro.runtime_torch import (best_device, import_torch, np_to_torch,
+                                                torch_to_np)
+    torch = import_torch()                     # raises if GPU acceleration isn't installed
+    import torch.nn.functional as F
+    dev = best_device(torch)
+    r = int(3 * sigma + 0.5)
+    k = np.exp(-0.5 * (np.arange(-r, r + 1, dtype=np.float32) / sigma) ** 2)
+    k = np_to_torch((k / k.sum()).astype(np.float32), device=dev)
+
+    planes = img[None] if img.ndim == 2 else np.moveaxis(img, 2, 0)
+    x = np_to_torch(np.ascontiguousarray(planes, dtype=np.float32), device=dev)[:, None]
+    with torch.no_grad():
+        x = F.conv2d(F.pad(x, (r, r, 0, 0), mode="reflect"), k.view(1, 1, 1, -1))
+        x = F.conv2d(F.pad(x, (0, 0, r, r), mode="reflect"), k.view(1, 1, -1, 1))
+    out = torch_to_np(x[:, 0])
+    out = out[0] if img.ndim == 2 else np.moveaxis(out, 0, 2)
+    return out, str(dev)
+
+def run(ctx):
+    img = ctx.get_image()
+    if img is None:
+        ctx.log("Open an image first.")
+        return
+    try:
+        out, where = blur_gpu(img, sigma=2.0)
+    except Exception as e:              # no PyTorch, or not enough memory: use the CPU
+        ctx.log(f"Graphics card not used ({e})")
+        import cv2
+        out, where = cv2.GaussianBlur(img, (0, 0), 2.0), "CPU"
+    ctx.set_image(out, step_name="Blur")
+    ctx.log(f"Blurred on {where}")</pre></td></tr></table>
+<p class="sub">Made something useful? <a href="script_publishing.html">Publishing Scripts</a> shows how to share it.</p>
+
+</body>
+</html>
