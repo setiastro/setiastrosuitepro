@@ -263,7 +263,7 @@ class QuickStackDialog(QDialog):
         self._masters_tip = self.tr(
             "Master darks and flats, as many as you have: one flat per filter, darks for each exposure. "
             "Each group in the list shows the dark and flat it will use, picked by size, then filter "
-            "(flats) or gain and exposure (darks). Change any group's choice there.\n\n"
+            "(flats) or gain, exposure and temperature (darks). Change any group's choice there.\n\n"
             "Single dark and flat frames work too: they are combined into masters in memory "
             "(trimmed mean) the first time a stack needs them, and nothing is written to disk. "
             "Darks are grouped by exposure, gain and size; flats by filter, size and night.\n\n"
@@ -413,8 +413,7 @@ class QuickStackDialog(QDialog):
 
     def _on_probed(self, infos):
         """Lights to the list, master darks and flats to the masters, single
-        dark and flat frames to be made into masters, and the rest (bias,
-        flat-darks) left out and counted."""
+        dark and flat frames to be made into masters, all of it counted."""
         for info in infos:
             where = engine.route_file(info)
             if where == "light":
@@ -482,16 +481,10 @@ class QuickStackDialog(QDialog):
         self._report_scan(scan)
 
     def _report_scan(self, scan: dict):
-        """Say what the files just added turned out to be, and what was left out and why."""
+        """Say what the files just added turned out to be."""
         n_light, n_dark, n_flat = (len(scan.get(k, ())) for k in ("light", "dark", "flat"))
         n_rdark, n_rflat = (len(scan.get(k, ())) for k in ("dark-frames", "flat-frames"))
-        why = {
-            "bias": self.tr("{0} bias frame(s): Quick Stack does not use bias (the master dark holds it)."),
-            "darkflat": self.tr("{0} flat-dark frame(s): Quick Stack does not use them (a master flat "
-                                "should already be calibrated)."),
-        }
-        left = [(why[k].format(len(scan[k])), scan[k]) for k in why if scan.get(k)]
-        if not (n_dark or n_flat or n_rdark or n_rflat or left):
+        if not (n_dark or n_flat or n_rdark or n_rflat):
             return                          # only lights: the list says it all
         got = []
         if n_light:
@@ -504,18 +497,10 @@ class QuickStackDialog(QDialog):
             got.append(self.tr("{0} dark frame(s) to make master darks from").format(n_rdark))
         if n_rflat:
             got.append(self.tr("{0} flat frame(s) to make master flats from").format(n_rflat))
-        msg = self.tr("Added {0}.").format(", ".join(got)) if got else self.tr("Nothing was added.")
-        if left:
-            msg += " " + self.tr("Left out {0} file(s): see below.").format(sum(len(p) for _w, p in left))
+        msg = self.tr("Added {0}.").format(", ".join(got))
         if self._infos:                     # own line: the status line does not wrap
             msg += "\n" + self.tr("Right-click frames to set their filter or exposure by hand.")
         self.lbl_status.setText(msg)
-        for text, paths in left:
-            self.log.appendPlainText(self.tr("Left out {0}").format(text))
-            for p in paths[:5]:
-                self.log.appendPlainText("    " + p)
-            if len(paths) > 5:
-                self.log.appendPlainText("    " + self.tr("… and {0} more").format(len(paths) - 5))
 
     def _selected_paths(self) -> list:
         out = []
@@ -738,8 +723,8 @@ class QuickStackDialog(QDialog):
         combo.setMinimumContentsLength(34)
         combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         combo.setToolTip(self.tr(
-            "Auto picks by size, then gain and exposure (darks) or filter (flats). Pick another master, "
-            "or None, for this group only.") if kind == "dark" else self.tr(
+            "Auto picks by size, then gain, exposure and sensor temperature. Pick another master, or "
+            "None, for this group only.") if kind == "dark" else self.tr(
             "Auto picks by size, then filter: as written, written another way (O3 for OIII, H-alpha for "
             "Ha), or named in the file name of a flat with no filter card. Pick another master, or None, "
             "for this group only."))
@@ -760,8 +745,11 @@ class QuickStackDialog(QDialog):
         if not engine.is_made(m):
             return os.path.basename(m.path)
         n = len(m.frames)
+        if n == 1:
+            return os.path.basename(m.frames[0])
         if kind == "dark":
-            return self.tr("{0} dark frames, {1:g} s").format(n, m.exposure)
+            return (self.tr("{0} dark frames, {1:g} s").format(n, m.exposure) if engine.timed(m)
+                    else self.tr("{0} dark frames").format(n))
         what = m.filter if m.filter != "Unknown" else ""
         if what and m.date:
             return self.tr("{0} {1} flat frames, {2}").format(n, what, m.date)
@@ -770,19 +758,21 @@ class QuickStackDialog(QDialog):
         return self.tr("{0} flat frames").format(n)
 
     def _master_text(self, m, kind) -> str:
-        if engine.is_made(m):
+        if len(m.frames) > 1:
             parts = [self._name(m, kind)]
             if kind == "dark" and m.gain:
                 parts.append(self.tr("gain {0:g}").format(m.gain))
             if m.width:
                 parts.append(f"{m.width} x {m.height}")
             return "  ·  ".join(parts)
-        parts = [os.path.basename(m.path)]
+        parts = [self._name(m, kind)]
         if kind == "dark":
-            if m.exposure:
+            if engine.timed(m):
                 parts.append(f"{m.exposure:g} s")
             if m.gain:
                 parts.append(self.tr("gain {0:g}").format(m.gain))
+            if m.temp is not None:
+                parts.append(f"{m.temp:g} °C")
         else:
             if engine.filter_key(m.filter):
                 parts.append(m.filter)
@@ -830,7 +820,8 @@ class QuickStackDialog(QDialog):
     def _show_badge(self, key, kind):
         g, _combo, badge = self._cal[(key, kind)]
         frame = g.frames[0]
-        p = engine.plan_masters(frame, self._dark_pool(), self._flat_pool(), self._chosen.get(key))[kind]
+        plan = engine.plan_masters(frame, self._dark_pool(), self._flat_pool(), self._chosen.get(key))
+        p = plan[kind]
         parts = []
         m = p.master
         if p.state == "auto":
@@ -857,22 +848,31 @@ class QuickStackDialog(QDialog):
                 parts.append(("warn", self.tr("⚠ {0} x {1}, not these frames' size: it will be left out")
                               .format(m.width, m.height)))
             if kind == "dark":
-                if m.exposure and frame.exposure and abs(m.exposure - frame.exposure) > 0.05 * frame.exposure:
+                if frame.exposure and not engine.timed(m):
+                    parts.append(("warn", self.tr("⚠ its exposure is not recorded")))
+                elif frame.exposure and abs(m.exposure - frame.exposure) > 0.05 * frame.exposure:
                     parts.append(("warn", self.tr("⚠ {0:g} s dark, {1:g} s frames").format(
                         m.exposure, frame.exposure)))
-                elif frame.exposure and not m.exposure:
-                    parts.append(("warn", self.tr("⚠ its exposure is not recorded")))
                 if m.gain and frame.gain and m.gain != frame.gain:
                     parts.append(("warn", self.tr("⚠ gain {0:g}, frames {1:g}").format(m.gain, frame.gain)))
+                if engine.temp_differs(m, frame):
+                    parts.append(("warn", self.tr("⚠ {0:g} °C dark, {1:g} °C frames").format(
+                        m.temp, engine.frame_temp(frame))))
             else:
-                fk, mk = engine.filter_key(frame.filter), engine.flat_filter_key(m)
-                if fk and mk and fk != mk:
+                if not engine.same_flat_filter(m, frame):
+                    mk = engine.flat_filter_key(m)
                     said = m.filter if engine.filter_key(m.filter) else engine.FILTER_LABEL.get(mk, mk)
                     if p.state == "only":
                         parts = []
                     parts.append(("warn", self.tr("⚠ it is the {0} flat").format(said)))
+                if engine.flat_needs_dark(frame, plan):
+                    parts.append(("warn", self.tr("⚠ no dark with it: the corners will come out too bright")))
         if m is not None and engine.is_made(m):
-            parts.append(("info", self.tr("made in memory from {0} frames").format(len(m.frames))))
+            if len(m.frames) > 1:
+                parts.append(("info", self.tr("made in memory from {0} frames").format(len(m.frames))))
+            short = engine.pick_flat_dark(m, self._dark_pool()) if kind == "flat" else None
+            if short is not None:
+                parts.append(("info", self.tr("its {0:g} s dark is taken off it first").format(short.exposure)))
         badge.setText("  ".join(f'<span style="color:{_BADGE_COLOUR[c]}">{html.escape(t)}</span>'
                                 for c, t in parts))
 
@@ -895,7 +895,9 @@ class QuickStackDialog(QDialog):
             ch.pop(kind, None)
         else:
             ch[kind] = data
-        self._show_badge(key, kind)
+        for k in ("dark", "flat"):              # the flat's badge depends on the dark
+            if (key, k) in self._cal:
+                self._show_badge(key, k)
 
     # -- masters -----------------------------------------------------------
     def _browse_masters(self, kind, rebuild: bool = True) -> list:
@@ -920,7 +922,7 @@ class QuickStackDialog(QDialog):
         not a master (integer pixels, no NCOMBINE, no "master" in its name)
         joins the frames its master is made from. Returns, in order, what the
         files are now part of: a master's own path, a frame's set's name."""
-        out, left, frames = [], [], []
+        out, frames = [], []
         known = {os.path.normcase(i.path): i for i in self._darks + self._flats}
         raw_known = {os.path.normcase(i.path) for i in self._raw_darks + self._raw_flats}
         for f in files:
@@ -934,9 +936,6 @@ class QuickStackDialog(QDialog):
                 continue
             info = engine.probe_frame(f)
             what = kind or engine.route_file(info, as_master=True)
-            if what in ("bias", "darkflat"):
-                left.append(info.path)
-                continue
             if what not in ("dark", "flat"):
                 what = self._ask_kind(info)
                 if what is None:
@@ -957,9 +956,6 @@ class QuickStackDialog(QDialog):
                       for p in s.frames}
             out = [set_of.get(os.path.normcase(p), p) for p in out]
         out = list(dict.fromkeys(out))
-        if left:
-            self.lbl_status.setText(self.tr("Left out {0} bias / flat-dark file(s): Quick Stack does not "
-                                            "use them.").format(len(left)))
         self._show_masters()
         if rebuild:
             self._refresh()

@@ -19,6 +19,9 @@ What says a file is a master, strongest first:
      "masterFlat_BIN-1_", "master-bias", Siril's "dark_stacked". SASpro's own
      masters say only IMAGETYP = DARK / FLAT, so for them the name is the proof.
   3. NCOMBINE or STACKCNT (Siril) above 1.
+  4. A DWARF's own darks (CALI_FRAME), by their names: one finished file per
+     exposure, its "bias" a 0 s one (dwarf_names). Its flats stay raw flats:
+     they are averages too, but that 0 s dark still has to come off.
 Unlike Quick Stack, floating-point pixels are NOT taken as proof: the suite
 takes raw frames, and Siril converts raw sequences to 32-bit float.
 
@@ -30,6 +33,8 @@ from __future__ import annotations
 import os
 import re
 from dataclasses import dataclass
+
+from setiastro.saspro import dwarf_names
 
 LIGHT = "LIGHT"
 DARK = "DARK"
@@ -206,6 +211,11 @@ def classify(path: str, header, raw_kind: str | None = None) -> Intake:
     n = combined_count(header)
     if n > 1 and kind:
         return Intake(_master_of(kind), f"combines {n} frames")
+
+    # 4. A DWARF's finished dark.
+    said = dwarf_names.read_name(path)
+    if said is not None and said.kind == "dark" and said.finished and kind in (DARK, UNKNOWN):
+        return Intake(MASTER_DARK, "DWARF file name")
 
     if kind:
         why = (f"IMAGETYP = {imagetyp}" if kind_of_imagetyp(it_up) else
