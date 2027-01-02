@@ -278,7 +278,7 @@ def run(ctx):
 <tr><td>Background</td><td><code>abe</code>, <code>background_neutral</code>, <code>graxpert</code>, <code>srgc</code>, <code>pedestal</code></td></tr>
 <tr><td>Colour</td><td><code>white_balance</code>, <code>remove_green</code>, <code>sfcc</code> (SPCC), <code>sssc</code>, <code>linear_fit</code>, <code>satchroma</code> (Saturation / Chroma), <code>rgb_align</code></td></tr>
 <tr><td>Stretch</td><td><code>stat_stretch</code>, <code>ghs</code>, <code>star_stretch</code>, <code>curves</code>, <code>levels</code> (Histogram Transform)</td></tr>
-<tr><td>Contrast</td><td><code>clahe</code>, <code>texture_clarity</code>, <code>wavescale_hdr</code>, <code>wavescale_dark_enhance</code></td></tr>
+<tr><td>Contrast</td><td><code>clahe</code>, <code>freqsep</code>, <code>texture_clarity</code>, <code>wavescale_hdr</code>, <code>wavescale_dark_enhance</code></td></tr>
 <tr><td>Sharpen and denoise</td><td><code>cosmic_clarity</code>, <code>syqon_prism</code>, <code>aberration_ai</code>, <code>convo</code></td></tr>
 <tr><td>Stars</td><td><code>remove_stars</code>, <code>syqon_starless</code>, <code>halo_b_gon</code>, <code>plate_solve</code></td></tr>
 <tr><td>Channels</td><td><code>extract_luminance</code> (the image becomes its luminance), <code>recombine_luminance</code>, <code>nbextract</code>, <code>debayer</code></td></tr>
@@ -313,7 +313,7 @@ def run(ctx):
 &bull; A setting whose name is spelled wrong does not stop the tool. It runs without that setting, and SASpro's log says so: <i>stat_stretch: 'target_medain' is not one of its settings. Did you mean 'target_median'?</i><br>
 &bull; Some tools, and all Function Bundle steps, report a problem in a message or in the log instead of raising an error. If the next step depends on it, check the result yourself.</div>
 <div class="tip"><b>New in SASpro 2.3.10</b><br>
-<code>clahe</code>, <code>levels</code>, <code>pedestal</code>, <code>rgb_align</code>, <code>satchroma</code> and <code>texture_clarity</code> have their own names for <code>run_command</code>, the log names misspelled settings, and <code>open_ui=True</code> works for every tool with a window. If you share a script with people on older versions, run those six as Function Bundle steps. That works in both.</div>
+<code>clahe</code>, <code>freqsep</code>, <code>levels</code>, <code>pedestal</code>, <code>rgb_align</code>, <code>satchroma</code> and <code>texture_clarity</code> have their own names for <code>run_command</code>, the log names misspelled settings, and <code>open_ui=True</code> works for every tool with a window. If you share a script with people on older versions, run those six as Function Bundle steps. That works in both.</div>
 <p>Cosmic Clarity, Remove Stars, GraXpert and the SyQon tools need their models or programs installed, as they do from the menu, and the script waits until they are done.</p>
 
 <h2 id="masks">8. Masks</h2>

@@ -1139,7 +1139,7 @@ _PRESET_UI_IDS = {
     "signature","halo_b_gon","geom_rescale","rescale","debayer","image_combine","geom_resize_canvas",
     "resize_canvas","canvas_resize","texture_clarity","aberrationai",
     "star_spikes","diffraction_spikes", "multiscale_decomp","geom_rotate_any","syqontools","rcastro",
-    "satchroma","fx","unwarp","pedestal","cosmetic_correction","banding_blaster",
+    "satchroma","fx","unwarp","pedestal","cosmetic_correction","banding_blaster","freqsep",
     "export_fits","plate_solve","create_mask","srgc","hdr_composition",
     "sfcc","sssc",
 }
@@ -1257,6 +1257,9 @@ def _preset_opener_for_command(command_id: str):
     if command_id == "cosmetic_correction":
         from setiastro.saspro.cosmetic_correction import open_cosmetic_correction_with_preset
         return open_cosmetic_correction_with_preset
+    if command_id == "freqsep":
+        from setiastro.saspro.frequency_separation import open_freqsep_with_preset
+        return open_freqsep_with_preset
     if command_id == "banding_blaster":
         from setiastro.saspro.banding_blaster import open_banding_blaster_with_preset
         return open_banding_blaster_with_preset
@@ -1491,6 +1494,11 @@ def _open_preset_editor_for_command(parent, command_id: str, initial: dict | Non
 
     if command_id == "cosmetic_correction":
         dlg = _CosmeticCorrectionPresetDialog(parent, initial=cur)
+        return dlg.result_dict() if dlg.exec() == QDialog.DialogCode.Accepted else None
+
+    if command_id == "freqsep":
+        from setiastro.saspro.frequency_separation import FreqSepPresetDialog
+        dlg = FreqSepPresetDialog(parent, initial=cur)
         return dlg.result_dict() if dlg.exec() == QDialog.DialogCode.Accepted else None
 
     if command_id == "banding_blaster":

@@ -182,7 +182,7 @@ from setiastro.saspro.resources import (
     convoicon_path, spcc_icon_path, sasp_data_path, exoicon_path, peeker_icon,rotatearbitrary_path,
     dse_icon_path, astrobin_filters_csv_path, isophote_path, statstretch_path,
     starstretch_path, curves_path, disk_path, uhs_path, blink_path, imagecompare_path, ppp_path,gaia_path, unwarp_path,
-    nbtorgb_path, freqsep_path, contsub_path, halo_path, cosmic_path,dithericon_path,flythrough_path,
+    nbtorgb_path, contsub_path, halo_path, cosmic_path,dithericon_path,flythrough_path,
     satellite_path, imagecombine_path, hdrcomposition_path, wrench_path, eye_icon_path,multiscale_decomp_path, nbi_path,surfacemosaic_path,
     lunarsolver_path, planetmaps_path,
     disk_icon_path, nuke_path, hubble_path, collage_path, annotated_path, atlas_path, slap_path, satchroma_path, fx_path,
@@ -5266,31 +5266,8 @@ class AstroSuiteProMainWindow(
         w.show()
 
     def _open_freqsep_tool(self):
-        from setiastro.saspro.frequency_separation import FrequencySeperationTab
-        # get the active ImageDocument (same pattern you use elsewhere)
-        doc = None
-        if hasattr(self, "mdi") and self.mdi.activeSubWindow():
-            sw = self.mdi.activeSubWindow().widget()
-            doc = getattr(sw, "document", None)
-
-        # fallback to last opened document if needed
-        if doc is None and getattr(self, "docman", None) and self.docman._docs:
-            doc = self.docman._docs[-1]
-
-        w = FrequencySeperationTab(doc_manager=self.docman, document=doc, parent=self)
-        w.setWindowFlag(Qt.WindowType.Window, True)
-        w.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
-        w.setWindowTitle(self.tr("Frequency Separation"))
-
-        try:
-            w.setWindowIcon(QIcon(freqsep_path))
-        except Exception:
-            pass         
-        # If we have a document, preload its image/metadata before showing
-        if doc is not None and getattr(doc, "image", None) is not None:
-            w.set_image_from_doc(doc.image, doc.metadata)
-
-        w.show()
+        from setiastro.saspro.frequency_separation import open_frequency_separation
+        open_frequency_separation(self)
 
     def _open_multiscale_decomp(self):
         sw = self.mdi.activeSubWindow()
@@ -7020,6 +6997,15 @@ class AstroSuiteProMainWindow(
                 except Exception:
                     print("Cosmetic Correction replay-on-base failed:", e)
             return
+        if cid == "freqsep":
+            from setiastro.saspro.frequency_separation import apply_freqsep_preset_to_doc
+            try:
+                apply_freqsep_preset_to_doc(self, base_doc, preset if isinstance(preset, dict) else {})
+                self._log(f"[Replay] Applied Frequency Separation to base of '{target_sw.windowTitle()}'")
+            except Exception as e:
+                QMessageBox.warning(
+                    self, self.tr("Frequency Separation"), self.tr("Replay-on-base failed:\n{0}").format(e))
+            return
         if cid == "banding_blaster":
             # Row medians must come from the whole frame, so always the base
             try:
@@ -8175,6 +8161,9 @@ class AstroSuiteProMainWindow(
             if cid == "remove_green":
                 from setiastro.saspro.remove_green import open_remove_green_dialog
                 open_remove_green_dialog(self, preset=preset); return
+            if cid == "freqsep":
+                from setiastro.saspro.frequency_separation import open_freqsep_with_preset
+                open_freqsep_with_preset(self, preset); return
             if cid == "banding_blaster":
                 from setiastro.saspro.banding_blaster import open_banding_blaster_with_preset
                 open_banding_blaster_with_preset(self, preset); return
@@ -8905,6 +8894,20 @@ class AstroSuiteProMainWindow(
                 logging.debug(f"Exception suppressed: {type(e).__name__}: {e}")
             dlg.resize(900, 650)
             dlg.show()
+            return
+
+        if cid == "freqsep":
+            try:
+                if preset:
+                    from setiastro.saspro.frequency_separation import apply_freqsep_preset_to_doc
+                    apply_freqsep_preset_to_doc(self, doc, preset)
+                    self._remember_last_headless_command(
+                        "freqsep", dict(preset), description="Frequency Separation")
+                else:       # the tool's own icon, without settings: its window on that image
+                    from setiastro.saspro.frequency_separation import open_frequency_separation
+                    open_frequency_separation(self, doc)
+            except Exception as e:
+                QMessageBox.warning(self, self.tr("Preset apply failed"), str(e))
             return
 
         if cid == "banding_blaster":

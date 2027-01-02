@@ -83,6 +83,48 @@ def _is_data_keyword(key) -> bool:
     return bool(_DATA_KEYWORD_RE.match(str(key or "").strip().upper()))
 
 
+def _listed_cards(header):
+    """(keyword, value, comment) of the cards a user can change, in file order.
+    Left out: blank lines, data-layout cards and CHECKSUM, which a save drops."""
+    out = []
+    for card in header.cards:
+        key = card.keyword
+        if not key or key.upper() == "CHECKSUM" or _is_data_keyword(key):
+            continue
+        val = card.value
+        if isinstance(val, fits.card.Undefined):
+            val = ""
+        out.append((key, val, card.comment or ""))
+    return out
+
+
+def _main_hdu_index(hdul, one_compressed: bool) -> int:
+    """The HDU whose header describes the image: 0, unless the primary HDU is
+    only the empty stub in front of an image extension, as in a .fz file
+    (one_compressed: nothing but that stub and one compressed image)."""
+    for i, hdu in enumerate(hdul):
+        h = hdu.header
+        if (int(h.get("NAXIS", 0) or 0) > 0
+                and str(h.get("XTENSION", "IMAGE")).strip().upper() == "IMAGE"):
+            break
+    else:
+        return 0
+    if i == 0 or one_compressed:
+        return i
+    # several extensions: the shared keywords usually sit in the primary HDU
+    own = any(k not in ("HISTORY", "COMMENT") for k, _v, _c in _listed_cards(hdul[0].header))
+    return 0 if own else i
+
+
+def _read_headers(path):
+    """(headers of every HDU, detached and sanitized; index of the main one)."""
+    with fits.open(path, mode='readonly', memmap=False, lazy_load_hdus=False) as f:
+        hdus = [_HeaderOnlyHDU(_drop_invalid_cards(fits.Header(h.header.cards)), h.name)
+                for h in f]
+        one_compressed = len(f) == 2 and isinstance(f[1], fits.CompImageHDU)
+    return hdus, _main_hdu_index(hdus, one_compressed)
+
+
 def _data_keyword_edits(baseline, edited) -> set:
     """Data-layout keywords that differ between two headers."""
     keys = {k for k in list(baseline.keys()) + list(edited.keys()) if _is_data_keyword(k)}
@@ -386,6 +428,10 @@ class FITSModifier(QDialog):
 
     def _open_batch_modifier(self):
         key, val, com = self._selected_row_triplet()
+        it = self.tree.currentItem()
+        orig = it.data(1, Qt.ItemDataRole.UserRole) if it else None
+        if isinstance(orig, str) and orig == val:
+            val = BatchFITSHeaderDialog.value_as_typed(orig)
         dlg = BatchFITSHeaderDialog(parent=self,
                                     preset_keyword=key,
                                     preset_value=val,
@@ -1017,7 +1063,12 @@ class BatchFITSHeaderDialog(QDialog):
             self.setWindowFlag(Qt.WindowType.Tool, True)  
         self.setWindowModality(Qt.WindowModality.NonModal)
         self.setModal(False)
-        self.resize(520, 220)
+        self.resize(760, 560)
+
+        self.files = []
+        self._headers = []      # the listed file's headers, one per HDU
+        self._main_hdu = 0
+        self._picked = None     # (keyword, value text) as last filled in from the list
 
         v = QVBoxLayout(self)
 
@@ -1029,6 +1080,36 @@ class BatchFITSHeaderDialog(QDialog):
                                          "so keep a backup."))
         row1.addWidget(self.files_edit, 1); row1.addWidget(self.pick_btn)
 
+        # the header of one of the files, to pick the keyword from
+        row_hdr = QHBoxLayout()
+        file_tip = self.tr("Whose header the list shows: the first file's, until you pick "
+                           "another here. Run still changes every selected file.")
+        self.lbl_list_file = QLabel(self.tr("Header of:"))
+        self.lbl_list_file.setToolTip(file_tip)
+        self.list_file_combo = QComboBox()
+        self.list_file_combo.setToolTip(file_tip)
+        self.list_file_combo.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.list_file_combo.setMinimumContentsLength(20)
+        self.list_file_combo.setEnabled(False)
+        self.find_edit = QLineEdit()
+        self.find_edit.setPlaceholderText(self.tr("Search keywords, values and comments…"))
+        self.find_edit.setClearButtonEnabled(True)
+        row_hdr.addWidget(self.lbl_list_file)
+        row_hdr.addWidget(self.list_file_combo, 1)
+        row_hdr.addWidget(self.find_edit, 1)
+
+        self.tree = QTreeWidget()
+        self.tree.setColumnCount(3)
+        self.tree.setHeaderLabels([self.tr("Keyword"), self.tr("Value"), self.tr("Comment")])
+        self.tree.setAlternatingRowColors(True)
+        self.tree.setRootIsDecorated(False)
+        self.tree.setUniformRowHeights(True)
+        self.tree.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.tree.setToolTip(self.tr("Click a row to copy it into the fields below. Double-click "
+                                     "it to start typing the new value. Keywords that describe how "
+                                     "the pixel data is stored are not listed."))
+
         row2 = QHBoxLayout()
         self.key_edit = QLineEdit(); self.key_edit.setPlaceholderText(self.tr("KEYWORD"))
         self.val_edit = QLineEdit(); self.val_edit.setPlaceholderText(self.tr("Value"))
@@ -1036,8 +1117,9 @@ class BatchFITSHeaderDialog(QDialog):
         self.key_edit.setToolTip(self.tr("Keyword to change in every selected file, e.g. OBJECT "
                                          "or FILTER."))
         self.val_edit.setToolTip(self.tr(
-            "Value to write in Add/Update mode. Delete mode ignores it, except for HISTORY or "
-            "COMMENT: then only lines with this text go (leave value and comment blank to remove all)."))
+            "Value to write in Add/Update mode; put text in quotes to keep a number as text. Delete "
+            "mode ignores it, except for HISTORY or COMMENT: then only lines with this text go "
+            "(leave value and comment blank to remove all)."))
         row2.addWidget(self.key_edit); row2.addWidget(self.val_edit); row2.addWidget(self.com_edit)
 
         row3 = QHBoxLayout()
@@ -1066,11 +1148,14 @@ class BatchFITSHeaderDialog(QDialog):
         row4.addStretch(); row4.addWidget(self.run_btn); row4.addWidget(self.reset_btn); row4.addWidget(self.close_btn)
 
         v.addLayout(row1)
+        v.addLayout(row_hdr)
+        v.addWidget(self.tree, 1)
         v.addLayout(row2)
         v.addLayout(row3)
         v.addLayout(row4)
-        # files and the keyword / value / comment are line edits (input), not captured
-        self._factory = snapshot_controls(self)
+        # files and the keyword / value / comment are line edits (input), not captured;
+        # the file picker only chooses what the list shows
+        self._factory = snapshot_controls(self, exclude=(self.list_file_combo,))
 
         if preset_keyword:
             self.key_edit.setText(preset_keyword)
@@ -1083,8 +1168,15 @@ class BatchFITSHeaderDialog(QDialog):
         self.run_btn.clicked.connect(self._run)
         self.reset_btn.clicked.connect(self._reset_to_factory)
         self.close_btn.clicked.connect(self.close)
+        self.list_file_combo.currentIndexChanged.connect(self._load_list)
+        self.find_edit.textChanged.connect(self._filter_list)
+        self.all_hdus_chk.toggled.connect(self._fill_list)
+        self.tree.currentItemChanged.connect(self._use_row)
+        self.tree.itemClicked.connect(self._use_row)   # a second click on the same row
+        self.tree.itemDoubleClicked.connect(self._edit_row_value)
 
-        self.files = []
+        self._list_note(self.tr("Choose FITS files, and the keywords in the first one's header "
+                                "are listed here."))
 
     def _reset_to_factory(self):
         restore_controls(self._factory)
@@ -1101,7 +1193,121 @@ class BatchFITSHeaderDialog(QDialog):
         self.files_edit.setText(self.tr("{0} files selected").format(len(files)))
         self._settings().setValue("fits_modifier/batch_dir", os.path.dirname(files[0]))
 
-    def _parse_val(self, s: str):
+        self.list_file_combo.blockSignals(True)
+        self.list_file_combo.clear()
+        self.list_file_combo.addItems([os.path.basename(f) for f in files])
+        self.list_file_combo.setCurrentIndex(0)
+        self.list_file_combo.setEnabled(len(files) > 1)
+        self.list_file_combo.blockSignals(False)
+        self._load_list()
+
+    # ---- the list of header keywords ----
+    def _listed_path(self):
+        i = self.list_file_combo.currentIndex()
+        return self.files[i] if 0 <= i < len(self.files) else None
+
+    def _list_note(self, text):
+        """Show one line of text in place of the keywords."""
+        self.tree.clear()
+        it = QTreeWidgetItem([text])
+        it.setFlags(Qt.ItemFlag.NoItemFlags)
+        self.tree.addTopLevelItem(it)
+        it.setFirstColumnSpanned(True)
+
+    def _load_list(self, *_):
+        """Read the picked file's headers and list them."""
+        path = self._listed_path()
+        if path is None:
+            return
+        try:
+            self._headers, self._main_hdu = _read_headers(path)
+        except Exception as e:
+            print(f"[Batch FITS] Could not read the header of {path}: {e}")
+            self._headers, self._main_hdu = [], 0
+            self._list_note(self.tr("This file's header could not be read: {0}").format(e))
+            return
+        self._fill_list()
+
+    def _fill_list(self, *_):
+        """List the headers Run would change, keeping the current keyword's row."""
+        if not self._headers:
+            return
+        cur = self.tree.currentItem()
+        keep = cur.text(0) if cur else self.key_edit.text().strip().upper()
+        order = [self._main_hdu]
+        if self.all_hdus_chk.isChecked():
+            order += [i for i in range(len(self._headers)) if i != self._main_hdu]
+
+        self.tree.blockSignals(True)     # listing a file must not touch the fields below
+        try:
+            self.tree.clear()
+            listed, again = set(), None
+            for i in order:
+                cards = _listed_cards(self._headers[i].header)
+                for key, val, com in cards:
+                    # a keyword found in several HDUs is listed once
+                    tag = (key, str(val)) if key in ("HISTORY", "COMMENT") else key
+                    if i != self._main_hdu and tag in listed:
+                        continue
+                    it = QTreeWidgetItem([key, str(val), com])
+                    it.setData(1, Qt.ItemDataRole.UserRole, val)
+                    self.tree.addTopLevelItem(it)
+                    if again is None and key == keep:
+                        again = it
+                listed.update((k, str(v)) if k in ("HISTORY", "COMMENT") else k
+                              for k, v, _c in cards)
+            self.tree.resizeColumnToContents(0)
+            self.tree.setColumnWidth(1, max(self.tree.columnWidth(1), 240))
+            if self.tree.topLevelItemCount() == 0:
+                self._list_note(self.tr("This file's header has no keywords that can be changed "
+                                        "here. You can still add one below."))
+            elif again is not None:
+                self.tree.setCurrentItem(again)
+        finally:
+            self.tree.blockSignals(False)
+        self._filter_list()
+
+    def _filter_list(self, *_):
+        if not self._headers:
+            return   # only the note is shown
+        words = self.find_edit.text().lower().split()
+        for i in range(self.tree.topLevelItemCount()):
+            it = self.tree.topLevelItem(i)
+            if it.flags() == Qt.ItemFlag.NoItemFlags:
+                continue
+            text = " ".join(it.text(c) for c in range(3)).lower()
+            it.setHidden(not all(w in text for w in words))
+
+    def _use_row(self, it, *_):
+        """Copy a row into the keyword, value and comment fields."""
+        if it is None or it.flags() == Qt.ItemFlag.NoItemFlags:
+            return
+        key, val = it.text(0), it.data(1, Qt.ItemDataRole.UserRole)
+        text = it.text(1)
+        if isinstance(val, str) and key not in ("HISTORY", "COMMENT"):
+            text = self.value_as_typed(val)
+        self.key_edit.setText(key)
+        self.val_edit.setText(text)
+        self.val_edit.setCursorPosition(0)
+        self.com_edit.setText(it.text(2))
+        self.com_edit.setCursorPosition(0)
+        self._picked = (key, text)
+
+    def _edit_row_value(self, it, *_):
+        if it is None or it.flags() == Qt.ItemFlag.NoItemFlags:
+            return
+        self.val_edit.setFocus(Qt.FocusReason.OtherFocusReason)
+        self.val_edit.selectAll()
+
+    @classmethod
+    def value_as_typed(cls, text: str) -> str:
+        """`text` as it has to be typed to stay text: '0012' needs its quotes,
+        or it would be written as the number 12."""
+        back = cls._parse_val(text)
+        return text if isinstance(back, str) and back == text else f"'{text}'"
+
+    @staticmethod
+    def _parse_val(s: str):
         t = (s or "").strip()
         if t == "": return ""
         if t.lower() in ("true", "t"): return True
@@ -1128,8 +1334,8 @@ class BatchFITSHeaderDialog(QDialog):
             return
         key = self.key_edit.text().strip()
         if not key:
-            point_at(self.key_edit, self.tr("Type the keyword to change here first, for example "
-                                            "OBJECT."))
+            point_at(self.key_edit, self.tr("Type a keyword here first, or click a row in the "
+                                            "list above to fill it in."))
             return
         if _is_data_keyword(key):
             point_at(self.key_edit, self.tr("{0} describes how the pixel data is stored, so it "
@@ -1141,6 +1347,21 @@ class BatchFITSHeaderDialog(QDialog):
         add_if_missing = self.add_if_missing_chk.isChecked()
         com = self.com_edit.text().strip()
         value_txt = self.val_edit.text()
+        is_text_line = key.upper() in ("HISTORY", "COMMENT")
+
+        # A row was picked and its value left alone: one file's DATE-OBS, say,
+        # would silently replace every other file's.
+        if (mode != "Delete" and len(self.files) > 1 and not is_text_line
+                and self._picked == (key, value_txt)):
+            if ask_action(
+                    self, self.tr("Value Not Changed"),
+                    self.tr("The value is still the one copied from the list:\n\n{0} = {1}\n\n"
+                            "Write it to all {2} files? Files with a different value lose theirs, "
+                            "and this cannot be undone.").format(key, value_txt, len(self.files)),
+                    [Action("write", self.tr("Write to All Files"), "risky")]) != "write":
+                self.val_edit.setFocus(Qt.FocusReason.OtherFocusReason)
+                self.val_edit.selectAll()
+                return
 
         n_ok, n_err = 0, 0
         for fp in self.files:
@@ -1148,38 +1369,36 @@ class BatchFITSHeaderDialog(QDialog):
                 # Edit detached copies of the headers, then write them back with
                 # every data unit copied as it is (astropy's update mode
                 # recompresses a quantized .fz image, changing its pixels).
-                with fits.open(fp, mode='readonly', memmap=False, lazy_load_hdus=False) as f:
-                    hdul = [_HeaderOnlyHDU(_drop_invalid_cards(fits.Header(h.header.cards)), h.name)
-                            for h in f]
-                    before = [h.header.tostring() for h in hdul]
-                    targets = range(len(hdul)) if apply_all_hdus else [0]
-                    if mode == "Delete":
-                        for i in targets:
-                            hdr = hdul[i].header
-                            if key in ("HISTORY", "COMMENT"):
-                                rebuilt = fits.Header()
-                                for c in hdr.cards:
-                                    if c.keyword == key:
-                                        if value_txt and str(c.value) == value_txt:
-                                            continue
-                                        if (not value_txt) and (not com):
-                                            continue
-                                        if com and (c.comment == com):
-                                            continue
-                                    rebuilt.append(c)
-                                hdr.clear(); hdr.update(rebuilt)
-                            else:
-                                if key in hdr:
-                                    del hdr[key]
-                    else:
-                        try:
-                            val = self._parse_val(value_txt)
-                        except Exception:
-                            val = value_txt
-                        for i in targets:
-                            hdr = hdul[i].header
-                            if key in hdr or add_if_missing:
-                                hdr[key] = (val, com if com else None)
+                hdul, main_hdu = _read_headers(fp)
+                before = [h.header.tostring() for h in hdul]
+                targets = range(len(hdul)) if apply_all_hdus else [main_hdu]
+                if mode == "Delete":
+                    for i in targets:
+                        hdr = hdul[i].header
+                        if is_text_line:
+                            rebuilt = fits.Header()
+                            for c in hdr.cards:
+                                if c.keyword == key.upper():
+                                    if value_txt and str(c.value) == value_txt:
+                                        continue
+                                    if (not value_txt) and (not com):
+                                        continue
+                                    if com and (c.comment == com):
+                                        continue
+                                rebuilt.append(c)
+                            hdr.clear(); hdr.update(rebuilt)
+                        else:
+                            if key in hdr:
+                                del hdr[key]
+                else:
+                    try:
+                        val = value_txt if is_text_line else self._parse_val(value_txt)
+                    except Exception:
+                        val = value_txt
+                    for i in targets:
+                        hdr = hdul[i].header
+                        if key in hdr or add_if_missing:
+                            hdr[key] = (val, com if com else None)
                 changed = [h.header if h.header.tostring() != b else None
                            for h, b in zip(hdul, before)]
                 if any(c is not None for c in changed):
@@ -1189,4 +1408,6 @@ class BatchFITSHeaderDialog(QDialog):
                 print(f"[Batch FITS] Error on {fp}: {e}")
                 n_err += 1
 
+        self._picked = None
+        self._load_list()    # show what the file holds now
         QMessageBox.information(self, self.tr("Batch Complete"), self.tr("Updated {0} file(s); {1} error(s).").format(n_ok, n_err))

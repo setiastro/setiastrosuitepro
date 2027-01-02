@@ -22,7 +22,7 @@ so tools that are NOT replayable steps are intentionally omitted here:
     hide_mask, blemish_blaster, clone_stamp, signature positioning, star_spikes,
     astrospike, slap, mosaic_master, surface_mosaic, planet_projection, flythrough
   - not-yet-headless single-image edits (add when they gain a headless path):
-    ppp, freqsep, selective_color, selective_lum, mono_to_rgb, nbtorgb,
+    ppp, selective_color, selective_lum, mono_to_rgb, nbtorgb,
     narrowband_normalization, narrowband_integration, contsub, nbextract,
     add_stars
 """
@@ -172,6 +172,9 @@ COMMAND_ID_ALIASES: dict[str, str] = {
     "banding": "banding_blaster",
     "banding_reduction": "banding_blaster",
     "banding reduction": "banding_blaster",
+    "freqsep": "freqsep",
+    "frequency_separation": "freqsep",
+    "frequency separation": "freqsep",
     "unwarp": "unwarp",
     "remove_sip": "unwarp",
     "remove sip": "unwarp",

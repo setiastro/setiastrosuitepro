@@ -1182,6 +1182,10 @@ _EXAMPLES = {
     "halo_b_gon": [
         _P + "halo_b_gon -i in.tif -o out.tif --reduction 1",
     ],
+    "freqsep": [
+        _P + "freqsep -i in.tif -o crisper.tif --radius 6 --detail 1.4 --denoise 0.3",
+        _P + "freqsep -i in.tif -o out.tif --method bilateral --tolerance 30 --smooth 20 --color 1.2",
+    ],
     "banding_blaster": [
         _P + "banding_blaster -i stack.fits -o out.fits",
         _P + "banding_blaster -i stack.fits -o out.fits --direction vertical --amount 0.8 --sigma 0.5",

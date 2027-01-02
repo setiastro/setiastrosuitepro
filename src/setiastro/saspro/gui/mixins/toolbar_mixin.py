@@ -2146,7 +2146,7 @@ class ToolbarMixin:
 
         # NEW: Frequency Separation
         self.act_freqsep = QAction(QIcon(freqsep_path), self.tr("Frequency Separation..."), self)
-        self.act_freqsep.setStatusTip(self.tr("Split into LF/HF and enhance HF (scale, wavelet, denoise)"))
+        self.act_freqsep.setStatusTip(self.tr("Work on fine detail and smooth tone separately, as two layers"))
         self.act_freqsep.setIconVisibleInMenu(True)
         self.act_freqsep.triggered.connect(self._open_freqsep_tool)
 

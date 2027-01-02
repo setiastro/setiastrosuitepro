@@ -33,6 +33,7 @@ TOOL_MODULES: tuple[str, ...] = (
     "wavescale_hdr",
     "wavescale_dark_enhance",
     "banding_blaster",
+    "freqsep",
 )
 
 for _name in TOOL_MODULES:

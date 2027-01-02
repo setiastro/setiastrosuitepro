@@ -80,6 +80,7 @@ def as_setting_names(text: str) -> str:
 # help shows them, and settings that make a useful example.
 _SCRIPT_HELP = {
     "clahe": ("Contrast", {"clip_limit": 2.0, "tile_px": 128, "blend": 0.5}),
+    "freqsep": ("Contrast", {"radius": 6.0, "detail": 1.4, "denoise": 0.3}),
     "levels": ("Stretch", {"black": 0.02, "mid": 0.4, "white": 1.0}),
     "pedestal": ("Background", {"mode": "percentile", "percentile": 0.1}),
     "rgb_align": ("Color", {"model": "edge", "sep_sigma": 3.0}),
