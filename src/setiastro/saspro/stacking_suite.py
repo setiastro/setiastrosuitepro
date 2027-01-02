@@ -121,6 +121,7 @@ from setiastro.saspro.legacy.image_manager import load_image, save_image, get_va
 from setiastro.saspro.calibration_io import write_calibrated_fast, MasterCache, StageTimer
 from setiastro.saspro.star_alignment import StarRegistrationWorker, StarRegistrationThread, IDENTITY_2x3, _stall_timeout_sec
 from setiastro.saspro.log_bus import LogBus
+from setiastro.saspro import dwarf_names
 from setiastro.saspro.nb_filter_names import (
     DUAL_CLASS_PRESETS, classify_filter_name, filter_name_from_header, filter_name_recognized,
     filter_spelling_key, filters_may_be_same, is_generic_dual, norm_filter_key)
@@ -1393,38 +1394,46 @@ def _dwarf_dark_meta_from_name(name):
     metadata encoded in the filename: {'exptime','gain','binning','temp'}.
     DWARF auto-darks ship minimal headers, so this is what SASpro backfills to
     key and match them. Returns {} if it doesn't look like a DWARF dark.
-    Tolerant of '_' / '.' / '-' separators (dark_exp_30 or dark_exp.30)."""
-    import os, re
-    stem = os.path.splitext(os.path.basename(str(name or "")))[0]
-    low = stem.lower()
-    if not low.startswith("dark"):
+    The name is read by dwarf_names, shared with Quick Stack."""
+    said = dwarf_names.read_name(name)
+    if said is None or said.kind != "dark":
         return {}
-    m_exp  = re.search(r"exp[_.\- ]?(\d+(?:\.\d+)?)", low)
-    m_gain = re.search(r"gain[_.\- ]?(\d+)", low)
-    m_bin  = re.search(r"bin[_.\- ]?(\d+)", low)
-    m_temp = re.search(r"[_.\- ](-?\d+(?:\.\d+)?)\s*c(?=[_.\- ]|$)", low)
-    # Require exposure + gain + bin to treat it as a DWARF auto-dark.
-    if not (m_exp and m_gain and m_bin):
-        return {}
-    meta = {}
-    try:
-        meta["exptime"] = float(m_exp.group(1))
-    except Exception:
-        pass
-    try:
-        meta["gain"] = int(m_gain.group(1))
-    except Exception:
-        pass
-    try:
-        meta["binning"] = int(m_bin.group(1))
-    except Exception:
-        pass
-    if m_temp:
-        try:
-            meta["temp"] = float(m_temp.group(1))
-        except Exception:
-            pass
+    meta = {"exptime": said.exposure, "gain": said.gain, "binning": said.binning}
+    if said.temp is not None:
+        meta["temp"] = said.temp
     return meta
+
+
+def _backfill_zero_dark_header(hdr):
+    """A frame called BIAS, OFFSET or ZERO is a dark of 0 s, and is matched as
+    one when its header gives no exposure. In memory only."""
+    kind = str(hdr.get("IMAGETYP") or "").upper()
+    if any(w in kind for w in ("BIAS", "OFFSET", "ZERO")) and "FLAT" not in kind and all(
+            hdr.get(k) in (None, "") for k in ("EXPTIME", "EXPOSURE")):
+        hdr["EXPTIME"] = hdr["EXPOSURE"] = 0.0
+
+
+def _flats_make_a_master(files) -> bool:
+    """Two flats or more, or a DWARF's own flat: one file, already an average."""
+    if len(files) != 1:
+        return len(files) >= 2
+    said = dwarf_names.read_name(files[0])
+    return said is not None and said.kind == "flat"
+
+
+def _backfill_dwarf_flat_header(hdr, path):
+    """Name the filter of a DWARF's finished flat (flat_gain_2_bin_1_ir_2.fits),
+    which only the number after "ir" gives: without it the flats of all its
+    filters read as one. In memory only. Its gain is left alone: DWARF takes
+    its flats at one gain whatever the lights' gain, so that is no mismatch."""
+    said = dwarf_names.read_name(path)
+    if said is None or said.kind != "flat":
+        return
+    if said.filter and not filter_name_from_header(hdr):
+        hdr["FILTER"] = said.filter
+    for key in ("XBINNING", "YBINNING"):
+        if hdr.get(key) in (None, ""):
+            hdr[key] = said.binning
 
 
 def _backfill_dwarf_dark_header(hdr, path):
@@ -1462,12 +1471,15 @@ def _backfill_dwarf_dark_header(hdr, path):
 def get_valid_header(path: str):
     """Header-only peek (see _get_valid_header_impl) plus a NON-DESTRUCTIVE
     backfill for DWARF Labs auto-darks, whose filenames encode exposure / gain /
-    binning / temperature but whose headers are minimal. Only missing keys are
+    binning / temperature but whose headers are minimal, and for its flats,
+    whose filenames encode the filter. Only missing keys are
     filled, and only in the returned in-memory header — the file is untouched."""
     hdr, ok = _get_valid_header_impl(path)
     if ok and hdr is not None:
         try:
             _backfill_dwarf_dark_header(hdr, path)
+            _backfill_dwarf_flat_header(hdr, path)
+            _backfill_zero_dark_header(hdr)
         except Exception:
             pass
     return hdr, ok
@@ -13219,35 +13231,40 @@ class StackingSuiteDialog(QDialog):
             "Smaller = tighter convergence, more work per frame. Larger = "
             "stops sooner, less precise.\n\n"
             "Has no effect in Fast mode, which runs a single pass and accepts "
-            "whatever transformation astroalign returns. To let more frames "
-            "pass alignment, raise 'Accept max shift (px)' below instead."
+            "whatever transformation astroalign returns."
         ))
         self._shift_tol_label = QLabel(self.tr("Convergence tolerance (px):"))
         fl_align.addRow(self._shift_tol_label, self.shift_tol_spin)
-
-        def _toggle_tol_enable():
-            # Fast mode (index 0) = single pass, no convergence loop, this
-            # value is literally never consulted. Grey it out so users don't
-            # think bumping it will relax alignment.
-            is_accurate = (self.align_passes_combo.currentIndex() >= 1)
-            self._shift_tol_label.setEnabled(is_accurate)
-            self.shift_tol_spin.setEnabled(is_accurate)
-
-        _toggle_tol_enable()
-        self.align_passes_combo.currentIndexChanged.connect(lambda _: _toggle_tol_enable())
 
         self.accept_shift_spin = QDoubleSpinBox()
         self.accept_shift_spin.setRange(0.0, 50.0)
         self.accept_shift_spin.setDecimals(2)
         self.accept_shift_spin.setSingleStep(0.1)
-        self.accept_shift_spin.setToolTip(self.tr(
-            "Accurate mode only: a frame whose last refinement pass still moved it by more "
-            "than this many pixels is dropped as not aligned. Ignored in Fast mode and for "
-            "comet stacks."))
         self.accept_shift_spin.setValue(
             self.settings.value("stacking/accept_shift_px", 2.0, type=float)
         )
-        fl_align.addRow(self.tr("Accept max shift (px):"), self.accept_shift_spin)
+        self._accept_shift_label = QLabel(self.tr("Reject if still shifting after 3 passes (px):"))
+        fl_align.addRow(self._accept_shift_label, self.accept_shift_spin)
+        _tip(fl_align, self.accept_shift_spin, self.tr(
+            "Accurate (3 passes) only. Each pass corrects what the one before left over, so "
+            "by the last pass a good frame moves by a fraction of a pixel. A frame the last "
+            "pass still moves by more than this never settled on an alignment, and is left "
+            "out of the stack.\n\n"
+            "This does not limit how far apart or how rotated your frames may be: any offset "
+            "or rotation between nights is fine. Raising it only lets badly aligned frames "
+            "in. Default 2. Not used in Fast mode or for comet stacks."))
+
+        def _toggle_tol_enable():
+            # Fast mode (index 0) = single pass: no convergence loop and no
+            # last-pass shift to judge, so neither value is ever consulted.
+            # Grey them out so users don't think bumping them relaxes alignment.
+            is_accurate = (self.align_passes_combo.currentIndex() >= 1)
+            for _w in (self._shift_tol_label, self.shift_tol_spin,
+                       self._accept_shift_label, self.accept_shift_spin):
+                _w.setEnabled(is_accurate)
+
+        _toggle_tol_enable()
+        self.align_passes_combo.currentIndexChanged.connect(lambda _: _toggle_tol_enable())
 
         # Star detection sigma (used by astroalign / your detector)
         self.align_det_sigma = QDoubleSpinBox()
@@ -16695,12 +16712,14 @@ class StackingSuiteDialog(QDialog):
         return base_key
 
     def _auto_pick_dark(self, snap, image_size, exposure, gain=None, offset=None, temp=None,
-                        night=None):
+                        night=None, camera=""):
         """The master dark Auto gives frames of this size, exposure, gain /
         offset, temperature and capture night. Ranked by the headers: same
         size, then matching gain and offset, then nearest exposure, then
         nearest date, then nearest temperature (dates count only beyond the
-        dark gap setting: darks within it are one set). When the best of
+        dark gap setting: darks within it are one set). camera: a DWARF's
+        ("TELE", "WIDE"; "" counts as TELE), whose other camera's darks are
+        passed over: the two can have one frame size. When the best of
         those does not match both gain / offset and exposure, the measured
         dark levels decide instead (_dark_level_pick). None if none is this
         size."""
@@ -16708,6 +16727,9 @@ class StackingSuiteDialog(QDialog):
         gap = self._dark_split_days()
         for m in snap["dark"]:
             if (m["size"] or "Unknown") != image_size or m["exposure"] is None:
+                continue
+            said = dwarf_names.read_name(m["path"])
+            if said is not None and said.camera and said.camera != (camera or "TELE"):
                 continue
             go = self._go_mismatch(gain, offset, m["gain"], m["offset"])
             exp_diff = abs(float(m["exposure"]) - float(exposure or 0.0))
@@ -16844,6 +16866,8 @@ class StackingSuiteDialog(QDialog):
 
     def _filters_match(self, a, b) -> bool:
         """Ha = H-alpha = "Ha 7nm", O3 = OIII (Quick Stack's filter matching)."""
+        if dwarf_names.same_filter(a, b):
+            return True
         try:
             from setiastro.saspro.quick_stack_worker import filter_key
             ka, kb = filter_key(a), filter_key(b)
@@ -17293,8 +17317,11 @@ class StackingSuiteDialog(QDialog):
         if not g:
             return None
         meta = self._light_frame_meta(g["rep"]) if g.get("rep") else {}
-        return self._auto_pick_dark(snap, g["size"], g["e_min"], meta.get("gain"),
-                                    meta.get("offset"), meta.get("temp"), meta.get("night"))
+        said = dwarf_names.read_name(g["rep"]) if g.get("rep") else None
+        # e_min is below 0 when the flats give no exposure: the shortest dark is theirs.
+        return self._auto_pick_dark(snap, g["size"], max(0.0, g["e_min"]), meta.get("gain"),
+                                    meta.get("offset"), meta.get("temp"), meta.get("night"),
+                                    camera=said.camera if said else "")
 
     def _flat_group_dark_pick(self, group_key: str, snap) -> tuple:
         """(path or None, state) of the master dark a Flats tab group uses.
@@ -17352,14 +17379,14 @@ class StackingSuiteDialog(QDialog):
                     meta = self._light_frame_meta(g["rep"]) if g.get("rep") else {}
                     parts.append(("ok", self.tr("✓ auto, by measured dark level"))
                                  if self._picked_by_dark_level(snap["by_path"][_norm_path_key(path)],
-                                                               g["size"], g["e_min"], meta)
+                                                               g["size"], max(0.0, g["e_min"]), meta)
                                  else ("ok", self.tr("✓ auto")))
                 elif snap["dark"]:
                     parts.append(self._no_dark_reason(snap, g["size"]))
                 if path:
                     meta = self._light_frame_meta(g["rep"]) if g.get("rep") else {}
                     parts += self._dark_badge_warnings(snap["by_path"][_norm_path_key(path)], g["size"],
-                                                       g["e_min"], meta, tol)
+                                                       max(0.0, g["e_min"]), meta, tol)
                 row.set_badge(parts, path or "")
 
     # -- Lights tab: each group's master dark and flat(s) --------------------------
@@ -17371,7 +17398,8 @@ class StackingSuiteDialog(QDialog):
         if kind == "dark":
             exposure = self._exposure_from_label(exposure_text) or 0.0
             return self._auto_pick_dark(snap, meta["size"], exposure, meta["gain"], meta["offset"],
-                                        meta["temp"], meta.get("night"))
+                                        meta["temp"], meta.get("night"),
+                                        camera=dwarf_names.camera_of(light_path))
         if not snap["flat"]:
             return None
         return self._auto_pick_master_flat(filter_name, meta["size"], session or "Default",
@@ -21992,11 +22020,23 @@ class StackingSuiteDialog(QDialog):
                 if pn not in seen:
                     seen.add(pn)
                     out.append(p)
-            g["files"] = out
+            g["files"] = self._one_dwarf_camera(out)
             if g["e_min"] is None:
                 g["e_min"] = g["e_max"] = g["exposure"]
             g["key"] = f"{g['filter']}|{g['size']}|{g['session']}|{g['exposure']!r}|{tol!r}"
         return groups, bad
+
+    def _one_dwarf_camera(self, files: list) -> list:
+        """A DWARF's flats of one group without its other camera's: the two can
+        have one frame size. The telephoto's stay, or the wide-angle's when
+        every loaded light is from that one."""
+        said = [dwarf_names.read_name(p) for p in files]
+        cameras = {s.camera for s in said if s is not None and s.camera}
+        if len(cameras) < 2:
+            return files
+        lights = [p for fl in (self.light_files or {}).values() for p in fl]
+        mine = "WIDE" if lights and all(dwarf_names.camera_of(p) == "WIDE" for p in lights) else "TELE"
+        return [p for p, s in zip(files, said) if s is None or s.camera in ("", mine)]
 
     def exposures_within_tolerance(self, exp1, exp2, tolerance):
         try:
@@ -24098,6 +24138,8 @@ class StackingSuiteDialog(QDialog):
             return None
         if flat_filter in (filter_name, ftoken):
             return 0
+        if dwarf_names.same_filter(flat_filter, filter_name):
+            return 1
         said = getattr(self, "_filter_same_as", None) or {}
 
         def _key(name):
@@ -25630,7 +25672,7 @@ class StackingSuiteDialog(QDialog):
 
         # Discovery summary
         try:
-            n_groups = sum(1 for k, v in flat_files_by_group.items() if len(v) >= 2)
+            n_groups = sum(1 for v in flat_files_by_group.values() if _flats_make_a_master(v))
             total_files = sum(len(v) for v in flat_files_by_group.values())
             self.update_status((f"🔎 Discovered {len(flat_files_by_group)} flat groups "
                 f"({n_groups} eligible to stack) — {total_files} files total."))
@@ -25744,7 +25786,7 @@ class StackingSuiteDialog(QDialog):
         unique_dark_paths: set[str] = set()
 
         for (exposure_time, image_size, filter_name, session), file_list in flat_files_by_group.items():
-            if len(file_list) < 2:
+            if not _flats_make_a_master(file_list):
                 continue
             # The header says the shape; loading a whole flat for it cost
             # ~0.4 s per group on the GUI thread.
@@ -26034,8 +26076,8 @@ class StackingSuiteDialog(QDialog):
 
                     if dd is not None:
                         d_tile = dd[y0:y1, x0:x1]
-                        if d_tile.ndim == 2 and sub.shape[2] == 3:
-                            d_tile = np.repeat(d_tile[..., None], 3, axis=2)
+                        if d_tile.ndim == 2:        # (h,w,1) - (h,w) would be (h,w,w)
+                            d_tile = d_tile[..., None]
                         elif d_tile.ndim == 3 and sub.shape[2] == 1:
                             d_tile = d_tile[:, :, :1]
                         sub = sub - d_tile.astype(np.float32, copy=False)
@@ -26094,13 +26136,13 @@ class StackingSuiteDialog(QDialog):
 
         from concurrent.futures import ThreadPoolExecutor
 
-        # Ordered list of eligible groups (filter out <2-frame groups once).
-        eligible_groups = [gk for gk, pl in group_plan.items() if pl["N"] >= 2]
+        # Ordered list of eligible groups (group_plan holds no other).
+        eligible_groups = list(group_plan)
 
         # Warn once up-front about any skipped (too-small) groups so the per-group
         # pause isn't padded with these one-liners.
         for gk, file_list in flat_files_by_group.items():
-            if len(file_list) < 2:
+            if not _flats_make_a_master(file_list):
                 exposure_time, image_size, filter_name, session = gk
                 self.update_status((f"⚠️ Skipping {exposure_time}s ({image_size}) [{filter_name}] [{session}] "
                     f"— Not enough frames to stack."))
@@ -26555,7 +26597,9 @@ class StackingSuiteDialog(QDialog):
                 if channels == 1 and master_flat_data.ndim == 3 and master_flat_data.shape[2] == 1:
                     master_flat_data = master_flat_data[:, :, 0]
 
-                master_flat_stem = f"MasterFlat_{session}_{int(exposure_time)}s_{image_size}_{filter_name}"
+                # Below 0: the flats give no exposure, and neither does their master.
+                exp_tag = f"{int(exposure_time)}s_" if exposure_time >= 0 else ""
+                master_flat_stem = f"MasterFlat_{session}_{exp_tag}{image_size}_{filter_name}"
                 master_flat_path = self._build_out(master_dir, master_flat_stem, "fit")
                 if os.path.normcase(master_flat_path) in used_out_paths:
                     # Two groups of one filter, size and night whose exposures
@@ -26569,7 +26613,8 @@ class StackingSuiteDialog(QDialog):
 
                 header = fits.Header()
                 header["IMAGETYP"] = "FLAT"
-                header["EXPTIME"] = (exposure_time, "grouped exposure")
+                if exposure_time >= 0:
+                    header["EXPTIME"] = (exposure_time, "grouped exposure")
                 header["FILTER"] = filter_name
                 header["SESSION"] = (str(session), "User session tag")
                 if channels == 3:
@@ -37234,7 +37279,8 @@ class StackingSuiteDialog(QDialog):
         self.update_status(f"{prefix}Alignment summary: {len(accepted)} succeeded, {n_rejected} rejected.")
         QApplication.processEvents()
         if (not fast_mode) and rejected:
-            self.update_status(f"🚨 Rejected {len(rejected)} frame(s) due to shift > {accept_thresh}px.")
+            self.update_status(f"🚨 Rejected {len(rejected)} frame(s): no alignment found, or the last "
+                f"pass still moved them by more than {accept_thresh:g}px.")
             for rf in rejected:
                 self.update_status(f"  ❌ {os.path.basename(rf)}")
 
@@ -45411,6 +45457,20 @@ class StackingSuiteDialog(QDialog):
                     img_data = _prefetch.get(pixel_path)      # was: load_image(pixel_path)[0-ish]
                     if img_data is None:
                         log(f"⚠️ Failed to read {os.path.basename(pixel_path)} – skipping")
+                        continue
+                if fwd is None and not pixels_are_registered:
+                    # A transform that squashes the frame would pile its pixels
+                    # hundreds deep on one spot and outweigh every good frame
+                    # there. Registration no longer lets one through; frames
+                    # registered before 2027-01 can still carry one.
+                    from setiastro.saspro.star_alignment import transform_problem
+                    _bad = transform_problem(X, img_data.shape[1], img_data.shape[0])
+                    if _bad:
+                        log(f"🚫 Left out of the drizzle: {os.path.basename(orig_file)}. Its stored "
+                            f"alignment is not usable ({_bad}). Register the frames again to get it back.")
+                        # not counted in the file name, NCOMBINE or the dates
+                        file_list = [f for f in file_list
+                                     if os.path.normpath(f) != aligned_file]
                         continue
                 if fwd is not None:
                     _pm = _dzp.model_of(X)

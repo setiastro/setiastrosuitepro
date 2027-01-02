@@ -238,6 +238,44 @@ def _derive_view_base_title(main, doc) -> str:
     return (getattr(doc, "name", "") or "Image").strip()
 
 
+def stack_document(arr: np.ndarray, base: str, title_suffix: str, source: str, diag: dict | None) -> tuple:
+    """(image, metadata, title) a finished stack becomes a document with"""
+    from setiastro.saspro.planetary_metadata import stack_header, stack_title
+
+    # WinJUPOS-stamped when the capture time is known (see planetary_metadata)
+    observation = diag.get("observation") if isinstance(diag, dict) else None
+    title = stack_title(observation, base, title_suffix or "")
+
+    x = np.asarray(arr)
+    if x.ndim == 3 and x.shape[2] == 1:
+        x = x[..., 0]
+    x = x.astype(np.float32, copy=False)
+
+    meta = {
+        "bit_depth": "32-bit floating point",
+        "is_mono": bool(x.ndim == 2),
+        "source": source,
+    }
+    if isinstance(diag, dict):
+        try:
+            meta["original_header"] = stack_header(observation, diag)
+        except Exception as e:
+            print(f"[Planetary Stacker] stack header not built: {e}")
+    return x, meta, title
+
+
+def stack_for_planet_maps(main, doc, arr, source_path: SourceSpec | None, diag: dict | None) -> tuple:
+    """(image, metadata, name, document or None) of a stack for open_planet_maps: the
+    image it was opened as, as that is now (sharpened, for example), else the stack."""
+    dm = getattr(main, "docman", None)
+    if doc is not None and dm is not None and any(doc is d for d in dm.all_documents()) \
+            and getattr(doc, "image", None) is not None:
+        return doc.image, getattr(doc, "metadata", None) or {}, doc.display_name(), doc
+    x, meta, title = stack_document(arr, _source_basename_from_source(source_path) or "Stack", "_stack",
+                                    "Planetary Stacker", diag)
+    return x, meta, title, None
+
+
 def _push_as_new_doc(
     main,
     source_doc,
@@ -253,8 +291,6 @@ def _push_as_new_doc(
         return None
 
     try:
-        from setiastro.saspro.planetary_metadata import stack_header, stack_title
-
         base = ""
         if source_doc is not None:
             base = _derive_view_base_title(main, source_doc) or ""
@@ -263,26 +299,7 @@ def _push_as_new_doc(
         if not base:
             base = "Stack"
 
-        # WinJUPOS-stamped when the capture time is known (see planetary_metadata)
-        observation = diag.get("observation") if isinstance(diag, dict) else None
-        title = stack_title(observation, base, title_suffix or "")
-
-        x = np.asarray(arr)
-        if x.ndim == 3 and x.shape[2] == 1:
-            x = x[..., 0]
-        x = x.astype(np.float32, copy=False)
-
-        meta = {
-            "bit_depth": "32-bit floating point",
-            "is_mono": bool(x.ndim == 2),
-            "source": source,
-        }
-        if isinstance(diag, dict):
-            try:
-                meta["original_header"] = stack_header(observation, diag)
-            except Exception as e:
-                print(f"[Planetary Stacker] stack header not built: {e}")
-
+        x, meta, title = stack_document(arr, base, title_suffix, source, diag)
         newdoc = dm.open_array(x, metadata=meta, title=title)
 
         if hasattr(main, "_spawn_subwindow_for"):

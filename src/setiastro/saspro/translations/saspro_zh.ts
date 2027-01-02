@@ -5451,6 +5451,14 @@ Close some images and try again.</source>
       <source>Make the zip and the .sri file that let other people install and update your script</source>
       <translation>制作 zip 和 .sri 文件，让其他人可以安装和更新你的脚本</translation>
     </message>
+    <message>
+      <source>Planetary Ephemeris and Maps...</source>
+      <translation>Planetary Ephemeris and Maps...</translation>
+    </message>
+    <message>
+      <source>Central meridians and events of the planets; derotate, map and measure planet images</source>
+      <translation>行星的中央子午线和事件；对行星图像进行消旋、制图和测量</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -13612,6 +13620,156 @@ Whatever is still bright after this is line emission, not continuum.</source>
     <message>
       <source>Mouse wheel: zoom. Drag: pan.</source>
       <translation>鼠标滚轮：缩放。拖动：平移。</translation>
+    </message>
+    <message>
+      <source>Load open images into the empty slots their metadata points at: the filter keyword says Ha, SII, OIII, R, G or B (a colour image goes to OSC, a dual-band one to HaO3/S2O3); the file name is read only when there is no filter keyword. Images whose stars were removed in SASpro (StarNet, Dark Star, SyQon, StarXTerminator) go into the starless rows. Only one image per slot and one image size; anything ambiguous is left for you. Stars-only images are left out.</source>
+      <translation>将打开的图像载入其元数据所指向的空槽位：滤镜关键字为 Ha、SII、OIII、R、G 或 B（彩色图像进入 OSC，双窄带图像进入 HaO3/S2O3）；仅在没有滤镜关键字时才读取文件名。在 SASpro 中去除了恒星的图像（StarNet、Dark Star、SyQon、StarXTerminator）进入无星行。每个槽位只放一幅图像，且只接受一种图像尺寸；任何有歧义的情况都留给您处理。纯星点图像会被排除。</translation>
+    </message>
+    <message>
+      <source>Make Starless Images</source>
+      <translation>制作无星图像</translation>
+    </message>
+    <message>
+      <source>Runs Dark Star on every loaded star-filled image that has no starless one yet, and puts the results in the +starless rows, on the same linear scale. It uses the Cosmic Clarity 5 models when they are installed, else the free AI4 ones. The images you loaded are not changed, and no new windows open.</source>
+      <translation>对每幅已加载但还没有无星版本的有星图像运行 Dark Star，并将结果以相同的线性尺度放入“+无星”行。已安装 Cosmic Clarity 5 模型时使用该模型，否则使用免费的 AI4 模型。您加载的图像不会改变，也不会打开新窗口。</translation>
+    </message>
+    <message>
+      <source>This image</source>
+      <translation>此图像</translation>
+    </message>
+    <message>
+      <source>Pick the right image from disk.</source>
+      <translation>从磁盘中选择正确的图像。</translation>
+    </message>
+    <message>
+      <source>Pick Another Open Image</source>
+      <translation>选择另一幅打开的图像</translation>
+    </message>
+    <message>
+      <source>Choose the right one from the images open in SASpro.</source>
+      <translation>从 SASpro 中打开的图像里选择正确的一幅。</translation>
+    </message>
+    <message>
+      <source>Use It Anyway</source>
+      <translation>仍然使用</translation>
+    </message>
+    <message>
+      <source>Only if this is not a stars-only image.</source>
+      <translation>仅当它不是纯星点图像时。</translation>
+    </message>
+    <message>
+      <source>That Is a Stars-Only Image</source>
+      <translation>这是纯星点图像</translation>
+    </message>
+    <message>
+      <source>{0} looks like a stars-only image: just the stars, with no sky or nebula behind them.</source>
+      <translation>{0} 看起来是纯星点图像：只有恒星，背后没有天空或星云。</translation>
+    </message>
+    <message>
+      <source>Don't Load It</source>
+      <translation>不加载</translation>
+    </message>
+    <message>
+      <source>Stars-only images are never used here. Load these instead:
+• Main row: your normal image with its stars in it, from before any star removal.
+• +starless row: that same image with its stars removed. If you don't have one, leave it empty and click Make Starless Images.</source>
+      <translation>此处从不使用纯星点图像。请改为加载以下图像：
+• 主行：您带有恒星的普通图像，即未做过任何去星处理的图像。
+• “+无星”行：去除恒星后的同一幅图像。如果没有，请留空并单击“制作无星图像”。</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}：{1}</translation>
+    </message>
+    <message>
+      <source>Stars-Only Images Loaded</source>
+      <translation>已加载纯星点图像</translation>
+    </message>
+    <message>
+      <source>These look like stars-only images: just the stars, with no sky or nebula behind them.</source>
+      <translation>这些看起来是纯星点图像：只有恒星，背后没有天空或星云。</translation>
+    </message>
+    <message>
+      <source>Take Them Out</source>
+      <translation>将其移除</translation>
+    </message>
+    <message>
+      <source>Empties those rows so you can load the right images. Nothing runs yet.</source>
+      <translation>清空这些行，以便您加载正确的图像。暂时不会运行任何处理。</translation>
+    </message>
+    <message>
+      <source>Use Them Anyway</source>
+      <translation>仍然使用</translation>
+    </message>
+    <message>
+      <source>Only if they are not stars-only images.</source>
+      <translation>仅当它们不是纯星点图像时。</translation>
+    </message>
+    <message>
+      <source>Stars-only images taken out. Load your normal images, stars and all, in: {0}.</source>
+      <translation>已移除纯星点图像。请将您带有恒星的普通图像加载到：{0}。</translation>
+    </message>
+    <message>
+      <source>Stopping Dark Star…</source>
+      <translation>正在停止 Dark Star…</translation>
+    </message>
+    <message>
+      <source>Every loaded image already has a starless one.</source>
+      <translation>每幅已加载的图像都已有无星版本。</translation>
+    </message>
+    <message>
+      <source>Load your normal star-filled images first. Dark Star makes the starless ones from them.</source>
+      <translation>请先加载您带有恒星的普通图像。Dark Star 会由它们制作无星图像。</translation>
+    </message>
+    <message>
+      <source>Stop Dark Star</source>
+      <translation>停止 Dark Star</translation>
+    </message>
+    <message>
+      <source>Dark Star ({0}) is removing the stars from {1} (image {2} of {3}): {4}%</source>
+      <translation>Dark Star（{0}）正在去除 {1} 中的恒星（第 {2} 幅，共 {3} 幅）：{4}%</translation>
+    </message>
+    <message>
+      <source>{0}, stars removed by Dark Star</source>
+      <translation>{0}，已用 Dark Star 去除恒星</translation>
+    </message>
+    <message>
+      <source>Dark Star stopped. The starless images it had finished are loaded.</source>
+      <translation>Dark Star 已停止。已完成的无星图像已加载。</translation>
+    </message>
+    <message>
+      <source>Dark Star failed: {0}</source>
+      <translation>Dark Star 失败：{0}</translation>
+    </message>
+    <message>
+      <source>Dark Star Error</source>
+      <translation>Dark Star 错误</translation>
+    </message>
+    <message>
+      <source>Dark Star failed:
+{0}</source>
+      <translation>Dark Star 失败：
+{0}</translation>
+    </message>
+    <message>
+      <source>Starless images are in the +starless rows.</source>
+      <translation>无星图像已放入“+无星”行。</translation>
+    </message>
+    <message>
+      <source>Left out, stars-only images are not used here: {0}.</source>
+      <translation>已排除，此处不使用纯星点图像：{0}。</translation>
+    </message>
+    <message>
+      <source>As they are, those starless results would come out black or wrong. Dark Star can make matching ones from the star-filled images you loaded.</source>
+      <translation>按现状，这些无星结果会变黑或出错。Dark Star 可以由您加载的有星图像制作匹配的无星图像。</translation>
+    </message>
+    <message>
+      <source>Make New Ones with Dark Star</source>
+      <translation>用 Dark Star 重新制作</translation>
+    </message>
+    <message>
+      <source>Replaces those starless images here, then runs. Your open images are not changed.</source>
+      <translation>替换此处的这些无星图像，然后运行。您打开的图像不会改变。</translation>
     </message>
   </context>
   <context>
@@ -27759,6 +27917,20 @@ Uncheck to open the file's pixels unchanged.</source>
 叠加始终按原样读取文件。
 取消选中则按原样打开文件的像素。</translation>
     </message>
+    <message>
+      <source>Keep only the last undo step in RAM</source>
+      <translation>内存中仅保留最近一步撤销</translation>
+    </message>
+    <message>
+      <source>For very large images. Normally up to 5 GB of undo history stays in RAM.
+When this is on, only the last step does; older steps are read from the
+undo / history swap folder, so undoing several steps in a row is slower.
+No undo step is lost. Takes effect at once.</source>
+      <translation>适用于非常大的图像。通常最多有 5 GB 的撤销历史保留在内存中。
+启用后，仅保留最近一步；更早的步骤从
+撤销 / 历史交换文件夹中读取，因此连续撤销多步会较慢。
+不会丢失任何撤销步骤。立即生效。</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -38768,6 +38940,30 @@ Every frame + the master: also measures red and blue against green on every fram
       <source>colour channels aligned per frame</source>
       <translation>颜色通道已逐帧对齐</translation>
     </message>
+    <message>
+      <source>Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.
+
+Smaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.
+
+Has no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.</source>
+      <translation>仅限精确模式。当两次迭代之间每颗星位移的中位数低于此值时，三次细化过程停止，表示对齐已收敛。
+
+越小 = 收敛越严格，每帧计算量越大。越大 = 更早停止，精度较低。
+
+在快速模式下无效，该模式只运行一次并接受 astroalign 返回的任何变换。</translation>
+    </message>
+    <message>
+      <source>Reject if still shifting after 3 passes (px):</source>
+      <translation>3 次迭代后仍在移动则剔除 (px)：</translation>
+    </message>
+    <message>
+      <source>Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.
+
+This does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.</source>
+      <translation>仅用于“精确 (3 次迭代)”。每次迭代都会修正上一次留下的偏差，因此到最后一次，正常的帧只会移动不到一个像素。如果最后一次迭代仍使某帧移动超过此值，说明它始终没有稳定对齐，将不会进入叠加。
+
+此设置不限制各帧之间的偏移或旋转：不同夜晚之间的任何偏移或旋转都没有问题。调高它只会让对齐不良的帧混入。默认值为 2。快速模式和彗星叠加不使用此项。</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -49266,6 +49462,10 @@ Use [ and ] to decrease/increase brush size.</source>
       <source>Insert the selected command's first example into the Script Editor at the cursor. Docs pages and commands without examples insert nothing.</source>
       <translation>将所选命令的第一个示例插入到脚本编辑器的光标处。文档页面和没有示例的命令不会插入任何内容。</translation>
     </message>
+    <message>
+      <source>Docs · {0}</source>
+      <translation>文档 · {0}</translation>
+    </message>
   </context>
   <context>
     <name>CommandPalette</name>
@@ -51311,6 +51511,26 @@ RGGB / BGGR / GRBG / GBRG：强制使用该模式，使每个像素与同色的�
       <source>{0}: {1}…</source>
       <translation>{0}：{1}…</translation>
     </message>
+    <message>
+      <source>{0} (block {1} of {2})</source>
+      <translation>{0}（第 {1}/{2} 块）</translation>
+    </message>
+    <message>
+      <source>There is not enough free memory (RAM) for an image of this size.</source>
+      <translation>可用内存 (RAM) 不足，无法处理此尺寸的图像。</translation>
+    </message>
+    <message>
+      <source>Image: {0} x {1} pixels, {2} megapixels</source>
+      <translation>图像：{0} x {1} 像素，{2} 百万像素</translation>
+    </message>
+    <message>
+      <source>Memory free now: {0} GB</source>
+      <translation>当前可用内存：{0} GB</translation>
+    </message>
+    <message>
+      <source>Close other images and programs, or crop the image or resample it to a smaller size, and run it again.</source>
+      <translation>请关闭其他图像和程序，或裁剪图像、将其重采样到较小尺寸，然后重新运行。</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -53257,6 +53477,10 @@ Showing the camera’s embedded JPEG preview instead (8-bit, non-linear). Some p
     <message>
       <source>Workspace &amp; General</source>
       <translation>工作区与常规</translation>
+    </message>
+    <message>
+      <source>Scripting</source>
+      <translation>脚本编写</translation>
     </message>
   </context>
   <context>
@@ -58732,6 +58956,22 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Publishing Scripts (.sri Files)</source>
       <translation>发布脚本（.sri 文件）</translation>
     </message>
+    <message>
+      <source>Planetary Ephemeris and Maps</source>
+      <translation>Planetary Ephemeris and Maps</translation>
+    </message>
+    <message>
+      <source>Scripting</source>
+      <translation>脚本编写</translation>
+    </message>
+    <message>
+      <source>Script API Reference</source>
+      <translation>脚本 API 参考</translation>
+    </message>
+    <message>
+      <source>Script Cookbook</source>
+      <translation>脚本示例集</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -60691,6 +60931,10 @@ Their source views stay open.</source>
 M = midtones transfer at m = 1 − b,  b = Star brightness</source>
       <translation>1 − (1 − a)(1 − M(s))
 M = m = 1 − b 时的中间调曲线,  b = 星点亮度</translation>
+    </message>
+    <message>
+      <source>Full-resolution composite failed.</source>
+      <translation>全分辨率合成失败。</translation>
     </message>
   </context>
   <context>
@@ -65749,6 +65993,32 @@ when it is finished.</source>
     <message>
       <source>Tones: matched with a curve, because the panels are already stretched</source>
       <translation>色调：用曲线匹配，因为各面板已经拉伸</translation>
+    </message>
+    <message>
+      <source>Skip Plate Solve</source>
+      <translation>跳过解析</translation>
+    </message>
+    <message>
+      <source>Keep the finished mosaic with the plate solution it was
+built from, without solving it again (Esc).</source>
+      <translation>保留已完成的拼接图及其生成时所用的
+天体测量解，不再重新解析 (Esc)。</translation>
+    </message>
+    <message>
+      <source>The mosaic is still being built. Closing this window stops the build.</source>
+      <translation>拼接图仍在生成中。关闭此窗口将停止生成。</translation>
+    </message>
+    <message>
+      <source>Keep Building</source>
+      <translation>继续生成</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>停止并关闭</translation>
+    </message>
+    <message>
+      <source>Nothing is kept from the unfinished mosaic.</source>
+      <translation>未完成的拼接图不会保留任何内容。</translation>
     </message>
   </context>
   <context>
@@ -73494,6 +73764,38 @@ Masters and frames dropped on this window, or added with the lights, are sorted 
       <source>Each group needs at least two matching frames (same target, filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
       <translation>每个分组至少需要两个匹配的帧（相同目标、滤镜、曝光和尺寸）。单击 添加文件… 或 添加文件夹…，或将更多帧拖放到此窗口。</translation>
     </message>
+    <message>
+      <source>Master darks and flats, as many as you have: one flat per filter, darks for each exposure. Each group in the list shows the dark and flat it will use, picked by size, then filter (flats) or gain, exposure and temperature (darks). Change any group's choice there.
+
+Single dark and flat frames work too: they are combined into masters in memory (trimmed mean) the first time a stack needs them, and nothing is written to disk. Darks are grouped by exposure, gain and size; flats by filter, size and night.
+
+Masters and frames dropped on this window, or added with the lights, are sorted out by themselves.</source>
+      <translation>主暗场和主平场，有多少都可以：每个滤镜一个平场，每种曝光一个暗场。列表中的每个组都显示它将使用的暗场和平场，先按尺寸选择，再按滤镜（平场）或增益、曝光和温度（暗场）。可在那里更改任何组的选择。
+
+单张暗场帧和平场帧也可以：叠加首次需要时，它们会在内存中合并为主校准帧（截尾均值），不会向磁盘写入任何内容。暗场按曝光、增益和尺寸分组；平场按滤镜、尺寸和夜晚分组。
+
+拖放到此窗口或与亮场一起添加的主校准帧和帧会自动分类。</translation>
+    </message>
+    <message>
+      <source>Auto picks by size, then gain, exposure and sensor temperature. Pick another master, or None, for this group only.</source>
+      <translation>自动先按尺寸选择，再按增益、曝光和传感器温度。可仅为本组改选其他主校准帧，或选“无”。</translation>
+    </message>
+    <message>
+      <source>{0} dark frames</source>
+      <translation>{0} 个暗场帧</translation>
+    </message>
+    <message>
+      <source>⚠ {0:g} °C dark, {1:g} °C frames</source>
+      <translation>⚠ 暗场 {0:g} °C，帧 {1:g} °C</translation>
+    </message>
+    <message>
+      <source>⚠ no dark with it: the corners will come out too bright</source>
+      <translation>⚠ 没有配套的暗场：四角会过亮</translation>
+    </message>
+    <message>
+      <source>its {0:g} s dark is taken off it first</source>
+      <translation>先减去它的 {0:g} 秒暗场</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -75868,6 +76170,14 @@ match in size (for example R, G and B stacked separately).</source>
     <message>
       <source>, {0} skipped</source>
       <translation>，已跳过 {0} 个</translation>
+    </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.</source>
+      <translation>将完成的叠加结果连同各自的拍摄时间一起发送到 Planetary Ephemeris and Maps，以便消旋到同一时刻或绘制一张地图。仍处于打开状态的叠加结果按当前状态发送，包括锐化。</translation>
     </message>
   </context>
   <context>
@@ -96149,6 +96459,28 @@ Run it again with Open Step, or click Mark Complete to skip it, then Run All to 
       <source>▶  Run All</source>
       <translation>▶  全部运行</translation>
     </message>
+    <message>
+      <source>Choose Image…</source>
+      <translation>选择图像…</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Lane's image:&lt;/b&gt; {0}</source>
+      <translation>&lt;b&gt;泳道的图像：&lt;/b&gt;{0}</translation>
+    </message>
+    <message>
+      <source>Choose the Lane's Image</source>
+      <translation>选择泳道的图像</translation>
+    </message>
+    <message>
+      <source>Which image does the lane '{0}' work on?
+
+Its other steps will open on this image too. To change it later, right-click
+the lane in the graph and pick Choose Image…</source>
+      <translation>泳道“{0}”处理哪个图像？
+
+它的其他步骤也会在此图像上打开。以后要更改，请在图中右键单击
+该泳道并选择“选择图像…”</translation>
+    </message>
   </context>
   <context>
     <name>ZeroPointPlotsDialog</name>
@@ -108731,6 +109063,22 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
       <source>Run Stack first: Result shows the stack.</source>
       <translation>请先运行“叠加”：“结果”显示叠加结果。</translation>
     </message>
+    <message>
+      <source>Close the Planetary Stacker? Rejected frames, points and a result you have not opened or saved are lost.</source>
+      <translation>要关闭 Planetary Stacker 吗？被剔除的帧、对齐点以及尚未打开或保存的结果都将丢失。</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>关闭</translation>
+    </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.</source>
+      <translation>将此叠加结果连同其拍摄时间发送到 Planetary Ephemeris and Maps，以便消旋、绘制地图或测量。如果您已对打开的图像做过锐化，则发送锐化后的图像。同一行星的叠加结果会集中在一个窗口中。</translation>
+    </message>
   </context>
   <context>
     <name>SmartNamingDialog</name>
@@ -111836,6 +112184,22 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <source>Update {0} of {1}</source>
       <translation>更新 {0} 个（共 {1} 个）</translation>
     </message>
+    <message>
+      <source>Later asks again the next time SASpro starts. Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>“稍后”会在下次启动 SASpro 时再次询问。可随时在 脚本 &gt; 脚本仓库 中查看这些更新。</translation>
+    </message>
+    <message>
+      <source>Skip This Version</source>
+      <translation>跳过此版本</translation>
+    </message>
+    <message>
+      <source>Skip These Versions</source>
+      <translation>跳过这些版本</translation>
+    </message>
+    <message>
+      <source>Stops offering the ticked versions at startup. You are still told about newer ones.</source>
+      <translation>启动时不再提示已勾选的版本。有更新的版本时仍会通知你。</translation>
+    </message>
   </context>
   <context>
     <name>PublishScriptsDialog</name>
@@ -112096,6 +112460,1680 @@ Upload both to your repository. People who have the script are offered this vers
     <message>
       <source>Installs the zip here, the way other people will get it.</source>
       <translation>在本机安装该 zip，方式与其他用户安装时相同。</translation>
+    </message>
+    <message>
+      <source>Use the Existing Id</source>
+      <translation>使用现有 ID</translation>
+    </message>
+    <message>
+      <source>Use the New Id</source>
+      <translation>使用新 ID</translation>
+    </message>
+    <message>
+      <source>People who have the script are offered this version.</source>
+      <translation>会向已安装此脚本的用户提供此版本。</translation>
+    </message>
+    <message>
+      <source>Only if this is a different script.</source>
+      <translation>仅当这是另一个脚本时使用。</translation>
+    </message>
+    <message>
+      <source>This script already has the package id {0} (version {1}).
+
+With the id {2}, SASpro takes it for a different script, and people who have it are not offered this version.</source>
+      <translation>此脚本已有软件包 ID {0}（版本 {1}）。
+
+如果使用 ID {2}，SASpro 会把它当作另一个脚本，已安装此脚本的用户将不会收到此版本。</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlanetMaps</name>
+    <message>
+      <source>Add Open Images…</source>
+      <translation>添加已打开的图像…</translation>
+    </message>
+    <message>
+      <source>Choose from the images open in SetiAstro Suite Pro</source>
+      <translation>从 SetiAstro Suite Pro 中已打开的图像里选择</translation>
+    </message>
+    <message>
+      <source>Add Files…</source>
+      <translation>添加文件…</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>滤镜</translation>
+    </message>
+    <message>
+      <source>Image</source>
+      <translation>图像</translation>
+    </message>
+    <message>
+      <source>Outline</source>
+      <translation>轮廓</translation>
+    </message>
+    <message>
+      <source>Time (UTC)</source>
+      <translation>时间（UTC）</translation>
+    </message>
+    <message>
+      <source>Finished images of one planet. Untick an image to leave it out of derotation, maps and movies.</source>
+      <translation>同一颗行星的成品图像。取消勾选某幅图像，即可将其排除在消旋、地图和视频之外。</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>移除</translation>
+    </message>
+    <message>
+      <source>Find All Outlines</source>
+      <translation>查找所有轮廓</translation>
+    </message>
+    <message>
+      <source>Find the planet in every image again, except where you placed the outline by hand</source>
+      <translation>重新在每幅图像中查找行星，手动放置过轮廓的图像除外</translation>
+    </message>
+    <message>
+      <source>All from the same camera and telescope</source>
+      <translation>均来自同一相机和望远镜</translation>
+    </message>
+    <message>
+      <source>The images share one scale and one orientation, so they can check each other. Turning or mirroring one image then turns or mirrors them all. Turn it off for images from different setups.</source>
+      <translation>这些图像的比例和方向相同，因此可以相互校验。此时旋转或镜像其中一幅，所有图像都会随之旋转或镜像。如果图像来自不同的设备，请关闭此项。</translation>
+    </message>
+    <message>
+      <source>Selected image</source>
+      <translation>所选图像</translation>
+    </message>
+    <message>
+      <source>When it was taken, in UTC: the middle of the capture. Jupiter turns 0.6° a minute, so a minute matters.</source>
+      <translation>拍摄时间（UTC）：取拍摄过程的中间时刻。木星每分钟自转 0.6°，因此一分钟之差也有影响。</translation>
+    </message>
+    <message>
+      <source>Time (UTC):</source>
+      <translation>时间（UTC）：</translation>
+    </message>
+    <message>
+      <source>The filter of a mono image. R, G and B images become one colour picture when derotated.</source>
+      <translation>单色图像所用的滤镜。R、G、B 图像消旋后会合成为一幅彩色图像。</translation>
+    </message>
+    <message>
+      <source>Filter:</source>
+      <translation>滤镜：</translation>
+    </message>
+    <message>
+      <source>Mirror image of the sky</source>
+      <translation>天空的镜像</translation>
+    </message>
+    <message>
+      <source>Tick it when the image was taken through an odd number of mirrors (a star diagonal, for example) and never flipped. Mars is checked for you.</source>
+      <translation>如果图像经过奇数次镜面反射（例如使用天顶镜）且从未翻转过，请勾选此项。火星图像会自动为您检查。</translation>
+    </message>
+    <message>
+      <source>Find Outline</source>
+      <translation>查找轮廓</translation>
+    </message>
+    <message>
+      <source>Turn North Around</source>
+      <translation>南北对调</translation>
+    </message>
+    <message>
+      <source>Swap the north and south ends. One image of Jupiter or Saturn can look the same both ways; two images half an hour apart settle it.</source>
+      <translation>对调南北两端。单幅木星或土星图像上下颠倒后可能看起来一样；有两幅相隔半小时的图像即可确定。</translation>
+    </message>
+    <message>
+      <source>Half the planet's width along its equator</source>
+      <translation>行星沿赤道方向宽度的一半</translation>
+    </message>
+    <message>
+      <source>Direction of the planet's north pole, clockwise from up</source>
+      <translation>行星北极的方向，从正上方起顺时针计</translation>
+    </message>
+    <message>
+      <source>Centre, across:</source>
+      <translation>中心，水平：</translation>
+    </message>
+    <message>
+      <source>Centre, down:</source>
+      <translation>中心，垂直：</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>半径：</translation>
+    </message>
+    <message>
+      <source>North:</source>
+      <translation>北向：</translation>
+    </message>
+    <message>
+      <source>North From the Sky</source>
+      <translation>按天空定北</translation>
+    </message>
+    <message>
+      <source>For an image with the sky's north up: sets the planet's north from the ephemeris</source>
+      <translation>适用于天空北方朝上的图像：根据星历设定行星的北向</translation>
+    </message>
+    <message>
+      <source>By hand: drag the disk to move the outline, the dot on its edge to resize it, and the dot beyond the north pole to turn it.</source>
+      <translation>手动：拖动圆面可移动轮廓，拖动边缘上的圆点可调整大小，拖动北极外侧的圆点可旋转轮廓。</translation>
+    </message>
+    <message>
+      <source>Add finished images of a planet: open images, files, or drag an image's tab here. Each needs the time it was taken.</source>
+      <translation>添加行星的成品图像：已打开的图像、文件，或将图像的标签拖到此处。每幅图像都需要有拍摄时间。</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag beside the planet: pan. Double-click: fit.</source>
+      <translation>滚轮：缩放。在行星旁边拖动：平移。双击：适应窗口。</translation>
+    </message>
+    <message>
+      <source>Show outline</source>
+      <translation>显示轮廓</translation>
+    </message>
+    <message>
+      <source>No images are open. Use Add Files, or open them first.</source>
+      <translation>没有已打开的图像。请使用“添加文件”，或先打开图像。</translation>
+    </message>
+    <message>
+      <source>Add Open Images</source>
+      <translation>添加已打开的图像</translation>
+    </message>
+    <message>
+      <source>Images to add:</source>
+      <translation>要添加的图像：</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>添加</translation>
+    </message>
+    <message>
+      <source>Add planet images</source>
+      <translation>添加行星图像</translation>
+    </message>
+    <message>
+      <source>Images ({0})</source>
+      <translation>图像（{0}）</translation>
+    </message>
+    <message>
+      <source>Opening images…</source>
+      <translation>正在打开图像…</translation>
+    </message>
+    <message>
+      <source>Could not open: {0}</source>
+      <translation>无法打开：{0}</translation>
+    </message>
+    <message>
+      <source>Enter the time each image was taken, then find the outlines.</source>
+      <translation>请输入每幅图像的拍摄时间，然后查找轮廓。</translation>
+    </message>
+    <message>
+      <source>no time</source>
+      <translation>无时间</translation>
+    </message>
+    <message>
+      <source>by hand</source>
+      <translation>手动</translation>
+    </message>
+    <message>
+      <source>found</source>
+      <translation>已找到</translation>
+    </message>
+    <message>
+      <source>not found</source>
+      <translation>未找到</translation>
+    </message>
+    <message>
+      <source>Entered by you</source>
+      <translation>由您输入</translation>
+    </message>
+    <message>
+      <source>Fitting outlines…</source>
+      <translation>正在拟合轮廓…</translation>
+    </message>
+    <message>
+      <source>Finding the planet…</source>
+      <translation>正在查找行星…</translation>
+    </message>
+    <message>
+      <source>Outlines found: {0} of {1}.</source>
+      <translation>已找到轮廓：{0} / {1}。</translation>
+    </message>
+    <message>
+      <source>North was set by matching the surface with a map of Mars.</source>
+      <translation>北向已通过将表面与火星地图匹配来设定。</translation>
+    </message>
+    <message>
+      <source>The image is a mirror image of the sky.</source>
+      <translation>该图像是天空的镜像。</translation>
+    </message>
+    <message>
+      <source>North was set from the ephemeris, for an image with the sky's north up. Check it.</source>
+      <translation>北向已根据星历设定，适用于天空北方朝上的图像。请检查。</translation>
+    </message>
+    <message>
+      <source>The planet turns the right way in these images with north where it is marked now.</source>
+      <translation>按目前标记的北向，行星在这些图像中的自转方向是正确的。</translation>
+    </message>
+    <message>
+      <source>One image can't tell north from south. If they are swapped, press Turn North Around.</source>
+      <translation>仅凭一幅图像无法区分南北。如果南北颠倒，请按“南北对调”。</translation>
+    </message>
+    <message>
+      <source>The outline alone hardly shows where north is on this planet. Check it, or use North From the Sky.</source>
+      <translation>对这颗行星而言，仅凭轮廓几乎无法判断北向。请检查，或使用“按天空定北”。</translation>
+    </message>
+    <message>
+      <source>Turn every image to</source>
+      <translation>将所有图像转到</translation>
+    </message>
+    <message>
+      <source>The first image</source>
+      <translation>第一幅图像</translation>
+    </message>
+    <message>
+      <source>The middle of the set</source>
+      <translation>整组的中间时刻</translation>
+    </message>
+    <message>
+      <source>Another time</source>
+      <translation>其他时刻</translation>
+    </message>
+    <message>
+      <source>The last image</source>
+      <translation>最后一幅图像</translation>
+    </message>
+    <message>
+      <source>How the planet is turned. The clouds of Jupiter and Saturn move faster near the equator, so each latitude is turned at its own rate unless you choose a system.</source>
+      <translation>行星的旋转方式。木星和土星的云层在赤道附近移动得更快，因此除非您选定某个系统，否则每个纬度都按各自的速率旋转。</translation>
+    </message>
+    <message>
+      <source>Rotation:</source>
+      <translation>自转：</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>结果</translation>
+    </message>
+    <message>
+      <source>Colour from R, G and B when all three are there</source>
+      <translation>R、G、B 齐全时合成彩色</translation>
+    </message>
+    <message>
+      <source>Everything into one mono image</source>
+      <translation>全部合成为一幅单色图像</translation>
+    </message>
+    <message>
+      <source>One image for each filter</source>
+      <translation>每个滤镜一幅图像</translation>
+    </message>
+    <message>
+      <source>With an L image as well, it gives the colour picture its brightness</source>
+      <translation>如果还有 L 图像，则由它提供彩色图像的亮度</translation>
+    </message>
+    <message>
+      <source>Planet's north up</source>
+      <translation>行星北朝上</translation>
+    </message>
+    <message>
+      <source>Undo a mirror image</source>
+      <translation>还原镜像</translation>
+    </message>
+    <message>
+      <source>Derotate</source>
+      <translation>消旋</translation>
+    </message>
+    <message>
+      <source>Create Image</source>
+      <translation>创建图像</translation>
+    </message>
+    <message>
+      <source>Open the result as a new image, with its time in the name and the header</source>
+      <translation>将结果作为新图像打开，名称和头信息中带有其时间</translation>
+    </message>
+    <message>
+      <source>Rotation movie</source>
+      <translation>自转视频</translation>
+    </message>
+    <message>
+      <source>Fill in between the images</source>
+      <translation>在图像之间补帧</translation>
+    </message>
+    <message>
+      <source>Every frame is made from the two images around it, each turned to that moment, so the planet turns evenly. Off: the recorded images one after another.</source>
+      <translation>每一帧都由其前后两幅图像生成，两者均先转到该时刻，因此行星转动均匀。关闭：依次显示所拍摄的图像。</translation>
+    </message>
+    <message>
+      <source>Frames:</source>
+      <translation>帧数：</translation>
+    </message>
+    <message>
+      <source>Frames per second:</source>
+      <translation>每秒帧数：</translation>
+    </message>
+    <message>
+      <source>Forward and back</source>
+      <translation>往返播放</translation>
+    </message>
+    <message>
+      <source>Write the time in the corner</source>
+      <translation>在角落标注时间</translation>
+    </message>
+    <message>
+      <source>Save Movie…</source>
+      <translation>保存视频…</translation>
+    </message>
+    <message>
+      <source>The derotated image appears here.</source>
+      <translation>消旋后的图像将显示在此处。</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. Two or more images of the same planet can be turned to one moment and combined.</source>
+      <translation>请先在“图像”选项卡中添加图像。同一行星的两幅或更多图像可以转到同一时刻并合并。</translation>
+    </message>
+    <message>
+      <source>{0} hours</source>
+      <translation>{0} 小时</translation>
+    </message>
+    <message>
+      <source>{0} minutes</source>
+      <translation>{0} 分钟</translation>
+    </message>
+    <message>
+      <source>{0} days</source>
+      <translation>{0} 天</translation>
+    </message>
+    <message>
+      <source>{0} images over {1}; the planet turned {2}° between the first and the last.</source>
+      <translation>{0} 幅图像，时间跨度 {1}；从第一幅到最后一幅，行星自转了 {2}°。</translation>
+    </message>
+    <message>
+      <source>One image. Add more of the same planet to combine them.</source>
+      <translation>一幅图像。添加更多同一行星的图像即可合并。</translation>
+    </message>
+    <message>
+      <source>Settings changed. Press Derotate to update.</source>
+      <translation>设置已更改。按“消旋”进行更新。</translation>
+    </message>
+    <message>
+      <source>{0}, images: {1}</source>
+      <translation>{0}，图像：{1}</translation>
+    </message>
+    <message>
+      <source>Turned to {0} UTC.</source>
+      <translation>已转到 {0} UTC。</translation>
+    </message>
+    <message>
+      <source>Derotating…</source>
+      <translation>正在消旋…</translation>
+    </message>
+    <message>
+      <source>Derotated image</source>
+      <translation>消旋图像</translation>
+    </message>
+    <message>
+      <source>New images opened: {0}</source>
+      <translation>已打开新图像：{0}</translation>
+    </message>
+    <message>
+      <source>A movie needs two images taken at different times.</source>
+      <translation>制作视频需要两幅不同时间拍摄的图像。</translation>
+    </message>
+    <message>
+      <source>Save Movie</source>
+      <translation>保存视频</translation>
+    </message>
+    <message>
+      <source>GIF animation (*.gif)</source>
+      <translation>GIF 动画 (*.gif)</translation>
+    </message>
+    <message>
+      <source>MP4 movie (*.mp4)</source>
+      <translation>MP4 视频 (*.mp4)</translation>
+    </message>
+    <message>
+      <source>Making the movie…</source>
+      <translation>正在制作视频…</translation>
+    </message>
+    <message>
+      <source>Movie saved: {0}</source>
+      <translation>视频已保存：{0}</translation>
+    </message>
+    <message>
+      <source>No video encoder works on this computer. Save a GIF instead.</source>
+      <translation>此计算机上没有可用的视频编码器。请改为保存 GIF。</translation>
+    </message>
+    <message>
+      <source>Map</source>
+      <translation>地图</translation>
+    </message>
+    <message>
+      <source>Cylindrical (even degrees)</source>
+      <translation>等距圆柱（经纬度等间隔）</translation>
+    </message>
+    <message>
+      <source>Mercator</source>
+      <translation>墨卡托</translation>
+    </message>
+    <message>
+      <source>Mollweide (equal area)</source>
+      <translation>摩尔魏德（等积）</translation>
+    </message>
+    <message>
+      <source>Sinusoidal (equal area)</source>
+      <translation>正弦曲线（等积）</translation>
+    </message>
+    <message>
+      <source>Globe, seen from far away</source>
+      <translation>球体，从远处看</translation>
+    </message>
+    <message>
+      <source>Hammer (equal area)</source>
+      <translation>哈默（等积）</translation>
+    </message>
+    <message>
+      <source>North pole</source>
+      <translation>北极</translation>
+    </message>
+    <message>
+      <source>South pole</source>
+      <translation>南极</translation>
+    </message>
+    <message>
+      <source>Projection:</source>
+      <translation>投影：</translation>
+    </message>
+    <message>
+      <source>Longitudes:</source>
+      <translation>经度：</translation>
+    </message>
+    <message>
+      <source>The longitude in the middle of the map</source>
+      <translation>地图中央的经度</translation>
+    </message>
+    <message>
+      <source>Middle of Images</source>
+      <translation>图像中央</translation>
+    </message>
+    <message>
+      <source>Put the longitude the images show best in the middle</source>
+      <translation>把图像中显示最清楚的经度放在地图中央</translation>
+    </message>
+    <message>
+      <source>Centre:</source>
+      <translation>中心：</translation>
+    </message>
+    <message>
+      <source>The latitude in the middle of the globe</source>
+      <translation>球体中央的纬度</translation>
+    </message>
+    <message>
+      <source>Centre latitude:</source>
+      <translation>中心纬度：</translation>
+    </message>
+    <message>
+      <source>The latitude at the edge of a polar map</source>
+      <translation>极区地图边缘的纬度</translation>
+    </message>
+    <message>
+      <source>Edge latitude:</source>
+      <translation>边缘纬度：</translation>
+    </message>
+    <message>
+      <source>Planetographic</source>
+      <translation>行星地理纬度</translation>
+    </message>
+    <message>
+      <source>Planetocentric</source>
+      <translation>行星中心纬度</translation>
+    </message>
+    <message>
+      <source>Planetographic latitudes are the ones observers use. Planetocentric latitudes are angles at the centre of the planet; on Jupiter they are up to 4° smaller.</source>
+      <translation>行星地理纬度（planetographic）是观测者通常使用的纬度。行星中心纬度（planetocentric）是在行星中心量得的角度；在木星上，它最多会小 4°。</translation>
+    </message>
+    <message>
+      <source>Latitudes:</source>
+      <translation>纬度：</translation>
+    </message>
+    <message>
+      <source>North up</source>
+      <translation>北朝上</translation>
+    </message>
+    <message>
+      <source>South up</source>
+      <translation>南朝上</translation>
+    </message>
+    <message>
+      <source>Orientation:</source>
+      <translation>方向：</translation>
+    </message>
+    <message>
+      <source>Width:</source>
+      <translation>宽度：</translation>
+    </message>
+    <message>
+      <source>From the images</source>
+      <translation>来自图像</translation>
+    </message>
+    <message>
+      <source>Follow the clouds</source>
+      <translation>跟随云层</translation>
+    </message>
+    <message>
+      <source>Images from different times join up at every latitude: each one is placed where its clouds were at the middle of the set. Off: everything turns with the longitude system of the map.</source>
+      <translation>不同时间的图像在每个纬度上都能衔接：每幅图像都放在其云层于整组中间时刻所处的位置。关闭：一切都按地图的经度系统转动。</translation>
+    </message>
+    <message>
+      <source>Remove the darkening toward the edge</source>
+      <translation>去除边缘变暗</translation>
+    </message>
+    <message>
+      <source>Make Map</source>
+      <translation>生成地图</translation>
+    </message>
+    <message>
+      <source>Open the map as a new image, without the grid</source>
+      <translation>将地图作为新图像打开，不含网格</translation>
+    </message>
+    <message>
+      <source>Save Figure…</source>
+      <translation>保存图表…</translation>
+    </message>
+    <message>
+      <source>The map with its grid and labels on a white page, as PNG, PDF or SVG</source>
+      <translation>白色页面上带网格和标注的地图，格式为 PNG、PDF 或 SVG</translation>
+    </message>
+    <message>
+      <source>The map appears here.</source>
+      <translation>地图将显示在此处。</translation>
+    </message>
+    <message>
+      <source>Grid</source>
+      <translation>网格</translation>
+    </message>
+    <message>
+      <source>Follow the sunspots</source>
+      <translation>跟随太阳黑子</translation>
+    </message>
+    <message>
+      <source>Images in the map: {0}. Each one counts most where the planet faced it.</source>
+      <translation>地图中的图像：{0}。每幅图像在行星正对我们的区域权重最大。</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. One is enough for a map of the side it shows; images from other hours fill in the rest.</source>
+      <translation>请先在“图像”选项卡中添加图像。一幅图像就足以绘制其所示一面的地图；其他时段的图像可补全其余部分。</translation>
+    </message>
+    <message>
+      <source>Map made. Images used: {0} ({1}).</source>
+      <translation>地图已生成。所用图像：{0}（{1}）。</translation>
+    </message>
+    <message>
+      <source>Drawing the map…</source>
+      <translation>正在绘制地图…</translation>
+    </message>
+    <message>
+      <source>Longitude {0}   Latitude {1}</source>
+      <translation>经度 {0}   纬度 {1}</translation>
+    </message>
+    <message>
+      <source>Save Figure</source>
+      <translation>保存图表</translation>
+    </message>
+    <message>
+      <source>Could not save the figure: {0}</source>
+      <translation>无法保存图表：{0}</translation>
+    </message>
+    <message>
+      <source>Figure saved: {0}</source>
+      <translation>图表已保存：{0}</translation>
+    </message>
+    <message>
+      <source>Image:</source>
+      <translation>图像：</translation>
+    </message>
+    <message>
+      <source>The longitude system of the list and of the drift</source>
+      <translation>列表和漂移所用的经度系统</translation>
+    </message>
+    <message>
+      <source>Measure</source>
+      <translation>测量</translation>
+    </message>
+    <message>
+      <source>Click a feature in the picture. Shift+drag across it for its size.</source>
+      <translation>在画面中单击某个特征。按住 Shift 拖过该特征可测量其大小。</translation>
+    </message>
+    <message>
+      <source>Use the same name on every night: the drift is worked out from all measurements of one name</source>
+      <translation>每晚都使用相同的名称：漂移由同一名称的所有测量结果算出</translation>
+    </message>
+    <message>
+      <source>Name of the feature</source>
+      <translation>特征的名称</translation>
+    </message>
+    <message>
+      <source>Feature:</source>
+      <translation>特征：</translation>
+    </message>
+    <message>
+      <source>Add to List</source>
+      <translation>添加到列表</translation>
+    </message>
+    <message>
+      <source>Feature</source>
+      <translation>特征</translation>
+    </message>
+    <message>
+      <source>Latitude</source>
+      <translation>纬度</translation>
+    </message>
+    <message>
+      <source>Length</source>
+      <translation>长度</translation>
+    </message>
+    <message>
+      <source>Longitude</source>
+      <translation>经度</translation>
+    </message>
+    <message>
+      <source>All your measurements of this planet. They are kept between sessions.</source>
+      <translation>您对这颗行星的所有测量。关闭程序后仍会保留。</translation>
+    </message>
+    <message>
+      <source>Delete</source>
+      <translation>删除</translation>
+    </message>
+    <message>
+      <source>Save CSV…</source>
+      <translation>保存 CSV…</translation>
+    </message>
+    <message>
+      <source>When to See It</source>
+      <translation>何时可见</translation>
+    </message>
+    <message>
+      <source>Look up when this feature is in the middle of the disk, using its measured drift</source>
+      <translation>利用测得的漂移，查询该特征何时位于圆面中央</translation>
+    </message>
+    <message>
+      <source>Report</source>
+      <translation>报告</translation>
+    </message>
+    <message>
+      <source>Conditions:</source>
+      <translation>观测条件：</translation>
+    </message>
+    <message>
+      <source>Equipment:</source>
+      <translation>设备：</translation>
+    </message>
+    <message>
+      <source>Observer:</source>
+      <translation>观测者：</translation>
+    </message>
+    <message>
+      <source>Notes:</source>
+      <translation>备注：</translation>
+    </message>
+    <message>
+      <source>Seeing and transparency</source>
+      <translation>视宁度和透明度</translation>
+    </message>
+    <message>
+      <source>Include the site's coordinates</source>
+      <translation>包含观测地点的坐标</translation>
+    </message>
+    <message>
+      <source>Off by default: a shared report would show where you observe from</source>
+      <translation>默认关闭：分享报告会透露您的观测地点</translation>
+    </message>
+    <message>
+      <source>The report holds the ephemeris for the night, the derotated image, the map if you made one, your measurements, drift charts and the brightness profile.</source>
+      <translation>报告包含当晚的星历、消旋图像、地图（如已生成）、您的测量结果、漂移图和亮度轮廓。</translation>
+    </message>
+    <message>
+      <source>Save Report…</source>
+      <translation>保存报告…</translation>
+    </message>
+    <message>
+      <source>As PDF, or as one HTML file with the pictures inside</source>
+      <translation>保存为 PDF，或保存为内含图片的单个 HTML 文件</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first.</source>
+      <translation>请先在“图像”选项卡中添加图像。</translation>
+    </message>
+    <message>
+      <source>Click: measure a position. Shift+drag: measure a length. Wheel: zoom. Drag: pan.</source>
+      <translation>单击：测量位置。Shift+拖动：测量长度。滚轮：缩放。拖动：平移。</translation>
+    </message>
+    <message>
+      <source>Show measured features</source>
+      <translation>显示已测量的特征</translation>
+    </message>
+    <message>
+      <source>Picture</source>
+      <translation>画面</translation>
+    </message>
+    <message>
+      <source>Brightness by Latitude</source>
+      <translation>各纬度亮度</translation>
+    </message>
+    <message>
+      <source>Drift</source>
+      <translation>漂移</translation>
+    </message>
+    <message>
+      <source>Great Red Spot</source>
+      <translation>大红斑</translation>
+    </message>
+    <message>
+      <source>{0} km</source>
+      <translation>{0} km</translation>
+    </message>
+    <message>
+      <source>{0}: drift {1}° in 30 days, one turn in {2}, from {3} measurements over {4} days.</source>
+      <translation>{0}：30 天漂移 {1}°，自转一周 {2}，依据 {4} 天内的 {3} 次测量。</translation>
+    </message>
+    <message>
+      <source>{0}: measure it again on another night to get its drift.</source>
+      <translation>{0}：请在另一晚再次测量，以得出其漂移。</translation>
+    </message>
+    <message>
+      <source>One pixel is {0}° of longitude and {1}° of latitude here.</source>
+      <translation>此处一个像素相当于经度 {0}°、纬度 {1}°。</translation>
+    </message>
+    <message>
+      <source>Length {0} km, {1}° in longitude, {2}° in latitude</source>
+      <translation>长度 {0} km，经度 {1}°，纬度 {2}°</translation>
+    </message>
+    <message>
+      <source>Could not save the measurement: {0}</source>
+      <translation>无法保存测量结果：{0}</translation>
+    </message>
+    <message>
+      <source>Select the measurements to delete in the list first.</source>
+      <translation>请先在列表中选择要删除的测量结果。</translation>
+    </message>
+    <message>
+      <source>Delete the selected measurements ({0})?</source>
+      <translation>删除所选测量结果（{0}）？</translation>
+    </message>
+    <message>
+      <source>Save CSV</source>
+      <translation>保存 CSV</translation>
+    </message>
+    <message>
+      <source>CSV files (*.csv)</source>
+      <translation>CSV 文件 (*.csv)</translation>
+    </message>
+    <message>
+      <source>Saved: {0}</source>
+      <translation>已保存：{0}</translation>
+    </message>
+    <message>
+      <source>Measure one feature on two or more nights to see its drift.</source>
+      <translation>在两个或更多夜晚测量同一特征，即可查看其漂移。</translation>
+    </message>
+    <message>
+      <source>Save Report</source>
+      <translation>保存报告</translation>
+    </message>
+    <message>
+      <source>PDF document (*.pdf)</source>
+      <translation>PDF 文档 (*.pdf)</translation>
+    </message>
+    <message>
+      <source>Web page (*.html)</source>
+      <translation>网页 (*.html)</translation>
+    </message>
+    <message>
+      <source>Could not save the report: {0}</source>
+      <translation>无法保存报告：{0}</translation>
+    </message>
+    <message>
+      <source>Report saved: {0}</source>
+      <translation>报告已保存：{0}</translation>
+    </message>
+    <message>
+      <source>Equipment</source>
+      <translation>设备</translation>
+    </message>
+    <message>
+      <source>Observer</source>
+      <translation>观测者</translation>
+    </message>
+    <message>
+      <source>Conditions</source>
+      <translation>观测条件</translation>
+    </message>
+    <message>
+      <source>Site</source>
+      <translation>观测地点</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>图像</translation>
+    </message>
+    <message>
+      <source>Taken (UTC)</source>
+      <translation>拍摄时间（UTC）</translation>
+    </message>
+    <message>
+      <source>Observation</source>
+      <translation>观测</translation>
+    </message>
+    <message>
+      <source>Central meridian</source>
+      <translation>中央子午线</translation>
+    </message>
+    <message>
+      <source>Central meridian, {0}</source>
+      <translation>中央子午线，{0}</translation>
+    </message>
+    <message>
+      <source>Tilt (latitude at the centre)</source>
+      <translation>倾角（圆面中心的纬度）</translation>
+    </message>
+    <message>
+      <source>Apparent diameter</source>
+      <translation>视直径</translation>
+    </message>
+    <message>
+      <source>Magnitude</source>
+      <translation>星等</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>距离</translation>
+    </message>
+    <message>
+      <source>{0} au</source>
+      <translation>{0} au</translation>
+    </message>
+    <message>
+      <source>Elongation from the Sun</source>
+      <translation>与太阳的距角</translation>
+    </message>
+    <message>
+      <source>Phase angle</source>
+      <translation>相位角</translation>
+    </message>
+    <message>
+      <source>Altitude</source>
+      <translation>地平高度</translation>
+    </message>
+    <message>
+      <source>Season on Mars (Ls)</source>
+      <translation>火星季节（Ls）</translation>
+    </message>
+    <message>
+      <source>{0} at {1} UTC</source>
+      <translation>{0}，{1} UTC</translation>
+    </message>
+    <message>
+      <source>Measurements</source>
+      <translation>测量结果</translation>
+    </message>
+    <message>
+      <source>Longitude ({0})</source>
+      <translation>经度（{0}）</translation>
+    </message>
+    <message>
+      <source>Latitude (planetographic)</source>
+      <translation>行星地理纬度</translation>
+    </message>
+    <message>
+      <source>Brightness by latitude</source>
+      <translation>各纬度亮度</translation>
+    </message>
+    <message>
+      <source>Notes</source>
+      <translation>备注</translation>
+    </message>
+    <message>
+      <source>Made with SetiAstro Suite Pro. Longitudes use the rotation elements of the International Astronomical Union (2015). Times are UTC.</source>
+      <translation>由 SetiAstro Suite Pro 制作。经度采用国际天文学联合会（2015 年）的自转参数。时间均为 UTC。</translation>
+    </message>
+    <message>
+      <source>Derotated to {0}. Images used: {1}.</source>
+      <translation>已消旋至 {0}。所用图像：{1}。</translation>
+    </message>
+    <message>
+      <source>Planetary Ephemeris and Maps</source>
+      <translation>Planetary Ephemeris and Maps</translation>
+    </message>
+    <message>
+      <source>Planet:</source>
+      <translation>行星：</translation>
+    </message>
+    <message>
+      <source>Observing site:</source>
+      <translation>观测地点：</translation>
+    </message>
+    <message>
+      <source>Gives altitudes, rise and set times and whether an event can be seen from there. Shared with the Lunar Solver.</source>
+      <translation>提供地平高度、升落时间，以及在该地能否看到某一事件。与 Lunar Solver 共用。</translation>
+    </message>
+    <message>
+      <source>Latitude. North is positive, south negative.</source>
+      <translation>纬度。北纬为正，南纬为负。</translation>
+    </message>
+    <message>
+      <source>Longitude. East is positive, west negative.</source>
+      <translation>经度。东经为正，西经为负。</translation>
+    </message>
+    <message>
+      <source>Latitude:</source>
+      <translation>纬度：</translation>
+    </message>
+    <message>
+      <source>Longitude (E+):</source>
+      <translation>经度 (E+)：</translation>
+    </message>
+    <message>
+      <source>Ephemeris</source>
+      <translation>星历</translation>
+    </message>
+    <message>
+      <source>Measure and Report</source>
+      <translation>测量与报告</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>取消</translation>
+    </message>
+    <message>
+      <source>The saved measurements could not be read. The file was kept as {0}.</source>
+      <translation>无法读取已保存的测量结果。该文件已保留为 {0}。</translation>
+    </message>
+    <message>
+      <source>Untitled</source>
+      <translation>无标题</translation>
+    </message>
+    <message>
+      <source>No open workspace to put the new image in.</source>
+      <translation>没有打开的工作区可放置新图像。</translation>
+    </message>
+    <message>
+      <source>Unexpected error: {0}</source>
+      <translation>意外错误：{0}</translation>
+    </message>
+    <message>
+      <source>Cancelled.</source>
+      <translation>已取消。</translation>
+    </message>
+    <message>
+      <source>Stopping…</source>
+      <translation>正在停止…</translation>
+    </message>
+    <message>
+      <source>Settings are back to their defaults. Images, outlines and measurements stay.</source>
+      <translation>设置已恢复为默认值。图像、轮廓和测量结果保持不变。</translation>
+    </message>
+    <message>
+      <source>Jupiter</source>
+      <translation>木星</translation>
+    </message>
+    <message>
+      <source>Mars</source>
+      <translation>火星</translation>
+    </message>
+    <message>
+      <source>Mercury</source>
+      <translation>水星</translation>
+    </message>
+    <message>
+      <source>Venus</source>
+      <translation>金星</translation>
+    </message>
+    <message>
+      <source>Neptune</source>
+      <translation>海王星</translation>
+    </message>
+    <message>
+      <source>Saturn</source>
+      <translation>土星</translation>
+    </message>
+    <message>
+      <source>Sun</source>
+      <translation>太阳</translation>
+    </message>
+    <message>
+      <source>Uranus</source>
+      <translation>天王星</translation>
+    </message>
+    <message>
+      <source>Callisto</source>
+      <translation>木卫四</translation>
+    </message>
+    <message>
+      <source>Europa</source>
+      <translation>木卫二</translation>
+    </message>
+    <message>
+      <source>Ganymede</source>
+      <translation>木卫三</translation>
+    </message>
+    <message>
+      <source>Io</source>
+      <translation>木卫一</translation>
+    </message>
+    <message>
+      <source>Dione</source>
+      <translation>土卫四</translation>
+    </message>
+    <message>
+      <source>Enceladus</source>
+      <translation>土卫二</translation>
+    </message>
+    <message>
+      <source>Rhea</source>
+      <translation>土卫五</translation>
+    </message>
+    <message>
+      <source>Tethys</source>
+      <translation>土卫三</translation>
+    </message>
+    <message>
+      <source>Titan</source>
+      <translation>土卫六</translation>
+    </message>
+    <message>
+      <source>Colour</source>
+      <translation>彩色</translation>
+    </message>
+    <message>
+      <source>System {0}</source>
+      <translation>系统 {0}</translation>
+    </message>
+    <message>
+      <source>Carrington</source>
+      <translation>Carrington</translation>
+    </message>
+    <message>
+      <source>Planet</source>
+      <translation>行星</translation>
+    </message>
+    <message>
+      <source>As the Sun's surface turns</source>
+      <translation>随太阳表面自转</translation>
+    </message>
+    <message>
+      <source>As the clouds turn (by latitude)</source>
+      <translation>随云层转动（按纬度）</translation>
+    </message>
+    <message>
+      <source>As one solid globe</source>
+      <translation>按刚性球体转动</translation>
+    </message>
+    <message>
+      <source>No planet found in this image.</source>
+      <translation>在此图像中未找到行星。</translation>
+    </message>
+    <message>
+      <source>The planet is too small in this image to measure.</source>
+      <translation>此图像中的行星太小，无法测量。</translation>
+    </message>
+    <message>
+      <source>The outline did not settle on the planet. Place it by hand.</source>
+      <translation>轮廓未能与行星吻合。请手动放置。</translation>
+    </message>
+    <message>
+      <source>Day</source>
+      <translation>白天</translation>
+    </message>
+    <message>
+      <source>Night</source>
+      <translation>夜晚</translation>
+    </message>
+    <message>
+      <source>Twilight</source>
+      <translation>晨昏蒙影</translation>
+    </message>
+    <message>
+      <source>Middle of the capture, from the image header (DATE-AVG)</source>
+      <translation>拍摄过程的中间时刻，来自图像头信息（DATE-AVG）</translation>
+    </message>
+    <message>
+      <source>Middle of the capture, from the image header (DATE-OBS, DATE-END)</source>
+      <translation>拍摄过程的中间时刻，来自图像头信息（DATE-OBS、DATE-END）</translation>
+    </message>
+    <message>
+      <source>WinJUPOS time in the name</source>
+      <translation>名称中的 WinJUPOS 时间</translation>
+    </message>
+    <message>
+      <source>No time found: enter it</source>
+      <translation>未找到时间：请输入</translation>
+    </message>
+    <message>
+      <source>Now</source>
+      <translation>现在</translation>
+    </message>
+    <message>
+      <source>One step back</source>
+      <translation>后退一步</translation>
+    </message>
+    <message>
+      <source>One step forward</source>
+      <translation>前进一步</translation>
+    </message>
+    <message>
+      <source>1 hour</source>
+      <translation>1 小时</translation>
+    </message>
+    <message>
+      <source>1 minute</source>
+      <translation>1 分钟</translation>
+    </message>
+    <message>
+      <source>10 minutes</source>
+      <translation>10 分钟</translation>
+    </message>
+    <message>
+      <source>1 day</source>
+      <translation>1 天</translation>
+    </message>
+    <message>
+      <source>1 turn of the planet</source>
+      <translation>行星自转 1 周</translation>
+    </message>
+    <message>
+      <source>10 days</source>
+      <translation>10 天</translation>
+    </message>
+    <message>
+      <source>How far the arrows move the time</source>
+      <translation>箭头每次移动的时间长度</translation>
+    </message>
+    <message>
+      <source>Sky north up</source>
+      <translation>天空北朝上</translation>
+    </message>
+    <message>
+      <source>Sky south up</source>
+      <translation>天空南朝上</translation>
+    </message>
+    <message>
+      <source>Planet's south up</source>
+      <translation>行星南朝上</translation>
+    </message>
+    <message>
+      <source>Mirror image</source>
+      <translation>镜像</translation>
+    </message>
+    <message>
+      <source>As seen through a star diagonal, or in a camera behind an odd number of mirrors</source>
+      <translation>如同通过天顶镜所见，或相机前有奇数面反射镜时的画面</translation>
+    </message>
+    <message>
+      <source>Longitude and latitude lines</source>
+      <translation>经纬线</translation>
+    </message>
+    <message>
+      <source>Satellites and their shadows</source>
+      <translation>卫星及其影子</translation>
+    </message>
+    <message>
+      <source>Zoom out to the satellites</source>
+      <translation>缩小至显示卫星</translation>
+    </message>
+    <message>
+      <source>Mark the chosen feature</source>
+      <translation>标记所选特征</translation>
+    </message>
+    <message>
+      <source>The feature chosen below, under “Feature on the Meridian”</source>
+      <translation>在下方“中央子午线上的特征”中选择的特征</translation>
+    </message>
+    <message>
+      <source>Value</source>
+      <translation>值</translation>
+    </message>
+    <message>
+      <source>Copy Values</source>
+      <translation>复制数值</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag: pan. Double-click: fit.</source>
+      <translation>滚轮：缩放。拖动：平移。双击：适应窗口。</translation>
+    </message>
+    <message>
+      <source>Feature on the Meridian</source>
+      <translation>中央子午线上的特征</translation>
+    </message>
+    <message>
+      <source>Satellite Events</source>
+      <translation>卫星事件</translation>
+    </message>
+    <message>
+      <source>Ephemeris Table</source>
+      <translation>星历表</translation>
+    </message>
+    <message>
+      <source>The Great Red Spot, a feature you have measured in the Measure and Report tab (with the drift measured for it), or any longitude</source>
+      <translation>大红斑、您在“测量与报告”选项卡中测量过的特征（采用为其测得的漂移），或任意经度</translation>
+    </message>
+    <message>
+      <source>Its longitude on the date beside it</source>
+      <translation>它在旁边所示日期的经度</translation>
+    </message>
+    <message>
+      <source>The longitude system the number is in</source>
+      <translation>该数值所用的经度系统</translation>
+    </message>
+    <message>
+      <source>° / 30 days</source>
+      <translation>° / 30 天</translation>
+    </message>
+    <message>
+      <source>How its longitude changes in that system. 0 for a fixed feature.</source>
+      <translation>其经度在该系统中的变化。固定特征为 0。</translation>
+    </message>
+    <message>
+      <source>The date the longitude is for</source>
+      <translation>该经度对应的日期</translation>
+    </message>
+    <message>
+      <source>Longitude:</source>
+      <translation>经度：</translation>
+    </message>
+    <message>
+      <source>Drift:</source>
+      <translation>漂移：</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>日期</translation>
+    </message>
+    <message>
+      <source> days</source>
+      <translation> 天</translation>
+    </message>
+    <message>
+      <source>How many days to search from the time above</source>
+      <translation>从上方时间起搜索多少天</translation>
+    </message>
+    <message>
+      <source>Leave out times when the planet is lower than this at your site</source>
+      <translation>排除行星在您的观测地点低于此高度的时刻</translation>
+    </message>
+    <message>
+      <source>Dark sky only</source>
+      <translation>仅限天黑时</translation>
+    </message>
+    <message>
+      <source>Leave out times when the Sun is less than 6° below the horizon</source>
+      <translation>排除太阳在地平线下不足 6° 的时刻</translation>
+    </message>
+    <message>
+      <source>Planet higher than:</source>
+      <translation>行星高于：</translation>
+    </message>
+    <message>
+      <source>Search:</source>
+      <translation>搜索范围：</translation>
+    </message>
+    <message>
+      <source>Local time</source>
+      <translation>当地时间</translation>
+    </message>
+    <message>
+      <source>On the meridian (UTC)</source>
+      <translation>过中央子午线（UTC）</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>天空</translation>
+    </message>
+    <message>
+      <source>Diameter</source>
+      <translation>直径</translation>
+    </message>
+    <message>
+      <source>Double-click a row to show that moment</source>
+      <translation>双击某一行可显示该时刻</translation>
+    </message>
+    <message>
+      <source>Only when it can be seen</source>
+      <translation>仅限可见时</translation>
+    </message>
+    <message>
+      <source>The planet above your horizon and the Sun at least 6° below it</source>
+      <translation>行星在您的地平线之上，且太阳至少在地平线下 6°</translation>
+    </message>
+    <message>
+      <source>Event</source>
+      <translation>事件</translation>
+    </message>
+    <message>
+      <source>Satellite</source>
+      <translation>卫星</translation>
+    </message>
+    <message>
+      <source>5 days</source>
+      <translation>5 天</translation>
+    </message>
+    <message>
+      <source>30 days</source>
+      <translation>30 天</translation>
+    </message>
+    <message>
+      <source>Number of rows</source>
+      <translation>行数</translation>
+    </message>
+    <message>
+      <source>A row every:</source>
+      <translation>行间隔：</translation>
+    </message>
+    <message>
+      <source>Rows:</source>
+      <translation>行数：</translation>
+    </message>
+    <message>
+      <source>Any longitude</source>
+      <translation>任意经度</translation>
+    </message>
+    <message>
+      <source>Local time: {0}</source>
+      <translation>当地时间：{0}</translation>
+    </message>
+    <message>
+      <source>Latitude under the Sun</source>
+      <translation>日下点纬度</translation>
+    </message>
+    <message>
+      <source>Direction of the north pole</source>
+      <translation>北极方向</translation>
+    </message>
+    <message>
+      <source>Rings</source>
+      <translation>光环</translation>
+    </message>
+    <message>
+      <source>Phase angle, lit part</source>
+      <translation>相位角，被照亮部分</translation>
+    </message>
+    <message>
+      <source>northern autumn</source>
+      <translation>北半球秋季</translation>
+    </message>
+    <message>
+      <source>northern spring</source>
+      <translation>北半球春季</translation>
+    </message>
+    <message>
+      <source>northern summer</source>
+      <translation>北半球夏季</translation>
+    </message>
+    <message>
+      <source>northern winter</source>
+      <translation>北半球冬季</translation>
+    </message>
+    <message>
+      <source>{0} au, light takes {1} min</source>
+      <translation>{0} au，光行时 {1} 分钟</translation>
+    </message>
+    <message>
+      <source>evening sky</source>
+      <translation>傍晚天空</translation>
+    </message>
+    <message>
+      <source>morning sky</source>
+      <translation>清晨天空</translation>
+    </message>
+    <message>
+      <source>Right ascension, declination</source>
+      <translation>赤经、赤纬</translation>
+    </message>
+    <message>
+      <source>Altitude, azimuth</source>
+      <translation>地平高度、方位角</translation>
+    </message>
+    <message>
+      <source>always up</source>
+      <translation>永不落下</translation>
+    </message>
+    <message>
+      <source>never up</source>
+      <translation>永不升起</translation>
+    </message>
+    <message>
+      <source>Rises / sets (local)</source>
+      <translation>升 / 落（当地）</translation>
+    </message>
+    <message>
+      <source>Highest (local)</source>
+      <translation>最高（当地）</translation>
+    </message>
+    <message>
+      <source>Values copied.</source>
+      <translation>数值已复制。</translation>
+    </message>
+    <message>
+      <source>Times when the longitude is in the middle of the disk: {0} in all, {1} of them visible.</source>
+      <translation>该经度位于圆面中央的时刻：共 {0} 个，其中 {1} 个可见。</translation>
+    </message>
+    <message>
+      <source>Times when the longitude is in the middle of the disk: {0}. Turn on the observing site to see which of them are visible from there.</source>
+      <translation>该经度位于圆面中央的时刻：{0} 个。开启观测地点，即可查看其中哪些在当地可见。</translation>
+    </message>
+    <message>
+      <source>The Red Spot wanders. Its position here is a published forecast for 2026; measure it in an image and choose your own measurement for the best times.</source>
+      <translation>大红斑的位置会漂移。此处的位置取自已发表的 2026 年预报；要得到最准确的时刻，请在图像中测量它，并选择您自己的测量结果。</translation>
+    </message>
+    <message>
+      <source>Satellite positions are available for the years 2000 to 2045.</source>
+      <translation>卫星位置数据适用于 2000 年至 2045 年。</translation>
+    </message>
+    <message>
+      <source>leaves the disk</source>
+      <translation>离开圆面</translation>
+    </message>
+    <message>
+      <source>starts to cross the disk</source>
+      <translation>开始经过圆面</translation>
+    </message>
+    <message>
+      <source>shadow falls on the planet</source>
+      <translation>影子落到行星上</translation>
+    </message>
+    <message>
+      <source>shadow leaves the planet</source>
+      <translation>影子离开行星</translation>
+    </message>
+    <message>
+      <source>goes behind the planet</source>
+      <translation>进入行星背后</translation>
+    </message>
+    <message>
+      <source>comes out from behind the planet</source>
+      <translation>从行星背后出现</translation>
+    </message>
+    <message>
+      <source>goes into the planet's shadow</source>
+      <translation>进入行星的影子</translation>
+    </message>
+    <message>
+      <source>comes out of the planet's shadow</source>
+      <translation>离开行星的影子</translation>
+    </message>
+    <message>
+      <source>Times are for the middle of the satellite or shadow crossing the edge; they are good to a few minutes.</source>
+      <translation>时刻指卫星或其影子的中心越过行星边缘的时刻，误差在几分钟以内。</translation>
+    </message>
+    <message>
+      <source>No events in this span.</source>
+      <translation>此时段内没有事件。</translation>
+    </message>
+    <message>
+      <source>CM</source>
+      <translation>CM</translation>
+    </message>
+    <message>
+      <source>CM {0}</source>
+      <translation>CM {0}</translation>
+    </message>
+    <message>
+      <source>Distance (au)</source>
+      <translation>距离（au）</translation>
+    </message>
+    <message>
+      <source>Phase</source>
+      <translation>相位角</translation>
+    </message>
+    <message>
+      <source>Pole</source>
+      <translation>北极方向</translation>
+    </message>
+    <message>
+      <source>Tilt</source>
+      <translation>倾角</translation>
+    </message>
+    <message>
+      <source>Dec</source>
+      <translation>赤纬</translation>
+    </message>
+    <message>
+      <source>Elongation</source>
+      <translation>距角</translation>
+    </message>
+    <message>
+      <source>RA</source>
+      <translation>赤经</translation>
+    </message>
+    <message>
+      <source>No grid</source>
+      <translation>无网格</translation>
+    </message>
+    <message>
+      <source>Grid every {0}°</source>
+      <translation>网格间隔 {0}°</translation>
+    </message>
+    <message>
+      <source>Lines of longitude and latitude</source>
+      <translation>经纬线</translation>
+    </message>
+    <message>
+      <source>Longitudes: {0}</source>
+      <translation>经度：{0}</translation>
+    </message>
+    <message>
+      <source>Side in View</source>
+      <translation>所见一面</translation>
+    </message>
+    <message>
+      <source>The longitude in the middle of the globe</source>
+      <translation>球体中央的经度</translation>
+    </message>
+    <message>
+      <source>As Photographed</source>
+      <translation>拍摄时的样子</translation>
+    </message>
+    <message>
+      <source>Turn the globe back to the side the images show, with the tilt it had then</source>
+      <translation>将球体转回图像所示的一面，并恢复当时的倾角</translation>
+    </message>
+    <message>
+      <source>Surface</source>
+      <translation>表面</translation>
+    </message>
+    <message>
+      <source>Darken toward the edge</source>
+      <translation>向边缘变暗</translation>
+    </message>
+    <message>
+      <source>Shades the globe so that it looks round. Off: every part is equally bright.</source>
+      <translation>为球体加上明暗，使其看起来是圆的。关闭时：各处亮度相同。</translation>
+    </message>
+    <message>
+      <source>Rotation</source>
+      <translation>旋转</translation>
+    </message>
+    <message>
+      <source>Turn the Globe</source>
+      <translation>转动球体</translation>
+    </message>
+    <message>
+      <source>How long one turn takes, here and in the movie</source>
+      <translation>转一圈所用的时间，此处和视频中相同</translation>
+    </message>
+    <message>
+      <source>One turn:</source>
+      <translation>一圈：</translation>
+    </message>
+    <message>
+      <source>Open this view of the globe as a new image, without the grid</source>
+      <translation>将球体的当前视图作为新图像打开，不含网格</translation>
+    </message>
+    <message>
+      <source>One full turn from this view, as MP4 or GIF. The grid is in it when it is shown here.</source>
+      <translation>从当前视图开始转一整圈，保存为 MP4 或 GIF。此处显示网格时，视频中也有网格。</translation>
+    </message>
+    <message>
+      <source>The globe appears here. Add images in the Images tab first.</source>
+      <translation>球体将显示在此处。请先在“图像”选项卡中添加图像。</translation>
+    </message>
+    <message>
+      <source>Drag: turn the globe. Wheel: zoom. Middle button: move. Double-click: fit.</source>
+      <translation>拖动：转动球体。滚轮：缩放。中键：移动。双击：适应窗口。</translation>
+    </message>
+    <message>
+      <source>Images on the globe: {0}. The side none of them shows stays dark.</source>
+      <translation>球体上的图像：{0}。没有图像显示的一面保持黑暗。</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. One is enough for the side it shows; images from other hours fill in the rest.</source>
+      <translation>请先在“图像”选项卡中添加图像。一幅图像就足以覆盖其所示的一面；其他时段的图像可补全其余部分。</translation>
+    </message>
+    <message>
+      <source>Globe made. Images used: {0} ({1}).</source>
+      <translation>球体已生成。所用图像：{0}（{1}）。</translation>
+    </message>
+    <message>
+      <source>Wrapping the images around the globe…</source>
+      <translation>正在将图像包裹到球体上…</translation>
+    </message>
+    <message>
+      <source>3D Globe</source>
+      <translation>3D 球体</translation>
+    </message>
+    <message>
+      <source>Time of the Selected Image</source>
+      <translation>所选图像的时间</translation>
+    </message>
+    <message>
+      <source>Show the planet at the time of the image selected in the Images tab</source>
+      <translation>显示“图像”选项卡中所选图像拍摄时刻的行星</translation>
+    </message>
+    <message>
+      <source>Follows the image selected in Images: {0}</source>
+      <translation>跟随“图像”中所选的图像：{0}</translation>
+    </message>
+    <message>
+      <source>The Red Spot's position here comes from measurements made at the time, good to a few degrees.</source>
+      <translation>此处大红斑的位置来自当时的实测，误差在几度以内。</translation>
+    </message>
+  </context>
+  <context>
+    <name>BuildProgress</name>
+    <message>
+      <source>Cancel</source>
+      <translation>取消</translation>
+    </message>
+    <message>
+      <source>Stop now (Esc). A mosaic built before this stays as it was.</source>
+      <translation>立即停止 (Esc)。之前生成的拼接图保持不变。</translation>
+    </message>
+    <message>
+      <source>Skipping this step…</source>
+      <translation>正在跳过此步骤…</translation>
+    </message>
+    <message>
+      <source>Cancelling…</source>
+      <translation>正在取消…</translation>
+    </message>
+    <message>
+      <source>Cancelling: waiting for the current step to end…</source>
+      <translation>正在取消：等待当前步骤结束…</translation>
     </message>
   </context>
 </TS>

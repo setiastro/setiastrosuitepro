@@ -86,7 +86,7 @@ def build_parser() -> argparse.ArgumentParser:
                         "Stacking Suite output folders are skipped). Master darks and flats, or "
                         "single dark and flat frames, may be among them: each file goes where its "
                         "IMAGETYP card, else its file or folder name, says. Bias and flat-dark "
-                        "frames are left out (Quick Stack does not use them).")
+                        "frames are darks: short ones, which come off the flats.")
     g.add_argument("--darks", nargs="+", action="extend", default=[], metavar="PATH",
                    help="Master darks, or single dark frames to make masters from in memory "
                         "(per frame size, gain and exposure). Files and folders; taken as darks "
@@ -206,7 +206,7 @@ def _probe_all(paths: list) -> list:
 def _sort_frames(args, out: _Out) -> dict:
     """Lights, masters and single calibration frames, as the window sorts what
     is dropped on it (-i) and what is added as darks or flats (--darks,
-    --flats). Returns the pools and what was left out."""
+    --flats)."""
     from setiastro.saspro import quick_stack_worker as engine
     light_paths = engine.collect_frames(args.input)
     dark_paths = engine.collect_frames(args.darks)
@@ -217,7 +217,6 @@ def _sort_frames(args, out: _Out) -> dict:
     infos = _probe_all(light_paths + dark_paths + flat_paths)
     n_l, n_d = len(light_paths), len(dark_paths)
     lights, darks, flats, raw_darks, raw_flats = [], [], [], [], []
-    left: dict = {}
     for info in infos[:n_l]:
         where = engine.route_file(info)
         if where == "light":
@@ -230,8 +229,6 @@ def _sort_frames(args, out: _Out) -> dict:
             raw_darks.append(info)
         elif where == "flat-frames":
             raw_flats.append(info)
-        else:
-            left.setdefault(where, []).append(info.path)
     for kind, chunk in (("dark", infos[n_l:n_l + n_d]), ("flat", infos[n_l + n_d:])):
         for info in chunk:
             if engine.is_master(info):
@@ -242,14 +239,7 @@ def _sort_frames(args, out: _Out) -> dict:
     flat_sets = engine.raw_sets(raw_flats, "flat")
     return dict(lights=lights, darks=darks + dark_sets, flats=flats + flat_sets,
                 n_master_darks=len(darks), n_master_flats=len(flats),
-                n_dark_frames=len(raw_darks), n_flat_frames=len(raw_flats), left=left)
-
-
-_LEFT_WHY = {
-    "bias": "bias frame(s): Quick Stack does not use bias (the master dark holds it)",
-    "darkflat": "flat-dark frame(s): Quick Stack does not use them (a master flat should "
-                "already be calibrated)",
-}
+                n_dark_frames=len(raw_darks), n_flat_frames=len(raw_flats))
 
 
 def _report_sort(pools: dict, out: _Out) -> None:
@@ -263,12 +253,6 @@ def _report_sort(pools: dict, out: _Out) -> None:
     if pools["n_flat_frames"]:
         got.append(f"{pools['n_flat_frames']} flat frame(s) to make master flats from")
     out.say("Found " + ", ".join(got) + ".")
-    for kind, paths in pools["left"].items():
-        out.say(f"Left out {len(paths)} {_LEFT_WHY.get(kind, kind + ' file(s)')}:")
-        for p in paths[:5]:
-            out.say(f"    {p}")
-        if len(paths) > 5:
-            out.say(f"    ... and {len(paths) - 5} more")
 
 
 # ── output names ─────────────────────────────────────────────────────────────
@@ -468,7 +452,7 @@ def _run(args, plan, out: _Out, quiet: bool, held: _StdoutHold, t_run: float) ->
         json.dump({"ok": written == n and not stopped, "stopped": stopped, "groups": records,
                    "stacked": written, "total": n,
                    "single_frame_groups": [g.label for g in too_small],
-                   "left_out": pools["left"], "seconds": secs},
+                   "left_out": {}, "seconds": secs},
                   sys.stdout, indent=2, default=str)
         sys.stdout.write("\n")
     elif not quiet:
@@ -485,20 +469,23 @@ def _list(groups, too_small, pools, args, out: _Out) -> int:
     for g in groups:
         f = g.frames[0]
         notes: list = []
-        dark = flat = None
+        dark = flat = short = None
         if pools["darks"] or pools["flats"]:
             try:
                 choice, notes = engine.pick_masters(f, pools["darks"], pools["flats"])
                 dark, flat = choice.dark, choice.flat
+                short = next((engine.pick_flat_dark(m, pools["darks"]) for m in pools["flats"]
+                              if m.path == flat and engine.is_made(m)), None)
             except Exception as e:
                 notes = [f"the masters could not be matched ({type(e).__name__}: {e})"]
         rows.append({"group": g.label, "target": f.obj, "filter": f.filter,
                      "exposure": f.exposure, "width": f.width, "height": f.height,
-                     "frames": len(g.frames), "dark": dark, "flat": flat, "notes": notes,
+                     "frames": len(g.frames), "dark": dark, "flat": flat,
+                     "flat_dark": short.path if short else None, "notes": notes,
                      "name": engine.stack_name(f, len(g.frames))})
     if args.json:
         json.dump({"groups": rows, "single_frame_groups": [g.label for g in too_small],
-                   "left_out": pools["left"]}, sys.stdout, indent=2, default=str)
+                   "left_out": {}}, sys.stdout, indent=2, default=str)
         sys.stdout.write("\n")
         return 0
     for i, row in enumerate(rows, 1):
@@ -506,7 +493,8 @@ def _list(groups, too_small, pools, args, out: _Out) -> int:
         if pools["darks"] or pools["flats"]:
             # A master made from single frames is named for them, not a file.
             print(f"      dark: {os.path.basename(row['dark']) if row['dark'] else 'none'}")
-            print(f"      flat: {os.path.basename(row['flat']) if row['flat'] else 'none'}")
+            print(f"      flat: {os.path.basename(row['flat']) if row['flat'] else 'none'}"
+                  + (f", less {os.path.basename(row['flat_dark'])}" if row["flat_dark"] else ""))
         else:
             print("      no darks or flats given: not calibrated")
         for line in row["notes"]:

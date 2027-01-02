@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { background:#1b1b1b; color:#dcdcdc; font-family:"Segoe UI",sans-serif;
+         font-size:13px; line-height:1.55; margin:18px; }
+  h1 { color:#3dbf9f; font-size:21px; margin:0 0 4px 0; }
+  h2 { color:#3dbf9f; font-size:16px; margin:22px 0 6px 0;
+       border-bottom:1px solid #333; padding-bottom:3px; }
+  h3 { color:#8fd7c6; font-size:14px; margin:14px 0 4px 0; }
+  h4 { color:#b8e3d4; font-size:13px; margin:10px 0 3px 0; }
+  p, li, td, th { color:#dcdcdc; }
+  b, strong { color:#ffffff; }
+  code { background:#2a2a2a; color:#9fe0cf; padding:1px 4px; border-radius:3px;
+         font-family:Consolas,"DejaVu Sans Mono",monospace; }
+  .eq { background:#141414; border:1px solid #333; border-left:3px solid #3dbf9f;
+        padding:9px 13px; margin:9px 0; color:#e6e6e6;
+        font-family:Consolas,"DejaVu Sans Mono",monospace; font-size:13px;
+        white-space:pre-wrap; }
+  .hero { background:#15211e; border:1px solid #2c5a4e; border-left:3px solid #3dbf9f;
+          padding:11px 14px; margin:10px 0; }
+  .eqimg { margin:2px 0; }
+  ul { margin:4px 0; } li { margin:3px 0; }
+  table { border-collapse:collapse; margin:8px 0; }
+  th, td { border:1px solid #333; padding:5px 10px; text-align:left; vertical-align:top; }
+  th { background:#262626; color:#3dbf9f; }
+  .sub { color:#9a9a9a; font-size:12px; margin-top:0; }
+  .tech-lead { color:#9a9a9a; font-size:12px; font-style:italic; margin:4px 0 0 0; }
+  .tip { background:#20302c; border-left:3px solid #3dbf9f; padding:8px 12px;
+         margin:10px 0; color:#cfe8e0; }
+  .warn { background:#302820; border-left:3px solid #d4a037; padding:8px 12px;
+          margin:10px 0; color:#e8d9b8; }
+  .credit { background:#241f15; border:1px solid #5a4a2c; border-left:3px solid #d4af37;
+            padding:8px 12px; margin:10px 0; color:#e8dcc0; }
+  .pub { background:#1a2a1f; border-left:3px solid #4ea067; padding:9px 13px;
+         margin:10px 0; color:#c9e3ce; }
+  .keys { background:#1a222e; border:1px solid #2c4a6a; border-left:3px solid #4a9ad4;
+          padding:8px 12px; margin:10px 0; color:#cde0f0; }
+  .workflow { background:#17202a; border:1px solid #2c4860; border-left:3px solid #4aa0d4;
+              padding:8px 12px; margin:10px 0; color:#cde3f0; }
+  .cap { color:#9a9a9a; font-size:11px; }
+  .toc { background:#1a1a1a; border:1px solid #333; padding:10px 14px; margin:10px 0;
+         font-size:12px; column-count:2; column-gap:28px; }
+  .toc a { color:#8fd7c6; text-decoration:none; }
+  .toc a:hover { color:#3dbf9f; text-decoration:underline; }
+</style>
+</head>
+<body>
+
+<h1>Planetary Ephemeris and Maps</h1>
+<p class="sub">Shows which side of a planet faces you at any moment and when a feature can be seen again. Turns several finished images to one moment and combines them, makes rotation movies, draws surface maps in eight projections, and measures the position, size and drift of a spot. It ends in a report as PDF or HTML.</p>
+
+<div class="workflow"><b>Workflow</b><br>
+Open it from Analysis &rarr; Astrometry. To plan a night, <b>Ephemeris</b> is all you need. To work on images: add your finished stacks in <b>Images</b>, where the planet's outline is found for you. Then <b>Derotate</b> them, draw a <b>Map</b>, and <b>Measure and Report</b>.
+</div>
+
+<div class="toc">
+<a href="#eph">Ephemeris</a><br>
+<a href="#images">Images: finding the planet</a><br>
+<a href="#derot">Derotate</a><br>
+<a href="#movie">Rotation movie</a><br>
+<a href="#map">Map</a><br>
+<a href="#globe">3D Globe</a><br>
+<a href="#measure">Measure and Report</a><br>
+<a href="#limits">Limits</a><br>
+<a href="#tech">How it works</a><br>
+<a href="#accuracy">How accurate it is</a><br>
+<a href="#credits">Credits</a>
+</div>
+
+<h2 id="eph">Ephemeris</h2>
+<p>Choose the planet at the top: Mercury to Neptune, or the Sun. The Moon has its own tool, the <b>Lunar Solver</b>. The picture shows the planet as it looks at the time on the left, with its real tilt, flattening, phase and rings, and for Jupiter and Saturn the large satellites and their shadows. Choose how the picture is turned to match your view: sky north up, sky south up, planet north or south up, and mirrored for a star diagonal.</p>
+<table>
+<tr><th>Value</th><th>What it means</th></tr>
+<tr><td>Central meridian</td><td>The longitude in the middle of the disk. Jupiter and Saturn have three systems: I for the fast equatorial clouds, II for the rest, III for the interior.</td></tr>
+<tr><td>Tilt</td><td>The latitude in the middle of the disk (planetographic). Positive when the north pole leans toward us.</td></tr>
+<tr><td>Direction of the north pole</td><td>Position angle of the planet's north pole, counted from north through east in the sky.</td></tr>
+<tr><td>Apparent diameter</td><td>Along the equator &times; pole to pole as seen.</td></tr>
+<tr><td>Phase angle, lit part</td><td>The angle Sun &ndash; planet &ndash; Earth, and how much of the disk is lit.</td></tr>
+<tr><td>Season on Mars (Ls)</td><td>0&deg; is the start of northern spring, 90&deg; of northern summer.</td></tr>
+</table>
+<p>Tick <b>Observing site</b> and enter your coordinates to get altitude, rise and set times, and whether an event happens in a dark sky. The site is shared with the Lunar Solver. It stays on your computer.</p>
+
+<p><b>The time follows your images.</b> Adding an image sets the date and time to when it was taken, and selecting another image in <b>Images</b>, or correcting its time, moves them along. Once you pick a time yourself (with <b>Now</b>, the arrows, or by typing), it stays yours until you add another image or press <b>Time of the Selected Image</b>. An image without a known time changes nothing until you enter one.</p>
+
+<h3>Feature on the Meridian</h3>
+<p>Lists when a longitude crosses the middle of the disk, which is the best time to image it. Choose the <b>Great Red Spot</b>, a feature you have measured yourself (with the drift you measured), or type any longitude with a date and a drift. Double-click a row to show that moment.</p>
+<div class="warn"><b>The Red Spot wanders.</b> For dates from 1995 to the end of 2025 its position is interpolated from measurements made at the time, good to a few degrees. After that it is a published forecast (91&deg; in System II in June 2026, moving 1.75&deg; a month), and the error grows with time. Measure it in one of your own images and choose that measurement instead. An error of 6&deg; shifts the time by ten minutes.</div>
+
+<h3>Satellite Events</h3>
+<p>Transits, shadow transits, occultations and eclipses of Io, Europa, Ganymede and Callisto, and of Enceladus, Tethys, Dione, Rhea and Titan. With a site, tick <b>Only when it can be seen</b>. Available for the years 2000 to 2045.</p>
+
+<h3>Ephemeris Table</h3>
+<p>All values at even steps, from ten minutes to thirty days. Every table can be saved as CSV.</p>
+
+<h2 id="images">Images: finding the planet</h2>
+<p>Add finished images: open ones, files, or an image's tab dragged onto the list or the picture. Stack and sharpen first. Mono and colour images both work.</p>
+<p><b>The time</b> has to be right, because everything follows from it. Jupiter turns 0.6&deg; a minute. It is read from the header (<code>DATE-AVG</code>, or the middle of <code>DATE-OBS</code> and <code>DATE-END</code>), then from a WinJUPOS-style name such as <code>2026-12-21-0044_0</code>, then as in the Lunar Solver. The line under the time says where it came from. Images from the Planetary Stacker carry it already. WinJUPOS names count tenths of a minute after the underscore.</p>
+<p><b>The outline</b> is fitted to each image. The shape is known from the time, so only centre, size and north are searched. Check the yellow line on the picture, and the marks N and S:</p>
+<ul>
+<li><b>Jupiter and Saturn.</b> The belts, rings and flattening give the direction of the axis, but not which end is north. With two images five minutes to an hour and a half apart, the way the features move settles it. With one image, check it and press <b>Turn North Around</b> if the ends are swapped.</li>
+<li><b>Mars.</b> The image is matched with a map of Mars. That gives north and tells whether the image is mirrored.</li>
+<li><b>Mercury, Venus, Uranus and Neptune.</b> The outline says little about north. If the sky's north is up in your image, press <b>North From the Sky</b>. Otherwise turn it by hand.</li>
+<li><b>The Sun.</b> A round disk shows no north. The ephemeris value for an image with the sky's north up is used.</li>
+</ul>
+<p><b>By hand:</b> drag the disk to move the outline, the dot on its edge to resize it, and the dot beyond the north pole to turn it. Or type the numbers. An outline you placed stays when you press <b>Find All Outlines</b>.</p>
+<p><b>All from the same camera and telescope</b> lets the images check each other: they share one scale, and the detail on the disk lines up the centres and turns. This also takes care of field rotation on an alt-azimuth mount. Turn it off for images from different setups.</p>
+<p><b>Grid.</b> The list under the picture draws longitude and latitude lines over the planet, 30&deg;, 15&deg; or 10&deg; apart, or none. A grid that runs along the belts, or puts a known feature at its right longitude, is a good check of the outline. The same list is in every tab with a planet in it. For Jupiter and Saturn, hold the mouse over it to see which longitude system the numbers belong to.</p>
+<div class="tip"><b>Mirror images.</b> Anything seen through an odd number of mirrors is mirrored, and then the planet seems to turn the wrong way. Tick <b>Mirror image of the sky</b> when your image was never flipped back. Mars is checked for you; the other planets can't be.</div>
+
+<h2 id="derot">Derotate</h2>
+<p>Turns every ticked image to one moment and averages them. This lets you stack far longer than the few minutes the rotation allows, and lines up R, G and B sets taken one after another.</p>
+<ul>
+<li><b>Turn every image to</b> the middle of the set (best: every image turns least), the first, the last or any time.</li>
+<li><b>Rotation.</b> The clouds of Jupiter and Saturn move faster near the equator, so each latitude turns at its own rate. Choose one system instead if you want to compare with other software.</li>
+<li><b>Colour.</b> With R, G and B images in the list the result is one colour image, all three turned to the same moment. An L image, if there is one, gives it its brightness. Or make one image for each filter, or one mono image from everything.</li>
+<li><b>Create Image</b> opens the result with its time in the name and the header, so it can go back into this tool, WinJUPOS or the 3D Projection.</li>
+</ul>
+<p>Each image counts least near its own edge, where the planet is seen at a slant. Where the planet has turned away from one image, the others fill in. Brightness is matched by one factor per image and channel. Nothing is ever added, so the sky stays black.</p>
+
+<h3 id="movie">Rotation movie</h3>
+<p>Saves an MP4 or GIF of the planet turning. With <b>Fill in between the images</b> every frame is made from the two images around it, each turned to that moment, so the motion is even although the images were not. Turn it off to show the recorded images only.</p>
+
+<h2 id="map">Map</h2>
+<p>Unrolls the images onto a map. One image shows one side; images from other hours or nights fill in the rest, and each counts most where the planet faced it.</p>
+<table>
+<tr><th>Projection</th><th>Good for</th></tr>
+<tr><td>Cylindrical (even degrees)</td><td>The standard planet map. Reading positions, comparing with other maps.</td></tr>
+<tr><td>Mercator</td><td>True shapes of spots away from the equator.</td></tr>
+<tr><td>Mollweide, Hammer, Sinusoidal</td><td>Equal area: comparing the sizes of regions.</td></tr>
+<tr><td>North pole, South pole</td><td>Polar regions, polar caps of Mars. Set how far out the map reaches.</td></tr>
+<tr><td>Globe</td><td>The planet from any side, as seen from far away.</td></tr>
+</table>
+<ul>
+<li><b>Follow the clouds</b> places each latitude where its own winds have carried it at the middle of the set. Without it, images hours apart don't join up near the equator.</li>
+<li><b>Remove the darkening toward the edge</b> evens out the limb and the phase, so the joins disappear.</li>
+<li><b>Latitudes:</b> planetographic is what observers use. Planetocentric is the angle at the planet's centre; the two differ by up to 4&deg; on Jupiter and 6&deg; on Saturn.</li>
+</ul>
+<p><b>Create Image</b> opens the map as a 32-bit image. <b>Save Figure</b> writes it with grid, labels and title on white, as PNG, PDF or SVG.</p>
+
+<h2 id="globe">3D Globe</h2>
+<p>Wraps the ticked images around the planet and lets you turn it. The globe has the planet's real flattening, and Saturn gets its rings.</p>
+<ul>
+<li><b>Drag</b> to turn it, use the <b>wheel</b> to zoom, drag with the <b>middle button</b> to move it. Double-click fits it in the window. The line below the picture gives the longitude and latitude under the cursor.</li>
+<li><b>As Photographed</b> turns it back to the side and tilt the images show. Or type the longitude and latitude to look at.</li>
+<li><b>Turn the Globe</b> keeps it rotating the way the planet does. <b>One turn</b> sets how long a rotation takes, here and in the movie.</li>
+<li><b>Follow the clouds</b> works as in the Map tab. <b>Darken toward the edge</b> shades the globe so that it looks round.</li>
+<li><b>Create Image</b> opens the view as a 32-bit image without the grid. <b>Save Movie</b> writes one full turn as MP4 or GIF, with the grid if it is shown.</li>
+</ul>
+<p>One image covers a little less than half the planet. The side no image shows stays dark, and so does the strip of Saturn behind its rings. Images from other hours or nights fill in the rest. Saturn's rings are drawn from their brightness at the two ends, where they are seen best, and are the same all the way around.</p>
+<div class="tip">The <b>3D Projection</b> tool makes stereo pairs, anaglyphs and web pages from any one picture. This tab needs the time of the image, and in return knows the tilt, the flattening and the longitudes.</div>
+
+<h2 id="measure">Measure and Report</h2>
+<p><b>Click</b> a feature to read its longitude in every system and its latitude. The line below says how much one pixel is worth there, which is a fair idea of how well you can measure. <b>Shift+drag</b> across it for its length in km along the surface, and its width in degrees. Give it a name and press <b>Add to List</b>.</p>
+<p>Measure the same feature, under the same name, on another night, and <b>Drift</b> shows how its longitude changes, in degrees per 30 days, with its rotation period. <b>When to See It</b> passes that drift to the Ephemeris tab and lists when it will face you next. Your measurements are kept between sessions.</p>
+<p><b>Brightness by Latitude</b> plots the brightness along the middle of the disk, with the limb darkening removed. It shows which belts and zones have changed.</p>
+<p><b>Report</b> collects the observing details, the ephemeris, the image, the map, your measurements and the charts in one PDF or HTML file. Your coordinates are left out unless you ask for them.</p>
+
+<h2 id="limits">Limits</h2>
+<ul>
+<li>It works on finished images, not on videos. Use the <b>Planetary Stacker</b> for those; it can already turn the frames of one video to one moment.</li>
+<li>The whole planet has to be in the frame. Solar close-ups and lunar images are for other tools.</li>
+<li>Brightness by latitude is relative. Real magnitudes need a comparison star, and planet clips rarely hold one.</li>
+<li>Satellites are moved with the sky, not along their orbits, when images are derotated. Over a long set a satellite in front of the planet smears.</li>
+<li>Mars is matched with a map made around the year 2000. A global dust storm can hide the markings it needs.</li>
+</ul>
+
+<h2 id="tech">How it works</h2>
+<p class="tech-lead">For readers who want the details. You don't need any of this to use the tool.</p>
+<h3>Geometry</h3>
+<p>Positions come from the ephemeris built into astropy, corrected for light time. The direction of the pole and the rotation angle W of each system follow the IAU 2015 report. Each planet is an ellipsoid of revolution, and every pixel is a ray that meets it. That gives the surface point, and from it longitude and latitude:</p>
+<div class="eq">longitude = W(t) &minus; angle from the node        (west-positive: Mars, Jupiter, Saturn, Mercury, Neptune)
+tan(planetographic) = tan(planetocentric) / (1 &minus; f)&sup2;     f = flattening</div>
+<h3>Finding the planet</h3>
+<p>The model is the ellipsoid at that time's tilt and phase, with Minnaert limb darkening and a brightness for each latitude band, blurred by the seeing. Centre, size, north, limb darkening and blur are fitted by least squares. The band brightnesses are solved exactly at each step, so they never have to be guessed.</p>
+<div class="eq">brightness = B(latitude) &middot; &mu;0<sup>k</sup> &middot; &mu;<sup>k&minus;1</sup>     &mu;0, &mu; = cosines of the Sun's and our angle to the surface</div>
+<p>Mars has markings in place of bands, so its model is the TES albedo map at the right longitude. Afterwards the images of one set are compared after derotation and nudged until their detail agrees.</p>
+<h3>Cloud rotation</h3>
+<p>Jupiter turns at the System I rate within 9&deg; of the equator and at the System II rate beyond it. Saturn turns at the System I rate within 15&deg; and at the System III rate beyond it, with a smooth change about 2&deg; wide between them. The Sun follows Snodgrass and Ulrich: 14.713 &minus; 2.396 sin&sup2;&phi; &minus; 1.787 sin&#8308;&phi; degrees a day.</p>
+<h3>Combining</h3>
+<p>Every output pixel is traced to the surface, turned back to the time of each image, and read there with Lanczos interpolation, blended into bilinear near the limb so that no ringing appears. All steps are 32-bit.</p>
+
+<h2 id="accuracy">How accurate it is</h2>
+<p>The ephemeris was compared with JPL Horizons:</p>
+<table>
+<tr><th>Value</th><th>Largest difference</th></tr>
+<tr><td>Central meridian</td><td>0.026&deg;</td></tr>
+<tr><td>Tilt</td><td>0.008&deg;</td></tr>
+<tr><td>Direction of the north pole</td><td>0.013&deg;</td></tr>
+<tr><td>Apparent diameter</td><td>0.002&Prime;</td></tr>
+<tr><td>Altitude</td><td>0.015&deg;</td></tr>
+<tr><td>Magnitude</td><td>0.001 (Jupiter, Saturn), 0.02 (others), 0.08 (Mars)</td></tr>
+<tr><td>Satellites, 2000 to 2045</td><td>about 1,000 km; the events compared (Io, Europa) agree within 3 minutes</td></tr>
+</table>
+<p>Horizons lists only System III for Jupiter and Saturn, so Systems I and II rest on the IAU values and were not compared.</p>
+<p>On simulated images the outline came out within 0.4 pixels in position and 0.3&deg; in north. On real images, seeing and sharpening halos add to that. An edge that is off by one pixel on a disk 200 pixels wide moves a position near the middle by about 0.6&deg;.</p>
+
+<h2 id="credits">Credits</h2>
+<div class="credit">
+<b>Planetary Ephemeris and Maps</b> is original SASpro work by <b>Franklin Marek</b>. It builds on published work:
+<ul>
+<li><b>Rotation and shape of the planets</b> &mdash; Archinal, B. A. et al. (2018). &ldquo;Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015.&rdquo; <i>Celestial Mechanics and Dynamical Astronomy</i> 130, 22.</li>
+<li><b>Magnitudes</b> &mdash; Mallama, A. &amp; Hilton, J. L. (2018). &ldquo;Computing apparent planetary magnitudes for The Astronomical Almanac.&rdquo; <i>Astronomy and Computing</i> 25, 10&ndash;24.</li>
+<li><b>Seasons on Mars</b> &mdash; Allison, M. &amp; McEwen, M. (2000). &ldquo;A post-Pathfinder evaluation of areocentric solar coordinates with improved timing recipes for Mars seasonal/diurnal climate studies.&rdquo; <i>Planetary and Space Science</i> 48, 215&ndash;235.</li>
+<li><b>Rotation of the Sun</b> &mdash; Snodgrass, H. B. &amp; Ulrich, R. K. (1990). &ldquo;Rotation of Doppler features in the solar photosphere.&rdquo; <i>Astrophysical Journal</i> 351, 309&ndash;316.</li>
+<li><b>Limb darkening</b> &mdash; Minnaert, M. (1941). &ldquo;The reciprocity principle in lunar photometry.&rdquo; <i>Astrophysical Journal</i> 93, 403&ndash;410.</li>
+<li><b>Map of Mars</b> &mdash; albedo from the Thermal Emission Spectrometer on Mars Global Surveyor: Christensen, P. R. et al. (2001). <i>Journal of Geophysical Research</i> 106, 23823&ndash;23871. NASA/JPL/ASU.</li>
+<li><b>Satellites</b> &mdash; short series fitted by SASpro to the satellite orbits of <b>JPL Horizons</b> (NASA/JPL Solar System Dynamics).</li>
+<li><b>Great Red Spot</b> &mdash; past positions measured by the JUPOS project (since 2010) and published by <i>Sky &amp; Telescope</i> and ALPO (before), as collected by Bill Gray of Project Pluto; the forecast from June 2026 is <i>Sky &amp; Telescope</i>'s.</li>
+<li><b>Positions</b> &mdash; the <b>astropy</b> and <b>ERFA</b> libraries.</li>
+</ul>
+Derotating planet images at this level was made popular by Grischa Hahn's <b>WinJUPOS</b>. SASpro follows its file-name convention so that images can go back and forth. No WinJUPOS code is used.
+</div>
+
+</body>
+</html>

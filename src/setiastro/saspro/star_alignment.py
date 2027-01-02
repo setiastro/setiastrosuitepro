@@ -5382,6 +5382,11 @@ def _solve_delta_job(args):
         # leave it a few px off.
         T_new_full = lift_affine_2x3_from_ds(np.asarray(tform_ds, np.float64).reshape(2, 3), ds, S_ref)
 
+        _bad = transform_problem(T_new_full, W_full, H_full)      # SASPRO_COLLAPSE_GUARD_V1
+        if _bad:
+            return (orig_path, None,
+                    f"Astroalign failed for {os.path.basename(orig_path)} – skipping ({_bad})")
+
         # V1 marked these phases and never wrote them, so three passes a
         # frame produced no rows at all and every published percentage was
         # finalize alone.
@@ -6068,6 +6073,103 @@ def _finalize_ref_ds(ref_npy_path, ref2d, ds, Wref, Href):
     return hit.copy()
 
 
+# ── SASPRO_COLLAPSE_GUARD_V1 ─────────────────────────────────────────────────
+# Finalize solves every non-affine frame once more, from the brightest objects
+# of the frame and the reference. On a bright nebula many of those are knots of
+# gas, and short subs give few stars, so that solve can find a wrong answer for
+# a frame the passes had registered correctly. The worst one squashes the whole
+# frame onto a clump of knots: the registered frame is then a fan of rays from
+# one point, which shows as coloured streaks wherever no good frame covers the
+# canvas, and drizzle piles the frame's pixels hundreds deep on that spot.
+# (Astrolv's Veil, 2027-01-01.) Nothing checked that solve. Now it has to look
+# like the small correction it is; else the stars are matched in place, which
+# the passes' alignment makes possible; else that alignment stands.
+_TRANSFORM_MIN_SCALE = 0.2      # no pair of real frames differs by more
+_TRANSFORM_MAX_TAPER = 2.0      # scale at one corner over scale at another
+_FINALIZE_MAX_MOVE = 0.02       # of the frame's diagonal
+_FINALIZE_FEW_PAIRS = 20        # below this, matching in place may do better
+_FINALIZE_SETTLED_PX = 2.0      # last pass moved the frame by less: it is right
+
+
+def transform_problem(X, w, h) -> str | None:
+    """Why this raw -> reference transform (2x3 or 3x3) cannot be the
+    registration of a w x h frame, or None when it can be."""
+    M = np.asarray(X, np.float64)
+    if M.size == 6:
+        M = np.vstack([M.reshape(2, 3), [0.0, 0.0, 1.0]])
+    elif M.size == 9:
+        M = M.reshape(3, 3)
+    else:
+        return None
+    if not np.isfinite(M).all():
+        return "it is not a number"
+    gx, gy = np.meshgrid(np.linspace(0.0, float(w), 5), np.linspace(0.0, float(h), 5))
+    z = M[2, 0] * gx + M[2, 1] * gy + M[2, 2]
+    if z.min() <= 0.0 <= z.max():
+        return "it folds the frame over"
+    scale = np.sqrt(abs(np.linalg.det(M)) / np.abs(z) ** 3)     # linear, at each point
+    lo, hi = float(scale.min()), float(scale.max())
+    if lo < _TRANSFORM_MIN_SCALE:
+        return f"it squashes the frame to {100.0 * lo:.1f} % of its size"
+    if hi > 1.0 / _TRANSFORM_MIN_SCALE:
+        return f"it blows the frame up {hi:.1f} times"
+    if hi > _TRANSFORM_MAX_TAPER * lo:
+        return "it tapers the frame"
+    return None
+
+
+def _finalize_pairs_problem(src_xy, tgt_xy, model, hth, hw) -> str | None:
+    """Why finalize must not use these star pairs, or None. The frame was
+    already put on the reference by the passes, so what is left is small."""
+    if src_xy is None or len(src_xy) < 8:
+        return "astroalign produced too few matches"
+    n_diff = len(np.unique(np.asarray(tgt_xy, np.float32), axis=0))
+    if n_diff < 8:
+        return f"only {n_diff} different reference stars"
+    if model == "similarity":
+        M, inl = cv2.estimateAffinePartial2D(src_xy, tgt_xy, method=cv2.RANSAC,
+                                             ransacReprojThreshold=hth)
+        M = None if M is None else np.vstack([M, [0.0, 0.0, 1.0]])
+    else:
+        M, inl = cv2.findHomography(src_xy, tgt_xy, cv2.RANSAC, ransacReprojThreshold=hth)
+    if M is None:
+        return "no consistent star match"
+    h, w = hw
+    why = transform_problem(M, w, h)
+    if why:
+        return why
+    g = np.array([[x, y, 1.0] for x in (0, w / 2, w) for y in (0, h / 2, h)]).T
+    q = M @ g
+    move = float(np.linalg.norm(q[:2] / q[2] - g[:2], axis=0).max()) / float(np.hypot(w, h))
+    if move <= _FINALIZE_MAX_MOVE:
+        return None
+    # More than a correction: the passes were wrong, or this is. Only a match
+    # carried by many different stars, and by nearly all of its pairs, is
+    # believed over them (star lists with nothing in common reach 17 stars, and
+    # 28 on half the pairs when the field is crowded).
+    good = np.asarray(tgt_xy, np.float32)[np.asarray(inl).ravel().astype(bool)]
+    n_good = len(np.unique(good, axis=0)) if len(good) else 0
+    if n_good >= _FINALIZE_FEW_PAIRS and 4 * n_good >= 3 * len(src_xy):
+        return None
+    return f"it moves the frame by {100.0 * move:.0f} % of its size on {n_good} stars"
+
+
+def _finalize_pairs_in_place(src_pre, ref, det_sigma, minarea, min_fwhm,
+                             max_ellipticity, model, hth):
+    """Star pairs of a frame the passes already put on the reference: each star
+    with the one at the same place. Needs no pattern, so it works where the
+    brightest objects of the two frames have little in common. None when the
+    stars do not line up clearly better than chance."""
+    for sg in dict.fromkeys(min(float(det_sigma), s) for s in (float(det_sigma), 8.0, 5.0)):
+        p = _proximity_match_pairs(src_pre, ref, det_sigma=sg, minarea=min(int(minarea), 5),
+                                   tol_px=3.0, min_fwhm=min_fwhm,
+                                   max_ellipticity=max_ellipticity, beat_chance=3.0)
+        if (p is not None and len(p[0]) >= 12
+                and _finalize_pairs_problem(p[0], p[1], model, hth, ref.shape[:2]) is None):
+            return p
+    return None
+
+
 def _finalize_write_job(args):
     """
     Process-safe worker: read full-res, choose model, warp, save.
@@ -6081,9 +6183,12 @@ def _finalize_write_job(args):
     2 also measures it on the frame's raw CFA samples (the _n_cfa.fit sibling
     CFA drizzle deposits) and stamps that too.
     """
-    rgb_frames = 0
-    if isinstance(args, (tuple, list)) and len(args) == 14:
+    # A 15th, True: the passes settled on affine_2x3 (the last one barely moved
+    # the frame), so it may stand when the solve here finds nothing usable.
+    rgb_frames, passes_settled = 0, False
+    if isinstance(args, (tuple, list)) and len(args) >= 14:
         rgb_frames = int(args[13] or 0)
+        passes_settled = len(args) > 14 and bool(args[14])
         args = tuple(args[:13])
     try:
         (orig_path, align_model, ref_shape, ref_npy_path,
@@ -6323,13 +6428,14 @@ def _finalize_write_job(args):
             # exactly once, as part of the delta. src_pre_ds is in ref DS
             # canvas coords, so its shape is what the translation test
             # ratios against.
-            _flip_applied = False
+            _before_flip = None
             if (src_xy is not None and len(src_xy) >= 8
                     and best_P is not None
                     and _is_near_180(np.asarray(best_P)[:2, :],
                                      src_shape=src_pre_ds.shape[:2])):
                 dbg("[finalize] near-180° detected in pre-warped src -> ref; "
                     "applying bit-exact np.rot90 and re-solving")
+                _before_flip = (src_pre_ds, A_prev, A_prev3)
                 src_pre_ds = np.ascontiguousarray(src_pre_ds[::-1, ::-1])
                 # Compose A_prev with the full-res 180° so the finalize path
                 # downstream (which composes A_prev with the recovered delta)
@@ -6347,13 +6453,36 @@ def _finalize_write_job(args):
                     max_control_points=max_cp,
                     _dbg=dbg
                 )
-                _flip_applied = True
                 dbg("[finalize] re-solve after np.rot90 complete")
 
-            if src_xy is None or len(src_xy) < 8:
-                raise RuntimeError("astroalign produced too few matches (finalize)")
-
             hth = float(h_reproj)
+
+            # SASPRO_COLLAPSE_GUARD_V1: use this match only if it can be right
+            keep_passes = False
+            _why = _finalize_pairs_problem(src_xy, tgt_xy, model, hth, (Hds, Wds))
+            if _why or len(src_xy) < _FINALIZE_FEW_PAIRS:
+                if _why and _before_flip is not None:
+                    # the half turn came from this same unusable match
+                    src_pre_ds, A_prev, A_prev3 = _before_flip
+                _near = _finalize_pairs_in_place(
+                    src_pre_ds, ref_ds, det_sigma, minarea, float(min_fwhm),
+                    float(max_ellipticity), model, hth)
+                if _near is not None and (_why or len(_near[0]) > len(src_xy)):
+                    _was = _why or f"only {len(src_xy)} matches"
+                    src_xy, tgt_xy = _near
+                    dbg(f"[finalize] {base}: final star match not used ({_was}); "
+                        f"{len(src_xy)} stars matched in place instead")
+                elif _why and model in ("poly3", "poly4"):
+                    # The fit on the full-size stars needs no pairs: it can
+                    # start from the passes' alignment, and it refuses a
+                    # wrong one. What to do without it is decided there.
+                    src_xy = tgt_xy = np.empty((0, 2), np.float32)
+                elif _why:
+                    if not passes_settled:
+                        raise RuntimeError(f"{_why} (finalize)")
+                    keep_passes = True
+                    dbg(f"[finalize] {base}: final star match not used ({_why}); "
+                        f"the alignment from the refinement passes stands (affine)")
 
             # ---- polynomial: ONE map, reference pixel -> raw pixel ----
             # The pairs above were measured on the frame already warped by
@@ -6366,7 +6495,7 @@ def _finalize_write_job(args):
             # and apply it to the raw frame without A_prev at all, so a
             # poly3/poly4 frame was not registered.)
             poly_fit = None
-            if model in ("poly3", "poly4"):
+            if model in ("poly3", "poly4") and not keep_passes:
                 order = 3 if model == "poly3" else 4
                 # DS -> full-res with the same pixel-centre mapping as the lifts
                 Si = np.linalg.inv(S_ref)
@@ -6390,7 +6519,18 @@ def _finalize_write_job(args):
                 if full_fit is not None:
                     dbg(f"[poly] order={order} fit on {full_note} "
                         f"(solve grid: {poly_note})")
+                    if not len(src_xy):
+                        dbg(f"[finalize] {base}: final star match not used ({_why}); "
+                            f"the polynomial was fitted from the refinement passes' "
+                            f"alignment instead")
                     poly_fit, poly_note = full_fit, full_note
+                elif not len(src_xy):
+                    # no usable match and no full-frame fit
+                    if not passes_settled:
+                        raise RuntimeError(f"{_why} (finalize)")
+                    keep_passes = True
+                    dbg(f"⚠️ {model} not used for {base}: {_why}; full frame: {full_note}. "
+                        f"The alignment from the refinement passes stands (affine).")
                 elif poly_fit is None:
                     # Too little support for a polynomial. A homography is the
                     # next model down, and it takes the solve-grid pairs.
@@ -6401,7 +6541,13 @@ def _finalize_write_job(args):
                     dbg(f"[poly] order={order} fit on {poly_note} "
                         f"(full frame not used: {full_note})")
 
-            if poly_fit is not None:
+            if keep_passes:
+                if model == "similarity":
+                    kind, X = "similarity", _project_to_similarity(A_prev)
+                else:
+                    kind, X = "affine", A_prev.copy()
+
+            elif poly_fit is not None:
                 map_x, map_y = _poly_eval_map(poly_fit[0], poly_fit[1], Wref, Href, order=order)
                 kind, X = model, (map_x, map_y)
 
@@ -6917,10 +7063,14 @@ def _project_to_similarity(T2x3: np.ndarray) -> np.ndarray:
 
 def _proximity_match_pairs(tgt_gray, ref_gray, *, det_sigma=12.0, minarea=10,
                            tol_px=5.0, max_total=2000,
-                           min_fwhm=1.2, max_ellipticity=0.6):
+                           min_fwhm=1.2, max_ellipticity=0.6, beat_chance=0.0):
     """ICP-style match for two already-near-aligned frames (post-WCS-reproject).
     Nearest-neighbour in pixel space, like the Gaia plate solver. Returns
-    (src_xy, tgt_xy) in target/reference coords, or None if too few matches."""
+    (src_xy, tgt_xy) in target/reference coords, or None if too few matches.
+
+    beat_chance: also None unless there are this many times more matches than
+    the same star lists give when one is moved aside (crowded fields match
+    by chance alone)."""
     P_t = _detect_stars_uniform(tgt_gray, det_sigma, minarea, grid=(6, 6),
                                 max_per_cell=60, max_total=max_total,
                                 min_fwhm=min_fwhm, max_ellipticity=max_ellipticity,
@@ -6932,10 +7082,17 @@ def _proximity_match_pairs(tgt_gray, ref_gray, *, det_sigma=12.0, minarea=10,
     if len(P_t) < 8 or len(P_r) < 8:
         return None
 
-    dist, idx = KDTree(P_r).query(P_t, k=1, workers=-1)
+    tree = KDTree(P_r)
+    dist, idx = tree.query(P_t, k=1, workers=-1)
     keep = dist < float(tol_px)
     if keep.sum() < 8:
         return None
+    if beat_chance > 0.0:
+        aside = 6.0 * float(tol_px)
+        chance = np.mean([(tree.query(P_t + np.array(d), k=1)[0] < float(tol_px)).sum()
+                          for d in ((aside, 0.0), (-aside, 0.0), (0.0, aside), (0.0, -aside))])
+        if keep.sum() < beat_chance * chance:
+            return None
 
     # collapse many target stars snapping to one reference star → keep the closest
     order = np.argsort(dist[keep])
@@ -8395,6 +8552,9 @@ class StarRegistrationThread(QThread):
                 # the Stacking Suite sets this for "Align colour channels:
                 # every frame" (stacking_rgb_align)
                 int(getattr(self, "rgb_shift_frames", 0) or 0),
+                # did the passes settle on A? (SASPRO_COLLAPSE_GUARD_V1)
+                bool(int(self.max_refinement_passes) > 1
+                     and self.delta_transforms.get(k, float("inf")) <= _FINALIZE_SETTLED_PX),
             ))
         self.progress_update.emit(f"📝 Finalizing aligned outputs with {finalize_workers} processes…")
 

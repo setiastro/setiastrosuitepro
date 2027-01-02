@@ -5451,6 +5451,14 @@ Close some images and try again.</source>
       <source>Make the zip and the .sri file that let other people install and update your script</source>
       <translation>वह zip और .sri फ़ाइल बनाएँ जिनसे दूसरे लोग आपकी स्क्रिप्ट इंस्टॉल और अपडेट कर सकें</translation>
     </message>
+    <message>
+      <source>Planetary Ephemeris and Maps...</source>
+      <translation>Planetary Ephemeris and Maps...</translation>
+    </message>
+    <message>
+      <source>Central meridians and events of the planets; derotate, map and measure planet images</source>
+      <translation>ग्रहों के केंद्रीय याम्योत्तर और घटनाएँ; ग्रहों की छवियाँ डीरोटेट करें, मानचित्र बनाएँ और मापें</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -13600,6 +13608,156 @@ Whatever is still bright after this is line emission, not continuum.</source>
     <message>
       <source>Mouse wheel: zoom. Drag: pan.</source>
       <translation>माउस व्हील: ज़ूम। खींचें: पैन।</translation>
+    </message>
+    <message>
+      <source>Load open images into the empty slots their metadata points at: the filter keyword says Ha, SII, OIII, R, G or B (a colour image goes to OSC, a dual-band one to HaO3/S2O3); the file name is read only when there is no filter keyword. Images whose stars were removed in SASpro (StarNet, Dark Star, SyQon, StarXTerminator) go into the starless rows. Only one image per slot and one image size; anything ambiguous is left for you. Stars-only images are left out.</source>
+      <translation>खुली छवियों को उन खाली स्लॉट में लोड करता है जिनकी ओर उनका मेटाडेटा संकेत करता है: फ़िल्टर कीवर्ड Ha, SII, OIII, R, G या B बताता है (रंगीन छवि OSC में जाती है, डुअल-बैंड छवि HaO3/S2O3 में); फ़ाइल नाम केवल तभी पढ़ा जाता है जब कोई फ़िल्टर कीवर्ड न हो। जिन छवियों के तारे SASpro में हटाए गए थे (StarNet, Dark Star, SyQon, StarXTerminator) वे तारारहित पंक्तियों में जाती हैं। प्रति स्लॉट केवल एक छवि और एक ही छवि आकार; जो कुछ भी अस्पष्ट हो, वह आपके लिए छोड़ दिया जाता है। केवल-तारे छवियाँ छोड़ दी जाती हैं।</translation>
+    </message>
+    <message>
+      <source>Make Starless Images</source>
+      <translation>तारारहित छवियाँ बनाएँ</translation>
+    </message>
+    <message>
+      <source>Runs Dark Star on every loaded star-filled image that has no starless one yet, and puts the results in the +starless rows, on the same linear scale. It uses the Cosmic Clarity 5 models when they are installed, else the free AI4 ones. The images you loaded are not changed, and no new windows open.</source>
+      <translation>लोड की गई हर तारों वाली छवि पर, जिसकी अभी तारारहित छवि नहीं है, Dark Star चलाता है और परिणाम उसी रैखिक पैमाने पर +तारारहित पंक्तियों में रखता है। Cosmic Clarity 5 मॉडल इंस्टॉल हों तो वही, नहीं तो मुफ़्त AI4 मॉडल इस्तेमाल होते हैं। आपकी लोड की गई छवियाँ नहीं बदलतीं और कोई नई विंडो नहीं खुलती।</translation>
+    </message>
+    <message>
+      <source>This image</source>
+      <translation>यह छवि</translation>
+    </message>
+    <message>
+      <source>Pick the right image from disk.</source>
+      <translation>डिस्क से सही छवि चुनें।</translation>
+    </message>
+    <message>
+      <source>Pick Another Open Image</source>
+      <translation>कोई और खुली छवि चुनें</translation>
+    </message>
+    <message>
+      <source>Choose the right one from the images open in SASpro.</source>
+      <translation>SASpro में खुली छवियों में से सही छवि चुनें।</translation>
+    </message>
+    <message>
+      <source>Use It Anyway</source>
+      <translation>फिर भी इस्तेमाल करें</translation>
+    </message>
+    <message>
+      <source>Only if this is not a stars-only image.</source>
+      <translation>केवल तभी, जब यह केवल-तारे छवि न हो।</translation>
+    </message>
+    <message>
+      <source>That Is a Stars-Only Image</source>
+      <translation>यह केवल-तारे छवि है</translation>
+    </message>
+    <message>
+      <source>{0} looks like a stars-only image: just the stars, with no sky or nebula behind them.</source>
+      <translation>{0} केवल-तारे छवि लगती है: सिर्फ़ तारे, उनके पीछे न आकाश है न नेबुला।</translation>
+    </message>
+    <message>
+      <source>Don't Load It</source>
+      <translation>लोड न करें</translation>
+    </message>
+    <message>
+      <source>Stars-only images are never used here. Load these instead:
+• Main row: your normal image with its stars in it, from before any star removal.
+• +starless row: that same image with its stars removed. If you don't have one, leave it empty and click Make Starless Images.</source>
+      <translation>केवल-तारे छवियाँ यहाँ कभी इस्तेमाल नहीं होतीं। इनकी जगह ये लोड करें:
+• मुख्य पंक्ति: तारों सहित आपकी सामान्य छवि, तारे हटाने से पहले की।
+• +तारारहित पंक्ति: वही छवि, जिसमें से तारे हटा दिए गए हों। अगर आपके पास नहीं है, तो इसे खाली छोड़ें और "तारारहित छवियाँ बनाएँ" पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>Stars-Only Images Loaded</source>
+      <translation>केवल-तारे छवियाँ लोड हैं</translation>
+    </message>
+    <message>
+      <source>These look like stars-only images: just the stars, with no sky or nebula behind them.</source>
+      <translation>ये केवल-तारे छवियाँ लगती हैं: सिर्फ़ तारे, उनके पीछे न आकाश है न नेबुला।</translation>
+    </message>
+    <message>
+      <source>Take Them Out</source>
+      <translation>इन्हें हटाएँ</translation>
+    </message>
+    <message>
+      <source>Empties those rows so you can load the right images. Nothing runs yet.</source>
+      <translation>उन पंक्तियों को खाली करता है ताकि आप सही छवियाँ लोड कर सकें। अभी कुछ नहीं चलता।</translation>
+    </message>
+    <message>
+      <source>Use Them Anyway</source>
+      <translation>फिर भी इस्तेमाल करें</translation>
+    </message>
+    <message>
+      <source>Only if they are not stars-only images.</source>
+      <translation>केवल तभी, जब ये केवल-तारे छवियाँ न हों।</translation>
+    </message>
+    <message>
+      <source>Stars-only images taken out. Load your normal images, stars and all, in: {0}.</source>
+      <translation>केवल-तारे छवियाँ हटा दी गईं। तारों सहित अपनी सामान्य छवियाँ इनमें लोड करें: {0}।</translation>
+    </message>
+    <message>
+      <source>Stopping Dark Star…</source>
+      <translation>Dark Star रोका जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Every loaded image already has a starless one.</source>
+      <translation>लोड की गई हर छवि की तारारहित छवि पहले से है।</translation>
+    </message>
+    <message>
+      <source>Load your normal star-filled images first. Dark Star makes the starless ones from them.</source>
+      <translation>पहले तारों वाली अपनी सामान्य छवियाँ लोड करें। Dark Star उन्हीं से तारारहित छवियाँ बनाता है।</translation>
+    </message>
+    <message>
+      <source>Stop Dark Star</source>
+      <translation>Dark Star रोकें</translation>
+    </message>
+    <message>
+      <source>Dark Star ({0}) is removing the stars from {1} (image {2} of {3}): {4}%</source>
+      <translation>Dark Star ({0}) {1} से तारे हटा रहा है (छवि {2}, कुल {3}): {4}%</translation>
+    </message>
+    <message>
+      <source>{0}, stars removed by Dark Star</source>
+      <translation>{0}, Dark Star से तारे हटाए गए</translation>
+    </message>
+    <message>
+      <source>Dark Star stopped. The starless images it had finished are loaded.</source>
+      <translation>Dark Star रोक दिया गया। जो तारारहित छवियाँ पूरी हो चुकी थीं, वे लोड हैं।</translation>
+    </message>
+    <message>
+      <source>Dark Star failed: {0}</source>
+      <translation>Dark Star विफल: {0}</translation>
+    </message>
+    <message>
+      <source>Dark Star Error</source>
+      <translation>Dark Star त्रुटि</translation>
+    </message>
+    <message>
+      <source>Dark Star failed:
+{0}</source>
+      <translation>Dark Star विफल:
+{0}</translation>
+    </message>
+    <message>
+      <source>Starless images are in the +starless rows.</source>
+      <translation>तारारहित छवियाँ +तारारहित पंक्तियों में हैं।</translation>
+    </message>
+    <message>
+      <source>Left out, stars-only images are not used here: {0}.</source>
+      <translation>छोड़ी गईं, केवल-तारे छवियाँ यहाँ इस्तेमाल नहीं होतीं: {0}।</translation>
+    </message>
+    <message>
+      <source>As they are, those starless results would come out black or wrong. Dark Star can make matching ones from the star-filled images you loaded.</source>
+      <translation>अपनी मौजूदा हालत में इनसे बने तारारहित परिणाम काले या गलत निकलेंगे। Dark Star आपकी लोड की गई तारों वाली छवियों से मेल खाने वाली छवियाँ बना सकता है।</translation>
+    </message>
+    <message>
+      <source>Make New Ones with Dark Star</source>
+      <translation>Dark Star से नई बनाएँ</translation>
+    </message>
+    <message>
+      <source>Replaces those starless images here, then runs. Your open images are not changed.</source>
+      <translation>यहाँ उन तारारहित छवियों को बदलता है, फिर चलाता है। आपकी खुली छवियाँ नहीं बदलतीं।</translation>
     </message>
   </context>
   <context>
@@ -27747,6 +27905,20 @@ Uncheck to open the file's pixels unchanged.</source>
 स्टैकिंग हमेशा फ़ाइल को जैसी है वैसी ही पढ़ती है।
 फ़ाइल के पिक्सेल बिना बदलाव खोलने के लिए इसे अनचेक करें।</translation>
     </message>
+    <message>
+      <source>Keep only the last undo step in RAM</source>
+      <translation>RAM में केवल अंतिम पूर्ववत चरण रखें</translation>
+    </message>
+    <message>
+      <source>For very large images. Normally up to 5 GB of undo history stays in RAM.
+When this is on, only the last step does; older steps are read from the
+undo / history swap folder, so undoing several steps in a row is slower.
+No undo step is lost. Takes effect at once.</source>
+      <translation>बहुत बड़ी छवियों के लिए। सामान्यतः पूर्ववत इतिहास का 5 GB तक RAM में रहता है।
+चालू होने पर केवल अंतिम चरण RAM में रहता है; पुराने चरण
+पूर्ववत / इतिहास स्वैप फ़ोल्डर से पढ़े जाते हैं, इसलिए लगातार कई चरण पूर्ववत करना धीमा होता है।
+कोई पूर्ववत चरण नहीं खोता। तुरंत लागू होता है।</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -38498,6 +38670,30 @@ Every frame + the master: also measures red and blue against green on every fram
       <source>colour channels aligned per frame</source>
       <translation>रंग चैनल प्रति फ़्रेम संरेखित</translation>
     </message>
+    <message>
+      <source>Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.
+
+Smaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.
+
+Has no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.</source>
+      <translation>केवल सटीक मोड। 3-पास परिशोधन तब रुकता है जब पासों के बीच प्रति-तारा माध्यिका विस्थापन इस मान से नीचे आ जाता है, यानी संरेखण अभिसरित हो गया है।
+
+छोटा = अधिक सख्त अभिसरण, प्रति फ़्रेम अधिक काम। बड़ा = जल्दी रुकता है, कम सटीक।
+
+तेज़ मोड में इसका कोई प्रभाव नहीं, जो एक ही पास चलाता है और astroalign जो भी ट्रांसफ़ॉर्मेशन लौटाए उसे स्वीकार करता है।</translation>
+    </message>
+    <message>
+      <source>Reject if still shifting after 3 passes (px):</source>
+      <translation>3 पास के बाद भी खिसके तो अस्वीकार करें (px):</translation>
+    </message>
+    <message>
+      <source>Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.
+
+This does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.</source>
+      <translation>केवल सटीक (3 पास) के लिए। हर पास पिछले पास की बची हुई त्रुटि सुधारता है, इसलिए अंतिम पास में अच्छा फ़्रेम एक पिक्सेल के अंश भर ही खिसकता है। जिस फ़्रेम को अंतिम पास अब भी इस मान से अधिक खिसकाता है, उसका संरेखण कभी स्थिर नहीं हुआ, और उसे स्टैक से बाहर रखा जाता है।
+
+यह इस बात की सीमा नहीं है कि आपके फ़्रेम एक-दूसरे से कितने खिसके या घूमे हुए हो सकते हैं: रातों के बीच कोई भी विस्थापन या घुमाव ठीक है। इसे बढ़ाने से केवल खराब संरेखित फ़्रेम अंदर आते हैं। डिफ़ॉल्ट 2। तेज़ मोड में और धूमकेतु स्टैक के लिए उपयोग नहीं होता।</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -48996,6 +49192,10 @@ Use [ and ] to decrease/increase brush size.</source>
       <source>Insert the selected command's first example into the Script Editor at the cursor. Docs pages and commands without examples insert nothing.</source>
       <translation>चयनित कमांड का पहला उदाहरण स्क्रिप्ट संपादक में कर्सर पर सम्मिलित करें। Docs पेज और बिना उदाहरण वाली कमांड कुछ सम्मिलित नहीं करतीं।</translation>
     </message>
+    <message>
+      <source>Docs · {0}</source>
+      <translation>दस्तावेज़ · {0}</translation>
+    </message>
   </context>
   <context>
     <name>CommandPalette</name>
@@ -51041,6 +51241,26 @@ RGGB / BGGR / GRBG / GBRG: वह पैटर्न लागू करें, 
       <source>{0}: {1}…</source>
       <translation>{0}: {1}…</translation>
     </message>
+    <message>
+      <source>{0} (block {1} of {2})</source>
+      <translation>{0} (ब्लॉक {1} / {2})</translation>
+    </message>
+    <message>
+      <source>There is not enough free memory (RAM) for an image of this size.</source>
+      <translation>इस आकार की छवि के लिए पर्याप्त खाली मेमोरी (RAM) नहीं है।</translation>
+    </message>
+    <message>
+      <source>Image: {0} x {1} pixels, {2} megapixels</source>
+      <translation>छवि: {0} x {1} पिक्सेल, {2} मेगापिक्सेल</translation>
+    </message>
+    <message>
+      <source>Memory free now: {0} GB</source>
+      <translation>अभी खाली मेमोरी: {0} GB</translation>
+    </message>
+    <message>
+      <source>Close other images and programs, or crop the image or resample it to a smaller size, and run it again.</source>
+      <translation>अन्य छवियाँ और प्रोग्राम बंद करें, या छवि को क्रॉप करें या छोटे आकार में रीसैंपल करें, और फिर से चलाएँ।</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -52987,6 +53207,10 @@ Showing the camera’s embedded JPEG preview instead (8-bit, non-linear). Some p
     <message>
       <source>Workspace &amp; General</source>
       <translation>वर्कस्पेस और सामान्य</translation>
+    </message>
+    <message>
+      <source>Scripting</source>
+      <translation>स्क्रिप्टिंग</translation>
     </message>
   </context>
   <context>
@@ -58462,6 +58686,22 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Publishing Scripts (.sri Files)</source>
       <translation>स्क्रिप्ट प्रकाशित करना (.sri फ़ाइलें)</translation>
     </message>
+    <message>
+      <source>Planetary Ephemeris and Maps</source>
+      <translation>Planetary Ephemeris and Maps</translation>
+    </message>
+    <message>
+      <source>Scripting</source>
+      <translation>स्क्रिप्टिंग</translation>
+    </message>
+    <message>
+      <source>Script API Reference</source>
+      <translation>स्क्रिप्ट API संदर्भ</translation>
+    </message>
+    <message>
+      <source>Script Cookbook</source>
+      <translation>स्क्रिप्ट रेसिपी संग्रह</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -60421,6 +60661,10 @@ Their source views stay open.</source>
 M = midtones transfer at m = 1 − b,  b = Star brightness</source>
       <translation>1 − (1 − a)(1 − M(s))
 M = m = 1 − b पर मिडटोन वक्र,  b = तारों की चमक</translation>
+    </message>
+    <message>
+      <source>Full-resolution composite failed.</source>
+      <translation>पूर्ण रिज़ॉल्यूशन कम्पोज़िट विफल रहा।</translation>
     </message>
   </context>
   <context>
@@ -65479,6 +65723,32 @@ when it is finished.</source>
     <message>
       <source>Tones: matched with a curve, because the panels are already stretched</source>
       <translation>टोन: एक कर्व से मिलाए गए, क्योंकि पैनल पहले से स्ट्रेच किए गए हैं</translation>
+    </message>
+    <message>
+      <source>Skip Plate Solve</source>
+      <translation>प्लेट सॉल्व छोड़ें</translation>
+    </message>
+    <message>
+      <source>Keep the finished mosaic with the plate solution it was
+built from, without solving it again (Esc).</source>
+      <translation>तैयार मोज़ेक को उसी प्लेट सॉल्व के साथ रखें जिससे वह बनाया गया था,
+उसे दोबारा सॉल्व किए बिना (Esc)।</translation>
+    </message>
+    <message>
+      <source>The mosaic is still being built. Closing this window stops the build.</source>
+      <translation>मोज़ेक अभी बन रहा है। यह विंडो बंद करने से काम रुक जाएगा।</translation>
+    </message>
+    <message>
+      <source>Keep Building</source>
+      <translation>बनाना जारी रखें</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>रोकें और बंद करें</translation>
+    </message>
+    <message>
+      <source>Nothing is kept from the unfinished mosaic.</source>
+      <translation>अधूरे मोज़ेक से कुछ भी नहीं रखा जाता।</translation>
     </message>
   </context>
   <context>
@@ -73224,6 +73494,38 @@ Masters and frames dropped on this window, or added with the lights, are sorted 
       <source>Each group needs at least two matching frames (same target, filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
       <translation>हर समूह को कम से कम दो मेल खाते फ़्रेम चाहिए (समान लक्ष्य, फ़िल्टर, एक्सपोज़र और आकार)। फ़ाइलें जोड़ें… या फ़ोल्डर जोड़ें… पर क्लिक करें, या इस विंडो पर और फ़्रेम छोड़ें।</translation>
     </message>
+    <message>
+      <source>Master darks and flats, as many as you have: one flat per filter, darks for each exposure. Each group in the list shows the dark and flat it will use, picked by size, then filter (flats) or gain, exposure and temperature (darks). Change any group's choice there.
+
+Single dark and flat frames work too: they are combined into masters in memory (trimmed mean) the first time a stack needs them, and nothing is written to disk. Darks are grouped by exposure, gain and size; flats by filter, size and night.
+
+Masters and frames dropped on this window, or added with the lights, are sorted out by themselves.</source>
+      <translation>मास्टर डार्क और फ्लैट, जितने आपके पास हों: हर फ़िल्टर के लिए एक फ्लैट, हर एक्सपोज़र के लिए डार्क। सूची का हर समूह वह डार्क और फ्लैट दिखाता है जो वह उपयोग करेगा, जो आकार से, फिर फ़िल्टर (फ्लैट) या गेन, एक्सपोज़र और तापमान (डार्क) से चुने जाते हैं। किसी भी समूह का चयन वहीं बदलें।
+
+अलग-अलग डार्क और फ्लैट फ़्रेम भी चलते हैं: जब किसी स्टैक को पहली बार उनकी ज़रूरत होती है, वे मेमोरी में मास्टर में मिलाए जाते हैं (ट्रिम्ड मीन), और डिस्क पर कुछ नहीं लिखा जाता। डार्क एक्सपोज़र, गेन और आकार से समूहित होते हैं; फ्लैट फ़िल्टर, आकार और रात से।
+
+इस विंडो पर छोड़े गए, या लाइट के साथ जोड़े गए मास्टर और फ़्रेम अपने आप छँट जाते हैं।</translation>
+    </message>
+    <message>
+      <source>Auto picks by size, then gain, exposure and sensor temperature. Pick another master, or None, for this group only.</source>
+      <translation>स्वतः पहले आकार से चुनता है, फिर गेन, एक्सपोज़र और सेंसर तापमान से। केवल इस समूह के लिए कोई दूसरा मास्टर, या कोई नहीं, चुनें।</translation>
+    </message>
+    <message>
+      <source>{0} dark frames</source>
+      <translation>{0} डार्क फ़्रेम</translation>
+    </message>
+    <message>
+      <source>⚠ {0:g} °C dark, {1:g} °C frames</source>
+      <translation>⚠ {0:g} °C डार्क, {1:g} °C फ़्रेम</translation>
+    </message>
+    <message>
+      <source>⚠ no dark with it: the corners will come out too bright</source>
+      <translation>⚠ इसके साथ कोई डार्क नहीं: कोने बहुत चमकीले आएँगे</translation>
+    </message>
+    <message>
+      <source>its {0:g} s dark is taken off it first</source>
+      <translation>पहले इसमें से इसका {0:g} s डार्क घटाया जाता है</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -75598,6 +75900,14 @@ match in size (for example R, G and B stacked separately).</source>
     <message>
       <source>, {0} skipped</source>
       <translation>, {0} छोड़ी गईं</translation>
+    </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.</source>
+      <translation>तैयार स्टैक को उनके कैप्चर समय के साथ एक साथ Planetary Ephemeris and Maps में भेजें, ताकि उन्हें एक ही क्षण पर डीरोटेट किया जा सके या एक नक्शा बनाया जा सके। जो स्टैक अभी खुले हैं, वे शार्पनिंग सहित अपनी वर्तमान स्थिति में भेजे जाते हैं।</translation>
     </message>
   </context>
   <context>
@@ -95880,6 +96190,28 @@ Run it again with Open Step, or click Mark Complete to skip it, then Run All to 
       <source>▶  Run All</source>
       <translation>▶  सभी चलाएँ</translation>
     </message>
+    <message>
+      <source>Choose Image…</source>
+      <translation>छवि चुनें…</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Lane's image:&lt;/b&gt; {0}</source>
+      <translation>&lt;b&gt;लेन की छवि:&lt;/b&gt; {0}</translation>
+    </message>
+    <message>
+      <source>Choose the Lane's Image</source>
+      <translation>लेन की छवि चुनें</translation>
+    </message>
+    <message>
+      <source>Which image does the lane '{0}' work on?
+
+Its other steps will open on this image too. To change it later, right-click
+the lane in the graph and pick Choose Image…</source>
+      <translation>लेन '{0}' किस छवि पर काम करती है?
+
+इसके बाकी चरण भी इसी छवि पर खुलेंगे। इसे बाद में बदलने के लिए, ग्राफ़ में लेन पर
+राइट-क्लिक करें और "छवि चुनें…" चुनें</translation>
+    </message>
   </context>
   <context>
     <name>ZeroPointPlotsDialog</name>
@@ -108462,6 +108794,22 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
       <source>Run Stack first: Result shows the stack.</source>
       <translation>पहले स्टैक चलाएं: परिणाम स्टैक दिखाता है।</translation>
     </message>
+    <message>
+      <source>Close the Planetary Stacker? Rejected frames, points and a result you have not opened or saved are lost.</source>
+      <translation>Planetary Stacker बंद करें? हटाए गए फ़्रेम, बिंदु और वह परिणाम जिसे आपने खोला या सहेजा नहीं है, खो जाएँगे।</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>बंद करें</translation>
+    </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.</source>
+      <translation>इस स्टैक को उसके कैप्चर समय के साथ Planetary Ephemeris and Maps में भेजें, ताकि उसे डीरोटेट किया जा सके, उसका नक्शा बनाया जा सके या उसे मापा जा सके। यदि आपने उस छवि को शार्प किया है जिसके रूप में यह खुला था, तो शार्प की गई छवि भेजी जाती है। एक ही ग्रह के स्टैक एक विंडो में इकट्ठे होते हैं।</translation>
+    </message>
   </context>
   <context>
     <name>SmartNamingDialog</name>
@@ -111567,6 +111915,22 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <source>Update {0} of {1}</source>
       <translation>{1} में से {0} अपडेट करें</translation>
     </message>
+    <message>
+      <source>Later asks again the next time SASpro starts. Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>"बाद में" चुनने पर SASpro अगली बार शुरू होने पर फिर पूछेगा। इन्हें कभी भी स्क्रिप्ट &gt; स्क्रिप्ट रिपॉज़िटरी में देखा जा सकता है।</translation>
+    </message>
+    <message>
+      <source>Skip This Version</source>
+      <translation>यह संस्करण छोड़ें</translation>
+    </message>
+    <message>
+      <source>Skip These Versions</source>
+      <translation>ये संस्करण छोड़ें</translation>
+    </message>
+    <message>
+      <source>Stops offering the ticked versions at startup. You are still told about newer ones.</source>
+      <translation>चुने हुए संस्करण शुरू होने पर फिर नहीं दिखाए जाएँगे। इनसे नए संस्करणों की सूचना मिलती रहेगी।</translation>
+    </message>
   </context>
   <context>
     <name>PublishScriptsDialog</name>
@@ -111827,6 +112191,1680 @@ Upload both to your repository. People who have the script are offered this vers
     <message>
       <source>Installs the zip here, the way other people will get it.</source>
       <translation>zip को यहाँ उसी तरह इंस्टॉल करता है जैसे वह दूसरे लोगों को मिलेगी।</translation>
+    </message>
+    <message>
+      <source>Use the Existing Id</source>
+      <translation>मौजूदा आईडी रखें</translation>
+    </message>
+    <message>
+      <source>Use the New Id</source>
+      <translation>नई आईडी इस्तेमाल करें</translation>
+    </message>
+    <message>
+      <source>People who have the script are offered this version.</source>
+      <translation>जिनके पास यह स्क्रिप्ट है, उन्हें यह संस्करण दिया जाएगा।</translation>
+    </message>
+    <message>
+      <source>Only if this is a different script.</source>
+      <translation>केवल तभी, जब यह कोई दूसरी स्क्रिप्ट हो।</translation>
+    </message>
+    <message>
+      <source>This script already has the package id {0} (version {1}).
+
+With the id {2}, SASpro takes it for a different script, and people who have it are not offered this version.</source>
+      <translation>इस स्क्रिप्ट की पैकेज आईडी पहले से {0} है (संस्करण {1})।
+
+आईडी {2} के साथ SASpro इसे दूसरी स्क्रिप्ट मानेगा, और जिनके पास यह है, उन्हें यह संस्करण नहीं दिया जाएगा।</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlanetMaps</name>
+    <message>
+      <source>Add Open Images…</source>
+      <translation>खुली छवियाँ जोड़ें…</translation>
+    </message>
+    <message>
+      <source>Choose from the images open in SetiAstro Suite Pro</source>
+      <translation>SetiAstro Suite Pro में खुली छवियों में से चुनें</translation>
+    </message>
+    <message>
+      <source>Add Files…</source>
+      <translation>फ़ाइलें जोड़ें…</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>फ़िल्टर</translation>
+    </message>
+    <message>
+      <source>Image</source>
+      <translation>छवि</translation>
+    </message>
+    <message>
+      <source>Outline</source>
+      <translation>रूपरेखा</translation>
+    </message>
+    <message>
+      <source>Time (UTC)</source>
+      <translation>समय (UTC)</translation>
+    </message>
+    <message>
+      <source>Finished images of one planet. Untick an image to leave it out of derotation, maps and movies.</source>
+      <translation>एक ही ग्रह की तैयार छवियाँ। किसी छवि को डीरोटेशन, मानचित्र और वीडियो से बाहर रखने के लिए उससे टिक हटाएँ।</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>हटाएँ</translation>
+    </message>
+    <message>
+      <source>Find All Outlines</source>
+      <translation>सभी रूपरेखाएँ खोजें</translation>
+    </message>
+    <message>
+      <source>Find the planet in every image again, except where you placed the outline by hand</source>
+      <translation>हर छवि में ग्रह को फिर से खोजें, उन्हें छोड़कर जिनमें आपने रूपरेखा हाथ से रखी है</translation>
+    </message>
+    <message>
+      <source>All from the same camera and telescope</source>
+      <translation>सभी एक ही कैमरे और टेलीस्कोप से</translation>
+    </message>
+    <message>
+      <source>The images share one scale and one orientation, so they can check each other. Turning or mirroring one image then turns or mirrors them all. Turn it off for images from different setups.</source>
+      <translation>इन छवियों का स्केल और अभिविन्यास एक ही है, इसलिए वे एक-दूसरे की जाँच कर सकती हैं। तब एक छवि को घुमाने या दर्पण-उलटने से सभी छवियाँ घूमती या उलटती हैं। अलग-अलग उपकरणों की छवियों के लिए इसे बंद करें।</translation>
+    </message>
+    <message>
+      <source>Selected image</source>
+      <translation>चयनित छवि</translation>
+    </message>
+    <message>
+      <source>When it was taken, in UTC: the middle of the capture. Jupiter turns 0.6° a minute, so a minute matters.</source>
+      <translation>यह कब ली गई, UTC में: कैप्चर का मध्य समय। बृहस्पति एक मिनट में 0.6° घूमता है, इसलिए एक मिनट का भी फ़र्क पड़ता है।</translation>
+    </message>
+    <message>
+      <source>Time (UTC):</source>
+      <translation>समय (UTC):</translation>
+    </message>
+    <message>
+      <source>The filter of a mono image. R, G and B images become one colour picture when derotated.</source>
+      <translation>मोनो छवि का फ़िल्टर। R, G और B छवियाँ डीरोटेट करने पर एक रंगीन छवि बन जाती हैं।</translation>
+    </message>
+    <message>
+      <source>Filter:</source>
+      <translation>फ़िल्टर:</translation>
+    </message>
+    <message>
+      <source>Mirror image of the sky</source>
+      <translation>आकाश की दर्पण छवि</translation>
+    </message>
+    <message>
+      <source>Tick it when the image was taken through an odd number of mirrors (a star diagonal, for example) and never flipped. Mars is checked for you.</source>
+      <translation>इसे तब टिक करें जब छवि विषम संख्या में दर्पणों (जैसे स्टार डायगोनल) से होकर ली गई हो और कभी पलटी न गई हो। मंगल की जाँच अपने आप हो जाती है।</translation>
+    </message>
+    <message>
+      <source>Find Outline</source>
+      <translation>रूपरेखा खोजें</translation>
+    </message>
+    <message>
+      <source>Turn North Around</source>
+      <translation>उत्तर-दक्षिण पलटें</translation>
+    </message>
+    <message>
+      <source>Swap the north and south ends. One image of Jupiter or Saturn can look the same both ways; two images half an hour apart settle it.</source>
+      <translation>उत्तर और दक्षिण सिरों की अदला-बदली करें। बृहस्पति या शनि की एक छवि दोनों तरह से एक जैसी दिख सकती है; आधे घंटे के अंतर वाली दो छवियाँ इसे तय कर देती हैं।</translation>
+    </message>
+    <message>
+      <source>Half the planet's width along its equator</source>
+      <translation>भूमध्य रेखा के साथ ग्रह की आधी चौड़ाई</translation>
+    </message>
+    <message>
+      <source>Direction of the planet's north pole, clockwise from up</source>
+      <translation>ग्रह के उत्तरी ध्रुव की दिशा, ऊपर से दक्षिणावर्त</translation>
+    </message>
+    <message>
+      <source>Centre, across:</source>
+      <translation>केंद्र, क्षैतिज:</translation>
+    </message>
+    <message>
+      <source>Centre, down:</source>
+      <translation>केंद्र, लंबवत:</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>त्रिज्या:</translation>
+    </message>
+    <message>
+      <source>North:</source>
+      <translation>उत्तर:</translation>
+    </message>
+    <message>
+      <source>North From the Sky</source>
+      <translation>आकाश से उत्तर</translation>
+    </message>
+    <message>
+      <source>For an image with the sky's north up: sets the planet's north from the ephemeris</source>
+      <translation>उस छवि के लिए जिसमें आकाश का उत्तर ऊपर हो: ग्रह का उत्तर एफ़ेमेरिस से सेट करता है</translation>
+    </message>
+    <message>
+      <source>By hand: drag the disk to move the outline, the dot on its edge to resize it, and the dot beyond the north pole to turn it.</source>
+      <translation>हाथ से: रूपरेखा को खिसकाने के लिए डिस्क को, आकार बदलने के लिए उसके किनारे के बिंदु को, और घुमाने के लिए उत्तरी ध्रुव के आगे वाले बिंदु को खींचें।</translation>
+    </message>
+    <message>
+      <source>Add finished images of a planet: open images, files, or drag an image's tab here. Each needs the time it was taken.</source>
+      <translation>किसी ग्रह की तैयार छवियाँ जोड़ें: खुली छवियाँ, फ़ाइलें, या किसी छवि का टैब यहाँ खींचें। हर छवि के लिए उसे लिए जाने का समय चाहिए।</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag beside the planet: pan. Double-click: fit.</source>
+      <translation>व्हील: ज़ूम। ग्रह के बगल में खींचें: पैन। डबल-क्लिक: फ़िट।</translation>
+    </message>
+    <message>
+      <source>Show outline</source>
+      <translation>रूपरेखा दिखाएं</translation>
+    </message>
+    <message>
+      <source>No images are open. Use Add Files, or open them first.</source>
+      <translation>कोई छवि खुली नहीं है। “फ़ाइलें जोड़ें” का उपयोग करें, या पहले उन्हें खोलें।</translation>
+    </message>
+    <message>
+      <source>Add Open Images</source>
+      <translation>खुली छवियाँ जोड़ें</translation>
+    </message>
+    <message>
+      <source>Images to add:</source>
+      <translation>जोड़ने के लिए छवियाँ:</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>जोड़ें</translation>
+    </message>
+    <message>
+      <source>Add planet images</source>
+      <translation>ग्रह की छवियाँ जोड़ें</translation>
+    </message>
+    <message>
+      <source>Images ({0})</source>
+      <translation>छवियाँ ({0})</translation>
+    </message>
+    <message>
+      <source>Opening images…</source>
+      <translation>छवियाँ खोली जा रही हैं…</translation>
+    </message>
+    <message>
+      <source>Could not open: {0}</source>
+      <translation>नहीं खोला जा सका: {0}</translation>
+    </message>
+    <message>
+      <source>Enter the time each image was taken, then find the outlines.</source>
+      <translation>हर छवि के लिए जाने का समय दर्ज करें, फिर रूपरेखाएँ खोजें।</translation>
+    </message>
+    <message>
+      <source>no time</source>
+      <translation>समय नहीं</translation>
+    </message>
+    <message>
+      <source>by hand</source>
+      <translation>हाथ से</translation>
+    </message>
+    <message>
+      <source>found</source>
+      <translation>मिली</translation>
+    </message>
+    <message>
+      <source>not found</source>
+      <translation>नहीं मिली</translation>
+    </message>
+    <message>
+      <source>Entered by you</source>
+      <translation>आपके द्वारा दर्ज</translation>
+    </message>
+    <message>
+      <source>Fitting outlines…</source>
+      <translation>रूपरेखाएँ फ़िट की जा रही हैं…</translation>
+    </message>
+    <message>
+      <source>Finding the planet…</source>
+      <translation>ग्रह खोजा जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Outlines found: {0} of {1}.</source>
+      <translation>मिली रूपरेखाएँ: {1} में से {0}।</translation>
+    </message>
+    <message>
+      <source>North was set by matching the surface with a map of Mars.</source>
+      <translation>सतह का मंगल के मानचित्र से मिलान करके उत्तर सेट किया गया।</translation>
+    </message>
+    <message>
+      <source>The image is a mirror image of the sky.</source>
+      <translation>यह छवि आकाश की दर्पण छवि है।</translation>
+    </message>
+    <message>
+      <source>North was set from the ephemeris, for an image with the sky's north up. Check it.</source>
+      <translation>उत्तर एफ़ेमेरिस से सेट किया गया, यह मानकर कि छवि में आकाश का उत्तर ऊपर है। इसे जाँच लें।</translation>
+    </message>
+    <message>
+      <source>The planet turns the right way in these images with north where it is marked now.</source>
+      <translation>उत्तर अभी जहाँ चिह्नित है, उसके अनुसार इन छवियों में ग्रह सही दिशा में घूमता है।</translation>
+    </message>
+    <message>
+      <source>One image can't tell north from south. If they are swapped, press Turn North Around.</source>
+      <translation>एक छवि से उत्तर और दक्षिण में भेद नहीं हो सकता। यदि वे उलटे हों, तो “उत्तर-दक्षिण पलटें” दबाएँ।</translation>
+    </message>
+    <message>
+      <source>The outline alone hardly shows where north is on this planet. Check it, or use North From the Sky.</source>
+      <translation>इस ग्रह पर केवल रूपरेखा से उत्तर की दिशा मुश्किल से पता चलती है। इसे जाँच लें, या “आकाश से उत्तर” का उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>Turn every image to</source>
+      <translation>हर छवि को इस समय पर घुमाएँ</translation>
+    </message>
+    <message>
+      <source>The first image</source>
+      <translation>पहली छवि</translation>
+    </message>
+    <message>
+      <source>The middle of the set</source>
+      <translation>सेट का मध्य</translation>
+    </message>
+    <message>
+      <source>Another time</source>
+      <translation>कोई और समय</translation>
+    </message>
+    <message>
+      <source>The last image</source>
+      <translation>आखिरी छवि</translation>
+    </message>
+    <message>
+      <source>How the planet is turned. The clouds of Jupiter and Saturn move faster near the equator, so each latitude is turned at its own rate unless you choose a system.</source>
+      <translation>ग्रह को कैसे घुमाया जाता है। बृहस्पति और शनि के बादल भूमध्य रेखा के पास तेज़ चलते हैं, इसलिए जब तक आप कोई सिस्टम न चुनें, हर अक्षांश अपनी ही दर से घुमाया जाता है।</translation>
+    </message>
+    <message>
+      <source>Rotation:</source>
+      <translation>घूर्णन:</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>परिणाम</translation>
+    </message>
+    <message>
+      <source>Colour from R, G and B when all three are there</source>
+      <translation>R, G और B तीनों होने पर उनसे रंगीन छवि</translation>
+    </message>
+    <message>
+      <source>Everything into one mono image</source>
+      <translation>सब कुछ एक मोनो छवि में</translation>
+    </message>
+    <message>
+      <source>One image for each filter</source>
+      <translation>हर फ़िल्टर के लिए एक छवि</translation>
+    </message>
+    <message>
+      <source>With an L image as well, it gives the colour picture its brightness</source>
+      <translation>L छवि भी हो तो रंगीन छवि की चमक उसी से आती है</translation>
+    </message>
+    <message>
+      <source>Planet's north up</source>
+      <translation>ग्रह का उत्तर ऊपर</translation>
+    </message>
+    <message>
+      <source>Undo a mirror image</source>
+      <translation>दर्पण छवि को सीधा करें</translation>
+    </message>
+    <message>
+      <source>Derotate</source>
+      <translation>डीरोटेट करें</translation>
+    </message>
+    <message>
+      <source>Create Image</source>
+      <translation>छवि बनाएँ</translation>
+    </message>
+    <message>
+      <source>Open the result as a new image, with its time in the name and the header</source>
+      <translation>परिणाम को नई छवि के रूप में खोलें, नाम और हेडर में उसके समय के साथ</translation>
+    </message>
+    <message>
+      <source>Rotation movie</source>
+      <translation>घूर्णन वीडियो</translation>
+    </message>
+    <message>
+      <source>Fill in between the images</source>
+      <translation>छवियों के बीच के फ़्रेम भरें</translation>
+    </message>
+    <message>
+      <source>Every frame is made from the two images around it, each turned to that moment, so the planet turns evenly. Off: the recorded images one after another.</source>
+      <translation>हर फ़्रेम अपने आगे-पीछे की दो छवियों से बनता है, जिन्हें उसी क्षण पर घुमाया जाता है, इसलिए ग्रह एक समान गति से घूमता है। बंद: ली गई छवियाँ एक के बाद एक।</translation>
+    </message>
+    <message>
+      <source>Frames:</source>
+      <translation>फ़्रेम:</translation>
+    </message>
+    <message>
+      <source>Frames per second:</source>
+      <translation>प्रति सेकंड फ़्रेम:</translation>
+    </message>
+    <message>
+      <source>Forward and back</source>
+      <translation>आगे और पीछे</translation>
+    </message>
+    <message>
+      <source>Write the time in the corner</source>
+      <translation>कोने में समय लिखें</translation>
+    </message>
+    <message>
+      <source>Save Movie…</source>
+      <translation>वीडियो सहेजें…</translation>
+    </message>
+    <message>
+      <source>The derotated image appears here.</source>
+      <translation>डीरोटेट की गई छवि यहाँ दिखाई देगी।</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. Two or more images of the same planet can be turned to one moment and combined.</source>
+      <translation>पहले “छवियाँ” टैब में छवियाँ जोड़ें। एक ही ग्रह की दो या अधिक छवियों को एक ही क्षण पर घुमाकर जोड़ा जा सकता है।</translation>
+    </message>
+    <message>
+      <source>{0} hours</source>
+      <translation>{0} घंटे</translation>
+    </message>
+    <message>
+      <source>{0} minutes</source>
+      <translation>{0} मिनट</translation>
+    </message>
+    <message>
+      <source>{0} days</source>
+      <translation>{0} दिन</translation>
+    </message>
+    <message>
+      <source>{0} images over {1}; the planet turned {2}° between the first and the last.</source>
+      <translation>छवियाँ: {0}, अवधि: {1}; पहली और आखिरी के बीच ग्रह {2}° घूमा।</translation>
+    </message>
+    <message>
+      <source>One image. Add more of the same planet to combine them.</source>
+      <translation>एक छवि। संयोजन के लिए उसी ग्रह की और छवियाँ जोड़ें।</translation>
+    </message>
+    <message>
+      <source>Settings changed. Press Derotate to update.</source>
+      <translation>सेटिंग्स बदल गई हैं। अपडेट करने के लिए “डीरोटेट करें” दबाएँ।</translation>
+    </message>
+    <message>
+      <source>{0}, images: {1}</source>
+      <translation>{0}, छवियाँ: {1}</translation>
+    </message>
+    <message>
+      <source>Turned to {0} UTC.</source>
+      <translation>{0} UTC पर घुमाया गया।</translation>
+    </message>
+    <message>
+      <source>Derotating…</source>
+      <translation>डीरोटेट किया जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Derotated image</source>
+      <translation>डीरोटेट की गई छवि</translation>
+    </message>
+    <message>
+      <source>New images opened: {0}</source>
+      <translation>नई खोली गई छवियाँ: {0}</translation>
+    </message>
+    <message>
+      <source>A movie needs two images taken at different times.</source>
+      <translation>वीडियो के लिए अलग-अलग समय पर ली गई दो छवियाँ चाहिए।</translation>
+    </message>
+    <message>
+      <source>Save Movie</source>
+      <translation>वीडियो सहेजें</translation>
+    </message>
+    <message>
+      <source>GIF animation (*.gif)</source>
+      <translation>GIF एनिमेशन (*.gif)</translation>
+    </message>
+    <message>
+      <source>MP4 movie (*.mp4)</source>
+      <translation>MP4 वीडियो (*.mp4)</translation>
+    </message>
+    <message>
+      <source>Making the movie…</source>
+      <translation>वीडियो बनाया जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Movie saved: {0}</source>
+      <translation>वीडियो सहेजा गया: {0}</translation>
+    </message>
+    <message>
+      <source>No video encoder works on this computer. Save a GIF instead.</source>
+      <translation>इस कंप्यूटर पर कोई वीडियो एन्कोडर काम नहीं करता। इसके बजाय GIF सहेजें।</translation>
+    </message>
+    <message>
+      <source>Map</source>
+      <translation>मानचित्र</translation>
+    </message>
+    <message>
+      <source>Cylindrical (even degrees)</source>
+      <translation>बेलनाकार (समान डिग्री अंतराल)</translation>
+    </message>
+    <message>
+      <source>Mercator</source>
+      <translation>मर्केटर</translation>
+    </message>
+    <message>
+      <source>Mollweide (equal area)</source>
+      <translation>मोलवाइडे (समान क्षेत्रफल)</translation>
+    </message>
+    <message>
+      <source>Sinusoidal (equal area)</source>
+      <translation>साइनुसॉइडल (समान क्षेत्रफल)</translation>
+    </message>
+    <message>
+      <source>Globe, seen from far away</source>
+      <translation>गोला, बहुत दूर से देखा हुआ</translation>
+    </message>
+    <message>
+      <source>Hammer (equal area)</source>
+      <translation>हैमर (समान क्षेत्रफल)</translation>
+    </message>
+    <message>
+      <source>North pole</source>
+      <translation>उत्तरी ध्रुव</translation>
+    </message>
+    <message>
+      <source>South pole</source>
+      <translation>दक्षिणी ध्रुव</translation>
+    </message>
+    <message>
+      <source>Projection:</source>
+      <translation>प्रक्षेपण:</translation>
+    </message>
+    <message>
+      <source>Longitudes:</source>
+      <translation>देशांतर:</translation>
+    </message>
+    <message>
+      <source>The longitude in the middle of the map</source>
+      <translation>मानचित्र के मध्य का देशांतर</translation>
+    </message>
+    <message>
+      <source>Middle of Images</source>
+      <translation>छवियों का मध्य</translation>
+    </message>
+    <message>
+      <source>Put the longitude the images show best in the middle</source>
+      <translation>जो देशांतर छवियों में सबसे अच्छा दिखता है उसे मध्य में रखें</translation>
+    </message>
+    <message>
+      <source>Centre:</source>
+      <translation>केंद्र:</translation>
+    </message>
+    <message>
+      <source>The latitude in the middle of the globe</source>
+      <translation>गोले के मध्य का अक्षांश</translation>
+    </message>
+    <message>
+      <source>Centre latitude:</source>
+      <translation>केंद्र अक्षांश:</translation>
+    </message>
+    <message>
+      <source>The latitude at the edge of a polar map</source>
+      <translation>ध्रुवीय मानचित्र के किनारे का अक्षांश</translation>
+    </message>
+    <message>
+      <source>Edge latitude:</source>
+      <translation>किनारे का अक्षांश:</translation>
+    </message>
+    <message>
+      <source>Planetographic</source>
+      <translation>प्लैनेटोग्राफ़िक</translation>
+    </message>
+    <message>
+      <source>Planetocentric</source>
+      <translation>प्लैनेटोसेंट्रिक</translation>
+    </message>
+    <message>
+      <source>Planetographic latitudes are the ones observers use. Planetocentric latitudes are angles at the centre of the planet; on Jupiter they are up to 4° smaller.</source>
+      <translation>प्लैनेटोग्राफ़िक अक्षांश वे हैं जिनका पर्यवेक्षक उपयोग करते हैं। प्लैनेटोसेंट्रिक अक्षांश ग्रह के केंद्र पर बने कोण हैं; बृहस्पति पर वे 4° तक छोटे होते हैं।</translation>
+    </message>
+    <message>
+      <source>Latitudes:</source>
+      <translation>अक्षांश:</translation>
+    </message>
+    <message>
+      <source>North up</source>
+      <translation>उत्तर ऊपर</translation>
+    </message>
+    <message>
+      <source>South up</source>
+      <translation>दक्षिण ऊपर</translation>
+    </message>
+    <message>
+      <source>Orientation:</source>
+      <translation>अभिविन्यास:</translation>
+    </message>
+    <message>
+      <source>Width:</source>
+      <translation>चौड़ाई:</translation>
+    </message>
+    <message>
+      <source>From the images</source>
+      <translation>छवियों से</translation>
+    </message>
+    <message>
+      <source>Follow the clouds</source>
+      <translation>बादलों का अनुसरण करें</translation>
+    </message>
+    <message>
+      <source>Images from different times join up at every latitude: each one is placed where its clouds were at the middle of the set. Off: everything turns with the longitude system of the map.</source>
+      <translation>अलग-अलग समय की छवियाँ हर अक्षांश पर जुड़ जाती हैं: हर छवि वहाँ रखी जाती है जहाँ उसके बादल सेट के मध्य समय पर थे। बंद: सब कुछ मानचित्र के देशांतर सिस्टम के साथ घूमता है।</translation>
+    </message>
+    <message>
+      <source>Remove the darkening toward the edge</source>
+      <translation>किनारे की ओर का गहरापन हटाएँ</translation>
+    </message>
+    <message>
+      <source>Make Map</source>
+      <translation>मानचित्र बनाएँ</translation>
+    </message>
+    <message>
+      <source>Open the map as a new image, without the grid</source>
+      <translation>मानचित्र को नई छवि के रूप में खोलें, ग्रिड के बिना</translation>
+    </message>
+    <message>
+      <source>Save Figure…</source>
+      <translation>चित्र सहेजें…</translation>
+    </message>
+    <message>
+      <source>The map with its grid and labels on a white page, as PNG, PDF or SVG</source>
+      <translation>सफ़ेद पृष्ठ पर ग्रिड और लेबल सहित मानचित्र, PNG, PDF या SVG के रूप में</translation>
+    </message>
+    <message>
+      <source>The map appears here.</source>
+      <translation>मानचित्र यहाँ दिखाई देगा।</translation>
+    </message>
+    <message>
+      <source>Grid</source>
+      <translation>ग्रिड</translation>
+    </message>
+    <message>
+      <source>Follow the sunspots</source>
+      <translation>सनस्पॉट का अनुसरण करें</translation>
+    </message>
+    <message>
+      <source>Images in the map: {0}. Each one counts most where the planet faced it.</source>
+      <translation>मानचित्र में छवियाँ: {0}। हर छवि का महत्व वहाँ सबसे अधिक है जहाँ ग्रह का भाग ठीक सामने था।</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. One is enough for a map of the side it shows; images from other hours fill in the rest.</source>
+      <translation>पहले “छवियाँ” टैब में छवियाँ जोड़ें। दिखने वाले भाग के मानचित्र के लिए एक छवि काफ़ी है; दूसरे घंटों की छवियाँ बाकी भाग भर देती हैं।</translation>
+    </message>
+    <message>
+      <source>Map made. Images used: {0} ({1}).</source>
+      <translation>मानचित्र बन गया। उपयोग की गई छवियाँ: {0} ({1})।</translation>
+    </message>
+    <message>
+      <source>Drawing the map…</source>
+      <translation>मानचित्र बनाया जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Longitude {0}   Latitude {1}</source>
+      <translation>देशांतर {0}   अक्षांश {1}</translation>
+    </message>
+    <message>
+      <source>Save Figure</source>
+      <translation>चित्र सहेजें</translation>
+    </message>
+    <message>
+      <source>Could not save the figure: {0}</source>
+      <translation>चित्र सहेजा नहीं जा सका: {0}</translation>
+    </message>
+    <message>
+      <source>Figure saved: {0}</source>
+      <translation>चित्र सहेजा गया: {0}</translation>
+    </message>
+    <message>
+      <source>Image:</source>
+      <translation>छवि:</translation>
+    </message>
+    <message>
+      <source>The longitude system of the list and of the drift</source>
+      <translation>सूची और ड्रिफ़्ट का देशांतर सिस्टम</translation>
+    </message>
+    <message>
+      <source>Measure</source>
+      <translation>मापें</translation>
+    </message>
+    <message>
+      <source>Click a feature in the picture. Shift+drag across it for its size.</source>
+      <translation>चित्र में किसी आकृति पर क्लिक करें। उसका आकार मापने के लिए उसके आर-पार Shift+ड्रैग करें।</translation>
+    </message>
+    <message>
+      <source>Use the same name on every night: the drift is worked out from all measurements of one name</source>
+      <translation>हर रात एक ही नाम का उपयोग करें: ड्रिफ़्ट एक नाम के सभी मापों से निकाला जाता है</translation>
+    </message>
+    <message>
+      <source>Name of the feature</source>
+      <translation>आकृति का नाम</translation>
+    </message>
+    <message>
+      <source>Feature:</source>
+      <translation>आकृति:</translation>
+    </message>
+    <message>
+      <source>Add to List</source>
+      <translation>सूची में जोड़ें</translation>
+    </message>
+    <message>
+      <source>Feature</source>
+      <translation>आकृति</translation>
+    </message>
+    <message>
+      <source>Latitude</source>
+      <translation>अक्षांश</translation>
+    </message>
+    <message>
+      <source>Length</source>
+      <translation>लंबाई</translation>
+    </message>
+    <message>
+      <source>Longitude</source>
+      <translation>देशांतर</translation>
+    </message>
+    <message>
+      <source>All your measurements of this planet. They are kept between sessions.</source>
+      <translation>इस ग्रह के आपके सभी माप। ये प्रोग्राम बंद करने के बाद भी बने रहते हैं।</translation>
+    </message>
+    <message>
+      <source>Delete</source>
+      <translation>हटाएं</translation>
+    </message>
+    <message>
+      <source>Save CSV…</source>
+      <translation>CSV सहेजें…</translation>
+    </message>
+    <message>
+      <source>When to See It</source>
+      <translation>कब देखें</translation>
+    </message>
+    <message>
+      <source>Look up when this feature is in the middle of the disk, using its measured drift</source>
+      <translation>मापे गए ड्रिफ़्ट के आधार पर देखें कि यह आकृति डिस्क के मध्य में कब होगी</translation>
+    </message>
+    <message>
+      <source>Report</source>
+      <translation>रिपोर्ट</translation>
+    </message>
+    <message>
+      <source>Conditions:</source>
+      <translation>परिस्थितियाँ:</translation>
+    </message>
+    <message>
+      <source>Equipment:</source>
+      <translation>उपकरण:</translation>
+    </message>
+    <message>
+      <source>Observer:</source>
+      <translation>अवलोकनकर्ता:</translation>
+    </message>
+    <message>
+      <source>Notes:</source>
+      <translation>नोट्स:</translation>
+    </message>
+    <message>
+      <source>Seeing and transparency</source>
+      <translation>सीइंग और पारदर्शिता</translation>
+    </message>
+    <message>
+      <source>Include the site's coordinates</source>
+      <translation>स्थल के निर्देशांक शामिल करें</translation>
+    </message>
+    <message>
+      <source>Off by default: a shared report would show where you observe from</source>
+      <translation>डिफ़ॉल्ट रूप से बंद: साझा की गई रिपोर्ट से पता चल जाएगा कि आप कहाँ से अवलोकन करते हैं</translation>
+    </message>
+    <message>
+      <source>The report holds the ephemeris for the night, the derotated image, the map if you made one, your measurements, drift charts and the brightness profile.</source>
+      <translation>रिपोर्ट में उस रात का एफ़ेमेरिस, डीरोटेट की गई छवि, मानचित्र (यदि आपने बनाया हो), आपके माप, ड्रिफ़्ट चार्ट और चमक प्रोफ़ाइल होते हैं।</translation>
+    </message>
+    <message>
+      <source>Save Report…</source>
+      <translation>रिपोर्ट सहेजें…</translation>
+    </message>
+    <message>
+      <source>As PDF, or as one HTML file with the pictures inside</source>
+      <translation>PDF के रूप में, या एक HTML फ़ाइल के रूप में जिसमें चित्र शामिल हों</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first.</source>
+      <translation>पहले “छवियाँ” टैब में छवियाँ जोड़ें।</translation>
+    </message>
+    <message>
+      <source>Click: measure a position. Shift+drag: measure a length. Wheel: zoom. Drag: pan.</source>
+      <translation>क्लिक: स्थिति मापें। Shift+ड्रैग: लंबाई मापें। व्हील: ज़ूम। ड्रैग: पैन।</translation>
+    </message>
+    <message>
+      <source>Show measured features</source>
+      <translation>मापी गई आकृतियाँ दिखाएं</translation>
+    </message>
+    <message>
+      <source>Picture</source>
+      <translation>चित्र</translation>
+    </message>
+    <message>
+      <source>Brightness by Latitude</source>
+      <translation>अक्षांश के अनुसार चमक</translation>
+    </message>
+    <message>
+      <source>Drift</source>
+      <translation>ड्रिफ़्ट</translation>
+    </message>
+    <message>
+      <source>Great Red Spot</source>
+      <translation>विशाल लाल धब्बा</translation>
+    </message>
+    <message>
+      <source>{0} km</source>
+      <translation>{0} km</translation>
+    </message>
+    <message>
+      <source>{0}: drift {1}° in 30 days, one turn in {2}, from {3} measurements over {4} days.</source>
+      <translation>{0}: 30 दिनों में ड्रिफ़्ट {1}°, एक घूर्णन {2} में; माप: {3}, अवधि: {4} दिन।</translation>
+    </message>
+    <message>
+      <source>{0}: measure it again on another night to get its drift.</source>
+      <translation>{0}: इसका ड्रिफ़्ट जानने के लिए इसे किसी और रात फिर से मापें।</translation>
+    </message>
+    <message>
+      <source>One pixel is {0}° of longitude and {1}° of latitude here.</source>
+      <translation>यहाँ एक पिक्सेल देशांतर में {0}° और अक्षांश में {1}° के बराबर है।</translation>
+    </message>
+    <message>
+      <source>Length {0} km, {1}° in longitude, {2}° in latitude</source>
+      <translation>लंबाई {0} km, देशांतर में {1}°, अक्षांश में {2}°</translation>
+    </message>
+    <message>
+      <source>Could not save the measurement: {0}</source>
+      <translation>माप सहेजा नहीं जा सका: {0}</translation>
+    </message>
+    <message>
+      <source>Select the measurements to delete in the list first.</source>
+      <translation>पहले सूची में वे माप चुनें जिन्हें हटाना है।</translation>
+    </message>
+    <message>
+      <source>Delete the selected measurements ({0})?</source>
+      <translation>चयनित माप ({0}) हटाएं?</translation>
+    </message>
+    <message>
+      <source>Save CSV</source>
+      <translation>CSV सहेजें</translation>
+    </message>
+    <message>
+      <source>CSV files (*.csv)</source>
+      <translation>CSV फ़ाइलें (*.csv)</translation>
+    </message>
+    <message>
+      <source>Saved: {0}</source>
+      <translation>सहेजा गया: {0}</translation>
+    </message>
+    <message>
+      <source>Measure one feature on two or more nights to see its drift.</source>
+      <translation>ड्रिफ़्ट देखने के लिए एक ही आकृति को दो या अधिक रातों में मापें।</translation>
+    </message>
+    <message>
+      <source>Save Report</source>
+      <translation>रिपोर्ट सहेजें</translation>
+    </message>
+    <message>
+      <source>PDF document (*.pdf)</source>
+      <translation>PDF दस्तावेज़ (*.pdf)</translation>
+    </message>
+    <message>
+      <source>Web page (*.html)</source>
+      <translation>वेब पेज (*.html)</translation>
+    </message>
+    <message>
+      <source>Could not save the report: {0}</source>
+      <translation>रिपोर्ट सहेजी नहीं जा सकी: {0}</translation>
+    </message>
+    <message>
+      <source>Report saved: {0}</source>
+      <translation>रिपोर्ट सहेजी गई: {0}</translation>
+    </message>
+    <message>
+      <source>Equipment</source>
+      <translation>उपकरण</translation>
+    </message>
+    <message>
+      <source>Observer</source>
+      <translation>अवलोकनकर्ता</translation>
+    </message>
+    <message>
+      <source>Conditions</source>
+      <translation>परिस्थितियाँ</translation>
+    </message>
+    <message>
+      <source>Site</source>
+      <translation>स्थल</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>छवियाँ</translation>
+    </message>
+    <message>
+      <source>Taken (UTC)</source>
+      <translation>कैप्चर समय (UTC)</translation>
+    </message>
+    <message>
+      <source>Observation</source>
+      <translation>अवलोकन</translation>
+    </message>
+    <message>
+      <source>Central meridian</source>
+      <translation>केंद्रीय याम्योत्तर</translation>
+    </message>
+    <message>
+      <source>Central meridian, {0}</source>
+      <translation>केंद्रीय याम्योत्तर, {0}</translation>
+    </message>
+    <message>
+      <source>Tilt (latitude at the centre)</source>
+      <translation>झुकाव (केंद्र का अक्षांश)</translation>
+    </message>
+    <message>
+      <source>Apparent diameter</source>
+      <translation>आभासी व्यास</translation>
+    </message>
+    <message>
+      <source>Magnitude</source>
+      <translation>मैग्निट्यूड</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>दूरी</translation>
+    </message>
+    <message>
+      <source>{0} au</source>
+      <translation>{0} au</translation>
+    </message>
+    <message>
+      <source>Elongation from the Sun</source>
+      <translation>सूर्य से प्रसरकोण (Elongation)</translation>
+    </message>
+    <message>
+      <source>Phase angle</source>
+      <translation>कला कोण (Phase angle)</translation>
+    </message>
+    <message>
+      <source>Altitude</source>
+      <translation>ऊँचाई</translation>
+    </message>
+    <message>
+      <source>Season on Mars (Ls)</source>
+      <translation>मंगल पर ऋतु (Ls)</translation>
+    </message>
+    <message>
+      <source>{0} at {1} UTC</source>
+      <translation>{0}, {1} UTC</translation>
+    </message>
+    <message>
+      <source>Measurements</source>
+      <translation>माप</translation>
+    </message>
+    <message>
+      <source>Longitude ({0})</source>
+      <translation>देशांतर ({0})</translation>
+    </message>
+    <message>
+      <source>Latitude (planetographic)</source>
+      <translation>अक्षांश (प्लैनेटोग्राफ़िक)</translation>
+    </message>
+    <message>
+      <source>Brightness by latitude</source>
+      <translation>अक्षांश के अनुसार चमक</translation>
+    </message>
+    <message>
+      <source>Notes</source>
+      <translation>नोट्स</translation>
+    </message>
+    <message>
+      <source>Made with SetiAstro Suite Pro. Longitudes use the rotation elements of the International Astronomical Union (2015). Times are UTC.</source>
+      <translation>SetiAstro Suite Pro से बनाया गया। देशांतर अंतर्राष्ट्रीय खगोलीय संघ (2015) के घूर्णन अवयवों पर आधारित हैं। समय UTC में हैं।</translation>
+    </message>
+    <message>
+      <source>Derotated to {0}. Images used: {1}.</source>
+      <translation>{0} पर डीरोटेट किया गया। उपयोग की गई छवियाँ: {1}।</translation>
+    </message>
+    <message>
+      <source>Planetary Ephemeris and Maps</source>
+      <translation>Planetary Ephemeris and Maps</translation>
+    </message>
+    <message>
+      <source>Planet:</source>
+      <translation>ग्रह:</translation>
+    </message>
+    <message>
+      <source>Observing site:</source>
+      <translation>अवलोकन स्थल:</translation>
+    </message>
+    <message>
+      <source>Gives altitudes, rise and set times and whether an event can be seen from there. Shared with the Lunar Solver.</source>
+      <translation>ऊँचाई, उदय और अस्त का समय, और कोई घटना वहाँ से दिखेगी या नहीं, यह बताता है। Lunar Solver के साथ साझा।</translation>
+    </message>
+    <message>
+      <source>Latitude. North is positive, south negative.</source>
+      <translation>अक्षांश। उत्तर धनात्मक है, दक्षिण ऋणात्मक।</translation>
+    </message>
+    <message>
+      <source>Longitude. East is positive, west negative.</source>
+      <translation>देशांतर। पूर्व धनात्मक है, पश्चिम ऋणात्मक।</translation>
+    </message>
+    <message>
+      <source>Latitude:</source>
+      <translation>अक्षांश:</translation>
+    </message>
+    <message>
+      <source>Longitude (E+):</source>
+      <translation>देशांतर (E+):</translation>
+    </message>
+    <message>
+      <source>Ephemeris</source>
+      <translation>एफ़ेमेरिस</translation>
+    </message>
+    <message>
+      <source>Measure and Report</source>
+      <translation>माप और रिपोर्ट</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>रद्द करें</translation>
+    </message>
+    <message>
+      <source>The saved measurements could not be read. The file was kept as {0}.</source>
+      <translation>सहेजे गए माप पढ़े नहीं जा सके। फ़ाइल को {0} के रूप में रखा गया है।</translation>
+    </message>
+    <message>
+      <source>Untitled</source>
+      <translation>अशीर्षित</translation>
+    </message>
+    <message>
+      <source>No open workspace to put the new image in.</source>
+      <translation>नई छवि रखने के लिए कोई खुला वर्कस्पेस नहीं है।</translation>
+    </message>
+    <message>
+      <source>Unexpected error: {0}</source>
+      <translation>अप्रत्याशित त्रुटि: {0}</translation>
+    </message>
+    <message>
+      <source>Cancelled.</source>
+      <translation>रद्द किया गया।</translation>
+    </message>
+    <message>
+      <source>Stopping…</source>
+      <translation>रोका जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Settings are back to their defaults. Images, outlines and measurements stay.</source>
+      <translation>सेटिंग्स अपने डिफ़ॉल्ट पर लौट आई हैं। छवियाँ, रूपरेखाएँ और माप बने रहेंगे।</translation>
+    </message>
+    <message>
+      <source>Jupiter</source>
+      <translation>बृहस्पति</translation>
+    </message>
+    <message>
+      <source>Mars</source>
+      <translation>मंगल</translation>
+    </message>
+    <message>
+      <source>Mercury</source>
+      <translation>बुध</translation>
+    </message>
+    <message>
+      <source>Venus</source>
+      <translation>शुक्र</translation>
+    </message>
+    <message>
+      <source>Neptune</source>
+      <translation>नेपच्यून</translation>
+    </message>
+    <message>
+      <source>Saturn</source>
+      <translation>शनि</translation>
+    </message>
+    <message>
+      <source>Sun</source>
+      <translation>सूर्य</translation>
+    </message>
+    <message>
+      <source>Uranus</source>
+      <translation>यूरेनस</translation>
+    </message>
+    <message>
+      <source>Callisto</source>
+      <translation>कैलिस्टो</translation>
+    </message>
+    <message>
+      <source>Europa</source>
+      <translation>यूरोपा</translation>
+    </message>
+    <message>
+      <source>Ganymede</source>
+      <translation>गैनिमीड</translation>
+    </message>
+    <message>
+      <source>Io</source>
+      <translation>आयो</translation>
+    </message>
+    <message>
+      <source>Dione</source>
+      <translation>डायोनी</translation>
+    </message>
+    <message>
+      <source>Enceladus</source>
+      <translation>एन्सेलाडस</translation>
+    </message>
+    <message>
+      <source>Rhea</source>
+      <translation>रिया</translation>
+    </message>
+    <message>
+      <source>Tethys</source>
+      <translation>टेथिस</translation>
+    </message>
+    <message>
+      <source>Titan</source>
+      <translation>टाइटन</translation>
+    </message>
+    <message>
+      <source>Colour</source>
+      <translation>रंगीन</translation>
+    </message>
+    <message>
+      <source>System {0}</source>
+      <translation>सिस्टम {0}</translation>
+    </message>
+    <message>
+      <source>Carrington</source>
+      <translation>Carrington</translation>
+    </message>
+    <message>
+      <source>Planet</source>
+      <translation>ग्रह</translation>
+    </message>
+    <message>
+      <source>As the Sun's surface turns</source>
+      <translation>सूर्य की सतह के घूर्णन के अनुसार</translation>
+    </message>
+    <message>
+      <source>As the clouds turn (by latitude)</source>
+      <translation>बादलों के घूर्णन के अनुसार (अक्षांशवार)</translation>
+    </message>
+    <message>
+      <source>As one solid globe</source>
+      <translation>एक ठोस गोले की तरह</translation>
+    </message>
+    <message>
+      <source>No planet found in this image.</source>
+      <translation>इस छवि में कोई ग्रह नहीं मिला।</translation>
+    </message>
+    <message>
+      <source>The planet is too small in this image to measure.</source>
+      <translation>इस छवि में ग्रह इतना छोटा है कि मापा नहीं जा सकता।</translation>
+    </message>
+    <message>
+      <source>The outline did not settle on the planet. Place it by hand.</source>
+      <translation>रूपरेखा ग्रह पर ठीक से नहीं बैठी। इसे हाथ से रखें।</translation>
+    </message>
+    <message>
+      <source>Day</source>
+      <translation>दिन</translation>
+    </message>
+    <message>
+      <source>Night</source>
+      <translation>रात</translation>
+    </message>
+    <message>
+      <source>Twilight</source>
+      <translation>गोधूलि</translation>
+    </message>
+    <message>
+      <source>Middle of the capture, from the image header (DATE-AVG)</source>
+      <translation>कैप्चर का मध्य समय, छवि के हेडर से (DATE-AVG)</translation>
+    </message>
+    <message>
+      <source>Middle of the capture, from the image header (DATE-OBS, DATE-END)</source>
+      <translation>कैप्चर का मध्य समय, छवि के हेडर से (DATE-OBS, DATE-END)</translation>
+    </message>
+    <message>
+      <source>WinJUPOS time in the name</source>
+      <translation>नाम में WinJUPOS समय</translation>
+    </message>
+    <message>
+      <source>No time found: enter it</source>
+      <translation>कोई समय नहीं मिला: इसे दर्ज करें</translation>
+    </message>
+    <message>
+      <source>Now</source>
+      <translation>अभी</translation>
+    </message>
+    <message>
+      <source>One step back</source>
+      <translation>एक चरण पीछे</translation>
+    </message>
+    <message>
+      <source>One step forward</source>
+      <translation>एक चरण आगे</translation>
+    </message>
+    <message>
+      <source>1 hour</source>
+      <translation>1 घंटा</translation>
+    </message>
+    <message>
+      <source>1 minute</source>
+      <translation>1 मिनट</translation>
+    </message>
+    <message>
+      <source>10 minutes</source>
+      <translation>10 मिनट</translation>
+    </message>
+    <message>
+      <source>1 day</source>
+      <translation>1 दिन</translation>
+    </message>
+    <message>
+      <source>1 turn of the planet</source>
+      <translation>ग्रह का 1 घूर्णन</translation>
+    </message>
+    <message>
+      <source>10 days</source>
+      <translation>10 दिन</translation>
+    </message>
+    <message>
+      <source>How far the arrows move the time</source>
+      <translation>तीर समय को कितना आगे-पीछे करते हैं</translation>
+    </message>
+    <message>
+      <source>Sky north up</source>
+      <translation>आकाश का उत्तर ऊपर</translation>
+    </message>
+    <message>
+      <source>Sky south up</source>
+      <translation>आकाश का दक्षिण ऊपर</translation>
+    </message>
+    <message>
+      <source>Planet's south up</source>
+      <translation>ग्रह का दक्षिण ऊपर</translation>
+    </message>
+    <message>
+      <source>Mirror image</source>
+      <translation>दर्पण छवि</translation>
+    </message>
+    <message>
+      <source>As seen through a star diagonal, or in a camera behind an odd number of mirrors</source>
+      <translation>जैसा स्टार डायगोनल से, या विषम संख्या में दर्पणों के पीछे लगे कैमरे में दिखता है</translation>
+    </message>
+    <message>
+      <source>Longitude and latitude lines</source>
+      <translation>देशांतर और अक्षांश रेखाएँ</translation>
+    </message>
+    <message>
+      <source>Satellites and their shadows</source>
+      <translation>उपग्रह और उनकी छायाएँ</translation>
+    </message>
+    <message>
+      <source>Zoom out to the satellites</source>
+      <translation>उपग्रहों तक ज़ूम आउट करें</translation>
+    </message>
+    <message>
+      <source>Mark the chosen feature</source>
+      <translation>चुनी गई आकृति को चिह्नित करें</translation>
+    </message>
+    <message>
+      <source>The feature chosen below, under “Feature on the Meridian”</source>
+      <translation>नीचे “याम्योत्तर पर आकृति” में चुनी गई आकृति</translation>
+    </message>
+    <message>
+      <source>Value</source>
+      <translation>मान</translation>
+    </message>
+    <message>
+      <source>Copy Values</source>
+      <translation>मान कॉपी करें</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag: pan. Double-click: fit.</source>
+      <translation>व्हील: ज़ूम। ड्रैग: पैन। डबल-क्लिक: फ़िट।</translation>
+    </message>
+    <message>
+      <source>Feature on the Meridian</source>
+      <translation>याम्योत्तर पर आकृति</translation>
+    </message>
+    <message>
+      <source>Satellite Events</source>
+      <translation>उपग्रह घटनाएँ</translation>
+    </message>
+    <message>
+      <source>Ephemeris Table</source>
+      <translation>एफ़ेमेरिस तालिका</translation>
+    </message>
+    <message>
+      <source>The Great Red Spot, a feature you have measured in the Measure and Report tab (with the drift measured for it), or any longitude</source>
+      <translation>विशाल लाल धब्बा, “माप और रिपोर्ट” टैब में आपकी मापी हुई कोई आकृति (उसके मापे गए ड्रिफ़्ट के साथ), या कोई भी देशांतर</translation>
+    </message>
+    <message>
+      <source>Its longitude on the date beside it</source>
+      <translation>बगल में दी गई तिथि पर इसका देशांतर</translation>
+    </message>
+    <message>
+      <source>The longitude system the number is in</source>
+      <translation>यह संख्या किस देशांतर सिस्टम में है</translation>
+    </message>
+    <message>
+      <source>° / 30 days</source>
+      <translation>° / 30 दिन</translation>
+    </message>
+    <message>
+      <source>How its longitude changes in that system. 0 for a fixed feature.</source>
+      <translation>उस सिस्टम में इसका देशांतर कैसे बदलता है। स्थिर आकृति के लिए 0।</translation>
+    </message>
+    <message>
+      <source>The date the longitude is for</source>
+      <translation>वह तिथि जिसके लिए यह देशांतर है</translation>
+    </message>
+    <message>
+      <source>Longitude:</source>
+      <translation>देशांतर:</translation>
+    </message>
+    <message>
+      <source>Drift:</source>
+      <translation>ड्रिफ़्ट:</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>तिथि</translation>
+    </message>
+    <message>
+      <source> days</source>
+      <translation> दिन</translation>
+    </message>
+    <message>
+      <source>How many days to search from the time above</source>
+      <translation>ऊपर दिए समय से कितने दिन तक खोजना है</translation>
+    </message>
+    <message>
+      <source>Leave out times when the planet is lower than this at your site</source>
+      <translation>वे समय छोड़ दें जब आपके स्थल पर ग्रह इससे नीचे हो</translation>
+    </message>
+    <message>
+      <source>Dark sky only</source>
+      <translation>केवल अंधेरा आकाश</translation>
+    </message>
+    <message>
+      <source>Leave out times when the Sun is less than 6° below the horizon</source>
+      <translation>वे समय छोड़ दें जब सूर्य क्षितिज से 6° से कम नीचे हो</translation>
+    </message>
+    <message>
+      <source>Planet higher than:</source>
+      <translation>ग्रह इससे ऊपर:</translation>
+    </message>
+    <message>
+      <source>Search:</source>
+      <translation>खोज अवधि:</translation>
+    </message>
+    <message>
+      <source>Local time</source>
+      <translation>स्थानीय समय</translation>
+    </message>
+    <message>
+      <source>On the meridian (UTC)</source>
+      <translation>याम्योत्तर पर (UTC)</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>आकाश</translation>
+    </message>
+    <message>
+      <source>Diameter</source>
+      <translation>व्यास</translation>
+    </message>
+    <message>
+      <source>Double-click a row to show that moment</source>
+      <translation>वह क्षण दिखाने के लिए पंक्ति पर डबल-क्लिक करें</translation>
+    </message>
+    <message>
+      <source>Only when it can be seen</source>
+      <translation>केवल जब दिखाई दे सके</translation>
+    </message>
+    <message>
+      <source>The planet above your horizon and the Sun at least 6° below it</source>
+      <translation>ग्रह आपके क्षितिज से ऊपर और सूर्य उससे कम से कम 6° नीचे</translation>
+    </message>
+    <message>
+      <source>Event</source>
+      <translation>घटना</translation>
+    </message>
+    <message>
+      <source>Satellite</source>
+      <translation>उपग्रह</translation>
+    </message>
+    <message>
+      <source>5 days</source>
+      <translation>5 दिन</translation>
+    </message>
+    <message>
+      <source>30 days</source>
+      <translation>30 दिन</translation>
+    </message>
+    <message>
+      <source>Number of rows</source>
+      <translation>पंक्तियों की संख्या</translation>
+    </message>
+    <message>
+      <source>A row every:</source>
+      <translation>पंक्ति अंतराल:</translation>
+    </message>
+    <message>
+      <source>Rows:</source>
+      <translation>पंक्तियाँ:</translation>
+    </message>
+    <message>
+      <source>Any longitude</source>
+      <translation>कोई भी देशांतर</translation>
+    </message>
+    <message>
+      <source>Local time: {0}</source>
+      <translation>स्थानीय समय: {0}</translation>
+    </message>
+    <message>
+      <source>Latitude under the Sun</source>
+      <translation>सूर्य के ठीक नीचे का अक्षांश</translation>
+    </message>
+    <message>
+      <source>Direction of the north pole</source>
+      <translation>उत्तरी ध्रुव की दिशा</translation>
+    </message>
+    <message>
+      <source>Rings</source>
+      <translation>वलय</translation>
+    </message>
+    <message>
+      <source>Phase angle, lit part</source>
+      <translation>कला कोण, प्रकाशित भाग</translation>
+    </message>
+    <message>
+      <source>northern autumn</source>
+      <translation>उत्तरी गोलार्ध में शरद</translation>
+    </message>
+    <message>
+      <source>northern spring</source>
+      <translation>उत्तरी गोलार्ध में वसंत</translation>
+    </message>
+    <message>
+      <source>northern summer</source>
+      <translation>उत्तरी गोलार्ध में ग्रीष्म</translation>
+    </message>
+    <message>
+      <source>northern winter</source>
+      <translation>उत्तरी गोलार्ध में शीत</translation>
+    </message>
+    <message>
+      <source>{0} au, light takes {1} min</source>
+      <translation>{0} au, प्रकाश को {1} मिनट लगते हैं</translation>
+    </message>
+    <message>
+      <source>evening sky</source>
+      <translation>शाम का आकाश</translation>
+    </message>
+    <message>
+      <source>morning sky</source>
+      <translation>सुबह का आकाश</translation>
+    </message>
+    <message>
+      <source>Right ascension, declination</source>
+      <translation>राइट असेंशन, डेक्लिनेशन</translation>
+    </message>
+    <message>
+      <source>Altitude, azimuth</source>
+      <translation>ऊँचाई, दिगंश</translation>
+    </message>
+    <message>
+      <source>always up</source>
+      <translation>कभी अस्त नहीं</translation>
+    </message>
+    <message>
+      <source>never up</source>
+      <translation>कभी उदय नहीं</translation>
+    </message>
+    <message>
+      <source>Rises / sets (local)</source>
+      <translation>उदय / अस्त (स्थानीय)</translation>
+    </message>
+    <message>
+      <source>Highest (local)</source>
+      <translation>सबसे ऊँचा (स्थानीय)</translation>
+    </message>
+    <message>
+      <source>Values copied.</source>
+      <translation>मान कॉपी किए गए।</translation>
+    </message>
+    <message>
+      <source>Times when the longitude is in the middle of the disk: {0} in all, {1} of them visible.</source>
+      <translation>जब यह देशांतर डिस्क के मध्य में होता है, ऐसे समय: कुल {0}, जिनमें से दिखाई देने वाले: {1}।</translation>
+    </message>
+    <message>
+      <source>Times when the longitude is in the middle of the disk: {0}. Turn on the observing site to see which of them are visible from there.</source>
+      <translation>जब यह देशांतर डिस्क के मध्य में होता है, ऐसे समय: {0}। इनमें से कौन-से आपके स्थल से दिखेंगे, यह जानने के लिए अवलोकन स्थल चालू करें।</translation>
+    </message>
+    <message>
+      <source>The Red Spot wanders. Its position here is a published forecast for 2026; measure it in an image and choose your own measurement for the best times.</source>
+      <translation>लाल धब्बा अपनी जगह से खिसकता रहता है। यहाँ उसकी स्थिति 2026 के लिए प्रकाशित पूर्वानुमान है; सबसे सटीक समय के लिए इसे किसी छवि में मापें और अपना माप चुनें।</translation>
+    </message>
+    <message>
+      <source>Satellite positions are available for the years 2000 to 2045.</source>
+      <translation>उपग्रहों की स्थितियाँ वर्ष 2000 से 2045 तक उपलब्ध हैं।</translation>
+    </message>
+    <message>
+      <source>leaves the disk</source>
+      <translation>डिस्क से बाहर निकलता है</translation>
+    </message>
+    <message>
+      <source>starts to cross the disk</source>
+      <translation>डिस्क को पार करना शुरू करता है</translation>
+    </message>
+    <message>
+      <source>shadow falls on the planet</source>
+      <translation>छाया ग्रह पर पड़ती है</translation>
+    </message>
+    <message>
+      <source>shadow leaves the planet</source>
+      <translation>छाया ग्रह से हटती है</translation>
+    </message>
+    <message>
+      <source>goes behind the planet</source>
+      <translation>ग्रह के पीछे जाता है</translation>
+    </message>
+    <message>
+      <source>comes out from behind the planet</source>
+      <translation>ग्रह के पीछे से निकलता है</translation>
+    </message>
+    <message>
+      <source>goes into the planet's shadow</source>
+      <translation>ग्रह की छाया में जाता है</translation>
+    </message>
+    <message>
+      <source>comes out of the planet's shadow</source>
+      <translation>ग्रह की छाया से निकलता है</translation>
+    </message>
+    <message>
+      <source>Times are for the middle of the satellite or shadow crossing the edge; they are good to a few minutes.</source>
+      <translation>समय उस क्षण के हैं जब उपग्रह या उसकी छाया का मध्य भाग ग्रह के किनारे को पार करता है; इनमें कुछ मिनट का अंतर हो सकता है।</translation>
+    </message>
+    <message>
+      <source>No events in this span.</source>
+      <translation>इस अवधि में कोई घटना नहीं।</translation>
+    </message>
+    <message>
+      <source>CM</source>
+      <translation>CM</translation>
+    </message>
+    <message>
+      <source>CM {0}</source>
+      <translation>CM {0}</translation>
+    </message>
+    <message>
+      <source>Distance (au)</source>
+      <translation>दूरी (au)</translation>
+    </message>
+    <message>
+      <source>Phase</source>
+      <translation>कला कोण</translation>
+    </message>
+    <message>
+      <source>Pole</source>
+      <translation>ध्रुव दिशा</translation>
+    </message>
+    <message>
+      <source>Tilt</source>
+      <translation>झुकाव</translation>
+    </message>
+    <message>
+      <source>Dec</source>
+      <translation>Dec</translation>
+    </message>
+    <message>
+      <source>Elongation</source>
+      <translation>प्रसरकोण</translation>
+    </message>
+    <message>
+      <source>RA</source>
+      <translation>RA</translation>
+    </message>
+    <message>
+      <source>No grid</source>
+      <translation>ग्रिड नहीं</translation>
+    </message>
+    <message>
+      <source>Grid every {0}°</source>
+      <translation>हर {0}° पर ग्रिड</translation>
+    </message>
+    <message>
+      <source>Lines of longitude and latitude</source>
+      <translation>देशांतर और अक्षांश रेखाएँ</translation>
+    </message>
+    <message>
+      <source>Longitudes: {0}</source>
+      <translation>देशांतर: {0}</translation>
+    </message>
+    <message>
+      <source>Side in View</source>
+      <translation>दिखने वाला भाग</translation>
+    </message>
+    <message>
+      <source>The longitude in the middle of the globe</source>
+      <translation>गोले के मध्य का देशांतर</translation>
+    </message>
+    <message>
+      <source>As Photographed</source>
+      <translation>जैसा फ़ोटो में था</translation>
+    </message>
+    <message>
+      <source>Turn the globe back to the side the images show, with the tilt it had then</source>
+      <translation>गोले को छवियों में दिखने वाले भाग पर वापस घुमाएँ, उस समय के झुकाव के साथ</translation>
+    </message>
+    <message>
+      <source>Surface</source>
+      <translation>सतह</translation>
+    </message>
+    <message>
+      <source>Darken toward the edge</source>
+      <translation>किनारे की ओर गहरा करें</translation>
+    </message>
+    <message>
+      <source>Shades the globe so that it looks round. Off: every part is equally bright.</source>
+      <translation>गोले पर छाया देता है ताकि वह गोल दिखे। बंद: हर भाग की चमक समान रहती है।</translation>
+    </message>
+    <message>
+      <source>Rotation</source>
+      <translation>घूर्णन</translation>
+    </message>
+    <message>
+      <source>Turn the Globe</source>
+      <translation>गोला घुमाएँ</translation>
+    </message>
+    <message>
+      <source>How long one turn takes, here and in the movie</source>
+      <translation>एक चक्कर में कितना समय लगता है, यहाँ और वीडियो में</translation>
+    </message>
+    <message>
+      <source>One turn:</source>
+      <translation>एक चक्कर:</translation>
+    </message>
+    <message>
+      <source>Open this view of the globe as a new image, without the grid</source>
+      <translation>गोले का यह दृश्य नई छवि के रूप में खोलें, ग्रिड के बिना</translation>
+    </message>
+    <message>
+      <source>One full turn from this view, as MP4 or GIF. The grid is in it when it is shown here.</source>
+      <translation>इस दृश्य से एक पूरा चक्कर, MP4 या GIF के रूप में। यहाँ ग्रिड दिख रहा हो तो वह उसमें भी होगा।</translation>
+    </message>
+    <message>
+      <source>The globe appears here. Add images in the Images tab first.</source>
+      <translation>गोला यहाँ दिखाई देगा। पहले “छवियाँ” टैब में छवियाँ जोड़ें।</translation>
+    </message>
+    <message>
+      <source>Drag: turn the globe. Wheel: zoom. Middle button: move. Double-click: fit.</source>
+      <translation>ड्रैग: गोला घुमाएँ। व्हील: ज़ूम। मध्य बटन: खिसकाएँ। डबल-क्लिक: फ़िट।</translation>
+    </message>
+    <message>
+      <source>Images on the globe: {0}. The side none of them shows stays dark.</source>
+      <translation>गोले पर छवियाँ: {0}। जो भाग किसी छवि में नहीं है वह अँधेरा रहता है।</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. One is enough for the side it shows; images from other hours fill in the rest.</source>
+      <translation>पहले “छवियाँ” टैब में छवियाँ जोड़ें। दिखने वाले भाग के लिए एक छवि काफ़ी है; दूसरे घंटों की छवियाँ बाकी भाग भर देती हैं।</translation>
+    </message>
+    <message>
+      <source>Globe made. Images used: {0} ({1}).</source>
+      <translation>गोला बन गया। उपयोग की गई छवियाँ: {0} ({1})।</translation>
+    </message>
+    <message>
+      <source>Wrapping the images around the globe…</source>
+      <translation>छवियाँ गोले पर लपेटी जा रही हैं…</translation>
+    </message>
+    <message>
+      <source>3D Globe</source>
+      <translation>3D गोला</translation>
+    </message>
+    <message>
+      <source>Time of the Selected Image</source>
+      <translation>चयनित छवि का समय</translation>
+    </message>
+    <message>
+      <source>Show the planet at the time of the image selected in the Images tab</source>
+      <translation>छवियाँ टैब में चयनित छवि के समय पर ग्रह दिखाएँ</translation>
+    </message>
+    <message>
+      <source>Follows the image selected in Images: {0}</source>
+      <translation>छवियाँ में चयनित छवि के अनुसार: {0}</translation>
+    </message>
+    <message>
+      <source>The Red Spot's position here comes from measurements made at the time, good to a few degrees.</source>
+      <translation>यहाँ लाल धब्बे की स्थिति उसी समय किए गए मापों से ली गई है और कुछ डिग्री तक सटीक है।</translation>
+    </message>
+  </context>
+  <context>
+    <name>BuildProgress</name>
+    <message>
+      <source>Cancel</source>
+      <translation>रद्द करें</translation>
+    </message>
+    <message>
+      <source>Stop now (Esc). A mosaic built before this stays as it was.</source>
+      <translation>अभी रोकें (Esc)। पहले बनाया गया मोज़ेक वैसा ही रहता है।</translation>
+    </message>
+    <message>
+      <source>Skipping this step…</source>
+      <translation>यह चरण छोड़ा जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Cancelling…</source>
+      <translation>रद्द किया जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Cancelling: waiting for the current step to end…</source>
+      <translation>रद्द किया जा रहा है: मौजूदा चरण के पूरा होने की प्रतीक्षा…</translation>
     </message>
   </context>
 </TS>

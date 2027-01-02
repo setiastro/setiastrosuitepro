@@ -178,6 +178,7 @@ class Icons:
     MOSAIC = property(lambda self: _resource_path('mosaic.png'))
     SURFACEMOSAIC = property(lambda self: _resource_path('surfacemosaic.png'))
     LUNARSOLVER = property(lambda self: _resource_path('lunarsolver.png'))
+    PLANETMAPS = property(lambda self: _resource_path('planetmaps.png'))
     MOSAIC_PANELS = property(lambda self: _resource_path('mosaic_panels.png'))
     MOSAIC_ROBOTIC = property(lambda self: _resource_path('mosaic_robotic.png'))
     STRETCH_OWN = property(lambda self: _resource_path('stretch_own.png'))
@@ -457,6 +458,7 @@ _LEGACY_ICON_MAP = {
     'pedestal_icon_path': 'pedestal.png',
     'surfacemosaic_path': 'surfacemosaic.png',
     'lunarsolver_path': 'lunarsolver.png',
+    'planetmaps_path': 'planetmaps.png',
     'mosaic_panels_path': 'mosaic_panels.png',
     'mosaic_robotic_path': 'mosaic_robotic.png',
     'stretch_own_path': 'stretch_own.png',

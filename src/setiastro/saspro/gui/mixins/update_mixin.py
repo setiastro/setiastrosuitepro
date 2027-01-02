@@ -192,8 +192,9 @@ class UpdateMixin:
         self._start_script_startup_check()
 
     # ---- scripts from script repositories (ops/script_repos.py) ----------------
-    # Same rules as the AI5 models below: asked once per set of new versions,
-    # never two prompts at a time, and nothing downloads without a click.
+    # Asked at every start until the script is updated or that version is skipped
+    # (Frank, 2027-01-01). Never two prompts at a time, and nothing downloads
+    # without a click.
     def _start_script_startup_check(self):
         if getattr(self, "_script_check_relay", None) is not None:
             return                                  # one already running
@@ -208,17 +209,18 @@ class UpdateMixin:
         self._script_check_relay = None
         if not updates:
             return
-        mark = "|".join(sorted(f"{p.id} {p.version}" for p in updates))
-        if self.settings.value("updates/scripts_notified", "", type=str) != mark:
-            self._offer_script_updates(updates, mark)
+        from setiastro.saspro.ops.script_repos_dialog import skipped_versions
+        skipped = skipped_versions(self.settings)
+        updates = [p for p in updates if skipped.get(p.id) != p.version]
+        if updates:
+            self._offer_script_updates(updates)
 
-    def _offer_script_updates(self, updates, mark: str, tries: int = 0):
+    def _offer_script_updates(self, updates, tries: int = 0):
         from PyQt6.QtCore import QTimer
         if QApplication.activeModalWidget() is not None:
             if tries < 60:                          # as _show_ai5_startup_notice does
-                QTimer.singleShot(3000, lambda: self._offer_script_updates(updates, mark, tries + 1))
+                QTimer.singleShot(3000, lambda: self._offer_script_updates(updates, tries + 1))
             return
-        self.settings.setValue("updates/scripts_notified", mark)
         try:
             self._show_script_updates(updates)
         except Exception as e:

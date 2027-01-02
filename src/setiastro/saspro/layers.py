@@ -9,6 +9,8 @@ try:
 except Exception:  # pragma: no cover
     cv2 = None
 
+from setiastro.saspro.widgets.image_utils import run_row_blocks
+
 BLEND_MODES = [
     "Normal",
     "Multiply",
@@ -357,7 +359,7 @@ def _apply_transform_to_layer_image(img01_3c: np.ndarray, t: LayerTransform, H: 
     # Bilinear: nearest made rotated stars stair-stepped and ignored any shift
     # under half a pixel. Linear can't overshoot, so the result stays in [0, 1].
     warped = _warp_affine_nearest(img01_3c, (H, W), M, fill=0.0, linear=True).astype(np.float32, copy=False)
-    return np.clip(warped, 0.0, 1.0)
+    return np.clip(warped, 0.0, 1.0, out=warped)
 
 def _apply_transform_to_mask(mask01: np.ndarray, t: LayerTransform, H: int, W: int) -> np.ndarray:
     m = np.clip(mask01.astype(np.float32, copy=False), 0.0, 1.0)
@@ -366,7 +368,7 @@ def _apply_transform_to_mask(mask01: np.ndarray, t: LayerTransform, H: int, W: i
     m = _resize_like(m, (H, W))
     M = _affine_matrix_from_transform(t, H, W)
     warped = _warp_affine_nearest(m, (H, W), M, fill=0.0, linear=True).astype(np.float32, copy=False)
-    return np.clip(warped, 0.0, 1.0)
+    return np.clip(warped, 0.0, 1.0, out=warped)
 
 
 def _luminance01(img: np.ndarray) -> np.ndarray:
@@ -589,15 +591,143 @@ def _prep_cached(cache, key, refs: tuple, params, make):
     return val
 
 
+def canvas_size(shape, max_dim: int | None = None) -> tuple[int, int]:
+    """(H, W) of what composite_stack makes from a base of this shape."""
+    H0, W0 = int(shape[0]), int(shape[1])
+    if max_dim and max(H0, W0) > int(max_dim):
+        scale = float(max_dim) / float(max(H0, W0))
+        return max(1, int(round(H0 * scale))), max(1, int(round(W0 * scale)))
+    return H0, W0
+
+
+def _block_rows(W: int) -> int:
+    # ~32K pixels per block: the temporaries stay in cache and are reused by
+    # malloc. Bigger blocks (256K) took about twice as long on a 96 MP stack.
+    return max(1, (1 << 15) // max(1, int(W)))
+
+
+def _to_canvas(raw: np.ndarray, levels) -> np.ndarray:
+    """Any image (or rows of one) as [0, 1] float32 with 3 channels, levels applied."""
+    s = _ensure_3c(_float01(raw))
+    return s if levels is None else _apply_levels(s, *levels)
+
+
+def _to_canvas_full(raw: np.ndarray, levels) -> np.ndarray:
+    """_to_canvas on a whole image, without its whole-image temporaries. May
+    be `raw` itself when there is nothing to convert: read only."""
+    if (levels is None and raw.dtype == np.float32 and raw.ndim == 3 and raw.shape[2] != 1
+            and raw.size and float(raw.min()) >= 0.0 and float(raw.max()) <= 1.0):
+        return raw
+    out = np.empty(raw.shape[:2] + (_canvas_channels(raw),), dtype=np.float32)
+
+    def _rows(r0, r1):
+        out[r0:r1] = _to_canvas(raw[r0:r1], levels)
+
+    run_row_blocks(raw.shape[0], _rows, block=_block_rows(raw.shape[1]))
+    return out
+
+
+def _canvas_channels(raw: np.ndarray) -> int:
+    return 3 if (raw.ndim == 2 or raw.shape[2] == 1) else int(raw.shape[2])
+
+
+def _layer_rows(L: ImageLayer, src, H: int, W: int, scale: float, prep_cache):
+    """fn(below, r0, r1) -> rows r0:r1 of the canvas with layer L on top of
+    `below`. The layer is converted row block by row block; only a transform
+    needs the whole layer converted at once."""
+    levels = None
+    if bool(getattr(L, "levels_enabled", False)):
+        levels = (float(getattr(L, "black_point", 0.0)),
+                  float(getattr(L, "white_point", 1.0)),
+                  float(getattr(L, "midtones", 0.5)))
+
+    t = getattr(L, "transform", None)
+    t_eff = None if _is_identity_transform(t) else _scaled_transform(t, scale)
+
+    # Resize the RAW source to the (possibly downscaled) canvas first, so the
+    # float/3-channel conversion runs at preview resolution, not full-res.
+    if prep_cache is not None:
+        s = _prep_cached(prep_cache, ("src", id(L), H, W), (src,), levels,
+                         lambda: _to_canvas(_resize_like(np.asarray(src), (H, W)), levels))
+        ready = True
+    else:
+        s = _resize_like(np.asarray(src), (H, W))
+        ready = False
+        if t_eff is not None:
+            s = _to_canvas_full(s, levels)
+            ready = True
+
+    # Skipped for identity transforms: the common case, and a full-canvas warp.
+    if t_eff is not None:
+        try:
+            s = _apply_transform_to_layer_image(s, t_eff, H, W)
+        except Exception:
+            # If transform fails for any reason, fall back to untransformed
+            t_eff = None
+
+    try:
+        alpha = float(getattr(L, "opacity", 1.0))
+    except Exception:
+        alpha = 1.0
+    if not (0.0 <= alpha <= 1.0):
+        alpha = 1.0
+
+    # ----- optional mask (transformed to match the layer) -----
+    m = None             # (H, W) mask, ready to use
+    m_luma = None        # or the image whose brightness, block by block, is the mask
+    mdoc = getattr(L, "mask_doc", None)
+    if mdoc is not None:
+        use_luma = bool(getattr(L, "mask_use_luma", False))
+        if use_luma:
+            mref = getattr(mdoc, "image", None)
+        else:
+            _mid = getattr(mdoc, "active_mask_id", None)
+            mref = getattr((getattr(mdoc, "masks", {}) or {}).get(_mid), "data", None) if _mid else None
+
+        if use_luma and mref is not None and prep_cache is None and t_eff is None:
+            m_luma = _resize_like(np.asarray(mref), (H, W))
+        else:
+            def _prep_mask():
+                mm = _mask_from_doc(mdoc, use_luma=use_luma, hw=(H, W))
+                return None if mm is None else _resize_like(mm, (H, W))
+
+            m = _prep_cached(prep_cache, ("mask", id(L), H, W), (mdoc, mref), use_luma, _prep_mask)
+            if m is not None and t_eff is not None:
+                # Same (scaled) transform, so it stays registered with the layer.
+                try:
+                    m = _apply_transform_to_mask(m, t_eff, H, W)
+                except Exception:
+                    pass
+    invert = bool(getattr(L, "mask_invert", False))
+
+    def _rows(below, r0, r1):
+        top = s[r0:r1] if ready else _to_canvas(s[r0:r1], levels)
+        # full-strength blend; opacity and mask applied after
+        blended = _apply_mode(below, top, L)
+        if m is None and m_luma is None:
+            return below * (1.0 - alpha) + blended * alpha
+        mm = m[r0:r1] if m is not None else _luminance01(m_luma[r0:r1])
+        if invert:
+            mm = 1.0 - mm
+        alpha_map = np.clip(alpha * mm, 0.0, 1.0)[..., None]
+        return below * (1.0 - alpha_map) + blended * alpha_map
+
+    return _rows
+
+
 def composite_stack(base_img: np.ndarray, layers: List[ImageLayer],
                     max_dim: int | None = None, *, prep_cache: dict | None = None,
-                    **kwargs) -> np.ndarray:
+                    base_levels: tuple | None = None, out_rgb32: np.ndarray | None = None,
+                    cancel=None, **kwargs) -> np.ndarray:
     """
     Composite a base image with a stack of ImageLayer objects.
 
     Notes:
     - Works in float32 [0..1] internally.
     - Ensures 3-channel output.
+    - Runs in row blocks on threads: every blend is per pixel, so the values are
+      those of whole-image passes, but the temporaries are block-sized. On a
+      mosaic the whole-image ones took many times the result.
     - Applies per-layer transform (translate/rotate/scale about pivot) in canvas space
       AFTER resizing the layer to the base canvas (H,W).
     - Applies the SAME transform to the layer's mask (if present) so alpha lines up.
@@ -609,6 +739,11 @@ def composite_stack(base_img: np.ndarray, layers: List[ImageLayer],
       each mask are kept in it and reused while their arrays and settings are
       unchanged, so a transform drag only redoes the warp and the blend. The
       result is the same. Arrays edited in place are not noticed: clear it then.
+    - base_levels: (black, white, midtones) applied to the base first.
+    - out_rgb32: a (*canvas_size(base.shape, max_dim), 4) uint8 array to write the
+      result into for display (QImage Format_RGB32: B, G, R, 255) and return. No
+      full-size float result is made then, unless two layers or more are transformed.
+    - cancel: a callable; once it returns true the work stops and None is returned.
     """
     if base_img is None:
         return None
@@ -617,112 +752,72 @@ def composite_stack(base_img: np.ndarray, layers: List[ImageLayer],
     H0, W0 = int(base_arr.shape[0]), int(base_arr.shape[1])
 
     # Optional preview downscale. Resize the RAW array first (cheap), then do the
-    # float/3-channel conversion on the small image — this keeps the whole
-    # composite at preview resolution instead of converting the full image first.
-    scale = 1.0
-    hw0 = (H0, W0)
-    if max_dim and max(H0, W0) > int(max_dim):
-        scale = float(max_dim) / float(max(H0, W0))
-        hw0 = (max(1, int(round(H0 * scale))), max(1, int(round(W0 * scale))))
-    out = _prep_cached(prep_cache, ("base", hw0), (base_img,), None,
-                       lambda: _ensure_3c(_float01(_resize_like(base_arr, hw0))))
+    # float/3-channel conversion on the small image.
+    H, W = canvas_size(base_arr.shape, max_dim)
+    scale = 1.0 if (H, W) == (H0, W0) else float(max_dim) / float(max(H0, W0))
     if prep_cache is not None:
-        out = out.copy()            # the cached one must never be blended into
-    H, W = int(out.shape[0]), int(out.shape[1])
+        base = _prep_cached(prep_cache, ("base", (H, W)), (base_img,), base_levels,
+                            lambda: _to_canvas(_resize_like(base_arr, (H, W)), base_levels))
+    else:
+        base = _resize_like(base_arr, (H, W))
+    base_ready = prep_cache is not None
 
-    # iterate bottom → top so the top-most layer renders last
+    # bottom → top, so the top-most layer renders last. A transformed layer
+    # needs a full-size warped copy: one per pass at most, so that only one
+    # exists at a time.
+    passes = [[]]
+    warped = False
     for L in reversed(layers or []):
         if not getattr(L, "visible", True):
             continue
-
-        # ----- fetch source pixels -----
         src = getattr(L, "pixels", None)
         if src is None:
             src_doc = getattr(L, "src_doc", None)
             src = getattr(src_doc, "image", None) if src_doc is not None else None
         if src is None:
             continue
-
-        # ----- normalize to canvas size + float01 + 3 channels, then levels -----
-        # Resize the RAW source to the (possibly downscaled) canvas first, so the
-        # float/3-channel conversion runs at preview resolution, not full-res.
-        lv = (bool(getattr(L, "levels_enabled", False)),
-              float(getattr(L, "black_point", 0.0)),
-              float(getattr(L, "white_point", 1.0)),
-              float(getattr(L, "midtones", 0.5)))
-
-        def _prep_src(src=src, lv=lv):
-            s = _ensure_3c(_float01(_resize_like(np.asarray(src), (H, W))))
-            if lv[0]:
-                s = _apply_levels(s, lv[1], lv[2], lv[3])
-            return s
-
-        s = _prep_cached(prep_cache, ("src", id(L), H, W), (src,), lv, _prep_src)
-
-        # ----- apply layer transform in canvas space -----
-        # Skip entirely for identity transforms — this is the common case and
-        # avoids an expensive full-canvas warp per layer per recomposite.
-        t = getattr(L, "transform", None)
-        t_eff = None
-        if not _is_identity_transform(t):
-            t_eff = _scaled_transform(t, scale)
-            try:
-                s = _apply_transform_to_layer_image(s, t_eff, H, W)
-            except Exception:
-                # If transform fails for any reason, fall back to untransformed
-                t_eff = None
-
-        # ----- validate blend mode -----
         if getattr(L, "mode", None) not in BLEND_MODES:
             L.mode = "Normal"
+        if not _is_identity_transform(getattr(L, "transform", None)):
+            if warped:
+                passes.append([])
+            warped = True
+        passes[-1].append((L, src))
 
-        # ----- blend result (still full-strength; opacity/mask applied after) -----
-        blended = _apply_mode(out, s, L)
+    out = None
+    if out_rgb32 is None or len(passes) > 1:
+        out = np.empty((H, W, _canvas_channels(base_arr)), dtype=np.float32)
 
-        # ----- compute alpha -----
-        try:
-            alpha = float(getattr(L, "opacity", 1.0))
-        except Exception:
-            alpha = 1.0
-        if not (0.0 <= alpha <= 1.0):
-            alpha = 1.0
+    for i, todo in enumerate(passes):
+        if cancel is not None and cancel():
+            return None
+        blends = [_layer_rows(L, src, H, W, scale, prep_cache) for L, src in todo]
+        to_rgb32 = out_rgb32 is not None and i == len(passes) - 1
 
-        # ----- optional mask (transformed to match the layer) -----
-        if getattr(L, "mask_doc", None) is not None:
-            mdoc = L.mask_doc
-            use_luma = bool(getattr(L, "mask_use_luma", False))
-            if use_luma:
-                mref = getattr(mdoc, "image", None)
+        def _rows(r0, r1, first=(i == 0), blends=blends, to_rgb32=to_rgb32):
+            if cancel is not None and cancel():
+                return
+            if not first:
+                cur = out[r0:r1]
+            elif base_ready:
+                cur = base[r0:r1]
             else:
-                _mid = getattr(mdoc, "active_mask_id", None)
-                mref = getattr((getattr(mdoc, "masks", {}) or {}).get(_mid), "data", None) if _mid else None
+                cur = _to_canvas(base[r0:r1], base_levels)
+            for blend in blends:
+                cur = blend(cur, r0, r1)
+            if to_rgb32:
+                rgb8 = np.clip(cur[:, :, :3] * 255.0, 0, 255).astype(np.uint8)
+                out_rgb32[r0:r1, :, 2::-1] = rgb8
+                out_rgb32[r0:r1, :, 3] = 255
+            else:
+                out[r0:r1] = cur
 
-            def _prep_mask(mdoc=mdoc, use_luma=use_luma):
-                mm = _mask_from_doc(mdoc, use_luma=use_luma, hw=(H, W))
-                return None if mm is None else _resize_like(mm, (H, W))
+        run_row_blocks(H, _rows, block=_block_rows(W))
+        del blends, _rows           # a warped layer goes before the next is made
 
-            m = _prep_cached(prep_cache, ("mask", id(L), H, W), (mdoc, mref), use_luma, _prep_mask)
-            if m is not None:
-
-                # Apply SAME (scaled) transform to mask so it stays registered with
-                # the layer pixels. Skip when the transform is identity.
-                if t_eff is not None:
-                    try:
-                        m = _apply_transform_to_mask(m, t_eff, H, W)
-                    except Exception:
-                        pass
-
-                if getattr(L, "mask_invert", False):
-                    m = 1.0 - m
-
-                alpha_map = np.clip(alpha * m, 0.0, 1.0)[..., None]
-                out = out * (1.0 - alpha_map) + blended * alpha_map
-                continue
-
-        # ----- no mask: uniform opacity -----
-        out = out * (1.0 - alpha) + blended * alpha
-
-    return out
+    if cancel is not None and cancel():
+        return None
+    return out if out_rgb32 is None else out_rgb32
 
 
 def collapse_mono_composite(comp: np.ndarray, base_img: np.ndarray) -> np.ndarray:
@@ -749,9 +844,14 @@ def collapse_mono_composite(comp: np.ndarray, base_img: np.ndarray) -> np.ndarra
     b = np.asarray(base_img)
     if b.ndim == 3 and b.shape[-1] != 1:
         return comp                      # colour base: the merge result is colour
-    if not (np.allclose(a[..., 0], a[..., 1], atol=1e-6)
-            and np.allclose(a[..., 1], a[..., 2], atol=1e-6)):
-        return comp                      # a colour layer somewhere in the stack
+    # In blocks: np.allclose on a whole mosaic makes several full-size arrays,
+    # and a colour composite is settled by the first block that differs.
+    n = _block_rows(a.shape[1])
+    for r in range(0, a.shape[0], n):
+        q = a[r:r + n]
+        if not (np.allclose(q[..., 0], q[..., 1], atol=1e-6)
+                and np.allclose(q[..., 1], q[..., 2], atol=1e-6)):
+            return comp                  # a colour layer somewhere in the stack
     plane = a[..., 0]
     if b.ndim == 3 and b.shape[-1] == 1:
         plane = a[..., :1]

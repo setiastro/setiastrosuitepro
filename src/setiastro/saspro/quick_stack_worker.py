@@ -59,6 +59,9 @@ MIN_TRIM_FRAMES = 6        # below this a plain mean; 6-14 drop 1 high and 1 low
 FULL_TRIM_FRAMES = 15
 MIN_INLIERS = 10           # a match needs at least this many stars, and this share of the stars
 MIN_INLIER_FRACTION = 0.25 # available: unrelated fields reach ~9 by chance, a true match far more
+STILL_PX = 0.35            # hot pixels sit this close to the same place in every frame (solve grid) ...
+STILL_MIN = 5              # ... at least this many of them, and with a typical width this much
+STILL_WIDTH = 0.9          # below the frame's other points: a star is wider than a pixel
 SOLVE_GRID_MP = 3.0        # the solve grid is about this many megapixels, so star detection costs
 MAX_SOLVE_DOWNSAMPLE = 3   # about the same on any sensor; small frames are solved at full resolution
 
@@ -95,6 +98,11 @@ class FrameInfo:
     ncombine: int = 0
     date: str = ""              # DATE-OBS; for a master made from raw frames, their night
     frames: tuple = ()          # a master made from raw frames (raw_sets): their paths; path is then a name
+    temp: float | None = None   # sensor temperature, deg C
+    group_temp: float | None = None     # its group's median (group_frames): an uncooled sensor drifts
+    camera: str = ""            # DWARF: "TELE" or "WIDE", which share frame sizes
+    dwarf: str = ""             # a DWARF's finished "dark" or "flat" (dwarf_names)
+    zero: bool = False          # a 0 s dark, not one whose exposure is unknown (timed)
 
 
 @dataclass
@@ -172,6 +180,7 @@ same_size = _same_size
 # Stacking Suite's light grouping (nb_filter_names.FILTER_WORDS). A one-letter
 # name counts only when it is the whole name ("H", "R"), never as a word of a
 # longer one: the L of "L-eXtreme" is not luminance.
+from setiastro.saspro import dwarf_names  # noqa: E402
 from setiastro.saspro.nb_filter_names import FILTER_WORDS as _FILTER_NAMES  # noqa: E402
 _FILTER_ALIAS = {a: k for k, names in _FILTER_NAMES.items() for a in names}
 FILTER_LABEL = {"ha": "Ha", "hb": "Hβ", "oiii": "OIII", "sii": "SII", "nii": "NII",
@@ -237,16 +246,58 @@ def _size_text(frame: FrameInfo) -> str:
     return f"{frame.width} x {frame.height}" if frame.width else "these frames' size"
 
 
+def timed(dark: FrameInfo) -> bool:
+    """Is a dark's exposure known? 0 s is an exposure: it is what a camera
+    saves as a "bias" frame. CMOS sensors have no bias of their own to record
+    (CDS takes it off at the pixel), only a dark of no length."""
+    return dark.zero or dark.exposure > 0
+
+
 def _dark_notes(dark: FrameInfo, frame: FrameInfo) -> list:
     notes = []
-    if dark.exposure and frame.exposure and abs(dark.exposure - frame.exposure) > 0.05 * frame.exposure:
+    if frame.exposure and not timed(dark):
+        notes.append(f"⚠ The master dark's exposure is not recorded; the frames are {frame.exposure:g} s.")
+    elif frame.exposure and abs(dark.exposure - frame.exposure) > 0.05 * frame.exposure:
         notes.append(f"⚠ The master dark is {dark.exposure:g} s, the frames are {frame.exposure:g} s.")
-    elif frame.exposure and not dark.exposure:
-        notes.append(f"⚠ The master dark's exposure is 0 s or not recorded; the frames are "
-                     f"{frame.exposure:g} s.")
     if dark.gain and frame.gain and dark.gain != frame.gain:
         notes.append(f"⚠ The master dark was taken at gain {dark.gain:g}, the frames at {frame.gain:g}.")
+    if temp_differs(dark, frame):
+        notes.append(f"⚠ The master dark was taken at {dark.temp:g} °C, the frames at "
+                     f"{frame_temp(frame):g} °C.")
     return notes
+
+
+DARK_TEMP_TOLERANCE = 5.0   # deg C, as the Stacking Suite's pre-run check (stacking_prerun)
+
+
+def frame_temp(frame: FrameInfo):
+    return frame.temp if frame.group_temp is None else frame.group_temp
+
+
+def temp_differs(dark: FrameInfo, frame: FrameInfo) -> bool:
+    t = frame_temp(frame)
+    return dark.temp is not None and t is not None and abs(dark.temp - t) > DARK_TEMP_TOLERANCE
+
+
+def flat_needs_dark(frame: FrameInfo, plan: dict) -> bool:
+    """A flat with no dark, on frames straight from the camera (integer FITS):
+    the offset is still in them, and dividing it by the flat lifts the corners.
+    On a dim sky, as through a dual-band filter, that is more than the sky."""
+    return (plan["flat"].master is not None and plan["dark"].master is None and frame.bitpix > 0
+            and not frame.path.lower().endswith(RAW_EXTS))
+
+
+def same_flat_filter(flat: FrameInfo, frame: FrameInfo) -> bool:
+    """False only when both say a filter and it is not the same one."""
+    fk, mk = filter_key(frame.filter), flat_filter_key(flat)
+    return not (fk and mk and fk != mk) or dwarf_names.same_filter(flat.filter, frame.filter)
+
+
+def _same_camera(pool: list, frame: FrameInfo) -> list:
+    """`pool` without the masters of a DWARF's other camera: its two cameras
+    can have one frame size. Frames that do not say are the telephoto's."""
+    other = {"WIDE": "TELE"}.get(frame.camera, "WIDE")
+    return [m for m in pool if m.camera != other]
 
 
 def flat_filter_key(m: FrameInfo) -> str:
@@ -255,37 +306,60 @@ def flat_filter_key(m: FrameInfo) -> str:
 
 
 def _flat_notes(flat: FrameInfo, frame: FrameInfo) -> list:
-    fk, mk = filter_key(frame.filter), flat_filter_key(flat)
-    if fk and mk and fk != mk:
+    if not same_flat_filter(flat, frame):
+        mk = flat_filter_key(flat)
         said = flat.filter if filter_key(flat.filter) else FILTER_LABEL.get(mk, mk)
         return [f"⚠ The master flat is for {said}, the frames are {frame.filter}."]
     return []
 
 
 def _pick_dark(frame: FrameInfo, darks: list) -> Pick:
-    """Same size, then the same gain, then the nearest exposure; with no
-    exposure in the frames, only if there is no choice to make."""
+    """Same size, then the same gain, then the nearest exposure, then the
+    nearest temperature; with no exposure in the frames, only if there is no
+    choice to make."""
+    darks = _same_camera(darks, frame)
     if not darks:
         return Pick()
     fit = [m for m in darks if _same_size(m, frame)]
     if not fit:
         return Pick(None, "none", "size", [f"⚠ No loaded master dark is {_size_text(frame)}"
                                            f"{_sizes_of(darks, frame)}: none was applied."])
+    temp = frame_temp(frame)
+    if not frame.exposure:
+        fit = [m for m in fit if not m.zero] or fit     # a 0 s dark is no rival to the one real dark
     if not frame.exposure and len({m.exposure for m in fit}) > 1:
         return Pick(None, "none", "exposure", [
             "⚠ The frames do not say their exposure and master darks of several exposures are loaded: "
             "none was applied. Choose one for this group in the Quick Stack window."])
     dark = min(fit, key=lambda m: (bool(frame.gain and m.gain and m.gain != frame.gain),
                                    abs(m.exposure - frame.exposure)
-                                   if m.exposure and frame.exposure else 1e9,
+                                   if timed(m) and frame.exposure else 1e9,
+                                   abs(m.temp - temp)
+                                   if m.temp is not None and temp is not None else 1e9,
                                    m.path))
     return Pick(dark, "auto", "", _dark_notes(dark, frame))
+
+
+FLAT_DARK_LONGER = 10.0     # seconds: a longer dark would put its own glow and hot pixels into a flat
+
+
+def pick_flat_dark(flat: FrameInfo, darks: list) -> FrameInfo | None:
+    """The dark that comes off single flats before they are made into a master
+    (raw_sets): the same size, then the same gain, then the exposure nearest
+    theirs, then the nearest temperature. A flat is so short that a 0 s dark
+    does: what it holds besides light is the camera's offset."""
+    fit = [m for m in _same_camera(darks, flat)
+           if timed(m) and _same_size(m, flat) and m.exposure <= flat.exposure + FLAT_DARK_LONGER]
+    return min(fit, default=None, key=lambda m: (
+        bool(flat.gain and m.gain and m.gain != flat.gain), abs(m.exposure - flat.exposure),
+        abs(m.temp - flat.temp) if m.temp is not None and flat.temp is not None else 1e9, m.path))
 
 
 def _pick_flat(frame: FrameInfo, flats: list) -> Pick:
     """Same size, then the same filter: as written, then written another way
     (O3 for OIII), then named in the file or folder name of a flat with no
     filter card. A single loaded flat is used whatever its filter."""
+    flats = _same_camera(flats, frame)
     if not flats:
         return Pick()
     fit = [m for m in flats if _same_size(m, frame)]
@@ -297,7 +371,8 @@ def _pick_flat(frame: FrameInfo, flats: list) -> Pick:
         return Pick(_nearest_night(exact, frame), "auto")
     key = filter_key(frame.filter)
     if key:
-        named = [m for m in fit if filter_key(m.filter) == key]
+        named = [m for m in fit if filter_key(m.filter) == key
+                 or dwarf_names.same_filter(m.filter, frame.filter)]
         if named:
             m = _nearest_night(named, frame)
             return Pick(m, "name", "", [f"The master flat {os.path.basename(m.path)} is for {m.filter}, "
@@ -379,6 +454,9 @@ def pick_masters(frame: FrameInfo, darks: list, flats: list, chosen=None):
     plan = plan_masters(frame, darks, flats, chosen)
     for p in plan.values():
         notes.extend(p.notes)
+    if flat_needs_dark(frame, plan):
+        notes.append("⚠ The flat is used without a dark: the camera's offset is still in these frames, so "
+                     "the flat will brighten the corners too much. Add a dark for them.")
     dark, flat = plan["dark"].master, plan["flat"].master
     used = [(w, m) for w, m in (("dark", dark), ("flat", flat)) if m is not None]
     for w, m in used:
@@ -822,8 +900,13 @@ def _drop_masters() -> None:
 # The first stack that uses one combines its frames (trimmed mean, as the
 # lights are), and the result is kept here, in the app's process, for every
 # later stack: nothing is written to disk. load_master serves it from here.
-_MADE: dict = {}            # normcase(name) -> (frames, pixels (read-only), header)
+_MADE: dict = {}            # normcase(name) -> (frames, pixels (read-only), header, the flats' dark)
 _MADE_NAMES: set = set()    # every name raw_sets has given out
+
+
+def _median_temp(frames: list):
+    temps = sorted(f.temp for f in frames if f.temp is not None)
+    return temps[len(temps) // 2] if temps else None
 
 
 def raw_sets(frames: list, kind: str) -> list:
@@ -831,11 +914,12 @@ def raw_sets(frames: list, kind: str) -> list:
     darks by size, binning, gain and exposure; flats by size, binning, gain,
     filter and night (dust moves between nights). `frames` of each holds its
     paths, and `path` is its name ("made from 46 dark frames (900 s, gain 121)",
-    in the folder of its first frame), not a file."""
+    in the folder of its first frame), not a file. One file makes a set too: a
+    DWARF's own flats are averages already, but still hold the offset."""
     groups: dict = {}
     for f in frames:
-        base = (f.width, f.height, f.binning, f.gain, f.bayer)
-        key = base + ((round(f.exposure, 4),) if kind == "dark"
+        base = (f.width, f.height, f.binning, f.gain, f.bayer, f.camera)
+        key = base + ((round(f.exposure, 4), timed(f)) if kind == "dark"
                       else (filter_key(f.filter) or f.filter.upper(), night_of(f.date)))
         groups.setdefault(key, []).append(f)
     out = []
@@ -845,18 +929,22 @@ def raw_sets(frames: list, kind: str) -> list:
         exps = sorted(i.exposure for i in fs)
         night = night_of(first.date)
         if kind == "dark":
-            what = f"{exps[len(exps) // 2]:g} s" + (f", gain {first.gain:g}" if first.gain else "")
+            what = (f"{exps[len(exps) // 2]:g} s" if timed(first) else "exposure not recorded") + (
+                f", gain {first.gain:g}" if first.gain else "")
             label = f"made from {len(fs)} dark frames ({what})"
         else:
             what = ", ".join(x for x in (first.filter if first.filter != "Unknown" else "",
                                          night, f"gain {first.gain:g}" if first.gain else "") if x)
             label = f"made from {len(fs)} flat frames" + (f" ({what})" if what else "")
+        if len(fs) == 1:
+            label = f"made from 1 {kind} frame ({os.path.basename(first.path)})"
         info = FrameInfo(path="", filter=first.filter, exposure=exps[len(exps) // 2],
                          width=first.width, height=first.height, bayer=first.bayer,
                          binning=first.binning, gain=first.gain,
                          imagetyp="Master Dark" if kind == "dark" else "Master Flat",
                          bitpix=-32, ncombine=len(fs), date=night,
-                         frames=tuple(i.path for i in fs))
+                         frames=tuple(i.path for i in fs), temp=_median_temp(fs), camera=first.camera,
+                         zero=first.zero)
         out.append((label, os.path.dirname(first.path), info))
     # Two sets that read the same (other sizes or binnings) are told apart.
     seen: dict = {}
@@ -885,9 +973,14 @@ def is_made(info) -> bool:
     return bool(getattr(info, "frames", ()))
 
 
-def made_already(info: FrameInfo) -> bool:
+def made_already(info: FrameInfo, dark: FrameInfo | None = None) -> bool:
+    """dark: the one that comes off the frames of a flat (pick_flat_dark)."""
     hit = _MADE.get(os.path.normcase(info.path))
-    return hit is not None and hit[0] == info.frames
+    return hit is not None and hit[0] == info.frames and hit[3] == (_dark_id(dark) if dark else None)
+
+
+def _dark_id(dark: FrameInfo) -> tuple:
+    return dark.path, dark.frames
 
 
 def forget_made() -> None:
@@ -1008,9 +1101,7 @@ def _combine_finish(sumv, cnt, hi0, hi1, lo, lo1, out, min_trim, full_trim):
 def flat_scale(src: np.ndarray, mosaic: bool, u16: bool = False) -> np.ndarray:
     """(2,2,C) float32: what a raw flat (H,W,C) is multiplied by to bring it
     to 1, so the trim compares flats of any brightness: one over the median of
-    each Bayer site for a mosaic, of each channel otherwise. No offset is taken
-    off first (Frank, 2026-11-24: at a flat's exposure the bias pedestal moves
-    the corner correction by a few tenths of a percent).
+    each Bayer site for a mosaic, of each channel otherwise.
 
     u16: src is a 16-bit plane as stored (H,W) (_read_u16_plane, turned over
     already); the same samples are taken and converted as read_raw_frame
@@ -1033,10 +1124,11 @@ def flat_scale(src: np.ndarray, mosaic: bool, u16: bool = False) -> np.ndarray:
     return out
 
 
-def make_master(info: FrameInfo, kind: str, say=None, progress=None, stopped=None):
+def make_master(info: FrameInfo, kind: str, say=None, progress=None, stopped=None, dark=None):
     """Combine a raw set's frames into its master: (pixels, header). Trimmed
     mean as the lights get (2 + 2 off from 15 frames, 1 + 1 from 6, a plain
-    mean below); flats are each brought to 1 first. Frames are read and added
+    mean below); flats are each brought to 1 first, after `dark` ((H,W) or
+    (H,W,C) pixels, _flat_dark) has come off them. Frames are read and added
     on threads (reading and the numba kernel let go of the GIL). A frame that
     cannot be read or differs in size is left out; none at all raises
     MasterMismatch."""
@@ -1047,7 +1139,7 @@ def make_master(info: FrameInfo, kind: str, say=None, progress=None, stopped=Non
     t0 = time.perf_counter()
     paths = list(info.frames)
     name = os.path.basename(info.path)
-    plan0 = u16_plan(paths[0]) if quick_u16(paths[0]) else None
+    plan0 = u16_plan(paths[0]) if dark is None and quick_u16(paths[0]) else None
     first = hdr = None
     if plan0 is not None:
         H, W, C = plan0["h"], plan0["w"], 1
@@ -1073,7 +1165,7 @@ def make_master(info: FrameInfo, kind: str, say=None, progress=None, stopped=Non
                 fn(H * b // bands, H * (b + 1) // bands)
 
     def add(i, path, src=None):
-        plan = None if src is not None else (u16_plan(path) if quick_u16(path) else None)
+        plan = u16_plan(path) if src is None and dark is None and quick_u16(path) else None
         if plan is not None:
             if (plan["h"], plan["w"], 1) != (H, W, C):
                 raise MasterMismatch(f"is {plan['w']} x {plan['h']}, its set is {W} x {H}")
@@ -1088,6 +1180,8 @@ def make_master(info: FrameInfo, kind: str, say=None, progress=None, stopped=Non
         src = src[..., None] if src.ndim == 2 else src
         if src.shape != (H, W, C):
             raise MasterMismatch(f"is {src.shape[1]} x {src.shape[0]}, its set is {W} x {H}")
+        if dark is not None:
+            src = src - (dark[..., None] if dark.ndim == 2 else dark)
         scale = flat_scale(src, mosaic) if kind == "flat" else ones
         accumulate_bands(i, lambda y0, y1: _combine_band(
             src, scale, y0, y1, A["sumv"], A["cnt"], A["hi0"], A["hi1"], A["lo"], A["lo1"]))
@@ -1132,7 +1226,7 @@ def make_master(info: FrameInfo, kind: str, say=None, progress=None, stopped=Non
         say(f"⚠ Master {kind} {name}: left out {os.path.basename(p)} ({why}).")
     if len(skipped) > 3:
         say(f"⚠ Master {kind} {name}: left out {len(skipped) - 3} more frames.")
-    say(f"Combined {used} {kind} frames into a master {kind} in memory "
+    say(f"Combined {used} {kind} frame{'s' if used != 1 else ''} into a master {kind} in memory "
         f"({time.perf_counter() - t0:.1f} s).")
     if hdr is None:
         hdr = _made_header(paths[0])
@@ -1162,30 +1256,71 @@ def _made_header(path: str):
     return hdr
 
 
-def ensure_made(choice, pool, say=None, progress=None, stopped=None) -> None:
+def ensure_made(choice, pool, say=None, progress=None, stopped=None, darks=()) -> None:
     """Make the masters `choice` names that are raw sets in `pool` and are not
-    made yet (or were made from other frames). One that cannot be made is
-    said, and MasterSet.load then leaves it out."""
+    made yet (or were made from other frames). Flats get the matching dark of
+    `darks` taken off first (pick_flat_dark). One that cannot be made is said,
+    and MasterSet.load then leaves it out."""
     say = say or (lambda s: None)
     by_name = {os.path.normcase(m.path): m for m in pool if is_made(m)}
-    for kind, p in (("dark", getattr(choice, "dark", None)), ("flat", getattr(choice, "flat", None))):
-        m = by_name.get(os.path.normcase(p)) if p else None
-        if m is None or made_already(m):
-            continue
+
+    def make(m, kind, short=None):
+        if made_already(m, short):
+            return
         _MADE.pop(os.path.normcase(m.path), None)
         try:
+            dark = None
+            if short is not None:
+                if is_made(short):
+                    make(short, "dark")
+                dark = _flat_dark(m, short, say)
+            elif kind == "flat":
+                say("No 0 s dark, or dark as short as these flats, is loaded: nothing was taken off them.")
             img, hdr = make_master(m, kind, say,
-                                   (lambda d, t, k=kind: progress(d, t, f"Making the master {k}: "
-                                                                        f"frame {d} of {t}…"))
-                                   if progress else None, stopped)
+                                   (lambda d, t: progress(d, t, f"Making the master {kind}: "
+                                                                f"frame {d} of {t}…"))
+                                   if progress else None, stopped, dark)
         except InterruptedError:
             raise
         except Exception as e:              # a master never stops a stack: it is left out
             why = str(e) if isinstance(e, MasterMismatch) else \
                 f"could not be made ({type(e).__name__}: {e})"
             say(f"⚠ The master {kind} {os.path.basename(m.path)} {why}.")
-            continue
-        _MADE[os.path.normcase(m.path)] = (m.frames, img, hdr)
+            return
+        _MADE[os.path.normcase(m.path)] = (m.frames, img, hdr, _dark_id(short) if short else None)
+
+    for kind, p in (("dark", getattr(choice, "dark", None)), ("flat", getattr(choice, "flat", None))):
+        m = by_name.get(os.path.normcase(p)) if p else None
+        if m is not None:
+            make(m, kind, pick_flat_dark(m, list(darks)) if kind == "flat" else None)
+
+
+def _flat_dark(flat: FrameInfo, short: FrameInfo, say):
+    """The pixels of `short` made to fit the frames of `flat`, or None with a
+    line saying why it stays out: the flats are then used as they are."""
+    name = os.path.basename(short.path)
+    lay = frame_layout(flat.frames)
+    if lay is None:
+        return None                         # make_master says what is wrong with the flats
+    try:
+        img, hdr = load_master(short.path)
+    except MasterMismatch as e:
+        say(f"⚠ The {short.exposure:g} s dark {name} {e}: not taken off the flats.")
+        return None
+    plane, _sites, _how, notes = fit_master(img, hdr, "dark", lay, name)
+    for n in notes:
+        say(n)
+    if plane is None:
+        return None
+    level = float(np.median(plane[::4, ::4]))
+    if level > 0.5 * lay.median:            # flats with their offset gone already, or hardly any light
+        say(f"⚠ The {short.exposure:g} s dark {name} is more than half as bright as the flats: "
+            f"not taken off them.")
+        return None
+    other = f" (gain {short.gain:g}, the flats {flat.gain:g})" if (
+        short.gain and flat.gain and short.gain != flat.gain) else ""
+    say(f"Taking the {short.exposure:g} s dark off the flats first: {name}{other}.")
+    return plane
 
 
 def forget_masters() -> None:
@@ -1254,10 +1389,10 @@ def probe_frame(path: str) -> FrameInfo:
         return default
 
     info.filter = str(_get("FILTER", "FILTERNAME", default="Unknown")).strip() or "Unknown"
-    try:
-        info.exposure = float(_get("EXPTIME", "EXPOSURE", default=0.0))
-    except (TypeError, ValueError):
-        info.exposure = 0.0
+    said_time = _get("EXPTIME", "EXPOSURE")
+    with contextlib.suppress(TypeError, ValueError):
+        info.exposure = float(said_time)
+        info.zero = info.exposure == 0
     info.bayer = str(_get("BAYERPAT", default="") or "").strip().upper()
     info.obj = _object_name(hdr)
     info.binning = str(_get("XBINNING", default="") or "").strip()
@@ -1282,7 +1417,32 @@ def probe_frame(path: str) -> FrameInfo:
         if (int(hdr.get("NAXIS") or 0) == 3 and int(hdr.get("NAXIS1") or 0) in (3, 4)
                 and int(hdr.get("NAXIS3") or 0) > 4):
             info.width, info.height = int(hdr["NAXIS2"]), int(hdr["NAXIS3"])
+    with contextlib.suppress(TypeError, ValueError):
+        info.temp = float(_get("CCD-TEMP", "DET-TEMP", "SENSTEMP", "SET-TEMP"))
+    if "DWARF" in str(_get("INSTRUME", "TELESCOP", "ORIGIN", default="")).upper():
+        info.camera = dwarf_names.camera_of(path, _get("CAMERA", default=""))
+    _read_dwarf_name(info)
+    if not info.exposure and _said_kind(info) == "bias":
+        info.zero = True
     return info
+
+
+def _read_dwarf_name(info: FrameInfo) -> None:
+    """A DWARF's finished darks and flats say what they are in their name, not
+    in their header: fill in what the header left out."""
+    said = dwarf_names.read_name(info.path)
+    if said is None:
+        return
+    info.dwarf = said.kind if said.finished else ""
+    info.camera = said.camera or info.camera
+    info.exposure = info.exposure or said.exposure or 0.0
+    info.zero = info.exposure == 0 and (info.zero or said.exposure == 0)
+    info.gain = info.gain or float(said.gain or 0)
+    info.binning = info.binning or str(said.binning or "")
+    if info.temp is None:
+        info.temp = said.temp
+    if said.filter and info.filter == "Unknown":
+        info.filter = said.filter
 
 
 # What an added file is: Quick Stack takes lights and master darks and flats
@@ -1323,9 +1483,17 @@ def _kind_of_name(text: str, folder: bool) -> str:
 
 
 def frame_kind(info: FrameInfo) -> str:
+    """"light", "dark" or "flat", "" if nothing says. A flat-dark is a dark,
+    and so is a "bias" frame: one of 0 s (timed)."""
+    return {"bias": "dark", "darkflat": "dark"}.get(k := _said_kind(info), k)
+
+
+def _said_kind(info: FrameInfo) -> str:
     """"light", "dark", "flat", "bias" or "darkflat": what the IMAGETYP card
     says, else the file's name, its folder's or the one above ("Flats/Ha/");
     "" if nothing says."""
+    if info.dwarf:
+        return info.dwarf
     t = info.imagetyp.upper()
     if t:
         if "FLAT" in t and "DARK" in t:
@@ -1335,6 +1503,8 @@ def frame_kind(info: FrameInfo) -> str:
                            ("OBJECT", "light"), ("STACK", "light")):
             if word in t:
                 return kind
+    if dwarf_names.own_dark_folder(info.path):
+        return "dark"
     k = _kind_of_name(os.path.splitext(os.path.basename(info.path))[0], folder=False)
     d = os.path.dirname(info.path)
     for _ in range(2):
@@ -1348,9 +1518,14 @@ def frame_kind(info: FrameInfo) -> str:
 def is_master(info: FrameInfo) -> bool:
     """Does a dark or flat say it is a master, not a single frame? MASTER on
     its IMAGETYP card, "master" in its file or folder name, NCOMBINE above 1,
-    or floating-point pixels (capture programs save integers)."""
+    or floating-point pixels (capture programs save integers). A DWARF's
+    CALI_FRAME darks are masters too, each of its own exposure and
+    temperature. Its flats are averages as well, but taken as frames: the
+    0 s dark beside them still has to come off (raw_sets)."""
     if info.path.lower().endswith(RAW_EXTS):
         return False
+    if info.dwarf:
+        return info.dwarf == "dark"
     if "MASTER" in info.imagetyp.upper() or info.ncombine > 1 or info.bitpix < 0:
         return True
     names = (os.path.basename(info.path), os.path.basename(os.path.dirname(info.path)))
@@ -1358,21 +1533,16 @@ def is_master(info: FrameInfo) -> bool:
 
 
 def route_file(info: FrameInfo, as_master: bool = False) -> str:
-    """Where an added file goes: "light", or "dark" / "flat" (to the masters);
-    else why it is left out: "dark-frames" / "flat-frames" (single frames,
-    not masters), "bias" or "darkflat". as_master (Add Masters): the file was
-    given as a master, so a dark or flat needs no proof of it, and one that
-    says neither gives "unknown" for the window to ask about."""
+    """Where an added file goes: "light", "dark" / "flat" (a master), or
+    "dark-frames" / "flat-frames" (single frames to make one from). as_master
+    (Add Masters): the file was given as a dark or flat, and one that says
+    neither gives "unknown" for the window to ask about."""
     kind = frame_kind(info)
     if as_master:
-        if kind in ("dark", "flat", "bias", "darkflat"):
-            return kind
-        return "unknown"
+        return kind if kind in ("dark", "flat") else "unknown"
     if kind in ("", "light"):
         return "light"
-    if kind in ("dark", "flat"):
-        return kind if is_master(info) else f"{kind}-frames"
-    return kind
+    return kind if is_master(info) else f"{kind}-frames"
 
 
 # The target a frame belongs to, read as the Stacking Suite reads it: OBJECT
@@ -1410,6 +1580,10 @@ def group_frames(infos: list) -> list:
         key = (target_key(f), f.filter.upper(), round(f.exposure, 3), f.width, f.height,
                f.binning, f.bayer)
         groups.setdefault(key, FrameGroup(key)).frames.append(f)
+    for g in groups.values():
+        temp = _median_temp(g.frames)
+        for f in g.frames:
+            f.group_temp = temp
     return sorted(groups.values(), key=lambda g: g.key)
 
 
@@ -1734,8 +1908,26 @@ def _seed_detection() -> None:
         (ctypes.cdll.ucrtbase if os.name == "nt" else ctypes.CDLL(None)).srand(1)
 
 
+def points_to_match(x, y, width, shape, limit):
+    """(N, 3) float32 x, y, width: the matcher's pick from a flux-sorted star
+    list, at most 25 per cell of a 4 x 4 grid and `limit` in all."""
+    from setiastro.saspro import star_alignment as sa
+    x, y = np.asarray(x, np.float32), np.asarray(y, np.float32)
+    pts = sa._grid_balance_uniform(x, y, int(shape[0]), int(shape[1]), (4, 4), 25, limit)
+    if len(pts) == 0:
+        return np.empty((0, 3), np.float32)
+
+    def key(a, b):                              # the pick keeps x and y only; find its widths again
+        return (np.ascontiguousarray(a).view(np.uint32).astype(np.uint64) << np.uint64(32)
+                | np.ascontiguousarray(b).view(np.uint32))
+    k = key(x, y)
+    order = np.argsort(k)
+    at = order[np.searchsorted(k[order], key(pts[:, 0], pts[:, 1]))]
+    return np.column_stack([pts, np.asarray(width, np.float32)[at]])
+
+
 def _detect(gray_ds, sigma, cfg):
-    """Stars on the solve grid: (points to match, stars found).
+    """Stars on the solve grid: (points to match with their widths, stars found).
 
     star_alignment._detect_stars_uniform's SEP path, which keeps only its
     points: at most 25 per cell of a 4 x 4 grid (and limit_stars in all), so
@@ -1743,7 +1935,6 @@ def _detect(gray_ds, sigma, cfg):
     count is every source that passed the star filters, before that cap. SEP
     always, never the GPU detector, so every frame of a run is counted alike."""
     import sep
-    from setiastro.saspro import star_alignment as sa
     img32 = np.asarray(gray_ds, np.float32, order="C")
     H, W = img32.shape[:2]
     minarea = int(cfg["minarea"])
@@ -1759,7 +1950,7 @@ def _detect(gray_ds, sigma, cfg):
     objs = sep.extract(img32 - bkg.back(), thresh, minarea=minarea, mask=mask,
                        segmentation_map=False)
     if objs is None or len(objs) == 0:
-        return np.empty((0, 2), np.float32), 0
+        return np.empty((0, 3), np.float32), 0
     a2 = objs["a"].astype(np.float32)
     b2 = objs["b"].astype(np.float32)
     fwhm_approx = 2.0 * np.sqrt(2.0 * np.log(2.0)) * a2
@@ -1775,12 +1966,10 @@ def _detect(gray_ds, sigma, cfg):
         valid = npix >= max(2, minarea // 2)
     objs = objs[valid]
     if len(objs) == 0:
-        return np.empty((0, 2), np.float32), stars
-    order = np.argsort(objs["flux"])[::-1]
-    pts = sa._grid_balance_uniform(objs["x"][order].astype(np.float32),
-                                   objs["y"][order].astype(np.float32),
-                                   H, W, (4, 4), 25, cfg["limit_stars"])
-    return pts, stars
+        return np.empty((0, 3), np.float32), stars
+    objs = objs[np.argsort(objs["flux"])[::-1]]
+    return points_to_match(objs["x"], objs["y"], np.sqrt(objs["a"] * objs["b"]), (H, W),
+                           cfg["limit_stars"]), stars
 
 
 def _similarity_once(src_pts, ref_pts, cfg, last):
@@ -1815,16 +2004,52 @@ def _similarity_once(src_pts, ref_pts, cfg, last):
     return np.asarray(A, np.float64).reshape(2, 3)
 
 
-def solve_points(src_pts, ref_pts, shape, cfg):
-    """Similarity taking one star list to another, on the solve grid.
+def _hot_pixels(src, ref):
+    """(mask over src, mask over ref) of the points that are hot pixels, or None.
 
-    star_alignment._solve_with_meridian_check on point lists: a result near a
-    quarter turn is solved again on the list turned by exactly that (the
-    points np.rot90 would give), so only a small residual is left to fit.
-    Returns (T_2x3, {"inliers", "rms" (solve-grid px)}) or (None, reason)."""
+    Without a dark they pass for stars, and since they sit on the same pixels
+    in every frame they agree perfectly that nothing moved: a frame with more
+    of them than stars was stacked where it lay. They are the points found at
+    the same place in both frames, when those are sharper than the frame's
+    other points. On frames that really did not move the still points are the
+    stars, as wide as any other, and nothing is taken out."""
+    from scipy.spatial import cKDTree
+    if src.shape[1] < 3 or min(len(src), len(ref)) < STILL_MIN:
+        return None
+    d, j = cKDTree(ref[:, :2]).query(src[:, :2])
+    _, i = cKDTree(src[:, :2]).query(ref[:, :2])
+    still = (d <= STILL_PX) & (i[j] == np.arange(len(src)))
+    if int(still.sum()) < STILL_MIN or still.all():
+        return None
+    if not np.median(src[still, 2]) < STILL_WIDTH * np.median(src[~still, 2]):
+        return None
+    there = np.zeros(len(ref), bool)
+    there[j[still]] = True
+    return still, there
+
+
+def solve_points(src_pts, ref_pts, shape, cfg):
+    """Similarity taking one star list (x, y, width) to another, on the solve grid.
+
+    Hot pixels are left out when the other points match without them and did
+    move. Returns (T_2x3, {"inliers", "rms" (solve-grid px), "hot" (points
+    left out)}) or (None, reason)."""
+    src, ref = np.asarray(src_pts, np.float32), np.asarray(ref_pts, np.float32)
+    hot = _hot_pixels(src, ref)
+    if hot is not None:
+        p = src[~hot[0], :2]
+        T, info = _solve_lists(p, ref[~hot[1], :2], shape, cfg)
+        if T is not None and np.median(np.hypot(*(p @ T[:, :2].T + T[:, 2] - p).T)) > STILL_PX:
+            return T, {**info, "hot": int(hot[0].sum())}
+    return _solve_lists(src[:, :2], ref[:, :2], shape, cfg)
+
+
+def _solve_lists(src_pts, ref_pts, shape, cfg):
+    """star_alignment._solve_with_meridian_check on point lists: a result near
+    a quarter turn is solved again on the list turned by exactly that (the
+    points np.rot90 would give), so only a small residual is left to fit."""
     from setiastro.saspro import star_alignment as sa
     last = {"why": "no stars found", "inliers": 0, "rms": float("nan")}
-    src_pts = np.asarray(src_pts, np.float32)
     H, W = int(shape[0]), int(shape[1])
     T = _similarity_once(src_pts, ref_pts, cfg, last)
     if T is None:
@@ -1886,7 +2111,8 @@ def solve_delta(gray_ds, ref_ds, ref_wh, cfg, ref_key=None):
     if T_full is None:
         return None, bad
     return T_full, {"inliers": info["inliers"], "rms": info["rms"] * ds,
-                    "angle": rotation_deg(T_full), "stars": int(stars or 0)}
+                    "angle": rotation_deg(T_full), "stars": int(stars or 0),
+                    "hot": info.get("hot", 0)}
 
 
 def channel_sky(img: np.ndarray) -> np.ndarray:
@@ -2212,7 +2438,7 @@ def _frame_job(task) -> tuple:
             return "skip", path, "colour channels differ from the reference"
         sky = channel_sky(img)
         angle = 0.0
-        inliers, rms = 0, 0.0
+        inliers, rms, hot = 0, 0.0, 0
         if is_ref:
             T = np.array([[1.0, 0, 0], [0, 1.0, 0]])
             stars = _G["ref_stars"]
@@ -2223,6 +2449,7 @@ def _frame_job(task) -> tuple:
             if T is None:
                 return "skip", path, info
             angle, inliers, rms, stars = info["angle"], info["inliers"], info["rms"], info["stars"]
+            hot = info["hot"]
         if _G["stop"].is_set():
             return "stop", path, None
         q = frame_code(stars, _G["weighted"])
@@ -2242,7 +2469,8 @@ def _frame_job(task) -> tuple:
             with _G["locks"][b]:
                 accumulate(A, src, inv, off, q, y0, y1)
         return "ok", path, {"angle": angle, "inliers": inliers, "rms": rms,
-                            "offset": float(off.mean()), "stars": int(stars), "weight": float(wt)}
+                            "offset": float(off.mean()), "stars": int(stars), "weight": float(wt),
+                            "hot": hot}
     except Exception as e:
         return "skip", path, f"{type(e).__name__}: {e}"
 
@@ -2261,7 +2489,7 @@ class StackResult:
     rms: float
     seconds: float
     coverage_max: int
-    frames: list = field(default_factory=list)   # (path, {"angle", "inliers", "rms", "offset", "stars", "weight"})
+    frames: list = field(default_factory=list)   # (path, {"angle", "inliers", "rms", "offset", "stars", "weight", "hot"})
     engine: str = "CPU"
     weighted: bool = True                         # by star count; False: every frame the same
     ref: str = ""                                 # the frame the stack is aligned to
@@ -2352,6 +2580,11 @@ def make_result(image, ref_hdr, nch, oks, skipped, paths, cov, t0, say, engine="
         line = weights_line(oks, weighted, ref_stars)
         if line:
             say(line)
+    hot = [d["hot"] for _, d in oks if d.get("hot")]
+    if hot:
+        say(f"Hot pixels: about {int(np.median(hot))} points stayed on the same pixels while the stars "
+            f"moved, in {len(hot)} frames. They were left out of the alignment."
+            + ("" if masters and masters.dark else " A dark takes them out of the frames as well."))
     if flipped and flipped < used:
         say("Both pier sides are in this stack. They are aligned by position, rotation and "
             "scale only, so stars can look slightly soft, most near the corners.")
@@ -2502,7 +2735,7 @@ def stack_groups(groups, *, ref_path=None, darks=(), flats=(), chosen=None, work
             if masters:
                 ensure_made(masters, darks + flats, say,
                             progress=lambda d, t, m, p=prefix: step(d, t, p + m),
-                            stopped=stopped)
+                            stopped=stopped, darks=darks)
 
             def _stack(ref_path):
                 return stack_frames([f.path for f in g.frames], ref_path=ref_path,

@@ -5,6 +5,7 @@ import sys
 import traceback
 from pathlib import Path
 
+from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.ops.scripts import get_scripts_dir  # your existing helper
 
 from PyQt6.QtCore import Qt, QRect, QSize, QRegularExpression, QCoreApplication
@@ -728,6 +729,7 @@ class ScriptEditorDock(QDockWidget):
         row2.addWidget(self.btn_reload)
         row2.addSpacing(12)
         row2.addWidget(self.btn_cmd_help)
+        row2.addWidget(make_help_button("scripting", self))
         row2.addStretch(1)
 
         barwrap.addLayout(row1)

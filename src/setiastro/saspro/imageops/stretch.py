@@ -283,6 +283,19 @@ def _compute_blackpoint_sigma_per_channel(img: np.ndarray, sigma: float) -> np.n
     """
     return _blackpoint_and_median_per_channel(img, sigma)[0]
 
+def hdr_end_slope(amount: float) -> float:
+    """Slope of the highlight-compression curve at white, for amount 0..1.
+
+    1 + 4a up to a = 0.5, then 4 - 1/(4a - 1), which carries on from 3 at the
+    same rate and eases to 3.67 at a = 1. The curve is t + (m1 - 1)(t^3 - t^2),
+    its flattest point has slope 1 - (m1 - 1)/3: at 4 it is flat, and above 4
+    a brighter pixel comes out darker than its neighbour, which drew dark rings
+    into bright cores. (1 + 4a used to run to 5.)
+    """
+    a = float(np.clip(amount, 0.0, 1.0))
+    return 1.0 + 4.0 * a if a <= 0.5 else 4.0 - 1.0 / (4.0 * a - 1.0)
+
+
 def hdr_compress_highlights(x: np.ndarray, amount: float, knee: float = 0.75) -> np.ndarray:
     """
     Smooth soft-knee highlight compression with C1 continuity at the knee.
@@ -310,11 +323,9 @@ def hdr_compress_highlights(x: np.ndarray, amount: float, knee: float = 0.75) ->
     t = (y[hi] - k) / (1.0 - k)
     t = np.clip(t, 0.0, 1.0)
 
-    # End slope at t=1:
-    # a=0 -> m1=1 (identity)
-    # a=1 -> m1=5 (stronger compression but still stable; avoid too-large slopes)
-    m1 = 1.0 + 4.0 * a
-    m1 = float(np.clip(m1, 1.0, 5.0))
+    # End slope at t=1: 1 (identity) at a=0, and never 4 or more, so the
+    # curve always rises
+    m1 = hdr_end_slope(a)
 
     # Cubic Hermite: p0=0, p1=1, m0=1 (match slope at knee), m1=m1 (>1 compresses)
     t2 = t * t
@@ -336,36 +347,7 @@ def hdr_compress_highlights_L(L: np.ndarray, amount: float, knee: float = 0.75) 
     """
     Same as hdr_compress_highlights(), but for luminance arrays.
     """
-    a = float(np.clip(amount, 0.0, 1.0))
-    if a <= 0.0:
-        return L.astype(np.float32, copy=False)
-
-    k = float(np.clip(knee, 0.0, 0.99))
-    y = L.astype(np.float32, copy=False)
-
-    hi = y > k
-    if not np.any(hi):
-        return np.clip(y, 0.0, 1.0).astype(np.float32, copy=False)
-
-    t = (y[hi] - k) / (1.0 - k)
-    t = np.clip(t, 0.0, 1.0)
-
-    m1 = 1.0 + 4.0 * a
-    m1 = float(np.clip(m1, 1.0, 5.0))
-
-    t2 = t * t
-    t3 = t2 * t
-
-    h10 = (t3 - 2.0 * t2 + t)
-    h01 = (-2.0 * t3 + 3.0 * t2)
-    h11 = (t3 - t2)
-
-    f = h10 * 1.0 + h01 * 1.0 + h11 * m1
-
-    y2 = y.copy()
-    y2[hi] = k + (1.0 - k) * np.clip(f, 0.0, 1.0)
-
-    return np.clip(y2, 0.0, 1.0).astype(np.float32, copy=False)
+    return hdr_compress_highlights(L, amount, knee=knee)
 
 
 def _resolve_rgb_weights_for_luma(method: str, w) -> np.ndarray:
@@ -776,6 +758,7 @@ def stretch_color_image(image: np.ndarray,
             apply_curves=apply_curves,
             curves_boost=curves_boost,
             blackpoint_sigma=blackpoint_sigma,
+            no_black_clip=no_black_clip,
             hdr_compress=hdr_compress,
             hdr_amount=hdr_amount,
             hdr_knee=hdr_knee,
@@ -860,7 +843,9 @@ def stretch_color_image(image: np.ndarray,
         # Luminance from ORIGINAL linear rgb
         L = compute_luminance(img, method=resolved_method, weights=w, noise_sigma=ns)
 
-        # Stretch luminance only
+        # Stretch luminance only. The curves boost happens here, on L, before
+        # the highlight compression, like in the linked stretch. (It used to
+        # run a second time on the recombined RGB.)
         Ls = stretch_mono_image(
             L,
             target_median,
@@ -887,9 +872,6 @@ def stretch_color_image(image: np.ndarray,
             rw,         # same weights used to compute L
             mode="scale_if_needed",
         )
-
-        if apply_curves:
-            luma_out = apply_curves_adjustment(luma_out, float(target_median), float(curves_boost))
 
         if high_range:
             luma_out = _high_range_rescale_and_softclip(

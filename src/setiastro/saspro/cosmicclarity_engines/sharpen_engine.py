@@ -8,7 +8,7 @@ import os
 import numpy as np
 from setiastro.saspro.resources import get_resources
 from setiastro.saspro.runtime_torch import _user_runtime_dir, _venv_paths, _check_cuda_in_venv
-from setiastro.saspro.cosmicclarity_engines._fastops import channel_medians, fill_batch, seam_safe_overlap
+from setiastro.saspro.cosmicclarity_engines._fastops import channel_medians, fill_batch, for_rows, seam_safe_overlap
 from setiastro.saspro.cosmicclarity_engines._stretch_guard import stretch_median, sample as _sample, keeps_nodata
 from setiastro.saspro.cosmicclarity_engines._gpu_thread import gpu_thread_entry
 from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np, mps_is_usable
@@ -234,32 +234,49 @@ def blend_images(before: np.ndarray, after: np.ndarray, amount: float) -> np.nda
 
 # ---------------- Stretch / unstretch ----------------
 
-def stretch_image_unlinked_rgb(image_rgb: np.ndarray, target_median: float = 0.25):
+def stretch_image_unlinked_rgb(image_rgb: np.ndarray, target_median: float = 0.25, given=None):
     """
+    given: (orig_min, orig_meds, used_meds) of the frame image_rgb was cut from, used instead of its own.
     Returns (stretched, orig_min, orig_meds, used_meds). used_meds are the
     medians each channel was stretched by: the true median, or a higher one
     where stretch_median bounded the stretch (a full-disc image, which the
     plain stretch would drive against 1.0).
     """
     x = image_rgb.astype(np.float32, copy=True)
-    orig_min = float(np.min(x))
-    x -= orig_min
-    orig_meds = [float(m) for m in channel_medians(x[..., :3])]
-    used_meds = list(orig_meds)
-    for c in range(3):
-        m = orig_meds[c]
-        if m != 0:
-            m = used_meds[c] = stretch_median(x[..., c], m, target_median)
-            x[..., c] = ((m - 1) * target_median * x[..., c]) / (
-                m * (target_median + x[..., c] - 1) - target_median * x[..., c]
-            )
-    x = np.clip(x, 0, 1)
+    if given is not None:
+        orig_min, orig_meds, used_meds = float(given[0]), list(given[1]), list(given[2])
+        x -= orig_min
+    else:
+        orig_min = float(np.min(x))
+        x -= orig_min
+        orig_meds = [float(m) for m in channel_medians(x[..., :3])]
+        used_meds = list(orig_meds)
+        for c in range(3):
+            m = orig_meds[c]
+            if m != 0:
+                used_meds[c] = stretch_median(x[..., c], m, target_median)
+
+    def _band(s):                       # per pixel, in place: no full-frame temporaries
+        xb = x[s]
+        for c in range(3):
+            m = used_meds[c]
+            if orig_meds[c] != 0:
+                v = xb[..., c]
+                xb[..., c] = ((m - 1) * target_median * v) / (
+                    m * (target_median + v - 1) - target_median * v
+                )
+        np.clip(xb, 0, 1, out=xb)
+
+    for_rows(_band, x.shape[0])
     return x, orig_min, orig_meds, used_meds
 
 
 def unstretch_image_unlinked_rgb(image_rgb: np.ndarray, orig_meds, orig_min: float, was_mono: bool,
-                                 used_meds=None, target_median: float = 0.25, exact: bool = True):
+                                 used_meds=None, target_median: float = 0.25, exact: bool = True,
+                                 inplace: bool = False):
     """
+    inplace: write the result over image_rgb (float32) instead of a copy.
+
     The exact inverse of stretch_image_unlinked_rgb: each channel goes back
     through the curve it was stretched by (used_meds -> target_median).
 
@@ -276,25 +293,31 @@ def unstretch_image_unlinked_rgb(image_rgb: np.ndarray, orig_meds, orig_min: flo
     came out 50 % brighter, or 80 % darker after aberration correction:
     measured 2026-11-30).
     """
-    x = image_rgb.astype(np.float32, copy=True)
+    x = image_rgb.astype(np.float32, copy=not inplace)
     # Read before each channel is rewritten; the channels are independent.
     meds_now = None if exact else channel_medians(x[..., :3])
     t = float(target_median)
-    for c in range(3):
-        m0 = float(orig_meds[c])
-        mu = m0 if used_meds is None else float(used_meds[c])
-        if mu > m0 or (exact and mu != 0):
-            x[..., c] = ((t - 1) * mu * x[..., c]) / (
-                t * (mu + x[..., c] - 1) - mu * x[..., c]
-            )
-        elif not exact:
-            m_now = float(meds_now[c])
-            if m_now != 0 and m0 != 0:
-                x[..., c] = ((m_now - 1) * m0 * x[..., c]) / (
-                    m_now * (m0 + x[..., c] - 1) - m0 * x[..., c]
+
+    def _band(s):                       # per pixel, in place: no full-frame temporaries
+        xb = x[s]
+        for c in range(3):
+            v = xb[..., c]
+            m0 = float(orig_meds[c])
+            mu = m0 if used_meds is None else float(used_meds[c])
+            if mu > m0 or (exact and mu != 0):
+                xb[..., c] = ((t - 1) * mu * v) / (
+                    t * (mu + v - 1) - mu * v
                 )
-    x += float(orig_min)
-    x = np.clip(x, 0, 1)
+            elif not exact:
+                m_now = float(meds_now[c])
+                if m_now != 0 and m0 != 0:
+                    xb[..., c] = ((m_now - 1) * m0 * v) / (
+                        m_now * (m0 + v - 1) - m0 * v
+                    )
+        xb += float(orig_min)
+        np.clip(xb, 0, 1, out=xb)
+
+    for_rows(_band, x.shape[0])
     if was_mono:
         x = np.mean(x, axis=2, keepdims=True)
     return x

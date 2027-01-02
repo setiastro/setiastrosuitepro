@@ -64,7 +64,26 @@ Load&nbsp;NB&nbsp;+ matching&nbsp;continuum &rarr; <b>Execute</b> &rarr; calibra
   <li><b>Starless rows</b> take images whose stars were removed in SASpro. StarNet, Dark Star, SyQon (Starless and Studio) and RC-Astro StarXTerminator all mark the image when they remove its stars (see <i>How starless images are recognised</i>, below).</li>
   <li><b>The file name</b> is read only when the metadata has no filter keyword at all; the status line marks those slots <i>(by name)</i>. A keyword that names something else (L, UV/IR) is an answer too: that image is not placed by its name.</li>
   <li>Only one image per slot and one image size: two Ha images, or frames of different sizes, are left for you to load. Slots you filled yourself are never replaced.</li>
+  <li><b>Stars-only images</b> are left out, and the status line names them.</li>
 </ul>
+<h3>Which image goes where</h3>
+<table>
+  <tr><th>Row</th><th>What to load</th></tr>
+  <tr><td><b>Main row</b></td><td>Your normal image with its stars in it, from before any star removal. The calibration is measured on those stars.</td></tr>
+  <tr><td><b>+starless</b></td><td>That same image with its stars removed, still linear. Optional: leave it empty if you don't want a starless result, or let SASpro make it (below).</td></tr>
+  <tr><td><b>Nowhere</b></td><td>The <b>stars-only</b> image a star remover also gives you (Dark Star and StarNet name it <code>..._stars</code>).</td></tr>
+</table>
+<div class="warn"><b>Stars-only images are never used in continuum subtraction.</b> They have no sky and no nebula, so there is nothing to subtract from and nothing to calibrate against. SASpro checks for them when you load an image and again on <b>Execute</b>, and stops with a message. It looks at the pixels (next to nothing between the stars) as well as the name, so a renamed one is usually caught too. If it is ever wrong about an image, choose <b>Use It Anyway</b>.</div>
+<h3>Making the starless images here</h3>
+<p><b>Make Starless Images</b> runs Dark Star on every loaded star-filled image that has no starless one yet, and puts the results in the <b>+starless</b> rows.</p>
+<ul>
+  <li>It uses the <b>Cosmic Clarity 5</b> (AI5) models when you have them, and the free <b>AI4</b> ones otherwise. If AI5 fails partway, AI4 finishes the job.</li>
+  <li>Each channel is done by itself, NB image and Continuum image alike, and stays on the linear scale it came in. That is what the shared calibration needs.</li>
+  <li>HaO3, S2O3 and OSC images are split into their channels for this. Images that will not be used are skipped.</li>
+  <li>Galaxies are protected when <b>Protect catalogued galaxies</b> is on in Dark Star's own window and one of the loaded images is plate-solved.</li>
+  <li>The images you loaded are not changed and no new windows open. While it runs the button reads <b>Stop Dark Star</b>.</li>
+</ul>
+<p>If a starless image you loaded does not match its starry one (made from a stretched copy, for example), <b>Execute</b> says which, and <b>Make New Ones with Dark Star</b> replaces it and then runs.</p>
 
 <h3>How starless images are recognised</h3>
 <p>Every star removal SASpro runs on a whole image (StarNet, Dark Star, SyQon, SyQon Studio's star model, RC-Astro StarXTerminator) records it on the image:</p>

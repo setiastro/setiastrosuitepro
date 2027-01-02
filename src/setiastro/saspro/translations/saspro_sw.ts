@@ -5451,6 +5451,14 @@ Funga baadhi ya picha kisha ujaribu tena.</translation>
       <source>Make the zip and the .sri file that let other people install and update your script</source>
       <translation>Unda zip na faili la .sri zinazowawezesha watu wengine kusakinisha na kusasisha hati yako</translation>
     </message>
+    <message>
+      <source>Planetary Ephemeris and Maps...</source>
+      <translation>Planetary Ephemeris and Maps...</translation>
+    </message>
+    <message>
+      <source>Central meridians and events of the planets; derotate, map and measure planet images</source>
+      <translation>Meridiani za kati na matukio ya sayari; fanya derotation, unda ramani na upime picha za sayari</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -13576,6 +13584,156 @@ Chochote kinachobaki angavu baada ya hili ni line emission, si continuum.</trans
     <message>
       <source>Mouse wheel: zoom. Drag: pan.</source>
       <translation>Gurudumu la kipanya: kuza. Vuta: sogeza.</translation>
+    </message>
+    <message>
+      <source>Load open images into the empty slots their metadata points at: the filter keyword says Ha, SII, OIII, R, G or B (a colour image goes to OSC, a dual-band one to HaO3/S2O3); the file name is read only when there is no filter keyword. Images whose stars were removed in SASpro (StarNet, Dark Star, SyQon, StarXTerminator) go into the starless rows. Only one image per slot and one image size; anything ambiguous is left for you. Stars-only images are left out.</source>
+      <translation>Pakia picha zilizofunguliwa kwenye nafasi tupu ambazo metadata yao inaelekeza: neno kuu la kichujio linasema Ha, SII, OIII, R, G au B (picha ya rangi huenda kwa OSC, ya bendi mbili huenda kwa HaO3/S2O3); jina la faili husomwa tu wakati hakuna neno kuu la kichujio. Picha ambazo nyota zake ziliondolewa ndani ya SASpro (StarNet, Dark Star, SyQon, StarXTerminator) huenda kwenye safu za picha zisizo na nyota. Picha moja tu kwa kila nafasi na ukubwa mmoja wa picha; chochote chenye utata kinaachwa kwako. Picha za nyota pekee huachwa nje.</translation>
+    </message>
+    <message>
+      <source>Make Starless Images</source>
+      <translation>Tengeneza Picha Zisizo na Nyota</translation>
+    </message>
+    <message>
+      <source>Runs Dark Star on every loaded star-filled image that has no starless one yet, and puts the results in the +starless rows, on the same linear scale. It uses the Cosmic Clarity 5 models when they are installed, else the free AI4 ones. The images you loaded are not changed, and no new windows open.</source>
+      <translation>Huendesha Dark Star kwenye kila picha yenye nyota iliyopakiwa ambayo bado haina toleo lisilo na nyota, na kuweka matokeo kwenye safu za +isiyo na nyota, kwa kipimo kilekile cha linear. Hutumia modeli za Cosmic Clarity 5 zikiwa zimesakinishwa, vinginevyo zile za bure za AI4. Picha ulizopakia hazibadilishwi, na hakuna madirisha mapya yanayofunguka.</translation>
+    </message>
+    <message>
+      <source>This image</source>
+      <translation>Picha hii</translation>
+    </message>
+    <message>
+      <source>Pick the right image from disk.</source>
+      <translation>Chagua picha sahihi kutoka kwenye diski.</translation>
+    </message>
+    <message>
+      <source>Pick Another Open Image</source>
+      <translation>Chagua Picha Nyingine Iliyofunguliwa</translation>
+    </message>
+    <message>
+      <source>Choose the right one from the images open in SASpro.</source>
+      <translation>Chagua iliyo sahihi kati ya picha zilizofunguliwa katika SASpro.</translation>
+    </message>
+    <message>
+      <source>Use It Anyway</source>
+      <translation>Itumie Hata Hivyo</translation>
+    </message>
+    <message>
+      <source>Only if this is not a stars-only image.</source>
+      <translation>Ikiwa tu hii si picha ya nyota pekee.</translation>
+    </message>
+    <message>
+      <source>That Is a Stars-Only Image</source>
+      <translation>Hiyo ni Picha ya Nyota Pekee</translation>
+    </message>
+    <message>
+      <source>{0} looks like a stars-only image: just the stars, with no sky or nebula behind them.</source>
+      <translation>{0} inaonekana kuwa picha ya nyota pekee: nyota tu, bila anga wala nebula nyuma yake.</translation>
+    </message>
+    <message>
+      <source>Don't Load It</source>
+      <translation>Usiipakie</translation>
+    </message>
+    <message>
+      <source>Stars-only images are never used here. Load these instead:
+• Main row: your normal image with its stars in it, from before any star removal.
+• +starless row: that same image with its stars removed. If you don't have one, leave it empty and click Make Starless Images.</source>
+      <translation>Picha za nyota pekee hazitumiki hapa kamwe. Badala yake pakia hizi:
+• Safu kuu: picha yako ya kawaida ikiwa na nyota zake, ya kabla ya uondoaji wowote wa nyota.
+• Safu ya +isiyo na nyota: picha hiyohiyo ikiwa nyota zimeondolewa. Kama huna, iache tupu na ubofye "Tengeneza Picha Zisizo na Nyota".</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>Stars-Only Images Loaded</source>
+      <translation>Picha za Nyota Pekee Zimepakiwa</translation>
+    </message>
+    <message>
+      <source>These look like stars-only images: just the stars, with no sky or nebula behind them.</source>
+      <translation>Hizi zinaonekana kuwa picha za nyota pekee: nyota tu, bila anga wala nebula nyuma yake.</translation>
+    </message>
+    <message>
+      <source>Take Them Out</source>
+      <translation>Ziondoe</translation>
+    </message>
+    <message>
+      <source>Empties those rows so you can load the right images. Nothing runs yet.</source>
+      <translation>Huacha safu hizo tupu ili uweze kupakia picha sahihi. Hakuna kinachoendeshwa bado.</translation>
+    </message>
+    <message>
+      <source>Use Them Anyway</source>
+      <translation>Zitumie Hata Hivyo</translation>
+    </message>
+    <message>
+      <source>Only if they are not stars-only images.</source>
+      <translation>Ikiwa tu si picha za nyota pekee.</translation>
+    </message>
+    <message>
+      <source>Stars-only images taken out. Load your normal images, stars and all, in: {0}.</source>
+      <translation>Picha za nyota pekee zimeondolewa. Pakia picha zako za kawaida, zikiwa na nyota zake, katika: {0}.</translation>
+    </message>
+    <message>
+      <source>Stopping Dark Star…</source>
+      <translation>Inasimamisha Dark Star…</translation>
+    </message>
+    <message>
+      <source>Every loaded image already has a starless one.</source>
+      <translation>Kila picha iliyopakiwa tayari ina toleo lisilo na nyota.</translation>
+    </message>
+    <message>
+      <source>Load your normal star-filled images first. Dark Star makes the starless ones from them.</source>
+      <translation>Pakia kwanza picha zako za kawaida zenye nyota. Dark Star hutengeneza zisizo na nyota kutokana nazo.</translation>
+    </message>
+    <message>
+      <source>Stop Dark Star</source>
+      <translation>Simamisha Dark Star</translation>
+    </message>
+    <message>
+      <source>Dark Star ({0}) is removing the stars from {1} (image {2} of {3}): {4}%</source>
+      <translation>Dark Star ({0}) inaondoa nyota kwenye {1} (picha {2} kati ya {3}): {4}%</translation>
+    </message>
+    <message>
+      <source>{0}, stars removed by Dark Star</source>
+      <translation>{0}, nyota zimeondolewa na Dark Star</translation>
+    </message>
+    <message>
+      <source>Dark Star stopped. The starless images it had finished are loaded.</source>
+      <translation>Dark Star imesimamishwa. Picha zisizo na nyota zilizokuwa zimekamilika zimepakiwa.</translation>
+    </message>
+    <message>
+      <source>Dark Star failed: {0}</source>
+      <translation>Dark Star imeshindwa: {0}</translation>
+    </message>
+    <message>
+      <source>Dark Star Error</source>
+      <translation>Hitilafu ya Dark Star</translation>
+    </message>
+    <message>
+      <source>Dark Star failed:
+{0}</source>
+      <translation>Dark Star imeshindwa:
+{0}</translation>
+    </message>
+    <message>
+      <source>Starless images are in the +starless rows.</source>
+      <translation>Picha zisizo na nyota ziko kwenye safu za +isiyo na nyota.</translation>
+    </message>
+    <message>
+      <source>Left out, stars-only images are not used here: {0}.</source>
+      <translation>Zimeachwa nje, picha za nyota pekee hazitumiki hapa: {0}.</translation>
+    </message>
+    <message>
+      <source>As they are, those starless results would come out black or wrong. Dark Star can make matching ones from the star-filled images you loaded.</source>
+      <translation>Zikiwa kama zilivyo, matokeo hayo yasiyo na nyota yangetoka meusi au yasiyo sahihi. Dark Star inaweza kutengeneza zinazolingana kutokana na picha zenye nyota ulizopakia.</translation>
+    </message>
+    <message>
+      <source>Make New Ones with Dark Star</source>
+      <translation>Tengeneza Mpya kwa Dark Star</translation>
+    </message>
+    <message>
+      <source>Replaces those starless images here, then runs. Your open images are not changed.</source>
+      <translation>Hubadilisha picha hizo zisizo na nyota hapa, kisha huendesha. Picha zako zilizofunguliwa hazibadilishwi.</translation>
     </message>
   </context>
   <context>
@@ -27728,6 +27886,20 @@ tupu linalozunguka mosaic hubaki tupu, na header hupata mstari wa HISTORY.
 Stacking husoma faili kama ilivyo kila mara.
 Ondoa alama ili kufungua pixel za faili bila kubadilishwa.</translation>
     </message>
+    <message>
+      <source>Keep only the last undo step in RAM</source>
+      <translation>Weka hatua ya mwisho tu ya kutendua kwenye RAM</translation>
+    </message>
+    <message>
+      <source>For very large images. Normally up to 5 GB of undo history stays in RAM.
+When this is on, only the last step does; older steps are read from the
+undo / history swap folder, so undoing several steps in a row is slower.
+No undo step is lost. Takes effect at once.</source>
+      <translation>Kwa picha kubwa sana. Kwa kawaida hadi GB 5 za historia ya kutendua hubaki kwenye RAM.
+Hii ikiwashwa, hatua ya mwisho tu ndiyo hubaki; hatua za zamani husomwa kutoka
+folda ya swap ya kutendua / historia, hivyo kutendua hatua kadhaa mfululizo ni polepole zaidi.
+Hakuna hatua ya kutendua inayopotea. Huanza kutumika mara moja.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -38802,6 +38974,30 @@ Kila fremu + master: pia hupima nyekundu na bluu dhidi ya kijani kwenye kila fre
       <source>colour channels aligned per frame</source>
       <translation>chaneli za rangi zimepangwa kwa kila fremu</translation>
     </message>
+    <message>
+      <source>Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.
+
+Smaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.
+
+Has no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.</source>
+      <translation>Hali ya Sahihi pekee. Uboreshaji wa mizunguko 3 husimama wakati median ya shift kwa kila nyota kati ya mizunguko inaposhuka chini ya thamani hii, ikimaanisha upangiliaji umetulia.
+
+Ndogo = utulivu mkali zaidi, kazi zaidi kwa kila fremu. Kubwa = husimama mapema, usahihi mdogo.
+
+Haina athari katika hali ya Haraka, inayoendesha mzunguko mmoja na kukubali transformation yoyote ambayo astroalign inarudisha.</translation>
+    </message>
+    <message>
+      <source>Reject if still shifting after 3 passes (px):</source>
+      <translation>Kataa ikiwa bado inasogea baada ya mizunguko 3 (px):</translation>
+    </message>
+    <message>
+      <source>Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.
+
+This does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.</source>
+      <translation>Kwa Sahihi (mizunguko 3) pekee. Kila mzunguko husahihisha kilichoachwa na uliotangulia, kwa hiyo katika mzunguko wa mwisho fremu nzuri husogea sehemu ndogo tu ya pixel. Fremu ambayo mzunguko wa mwisho bado unaisogeza zaidi ya thamani hii haikuwahi kutulia kwenye upangiliaji, na huachwa nje ya stack.
+
+Hii haiwekei kikomo umbali au mzunguko kati ya fremu zako: tofauti yoyote ya nafasi au mzunguko kati ya usiku mmoja na mwingine ni sawa. Kuiongeza huruhusu tu fremu zilizopangiliwa vibaya. Chaguo-msingi ni 2. Haitumiki katika hali ya Haraka wala kwa stacks za comet.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -49300,6 +49496,10 @@ Tumia [ na ] kupunguza/kuongeza ukubwa wa brashi.</translation>
       <source>Insert the selected command's first example into the Script Editor at the cursor. Docs pages and commands without examples insert nothing.</source>
       <translation>Ingiza mfano wa kwanza wa amri iliyochaguliwa kwenye Kihariri cha Script mahali kiashiria kilipo. Kurasa za Docs na amri zisizo na mifano haziingizi chochote.</translation>
     </message>
+    <message>
+      <source>Docs · {0}</source>
+      <translation>Nyaraka · {0}</translation>
+    </message>
   </context>
   <context>
     <name>CommandPalette</name>
@@ -51345,6 +51545,26 @@ RGGB / BGGR / GRBG / GBRG: lazimisha mpangilio huo, ili kila pixel ilinganishwe 
       <source>{0}: {1}…</source>
       <translation>{0}: {1}…</translation>
     </message>
+    <message>
+      <source>{0} (block {1} of {2})</source>
+      <translation>{0} (kizuizi {1} kati ya {2})</translation>
+    </message>
+    <message>
+      <source>There is not enough free memory (RAM) for an image of this size.</source>
+      <translation>Hakuna kumbukumbu huru (RAM) ya kutosha kwa picha ya ukubwa huu.</translation>
+    </message>
+    <message>
+      <source>Image: {0} x {1} pixels, {2} megapixels</source>
+      <translation>Picha: pikseli {0} x {1}, megapikseli {2}</translation>
+    </message>
+    <message>
+      <source>Memory free now: {0} GB</source>
+      <translation>Kumbukumbu huru sasa: {0} GB</translation>
+    </message>
+    <message>
+      <source>Close other images and programs, or crop the image or resample it to a smaller size, and run it again.</source>
+      <translation>Funga picha na programu nyingine, au punguza picha au ibadilishe iwe ndogo zaidi, kisha uendeshe tena.</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -53291,6 +53511,10 @@ Inaonyesha muhtasari wa JPEG uliopachikwa wa kamera badala yake (8-bit, usio wa 
     <message>
       <source>Workspace &amp; General</source>
       <translation>Eneo la Kazi &amp; Jumla</translation>
+    </message>
+    <message>
+      <source>Scripting</source>
+      <translation>Uandishi wa Hati</translation>
     </message>
   </context>
   <context>
@@ -58840,6 +59064,22 @@ Idondoshe moja kwa moja kwenye picha kuitumia bila dirisha.</translation>
       <source>Publishing Scripts (.sri Files)</source>
       <translation>Kuchapisha Hati (Faili za .sri)</translation>
     </message>
+    <message>
+      <source>Planetary Ephemeris and Maps</source>
+      <translation>Planetary Ephemeris and Maps</translation>
+    </message>
+    <message>
+      <source>Scripting</source>
+      <translation>Uandishi wa Hati</translation>
+    </message>
+    <message>
+      <source>Script API Reference</source>
+      <translation>Marejeleo ya API ya Hati</translation>
+    </message>
+    <message>
+      <source>Script Cookbook</source>
+      <translation>Mapishi ya Hati</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -60799,6 +61039,10 @@ Mionekano yao ya chanzo hubaki wazi.</translation>
 M = midtones transfer at m = 1 − b,  b = Star brightness</source>
       <translation>1 − (1 − a)(1 − M(s))
 M = mkunjo wa toni za kati kwa m = 1 − b,  b = Mwangaza wa nyota</translation>
+    </message>
+    <message>
+      <source>Full-resolution composite failed.</source>
+      <translation>Mjumuiko wa azimio kamili umeshindwa.</translation>
     </message>
   </context>
   <context>
@@ -65857,6 +66101,32 @@ ikishakamilika.</translation>
     <message>
       <source>Tones: matched with a curve, because the panels are already stretched</source>
       <translation>Toni: zimelinganishwa kwa curve, kwa sababu paneli tayari zimefanyiwa stretch</translation>
+    </message>
+    <message>
+      <source>Skip Plate Solve</source>
+      <translation>Ruka Plate Solve</translation>
+    </message>
+    <message>
+      <source>Keep the finished mosaic with the plate solution it was
+built from, without solving it again (Esc).</source>
+      <translation>Hifadhi mosaiki iliyokamilika pamoja na plate solve iliyotumika
+kuiunda, bila kuitatua tena (Esc).</translation>
+    </message>
+    <message>
+      <source>The mosaic is still being built. Closing this window stops the build.</source>
+      <translation>Mosaiki bado inaundwa. Kufunga dirisha hili kunasimamisha uundaji.</translation>
+    </message>
+    <message>
+      <source>Keep Building</source>
+      <translation>Endelea Kuunda</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>Simamisha na Funga</translation>
+    </message>
+    <message>
+      <source>Nothing is kept from the unfinished mosaic.</source>
+      <translation>Hakuna kinachohifadhiwa kutoka kwenye mosaiki isiyokamilika.</translation>
     </message>
   </context>
   <context>
@@ -73644,6 +73914,38 @@ Masters na fremu zinazodondoshwa kwenye dirisha hili, au kuongezwa pamoja na lig
       <source>Each group needs at least two matching frames (same target, filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
       <translation>Kila kikundi kinahitaji angalau fremu mbili zinazolingana (lengo, kichujio, muda wa mfiduo na ukubwa sawa). Bofya Ongeza Faili… au Ongeza Folda…, au dondosha fremu zaidi kwenye dirisha hili.</translation>
     </message>
+    <message>
+      <source>Master darks and flats, as many as you have: one flat per filter, darks for each exposure. Each group in the list shows the dark and flat it will use, picked by size, then filter (flats) or gain, exposure and temperature (darks). Change any group's choice there.
+
+Single dark and flat frames work too: they are combined into masters in memory (trimmed mean) the first time a stack needs them, and nothing is written to disk. Darks are grouped by exposure, gain and size; flats by filter, size and night.
+
+Masters and frames dropped on this window, or added with the lights, are sorted out by themselves.</source>
+      <translation>Master darks na flats, kadiri ulivyo nazo: flat moja kwa kila kichujio, darks kwa kila mfiduo. Kila kikundi katika orodha kinaonyesha dark na flat kitakachotumia, zilizochaguliwa kwa ukubwa, kisha kichujio (flats) au gain, mfiduo na halijoto (darks). Badilisha chaguo la kikundi chochote hapo.
+
+Fremu moja moja za dark na flat zinafaa pia: zinaunganishwa kuwa masters kwenye kumbukumbu (trimmed mean) mara ya kwanza stack inapozihitaji, na hakuna kinachoandikwa kwenye diski. Darks huwekwa katika makundi kwa mfiduo, gain na ukubwa; flats kwa kichujio, ukubwa na usiku.
+
+Masters na fremu zinazodondoshwa kwenye dirisha hili, au kuongezwa pamoja na lights, hupangwa zenyewe.</translation>
+    </message>
+    <message>
+      <source>Auto picks by size, then gain, exposure and sensor temperature. Pick another master, or None, for this group only.</source>
+      <translation>Otomatiki huchagua kwa ukubwa, kisha gain, mfiduo na halijoto ya kihisi. Chagua master nyingine, au Hakuna, kwa kikundi hiki tu.</translation>
+    </message>
+    <message>
+      <source>{0} dark frames</source>
+      <translation>fremu {0} za dark</translation>
+    </message>
+    <message>
+      <source>⚠ {0:g} °C dark, {1:g} °C frames</source>
+      <translation>⚠ dark ya {0:g} °C, fremu za {1:g} °C</translation>
+    </message>
+    <message>
+      <source>⚠ no dark with it: the corners will come out too bright</source>
+      <translation>⚠ haina dark yake: pembe zitatoka zenye mwanga kupita kiasi</translation>
+    </message>
+    <message>
+      <source>its {0:g} s dark is taken off it first</source>
+      <translation>dark yake ya {0:g} s huondolewa kwanza</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -76018,6 +76320,14 @@ zilingane kwa ukubwa (kwa mfano R, G na B zilizofanyiwa stack kando).</translati
     <message>
       <source>, {0} skipped</source>
       <translation>, {0} zimerukwa</translation>
+    </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.</source>
+      <translation>Tuma stack zilizokamilika pamoja kwa Planetary Ephemeris and Maps, pamoja na nyakati zake za kunasa, ili kuzifanyia derotation hadi wakati mmoja au kuchora ramani moja. Stack ambazo bado ziko wazi hutumwa zilivyo sasa, pamoja na unoaji.</translation>
     </message>
   </context>
   <context>
@@ -96432,6 +96742,28 @@ Iendeshe tena kwa Fungua Hatua, au bofya Weka Alama Imekamilika ili kuiruka, kis
       <source>▶  Run All</source>
       <translation>▶  Endesha Zote</translation>
     </message>
+    <message>
+      <source>Choose Image…</source>
+      <translation>Chagua Picha…</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Lane's image:&lt;/b&gt; {0}</source>
+      <translation>&lt;b&gt;Picha ya njia:&lt;/b&gt; {0}</translation>
+    </message>
+    <message>
+      <source>Choose the Lane's Image</source>
+      <translation>Chagua Picha ya Njia</translation>
+    </message>
+    <message>
+      <source>Which image does the lane '{0}' work on?
+
+Its other steps will open on this image too. To change it later, right-click
+the lane in the graph and pick Choose Image…</source>
+      <translation>Njia '{0}' inafanya kazi kwenye picha gani?
+
+Hatua zake nyingine pia zitafunguka kwenye picha hii. Ili kuibadilisha baadaye, bofya kulia
+njia hiyo kwenye grafu na uchague "Chagua Picha…"</translation>
+    </message>
   </context>
   <context>
     <name>ZeroPointPlotsDialog</name>
@@ -109189,6 +109521,22 @@ Ili kuifanyia stack upya haraka, ifungue hapa kwa Fungua Klipu…, weka Ufuatili
       <source>Run Stack first: Result shows the stack.</source>
       <translation>Endesha Stack kwanza: Matokeo huonyesha stack.</translation>
     </message>
+    <message>
+      <source>Close the Planetary Stacker? Rejected frames, points and a result you have not opened or saved are lost.</source>
+      <translation>Funga Planetary Stacker? Fremu zilizokataliwa, pointi na matokeo ambayo hujafungua wala kuhifadhi yatapotea.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Funga</translation>
+    </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.</source>
+      <translation>Tuma stack hii kwa Planetary Ephemeris and Maps, pamoja na wakati wake wa kunasa, ili kuifanyia derotation, kuichorea ramani au kuipima. Ikiwa umeinoa picha ambayo ilifunguliwa nayo, picha iliyonolewa ndiyo hutumwa. Stack za sayari moja hukusanywa kwenye dirisha moja.</translation>
+    </message>
   </context>
   <context>
     <name>SmartNamingDialog</name>
@@ -112294,6 +112642,22 @@ Flux sawa kwa kila mstari — flux sawa ya mstari wa utoaji kupitia kila kichuji
       <source>Update {0} of {1}</source>
       <translation>Sasisha {0} kati ya {1}</translation>
     </message>
+    <message>
+      <source>Later asks again the next time SASpro starts. Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>Ukichagua Baadaye, SASpro itauliza tena itakapoanzishwa wakati ujao. Unaweza kuona masasisho haya wakati wowote kwenye Hati &gt; Hazina za Hati.</translation>
+    </message>
+    <message>
+      <source>Skip This Version</source>
+      <translation>Ruka Toleo Hili</translation>
+    </message>
+    <message>
+      <source>Skip These Versions</source>
+      <translation>Ruka Matoleo Haya</translation>
+    </message>
+    <message>
+      <source>Stops offering the ticked versions at startup. You are still told about newer ones.</source>
+      <translation>Matoleo yaliyowekewa alama hayatapendekezwa tena wakati wa kuanza. Bado utaarifiwa kuhusu matoleo mapya zaidi.</translation>
+    </message>
   </context>
   <context>
     <name>PublishScriptsDialog</name>
@@ -112554,6 +112918,1680 @@ Pakia zote mbili kwenye hazina yako. Watu walio na hati hii watapewa toleo hili 
     <message>
       <source>Installs the zip here, the way other people will get it.</source>
       <translation>Inasakinisha zip hapa, jinsi watu wengine watakavyoipata.</translation>
+    </message>
+    <message>
+      <source>Use the Existing Id</source>
+      <translation>Tumia Kitambulisho Kilichopo</translation>
+    </message>
+    <message>
+      <source>Use the New Id</source>
+      <translation>Tumia Kitambulisho Kipya</translation>
+    </message>
+    <message>
+      <source>People who have the script are offered this version.</source>
+      <translation>Watu wenye hati hii watapewa toleo hili.</translation>
+    </message>
+    <message>
+      <source>Only if this is a different script.</source>
+      <translation>Ikiwa tu hii ni hati tofauti.</translation>
+    </message>
+    <message>
+      <source>This script already has the package id {0} (version {1}).
+
+With the id {2}, SASpro takes it for a different script, and people who have it are not offered this version.</source>
+      <translation>Hati hii tayari ina kitambulisho cha kifurushi {0} (toleo {1}).
+
+Kwa kitambulisho {2}, SASpro itaichukulia kuwa hati tofauti, na watu walio nayo hawatapewa toleo hili.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlanetMaps</name>
+    <message>
+      <source>Add Open Images…</source>
+      <translation>Ongeza Picha Zilizofunguliwa…</translation>
+    </message>
+    <message>
+      <source>Choose from the images open in SetiAstro Suite Pro</source>
+      <translation>Chagua kutoka picha zilizofunguliwa katika SetiAstro Suite Pro</translation>
+    </message>
+    <message>
+      <source>Add Files…</source>
+      <translation>Ongeza Faili…</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>Kichujio</translation>
+    </message>
+    <message>
+      <source>Image</source>
+      <translation>Picha</translation>
+    </message>
+    <message>
+      <source>Outline</source>
+      <translation>Ukingo</translation>
+    </message>
+    <message>
+      <source>Time (UTC)</source>
+      <translation>Wakati (UTC)</translation>
+    </message>
+    <message>
+      <source>Finished images of one planet. Untick an image to leave it out of derotation, maps and movies.</source>
+      <translation>Picha zilizokamilika za sayari moja. Ondoa alama ya tiki kwenye picha ili isitumike katika derotation, ramani na video.</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>Ondoa</translation>
+    </message>
+    <message>
+      <source>Find All Outlines</source>
+      <translation>Tafuta Kingo Zote</translation>
+    </message>
+    <message>
+      <source>Find the planet in every image again, except where you placed the outline by hand</source>
+      <translation>Tafuta sayari tena katika kila picha, isipokuwa pale ulipoweka ukingo kwa mkono</translation>
+    </message>
+    <message>
+      <source>All from the same camera and telescope</source>
+      <translation>Zote kutoka kamera na darubini ileile</translation>
+    </message>
+    <message>
+      <source>The images share one scale and one orientation, so they can check each other. Turning or mirroring one image then turns or mirrors them all. Turn it off for images from different setups.</source>
+      <translation>Picha hizi zina scale moja na uelekeo mmoja, kwa hivyo zinaweza kukaguana. Kuzungusha au kuakisi picha moja huzungusha au kuakisi zote. Zima kwa picha za vifaa tofauti.</translation>
+    </message>
+    <message>
+      <source>Selected image</source>
+      <translation>Picha iliyochaguliwa</translation>
+    </message>
+    <message>
+      <source>When it was taken, in UTC: the middle of the capture. Jupiter turns 0.6° a minute, so a minute matters.</source>
+      <translation>Wakati ilipopigwa, kwa UTC: katikati ya unasaji. Jupiter huzunguka 0.6° kwa dakika, kwa hivyo dakika moja ni muhimu.</translation>
+    </message>
+    <message>
+      <source>Time (UTC):</source>
+      <translation>Wakati (UTC):</translation>
+    </message>
+    <message>
+      <source>The filter of a mono image. R, G and B images become one colour picture when derotated.</source>
+      <translation>Kichujio cha picha ya mono. Picha za R, G na B huwa picha moja ya rangi zinapofanyiwa derotation.</translation>
+    </message>
+    <message>
+      <source>Filter:</source>
+      <translation>Kichujio:</translation>
+    </message>
+    <message>
+      <source>Mirror image of the sky</source>
+      <translation>Taswira ya kioo ya anga</translation>
+    </message>
+    <message>
+      <source>Tick it when the image was taken through an odd number of mirrors (a star diagonal, for example) and never flipped. Mars is checked for you.</source>
+      <translation>Weka alama ya tiki ikiwa picha ilipigwa kupitia idadi witiri ya vioo (kwa mfano star diagonal) na haikugeuzwa kamwe. Kwa Mirihi, hili hukaguliwa kiotomatiki.</translation>
+    </message>
+    <message>
+      <source>Find Outline</source>
+      <translation>Tafuta Ukingo</translation>
+    </message>
+    <message>
+      <source>Turn North Around</source>
+      <translation>Geuza Kaskazini</translation>
+    </message>
+    <message>
+      <source>Swap the north and south ends. One image of Jupiter or Saturn can look the same both ways; two images half an hour apart settle it.</source>
+      <translation>Badilishana ncha za kaskazini na kusini. Picha moja ya Jupiter au Zohali inaweza kuonekana sawa kwa namna zote mbili; picha mbili zilizopishana kwa nusu saa huondoa shaka.</translation>
+    </message>
+    <message>
+      <source>Half the planet's width along its equator</source>
+      <translation>Nusu ya upana wa sayari kwenye ikweta yake</translation>
+    </message>
+    <message>
+      <source>Direction of the planet's north pole, clockwise from up</source>
+      <translation>Uelekeo wa ncha ya kaskazini ya sayari, kwa mwelekeo wa saa kutoka juu</translation>
+    </message>
+    <message>
+      <source>Centre, across:</source>
+      <translation>Katikati, mlalo:</translation>
+    </message>
+    <message>
+      <source>Centre, down:</source>
+      <translation>Katikati, wima:</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>Nusukipenyo:</translation>
+    </message>
+    <message>
+      <source>North:</source>
+      <translation>Kaskazini:</translation>
+    </message>
+    <message>
+      <source>North From the Sky</source>
+      <translation>Kaskazini Kutoka Angani</translation>
+    </message>
+    <message>
+      <source>For an image with the sky's north up: sets the planet's north from the ephemeris</source>
+      <translation>Kwa picha yenye kaskazini ya anga juu: huweka kaskazini ya sayari kutoka ephemeris</translation>
+    </message>
+    <message>
+      <source>By hand: drag the disk to move the outline, the dot on its edge to resize it, and the dot beyond the north pole to turn it.</source>
+      <translation>Kwa mkono: vuta diski ili kusogeza ukingo, nukta iliyo kwenye ukingo ili kubadilisha ukubwa wake, na nukta iliyo nje ya ncha ya kaskazini ili kuuzungusha.</translation>
+    </message>
+    <message>
+      <source>Add finished images of a planet: open images, files, or drag an image's tab here. Each needs the time it was taken.</source>
+      <translation>Ongeza picha zilizokamilika za sayari: picha zilizofunguliwa, faili, au vuta kichupo cha picha hadi hapa. Kila moja inahitaji wakati ilipopigwa.</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag beside the planet: pan. Double-click: fit.</source>
+      <translation>Gurudumu: kuza. Vuta kando ya sayari: sogeza. Bofya mara mbili: toshea.</translation>
+    </message>
+    <message>
+      <source>Show outline</source>
+      <translation>Onyesha ukingo</translation>
+    </message>
+    <message>
+      <source>No images are open. Use Add Files, or open them first.</source>
+      <translation>Hakuna picha zilizofunguliwa. Tumia Ongeza Faili, au zifungue kwanza.</translation>
+    </message>
+    <message>
+      <source>Add Open Images</source>
+      <translation>Ongeza Picha Zilizofunguliwa</translation>
+    </message>
+    <message>
+      <source>Images to add:</source>
+      <translation>Picha za kuongeza:</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>Ongeza</translation>
+    </message>
+    <message>
+      <source>Add planet images</source>
+      <translation>Ongeza picha za sayari</translation>
+    </message>
+    <message>
+      <source>Images ({0})</source>
+      <translation>Picha ({0})</translation>
+    </message>
+    <message>
+      <source>Opening images…</source>
+      <translation>Inafungua picha…</translation>
+    </message>
+    <message>
+      <source>Could not open: {0}</source>
+      <translation>Haikuweza kufungua: {0}</translation>
+    </message>
+    <message>
+      <source>Enter the time each image was taken, then find the outlines.</source>
+      <translation>Weka wakati ambapo kila picha ilipigwa, kisha utafute kingo.</translation>
+    </message>
+    <message>
+      <source>no time</source>
+      <translation>bila wakati</translation>
+    </message>
+    <message>
+      <source>by hand</source>
+      <translation>kwa mkono</translation>
+    </message>
+    <message>
+      <source>found</source>
+      <translation>umepatikana</translation>
+    </message>
+    <message>
+      <source>not found</source>
+      <translation>haujapatikana</translation>
+    </message>
+    <message>
+      <source>Entered by you</source>
+      <translation>Umewekwa nawe</translation>
+    </message>
+    <message>
+      <source>Fitting outlines…</source>
+      <translation>Inapatanisha kingo…</translation>
+    </message>
+    <message>
+      <source>Finding the planet…</source>
+      <translation>Inatafuta sayari…</translation>
+    </message>
+    <message>
+      <source>Outlines found: {0} of {1}.</source>
+      <translation>Kingo zilizopatikana: {0} kati ya {1}.</translation>
+    </message>
+    <message>
+      <source>North was set by matching the surface with a map of Mars.</source>
+      <translation>Kaskazini iliwekwa kwa kulinganisha uso na ramani ya Mirihi.</translation>
+    </message>
+    <message>
+      <source>The image is a mirror image of the sky.</source>
+      <translation>Picha hii ni taswira ya kioo ya anga.</translation>
+    </message>
+    <message>
+      <source>North was set from the ephemeris, for an image with the sky's north up. Check it.</source>
+      <translation>Kaskazini iliwekwa kutoka ephemeris, kwa picha yenye kaskazini ya anga juu. Ihakiki.</translation>
+    </message>
+    <message>
+      <source>The planet turns the right way in these images with north where it is marked now.</source>
+      <translation>Kaskazini ikiwa mahali ilipowekwa sasa, sayari inazunguka kwa mwelekeo sahihi katika picha hizi.</translation>
+    </message>
+    <message>
+      <source>One image can't tell north from south. If they are swapped, press Turn North Around.</source>
+      <translation>Picha moja haiwezi kutofautisha kaskazini na kusini. Ikiwa zimebadilishana, bonyeza Geuza Kaskazini.</translation>
+    </message>
+    <message>
+      <source>The outline alone hardly shows where north is on this planet. Check it, or use North From the Sky.</source>
+      <translation>Kwenye sayari hii, ukingo peke yake hauonyeshi vizuri kaskazini iko wapi. Ihakiki, au tumia Kaskazini Kutoka Angani.</translation>
+    </message>
+    <message>
+      <source>Turn every image to</source>
+      <translation>Zungusha kila picha hadi</translation>
+    </message>
+    <message>
+      <source>The first image</source>
+      <translation>Picha ya kwanza</translation>
+    </message>
+    <message>
+      <source>The middle of the set</source>
+      <translation>Katikati ya seti</translation>
+    </message>
+    <message>
+      <source>Another time</source>
+      <translation>Wakati tofauti</translation>
+    </message>
+    <message>
+      <source>The last image</source>
+      <translation>Picha ya mwisho</translation>
+    </message>
+    <message>
+      <source>How the planet is turned. The clouds of Jupiter and Saturn move faster near the equator, so each latitude is turned at its own rate unless you choose a system.</source>
+      <translation>Jinsi sayari inavyozungushwa. Mawingu ya Jupiter na Zohali husonga haraka zaidi karibu na ikweta, kwa hivyo kila latitudo huzungushwa kwa kasi yake yenyewe isipokuwa uchague mfumo.</translation>
+    </message>
+    <message>
+      <source>Rotation:</source>
+      <translation>Mzunguko:</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>Matokeo</translation>
+    </message>
+    <message>
+      <source>Colour from R, G and B when all three are there</source>
+      <translation>Rangi kutoka R, G na B zote tatu zikiwepo</translation>
+    </message>
+    <message>
+      <source>Everything into one mono image</source>
+      <translation>Zote kuwa picha moja ya mono</translation>
+    </message>
+    <message>
+      <source>One image for each filter</source>
+      <translation>Picha moja kwa kila kichujio</translation>
+    </message>
+    <message>
+      <source>With an L image as well, it gives the colour picture its brightness</source>
+      <translation>Ikiwa pia kuna picha ya L, hiyo huipa picha ya rangi mwangaza wake</translation>
+    </message>
+    <message>
+      <source>Planet's north up</source>
+      <translation>Kaskazini ya sayari juu</translation>
+    </message>
+    <message>
+      <source>Undo a mirror image</source>
+      <translation>Tendua taswira ya kioo</translation>
+    </message>
+    <message>
+      <source>Derotate</source>
+      <translation>Fanya Derotation</translation>
+    </message>
+    <message>
+      <source>Create Image</source>
+      <translation>Unda Picha</translation>
+    </message>
+    <message>
+      <source>Open the result as a new image, with its time in the name and the header</source>
+      <translation>Fungua matokeo kama picha mpya, yenye wakati wake kwenye jina na kwenye kichwa cha picha</translation>
+    </message>
+    <message>
+      <source>Rotation movie</source>
+      <translation>Video ya mzunguko</translation>
+    </message>
+    <message>
+      <source>Fill in between the images</source>
+      <translation>Jaza kati ya picha</translation>
+    </message>
+    <message>
+      <source>Every frame is made from the two images around it, each turned to that moment, so the planet turns evenly. Off: the recorded images one after another.</source>
+      <translation>Kila fremu hutengenezwa kutoka picha mbili zilizo jirani nayo, kila moja ikizungushwa hadi wakati huo, ili sayari izunguke kwa kasi sawa. Ikizimwa: picha zilizopigwa, moja baada ya nyingine.</translation>
+    </message>
+    <message>
+      <source>Frames:</source>
+      <translation>Fremu:</translation>
+    </message>
+    <message>
+      <source>Frames per second:</source>
+      <translation>Fremu kwa sekunde:</translation>
+    </message>
+    <message>
+      <source>Forward and back</source>
+      <translation>Mbele na nyuma</translation>
+    </message>
+    <message>
+      <source>Write the time in the corner</source>
+      <translation>Andika wakati kwenye kona</translation>
+    </message>
+    <message>
+      <source>Save Movie…</source>
+      <translation>Hifadhi Video…</translation>
+    </message>
+    <message>
+      <source>The derotated image appears here.</source>
+      <translation>Picha iliyofanyiwa derotation huonekana hapa.</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. Two or more images of the same planet can be turned to one moment and combined.</source>
+      <translation>Ongeza picha kwanza kwenye kichupo cha Picha. Picha mbili au zaidi za sayari ileile zinaweza kuzungushwa hadi wakati mmoja na kuunganishwa.</translation>
+    </message>
+    <message>
+      <source>{0} hours</source>
+      <translation>saa {0}</translation>
+    </message>
+    <message>
+      <source>{0} minutes</source>
+      <translation>dakika {0}</translation>
+    </message>
+    <message>
+      <source>{0} days</source>
+      <translation>siku {0}</translation>
+    </message>
+    <message>
+      <source>{0} images over {1}; the planet turned {2}° between the first and the last.</source>
+      <translation>Picha {0} katika muda wa {1}; sayari ilizunguka {2}° kati ya picha ya kwanza na ya mwisho.</translation>
+    </message>
+    <message>
+      <source>One image. Add more of the same planet to combine them.</source>
+      <translation>Picha moja. Ongeza nyingine za sayari ileile ili kuziunganisha.</translation>
+    </message>
+    <message>
+      <source>Settings changed. Press Derotate to update.</source>
+      <translation>Mipangilio imebadilika. Bonyeza Fanya Derotation ili kusasisha.</translation>
+    </message>
+    <message>
+      <source>{0}, images: {1}</source>
+      <translation>{0}, picha: {1}</translation>
+    </message>
+    <message>
+      <source>Turned to {0} UTC.</source>
+      <translation>Imezungushwa hadi {0} UTC.</translation>
+    </message>
+    <message>
+      <source>Derotating…</source>
+      <translation>Inafanya derotation…</translation>
+    </message>
+    <message>
+      <source>Derotated image</source>
+      <translation>Picha iliyofanyiwa derotation</translation>
+    </message>
+    <message>
+      <source>New images opened: {0}</source>
+      <translation>Picha mpya zilizofunguliwa: {0}</translation>
+    </message>
+    <message>
+      <source>A movie needs two images taken at different times.</source>
+      <translation>Video inahitaji picha mbili zilizopigwa nyakati tofauti.</translation>
+    </message>
+    <message>
+      <source>Save Movie</source>
+      <translation>Hifadhi Video</translation>
+    </message>
+    <message>
+      <source>GIF animation (*.gif)</source>
+      <translation>Uhuishaji wa GIF (*.gif)</translation>
+    </message>
+    <message>
+      <source>MP4 movie (*.mp4)</source>
+      <translation>Video ya MP4 (*.mp4)</translation>
+    </message>
+    <message>
+      <source>Making the movie…</source>
+      <translation>Inatengeneza video…</translation>
+    </message>
+    <message>
+      <source>Movie saved: {0}</source>
+      <translation>Video imehifadhiwa: {0}</translation>
+    </message>
+    <message>
+      <source>No video encoder works on this computer. Save a GIF instead.</source>
+      <translation>Hakuna kisimbaji cha video kinachofanya kazi kwenye kompyuta hii. Hifadhi GIF badala yake.</translation>
+    </message>
+    <message>
+      <source>Map</source>
+      <translation>Ramani</translation>
+    </message>
+    <message>
+      <source>Cylindrical (even degrees)</source>
+      <translation>Silinda (digrii sawa)</translation>
+    </message>
+    <message>
+      <source>Mercator</source>
+      <translation>Mercator</translation>
+    </message>
+    <message>
+      <source>Mollweide (equal area)</source>
+      <translation>Mollweide (eneo sawa)</translation>
+    </message>
+    <message>
+      <source>Sinusoidal (equal area)</source>
+      <translation>Sinusoidal (eneo sawa)</translation>
+    </message>
+    <message>
+      <source>Globe, seen from far away</source>
+      <translation>Tufe, likionekana kutoka mbali</translation>
+    </message>
+    <message>
+      <source>Hammer (equal area)</source>
+      <translation>Hammer (eneo sawa)</translation>
+    </message>
+    <message>
+      <source>North pole</source>
+      <translation>Ncha ya kaskazini</translation>
+    </message>
+    <message>
+      <source>South pole</source>
+      <translation>Ncha ya kusini</translation>
+    </message>
+    <message>
+      <source>Projection:</source>
+      <translation>Makadirio:</translation>
+    </message>
+    <message>
+      <source>Longitudes:</source>
+      <translation>Longitudo:</translation>
+    </message>
+    <message>
+      <source>The longitude in the middle of the map</source>
+      <translation>Longitudo iliyo katikati ya ramani</translation>
+    </message>
+    <message>
+      <source>Middle of Images</source>
+      <translation>Katikati ya Picha</translation>
+    </message>
+    <message>
+      <source>Put the longitude the images show best in the middle</source>
+      <translation>Weka katikati longitudo ambayo picha zinaionyesha vizuri zaidi</translation>
+    </message>
+    <message>
+      <source>Centre:</source>
+      <translation>Katikati:</translation>
+    </message>
+    <message>
+      <source>The latitude in the middle of the globe</source>
+      <translation>Latitudo iliyo katikati ya tufe</translation>
+    </message>
+    <message>
+      <source>Centre latitude:</source>
+      <translation>Latitudo ya katikati:</translation>
+    </message>
+    <message>
+      <source>The latitude at the edge of a polar map</source>
+      <translation>Latitudo iliyo ukingoni mwa ramani ya ncha</translation>
+    </message>
+    <message>
+      <source>Edge latitude:</source>
+      <translation>Latitudo ya ukingo:</translation>
+    </message>
+    <message>
+      <source>Planetographic</source>
+      <translation>Planetographic</translation>
+    </message>
+    <message>
+      <source>Planetocentric</source>
+      <translation>Planetocentric</translation>
+    </message>
+    <message>
+      <source>Planetographic latitudes are the ones observers use. Planetocentric latitudes are angles at the centre of the planet; on Jupiter they are up to 4° smaller.</source>
+      <translation>Latitudo za planetographic ndizo zinazotumiwa na waangalizi. Latitudo za planetocentric ni pembe kwenye kitovu cha sayari; kwenye Jupiter ni ndogo zaidi kwa hadi 4°.</translation>
+    </message>
+    <message>
+      <source>Latitudes:</source>
+      <translation>Latitudo:</translation>
+    </message>
+    <message>
+      <source>North up</source>
+      <translation>Kaskazini juu</translation>
+    </message>
+    <message>
+      <source>South up</source>
+      <translation>Kusini juu</translation>
+    </message>
+    <message>
+      <source>Orientation:</source>
+      <translation>Uelekeo:</translation>
+    </message>
+    <message>
+      <source>Width:</source>
+      <translation>Upana:</translation>
+    </message>
+    <message>
+      <source>From the images</source>
+      <translation>Kutoka kwa picha</translation>
+    </message>
+    <message>
+      <source>Follow the clouds</source>
+      <translation>Fuata mawingu</translation>
+    </message>
+    <message>
+      <source>Images from different times join up at every latitude: each one is placed where its clouds were at the middle of the set. Off: everything turns with the longitude system of the map.</source>
+      <translation>Picha za nyakati tofauti huungana katika kila latitudo: kila moja huwekwa mahali ambapo mawingu yake yalikuwa wakati wa katikati ya seti. Ikizimwa: kila kitu huzunguka pamoja na mfumo wa longitudo wa ramani.</translation>
+    </message>
+    <message>
+      <source>Remove the darkening toward the edge</source>
+      <translation>Ondoa giza linaloongezeka kuelekea ukingoni</translation>
+    </message>
+    <message>
+      <source>Make Map</source>
+      <translation>Unda Ramani</translation>
+    </message>
+    <message>
+      <source>Open the map as a new image, without the grid</source>
+      <translation>Fungua ramani kama picha mpya, bila gridi</translation>
+    </message>
+    <message>
+      <source>Save Figure…</source>
+      <translation>Hifadhi Mchoro…</translation>
+    </message>
+    <message>
+      <source>The map with its grid and labels on a white page, as PNG, PDF or SVG</source>
+      <translation>Ramani pamoja na gridi na lebo zake kwenye ukurasa mweupe, kama PNG, PDF au SVG</translation>
+    </message>
+    <message>
+      <source>The map appears here.</source>
+      <translation>Ramani huonekana hapa.</translation>
+    </message>
+    <message>
+      <source>Grid</source>
+      <translation>Gridi</translation>
+    </message>
+    <message>
+      <source>Follow the sunspots</source>
+      <translation>Fuata madoa ya Jua</translation>
+    </message>
+    <message>
+      <source>Images in the map: {0}. Each one counts most where the planet faced it.</source>
+      <translation>Picha kwenye ramani: {0}. Kila moja huchangia zaidi kwenye sehemu ya sayari iliyokuwa imetuelekea.</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. One is enough for a map of the side it shows; images from other hours fill in the rest.</source>
+      <translation>Ongeza picha kwanza kwenye kichupo cha Picha. Moja inatosha kwa ramani ya upande inaouonyesha; picha za saa nyingine hujaza sehemu iliyobaki.</translation>
+    </message>
+    <message>
+      <source>Map made. Images used: {0} ({1}).</source>
+      <translation>Ramani imeundwa. Picha zilizotumika: {0} ({1}).</translation>
+    </message>
+    <message>
+      <source>Drawing the map…</source>
+      <translation>Inachora ramani…</translation>
+    </message>
+    <message>
+      <source>Longitude {0}   Latitude {1}</source>
+      <translation>Longitudo {0}   Latitudo {1}</translation>
+    </message>
+    <message>
+      <source>Save Figure</source>
+      <translation>Hifadhi Mchoro</translation>
+    </message>
+    <message>
+      <source>Could not save the figure: {0}</source>
+      <translation>Haikuweza kuhifadhi mchoro: {0}</translation>
+    </message>
+    <message>
+      <source>Figure saved: {0}</source>
+      <translation>Mchoro umehifadhiwa: {0}</translation>
+    </message>
+    <message>
+      <source>Image:</source>
+      <translation>Picha:</translation>
+    </message>
+    <message>
+      <source>The longitude system of the list and of the drift</source>
+      <translation>Mfumo wa longitudo wa orodha na wa msogeo</translation>
+    </message>
+    <message>
+      <source>Measure</source>
+      <translation>Pima</translation>
+    </message>
+    <message>
+      <source>Click a feature in the picture. Shift+drag across it for its size.</source>
+      <translation>Bofya alama kwenye picha. Shift+vuta kutoka upande mmoja hadi mwingine wa alama ili kupata ukubwa wake.</translation>
+    </message>
+    <message>
+      <source>Use the same name on every night: the drift is worked out from all measurements of one name</source>
+      <translation>Tumia jina lilelile kila usiku: msogeo hukokotolewa kutoka vipimo vyote vya jina moja</translation>
+    </message>
+    <message>
+      <source>Name of the feature</source>
+      <translation>Jina la alama</translation>
+    </message>
+    <message>
+      <source>Feature:</source>
+      <translation>Alama:</translation>
+    </message>
+    <message>
+      <source>Add to List</source>
+      <translation>Ongeza kwenye Orodha</translation>
+    </message>
+    <message>
+      <source>Feature</source>
+      <translation>Alama</translation>
+    </message>
+    <message>
+      <source>Latitude</source>
+      <translation>Latitudo</translation>
+    </message>
+    <message>
+      <source>Length</source>
+      <translation>Urefu</translation>
+    </message>
+    <message>
+      <source>Longitude</source>
+      <translation>Longitudo</translation>
+    </message>
+    <message>
+      <source>All your measurements of this planet. They are kept between sessions.</source>
+      <translation>Vipimo vyako vyote vya sayari hii. Hubaki hata baada ya kufunga programu.</translation>
+    </message>
+    <message>
+      <source>Delete</source>
+      <translation>Futa</translation>
+    </message>
+    <message>
+      <source>Save CSV…</source>
+      <translation>Hifadhi CSV…</translation>
+    </message>
+    <message>
+      <source>When to See It</source>
+      <translation>Wakati wa Kuiona</translation>
+    </message>
+    <message>
+      <source>Look up when this feature is in the middle of the disk, using its measured drift</source>
+      <translation>Tafuta wakati ambapo alama hii iko katikati ya diski, kwa kutumia msogeo wake uliopimwa</translation>
+    </message>
+    <message>
+      <source>Report</source>
+      <translation>Ripoti</translation>
+    </message>
+    <message>
+      <source>Conditions:</source>
+      <translation>Hali ya anga:</translation>
+    </message>
+    <message>
+      <source>Equipment:</source>
+      <translation>Vifaa:</translation>
+    </message>
+    <message>
+      <source>Observer:</source>
+      <translation>Mwangalizi:</translation>
+    </message>
+    <message>
+      <source>Notes:</source>
+      <translation>Maelezo:</translation>
+    </message>
+    <message>
+      <source>Seeing and transparency</source>
+      <translation>Seeing na uwazi wa anga</translation>
+    </message>
+    <message>
+      <source>Include the site's coordinates</source>
+      <translation>Jumuisha viwianishi vya mahali</translation>
+    </message>
+    <message>
+      <source>Off by default: a shared report would show where you observe from</source>
+      <translation>Imezimwa kwa chaguo-msingi: ripoti iliyoshirikiwa ingeonyesha mahali unapofanyia uchunguzi</translation>
+    </message>
+    <message>
+      <source>The report holds the ephemeris for the night, the derotated image, the map if you made one, your measurements, drift charts and the brightness profile.</source>
+      <translation>Ripoti ina ephemeris ya usiku huo, picha iliyofanyiwa derotation, ramani ikiwa umeunda moja, vipimo vyako, chati za msogeo na wasifu wa mwangaza.</translation>
+    </message>
+    <message>
+      <source>Save Report…</source>
+      <translation>Hifadhi Ripoti…</translation>
+    </message>
+    <message>
+      <source>As PDF, or as one HTML file with the pictures inside</source>
+      <translation>Kama PDF, au kama faili moja ya HTML yenye picha ndani yake</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first.</source>
+      <translation>Ongeza picha kwanza kwenye kichupo cha Picha.</translation>
+    </message>
+    <message>
+      <source>Click: measure a position. Shift+drag: measure a length. Wheel: zoom. Drag: pan.</source>
+      <translation>Bofya: pima nafasi. Shift+vuta: pima urefu. Gurudumu: kuza. Vuta: sogeza.</translation>
+    </message>
+    <message>
+      <source>Show measured features</source>
+      <translation>Onyesha alama zilizopimwa</translation>
+    </message>
+    <message>
+      <source>Picture</source>
+      <translation>Taswira</translation>
+    </message>
+    <message>
+      <source>Brightness by Latitude</source>
+      <translation>Mwangaza kwa Latitudo</translation>
+    </message>
+    <message>
+      <source>Drift</source>
+      <translation>Msogeo</translation>
+    </message>
+    <message>
+      <source>Great Red Spot</source>
+      <translation>Doa Kubwa Jekundu</translation>
+    </message>
+    <message>
+      <source>{0} km</source>
+      <translation>{0} km</translation>
+    </message>
+    <message>
+      <source>{0}: drift {1}° in 30 days, one turn in {2}, from {3} measurements over {4} days.</source>
+      <translation>{0}: msogeo {1}° kwa siku 30, mzunguko mmoja kwa {2}, kutokana na vipimo {3} katika siku {4}.</translation>
+    </message>
+    <message>
+      <source>{0}: measure it again on another night to get its drift.</source>
+      <translation>{0}: pima tena usiku mwingine ili kupata msogeo wake.</translation>
+    </message>
+    <message>
+      <source>One pixel is {0}° of longitude and {1}° of latitude here.</source>
+      <translation>Hapa pikseli moja ni {0}° za longitudo na {1}° za latitudo.</translation>
+    </message>
+    <message>
+      <source>Length {0} km, {1}° in longitude, {2}° in latitude</source>
+      <translation>Urefu {0} km, {1}° kwa longitudo, {2}° kwa latitudo</translation>
+    </message>
+    <message>
+      <source>Could not save the measurement: {0}</source>
+      <translation>Haikuweza kuhifadhi kipimo: {0}</translation>
+    </message>
+    <message>
+      <source>Select the measurements to delete in the list first.</source>
+      <translation>Kwanza chagua kwenye orodha vipimo vya kufuta.</translation>
+    </message>
+    <message>
+      <source>Delete the selected measurements ({0})?</source>
+      <translation>Futa vipimo vilivyochaguliwa ({0})?</translation>
+    </message>
+    <message>
+      <source>Save CSV</source>
+      <translation>Hifadhi CSV</translation>
+    </message>
+    <message>
+      <source>CSV files (*.csv)</source>
+      <translation>Faili za CSV (*.csv)</translation>
+    </message>
+    <message>
+      <source>Saved: {0}</source>
+      <translation>Imehifadhiwa: {0}</translation>
+    </message>
+    <message>
+      <source>Measure one feature on two or more nights to see its drift.</source>
+      <translation>Pima alama moja kwa usiku mbili au zaidi ili kuona msogeo wake.</translation>
+    </message>
+    <message>
+      <source>Save Report</source>
+      <translation>Hifadhi Ripoti</translation>
+    </message>
+    <message>
+      <source>PDF document (*.pdf)</source>
+      <translation>Hati ya PDF (*.pdf)</translation>
+    </message>
+    <message>
+      <source>Web page (*.html)</source>
+      <translation>Ukurasa wa wavuti (*.html)</translation>
+    </message>
+    <message>
+      <source>Could not save the report: {0}</source>
+      <translation>Haikuweza kuhifadhi ripoti: {0}</translation>
+    </message>
+    <message>
+      <source>Report saved: {0}</source>
+      <translation>Ripoti imehifadhiwa: {0}</translation>
+    </message>
+    <message>
+      <source>Equipment</source>
+      <translation>Vifaa</translation>
+    </message>
+    <message>
+      <source>Observer</source>
+      <translation>Mwangalizi</translation>
+    </message>
+    <message>
+      <source>Conditions</source>
+      <translation>Hali ya anga</translation>
+    </message>
+    <message>
+      <source>Site</source>
+      <translation>Mahali</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>Picha</translation>
+    </message>
+    <message>
+      <source>Taken (UTC)</source>
+      <translation>Ilipigwa (UTC)</translation>
+    </message>
+    <message>
+      <source>Observation</source>
+      <translation>Uchunguzi</translation>
+    </message>
+    <message>
+      <source>Central meridian</source>
+      <translation>Meridiani ya kati</translation>
+    </message>
+    <message>
+      <source>Central meridian, {0}</source>
+      <translation>Meridiani ya kati, {0}</translation>
+    </message>
+    <message>
+      <source>Tilt (latitude at the centre)</source>
+      <translation>Mwinamo (latitudo iliyo katikati)</translation>
+    </message>
+    <message>
+      <source>Apparent diameter</source>
+      <translation>Kipenyo kinachoonekana</translation>
+    </message>
+    <message>
+      <source>Magnitude</source>
+      <translation>Mng'ao (magnitude)</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>Umbali</translation>
+    </message>
+    <message>
+      <source>{0} au</source>
+      <translation>{0} au</translation>
+    </message>
+    <message>
+      <source>Elongation from the Sun</source>
+      <translation>Elongation kutoka Jua</translation>
+    </message>
+    <message>
+      <source>Phase angle</source>
+      <translation>Pembe ya awamu</translation>
+    </message>
+    <message>
+      <source>Altitude</source>
+      <translation>Mwinuko</translation>
+    </message>
+    <message>
+      <source>Season on Mars (Ls)</source>
+      <translation>Msimu kwenye Mirihi (Ls)</translation>
+    </message>
+    <message>
+      <source>{0} at {1} UTC</source>
+      <translation>{0}, tarehe {1} UTC</translation>
+    </message>
+    <message>
+      <source>Measurements</source>
+      <translation>Vipimo</translation>
+    </message>
+    <message>
+      <source>Longitude ({0})</source>
+      <translation>Longitudo ({0})</translation>
+    </message>
+    <message>
+      <source>Latitude (planetographic)</source>
+      <translation>Latitudo (planetographic)</translation>
+    </message>
+    <message>
+      <source>Brightness by latitude</source>
+      <translation>Mwangaza kwa latitudo</translation>
+    </message>
+    <message>
+      <source>Notes</source>
+      <translation>Maelezo</translation>
+    </message>
+    <message>
+      <source>Made with SetiAstro Suite Pro. Longitudes use the rotation elements of the International Astronomical Union (2015). Times are UTC.</source>
+      <translation>Imetengenezwa kwa SetiAstro Suite Pro. Longitudo zinatumia vipengele vya mzunguko vya Umoja wa Kimataifa wa Astronomia (2015). Nyakati ni za UTC.</translation>
+    </message>
+    <message>
+      <source>Derotated to {0}. Images used: {1}.</source>
+      <translation>Imefanyiwa derotation hadi {0}. Picha zilizotumika: {1}.</translation>
+    </message>
+    <message>
+      <source>Planetary Ephemeris and Maps</source>
+      <translation>Planetary Ephemeris and Maps</translation>
+    </message>
+    <message>
+      <source>Planet:</source>
+      <translation>Sayari:</translation>
+    </message>
+    <message>
+      <source>Observing site:</source>
+      <translation>Mahali pa uchunguzi:</translation>
+    </message>
+    <message>
+      <source>Gives altitudes, rise and set times and whether an event can be seen from there. Shared with the Lunar Solver.</source>
+      <translation>Hutoa mwinuko, nyakati za kuchomoza na kuzama, na ikiwa tukio linaweza kuonekana kutoka hapo. Hutumiwa pia na Lunar Solver.</translation>
+    </message>
+    <message>
+      <source>Latitude. North is positive, south negative.</source>
+      <translation>Latitudo. Kaskazini ni chanya, kusini ni hasi.</translation>
+    </message>
+    <message>
+      <source>Longitude. East is positive, west negative.</source>
+      <translation>Longitudo. Mashariki ni chanya, magharibi ni hasi.</translation>
+    </message>
+    <message>
+      <source>Latitude:</source>
+      <translation>Latitudo:</translation>
+    </message>
+    <message>
+      <source>Longitude (E+):</source>
+      <translation>Longitudo (E+):</translation>
+    </message>
+    <message>
+      <source>Ephemeris</source>
+      <translation>Ephemeris</translation>
+    </message>
+    <message>
+      <source>Measure and Report</source>
+      <translation>Vipimo na Ripoti</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>The saved measurements could not be read. The file was kept as {0}.</source>
+      <translation>Vipimo vilivyohifadhiwa havikuweza kusomwa. Faili imehifadhiwa kama {0}.</translation>
+    </message>
+    <message>
+      <source>Untitled</source>
+      <translation>Isiyo na jina</translation>
+    </message>
+    <message>
+      <source>No open workspace to put the new image in.</source>
+      <translation>Hakuna eneo la kazi lililofunguliwa la kuweka picha mpya.</translation>
+    </message>
+    <message>
+      <source>Unexpected error: {0}</source>
+      <translation>Hitilafu isiyotarajiwa: {0}</translation>
+    </message>
+    <message>
+      <source>Cancelled.</source>
+      <translation>Imeghairiwa.</translation>
+    </message>
+    <message>
+      <source>Stopping…</source>
+      <translation>Inasimamisha…</translation>
+    </message>
+    <message>
+      <source>Settings are back to their defaults. Images, outlines and measurements stay.</source>
+      <translation>Mipangilio imerudi kwenye chaguo-msingi. Picha, kingo na vipimo vinabaki.</translation>
+    </message>
+    <message>
+      <source>Jupiter</source>
+      <translation>Jupiter</translation>
+    </message>
+    <message>
+      <source>Mars</source>
+      <translation>Mirihi</translation>
+    </message>
+    <message>
+      <source>Mercury</source>
+      <translation>Utaridi</translation>
+    </message>
+    <message>
+      <source>Venus</source>
+      <translation>Zuhura</translation>
+    </message>
+    <message>
+      <source>Neptune</source>
+      <translation>Neptuni</translation>
+    </message>
+    <message>
+      <source>Saturn</source>
+      <translation>Zohali</translation>
+    </message>
+    <message>
+      <source>Sun</source>
+      <translation>Jua</translation>
+    </message>
+    <message>
+      <source>Uranus</source>
+      <translation>Uranus</translation>
+    </message>
+    <message>
+      <source>Callisto</source>
+      <translation>Callisto</translation>
+    </message>
+    <message>
+      <source>Europa</source>
+      <translation>Europa</translation>
+    </message>
+    <message>
+      <source>Ganymede</source>
+      <translation>Ganymede</translation>
+    </message>
+    <message>
+      <source>Io</source>
+      <translation>Io</translation>
+    </message>
+    <message>
+      <source>Dione</source>
+      <translation>Dione</translation>
+    </message>
+    <message>
+      <source>Enceladus</source>
+      <translation>Enceladus</translation>
+    </message>
+    <message>
+      <source>Rhea</source>
+      <translation>Rhea</translation>
+    </message>
+    <message>
+      <source>Tethys</source>
+      <translation>Tethys</translation>
+    </message>
+    <message>
+      <source>Titan</source>
+      <translation>Titan</translation>
+    </message>
+    <message>
+      <source>Colour</source>
+      <translation>Rangi</translation>
+    </message>
+    <message>
+      <source>System {0}</source>
+      <translation>Mfumo {0}</translation>
+    </message>
+    <message>
+      <source>Carrington</source>
+      <translation>Carrington</translation>
+    </message>
+    <message>
+      <source>Planet</source>
+      <translation>Sayari</translation>
+    </message>
+    <message>
+      <source>As the Sun's surface turns</source>
+      <translation>Jinsi uso wa Jua unavyozunguka</translation>
+    </message>
+    <message>
+      <source>As the clouds turn (by latitude)</source>
+      <translation>Kama mawingu (kwa latitudo)</translation>
+    </message>
+    <message>
+      <source>As one solid globe</source>
+      <translation>Kama tufe moja gumu</translation>
+    </message>
+    <message>
+      <source>No planet found in this image.</source>
+      <translation>Hakuna sayari iliyopatikana kwenye picha hii.</translation>
+    </message>
+    <message>
+      <source>The planet is too small in this image to measure.</source>
+      <translation>Sayari ni ndogo mno kwenye picha hii kuweza kupimwa.</translation>
+    </message>
+    <message>
+      <source>The outline did not settle on the planet. Place it by hand.</source>
+      <translation>Ukingo haukukaa sawa juu ya sayari. Uweke kwa mkono.</translation>
+    </message>
+    <message>
+      <source>Day</source>
+      <translation>Mchana</translation>
+    </message>
+    <message>
+      <source>Night</source>
+      <translation>Usiku</translation>
+    </message>
+    <message>
+      <source>Twilight</source>
+      <translation>Alfajiri/jioni</translation>
+    </message>
+    <message>
+      <source>Middle of the capture, from the image header (DATE-AVG)</source>
+      <translation>Katikati ya unasaji, kutoka kichwa cha picha (DATE-AVG)</translation>
+    </message>
+    <message>
+      <source>Middle of the capture, from the image header (DATE-OBS, DATE-END)</source>
+      <translation>Katikati ya unasaji, kutoka kichwa cha picha (DATE-OBS, DATE-END)</translation>
+    </message>
+    <message>
+      <source>WinJUPOS time in the name</source>
+      <translation>Wakati wa WinJUPOS kwenye jina</translation>
+    </message>
+    <message>
+      <source>No time found: enter it</source>
+      <translation>Hakuna wakati uliopatikana: uweke</translation>
+    </message>
+    <message>
+      <source>Now</source>
+      <translation>Sasa</translation>
+    </message>
+    <message>
+      <source>One step back</source>
+      <translation>Hatua moja nyuma</translation>
+    </message>
+    <message>
+      <source>One step forward</source>
+      <translation>Hatua moja mbele</translation>
+    </message>
+    <message>
+      <source>1 hour</source>
+      <translation>Saa 1</translation>
+    </message>
+    <message>
+      <source>1 minute</source>
+      <translation>Dakika 1</translation>
+    </message>
+    <message>
+      <source>10 minutes</source>
+      <translation>Dakika 10</translation>
+    </message>
+    <message>
+      <source>1 day</source>
+      <translation>Siku 1</translation>
+    </message>
+    <message>
+      <source>1 turn of the planet</source>
+      <translation>Mzunguko 1 wa sayari</translation>
+    </message>
+    <message>
+      <source>10 days</source>
+      <translation>Siku 10</translation>
+    </message>
+    <message>
+      <source>How far the arrows move the time</source>
+      <translation>Kiasi ambacho mishale husogeza wakati</translation>
+    </message>
+    <message>
+      <source>Sky north up</source>
+      <translation>Kaskazini ya anga juu</translation>
+    </message>
+    <message>
+      <source>Sky south up</source>
+      <translation>Kusini ya anga juu</translation>
+    </message>
+    <message>
+      <source>Planet's south up</source>
+      <translation>Kusini ya sayari juu</translation>
+    </message>
+    <message>
+      <source>Mirror image</source>
+      <translation>Taswira ya kioo</translation>
+    </message>
+    <message>
+      <source>As seen through a star diagonal, or in a camera behind an odd number of mirrors</source>
+      <translation>Kama inavyoonekana kupitia star diagonal, au kwenye kamera iliyo nyuma ya idadi witiri ya vioo</translation>
+    </message>
+    <message>
+      <source>Longitude and latitude lines</source>
+      <translation>Mistari ya longitudo na latitudo</translation>
+    </message>
+    <message>
+      <source>Satellites and their shadows</source>
+      <translation>Satelaiti na vivuli vyake</translation>
+    </message>
+    <message>
+      <source>Zoom out to the satellites</source>
+      <translation>Punguza ukuzaji hadi kuona satelaiti</translation>
+    </message>
+    <message>
+      <source>Mark the chosen feature</source>
+      <translation>Onyesha alama iliyochaguliwa</translation>
+    </message>
+    <message>
+      <source>The feature chosen below, under “Feature on the Meridian”</source>
+      <translation>Alama iliyochaguliwa hapa chini, katika “Alama Kwenye Meridiani”</translation>
+    </message>
+    <message>
+      <source>Value</source>
+      <translation>Thamani</translation>
+    </message>
+    <message>
+      <source>Copy Values</source>
+      <translation>Nakili Thamani</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag: pan. Double-click: fit.</source>
+      <translation>Gurudumu: kuza. Vuta: sogeza. Bofya mara mbili: toshea.</translation>
+    </message>
+    <message>
+      <source>Feature on the Meridian</source>
+      <translation>Alama Kwenye Meridiani</translation>
+    </message>
+    <message>
+      <source>Satellite Events</source>
+      <translation>Matukio ya Satelaiti</translation>
+    </message>
+    <message>
+      <source>Ephemeris Table</source>
+      <translation>Jedwali la Ephemeris</translation>
+    </message>
+    <message>
+      <source>The Great Red Spot, a feature you have measured in the Measure and Report tab (with the drift measured for it), or any longitude</source>
+      <translation>Doa Kubwa Jekundu, alama uliyopima kwenye kichupo cha Vipimo na Ripoti (pamoja na msogeo wake uliopimwa), au longitudo yoyote</translation>
+    </message>
+    <message>
+      <source>Its longitude on the date beside it</source>
+      <translation>Longitudo yake katika tarehe iliyo kando</translation>
+    </message>
+    <message>
+      <source>The longitude system the number is in</source>
+      <translation>Mfumo wa longitudo wa namba hii</translation>
+    </message>
+    <message>
+      <source>° / 30 days</source>
+      <translation>° / siku 30</translation>
+    </message>
+    <message>
+      <source>How its longitude changes in that system. 0 for a fixed feature.</source>
+      <translation>Jinsi longitudo yake inavyobadilika katika mfumo huo. 0 kwa alama isiyosogea.</translation>
+    </message>
+    <message>
+      <source>The date the longitude is for</source>
+      <translation>Tarehe ya longitudo hii</translation>
+    </message>
+    <message>
+      <source>Longitude:</source>
+      <translation>Longitudo:</translation>
+    </message>
+    <message>
+      <source>Drift:</source>
+      <translation>Msogeo:</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>tarehe</translation>
+    </message>
+    <message>
+      <source> days</source>
+      <translation> siku</translation>
+    </message>
+    <message>
+      <source>How many days to search from the time above</source>
+      <translation>Idadi ya siku za kutafuta kuanzia wakati ulio hapo juu</translation>
+    </message>
+    <message>
+      <source>Leave out times when the planet is lower than this at your site</source>
+      <translation>Acha nje nyakati ambapo sayari iko chini ya mwinuko huu mahali pako</translation>
+    </message>
+    <message>
+      <source>Dark sky only</source>
+      <translation>Anga ya giza tu</translation>
+    </message>
+    <message>
+      <source>Leave out times when the Sun is less than 6° below the horizon</source>
+      <translation>Acha nje nyakati ambapo Jua liko chini ya upeo wa macho kwa pungufu ya 6°</translation>
+    </message>
+    <message>
+      <source>Planet higher than:</source>
+      <translation>Sayari juu ya:</translation>
+    </message>
+    <message>
+      <source>Search:</source>
+      <translation>Tafuta:</translation>
+    </message>
+    <message>
+      <source>Local time</source>
+      <translation>Saa za eneo</translation>
+    </message>
+    <message>
+      <source>On the meridian (UTC)</source>
+      <translation>Kwenye meridiani (UTC)</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>Anga</translation>
+    </message>
+    <message>
+      <source>Diameter</source>
+      <translation>Kipenyo</translation>
+    </message>
+    <message>
+      <source>Double-click a row to show that moment</source>
+      <translation>Bofya mara mbili safu ili kuonyesha wakati huo</translation>
+    </message>
+    <message>
+      <source>Only when it can be seen</source>
+      <translation>Inapoweza kuonekana tu</translation>
+    </message>
+    <message>
+      <source>The planet above your horizon and the Sun at least 6° below it</source>
+      <translation>Sayari ikiwa juu ya upeo wako wa macho na Jua likiwa angalau 6° chini yake</translation>
+    </message>
+    <message>
+      <source>Event</source>
+      <translation>Tukio</translation>
+    </message>
+    <message>
+      <source>Satellite</source>
+      <translation>Satelaiti</translation>
+    </message>
+    <message>
+      <source>5 days</source>
+      <translation>Siku 5</translation>
+    </message>
+    <message>
+      <source>30 days</source>
+      <translation>Siku 30</translation>
+    </message>
+    <message>
+      <source>Number of rows</source>
+      <translation>Idadi ya safu</translation>
+    </message>
+    <message>
+      <source>A row every:</source>
+      <translation>Safu moja kila:</translation>
+    </message>
+    <message>
+      <source>Rows:</source>
+      <translation>Safu:</translation>
+    </message>
+    <message>
+      <source>Any longitude</source>
+      <translation>Longitudo yoyote</translation>
+    </message>
+    <message>
+      <source>Local time: {0}</source>
+      <translation>Saa za eneo: {0}</translation>
+    </message>
+    <message>
+      <source>Latitude under the Sun</source>
+      <translation>Latitudo iliyo chini ya Jua</translation>
+    </message>
+    <message>
+      <source>Direction of the north pole</source>
+      <translation>Uelekeo wa ncha ya kaskazini</translation>
+    </message>
+    <message>
+      <source>Rings</source>
+      <translation>Pete</translation>
+    </message>
+    <message>
+      <source>Phase angle, lit part</source>
+      <translation>Pembe ya awamu, sehemu iliyoangazwa</translation>
+    </message>
+    <message>
+      <source>northern autumn</source>
+      <translation>majira ya mapukutiko (kaskazini)</translation>
+    </message>
+    <message>
+      <source>northern spring</source>
+      <translation>majira ya machipuko (kaskazini)</translation>
+    </message>
+    <message>
+      <source>northern summer</source>
+      <translation>majira ya joto (kaskazini)</translation>
+    </message>
+    <message>
+      <source>northern winter</source>
+      <translation>majira ya baridi (kaskazini)</translation>
+    </message>
+    <message>
+      <source>{0} au, light takes {1} min</source>
+      <translation>{0} au, mwanga huchukua dakika {1}</translation>
+    </message>
+    <message>
+      <source>evening sky</source>
+      <translation>anga ya jioni</translation>
+    </message>
+    <message>
+      <source>morning sky</source>
+      <translation>anga ya alfajiri</translation>
+    </message>
+    <message>
+      <source>Right ascension, declination</source>
+      <translation>Right ascension, declination</translation>
+    </message>
+    <message>
+      <source>Altitude, azimuth</source>
+      <translation>Mwinuko, azimuth</translation>
+    </message>
+    <message>
+      <source>always up</source>
+      <translation>haizami</translation>
+    </message>
+    <message>
+      <source>never up</source>
+      <translation>haichomozi</translation>
+    </message>
+    <message>
+      <source>Rises / sets (local)</source>
+      <translation>Kuchomoza / kuzama (saa za eneo)</translation>
+    </message>
+    <message>
+      <source>Highest (local)</source>
+      <translation>Juu zaidi (saa za eneo)</translation>
+    </message>
+    <message>
+      <source>Values copied.</source>
+      <translation>Thamani zimenakiliwa.</translation>
+    </message>
+    <message>
+      <source>Times when the longitude is in the middle of the disk: {0} in all, {1} of them visible.</source>
+      <translation>Nyakati ambapo longitudo iko katikati ya diski: {0} kwa jumla, zinazoonekana: {1}.</translation>
+    </message>
+    <message>
+      <source>Times when the longitude is in the middle of the disk: {0}. Turn on the observing site to see which of them are visible from there.</source>
+      <translation>Nyakati ambapo longitudo iko katikati ya diski: {0}. Washa mahali pa uchunguzi ili kuona zipi zinaonekana kutoka hapo.</translation>
+    </message>
+    <message>
+      <source>The Red Spot wanders. Its position here is a published forecast for 2026; measure it in an image and choose your own measurement for the best times.</source>
+      <translation>Doa Jekundu huhamahama. Nafasi yake hapa ni utabiri uliochapishwa wa mwaka 2026; lipime kwenye picha na uchague kipimo chako mwenyewe ili kupata nyakati bora zaidi.</translation>
+    </message>
+    <message>
+      <source>Satellite positions are available for the years 2000 to 2045.</source>
+      <translation>Nafasi za satelaiti zinapatikana kwa miaka ya 2000 hadi 2045.</translation>
+    </message>
+    <message>
+      <source>leaves the disk</source>
+      <translation>inatoka kwenye diski</translation>
+    </message>
+    <message>
+      <source>starts to cross the disk</source>
+      <translation>inaanza kuvuka diski</translation>
+    </message>
+    <message>
+      <source>shadow falls on the planet</source>
+      <translation>kivuli kinaangukia sayari</translation>
+    </message>
+    <message>
+      <source>shadow leaves the planet</source>
+      <translation>kivuli kinaondoka kwenye sayari</translation>
+    </message>
+    <message>
+      <source>goes behind the planet</source>
+      <translation>inaingia nyuma ya sayari</translation>
+    </message>
+    <message>
+      <source>comes out from behind the planet</source>
+      <translation>inatokea kutoka nyuma ya sayari</translation>
+    </message>
+    <message>
+      <source>goes into the planet's shadow</source>
+      <translation>inaingia kwenye kivuli cha sayari</translation>
+    </message>
+    <message>
+      <source>comes out of the planet's shadow</source>
+      <translation>inatoka kwenye kivuli cha sayari</translation>
+    </message>
+    <message>
+      <source>Times are for the middle of the satellite or shadow crossing the edge; they are good to a few minutes.</source>
+      <translation>Nyakati ni za pale ambapo katikati ya satelaiti au ya kivuli chake inavuka ukingo; usahihi wake ni wa dakika chache.</translation>
+    </message>
+    <message>
+      <source>No events in this span.</source>
+      <translation>Hakuna matukio katika kipindi hiki.</translation>
+    </message>
+    <message>
+      <source>CM</source>
+      <translation>CM</translation>
+    </message>
+    <message>
+      <source>CM {0}</source>
+      <translation>CM {0}</translation>
+    </message>
+    <message>
+      <source>Distance (au)</source>
+      <translation>Umbali (au)</translation>
+    </message>
+    <message>
+      <source>Phase</source>
+      <translation>Awamu</translation>
+    </message>
+    <message>
+      <source>Pole</source>
+      <translation>Ncha</translation>
+    </message>
+    <message>
+      <source>Tilt</source>
+      <translation>Mwinamo</translation>
+    </message>
+    <message>
+      <source>Dec</source>
+      <translation>Dec</translation>
+    </message>
+    <message>
+      <source>Elongation</source>
+      <translation>Elongation</translation>
+    </message>
+    <message>
+      <source>RA</source>
+      <translation>RA</translation>
+    </message>
+    <message>
+      <source>No grid</source>
+      <translation>Bila gridi</translation>
+    </message>
+    <message>
+      <source>Grid every {0}°</source>
+      <translation>Gridi kila {0}°</translation>
+    </message>
+    <message>
+      <source>Lines of longitude and latitude</source>
+      <translation>Mistari ya longitudo na latitudo</translation>
+    </message>
+    <message>
+      <source>Longitudes: {0}</source>
+      <translation>Longitudo: {0}</translation>
+    </message>
+    <message>
+      <source>Side in View</source>
+      <translation>Upande Unaoonekana</translation>
+    </message>
+    <message>
+      <source>The longitude in the middle of the globe</source>
+      <translation>Longitudo iliyo katikati ya tufe</translation>
+    </message>
+    <message>
+      <source>As Photographed</source>
+      <translation>Kama Ilivyopigwa Picha</translation>
+    </message>
+    <message>
+      <source>Turn the globe back to the side the images show, with the tilt it had then</source>
+      <translation>Rudisha tufe kwenye upande unaoonyeshwa na picha, kwa mwinamo liliokuwa nao wakati huo</translation>
+    </message>
+    <message>
+      <source>Surface</source>
+      <translation>Uso</translation>
+    </message>
+    <message>
+      <source>Darken toward the edge</source>
+      <translation>Tia giza kuelekea ukingoni</translation>
+    </message>
+    <message>
+      <source>Shades the globe so that it looks round. Off: every part is equally bright.</source>
+      <translation>Hutia kivuli ili tufe lionekane mviringo. Ikizimwa: kila sehemu ina mwangaza sawa.</translation>
+    </message>
+    <message>
+      <source>Rotation</source>
+      <translation>Mzunguko</translation>
+    </message>
+    <message>
+      <source>Turn the Globe</source>
+      <translation>Zungusha Tufe</translation>
+    </message>
+    <message>
+      <source>How long one turn takes, here and in the movie</source>
+      <translation>Muda wa mzunguko mmoja, hapa na kwenye video</translation>
+    </message>
+    <message>
+      <source>One turn:</source>
+      <translation>Mzunguko mmoja:</translation>
+    </message>
+    <message>
+      <source>Open this view of the globe as a new image, without the grid</source>
+      <translation>Fungua mwonekano huu wa tufe kama picha mpya, bila gridi</translation>
+    </message>
+    <message>
+      <source>One full turn from this view, as MP4 or GIF. The grid is in it when it is shown here.</source>
+      <translation>Mzunguko mmoja kamili kuanzia mwonekano huu, kama MP4 au GIF. Gridi huwemo inapoonyeshwa hapa.</translation>
+    </message>
+    <message>
+      <source>The globe appears here. Add images in the Images tab first.</source>
+      <translation>Tufe huonekana hapa. Ongeza picha kwanza kwenye kichupo cha Picha.</translation>
+    </message>
+    <message>
+      <source>Drag: turn the globe. Wheel: zoom. Middle button: move. Double-click: fit.</source>
+      <translation>Vuta: zungusha tufe. Gurudumu: kuza. Kitufe cha kati: sogeza. Bofya mara mbili: toshea.</translation>
+    </message>
+    <message>
+      <source>Images on the globe: {0}. The side none of them shows stays dark.</source>
+      <translation>Picha kwenye tufe: {0}. Upande ambao hakuna picha inayouonyesha hubaki na giza.</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. One is enough for the side it shows; images from other hours fill in the rest.</source>
+      <translation>Ongeza picha kwanza kwenye kichupo cha Picha. Moja inatosha kwa upande inaouonyesha; picha za saa nyingine hujaza sehemu iliyobaki.</translation>
+    </message>
+    <message>
+      <source>Globe made. Images used: {0} ({1}).</source>
+      <translation>Tufe limeundwa. Picha zilizotumika: {0} ({1}).</translation>
+    </message>
+    <message>
+      <source>Wrapping the images around the globe…</source>
+      <translation>Inafunika tufe kwa picha…</translation>
+    </message>
+    <message>
+      <source>3D Globe</source>
+      <translation>Tufe la 3D</translation>
+    </message>
+    <message>
+      <source>Time of the Selected Image</source>
+      <translation>Wakati wa picha iliyochaguliwa</translation>
+    </message>
+    <message>
+      <source>Show the planet at the time of the image selected in the Images tab</source>
+      <translation>Onyesha sayari kwa wakati wa picha iliyochaguliwa kwenye kichupo cha Picha</translation>
+    </message>
+    <message>
+      <source>Follows the image selected in Images: {0}</source>
+      <translation>Hufuata picha iliyochaguliwa kwenye Picha: {0}</translation>
+    </message>
+    <message>
+      <source>The Red Spot's position here comes from measurements made at the time, good to a few degrees.</source>
+      <translation>Nafasi ya Doa Jekundu hapa inatokana na vipimo vilivyofanywa wakati huo, na ni sahihi ndani ya digrii chache.</translation>
+    </message>
+  </context>
+  <context>
+    <name>BuildProgress</name>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>Stop now (Esc). A mosaic built before this stays as it was.</source>
+      <translation>Simamisha sasa (Esc). Mosaiki iliyoundwa awali hubaki kama ilivyokuwa.</translation>
+    </message>
+    <message>
+      <source>Skipping this step…</source>
+      <translation>Inaruka hatua hii…</translation>
+    </message>
+    <message>
+      <source>Cancelling…</source>
+      <translation>Inaghairi…</translation>
+    </message>
+    <message>
+      <source>Cancelling: waiting for the current step to end…</source>
+      <translation>Inaghairi: inasubiri hatua ya sasa iishe…</translation>
     </message>
   </context>
 </TS>

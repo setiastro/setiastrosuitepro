@@ -67,6 +67,10 @@ def _u8_rows(a: np.ndarray) -> np.ndarray:
     return out
 
 
+# The top of Edge Blur, here and in the preset window (shortcuts.py).
+EDGE_BLUR_MAX = 1000
+
+
 def _run_cv2_rows(n_rows: int, fn, *, block: int = 256) -> None:
     """run_row_blocks for blocks that call cv2: the pool owns the cores, so
     cv2's own threads are off for the duration (restored afterwards)."""
@@ -1349,12 +1353,12 @@ class MaskCreationDialog(QDialog):
         self._slider_boxes = []
 
         controls.addWidget(QLabel(self.tr("Edge Blur (px):")), 1, 0)
-        self.blur_slider = QSlider(Qt.Orientation.Horizontal); self.blur_slider.setRange(0, 300)
+        self.blur_slider = QSlider(Qt.Orientation.Horizontal); self.blur_slider.setRange(0, EDGE_BLUR_MAX)
         self.blur_slider.valueChanged.connect(lambda v: setattr(self, 'blur_amount', int(v)))
         self.blur_slider.valueChanged.connect(self._schedule_live_preview)
         controls.addWidget(self.blur_slider, 1, 1)
         self.blur_spin = QSpinBox()
-        self.blur_spin.setRange(0, 300)
+        self.blur_spin.setRange(0, EDGE_BLUR_MAX)
         self._pair_slider_box(self.blur_slider, self.blur_spin, 1.0)
         controls.addWidget(self.blur_spin, 1, 2)
         controls.setColumnStretch(1, 1)
@@ -3312,7 +3316,8 @@ def _mc_range_mask(comp01: np.ndarray, L: float, U: float, fuzz: float,
                    smooth: float, screening: bool, invert: bool) -> np.ndarray:
     """Range Selection: the in/out band with fuzzy edges, optional screening,
     the sigma blur, invert. Row blocks on threads, the same values as the
-    whole-image expressions (the blur through _gaussian_rows)."""
+    whole-image expressions (the blur through _gaussian_rows; a wide one
+    through _gaussian_wide)."""
     m = np.empty(comp01.shape, dtype=np.float32)
 
     def _band(r0, r1):
@@ -3331,7 +3336,11 @@ def _mc_range_mask(comp01: np.ndarray, L: float, U: float, fuzz: float,
 
     run_row_blocks(comp01.shape[0], _band)
     if smooth > 0 and cv2 is not None:
-        m = _gaussian_rows(m, 0, float(smooth))
+        sigma = float(smooth)
+        if sigma >= _WIDE_SIGMA:
+            m = _gaussian_wide(m, sigma, 4.0 * sigma)
+        else:
+            m = _gaussian_rows(m, 0, sigma)
 
     def _finish(r0, r1):
         mb = m[r0:r1]
@@ -3458,9 +3467,50 @@ def _gaussian_rows(m: np.ndarray, ksize: int, sigma: float) -> np.ndarray:
     return out
 
 
+# From this sigma on (Edge Blur 199, Range Selection Blur 60) a mask is blurred
+# on a shrunken copy; below it the exact full-size blur is kept.
+_WIDE_SIGMA = 60.0
+# The sigma left on the shrunken copy: enough pixels that enlarging it again
+# does not show.
+_WIDE_SMALL_SIGMA = 12.0
+
+
+def _gaussian_wide(m: np.ndarray, sigma: float, reach: float) -> np.ndarray:
+    """A wide Gaussian, cut off ``reach`` px from its centre: shrink the mask,
+    blur it by a proportionally smaller sigma, enlarge it again. The full-size
+    blur takes time in proportion to its width (70 s at Edge Blur 1000 on
+    26 MP); this one 0.1 s, within about 0.004 of it. What the shrinking (a
+    box average) and the enlarging (bilinear) blur themselves, 1/12 + 1/6
+    px^2 on the small copy, comes off its sigma."""
+    h, w = m.shape[:2]
+    f = min(int(sigma / _WIDE_SMALL_SIGMA), min(h, w) // 64)
+    if f < 2:
+        return _gaussian_rows(m, 2 * int(round(reach)) + 1, float(sigma))
+    sw, sh = int(round(w / f)), int(round(h / f))
+    sx, sy = sw / w, sh / h
+    small = cv2.resize(np.ascontiguousarray(m, dtype=np.float32), (sw, sh),
+                       interpolation=cv2.INTER_AREA)
+    ks = (2 * int(round(reach * sx)) + 1, 2 * int(round(reach * sy)) + 1)
+    small = cv2.GaussianBlur(
+        small, ks,
+        sigmaX=max(0.3, (sigma * sx) ** 2 - 0.25) ** 0.5,
+        sigmaY=max(0.3, (sigma * sy) ** 2 - 0.25) ** 0.5,
+        borderType=cv2.BORDER_REFLECT)
+    return cv2.resize(small, (w, h), interpolation=cv2.INTER_LINEAR)
+
+
+def _edge_blur_sigma(blur_amount: int) -> float:
+    """The sigma cv2 derives from Edge Blur's kernel, k = 2 * blur + 1."""
+    return 0.3 * (max(0, int(blur_amount)) - 1.0) + 0.8
+
+
 def _mc_edge_blur(m: np.ndarray, blur_amount: int) -> np.ndarray:
     """Edge Blur: ``cv2.GaussianBlur(m, (k, k), 0)`` with k = 2 * blur + 1,
-    threaded (_gaussian_rows): 3.3 s -> 0.7 s at blur 50 on 96 MP."""
+    threaded (_gaussian_rows): 3.3 s -> 0.7 s at blur 50 on 96 MP. A wide one
+    runs on a shrunken copy (_gaussian_wide)."""
+    sigma = _edge_blur_sigma(blur_amount)
+    if sigma >= _WIDE_SIGMA:
+        return _gaussian_wide(m, sigma, int(blur_amount))
     return _gaussian_rows(m, max(1, int(blur_amount) * 2 + 1), 0.0)
 
 
@@ -3469,9 +3519,10 @@ def _mc_preview_edge_blur(m: np.ndarray, blur_amount: int, scale: float) -> np.n
     (what cv2 derives from k = 2 * blur + 1) times the preview scale, so the
     live preview is as soft as the mask OK makes. The k-pixel kernel itself
     on the small image blurred it ~10x too much on a 96 MP frame."""
-    k = max(1, int(blur_amount) * 2 + 1)
-    sigma = 0.3 * ((k - 1) * 0.5 - 1.0) + 0.8
-    return cv2.GaussianBlur(m, (0, 0), max(0.3, sigma * float(scale)))
+    sigma = max(0.3, _edge_blur_sigma(blur_amount) * float(scale))
+    if sigma >= 2.0 * _WIDE_SMALL_SIGMA:      # keeps dragging the slider smooth
+        return _gaussian_wide(m, sigma, int(blur_amount) * float(scale))
+    return cv2.GaussianBlur(m, (0, 0), sigma)
 
 
 def _mc_chrominance(image: np.ndarray) -> np.ndarray:

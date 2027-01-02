@@ -673,6 +673,56 @@ class _CalibrationRunner(QThread):
         self._t.run_calibration_only(self._name)
 
 
+class _StarlessMaker(QThread):
+    """Dark Star on the loaded star-filled images, one channel at a time, for the
+    +starless rows. jobs: [(slot, [channel, ...], headers)]; a composite's channels
+    come back as one H x W x C image. Cosmic Clarity 5's Dark Star when it can run
+    here; if it fails partway the free AI4 one takes over. Stop: requestInterruption()
+    (an AI4 channel is finished first)."""
+    step = pyqtSignal(str, str, int, int, int)   # slot, models, image number, images, percent
+    made = pyqtSignal(str, object, str)          # slot, starless image, models
+    ended = pyqtSignal(str)                      # "" = all made, "stopped", else what went wrong
+
+    def __init__(self, jobs, models: str, parent=None):
+        super().__init__(parent=None)
+        self._jobs, self._models = list(jobs), str(models)
+
+    def run(self):
+        from setiastro.saspro.remove_stars import darkstar_starless_plane, _darkstar_ai4_installed
+        try:
+            for n, (slot, planes, headers) in enumerate(self._jobs, 1):
+                out = []
+                for c, plane in enumerate(planes):
+                    def prog(done, total, c=c):
+                        part = (c + min(1.0, done / max(1, total))) / len(planes)
+                        self.step.emit(slot, self._models, n, len(self._jobs), int(100 * part))
+
+                    def say(text):
+                        print(f"[ContSub] Dark Star {self._models}, {slot}: {text}")
+
+                    self.step.emit(slot, self._models, n, len(self._jobs), int(100 * c / len(planes)))
+                    try:
+                        out.append(darkstar_starless_plane(plane, self._models, headers=headers, progress=prog,
+                                                           status=say, cancelled=self.isInterruptionRequested))
+                    except Exception as e:
+                        if (self.isInterruptionRequested() or self._models != "AI5"
+                                or not _darkstar_ai4_installed()):
+                            raise
+                        print(f"[ContSub] Dark Star AI5 failed on {slot}, using AI4: {type(e).__name__}: {e}")
+                        self._models = "AI4"
+                        out.append(darkstar_starless_plane(plane, "AI4", headers=headers, progress=prog,
+                                                           status=say, cancelled=self.isInterruptionRequested))
+                self.made.emit(slot, out[0] if len(out) == 1 else np.stack(out, axis=-1), self._models)
+            self.ended.emit("")
+        except Exception as e:
+            if self.isInterruptionRequested():
+                self.ended.emit("stopped")
+                return
+            import traceback
+            traceback.print_exc()
+            self.ended.emit(f"{type(e).__name__}: {e}")
+
+
 def starless_scale_mismatch(starry, starless):
     """None when a starless frame sits on its starry frame's scale, else
     (starry median, starless median).
@@ -1467,7 +1517,7 @@ class _WBDiagnosticsDialog(QDialog):
 
 
 class _StatusLabel(QLabel):
-    """The bottom-row status line. It wraps in the room the row has and never
+    """The status line under the buttons. It wraps in the room it has and never
     sets the window's width: an unwrapped label's minimum width is its whole
     text, and a long message once stretched the window past the screen. It
     stops at three lines (a failure's exception text can run long); the whole
@@ -1480,6 +1530,7 @@ class _StatusLabel(QLabel):
         self.setWordWrap(True)
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.setMinimumHeight(self.fontMetrics().lineSpacing() + 4)   # no jump when a message comes
         self.setMaximumHeight(self.fontMetrics().lineSpacing() * self._MAX_LINES + 4)
 
     def setText(self, text):
@@ -1516,6 +1567,11 @@ class ContinuumSubtractTab(QWidget):
         # Gaia XP gaps the user chose to run without ("no_library",
         # "no_wcs"): asked once per window, not on every Execute.
         self._gaia_waived = set()
+        # The line slots that HaO3 / S2O3 filled, not an image of their own.
+        self._from_composite = set()
+        # Slots holding an image that looks stars-only and was loaded anyway.
+        self._stars_only_waived = set()
+        self._starless_maker = None     # the running Dark Star worker
         # NEW: composite HaO3 / S2O3 "source" images (optional)
         self.hao3_image          = None
         self.s2o3_image          = None
@@ -1958,15 +2014,24 @@ class ContinuumSubtractTab(QWidget):
             "only when there is no filter keyword. Images whose stars were "
             "removed in SASpro (StarNet, Dark Star, SyQon, StarXTerminator) "
             "go into the starless rows. Only one image per slot and one image "
-            "size; anything ambiguous is left for you."))
+            "size; anything ambiguous is left for you. Stars-only images are left out."))
         self.fill_button.clicked.connect(lambda: self.autofill_from_open_docs(announce=True))
+
+        self.starless_button = QPushButton(self.tr("Make Starless Images"))
+        self.starless_button.setToolTip(self.tr(
+            "Runs Dark Star on every loaded star-filled image that has no starless one yet, and puts the "
+            "results in the +starless rows, on the same linear scale. It uses the Cosmic Clarity 5 models "
+            "when they are installed, else the free AI4 ones. The images you loaded are not changed, and "
+            "no new windows open."))
+        self.starless_button.clicked.connect(lambda _=False: self._make_starless_clicked())
 
         bottom_row.addWidget(self.execute_button)
         bottom_row.addWidget(self.btn_reset)
         bottom_row.addWidget(self.clear_button)
         bottom_row.addWidget(self.fill_button)
+        bottom_row.addWidget(self.starless_button)
         bottom_row.addWidget(self.spinnerLabel)
-        bottom_row.addWidget(self.statusLabel, 1)
+        bottom_row.addStretch(1)
         # In bottom_row, after clear_button:
         self.wb_diag_button = QPushButton(self.tr("WB Diagnostics…"))
         self.wb_diag_button.clicked.connect(self._show_wb_diagnostics)
@@ -1977,6 +2042,9 @@ class ContinuumSubtractTab(QWidget):
         bottom_row.addWidget(self.wb_diag_button)
         main_layout.addLayout(top_cols)
         main_layout.addLayout(bottom_row)
+        # its own row, the window's whole width: between the buttons a message was cut off
+        main_layout.addWidget(self.statusLabel)
+        self._slot_boxes = (nb_group, cont_group)      # locked while Dark Star runs
 
         # Grip + help: their own row at the bottom
         from setiastro.saspro.shortcuts import ShortcutGrip
@@ -2302,6 +2370,8 @@ class ContinuumSubtractTab(QWidget):
 
         is_starless = "(Starless)" in channel
         base = channel.replace(" (Starless)", "")
+        self._from_composite.discard(channel)
+        self._stars_only_waived.discard(channel)
 
         if base == "Ha":
             if is_starless:
@@ -2377,11 +2447,13 @@ class ContinuumSubtractTab(QWidget):
 
             if is_starless:
                 self.ha_starless_image = ha_from_r
+                self._from_composite.add("Ha (Starless)")
                 self.haStarlessLabel.setText(self.tr("{0} [R → Ha (starless)]").format(label_text))
                 self._o3_from_hao3_starless = o3_from_g
                 self._update_oiii_from_composites(starless=True)
             else:
                 self.ha_image = ha_from_r
+                self._from_composite.add("Ha")
                 self.haLabel.setText(self.tr("{0} [R → Ha]").format(label_text))
                 self._o3_from_hao3 = o3_from_g
                 self._update_oiii_from_composites(starless=False)
@@ -2404,11 +2476,13 @@ class ContinuumSubtractTab(QWidget):
 
             if is_starless:
                 self.sii_starless_image = s2_from_r
+                self._from_composite.add("SII (Starless)")
                 self.siiStarlessLabel.setText(self.tr("{0} [R → SII (starless)]").format(label_text))
                 self._o3_from_s2o3_starless = o3_from_g
                 self._update_oiii_from_composites(starless=True)
             else:
                 self.sii_image = s2_from_r
+                self._from_composite.add("SII")
                 self.siiLabel.setText(self.tr("{0} [R → SII]").format(label_text))
                 self._o3_from_s2o3 = o3_from_g
                 self._update_oiii_from_composites(starless=False)
@@ -2436,12 +2510,261 @@ class ContinuumSubtractTab(QWidget):
             src = self._picked_doc
             if src is None and isinstance(result[4], str) and os.path.isfile(result[4]):
                 src = result[4]
-            self._apply_loaded_image(channel, *result, source=src)
+            self._load_checked(channel, result, src)
 
     def _load_from_file(self, channel: str):
         result = self.loadImageFromFile(channel)
         if result:
-            self._apply_loaded_image(channel, *result, source=result[4])
+            self._load_checked(channel, result, result[4])
+
+    def _load_checked(self, channel: str, result, source):
+        """Put an image the user picked into its slot, unless it is a stars-only
+        one: say so first."""
+        if not self._is_stars_only(result[0], source, result[4]):
+            self._apply_loaded_image(channel, *result, source=source)
+            return
+        name = os.path.basename(str(result[4] or "")) or self.tr("This image")
+        print(f"[ContSub] {channel}: {name} looks like a stars-only image")
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        actions = [Action("file", self.tr("Load from File…"), "neutral",
+                          self.tr("Pick the right image from disk."))]
+        if len(self._iter_open_docs()) > 1:
+            actions.insert(0, Action("view", self.tr("Pick Another Open Image"), "recommended",
+                                     self.tr("Choose the right one from the images open in SASpro.")))
+        actions.append(Action("go", self.tr("Use It Anyway"), "risky",
+                              self.tr("Only if this is not a stars-only image.")))
+        choice = ask_action(
+            self, self.tr("That Is a Stars-Only Image"),
+            self.tr("{0} looks like a stars-only image: just the stars, with no sky or nebula behind "
+                    "them.").format(name) + "\n\n" + self._stars_only_rule(),
+            actions, icon="error", cancel_label=self.tr("Don't Load It"))
+        if choice == "view":
+            self._load_from_view(channel)
+        elif choice == "file":
+            self._load_from_file(channel)
+        elif choice == "go":
+            self._apply_loaded_image(channel, *result, source=source)
+            self._stars_only_waived.add(channel)
+
+    def _stars_only_rule(self) -> str:
+        return self.tr("Stars-only images are never used here. Load these instead:\n"
+                       "• Main row: your normal image with its stars in it, from before any star removal.\n"
+                       "• +starless row: that same image with its stars removed. If you don't have one, "
+                       "leave it empty and click Make Starless Images.")
+
+    def _is_stars_only(self, image, source=None, *names) -> bool:
+        """True when an image is the layer a star remover took out. `source`: the
+        open document or the file path it came from."""
+        from setiastro.saspro.imageops.stars_only import looks_stars_only, name_says_stars_only
+        md = getattr(source, "metadata", None) or {}
+        if not isinstance(source, str) and source is not None:
+            names += (md.get("source"), os.path.basename(str(md.get("file_path") or "").split("::")[0]))
+        return looks_stars_only(image, named=name_says_stars_only(source if isinstance(source, str) else "", *names))
+
+    def _stars_only_slots(self):
+        """The loaded slots that hold a stars-only image, in row order, without the
+        ones the user chose to keep."""
+        memo, bad = {}, []
+        for starless in ("", " (Starless)"):
+            for slot in self._SLOT_ATTR:
+                key = slot + starless
+                img = self._slot_image(key)
+                if img is None or key in self._stars_only_waived or key in self._from_composite:
+                    continue
+                if id(img) not in memo:
+                    memo[id(img)] = self._is_stars_only(img, self._sources.get(key), self._slot_label(key).text())
+                if memo[id(img)]:
+                    bad.append(key)
+        return bad
+
+    def _stars_only_ok(self) -> bool:
+        """Execute and Make Starless Images: True when no slot holds a stars-only
+        image, or the user keeps them. False = taken out, or cancelled."""
+        bad = self._stars_only_slots()
+        if not bad:
+            return True
+        lines = ["• " + self.tr("{0}: {1}").format(k.replace("(Starless)", "(starless)"), self._slot_label(k).text())
+                 for k in bad]
+        print("[ContSub] stars-only images loaded in: " + ", ".join(bad))
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        choice = ask_action(
+            self, self.tr("Stars-Only Images Loaded"),
+            self.tr("These look like stars-only images: just the stars, with no sky or nebula behind "
+                    "them.") + "\n\n" + "\n".join(lines) + "\n\n" + self._stars_only_rule(),
+            [Action("drop", self.tr("Take Them Out"), "recommended",
+                    self.tr("Empties those rows so you can load the right images. Nothing runs yet.")),
+             Action("go", self.tr("Use Them Anyway"), "risky",
+                    self.tr("Only if they are not stars-only images."))],
+            icon="error")
+        if choice == "go":
+            self._stars_only_waived.update(bad)
+            return True
+        if choice == "drop":
+            for k in bad:
+                self._empty_slot(k)
+            msg = self.tr("Stars-only images taken out. Load your normal images, stars and all, in: {0}.").format(
+                ", ".join(k.replace("(Starless)", "(starless)") for k in bad))
+            self.statusLabel.setText(msg)
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self._slot_label(bad[0]), msg)
+        return False
+
+    def _slot_label(self, key: str):
+        slot = key.replace(" (Starless)", "")
+        attr = self._SLOT_ATTR[slot].replace("_image", "")
+        return getattr(self, attr + ("StarlessLabel" if "(Starless)" in key else "Label"))
+
+    def _empty_texts(self) -> dict:
+        """What each slot's label says when it is empty."""
+        return {
+            "Ha": self.tr("No Ha"), "SII": self.tr("No SII"), "OIII": self.tr("No OIII"),
+            "HaO3": self.tr("No HaO3"), "S2O3": self.tr("No S2O3"),
+            "Red": self.tr("No Red"), "Green": self.tr("No Green"), "Blue": self.tr("No Blue"),
+            "OSC": self.tr("No OSC"),
+            "Ha (Starless)": self.tr("No Ha (starless)"), "SII (Starless)": self.tr("No SII (starless)"),
+            "OIII (Starless)": self.tr("No OIII (starless)"),
+            "HaO3 (Starless)": self.tr("No HaO3 (starless)"), "S2O3 (Starless)": self.tr("No S2O3 (starless)"),
+            "Red (Starless)": self.tr("No Red (starless)"), "Green (Starless)": self.tr("No Green (starless)"),
+            "Blue (Starless)": self.tr("No Blue (starless)"), "OSC (Starless)": self.tr("No OSC (starless)"),
+        }
+
+    def _empty_slot(self, key: str):
+        """Empty one slot; a composite takes the lines it filled with it."""
+        slot, starless = key.replace(" (Starless)", ""), "(Starless)" in key
+        sl = "_starless" if starless else ""
+        keys = [key]
+        if slot in ("HaO3", "S2O3"):
+            end = " (Starless)" if starless else ""
+            keys += [k for k in (("Ha" if slot == "HaO3" else "SII") + end, "OIII" + end)
+                     if k in self._from_composite]
+            setattr(self, f"_o3_from_{slot.lower()}{sl}", None)
+        for k in keys:
+            s = k.replace(" (Starless)", "")
+            attr = self._SLOT_ATTR[s]
+            setattr(self, attr.replace("_image", "_starless_image") if starless else attr, None)
+            self._slot_label(k).setText(self._empty_texts()[k])
+            self._from_composite.discard(k)
+            self._stars_only_waived.discard(k)
+            self._sources.pop(k, None)
+            self._headers.pop(k, None)
+        if len(keys) > 1 and keys[-1].startswith("OIII"):
+            self._update_oiii_from_composites(starless)      # the other composite's OIII, if it is loaded
+
+    # ── making the starless images here ──────────────────────────────────
+    def _starless_jobs(self):
+        """(slot, channels, headers) for every loaded star-filled image that will be
+        used and has no starless one: the composites first, so a line's own image
+        replaces the one split from a composite, as when loading."""
+        nb = [s for s in ("Ha", "SII", "OIII") if self._slot_image(s) is not None]
+        red, green = (not nb or "Ha" in nb or "SII" in nb), (not nb or "OIII" in nb)
+        mono = {"Red": red, "Green": green, "Blue": green}
+        solved = self._header_for("")                        # registered frames: one solution serves them all
+        jobs = []
+        for slot in ("HaO3", "S2O3", "Ha", "SII", "OIII", "Red", "Green", "Blue", "OSC"):
+            img = self._slot_image(slot)
+            if img is None or slot in self._from_composite or not mono.get(slot, True):
+                continue
+            a = np.asarray(img)
+            if slot in ("HaO3", "S2O3"):
+                lines = ("Ha" if slot == "HaO3" else "SII", "OIII")
+                if all(not self._slot_empty(s, True) for s in lines):
+                    continue
+                planes = [a[..., 0], a[..., 1]]
+            elif not self._slot_empty(slot, True):
+                continue
+            elif slot == "OSC":
+                used = ((red and self.red_image is None)
+                        or (green and (self.green_image is None or self.blue_image is None)))
+                if not used:
+                    continue
+                planes = [a[..., c] for c in range(min(3, a.shape[2]))] if a.ndim == 3 else [a]
+            else:
+                planes = [a[..., 0] if a.ndim == 3 else a]
+            own = self._headers.get(slot)
+            jobs.append((slot, planes, [h for h in (own, solved) if h is not None]))
+        return jobs
+
+    def _make_starless_clicked(self):
+        """The Make Starless Images button; while it runs the button stops it."""
+        from setiastro.saspro.thread_keeper import thread_running
+        if thread_running(self._starless_maker):
+            self._starless_maker.requestInterruption()
+            self.starless_button.setEnabled(False)
+            self.statusLabel.setText(self.tr("Stopping Dark Star…"))
+            return
+        if self._stars_only_ok():
+            self._make_starless()
+
+    def _make_starless(self, then=None) -> bool:
+        """Start Dark Star for the empty +starless rows; `then` runs after every one
+        of them was made. False when there is nothing to do or no model to do it with."""
+        from setiastro.saspro.widgets.guide_hint import point_at
+        jobs = self._starless_jobs()
+        if not jobs:
+            loaded = any(self._slot_image(s) is not None for s in self._SLOT_ATTR)
+            msg = (self.tr("Every loaded image already has a starless one.") if loaded else
+                   self.tr("Load your normal star-filled images first. Dark Star makes the starless ones from them."))
+            self.statusLabel.setText(msg)
+            point_at(self.starless_button if loaded else self.haLabel, msg)
+            return False
+        from setiastro.saspro.remove_stars import darkstar_models_ready, _ensure_darkstar_model_available
+        models = darkstar_models_ready()
+        if not models:
+            if not _ensure_darkstar_model_available(self):       # offers the download
+                return False
+            models = "AI4"
+        from setiastro.saspro.thread_keeper import start_owned_thread
+        t = _StarlessMaker(jobs, models)
+        self._starless_then = then
+        t.step.connect(self._on_starless_step)
+        t.made.connect(self._on_starless_made)
+        t.ended.connect(self._on_starless_ended)
+        self._starless_maker = t
+        self._set_starless_running(True)
+        start_owned_thread(t)
+        return True
+
+    def _set_starless_running(self, on: bool):
+        for w in (*self._slot_boxes, self.execute_button, self.clear_button, self.fill_button):
+            w.setEnabled(not on)
+        self.starless_button.setEnabled(True)
+        self.starless_button.setText(self.tr("Stop Dark Star") if on else self.tr("Make Starless Images"))
+
+    def _on_starless_step(self, slot: str, models: str, n: int, total: int, percent: int):
+        if self.starless_button.isEnabled():                     # not after Stop
+            self.statusLabel.setText(self.tr("Dark Star ({0}) is removing the stars from {1} (image {2} of {3}): {4}%").format(
+                models, slot, n, total, percent))
+
+    def _on_starless_made(self, slot: str, starless, models: str):
+        # A line with an image of its own keeps the starless one it has.
+        keep = []
+        if slot in ("HaO3", "S2O3"):
+            for line in ("Ha" if slot == "HaO3" else "SII", "OIII"):
+                if line not in self._from_composite and not self._slot_empty(line, True):
+                    attr = self._SLOT_ATTR[line].replace("_image", "_starless_image")
+                    keep.append((attr, getattr(self, attr), self._slot_label(line + " (Starless)")))
+        keep = [(attr, img, lab, lab.text()) for attr, img, lab in keep]
+        label = self.tr("{0}, stars removed by Dark Star").format(self._slot_label(slot).text())
+        header = self._headers.get(slot)
+        self._apply_loaded_image(f"{slot} (Starless)", starless, header.copy() if header is not None else None,
+                                 "32-bit floating point", starless.ndim == 2, label)
+        for attr, img, lab, text in keep:
+            setattr(self, attr, img)
+            lab.setText(text)
+        print(f"[ContSub] {slot} (starless): made with Dark Star {models}")
+
+    def _on_starless_ended(self, error: str):
+        self._set_starless_running(False)
+        then, self._starless_then = self._starless_then, None
+        if error == "stopped":
+            self.statusLabel.setText(self.tr("Dark Star stopped. The starless images it had finished are loaded."))
+        elif error:
+            self.statusLabel.setText(self.tr("Dark Star failed: {0}").format(error))
+            QMessageBox.critical(self, self.tr("Dark Star Error"), self.tr("Dark Star failed:\n{0}").format(error))
+        else:
+            self.statusLabel.setText(self.tr("Starless images are in the +starless rows."))
+            if then is not None:
+                then()
 
     def _offer_mono_for_composite(self, channel, line, image, header, bit_depth, is_mono,
                                   name_or_path, source=None):
@@ -2671,7 +2994,7 @@ class ContinuumSubtractTab(QWidget):
         Only unambiguous matches, and only images of one size (the frames
         must be registered). Returns how many slots were filled."""
         seen = set()
-        cands = {}
+        cands, left = {}, []
         for doc, title in self._iter_open_docs():
             base = getattr(doc, "_base_doc", None) or doc
             if getattr(base, "_roi_info", None) or getattr(doc, "_parent_doc", None) is not None:
@@ -2684,6 +3007,9 @@ class ContinuumSubtractTab(QWidget):
             except Exception:
                 c = None
             if c is None:
+                continue
+            if self._is_stars_only(base.image, base, title):
+                left.append(title)                    # the layer a star remover took out: never an input
                 continue
             slot, starless, width, source = c
             cands.setdefault((slot, starless), []).append((base, title, width, source))
@@ -2714,14 +3040,14 @@ class ContinuumSubtractTab(QWidget):
                 s.setValue(_SKEY + f"nb_fwhm_{slot}", float(width))
         if filled:
             self._refresh_filters_summary()
-        if announce or filled:
+        if announce or filled or left:
             # Short: each slot already shows the image it was filled with.
             if filled:
                 msg = self.tr("Filled {0} slot(s) from open images.").format(len(filled))
                 if by_name:
                     msg += "  " + self.tr("By file name (no filter keyword): {0}.").format(
                         ", ".join(by_name))
-            elif ambiguous:
+            elif ambiguous or left:
                 msg = ""
             elif cands:
                 msg = self.tr("The slots the open images belong in are already filled.")
@@ -2729,6 +3055,8 @@ class ContinuumSubtractTab(QWidget):
                 msg = self.tr("No open image's filter keyword (or name) matched an empty slot.")
             if ambiguous:
                 msg += "  " + self.tr("More than one image for: {0}.").format(", ".join(ambiguous))
+            if left:
+                msg += "  " + self.tr("Left out, stars-only images are not used here: {0}.").format(", ".join(left))
             self.statusLabel.setText(msg.strip())
         return len(filled)
 
@@ -2746,32 +3074,14 @@ class ContinuumSubtractTab(QWidget):
         self._headers = {}
         self._sources = {}
 
-        # Reset NB labels
-        self.haLabel.setText(self.tr("No Ha"))
-        self.siiLabel.setText(self.tr("No SII"))
-        self.oiiiLabel.setText(self.tr("No OIII"))
-        # NEW composite labels
-        self.hao3Label.setText(self.tr("No HaO3"))
-        self.s2o3Label.setText(self.tr("No S2O3"))
+        self._from_composite.clear()
+        self._stars_only_waived.clear()
+        for key, text in self._empty_texts().items():
+            self._slot_label(key).setText(text)
         self._wb_diag_entries = []
         if hasattr(self, "wb_diag_button"):
             self.wb_diag_button.setEnabled(False)
         self._close_wb_diag()
-        # Reset continuum labels
-        self.redLabel.setText(self.tr("No Red"))
-        self.greenLabel.setText(self.tr("No Green"))
-        self.blueLabel.setText(self.tr("No Blue"))
-        self.oscLabel.setText(self.tr("No OSC"))
-
-        self.haStarlessLabel.setText(self.tr("No Ha (starless)"))
-        self.siiStarlessLabel.setText(self.tr("No SII (starless)"))
-        self.oiiiStarlessLabel.setText(self.tr("No OIII (starless)"))
-        self.redStarlessLabel.setText(self.tr("No Red (starless)"))
-        self.greenStarlessLabel.setText(self.tr("No Green (starless)"))
-        self.blueStarlessLabel.setText(self.tr("No Blue (starless)"))
-        self.oscStarlessLabel.setText(self.tr("No OSC (starless)"))
-        self.hao3StarlessLabel.setText(self.tr("No HaO3 (starless)"))
-        self.s2o3StarlessLabel.setText(self.tr("No S2O3 (starless)"))
 
         # NEW: clear OIII-from-composite caches
         self._o3_from_hao3 = None
@@ -2818,10 +3128,12 @@ class ContinuumSubtractTab(QWidget):
 
         if starless:
             self.oiii_starless_image = combo
+            self._from_composite.add("OIII (Starless)")
             base_label = self.tr("OIII from {0} (starless)").format("+".join(labels))
             self.oiiiStarlessLabel.setText(base_label)
         else:
             self.oiii_image = combo
+            self._from_composite.add("OIII")
             base_label = self.tr("OIII from {0}").format("+".join(labels))
             self.oiiiLabel.setText(base_label)
 
@@ -3106,7 +3418,7 @@ class ContinuumSubtractTab(QWidget):
         same scale (starless_scale_mismatch). When one isn't, say which and
         offer to run without the starless images. True = run (`pairs` loses
         its starless images when the user chose that); False = don't run."""
-        bad, memo = [], {}
+        bad, redo, memo = [], [], {}
 
         def mismatch(a, b):
             key = (id(a), id(b))
@@ -3117,17 +3429,19 @@ class ContinuumSubtractTab(QWidget):
         for p in pairs:
             if p["starless_only"] or p["nb_sl"] is None or p["cont_sl"] is None:
                 continue
-            checks = [(self.tr("NB image"), p["nb"], p["nb_sl"]),
-                      (self.tr("Continuum image"), p["cont"], p["cont_sl"])]
-            if p["name"] == "OIII" and method == CALIB_PHOTOMETRIC:
-                checks.append((self.tr("blue Continuum image"), blue_starry, blue_starless))
-            for what, a, b in checks:
+            green = p["name"] == "OIII"
+            checks = [(self.tr("NB image"), p["nb"], p["nb_sl"], p["name"]),
+                      (self.tr("Continuum image"), p["cont"], p["cont_sl"], "Green" if green else "Red")]
+            if green and method == CALIB_PHOTOMETRIC:
+                checks.append((self.tr("blue Continuum image"), blue_starry, blue_starless, "Blue"))
+            for what, a, b, slot in checks:
                 if (a is None or b is None
                         or np.asarray(a).shape[:2] != np.asarray(b).shape[:2]):
                     continue
                 m = mismatch(a, b)
                 if m is not None:
                     bad.append((p["name"], what, *m))
+                    redo.append(slot)
         if not bad:
             return True
 
@@ -3152,12 +3466,19 @@ class ContinuumSubtractTab(QWidget):
             self.tr("Each starless image is subtracted with its starry image's calibration, so it "
                     "has to be the starry image with the stars removed, on the same scale. "
                     "These are not:") + "\n\n" + "\n".join(lines) + "\n\n"
-            + self.tr("As they are, those starless results would come out black or wrong. Remove the "
-                      "stars from the linear image with a tool that keeps it linear, then load it again."),
-            [Action("drop", self.tr("Run Without the Starless Images"), "recommended",
+            + self.tr("As they are, those starless results would come out black or wrong. Dark Star can "
+                      "make matching ones from the star-filled images you loaded."),
+            [Action("make", self.tr("Make New Ones with Dark Star"), "recommended",
+                    self.tr("Replaces those starless images here, then runs. Your open images are not changed.")),
+             Action("drop", self.tr("Run Without the Starless Images"), "neutral",
                     self.tr("Makes the starry results as usual and skips the starless ones.")),
              Action("go", self.tr("Run Anyway"), "risky",
                     self.tr("Uses the starless images as they are; their results will not be right."))])
+        if choice == "make":
+            for slot in redo:
+                self._empty_starless_used_for(slot)
+            self._make_starless(then=lambda: self.startContinuumSubtraction(ask_gaia=True))
+            return False                                 # runs when they are made
         if choice == "drop":
             for p in pairs:
                 if not p["starless_only"]:
@@ -3171,10 +3492,25 @@ class ContinuumSubtractTab(QWidget):
             return True
         return False
 
+    def _empty_starless_used_for(self, slot: str):
+        """Empty the +starless row a run takes `slot`'s starless image from: its own,
+        or the composite / OSC one it was split from."""
+        key = slot + " (Starless)"
+        if key in self._from_composite:
+            for comp in {"Ha": ("HaO3",), "SII": ("S2O3",)}.get(slot, ("HaO3", "S2O3")):
+                if not self._slot_empty(comp, True):
+                    self._empty_slot(comp + " (Starless)")
+        elif self._slot_empty(slot, True) and slot in self._BB_SLOT.values():
+            self._empty_slot("OSC (Starless)")
+        else:
+            self._empty_slot(key)
+
     def startContinuumSubtraction(self, ask_gaia: bool = False):
         """ask_gaia: the Execute button, which may stop to ask first (starless
-        images that don't match their starry ones; a Spectrophotometric (Gaia
-        XP) run that would skip Gaia). Other callers never prompt."""
+        images that don't match their starry ones; stars-only images; a
+        Spectrophotometric (Gaia XP) run that would skip Gaia). Other callers never prompt."""
+        if ask_gaia and not self._stars_only_ok():
+            return
         cont_red_starry     = self.red_image   if self.red_image   is not None else (self.osc_image[..., 0]         if self.osc_image         is not None else None)
         cont_green_starry   = self.green_image if self.green_image is not None else (self.osc_image[..., 1]         if self.osc_image         is not None else None)
         cont_red_starless   = self.red_starless_image   if self.red_starless_image   is not None else (self.osc_starless_image[..., 0] if self.osc_starless_image is not None else None)
@@ -4226,12 +4562,14 @@ class ContinuumSubtractTab(QWidget):
         self.spinnerLabel.show()
         if hasattr(self, "execute_button"):
             self.execute_button.setEnabled(False)
+            self.starless_button.setEnabled(False)
 
     def hideSpinner(self):
         self.spinnerLabel.hide()
         self.spinnerLabel.clear()
         if hasattr(self, "execute_button"):
             self.execute_button.setEnabled(True)
+            self.starless_button.setEnabled(True)
 
     def closeEvent(self, event):
         try:
@@ -4255,6 +4593,14 @@ class ContinuumSubtractTab(QWidget):
         for t in list(getattr(self, '_final_threads', [])):
             try:
                 t.finished.disconnect()
+            except Exception:
+                pass
+        t, self._starless_maker = self._starless_maker, None
+        if t is not None:
+            try:                                 # thread_keeper holds it until it has stopped
+                t.requestInterruption()
+                for sig in (t.step, t.made, t.ended):
+                    sig.disconnect()
             except Exception:
                 pass
         try:

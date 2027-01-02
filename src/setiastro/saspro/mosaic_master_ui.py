@@ -9,6 +9,8 @@ Widgets for the Mosaic Master window.
                     frame, with north/east arrows); after a build, the
                     finished mosaic with each panel's outline, its gain and
                     alignment, and every seam coloured by how well it matched
+    BuildProgress   the running build in the button row: a bar and Cancel
+    BuildGate       keeps the rest of SASpro still while a build runs
 
 Pure drawing and list handling; the window (mosaic_master.MosaicMasterDialog)
 owns the panels and the build.
@@ -19,12 +21,13 @@ import math
 from contextlib import contextmanager
 
 import numpy as np
-from PyQt6.QtCore import (Qt, pyqtSignal, QPointF, QRectF, QSize,
+from PyQt6.QtCore import (Qt, pyqtSignal, QEvent, QObject, QPointF, QRectF, QSize, QTimer,
                           QCoreApplication, QT_TRANSLATE_NOOP)
 from PyQt6.QtGui import (QPainter, QPen, QColor, QBrush, QPolygonF, QFont,
                          QImage, QFontMetrics, QPixmap, QPalette, QPainterPath)
-from PyQt6.QtWidgets import (QTableWidget, QWidget, QAbstractItemView,
-                             QHeaderView, QToolTip, QSizePolicy, QAbstractButton)
+from PyQt6.QtWidgets import (QTableWidget, QWidget, QAbstractItemView, QApplication,
+                             QHBoxLayout, QHeaderView, QProgressBar, QPushButton,
+                             QToolTip, QSizePolicy, QAbstractButton)
 
 # Panel outline colours, cycled
 PANEL_COLORS = [
@@ -250,6 +253,165 @@ class ModeCardButton(QAbstractButton):
 # ─────────────────────────────────────────────────────────────────────────────
 # Panel table
 # ─────────────────────────────────────────────────────────────────────────────
+class BuildCancelled(BaseException):
+    """Cancel was pressed: unwinds the build from the step it is in. A
+    BaseException, like the plate solver's SolveCancelled, so the 'except
+    Exception' fallbacks between the steps let it through."""
+
+
+class BuildProgress(QWidget):
+    """The running build, in Mosaic Master's button row where the Push and
+    Build buttons stand: a bar and a Cancel button. The step's text goes to
+    the window's status line. It answers the calls the build used to make on
+    a QProgressDialog, which covered the window and, being modal, kept any
+    button in it from being pressed."""
+
+    canceled = pyqtSignal()
+
+    def __init__(self, label, parent=None):
+        super().__init__(parent)
+        self._label = label
+        self._canceled = False
+        self._skip = False
+        row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 0, 0)
+        self.bar = QProgressBar(self)
+        self.bar.setTextVisible(False)
+        self.bar.setFixedWidth(170)
+        row.addWidget(self.bar)
+        self.cancelBtn = QPushButton(self.tr("Cancel"), self)
+        self.cancelBtn.setMinimumHeight(34)
+        self.cancelBtn.setMinimumWidth(170)
+        # never by a stray Space or Enter after Build was pressed; Esc cancels
+        self.cancelBtn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.cancelBtn.setAutoDefault(False)
+        self.cancelBtn.setStyleSheet(
+            "QPushButton { background: #b3392f; color: white; font-weight: bold;"
+            " padding: 6px 20px; border-radius: 5px; }"
+            "QPushButton:hover { background: #c9483d; }"
+            "QPushButton:disabled { background: #555; color: #aaa; }")
+        self.cancelBtn.clicked.connect(self.cancel)
+        row.addWidget(self.cancelBtn)
+        self.hide()
+
+    def begin(self):
+        """A new run: nothing cancelled, the bar busy until setRange."""
+        self._canceled = self._skip = False
+        self.bar.setRange(0, 0)
+        self.cancelBtn.setText(self.tr("Cancel"))
+        self.cancelBtn.setToolTip(self.tr("Stop now (Esc). A mosaic built before this stays as it was."))
+        self.cancelBtn.setEnabled(True)
+        self.show()
+
+    def end(self):
+        self._canceled = self._skip = False
+        self.hide()
+
+    def offer_skip(self, text, tip=""):
+        """The last step is optional: the button leaves that one out, and the
+        finished mosaic is kept."""
+        self._skip = True
+        self.bar.setRange(0, 0)
+        self.cancelBtn.setText(text)
+        self.cancelBtn.setToolTip(tip)
+
+    def lock(self):
+        """Too late to cancel: the result is being shown."""
+        self.cancelBtn.setEnabled(False)
+
+    def cancel(self):
+        if self._canceled or not self.cancelBtn.isEnabled():
+            return
+        self._canceled = True
+        self.cancelBtn.setEnabled(False)
+        if self._skip:
+            self._label.setText(self.tr("Skipping this step…"))
+        else:
+            self.cancelBtn.setText(self.tr("Cancelling…"))
+            self._label.setText(self.tr("Cancelling: waiting for the current step to end…"))
+        self.canceled.emit()
+
+    def wasCanceled(self) -> bool:
+        return self._canceled
+
+    def setRange(self, lo, hi):
+        self.bar.setRange(int(lo), int(hi))
+
+    def setValue(self, v):
+        self.bar.setValue(int(v))
+
+    def setLabelText(self, text):
+        if not self._canceled:
+            self._label.setText(text)
+
+
+class BuildGate(QObject):
+    """While a build runs, Mosaic Master is the only SASpro window that takes
+    input. The build runs on the GUI thread and pumps its events between
+    steps, so a tool started in the main window would run inside the build.
+    The modal progress window used to see to this; it also blocked the Cancel
+    button. A click in a blocked window brings Mosaic Master to the front."""
+
+    _INPUT = frozenset((
+        QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonRelease, QEvent.Type.MouseButtonDblClick,
+        QEvent.Type.Wheel, QEvent.Type.KeyPress, QEvent.Type.KeyRelease, QEvent.Type.ShortcutOverride,
+        QEvent.Type.Shortcut, QEvent.Type.ContextMenu, QEvent.Type.TouchBegin, QEvent.Type.NativeGesture,
+        QEvent.Type.DragEnter, QEvent.Type.DragMove, QEvent.Type.Drop, QEvent.Type.Close))
+
+    def __init__(self, window):
+        super().__init__(window)
+        self._win = window
+        self._on = False
+
+    def start(self):
+        if not self._on and self._win.parent() is not None:
+            self._on = True
+            QApplication.instance().installEventFilter(self)
+
+    def stop(self):
+        if self._on:
+            self._on = False
+            QApplication.instance().removeEventFilter(self)
+
+    def _blocks(self, obj) -> bool:
+        """obj belongs to the window Mosaic Master was opened from, or to
+        another window of it; never to Mosaic Master, its own dialogs, or a
+        modal question from anywhere."""
+        if not (isinstance(obj, QWidget) or type(obj).__name__ in ("QAction", "QShortcut")):
+            return False
+        main = self._win.parent()
+        modal = QApplication.activeModalWidget()
+        o = obj
+        while o is not None:
+            if o is self._win or (modal is not None and o is modal):
+                return False
+            if o is main:
+                return True
+            o = o.parent()
+        return False
+
+    def eventFilter(self, obj, ev):
+        t = ev.type()
+        if t not in self._INPUT:
+            return False
+        try:
+            if t == QEvent.Type.Close and not ev.spontaneous():
+                return False                    # SASpro itself is closing: never in its way
+            if not self._blocks(obj):
+                return False
+            if t in (QEvent.Type.MouseButtonPress, QEvent.Type.Close):
+                QTimer.singleShot(0, self._to_front)
+            ev.ignore()
+            return True
+        except Exception:
+            return False
+
+    def _to_front(self):
+        if self._on and self._win.isVisible():
+            self._win.raise_()
+            self._win.activateWindow()
+
+
 class PanelTable(QTableWidget):
     """Panel list. Accepts files dropped from the desktop (filesDropped)."""
     filesDropped = pyqtSignal(list)

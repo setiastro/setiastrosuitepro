@@ -269,6 +269,10 @@ class _MosaicPrompts(_Prompts):
         except Exception:
             pass
         try:
+            dlg.cancel_build()
+        except Exception:
+            pass
+        try:
             from PyQt6.QtWidgets import QProgressDialog
             for p in dlg.findChildren(QProgressDialog):
                 p.cancel()

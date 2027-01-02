@@ -14,7 +14,7 @@ import cv2
 from setiastro.saspro.resources import get_resources
 from setiastro.saspro.runtime_torch import _user_runtime_dir, _venv_paths, _check_cuda_in_venv
 from setiastro.saspro.cosmicclarity_engines._fastops import (
-    channel_medians, pad_constant, fill_batch, seam_safe_overlap,
+    channel_medians, pad_constant, fill_batch, for_rows, seam_safe_overlap,
 )
 from setiastro.saspro.cosmicclarity_engines._stretch_guard import stretch_median, keeps_nodata
 from setiastro.saspro.cosmicclarity_engines._gpu_thread import gpu_thread_entry
@@ -1016,12 +1016,25 @@ def replace_border(original_image, processed_image, border_size=16):
     
     return processed_image
 
-def stretch_image_unlinked(image: np.ndarray, target_median: float = 0.25):
+def _by_rows(plane: np.ndarray, fn) -> None:
+    """plane[...] = fn(plane) for a per-pixel fn, a band of rows at a time: no whole-frame temporaries."""
+    def band(sl):
+        plane[sl] = fn(plane[sl])
+    for_rows(band, plane.shape[0])
+
+
+def stretch_image_unlinked(image: np.ndarray, target_median: float = 0.25, given=None):
+    """given (colour): (orig_min, medians used) of the frame the image was cut from, used instead of its own."""
     x = np.asarray(image, np.float32).copy()
-    orig_min = float(np.min(x))
+    orig_min = float(np.min(x)) if given is None else float(given[0])
     x -= orig_min
 
     t = float(target_median)
+
+    def fwd(xc: np.ndarray, m0: float) -> np.ndarray:
+        denom = (m0 * (t + xc - 1.0) - t * xc)
+        # avoid divide-by-zero
+        return np.where(np.abs(denom) > 1e-12, ((m0 - 1.0) * t * xc) / denom, xc)
 
     # Each median is bounded by stretch_median so a full-disc image is not driven
     # against 1.0 (_stretch_guard). orig_meds holds the medians actually used:
@@ -1032,24 +1045,25 @@ def stretch_image_unlinked(image: np.ndarray, target_median: float = 0.25):
             m0 = stretch_median(x, m0, t)
         orig_meds = [m0]
         if m0 != 0.0:
-            denom = (m0 * (t + x - 1.0) - t * x)
-            # avoid divide-by-zero
-            x = np.where(np.abs(denom) > 1e-12, ((m0 - 1.0) * t * x) / denom, x)
+            _by_rows(x, lambda b: fwd(b, m0))
         return x, orig_min, orig_meds
 
-    orig_meds = [float(m) for m in channel_medians(x[..., :3])]
+    orig_meds = [float(m) for m in channel_medians(x[..., :3])] if given is None else [float(m) for m in given[1]]
     for c in range(3):
-        if orig_meds[c] != 0.0:
+        if orig_meds[c] != 0.0 and given is None:
             orig_meds[c] = stretch_median(x[..., c], orig_meds[c], t)
         m0 = float(orig_meds[c])
         if m0 != 0.0:
-            denom = (m0 * (t + x[..., c] - 1.0) - t * x[..., c])
-            x[..., c] = np.where(np.abs(denom) > 1e-12, ((m0 - 1.0) * t * x[..., c]) / denom, x[..., c])
+            _by_rows(x[..., c], lambda b: fwd(b, m0))
     return x, orig_min, orig_meds
 
 
-def unstretch_image_unlinked(image: np.ndarray, orig_meds, orig_min: float, target_median: float = 0.25):
-    y = np.asarray(image, np.float32).copy()
+def unstretch_image_unlinked(image: np.ndarray, orig_meds, orig_min: float, target_median: float = 0.25,
+                             inplace: bool = False):
+    """inplace: work over image itself (a float32 array the caller gives up) instead of a copy."""
+    y = np.asarray(image, np.float32)
+    if not inplace:
+        y = y.copy()
     t = float(target_median)
 
     def inv(yc: np.ndarray, m0: float) -> np.ndarray:
@@ -1061,14 +1075,14 @@ def unstretch_image_unlinked(image: np.ndarray, orig_meds, orig_min: float, targ
     if y.ndim == 2:
         m0 = float(orig_meds[0])
         if m0 != 0.0:
-            y = inv(y, m0)
+            _by_rows(y, lambda b: inv(b, m0))
         y += float(orig_min)
         return y
 
     for c in range(3):
         m0 = float(orig_meds[c])
         if m0 != 0.0:
-            y[..., c] = inv(y[..., c], m0)
+            _by_rows(y[..., c], lambda b: inv(b, m0))
 
     y += float(orig_min)
     return y
@@ -1098,10 +1112,11 @@ def unstretch_image_unlinked(image: np.ndarray, orig_meds, orig_min: float, targ
 BRIGHT_Q_LO, BRIGHT_Q_HI = 0.20, 1.0 / 15.0
 
 
-def keep_bright(s_in, s_out, meds, target_median: float = 0.25):
+def keep_bright(s_in, s_out, meds, target_median: float = 0.25, inplace: bool = False):
     """The network's result s_out, in the stretch, with its change faded out where the stretch has flattened the
     input s_in (see BRIGHT_Q_LO) -> (result, share of the pixels touched). meds: the medians the stretch used,
-    as stretch_image_unlinked returns them. A colour pixel goes by its most flattened channel."""
+    as stretch_image_unlinked returns them. A colour pixel goes by its most flattened channel.
+    inplace: write into s_out (a float32 array the caller gives up) instead of a copy."""
     a = np.asarray(s_in, np.float32)
     o = np.asarray(s_out, np.float32)
     if a.shape != o.shape or a.ndim not in (2, 3):
@@ -1128,7 +1143,7 @@ def keep_bright(s_in, s_out, meds, target_median: float = 0.25):
             q = np.minimum(q, (t * (1.0 - m) - v[:, c] * (t - m)) / (t * (1.0 - t)))
     u = np.clip((BRIGHT_Q_LO - q) / (BRIGHT_Q_LO - BRIGHT_Q_HI), 0.0, 1.0)
     w = (1.0 - u * u * (3.0 - 2.0 * u)).astype(np.float32)
-    out = np.array(o, np.float32, copy=True)
+    out = o if inplace else np.array(o, np.float32, copy=True)
     g, r = a[hit], out[hit]
     out[hit] = g + (r - g) * (w if r.ndim == 1 else w[:, None])
     return out, float(hit.mean())

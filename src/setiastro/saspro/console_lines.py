@@ -78,12 +78,13 @@ def _describe_stat_stretch(p: dict, calls, is_mono: bool, masked: bool, match: d
             xs, ys = _calculate_curve_points(T, float(p["curves_boost"]))
             pts = "  ".join(f"({float(x):.4f}, {float(y):.4f})" for x, y in zip(xs, ys))
             lines.append(f"curves, boost {float(p['curves_boost']):.2f}: piecewise linear through {pts}"
-                         + ("   (on L and again on RGB)" if luma else ""))
+                         + ("   (luminance part: on L)" if luma else ""))
         if p["hdr_compress"] and float(p["hdr_amount"]) > 0.0:
             a = min(max(float(p["hdr_amount"]), 0.0), 1.0)
             k = min(max(float(p["hdr_knee"]), 0.0), 0.99)
+            from setiastro.saspro.imageops.stretch import hdr_end_slope
             lines.append(f"HDR above knee {k:.2f}: y' = {k:.2f} + {1.0 - k:.2f}·H((y − {k:.2f})/{1.0 - k:.2f}),"
-                         f"  H = cubic Hermite, end slopes 1 and {1.0 + 4.0 * a:.2f}"
+                         f"  H = cubic Hermite, end slopes 1 and {hdr_end_slope(a):.2f}"
                          + ("" if is_mono else ";  on Rec.709 luminance, RGB rescaled to it"))
         if p["normalize"]:
             lines.append("normalize: x' ÷ max(x')")

@@ -97,7 +97,7 @@ MENU_CONTENTS: dict[str, List[str]] = {
         "act_mosaic_master", "act_surface_mosaic",
     ],
     "analysis": [
-        "act_plate_solve", "act_unwarp", "act_lunar_solver", "act_blink", "act_image_compare",
+        "act_plate_solve", "act_unwarp", "act_lunar_solver", "act_planet_maps", "act_blink", "act_image_compare",
         "act_psf_viewer", "act_image_peeker", "act_dither_analysis", "act_magnitude", "act_snr",
         "act_isophote", "act_exo_detector", "act_supernova_hunter",
         # What's In My... was a top-level menu until 2.1.
@@ -220,7 +220,7 @@ SUBMENUS: dict[str, List[Tuple[str, List[str]]]] = {
     ],
     "analysis": [
         (QT_TRANSLATE_NOOP("AstroSuiteProMainWindow", "Astrometry"), [
-            "act_plate_solve", "act_unwarp", "act_lunar_solver",
+            "act_plate_solve", "act_unwarp", "act_lunar_solver", "act_planet_maps",
         ]),
         (QT_TRANSLATE_NOOP("AstroSuiteProMainWindow", "Inspection"), [
             "act_blink", "act_image_compare", "act_psf_viewer", "act_image_peeker",

@@ -534,6 +534,8 @@ class CosmicClarityEngineWorker(QThread):
         self._mask = mask
         self._collapse_to_mono = bool(collapse_to_mono)
         self._last_pct = -1
+        self._shape = self._img.shape
+        self._block = None          # (n, of how many), while a very large image is worked in blocks
         self.extra = None           # (array, name suffix): a second picture of the run (AI5's dust map)
         self._mono_exact = False    # an AI5 mono result: R = G = B exactly, so channel 0 is the mono image
 
@@ -580,6 +582,9 @@ class CosmicClarityEngineWorker(QThread):
         tr = QCoreApplication.translate
 
         def _cb(key, done=None, total=None):
+            if key == "block":                      # the steps that follow belong to this block (ai5_blocks)
+                self._block = (int(done), int(total)) if total and int(total) > 1 else None
+                return
             lbl = self._AI5_STEP_LABELS.get(str(key))
             if not lbl or self._stop_requested():
                 return
@@ -593,6 +598,8 @@ class CosmicClarityEngineWorker(QThread):
                     text = tr("CosmicClarity", "{0}, pass {1} of {2}").format(text, d, t)
                 else:
                     text = tr("CosmicClarity", "{0}, part {1} of {2}").format(text, d, t)
+            if self._block:
+                text = tr("CosmicClarity", "{0} (block {1} of {2})").format(text, *self._block)
             self.stage.emit(tr("CosmicClarity", "{0}: {1}…").format(stage_text, text))
         return _cb
 
@@ -606,7 +613,9 @@ class CosmicClarityEngineWorker(QThread):
             temp_stretch = bool(p.get("temp_stretch", False))
             target_median = float(p.get("target_median", 0.25))
             target_median = max(0.01, min(0.50, target_median))
-            img = np.clip(self._img, 0.0, 1.0).astype(np.float32, copy=False)
+            from setiastro.saspro.cosmicclarity_engines._fastops import clip01
+            img = clip01(self._img).astype(np.float32, copy=False)   # the dialog's own copy, already clipped
+            self._img = None
             apply_aberration = bool(p.get("aberration_first", False))
             # Cosmic Clarity 5 (AI5): Sharpen, Denoise, Super Resolution, and the Dust and Donut
             # Remover and Planetary Sharpening, which are AI5 only.
@@ -663,13 +672,15 @@ class CosmicClarityEngineWorker(QThread):
                         progress=lambda d, t, _p=prog: _p(int(d), int(t)),
                         cancelled=self._stop_requested,
                         status=self._mk_status_cb(_stage_text))
+                    self._block = None
+                    src5 = None             # (not held through the rest of the run: 2.2 GB for a 199-megapixel image)
                     self.log.emit(str(note5))
                     if st == "dust" and extra5 is not None and bool(p.get("dust_map", True)):
                         self.extra = (np.asarray(extra5, dtype=np.float32), "dustmap")
                     res5 = np.asarray(res5, dtype=np.float32)
                     if res5.ndim == 2:
                         self._mono_exact = True
-                        out = np.repeat(res5[..., None], 3, axis=2)
+                        out = np.broadcast_to(res5[..., None], res5.shape + (3,))      # three channels, one copy
                     else:
                         self._mono_exact = False
                         out = res5
@@ -772,8 +783,11 @@ class CosmicClarityEngineWorker(QThread):
             if ai5 and mode in ("sharpen", "denoise", "both", "superres"):
                 step_title = step_title.replace("Cosmic Clarity –", "Cosmic Clarity 5 –", 1)
 
-            out = np.clip(out, 0.0, 1.0).astype(np.float32, copy=False)
+            out = clip01(out).astype(np.float32, copy=False)
             out = self._finish_output(out, img, mode)
+            if np.may_share_memory(out, img):
+                out = np.array(out)         # nothing was done: the result is never the view's own array
+            img = None
             if self._stop_requested():
                 raise EngineCancelled("Cancelled.")
             self.progress.emit(100)
@@ -793,7 +807,24 @@ class CosmicClarityEngineWorker(QThread):
                     pass
                 # A driver message in the Windows code page arrives as a bare
                 # UnicodeDecodeError; show the message it was hiding.
-                self.error.emit(native_error_text(e) or str(e))
+                self.error.emit(self._memory_text(e) or native_error_text(e) or str(e))
+
+    def _memory_text(self, e) -> str | None:
+        """An allocation that was refused, in words: numpy's own text is "Unable to allocate 2.22 GiB for an array
+        with shape (15776, 12616, 3) and data type float32", which users read as a graphics card problem."""
+        from setiastro.saspro.cosmicclarity_engines.ai5_blocks import free_memory, is_memory_error
+        if not is_memory_error(e):
+            return None
+        tr = QCoreApplication.translate
+        h, w = self._shape[:2]
+        free = free_memory()
+        lines = [tr("CosmicClarity", "There is not enough free memory (RAM) for an image of this size."), "",
+                 tr("CosmicClarity", "Image: {0} x {1} pixels, {2} megapixels").format(w, h, round(w * h / 1e6))]
+        if free is not None:
+            lines.append(tr("CosmicClarity", "Memory free now: {0} GB").format(f"{free / 2 ** 30:.1f}"))
+        lines += ["", tr("CosmicClarity", "Close other images and programs, or crop the image or resample it to a "
+                         "smaller size, and run it again.")]
+        return "\n".join(lines)
 
 
 # =============================================================================
@@ -2858,11 +2889,16 @@ class CosmicClarityDialogPro(QDialog):
                 pass
 
         arr = np.asarray(self.doc.image, dtype=np.float32)
+        # AI5 Sharpen and Denoise only read their image: the view's own array is used, without the copies that a
+        # 199-megapixel image has no room for (2.2 GB each)
+        as_is = bool(ai5_run) and mode in ("sharpen", "denoise", "both")
 
         # Track mono BEFORE expanding to 3-channel for the engine
         orig_was_mono = (arr.ndim == 2) or (arr.ndim == 3 and arr.shape[2] == 1)
 
-        if arr.ndim == 2:
+        if as_is and orig_was_mono:
+            arr = np.broadcast_to(arr.reshape(arr.shape[0], arr.shape[1], 1), arr.shape[:2] + (3,))
+        elif arr.ndim == 2:
             arr = np.repeat(arr[..., None], 3, axis=2)
         elif arr.ndim == 3 and arr.shape[2] == 1:
             arr = np.repeat(arr, 3, axis=2)
@@ -2872,7 +2908,8 @@ class CosmicClarityDialogPro(QDialog):
             QMessageBox.critical(self, "Cosmic Clarity", self.tr("Unsupported image shape: {0}").format(arr.shape))
             return
 
-        arr = np.clip(arr, 0.0, 1.0).astype(np.float32, copy=False)
+        from setiastro.saspro.cosmicclarity_engines._fastops import clip01
+        arr = (clip01(arr) if as_is else np.clip(arr, 0.0, 1.0)).astype(np.float32, copy=False)
 
         # Stash for use in result handler
         self._orig_was_mono = orig_was_mono

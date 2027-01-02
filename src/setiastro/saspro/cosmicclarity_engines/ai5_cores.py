@@ -107,10 +107,12 @@ def find(s_in, s_out, used, mono=False, sharpen=False):
 
 
 def mend(s_in, s_out, plane, meds, used, run, tile=None, batch=1, mono=False, cancelled=None,
-         sharpen=False):
+         sharpen=False, dark=None, at=None):
     """s_in, s_out: HW3 at the engine's stretch (SKY0, medians `used`); plane(c): one channel of the image less its
     minimum, own units, for the darker stretch's own limit; meds: its channel medians. run(list of T x T x 3 windows) -> list of results.
-    tile: the only window size the net takes (an ONNX twin), else WIN. sharpen: the pass is the Sharpen net."""
+    tile: the only window size the net takes (an ONNX twin), else WIN. sharpen: the pass is the Sharpen net.
+    dark, at: for a block of a larger frame (ai5_blocks): that frame's medians for the darker stretch, and (row, column of
+    the block in it, its height, width), so the windows lie where they would lie in the frame."""
     from setiastro.saspro.cosmicclarity_engines._stretch_guard import stretch_median
     stars, lab, n_flat = find(s_in, s_out, used, mono, sharpen)
     if not stars:
@@ -118,13 +120,15 @@ def mend(s_in, s_out, plane, meds, used, run, tile=None, batch=1, mono=False, ca
     H, W = s_in.shape[:2]
     T = int(tile or WIN)
     step = T - 2 * HALO
+    oy, ox, fh, fw = at or (0, 0, H, W)
     cells = {}                                                 # window -> its stars; the brightest star's window first
     for r in stars:
         cy, cx = (r[2] + r[3]) // 2, (r[4] + r[5]) // 2
-        cells.setdefault((cy // step, cx // step), []).append(r)
+        cells.setdefault(((cy + oy) // step, (cx + ox) // step), []).append(r)
     cap = max(4, int(np.ceil(SHARE * H * W / (T * T))))
     todo = list(cells.items())[:cap]
-    dark = [float(m) and stretch_median(plane(0 if mono else c), float(m), SKY) for c, m in enumerate(meds[:3])]
+    if dark is None:
+        dark = [float(m) and stretch_median(plane(0 if mono else c), float(m), SKY) for c, m in enumerate(meds[:3])]
     res = s_out.copy()
     done = 0
     for k in range(0, len(todo), max(1, int(batch))):
@@ -132,7 +136,7 @@ def mend(s_in, s_out, plane, meds, used, run, tile=None, batch=1, mono=False, ca
             return s_out, ""
         part, wins = todo[k:k + max(1, int(batch))], []
         for (gy, gx), _ in part:
-            y0, x_0 = (max(0, min(g * step - HALO, L - T)) for g, L in ((gy, H), (gx, W)))
+            y0, x_0 = (max(0, min(max(0, min(g * step - HALO, F - T)) - o, L - T)) for g, F, o, L in ((gy, fh, oy, H), (gx, fw, ox, W)))
             w = _each(_stretch, _each(_unstretch, s_in[y0:y0 + T, x_0:x_0 + T], used, SKY0), dark, SKY)
             h_, w_ = w.shape[:2]
             if (h_, w_) != (T, T):                             # an image smaller than one window

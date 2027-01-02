@@ -5449,6 +5449,14 @@ Close some images and try again.</source>
       <source>Make the zip and the .sri file that let other people install and update your script</source>
       <translation>Создание zip-архива и файла .sri, с которыми другие люди смогут установить и обновлять ваш скрипт</translation>
     </message>
+    <message>
+      <source>Planetary Ephemeris and Maps...</source>
+      <translation>Planetary Ephemeris and Maps...</translation>
+    </message>
+    <message>
+      <source>Central meridians and events of the planets; derotate, map and measure planet images</source>
+      <translation>Центральные меридианы и явления планет; деротация, карты и измерения на снимках планет</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -11231,6 +11239,156 @@ Whatever is still bright after this is line emission, not continuum.</source>
     <message>
       <source>Mouse wheel: zoom. Drag: pan.</source>
       <translation>Колесо мыши: масштаб. Перетаскивание: панорама.</translation>
+    </message>
+    <message>
+      <source>Load open images into the empty slots their metadata points at: the filter keyword says Ha, SII, OIII, R, G or B (a colour image goes to OSC, a dual-band one to HaO3/S2O3); the file name is read only when there is no filter keyword. Images whose stars were removed in SASpro (StarNet, Dark Star, SyQon, StarXTerminator) go into the starless rows. Only one image per slot and one image size; anything ambiguous is left for you. Stars-only images are left out.</source>
+      <translation>Загружает открытые изображения в пустые слоты, на которые указывают их метаданные: ключевое слово фильтра указывает Ha, SII, OIII, R, G или B (цветное изображение идет в OSC, двухполосное — в HaO3/S2O3); имя файла читается, только если ключевого слова фильтра нет. Изображения, с которых звезды были удалены в SASpro (StarNet, Dark Star, SyQon, StarXTerminator), идут в беззвездные строки. Только одно изображение на слот и один размер изображения; все неоднозначное остается на ваше усмотрение. Изображения только со звездами пропускаются.</translation>
+    </message>
+    <message>
+      <source>Make Starless Images</source>
+      <translation>Создать беззвездные</translation>
+    </message>
+    <message>
+      <source>Runs Dark Star on every loaded star-filled image that has no starless one yet, and puts the results in the +starless rows, on the same linear scale. It uses the Cosmic Clarity 5 models when they are installed, else the free AI4 ones. The images you loaded are not changed, and no new windows open.</source>
+      <translation>Запускает Dark Star для каждого загруженного изображения со звездами, у которого еще нет беззвездного, и помещает результаты в строки «+беззв.», в том же линейном масштабе. Используются модели Cosmic Clarity 5, если они установлены, иначе бесплатные AI4. Загруженные вами изображения не меняются, новые окна не открываются.</translation>
+    </message>
+    <message>
+      <source>This image</source>
+      <translation>Это изображение</translation>
+    </message>
+    <message>
+      <source>Pick the right image from disk.</source>
+      <translation>Выберите нужное изображение на диске.</translation>
+    </message>
+    <message>
+      <source>Pick Another Open Image</source>
+      <translation>Выбрать другое открытое изображение</translation>
+    </message>
+    <message>
+      <source>Choose the right one from the images open in SASpro.</source>
+      <translation>Выберите нужное среди изображений, открытых в SASpro.</translation>
+    </message>
+    <message>
+      <source>Use It Anyway</source>
+      <translation>Все равно использовать</translation>
+    </message>
+    <message>
+      <source>Only if this is not a stars-only image.</source>
+      <translation>Только если это не изображение только со звездами.</translation>
+    </message>
+    <message>
+      <source>That Is a Stars-Only Image</source>
+      <translation>Это изображение только со звездами</translation>
+    </message>
+    <message>
+      <source>{0} looks like a stars-only image: just the stars, with no sky or nebula behind them.</source>
+      <translation>{0} похоже на изображение только со звездами: одни звезды, без неба и туманности за ними.</translation>
+    </message>
+    <message>
+      <source>Don't Load It</source>
+      <translation>Не загружать</translation>
+    </message>
+    <message>
+      <source>Stars-only images are never used here. Load these instead:
+• Main row: your normal image with its stars in it, from before any star removal.
+• +starless row: that same image with its stars removed. If you don't have one, leave it empty and click Make Starless Images.</source>
+      <translation>Изображения только со звездами здесь никогда не используются. Вместо них загрузите следующие:
+• Основная строка: ваше обычное изображение со звездами, сделанное до любого удаления звезд.
+• Строка «+беззв.»: то же изображение с удаленными звездами. Если его нет, оставьте строку пустой и нажмите «Создать беззвездные».</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>Stars-Only Images Loaded</source>
+      <translation>Загружены изображения только со звездами</translation>
+    </message>
+    <message>
+      <source>These look like stars-only images: just the stars, with no sky or nebula behind them.</source>
+      <translation>Они похожи на изображения только со звездами: одни звезды, без неба и туманности за ними.</translation>
+    </message>
+    <message>
+      <source>Take Them Out</source>
+      <translation>Убрать их</translation>
+    </message>
+    <message>
+      <source>Empties those rows so you can load the right images. Nothing runs yet.</source>
+      <translation>Очищает эти строки, чтобы вы могли загрузить нужные изображения. Пока ничего не запускается.</translation>
+    </message>
+    <message>
+      <source>Use Them Anyway</source>
+      <translation>Все равно использовать</translation>
+    </message>
+    <message>
+      <source>Only if they are not stars-only images.</source>
+      <translation>Только если это не изображения только со звездами.</translation>
+    </message>
+    <message>
+      <source>Stars-only images taken out. Load your normal images, stars and all, in: {0}.</source>
+      <translation>Изображения только со звездами убраны. Загрузите обычные изображения со звездами в: {0}.</translation>
+    </message>
+    <message>
+      <source>Stopping Dark Star…</source>
+      <translation>Остановка Dark Star…</translation>
+    </message>
+    <message>
+      <source>Every loaded image already has a starless one.</source>
+      <translation>У каждого загруженного изображения уже есть беззвездное.</translation>
+    </message>
+    <message>
+      <source>Load your normal star-filled images first. Dark Star makes the starless ones from them.</source>
+      <translation>Сначала загрузите обычные изображения со звездами. Dark Star создаст из них беззвездные.</translation>
+    </message>
+    <message>
+      <source>Stop Dark Star</source>
+      <translation>Остановить Dark Star</translation>
+    </message>
+    <message>
+      <source>Dark Star ({0}) is removing the stars from {1} (image {2} of {3}): {4}%</source>
+      <translation>Dark Star ({0}) удаляет звезды с {1} (изображение {2} из {3}): {4}%</translation>
+    </message>
+    <message>
+      <source>{0}, stars removed by Dark Star</source>
+      <translation>{0}, звезды удалены Dark Star</translation>
+    </message>
+    <message>
+      <source>Dark Star stopped. The starless images it had finished are loaded.</source>
+      <translation>Dark Star остановлен. Уже готовые беззвездные изображения загружены.</translation>
+    </message>
+    <message>
+      <source>Dark Star failed: {0}</source>
+      <translation>Ошибка Dark Star: {0}</translation>
+    </message>
+    <message>
+      <source>Dark Star Error</source>
+      <translation>Ошибка Dark Star</translation>
+    </message>
+    <message>
+      <source>Dark Star failed:
+{0}</source>
+      <translation>Ошибка Dark Star:
+{0}</translation>
+    </message>
+    <message>
+      <source>Starless images are in the +starless rows.</source>
+      <translation>Беззвездные изображения находятся в строках «+беззв.».</translation>
+    </message>
+    <message>
+      <source>Left out, stars-only images are not used here: {0}.</source>
+      <translation>Пропущены, изображения только со звездами здесь не используются: {0}.</translation>
+    </message>
+    <message>
+      <source>As they are, those starless results would come out black or wrong. Dark Star can make matching ones from the star-filled images you loaded.</source>
+      <translation>В таком виде эти беззвездные результаты получатся черными или неверными. Dark Star может создать подходящие из загруженных изображений со звездами.</translation>
+    </message>
+    <message>
+      <source>Make New Ones with Dark Star</source>
+      <translation>Создать новые с помощью Dark Star</translation>
+    </message>
+    <message>
+      <source>Replaces those starless images here, then runs. Your open images are not changed.</source>
+      <translation>Заменяет здесь эти беззвездные изображения, затем запускает вычитание. Ваши открытые изображения не меняются.</translation>
     </message>
   </context>
   <context>
@@ -25661,6 +25819,20 @@ Uncheck to open the file's pixels unchanged.</source>
 Стекинг всегда читает файл как есть.
 Снимите флажок, чтобы открывать пиксели файла без изменений.</translation>
     </message>
+    <message>
+      <source>Keep only the last undo step in RAM</source>
+      <translation>Хранить в ОЗУ только последний шаг отмены</translation>
+    </message>
+    <message>
+      <source>For very large images. Normally up to 5 GB of undo history stays in RAM.
+When this is on, only the last step does; older steps are read from the
+undo / history swap folder, so undoing several steps in a row is slower.
+No undo step is lost. Takes effect at once.</source>
+      <translation>Для очень больших изображений. Обычно в ОЗУ хранится до 5 ГБ истории отмены.
+Если включено, там остаётся только последний шаг; более старые шаги читаются из
+папки подкачки отмены / истории, поэтому отмена нескольких шагов подряд выполняется медленнее.
+Ни один шаг отмены не теряется. Действует сразу.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -35703,6 +35875,30 @@ Every frame + the master: also measures red and blue against green on every fram
     <message>
       <source>colour channels aligned per frame</source>
       <translation>цветовые каналы выровнены по кадрам</translation>
+    </message>
+    <message>
+      <source>Accurate mode only. The 3-pass refinement stops when the median per-star shift between passes falls below this value, meaning alignment has converged.
+
+Smaller = tighter convergence, more work per frame. Larger = stops sooner, less precise.
+
+Has no effect in Fast mode, which runs a single pass and accepts whatever transformation astroalign returns.</source>
+      <translation>Только для точного режима. Трехпроходное уточнение останавливается, когда медианный сдвиг звезд между проходами становится меньше этого значения, т. е. выравнивание сошлось.
+
+Меньше = более строгая сходимость, больше работы на кадр. Больше = остановка раньше, меньше точность.
+
+Не влияет на быстрый режим, который делает один проход и принимает любое преобразование, возвращенное astroalign.</translation>
+    </message>
+    <message>
+      <source>Reject if still shifting after 3 passes (px):</source>
+      <translation>Отклонять, если кадр смещается и после 3 проходов (px):</translation>
+    </message>
+    <message>
+      <source>Accurate (3 passes) only. Each pass corrects what the one before left over, so by the last pass a good frame moves by a fraction of a pixel. A frame the last pass still moves by more than this never settled on an alignment, and is left out of the stack.
+
+This does not limit how far apart or how rotated your frames may be: any offset or rotation between nights is fine. Raising it only lets badly aligned frames in. Default 2. Not used in Fast mode or for comet stacks.</source>
+      <translation>Только для «Точный (3 прохода)». Каждый проход исправляет то, что осталось от предыдущего, поэтому на последнем хороший кадр сдвигается лишь на долю пикселя. Кадр, который последний проход все еще сдвигает больше чем на это значение, так и не нашел устойчивого выравнивания и не попадает в стек.
+
+Это не ограничивает, насколько кадры сдвинуты или повернуты относительно друг друга: допустим любой сдвиг и поворот между ночами. Увеличение значения лишь пропускает плохо выровненные кадры. По умолчанию 2. Не используется в быстром режиме и для стеков комет.</translation>
     </message>
   </context>
   <context>
@@ -48005,6 +48201,10 @@ Use [ and ] to decrease/increase brush size.</source>
       <source>Insert the selected command's first example into the Script Editor at the cursor. Docs pages and commands without examples insert nothing.</source>
       <translation>Вставить первый пример выбранной команды в редактор скриптов в позицию курсора. Для страниц Docs и команд без примеров ничего не вставляется.</translation>
     </message>
+    <message>
+      <source>Docs · {0}</source>
+      <translation>Документация · {0}</translation>
+    </message>
   </context>
   <context>
     <name>CommandPalette</name>
@@ -50050,6 +50250,26 @@ RGGB / BGGR / GRBG / GBRG: принудительно задать этот ша
       <source>{0}: {1}…</source>
       <translation>{0}: {1}…</translation>
     </message>
+    <message>
+      <source>{0} (block {1} of {2})</source>
+      <translation>{0} (блок {1} из {2})</translation>
+    </message>
+    <message>
+      <source>There is not enough free memory (RAM) for an image of this size.</source>
+      <translation>Недостаточно свободной памяти (ОЗУ) для изображения такого размера.</translation>
+    </message>
+    <message>
+      <source>Image: {0} x {1} pixels, {2} megapixels</source>
+      <translation>Изображение: {0} x {1} пикселей, {2} мегапикселей</translation>
+    </message>
+    <message>
+      <source>Memory free now: {0} GB</source>
+      <translation>Сейчас свободно памяти: {0} ГБ</translation>
+    </message>
+    <message>
+      <source>Close other images and programs, or crop the image or resample it to a smaller size, and run it again.</source>
+      <translation>Закройте другие изображения и программы либо обрежьте изображение или уменьшите его размер и запустите снова.</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -51996,6 +52216,10 @@ Showing the camera’s embedded JPEG preview instead (8-bit, non-linear). Some p
     <message>
       <source>Workspace &amp; General</source>
       <translation>Рабочая область и общее</translation>
+    </message>
+    <message>
+      <source>Scripting</source>
+      <translation>Работа со скриптами</translation>
     </message>
   </context>
   <context>
@@ -57545,6 +57769,22 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Publishing Scripts (.sri Files)</source>
       <translation>Публикация скриптов (файлы .sri)</translation>
     </message>
+    <message>
+      <source>Planetary Ephemeris and Maps</source>
+      <translation>Planetary Ephemeris and Maps</translation>
+    </message>
+    <message>
+      <source>Scripting</source>
+      <translation>Работа со скриптами</translation>
+    </message>
+    <message>
+      <source>Script API Reference</source>
+      <translation>Справочник по API скриптов</translation>
+    </message>
+    <message>
+      <source>Script Cookbook</source>
+      <translation>Рецепты скриптов</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -59504,6 +59744,10 @@ Their source views stay open.</source>
 M = midtones transfer at m = 1 − b,  b = Star brightness</source>
       <translation>1 − (1 − a)(1 − M(s))
 M = кривая средних тонов при m = 1 − b,  b = яркость звезд</translation>
+    </message>
+    <message>
+      <source>Full-resolution composite failed.</source>
+      <translation>Не удалось создать композит в полном разрешении.</translation>
     </message>
   </context>
   <context>
@@ -64562,6 +64806,32 @@ when it is finished.</source>
     <message>
       <source>Tones: matched with a curve, because the panels are already stretched</source>
       <translation>Тона: согласованы кривой, потому что панели уже растянуты</translation>
+    </message>
+    <message>
+      <source>Skip Plate Solve</source>
+      <translation>Пропустить Plate Solve</translation>
+    </message>
+    <message>
+      <source>Keep the finished mosaic with the plate solution it was
+built from, without solving it again (Esc).</source>
+      <translation>Оставить готовую мозаику с координатным решением, по которому
+она построена, без повторного решения (Esc).</translation>
+    </message>
+    <message>
+      <source>The mosaic is still being built. Closing this window stops the build.</source>
+      <translation>Мозаика еще строится. Если закрыть это окно, построение остановится.</translation>
+    </message>
+    <message>
+      <source>Keep Building</source>
+      <translation>Продолжить построение</translation>
+    </message>
+    <message>
+      <source>Stop and Close</source>
+      <translation>Остановить и закрыть</translation>
+    </message>
+    <message>
+      <source>Nothing is kept from the unfinished mosaic.</source>
+      <translation>От незавершенной мозаики ничего не сохраняется.</translation>
     </message>
   </context>
   <context>
@@ -72380,6 +72650,38 @@ Masters and frames dropped on this window, or added with the lights, are sorted 
       <source>Each group needs at least two matching frames (same target, filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
       <translation>В каждой группе должно быть не менее двух совместимых кадров (одинаковые цель, фильтр, выдержка и размер). Нажмите «Добавить файлы…» или «Добавить папку…» либо перетащите в это окно еще кадры.</translation>
     </message>
+    <message>
+      <source>Master darks and flats, as many as you have: one flat per filter, darks for each exposure. Each group in the list shows the dark and flat it will use, picked by size, then filter (flats) or gain, exposure and temperature (darks). Change any group's choice there.
+
+Single dark and flat frames work too: they are combined into masters in memory (trimmed mean) the first time a stack needs them, and nothing is written to disk. Darks are grouped by exposure, gain and size; flats by filter, size and night.
+
+Masters and frames dropped on this window, or added with the lights, are sorted out by themselves.</source>
+      <translation>Master Dark и Flat — сколько есть: один флэт на фильтр, дарки для каждой выдержки. Каждая группа в списке показывает дарк и флэт, которые она использует, выбранные по размеру, затем по фильтру (флэты) или усилению, выдержке и температуре (дарки). Меняйте выбор любой группы там.
+
+Отдельные дарк- и флэт-кадры тоже подходят: они объединяются в мастеры в памяти (усеченное среднее), когда впервые нужны стеку, и на диск ничего не пишется. Дарки группируются по выдержке, усилению и размеру; флэты — по фильтру, размеру и ночи.
+
+Мастеры и кадры, перетащенные в это окно или добавленные вместе с лайтами, сортируются сами.</translation>
+    </message>
+    <message>
+      <source>Auto picks by size, then gain, exposure and sensor temperature. Pick another master, or None, for this group only.</source>
+      <translation>Авто выбирает по размеру, затем по усилению, выдержке и температуре сенсора. Выберите другой мастер или «Нет» только для этой группы.</translation>
+    </message>
+    <message>
+      <source>{0} dark frames</source>
+      <translation>Дарк-кадров: {0}</translation>
+    </message>
+    <message>
+      <source>⚠ {0:g} °C dark, {1:g} °C frames</source>
+      <translation>⚠ дарк {0:g} °C, кадры {1:g} °C</translation>
+    </message>
+    <message>
+      <source>⚠ no dark with it: the corners will come out too bright</source>
+      <translation>⚠ для него нет дарка: углы получатся слишком светлыми</translation>
+    </message>
+    <message>
+      <source>its {0:g} s dark is taken off it first</source>
+      <translation>сначала из него вычитается его дарк {0:g} с</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -74878,6 +75180,14 @@ match in size (for example R, G and B stacked separately).</source>
     <message>
       <source>, {0} skipped</source>
       <translation>, пропущено: {0}</translation>
+    </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening included.</source>
+      <translation>Отправить готовые стеки вместе со временем съемки в Planetary Ephemeris and Maps, чтобы деротировать их к одному моменту или построить одну карту. Еще открытые стеки отправляются такими, какие они сейчас, вместе с повышенной резкостью.</translation>
     </message>
   </context>
   <context>
@@ -95292,6 +95602,28 @@ Run it again with Open Step, or click Mark Complete to skip it, then Run All to 
       <source>▶  Run All</source>
       <translation>▶  Запустить все</translation>
     </message>
+    <message>
+      <source>Choose Image…</source>
+      <translation>Выбрать изображение…</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Lane's image:&lt;/b&gt; {0}</source>
+      <translation>&lt;b&gt;Изображение дорожки:&lt;/b&gt; {0}</translation>
+    </message>
+    <message>
+      <source>Choose the Lane's Image</source>
+      <translation>Выбор изображения дорожки</translation>
+    </message>
+    <message>
+      <source>Which image does the lane '{0}' work on?
+
+Its other steps will open on this image too. To change it later, right-click
+the lane in the graph and pick Choose Image…</source>
+      <translation>С каким изображением работает дорожка «{0}»?
+
+Остальные её шаги тоже откроются с этим изображением. Чтобы сменить его позже, щёлкните правой кнопкой
+по дорожке на графе и выберите «Выбрать изображение…»</translation>
+    </message>
   </context>
   <context>
     <name>ZeroPointPlotsDialog</name>
@@ -108049,6 +108381,22 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
       <source>Run Stack first: Result shows the stack.</source>
       <translation>Сначала запустите «Сложение»: «Результат» показывает сложенное изображение.</translation>
     </message>
+    <message>
+      <source>Close the Planetary Stacker? Rejected frames, points and a result you have not opened or saved are lost.</source>
+      <translation>Закрыть Planetary Stacker? Отбракованные кадры, точки и результат, который вы не открыли и не сохранили, будут потеряны.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Закрыть</translation>
+    </message>
+    <message>
+      <source>Ephemeris and Maps…</source>
+      <translation>Ephemeris and Maps…</translation>
+    </message>
+    <message>
+      <source>Send this stack to Planetary Ephemeris and Maps, with its capture time, to derotate, map or measure it. If you have sharpened the image it was opened as, the sharpened image is sent. Stacks of the same planet are collected in one window.</source>
+      <translation>Отправить этот стек со временем съемки в Planetary Ephemeris and Maps, чтобы деротировать его, построить карту или выполнить измерения. Если вы повысили резкость изображения, в котором он открыт, будет отправлено именно оно. Стеки одной планеты собираются в одном окне.</translation>
+    </message>
   </context>
   <context>
     <name>SmartNamingDialog</name>
@@ -110995,6 +111343,22 @@ Equal line flux — the same emission-line flux through each filter gives the sa
       <source>Update {0} of {1}</source>
       <translation>Обновить {0} из {1}</translation>
     </message>
+    <message>
+      <source>Later asks again the next time SASpro starts. Scripts &gt; Script Repositories shows these any time.</source>
+      <translation>Кнопка «Позже»: SASpro спросит снова при следующем запуске. Обновления всегда можно посмотреть в разделе Скрипты &gt; Репозитории скриптов.</translation>
+    </message>
+    <message>
+      <source>Skip This Version</source>
+      <translation>Пропустить эту версию</translation>
+    </message>
+    <message>
+      <source>Skip These Versions</source>
+      <translation>Пропустить эти версии</translation>
+    </message>
+    <message>
+      <source>Stops offering the ticked versions at startup. You are still told about newer ones.</source>
+      <translation>Отмеченные версии больше не будут предлагаться при запуске. О более новых вы по-прежнему узнаете.</translation>
+    </message>
   </context>
   <context>
     <name>PublishScriptsDialog</name>
@@ -111255,6 +111619,1680 @@ Upload both to your repository. People who have the script are offered this vers
     <message>
       <source>Installs the zip here, the way other people will get it.</source>
       <translation>Устанавливает zip-архив здесь так же, как его получат другие люди.</translation>
+    </message>
+    <message>
+      <source>Use the Existing Id</source>
+      <translation>Оставить прежний идентификатор</translation>
+    </message>
+    <message>
+      <source>Use the New Id</source>
+      <translation>Использовать новый идентификатор</translation>
+    </message>
+    <message>
+      <source>People who have the script are offered this version.</source>
+      <translation>Тем, у кого есть этот скрипт, будет предложена эта версия.</translation>
+    </message>
+    <message>
+      <source>Only if this is a different script.</source>
+      <translation>Только если это другой скрипт.</translation>
+    </message>
+    <message>
+      <source>This script already has the package id {0} (version {1}).
+
+With the id {2}, SASpro takes it for a different script, and people who have it are not offered this version.</source>
+      <translation>У этого скрипта уже есть идентификатор пакета {0} (версия {1}).
+
+С идентификатором {2} SASpro примет его за другой скрипт, и тем, у кого он установлен, эта версия не будет предложена.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlanetMaps</name>
+    <message>
+      <source>Add Open Images…</source>
+      <translation>Добавить открытые…</translation>
+    </message>
+    <message>
+      <source>Choose from the images open in SetiAstro Suite Pro</source>
+      <translation>Выбрать из изображений, открытых в SetiAstro Suite Pro</translation>
+    </message>
+    <message>
+      <source>Add Files…</source>
+      <translation>Добавить файлы…</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>Фильтр</translation>
+    </message>
+    <message>
+      <source>Image</source>
+      <translation>Изображение</translation>
+    </message>
+    <message>
+      <source>Outline</source>
+      <translation>Контур</translation>
+    </message>
+    <message>
+      <source>Time (UTC)</source>
+      <translation>Время (UTC)</translation>
+    </message>
+    <message>
+      <source>Finished images of one planet. Untick an image to leave it out of derotation, maps and movies.</source>
+      <translation>Готовые изображения одной планеты. Снимите отметку с изображения, чтобы не использовать его для деротации, карт и видео.</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>Удалить</translation>
+    </message>
+    <message>
+      <source>Find All Outlines</source>
+      <translation>Найти все контуры</translation>
+    </message>
+    <message>
+      <source>Find the planet in every image again, except where you placed the outline by hand</source>
+      <translation>Заново найти планету на всех изображениях, кроме тех, где вы разместили контур вручную</translation>
+    </message>
+    <message>
+      <source>All from the same camera and telescope</source>
+      <translation>Все с одной камеры и одного телескопа</translation>
+    </message>
+    <message>
+      <source>The images share one scale and one orientation, so they can check each other. Turning or mirroring one image then turns or mirrors them all. Turn it off for images from different setups.</source>
+      <translation>У изображений один масштаб и одна ориентация, поэтому их можно проверять друг по другу. Поворот или отражение одного изображения тогда применяется ко всем. Отключите для изображений, снятых на разном оборудовании.</translation>
+    </message>
+    <message>
+      <source>Selected image</source>
+      <translation>Выбранное изображение</translation>
+    </message>
+    <message>
+      <source>When it was taken, in UTC: the middle of the capture. Jupiter turns 0.6° a minute, so a minute matters.</source>
+      <translation>Когда сделан снимок, по UTC: середина съемки. Юпитер поворачивается на 0.6° в минуту, поэтому важна каждая минута.</translation>
+    </message>
+    <message>
+      <source>Time (UTC):</source>
+      <translation>Время (UTC):</translation>
+    </message>
+    <message>
+      <source>The filter of a mono image. R, G and B images become one colour picture when derotated.</source>
+      <translation>Фильтр монохромного изображения. При деротации изображения R, G и B складываются в одно цветное.</translation>
+    </message>
+    <message>
+      <source>Filter:</source>
+      <translation>Фильтр:</translation>
+    </message>
+    <message>
+      <source>Mirror image of the sky</source>
+      <translation>Зеркальное изображение неба</translation>
+    </message>
+    <message>
+      <source>Tick it when the image was taken through an odd number of mirrors (a star diagonal, for example) and never flipped. Mars is checked for you.</source>
+      <translation>Отметьте, если снимок сделан через нечетное число зеркал (например, с диагональным зеркалом) и не был отражен обратно. Для Марса это проверяется автоматически.</translation>
+    </message>
+    <message>
+      <source>Find Outline</source>
+      <translation>Найти контур</translation>
+    </message>
+    <message>
+      <source>Turn North Around</source>
+      <translation>Поменять север и юг</translation>
+    </message>
+    <message>
+      <source>Swap the north and south ends. One image of Jupiter or Saturn can look the same both ways; two images half an hour apart settle it.</source>
+      <translation>Поменять местами северный и южный концы. На одном снимке Юпитер или Сатурн может выглядеть одинаково в обоих положениях; два снимка с интервалом в полчаса решают вопрос.</translation>
+    </message>
+    <message>
+      <source>Half the planet's width along its equator</source>
+      <translation>Половина ширины планеты вдоль экватора</translation>
+    </message>
+    <message>
+      <source>Direction of the planet's north pole, clockwise from up</source>
+      <translation>Направление на северный полюс планеты, по часовой стрелке от вертикали</translation>
+    </message>
+    <message>
+      <source>Centre, across:</source>
+      <translation>Центр по гориз.:</translation>
+    </message>
+    <message>
+      <source>Centre, down:</source>
+      <translation>Центр по верт.:</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>Радиус:</translation>
+    </message>
+    <message>
+      <source>North:</source>
+      <translation>Север:</translation>
+    </message>
+    <message>
+      <source>North From the Sky</source>
+      <translation>Север по небу</translation>
+    </message>
+    <message>
+      <source>For an image with the sky's north up: sets the planet's north from the ephemeris</source>
+      <translation>Для изображения, на котором север неба вверху: задает север планеты по эфемеридам</translation>
+    </message>
+    <message>
+      <source>By hand: drag the disk to move the outline, the dot on its edge to resize it, and the dot beyond the north pole to turn it.</source>
+      <translation>Вручную: перетащите диск, чтобы сдвинуть контур, точку на его краю — чтобы изменить размер, точку за северным полюсом — чтобы повернуть.</translation>
+    </message>
+    <message>
+      <source>Add finished images of a planet: open images, files, or drag an image's tab here. Each needs the time it was taken.</source>
+      <translation>Добавьте готовые изображения планеты: открытые изображения, файлы или перетащите сюда вкладку изображения. Для каждого нужно время съемки.</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag beside the planet: pan. Double-click: fit.</source>
+      <translation>Колесо — масштаб. Перетаскивание рядом с планетой — сдвиг. Двойной щелчок — вписать.</translation>
+    </message>
+    <message>
+      <source>Show outline</source>
+      <translation>Показать контур</translation>
+    </message>
+    <message>
+      <source>No images are open. Use Add Files, or open them first.</source>
+      <translation>Нет открытых изображений. Нажмите «Добавить файлы» или сначала откройте их.</translation>
+    </message>
+    <message>
+      <source>Add Open Images</source>
+      <translation>Добавить открытые изображения</translation>
+    </message>
+    <message>
+      <source>Images to add:</source>
+      <translation>Добавить изображения:</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>Добавить</translation>
+    </message>
+    <message>
+      <source>Add planet images</source>
+      <translation>Добавить изображения планеты</translation>
+    </message>
+    <message>
+      <source>Images ({0})</source>
+      <translation>Изображения ({0})</translation>
+    </message>
+    <message>
+      <source>Opening images…</source>
+      <translation>Открытие изображений…</translation>
+    </message>
+    <message>
+      <source>Could not open: {0}</source>
+      <translation>Не удалось открыть: {0}</translation>
+    </message>
+    <message>
+      <source>Enter the time each image was taken, then find the outlines.</source>
+      <translation>Введите время съемки каждого изображения, затем найдите контуры.</translation>
+    </message>
+    <message>
+      <source>no time</source>
+      <translation>нет времени</translation>
+    </message>
+    <message>
+      <source>by hand</source>
+      <translation>вручную</translation>
+    </message>
+    <message>
+      <source>found</source>
+      <translation>найден</translation>
+    </message>
+    <message>
+      <source>not found</source>
+      <translation>не найден</translation>
+    </message>
+    <message>
+      <source>Entered by you</source>
+      <translation>Введено вами</translation>
+    </message>
+    <message>
+      <source>Fitting outlines…</source>
+      <translation>Подгонка контуров…</translation>
+    </message>
+    <message>
+      <source>Finding the planet…</source>
+      <translation>Поиск планеты…</translation>
+    </message>
+    <message>
+      <source>Outlines found: {0} of {1}.</source>
+      <translation>Найдено контуров: {0} из {1}.</translation>
+    </message>
+    <message>
+      <source>North was set by matching the surface with a map of Mars.</source>
+      <translation>Север определен сопоставлением поверхности с картой Марса.</translation>
+    </message>
+    <message>
+      <source>The image is a mirror image of the sky.</source>
+      <translation>Это зеркальное изображение неба.</translation>
+    </message>
+    <message>
+      <source>North was set from the ephemeris, for an image with the sky's north up. Check it.</source>
+      <translation>Север задан по эфемеридам, как для изображения с севером неба вверху. Проверьте его.</translation>
+    </message>
+    <message>
+      <source>The planet turns the right way in these images with north where it is marked now.</source>
+      <translation>При отмеченном сейчас севере планета на этих изображениях вращается в правильную сторону.</translation>
+    </message>
+    <message>
+      <source>One image can't tell north from south. If they are swapped, press Turn North Around.</source>
+      <translation>По одному изображению нельзя отличить север от юга. Если они перепутаны, нажмите «Поменять север и юг».</translation>
+    </message>
+    <message>
+      <source>The outline alone hardly shows where north is on this planet. Check it, or use North From the Sky.</source>
+      <translation>По одному контуру у этой планеты почти не видно, где север. Проверьте направление или нажмите «Север по небу».</translation>
+    </message>
+    <message>
+      <source>Turn every image to</source>
+      <translation>Привести все изображения к моменту</translation>
+    </message>
+    <message>
+      <source>The first image</source>
+      <translation>Первое изображение</translation>
+    </message>
+    <message>
+      <source>The middle of the set</source>
+      <translation>Середина серии</translation>
+    </message>
+    <message>
+      <source>Another time</source>
+      <translation>Другое время</translation>
+    </message>
+    <message>
+      <source>The last image</source>
+      <translation>Последнее изображение</translation>
+    </message>
+    <message>
+      <source>How the planet is turned. The clouds of Jupiter and Saturn move faster near the equator, so each latitude is turned at its own rate unless you choose a system.</source>
+      <translation>Как поворачивать планету. Облака Юпитера и Сатурна движутся быстрее у экватора, поэтому каждая широта поворачивается со своей скоростью, если вы не выбрали систему.</translation>
+    </message>
+    <message>
+      <source>Rotation:</source>
+      <translation>Вращение:</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>Результат</translation>
+    </message>
+    <message>
+      <source>Colour from R, G and B when all three are there</source>
+      <translation>Цветное из R, G и B, если есть все три</translation>
+    </message>
+    <message>
+      <source>Everything into one mono image</source>
+      <translation>Все в одно монохромное изображение</translation>
+    </message>
+    <message>
+      <source>One image for each filter</source>
+      <translation>Одно изображение для каждого фильтра</translation>
+    </message>
+    <message>
+      <source>With an L image as well, it gives the colour picture its brightness</source>
+      <translation>Если есть и изображение L, яркость цветного изображения берется из него</translation>
+    </message>
+    <message>
+      <source>Planet's north up</source>
+      <translation>Север планеты вверху</translation>
+    </message>
+    <message>
+      <source>Undo a mirror image</source>
+      <translation>Исправить зеркальность</translation>
+    </message>
+    <message>
+      <source>Derotate</source>
+      <translation>Деротировать</translation>
+    </message>
+    <message>
+      <source>Create Image</source>
+      <translation>Создать изображение</translation>
+    </message>
+    <message>
+      <source>Open the result as a new image, with its time in the name and the header</source>
+      <translation>Открыть результат как новое изображение, со временем в имени и в заголовке</translation>
+    </message>
+    <message>
+      <source>Rotation movie</source>
+      <translation>Видео вращения</translation>
+    </message>
+    <message>
+      <source>Fill in between the images</source>
+      <translation>Заполнить промежутки между изображениями</translation>
+    </message>
+    <message>
+      <source>Every frame is made from the two images around it, each turned to that moment, so the planet turns evenly. Off: the recorded images one after another.</source>
+      <translation>Каждый кадр строится из двух соседних по времени изображений, повернутых к этому моменту, поэтому планета вращается равномерно. Выключено: снятые изображения одно за другим.</translation>
+    </message>
+    <message>
+      <source>Frames:</source>
+      <translation>Кадры:</translation>
+    </message>
+    <message>
+      <source>Frames per second:</source>
+      <translation>Кадров в секунду:</translation>
+    </message>
+    <message>
+      <source>Forward and back</source>
+      <translation>Вперед и назад</translation>
+    </message>
+    <message>
+      <source>Write the time in the corner</source>
+      <translation>Показывать время в углу</translation>
+    </message>
+    <message>
+      <source>Save Movie…</source>
+      <translation>Сохранить видео…</translation>
+    </message>
+    <message>
+      <source>The derotated image appears here.</source>
+      <translation>Здесь появится деротированное изображение.</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. Two or more images of the same planet can be turned to one moment and combined.</source>
+      <translation>Сначала добавьте изображения на вкладке «Изображения». Два и более изображения одной планеты можно привести к одному моменту и сложить.</translation>
+    </message>
+    <message>
+      <source>{0} hours</source>
+      <translation>{0} ч</translation>
+    </message>
+    <message>
+      <source>{0} minutes</source>
+      <translation>{0} мин</translation>
+    </message>
+    <message>
+      <source>{0} days</source>
+      <translation>{0} дн.</translation>
+    </message>
+    <message>
+      <source>{0} images over {1}; the planet turned {2}° between the first and the last.</source>
+      <translation>Изображений: {0} за {1}; между первым и последним планета повернулась на {2}°.</translation>
+    </message>
+    <message>
+      <source>One image. Add more of the same planet to combine them.</source>
+      <translation>Одно изображение. Добавьте другие изображения той же планеты, чтобы сложить их.</translation>
+    </message>
+    <message>
+      <source>Settings changed. Press Derotate to update.</source>
+      <translation>Настройки изменены. Нажмите «Деротировать», чтобы обновить.</translation>
+    </message>
+    <message>
+      <source>{0}, images: {1}</source>
+      <translation>{0}, изображений: {1}</translation>
+    </message>
+    <message>
+      <source>Turned to {0} UTC.</source>
+      <translation>Приведено к моменту {0} UTC.</translation>
+    </message>
+    <message>
+      <source>Derotating…</source>
+      <translation>Деротация…</translation>
+    </message>
+    <message>
+      <source>Derotated image</source>
+      <translation>Деротированное изображение</translation>
+    </message>
+    <message>
+      <source>New images opened: {0}</source>
+      <translation>Открыто новых изображений: {0}</translation>
+    </message>
+    <message>
+      <source>A movie needs two images taken at different times.</source>
+      <translation>Для видео нужны два изображения, снятые в разное время.</translation>
+    </message>
+    <message>
+      <source>Save Movie</source>
+      <translation>Сохранить видео</translation>
+    </message>
+    <message>
+      <source>GIF animation (*.gif)</source>
+      <translation>Анимация GIF (*.gif)</translation>
+    </message>
+    <message>
+      <source>MP4 movie (*.mp4)</source>
+      <translation>Видео MP4 (*.mp4)</translation>
+    </message>
+    <message>
+      <source>Making the movie…</source>
+      <translation>Создание видео…</translation>
+    </message>
+    <message>
+      <source>Movie saved: {0}</source>
+      <translation>Видео сохранено: {0}</translation>
+    </message>
+    <message>
+      <source>No video encoder works on this computer. Save a GIF instead.</source>
+      <translation>На этом компьютере не работает ни один видеокодер. Сохраните GIF.</translation>
+    </message>
+    <message>
+      <source>Map</source>
+      <translation>Карта</translation>
+    </message>
+    <message>
+      <source>Cylindrical (even degrees)</source>
+      <translation>Цилиндрическая (равнопромежуточная)</translation>
+    </message>
+    <message>
+      <source>Mercator</source>
+      <translation>Меркатора</translation>
+    </message>
+    <message>
+      <source>Mollweide (equal area)</source>
+      <translation>Мольвейде (равновеликая)</translation>
+    </message>
+    <message>
+      <source>Sinusoidal (equal area)</source>
+      <translation>Синусоидальная (равновеликая)</translation>
+    </message>
+    <message>
+      <source>Globe, seen from far away</source>
+      <translation>Глобус, вид издалека</translation>
+    </message>
+    <message>
+      <source>Hammer (equal area)</source>
+      <translation>Хаммера (равновеликая)</translation>
+    </message>
+    <message>
+      <source>North pole</source>
+      <translation>Северный полюс</translation>
+    </message>
+    <message>
+      <source>South pole</source>
+      <translation>Южный полюс</translation>
+    </message>
+    <message>
+      <source>Projection:</source>
+      <translation>Проекция:</translation>
+    </message>
+    <message>
+      <source>Longitudes:</source>
+      <translation>Долготы:</translation>
+    </message>
+    <message>
+      <source>The longitude in the middle of the map</source>
+      <translation>Долгота в середине карты</translation>
+    </message>
+    <message>
+      <source>Middle of Images</source>
+      <translation>Середина изображений</translation>
+    </message>
+    <message>
+      <source>Put the longitude the images show best in the middle</source>
+      <translation>Поместить в середину долготу, которую изображения показывают лучше всего</translation>
+    </message>
+    <message>
+      <source>Centre:</source>
+      <translation>Центр:</translation>
+    </message>
+    <message>
+      <source>The latitude in the middle of the globe</source>
+      <translation>Широта в середине глобуса</translation>
+    </message>
+    <message>
+      <source>Centre latitude:</source>
+      <translation>Широта центра:</translation>
+    </message>
+    <message>
+      <source>The latitude at the edge of a polar map</source>
+      <translation>Широта на краю полярной карты</translation>
+    </message>
+    <message>
+      <source>Edge latitude:</source>
+      <translation>Широта края:</translation>
+    </message>
+    <message>
+      <source>Planetographic</source>
+      <translation>Планетографические</translation>
+    </message>
+    <message>
+      <source>Planetocentric</source>
+      <translation>Планетоцентрические</translation>
+    </message>
+    <message>
+      <source>Planetographic latitudes are the ones observers use. Planetocentric latitudes are angles at the centre of the planet; on Jupiter they are up to 4° smaller.</source>
+      <translation>Планетографическими широтами пользуются наблюдатели. Планетоцентрические широты — это углы при центре планеты; на Юпитере они меньше на величину до 4°.</translation>
+    </message>
+    <message>
+      <source>Latitudes:</source>
+      <translation>Широты:</translation>
+    </message>
+    <message>
+      <source>North up</source>
+      <translation>Север вверху</translation>
+    </message>
+    <message>
+      <source>South up</source>
+      <translation>Юг вверху</translation>
+    </message>
+    <message>
+      <source>Orientation:</source>
+      <translation>Ориентация:</translation>
+    </message>
+    <message>
+      <source>Width:</source>
+      <translation>Ширина:</translation>
+    </message>
+    <message>
+      <source>From the images</source>
+      <translation>По изображениям</translation>
+    </message>
+    <message>
+      <source>Follow the clouds</source>
+      <translation>Следовать за облаками</translation>
+    </message>
+    <message>
+      <source>Images from different times join up at every latitude: each one is placed where its clouds were at the middle of the set. Off: everything turns with the longitude system of the map.</source>
+      <translation>Изображения, снятые в разное время, стыкуются на каждой широте: каждое помещается туда, где его облака были в середине серии. Выключено: все вращается вместе с системой долгот карты.</translation>
+    </message>
+    <message>
+      <source>Remove the darkening toward the edge</source>
+      <translation>Убрать потемнение к краю</translation>
+    </message>
+    <message>
+      <source>Make Map</source>
+      <translation>Построить карту</translation>
+    </message>
+    <message>
+      <source>Open the map as a new image, without the grid</source>
+      <translation>Открыть карту как новое изображение, без сетки</translation>
+    </message>
+    <message>
+      <source>Save Figure…</source>
+      <translation>Сохранить рисунок…</translation>
+    </message>
+    <message>
+      <source>The map with its grid and labels on a white page, as PNG, PDF or SVG</source>
+      <translation>Карта с сеткой и подписями на белом листе, в формате PNG, PDF или SVG</translation>
+    </message>
+    <message>
+      <source>The map appears here.</source>
+      <translation>Здесь появится карта.</translation>
+    </message>
+    <message>
+      <source>Grid</source>
+      <translation>Сетка</translation>
+    </message>
+    <message>
+      <source>Follow the sunspots</source>
+      <translation>Следовать за пятнами</translation>
+    </message>
+    <message>
+      <source>Images in the map: {0}. Each one counts most where the planet faced it.</source>
+      <translation>Изображений на карте: {0}. Каждое дает наибольший вклад там, где планета была обращена к нам.</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. One is enough for a map of the side it shows; images from other hours fill in the rest.</source>
+      <translation>Сначала добавьте изображения на вкладке «Изображения». Для карты видимой на снимке стороны хватит одного; изображения, снятые в другие часы, заполнят остальное.</translation>
+    </message>
+    <message>
+      <source>Map made. Images used: {0} ({1}).</source>
+      <translation>Карта готова. Использовано изображений: {0} ({1}).</translation>
+    </message>
+    <message>
+      <source>Drawing the map…</source>
+      <translation>Построение карты…</translation>
+    </message>
+    <message>
+      <source>Longitude {0}   Latitude {1}</source>
+      <translation>Долгота {0}   Широта {1}</translation>
+    </message>
+    <message>
+      <source>Save Figure</source>
+      <translation>Сохранить рисунок</translation>
+    </message>
+    <message>
+      <source>Could not save the figure: {0}</source>
+      <translation>Не удалось сохранить рисунок: {0}</translation>
+    </message>
+    <message>
+      <source>Figure saved: {0}</source>
+      <translation>Рисунок сохранен: {0}</translation>
+    </message>
+    <message>
+      <source>Image:</source>
+      <translation>Изображение:</translation>
+    </message>
+    <message>
+      <source>The longitude system of the list and of the drift</source>
+      <translation>Система долгот для списка и дрейфа</translation>
+    </message>
+    <message>
+      <source>Measure</source>
+      <translation>Измерение</translation>
+    </message>
+    <message>
+      <source>Click a feature in the picture. Shift+drag across it for its size.</source>
+      <translation>Щелкните по детали на снимке. Чтобы узнать ее размер, проведите по ней мышью с нажатой клавишей Shift.</translation>
+    </message>
+    <message>
+      <source>Use the same name on every night: the drift is worked out from all measurements of one name</source>
+      <translation>Используйте одно и то же имя каждую ночь: дрейф вычисляется по всем измерениям с одним именем</translation>
+    </message>
+    <message>
+      <source>Name of the feature</source>
+      <translation>Название детали</translation>
+    </message>
+    <message>
+      <source>Feature:</source>
+      <translation>Деталь:</translation>
+    </message>
+    <message>
+      <source>Add to List</source>
+      <translation>Добавить в список</translation>
+    </message>
+    <message>
+      <source>Feature</source>
+      <translation>Деталь</translation>
+    </message>
+    <message>
+      <source>Latitude</source>
+      <translation>Широта</translation>
+    </message>
+    <message>
+      <source>Length</source>
+      <translation>Длина</translation>
+    </message>
+    <message>
+      <source>Longitude</source>
+      <translation>Долгота</translation>
+    </message>
+    <message>
+      <source>All your measurements of this planet. They are kept between sessions.</source>
+      <translation>Все ваши измерения этой планеты. Они сохраняются между сеансами.</translation>
+    </message>
+    <message>
+      <source>Delete</source>
+      <translation>Удалить</translation>
+    </message>
+    <message>
+      <source>Save CSV…</source>
+      <translation>Сохранить CSV…</translation>
+    </message>
+    <message>
+      <source>When to See It</source>
+      <translation>Когда наблюдать</translation>
+    </message>
+    <message>
+      <source>Look up when this feature is in the middle of the disk, using its measured drift</source>
+      <translation>Узнать, когда эта деталь будет в середине диска, с учетом измеренного дрейфа</translation>
+    </message>
+    <message>
+      <source>Report</source>
+      <translation>Отчет</translation>
+    </message>
+    <message>
+      <source>Conditions:</source>
+      <translation>Условия:</translation>
+    </message>
+    <message>
+      <source>Equipment:</source>
+      <translation>Оборудование:</translation>
+    </message>
+    <message>
+      <source>Observer:</source>
+      <translation>Наблюдатель:</translation>
+    </message>
+    <message>
+      <source>Notes:</source>
+      <translation>Примечания:</translation>
+    </message>
+    <message>
+      <source>Seeing and transparency</source>
+      <translation>Сиинг и прозрачность</translation>
+    </message>
+    <message>
+      <source>Include the site's coordinates</source>
+      <translation>Включить координаты места</translation>
+    </message>
+    <message>
+      <source>Off by default: a shared report would show where you observe from</source>
+      <translation>По умолчанию выключено: по отправленному отчету было бы видно, откуда вы наблюдаете</translation>
+    </message>
+    <message>
+      <source>The report holds the ephemeris for the night, the derotated image, the map if you made one, your measurements, drift charts and the brightness profile.</source>
+      <translation>В отчет входят эфемериды на эту ночь, деротированное изображение, карта, если вы ее построили, ваши измерения, графики дрейфа и профиль яркости.</translation>
+    </message>
+    <message>
+      <source>Save Report…</source>
+      <translation>Сохранить отчет…</translation>
+    </message>
+    <message>
+      <source>As PDF, or as one HTML file with the pictures inside</source>
+      <translation>В PDF или в одном файле HTML с изображениями внутри</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first.</source>
+      <translation>Сначала добавьте изображения на вкладке «Изображения».</translation>
+    </message>
+    <message>
+      <source>Click: measure a position. Shift+drag: measure a length. Wheel: zoom. Drag: pan.</source>
+      <translation>Щелчок — измерить положение. Shift+перетаскивание — измерить длину. Колесо — масштаб. Перетаскивание — сдвиг.</translation>
+    </message>
+    <message>
+      <source>Show measured features</source>
+      <translation>Показать измеренные детали</translation>
+    </message>
+    <message>
+      <source>Picture</source>
+      <translation>Вид</translation>
+    </message>
+    <message>
+      <source>Brightness by Latitude</source>
+      <translation>Яркость по широте</translation>
+    </message>
+    <message>
+      <source>Drift</source>
+      <translation>Дрейф</translation>
+    </message>
+    <message>
+      <source>Great Red Spot</source>
+      <translation>Большое красное пятно</translation>
+    </message>
+    <message>
+      <source>{0} km</source>
+      <translation>{0} км</translation>
+    </message>
+    <message>
+      <source>{0}: drift {1}° in 30 days, one turn in {2}, from {3} measurements over {4} days.</source>
+      <translation>{0}: дрейф {1}° за 30 дней, один оборот за {2}; измерений: {3} за {4} дн.</translation>
+    </message>
+    <message>
+      <source>{0}: measure it again on another night to get its drift.</source>
+      <translation>{0}: измерьте еще раз в другую ночь, чтобы получить дрейф.</translation>
+    </message>
+    <message>
+      <source>One pixel is {0}° of longitude and {1}° of latitude here.</source>
+      <translation>Один пиксель здесь — {0}° по долготе и {1}° по широте.</translation>
+    </message>
+    <message>
+      <source>Length {0} km, {1}° in longitude, {2}° in latitude</source>
+      <translation>Длина {0} км, {1}° по долготе, {2}° по широте</translation>
+    </message>
+    <message>
+      <source>Could not save the measurement: {0}</source>
+      <translation>Не удалось сохранить измерение: {0}</translation>
+    </message>
+    <message>
+      <source>Select the measurements to delete in the list first.</source>
+      <translation>Сначала выберите в списке измерения для удаления.</translation>
+    </message>
+    <message>
+      <source>Delete the selected measurements ({0})?</source>
+      <translation>Удалить выбранные измерения ({0})?</translation>
+    </message>
+    <message>
+      <source>Save CSV</source>
+      <translation>Сохранить CSV</translation>
+    </message>
+    <message>
+      <source>CSV files (*.csv)</source>
+      <translation>Файлы CSV (*.csv)</translation>
+    </message>
+    <message>
+      <source>Saved: {0}</source>
+      <translation>Сохранено: {0}</translation>
+    </message>
+    <message>
+      <source>Measure one feature on two or more nights to see its drift.</source>
+      <translation>Измерьте одну деталь в две или более ночи, чтобы увидеть ее дрейф.</translation>
+    </message>
+    <message>
+      <source>Save Report</source>
+      <translation>Сохранить отчет</translation>
+    </message>
+    <message>
+      <source>PDF document (*.pdf)</source>
+      <translation>Документ PDF (*.pdf)</translation>
+    </message>
+    <message>
+      <source>Web page (*.html)</source>
+      <translation>Веб-страница (*.html)</translation>
+    </message>
+    <message>
+      <source>Could not save the report: {0}</source>
+      <translation>Не удалось сохранить отчет: {0}</translation>
+    </message>
+    <message>
+      <source>Report saved: {0}</source>
+      <translation>Отчет сохранен: {0}</translation>
+    </message>
+    <message>
+      <source>Equipment</source>
+      <translation>Оборудование</translation>
+    </message>
+    <message>
+      <source>Observer</source>
+      <translation>Наблюдатель</translation>
+    </message>
+    <message>
+      <source>Conditions</source>
+      <translation>Условия</translation>
+    </message>
+    <message>
+      <source>Site</source>
+      <translation>Место</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>Изображения</translation>
+    </message>
+    <message>
+      <source>Taken (UTC)</source>
+      <translation>Снято (UTC)</translation>
+    </message>
+    <message>
+      <source>Observation</source>
+      <translation>Наблюдение</translation>
+    </message>
+    <message>
+      <source>Central meridian</source>
+      <translation>Центральный меридиан</translation>
+    </message>
+    <message>
+      <source>Central meridian, {0}</source>
+      <translation>Центральный меридиан, {0}</translation>
+    </message>
+    <message>
+      <source>Tilt (latitude at the centre)</source>
+      <translation>Наклон (широта центра)</translation>
+    </message>
+    <message>
+      <source>Apparent diameter</source>
+      <translation>Видимый диаметр</translation>
+    </message>
+    <message>
+      <source>Magnitude</source>
+      <translation>Зв. величина</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>Расстояние</translation>
+    </message>
+    <message>
+      <source>{0} au</source>
+      <translation>{0} а. е.</translation>
+    </message>
+    <message>
+      <source>Elongation from the Sun</source>
+      <translation>Элонгация от Солнца</translation>
+    </message>
+    <message>
+      <source>Phase angle</source>
+      <translation>Фазовый угол</translation>
+    </message>
+    <message>
+      <source>Altitude</source>
+      <translation>Высота</translation>
+    </message>
+    <message>
+      <source>Season on Mars (Ls)</source>
+      <translation>Сезон на Марсе (Ls)</translation>
+    </message>
+    <message>
+      <source>{0} at {1} UTC</source>
+      <translation>{0}, {1} UTC</translation>
+    </message>
+    <message>
+      <source>Measurements</source>
+      <translation>Измерения</translation>
+    </message>
+    <message>
+      <source>Longitude ({0})</source>
+      <translation>Долгота ({0})</translation>
+    </message>
+    <message>
+      <source>Latitude (planetographic)</source>
+      <translation>Широта (планетографическая)</translation>
+    </message>
+    <message>
+      <source>Brightness by latitude</source>
+      <translation>Яркость по широте</translation>
+    </message>
+    <message>
+      <source>Notes</source>
+      <translation>Примечания</translation>
+    </message>
+    <message>
+      <source>Made with SetiAstro Suite Pro. Longitudes use the rotation elements of the International Astronomical Union (2015). Times are UTC.</source>
+      <translation>Создано в SetiAstro Suite Pro. Долготы вычислены по элементам вращения Международного астрономического союза (2015). Время указано по UTC.</translation>
+    </message>
+    <message>
+      <source>Derotated to {0}. Images used: {1}.</source>
+      <translation>Деротировано к {0}. Использовано изображений: {1}.</translation>
+    </message>
+    <message>
+      <source>Planetary Ephemeris and Maps</source>
+      <translation>Planetary Ephemeris and Maps</translation>
+    </message>
+    <message>
+      <source>Planet:</source>
+      <translation>Планета:</translation>
+    </message>
+    <message>
+      <source>Observing site:</source>
+      <translation>Место наблюдений:</translation>
+    </message>
+    <message>
+      <source>Gives altitudes, rise and set times and whether an event can be seen from there. Shared with the Lunar Solver.</source>
+      <translation>Дает высоты, время восхода и захода и показывает, видно ли оттуда событие. Общее с Lunar Solver.</translation>
+    </message>
+    <message>
+      <source>Latitude. North is positive, south negative.</source>
+      <translation>Широта. Северная положительная, южная отрицательная.</translation>
+    </message>
+    <message>
+      <source>Longitude. East is positive, west negative.</source>
+      <translation>Долгота. Восточная положительная, западная отрицательная.</translation>
+    </message>
+    <message>
+      <source>Latitude:</source>
+      <translation>Широта:</translation>
+    </message>
+    <message>
+      <source>Longitude (E+):</source>
+      <translation>Долгота (E+):</translation>
+    </message>
+    <message>
+      <source>Ephemeris</source>
+      <translation>Эфемериды</translation>
+    </message>
+    <message>
+      <source>Measure and Report</source>
+      <translation>Измерения и отчет</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Отмена</translation>
+    </message>
+    <message>
+      <source>The saved measurements could not be read. The file was kept as {0}.</source>
+      <translation>Не удалось прочитать сохраненные измерения. Файл оставлен под именем {0}.</translation>
+    </message>
+    <message>
+      <source>Untitled</source>
+      <translation>Без названия</translation>
+    </message>
+    <message>
+      <source>No open workspace to put the new image in.</source>
+      <translation>Нет открытой рабочей области, куда можно поместить новое изображение.</translation>
+    </message>
+    <message>
+      <source>Unexpected error: {0}</source>
+      <translation>Непредвиденная ошибка: {0}</translation>
+    </message>
+    <message>
+      <source>Cancelled.</source>
+      <translation>Отменено.</translation>
+    </message>
+    <message>
+      <source>Stopping…</source>
+      <translation>Остановка…</translation>
+    </message>
+    <message>
+      <source>Settings are back to their defaults. Images, outlines and measurements stay.</source>
+      <translation>Восстановлены настройки по умолчанию. Изображения, контуры и измерения сохранены.</translation>
+    </message>
+    <message>
+      <source>Jupiter</source>
+      <translation>Юпитер</translation>
+    </message>
+    <message>
+      <source>Mars</source>
+      <translation>Марс</translation>
+    </message>
+    <message>
+      <source>Mercury</source>
+      <translation>Меркурий</translation>
+    </message>
+    <message>
+      <source>Venus</source>
+      <translation>Венера</translation>
+    </message>
+    <message>
+      <source>Neptune</source>
+      <translation>Нептун</translation>
+    </message>
+    <message>
+      <source>Saturn</source>
+      <translation>Сатурн</translation>
+    </message>
+    <message>
+      <source>Sun</source>
+      <translation>Солнце</translation>
+    </message>
+    <message>
+      <source>Uranus</source>
+      <translation>Уран</translation>
+    </message>
+    <message>
+      <source>Callisto</source>
+      <translation>Каллисто</translation>
+    </message>
+    <message>
+      <source>Europa</source>
+      <translation>Европа</translation>
+    </message>
+    <message>
+      <source>Ganymede</source>
+      <translation>Ганимед</translation>
+    </message>
+    <message>
+      <source>Io</source>
+      <translation>Ио</translation>
+    </message>
+    <message>
+      <source>Dione</source>
+      <translation>Диона</translation>
+    </message>
+    <message>
+      <source>Enceladus</source>
+      <translation>Энцелад</translation>
+    </message>
+    <message>
+      <source>Rhea</source>
+      <translation>Рея</translation>
+    </message>
+    <message>
+      <source>Tethys</source>
+      <translation>Тефия</translation>
+    </message>
+    <message>
+      <source>Titan</source>
+      <translation>Титан</translation>
+    </message>
+    <message>
+      <source>Colour</source>
+      <translation>Цветное</translation>
+    </message>
+    <message>
+      <source>System {0}</source>
+      <translation>Система {0}</translation>
+    </message>
+    <message>
+      <source>Carrington</source>
+      <translation>Carrington</translation>
+    </message>
+    <message>
+      <source>Planet</source>
+      <translation>Планета</translation>
+    </message>
+    <message>
+      <source>As the Sun's surface turns</source>
+      <translation>Как вращается поверхность Солнца</translation>
+    </message>
+    <message>
+      <source>As the clouds turn (by latitude)</source>
+      <translation>Как вращаются облака (по широтам)</translation>
+    </message>
+    <message>
+      <source>As one solid globe</source>
+      <translation>Как единый твердый шар</translation>
+    </message>
+    <message>
+      <source>No planet found in this image.</source>
+      <translation>На этом изображении планета не найдена.</translation>
+    </message>
+    <message>
+      <source>The planet is too small in this image to measure.</source>
+      <translation>Планета на этом изображении слишком мала для измерений.</translation>
+    </message>
+    <message>
+      <source>The outline did not settle on the planet. Place it by hand.</source>
+      <translation>Контур не удалось совместить с планетой. Разместите его вручную.</translation>
+    </message>
+    <message>
+      <source>Day</source>
+      <translation>День</translation>
+    </message>
+    <message>
+      <source>Night</source>
+      <translation>Ночь</translation>
+    </message>
+    <message>
+      <source>Twilight</source>
+      <translation>Сумерки</translation>
+    </message>
+    <message>
+      <source>Middle of the capture, from the image header (DATE-AVG)</source>
+      <translation>Середина съемки, из заголовка изображения (DATE-AVG)</translation>
+    </message>
+    <message>
+      <source>Middle of the capture, from the image header (DATE-OBS, DATE-END)</source>
+      <translation>Середина съемки, из заголовка изображения (DATE-OBS, DATE-END)</translation>
+    </message>
+    <message>
+      <source>WinJUPOS time in the name</source>
+      <translation>Время WinJUPOS в имени файла</translation>
+    </message>
+    <message>
+      <source>No time found: enter it</source>
+      <translation>Время не найдено: введите его</translation>
+    </message>
+    <message>
+      <source>Now</source>
+      <translation>Сейчас</translation>
+    </message>
+    <message>
+      <source>One step back</source>
+      <translation>На шаг назад</translation>
+    </message>
+    <message>
+      <source>One step forward</source>
+      <translation>На шаг вперед</translation>
+    </message>
+    <message>
+      <source>1 hour</source>
+      <translation>1 час</translation>
+    </message>
+    <message>
+      <source>1 minute</source>
+      <translation>1 минута</translation>
+    </message>
+    <message>
+      <source>10 minutes</source>
+      <translation>10 минут</translation>
+    </message>
+    <message>
+      <source>1 day</source>
+      <translation>1 день</translation>
+    </message>
+    <message>
+      <source>1 turn of the planet</source>
+      <translation>1 оборот планеты</translation>
+    </message>
+    <message>
+      <source>10 days</source>
+      <translation>10 дней</translation>
+    </message>
+    <message>
+      <source>How far the arrows move the time</source>
+      <translation>На сколько стрелки сдвигают время</translation>
+    </message>
+    <message>
+      <source>Sky north up</source>
+      <translation>Север неба вверху</translation>
+    </message>
+    <message>
+      <source>Sky south up</source>
+      <translation>Юг неба вверху</translation>
+    </message>
+    <message>
+      <source>Planet's south up</source>
+      <translation>Юг планеты вверху</translation>
+    </message>
+    <message>
+      <source>Mirror image</source>
+      <translation>Зеркальное изображение</translation>
+    </message>
+    <message>
+      <source>As seen through a star diagonal, or in a camera behind an odd number of mirrors</source>
+      <translation>Как видно через диагональное зеркало или на камере после нечетного числа зеркал</translation>
+    </message>
+    <message>
+      <source>Longitude and latitude lines</source>
+      <translation>Линии долготы и широты</translation>
+    </message>
+    <message>
+      <source>Satellites and their shadows</source>
+      <translation>Спутники и их тени</translation>
+    </message>
+    <message>
+      <source>Zoom out to the satellites</source>
+      <translation>Уменьшить масштаб до спутников</translation>
+    </message>
+    <message>
+      <source>Mark the chosen feature</source>
+      <translation>Отметить выбранную деталь</translation>
+    </message>
+    <message>
+      <source>The feature chosen below, under “Feature on the Meridian”</source>
+      <translation>Деталь, выбранная ниже, на вкладке «Деталь на меридиане»</translation>
+    </message>
+    <message>
+      <source>Value</source>
+      <translation>Значение</translation>
+    </message>
+    <message>
+      <source>Copy Values</source>
+      <translation>Копировать значения</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag: pan. Double-click: fit.</source>
+      <translation>Колесо — масштаб. Перетаскивание — сдвиг. Двойной щелчок — вписать.</translation>
+    </message>
+    <message>
+      <source>Feature on the Meridian</source>
+      <translation>Деталь на меридиане</translation>
+    </message>
+    <message>
+      <source>Satellite Events</source>
+      <translation>Явления спутников</translation>
+    </message>
+    <message>
+      <source>Ephemeris Table</source>
+      <translation>Таблица эфемерид</translation>
+    </message>
+    <message>
+      <source>The Great Red Spot, a feature you have measured in the Measure and Report tab (with the drift measured for it), or any longitude</source>
+      <translation>Большое красное пятно, деталь, которую вы измерили на вкладке «Измерения и отчет» (с измеренным для нее дрейфом), или любая долгота</translation>
+    </message>
+    <message>
+      <source>Its longitude on the date beside it</source>
+      <translation>Ее долгота на указанную рядом дату</translation>
+    </message>
+    <message>
+      <source>The longitude system the number is in</source>
+      <translation>Система долгот, в которой задано число</translation>
+    </message>
+    <message>
+      <source>° / 30 days</source>
+      <translation>° / 30 дней</translation>
+    </message>
+    <message>
+      <source>How its longitude changes in that system. 0 for a fixed feature.</source>
+      <translation>Как меняется ее долгота в этой системе. 0 для неподвижной детали.</translation>
+    </message>
+    <message>
+      <source>The date the longitude is for</source>
+      <translation>Дата, к которой относится долгота</translation>
+    </message>
+    <message>
+      <source>Longitude:</source>
+      <translation>Долгота:</translation>
+    </message>
+    <message>
+      <source>Drift:</source>
+      <translation>Дрейф:</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>на</translation>
+    </message>
+    <message>
+      <source> days</source>
+      <translation> дн.</translation>
+    </message>
+    <message>
+      <source>How many days to search from the time above</source>
+      <translation>На сколько дней вперед искать от указанного выше времени</translation>
+    </message>
+    <message>
+      <source>Leave out times when the planet is lower than this at your site</source>
+      <translation>Пропускать моменты, когда планета в вашем месте наблюдений ниже этой высоты</translation>
+    </message>
+    <message>
+      <source>Dark sky only</source>
+      <translation>Только темное небо</translation>
+    </message>
+    <message>
+      <source>Leave out times when the Sun is less than 6° below the horizon</source>
+      <translation>Пропускать моменты, когда Солнце менее чем на 6° ниже горизонта</translation>
+    </message>
+    <message>
+      <source>Planet higher than:</source>
+      <translation>Планета выше:</translation>
+    </message>
+    <message>
+      <source>Search:</source>
+      <translation>Поиск:</translation>
+    </message>
+    <message>
+      <source>Local time</source>
+      <translation>Местное время</translation>
+    </message>
+    <message>
+      <source>On the meridian (UTC)</source>
+      <translation>На меридиане (UTC)</translation>
+    </message>
+    <message>
+      <source>Sky</source>
+      <translation>Небо</translation>
+    </message>
+    <message>
+      <source>Diameter</source>
+      <translation>Диаметр</translation>
+    </message>
+    <message>
+      <source>Double-click a row to show that moment</source>
+      <translation>Дважды щелкните по строке, чтобы показать этот момент</translation>
+    </message>
+    <message>
+      <source>Only when it can be seen</source>
+      <translation>Только когда это видно</translation>
+    </message>
+    <message>
+      <source>The planet above your horizon and the Sun at least 6° below it</source>
+      <translation>Планета над вашим горизонтом, а Солнце не менее чем на 6° ниже него</translation>
+    </message>
+    <message>
+      <source>Event</source>
+      <translation>Явление</translation>
+    </message>
+    <message>
+      <source>Satellite</source>
+      <translation>Спутник</translation>
+    </message>
+    <message>
+      <source>5 days</source>
+      <translation>5 дней</translation>
+    </message>
+    <message>
+      <source>30 days</source>
+      <translation>30 дней</translation>
+    </message>
+    <message>
+      <source>Number of rows</source>
+      <translation>Число строк</translation>
+    </message>
+    <message>
+      <source>A row every:</source>
+      <translation>Шаг строк:</translation>
+    </message>
+    <message>
+      <source>Rows:</source>
+      <translation>Строки:</translation>
+    </message>
+    <message>
+      <source>Any longitude</source>
+      <translation>Любая долгота</translation>
+    </message>
+    <message>
+      <source>Local time: {0}</source>
+      <translation>Местное время: {0}</translation>
+    </message>
+    <message>
+      <source>Latitude under the Sun</source>
+      <translation>Широта подсолнечной точки</translation>
+    </message>
+    <message>
+      <source>Direction of the north pole</source>
+      <translation>Направление на северный полюс</translation>
+    </message>
+    <message>
+      <source>Rings</source>
+      <translation>Кольца</translation>
+    </message>
+    <message>
+      <source>Phase angle, lit part</source>
+      <translation>Фазовый угол, освещенная часть</translation>
+    </message>
+    <message>
+      <source>northern autumn</source>
+      <translation>осень в северном полушарии</translation>
+    </message>
+    <message>
+      <source>northern spring</source>
+      <translation>весна в северном полушарии</translation>
+    </message>
+    <message>
+      <source>northern summer</source>
+      <translation>лето в северном полушарии</translation>
+    </message>
+    <message>
+      <source>northern winter</source>
+      <translation>зима в северном полушарии</translation>
+    </message>
+    <message>
+      <source>{0} au, light takes {1} min</source>
+      <translation>{0} а. е., свет идет {1} мин</translation>
+    </message>
+    <message>
+      <source>evening sky</source>
+      <translation>вечерняя видимость</translation>
+    </message>
+    <message>
+      <source>morning sky</source>
+      <translation>утренняя видимость</translation>
+    </message>
+    <message>
+      <source>Right ascension, declination</source>
+      <translation>Прямое восхождение, склонение</translation>
+    </message>
+    <message>
+      <source>Altitude, azimuth</source>
+      <translation>Высота, азимут</translation>
+    </message>
+    <message>
+      <source>always up</source>
+      <translation>не заходит</translation>
+    </message>
+    <message>
+      <source>never up</source>
+      <translation>не восходит</translation>
+    </message>
+    <message>
+      <source>Rises / sets (local)</source>
+      <translation>Восход / заход (местн.)</translation>
+    </message>
+    <message>
+      <source>Highest (local)</source>
+      <translation>Выше всего (местн.)</translation>
+    </message>
+    <message>
+      <source>Values copied.</source>
+      <translation>Значения скопированы.</translation>
+    </message>
+    <message>
+      <source>Times when the longitude is in the middle of the disk: {0} in all, {1} of them visible.</source>
+      <translation>Моменты, когда долгота в середине диска: всего {0}, из них видимых {1}.</translation>
+    </message>
+    <message>
+      <source>Times when the longitude is in the middle of the disk: {0}. Turn on the observing site to see which of them are visible from there.</source>
+      <translation>Моменты, когда долгота в середине диска: {0}. Включите место наблюдений, чтобы узнать, какие из них видны оттуда.</translation>
+    </message>
+    <message>
+      <source>The Red Spot wanders. Its position here is a published forecast for 2026; measure it in an image and choose your own measurement for the best times.</source>
+      <translation>Красное пятно смещается. Его положение здесь — опубликованный прогноз на 2026 год; чтобы время было как можно точнее, измерьте пятно на снимке и выберите свое измерение.</translation>
+    </message>
+    <message>
+      <source>Satellite positions are available for the years 2000 to 2045.</source>
+      <translation>Положения спутников доступны для 2000–2045 годов.</translation>
+    </message>
+    <message>
+      <source>leaves the disk</source>
+      <translation>сходит с диска</translation>
+    </message>
+    <message>
+      <source>starts to cross the disk</source>
+      <translation>вступает на диск</translation>
+    </message>
+    <message>
+      <source>shadow falls on the planet</source>
+      <translation>тень вступает на диск</translation>
+    </message>
+    <message>
+      <source>shadow leaves the planet</source>
+      <translation>тень сходит с диска</translation>
+    </message>
+    <message>
+      <source>goes behind the planet</source>
+      <translation>заходит за планету</translation>
+    </message>
+    <message>
+      <source>comes out from behind the planet</source>
+      <translation>выходит из-за планеты</translation>
+    </message>
+    <message>
+      <source>goes into the planet's shadow</source>
+      <translation>входит в тень планеты</translation>
+    </message>
+    <message>
+      <source>comes out of the planet's shadow</source>
+      <translation>выходит из тени планеты</translation>
+    </message>
+    <message>
+      <source>Times are for the middle of the satellite or shadow crossing the edge; they are good to a few minutes.</source>
+      <translation>Указано время, когда край планеты пересекает середина спутника или его тени; точность — несколько минут.</translation>
+    </message>
+    <message>
+      <source>No events in this span.</source>
+      <translation>За этот период явлений нет.</translation>
+    </message>
+    <message>
+      <source>CM</source>
+      <translation>ЦМ</translation>
+    </message>
+    <message>
+      <source>CM {0}</source>
+      <translation>ЦМ {0}</translation>
+    </message>
+    <message>
+      <source>Distance (au)</source>
+      <translation>Расстояние (а. е.)</translation>
+    </message>
+    <message>
+      <source>Phase</source>
+      <translation>Фаз. угол</translation>
+    </message>
+    <message>
+      <source>Pole</source>
+      <translation>Полюс</translation>
+    </message>
+    <message>
+      <source>Tilt</source>
+      <translation>Наклон</translation>
+    </message>
+    <message>
+      <source>Dec</source>
+      <translation>Dec</translation>
+    </message>
+    <message>
+      <source>Elongation</source>
+      <translation>Элонгация</translation>
+    </message>
+    <message>
+      <source>RA</source>
+      <translation>RA</translation>
+    </message>
+    <message>
+      <source>No grid</source>
+      <translation>Без сетки</translation>
+    </message>
+    <message>
+      <source>Grid every {0}°</source>
+      <translation>Сетка через {0}°</translation>
+    </message>
+    <message>
+      <source>Lines of longitude and latitude</source>
+      <translation>Линии долготы и широты</translation>
+    </message>
+    <message>
+      <source>Longitudes: {0}</source>
+      <translation>Долготы: {0}</translation>
+    </message>
+    <message>
+      <source>Side in View</source>
+      <translation>Видимая сторона</translation>
+    </message>
+    <message>
+      <source>The longitude in the middle of the globe</source>
+      <translation>Долгота в середине глобуса</translation>
+    </message>
+    <message>
+      <source>As Photographed</source>
+      <translation>Как на снимке</translation>
+    </message>
+    <message>
+      <source>Turn the globe back to the side the images show, with the tilt it had then</source>
+      <translation>Повернуть глобус к стороне, которую показывают изображения, с тогдашним наклоном</translation>
+    </message>
+    <message>
+      <source>Surface</source>
+      <translation>Поверхность</translation>
+    </message>
+    <message>
+      <source>Darken toward the edge</source>
+      <translation>Затемнять к краю</translation>
+    </message>
+    <message>
+      <source>Shades the globe so that it looks round. Off: every part is equally bright.</source>
+      <translation>Добавляет тени, чтобы глобус выглядел круглым. Выключено: все части одинаково яркие.</translation>
+    </message>
+    <message>
+      <source>Rotation</source>
+      <translation>Вращение</translation>
+    </message>
+    <message>
+      <source>Turn the Globe</source>
+      <translation>Вращать глобус</translation>
+    </message>
+    <message>
+      <source>How long one turn takes, here and in the movie</source>
+      <translation>Сколько длится один оборот, здесь и в видео</translation>
+    </message>
+    <message>
+      <source>One turn:</source>
+      <translation>Один оборот:</translation>
+    </message>
+    <message>
+      <source>Open this view of the globe as a new image, without the grid</source>
+      <translation>Открыть этот вид глобуса как новое изображение, без сетки</translation>
+    </message>
+    <message>
+      <source>One full turn from this view, as MP4 or GIF. The grid is in it when it is shown here.</source>
+      <translation>Один полный оборот от этого вида, в формате MP4 или GIF. Сетка будет в видео, если она показана здесь.</translation>
+    </message>
+    <message>
+      <source>The globe appears here. Add images in the Images tab first.</source>
+      <translation>Здесь появится глобус. Сначала добавьте изображения на вкладке «Изображения».</translation>
+    </message>
+    <message>
+      <source>Drag: turn the globe. Wheel: zoom. Middle button: move. Double-click: fit.</source>
+      <translation>Перетаскивание — вращать глобус. Колесо — масштаб. Средняя кнопка — сдвиг. Двойной щелчок — вписать.</translation>
+    </message>
+    <message>
+      <source>Images on the globe: {0}. The side none of them shows stays dark.</source>
+      <translation>Изображений на глобусе: {0}. Сторона, которой нет ни на одном, остается темной.</translation>
+    </message>
+    <message>
+      <source>Add images in the Images tab first. One is enough for the side it shows; images from other hours fill in the rest.</source>
+      <translation>Сначала добавьте изображения на вкладке «Изображения». Для видимой на снимке стороны хватит одного; изображения, снятые в другие часы, заполнят остальное.</translation>
+    </message>
+    <message>
+      <source>Globe made. Images used: {0} ({1}).</source>
+      <translation>Глобус готов. Использовано изображений: {0} ({1}).</translation>
+    </message>
+    <message>
+      <source>Wrapping the images around the globe…</source>
+      <translation>Наложение изображений на глобус…</translation>
+    </message>
+    <message>
+      <source>3D Globe</source>
+      <translation>3D-глобус</translation>
+    </message>
+    <message>
+      <source>Time of the Selected Image</source>
+      <translation>Время выбранного изображения</translation>
+    </message>
+    <message>
+      <source>Show the planet at the time of the image selected in the Images tab</source>
+      <translation>Показать планету в момент снимка, выбранного на вкладке «Изображения»</translation>
+    </message>
+    <message>
+      <source>Follows the image selected in Images: {0}</source>
+      <translation>По снимку, выбранному в «Изображения»: {0}</translation>
+    </message>
+    <message>
+      <source>The Red Spot's position here comes from measurements made at the time, good to a few degrees.</source>
+      <translation>Положение Красного пятна здесь взято из измерений того времени, с точностью до нескольких градусов.</translation>
+    </message>
+  </context>
+  <context>
+    <name>BuildProgress</name>
+    <message>
+      <source>Cancel</source>
+      <translation>Отмена</translation>
+    </message>
+    <message>
+      <source>Stop now (Esc). A mosaic built before this stays as it was.</source>
+      <translation>Остановить сейчас (Esc). Мозаика, построенная раньше, останется без изменений.</translation>
+    </message>
+    <message>
+      <source>Skipping this step…</source>
+      <translation>Пропуск этого шага…</translation>
+    </message>
+    <message>
+      <source>Cancelling…</source>
+      <translation>Отмена…</translation>
+    </message>
+    <message>
+      <source>Cancelling: waiting for the current step to end…</source>
+      <translation>Отмена: ожидание завершения текущего шага…</translation>
     </message>
   </context>
 </TS>

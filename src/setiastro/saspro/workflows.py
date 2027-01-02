@@ -1,6 +1,7 @@
 #src/setiastro/saspro/workflows.py
 from __future__ import annotations
 
+import html
 import json
 import sys
 import textwrap
@@ -1817,11 +1818,12 @@ def unpack_workflow_step_item(item: QListWidgetItem, lane: str) -> WorkflowStep:
 
 
 def open_choice_group(parent, main, lst, step: WorkflowStep, catalog,
-                      on_add=None, fixes=None) -> bool:
+                      on_add=None, fixes=None, before=None) -> bool:
     """Menu of a choice title. Empty groups explain themselves and do not count as opened.
     on_add: the dialog can add a tool to the choice (Workflow Assistant); it is
     offered, and the choice opens again once one is there. fixes: what the
-    dialog can offer when the picked tool is missing (open_workflow_command)."""
+    dialog can offer when the picked tool is missing, before: what it does just
+    before the tool opens (open_workflow_command)."""
     lane = getattr(lst, "lane_name", "main")
     children = []
     for i in range(lst.count()):
@@ -1840,12 +1842,12 @@ def open_choice_group(parent, main, lst, step: WorkflowStep, catalog,
                        _tr("Pick a tool to add to this choice, then open it.")),
             ], icon="info") != "add" or not on_add():
             return False
-        return open_choice_group(parent, main, lst, step, catalog, fixes=fixes)
+        return open_choice_group(parent, main, lst, step, catalog, fixes=fixes, before=before)
     picked = prompt_workflow_choice(parent, entries)
     if picked is None:
         return False
     command_id, preset, _label = picked
-    return open_workflow_command(parent, main, command_id, preset, fixes=fixes)
+    return open_workflow_command(parent, main, command_id, preset, fixes=fixes, before=before)
 
 
 def mark_group_complete(lst, item: QListWidgetItem) -> QListWidgetItem:
@@ -1868,11 +1870,13 @@ def mark_group_complete(lst, item: QListWidgetItem) -> QListWidgetItem:
 
 
 def open_workflow_command(parent, main, command_id: str, preset: Optional[dict],
-                          fixes=None) -> bool:
+                          fixes=None, before=None) -> bool:
     """Open one tool, seeded with preset when an opener exists.
     fixes: a callable(command_id) -> list of Actions the calling dialog can
     offer when this SASpro has no such tool (Replace / Remove This Step in
-    Workflow Assistant, Skip in the runner). Their `run` does the fix."""
+    Workflow Assistant, Skip in the runner). Their `run` does the fix.
+    before: a callable(command_id) -> bool run once the tool is known to be
+    there, just before it opens; False calls it off."""
     if isinstance(preset, dict) and preset:
         try:
             from setiastro.saspro.shortcuts import _preset_opener_for_command
@@ -1880,6 +1884,8 @@ def open_workflow_command(parent, main, command_id: str, preset: Optional[dict],
         except Exception:
             opener = None
         if opener is not None:
+            if before is not None and not before(command_id):
+                return False
             try:
                 opener(main, dict(preset))
                 return True
@@ -1907,6 +1913,8 @@ def open_workflow_command(parent, main, command_id: str, preset: Optional[dict],
                 "longer in your scripts folder, or a tool this version of SASpro does not have. "
                 "Replace the step with another tool.").format(command_id),
         )
+        return False
+    if before is not None and not before(command_id):
         return False
     try:
         action.trigger()
@@ -2228,7 +2236,8 @@ class _WorkflowGraphHost:
         menu.addAction(self.tr("Mark Complete"), self._graph_complete_selected)
 
     def graph_lane_menu(self, menu: QMenu, lane: str):
-        pass
+        act = menu.addAction(_tr("Choose Image…"), lambda _c=False: self._choose_lane_image(lane))
+        act.setEnabled(self._autorun is None and self._lane_images.has_images())
 
     def graph_canvas_menu(self, menu: QMenu):
         pass
@@ -2257,6 +2266,30 @@ class _WorkflowGraphHost:
         self._autorun_views_key = None          # name of the workflow they belong to
         self._autorun_paused: Optional[dict] = None
         self._autorun_locked: list = []
+        # Which image each lane works on, for the steps opened by hand.
+        from setiastro.saspro.workflow_lane_images import LaneImages
+        self._lane_images = LaneImages(self.main, self._graph_wf, self)
+
+    def _lane_ready(self, lane: str, step: WorkflowStep):
+        """open_workflow_command's `before`: bring the lane's image to the front."""
+        def ready(command_id: str) -> bool:
+            self._autorun_sync()
+            ensure_workflow_links(self._graph_wf())
+            ok = self._lane_images.prepare(lane, step, command_id)
+            self._autorun_progress_changed()     # the details name the image
+            return ok
+        return ready
+
+    def _lane_image_line(self) -> List[str]:
+        """The step details' line naming the lane's image."""
+        title = self._lane_images.image_title(self.current_lane_name or "main")
+        return [_tr("<b>Lane's image:</b> {0}").format(html.escape(title))] if title else []
+
+    def _choose_lane_image(self, lane: str):
+        self._autorun_sync()
+        ensure_workflow_links(self._graph_wf())
+        if self._lane_images.choose(lane):
+            self._autorun_progress_changed()
 
     def _make_run_all_controls(self):
         self.btn_run_all = QPushButton(_tr("▶  Run All"), self)
@@ -2278,6 +2311,7 @@ class _WorkflowGraphHost:
         raise NotImplementedError
 
     def _autorun_forget_views(self):
+        self._lane_images.forget()
         self._autorun_views = {}
         self._autorun_paused = None
 
@@ -2345,8 +2379,14 @@ class _WorkflowGraphHost:
         # (a merge's result, say) takes over.
         new_since_pause = paused.get("lane") == first_lane and not any(
             active is sw for sw in paused.get("open", ()))
-        if first_lane not in views or new_since_pause:
+        # Steps opened by hand since then know their lanes' images better.
+        resuming = first_lane in views
+        start, by_hand = self._lane_images.start_run(first_lane, active)
+        views.update({lane: sw for lane, sw in by_hand.items() if lane in wf.lanes})
+        if new_since_pause:
             views[first_lane] = active
+        elif not resuming:
+            views[first_lane] = start
         self._autorun_views_key = key
         self._autorun_paused = None
         self._autorun = {"order": order, "total": len(order), "views": views,
@@ -2653,6 +2693,7 @@ class _WorkflowGraphHost:
         run = self._autorun
         if run is not None:
             self._autorun_views = dict(run["views"])
+            self._lane_images.end_run(run["views"])
         self._autorun = None
         self._autorun_lock(False)
         self.btn_run_all.setText(_tr("▶  Run All"))
@@ -3339,6 +3380,7 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         parts = [f"<b>{title}</b>"]
         if self.current_lane_name:
             parts.append(self.tr("<b>Lane:</b> {0}").format(self.current_lane_name))
+        parts.extend(self._lane_image_line())
         if tip:
             parts.append(tip)
         parts.append(f"<i>{self._step_open_hint(kind)}</i>")
@@ -3894,7 +3936,8 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
             if lst is not None and open_choice_group(
                     self, self.main, lst, step, self.catalog,
                     on_add=lambda: self._add_tool_to_choice(step),
-                    fixes=lambda cid: self._choice_child_fixes(lst, step, cid)):
+                    fixes=lambda cid: self._choice_child_fixes(lst, step, cid),
+                    before=self._lane_ready(lane, step)):
                 self._refresh_step_visuals()
             return
         if kind != "action":
@@ -3915,7 +3958,8 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
             return
         command_id, preset, _label = picked
         if open_workflow_command(self, self.main, command_id, preset,
-                                 fixes=lambda cid: self._missing_tool_fixes(item, step, cid)):
+                                 fixes=lambda cid: self._missing_tool_fixes(item, step, cid),
+                                 before=self._lane_ready(lane, step)):
             self._refresh_step_visuals()
 
     # A step whose tool this SASpro doesn't have (a removed script, a tool
@@ -3955,7 +3999,7 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
                 return
             alt.command_id, alt.preset, alt.label_override = new_cid, {}, ""
         self._rewrite_step_item(item, step)
-        if open_workflow_command(self, self.main, new_cid, {}):
+        if open_workflow_command(self, self.main, new_cid, {}, before=self._lane_ready(step.lane, step)):
             self._refresh_step_visuals()
 
     def _remove_missing_tool(self, item: QListWidgetItem, step: WorkflowStep, command_id: str):
@@ -4269,6 +4313,7 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         menu.addAction(self.tr("Add Split Marker"), lambda _c=False: self.add_special_step("split", lane_name=lane))
         menu.addAction(self.tr("Add Merge Marker"), lambda _c=False: self.add_special_step("merge", lane_name=lane))
         menu.addSeparator()
+        super().graph_lane_menu(menu, lane)
         menu.addAction(self.tr("Rename Lane…"), lambda _c=False: self._rename_lane(lane))
         act = menu.addAction(self.tr("Move Lane Left"), lambda _c=False: self.graph_move_lane(lane, -1))
         act.setEnabled(idx > 0)
@@ -4972,6 +5017,7 @@ class MiniWorkflowDialog(_WorkflowGraphHost, QDialog):
         parts = [self.tr("Current step: <b>{0}</b>").format(title)]
         if self.current_lane_name:
             parts.append(self.tr("<b>Lane:</b> {0}").format(self.current_lane_name))
+        parts.extend(self._lane_image_line())
         if tip:
             parts.append(tip)
         parts.append(f"<i>{self._step_open_hint(kind)}</i>")
@@ -5106,7 +5152,7 @@ class MiniWorkflowDialog(_WorkflowGraphHost, QDialog):
         if kind == "choice":
             if lst is not None:
                 open_choice_group(self, self.main, lst, step, self.catalog,
-                                  fixes=self._missing_tool_fixes)
+                                  fixes=self._missing_tool_fixes, before=self._lane_ready(lane, step))
             return
         if kind != "action":
             note = str(item.data(Qt.ItemDataRole.UserRole + 2) or "")
@@ -5125,7 +5171,7 @@ class MiniWorkflowDialog(_WorkflowGraphHost, QDialog):
             return
         command_id, preset, _label = picked
         open_workflow_command(self, self.main, command_id, preset,
-                              fixes=self._missing_tool_fixes)
+                              fixes=self._missing_tool_fixes, before=self._lane_ready(lane, step))
 
     def _missing_tool_fixes(self, _command_id: str) -> list:
         """The runner can't edit the workflow (Workflow Assistant can): it

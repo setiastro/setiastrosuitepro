@@ -751,7 +751,9 @@ def _commit_in_place(doc, out: np.ndarray, params: dict | None = None) -> None:
         doc.image = out
 
 
-def run_rgb_align_headless(main_window, document, preset: dict | None = None):
+def run_rgb_align_headless(main_window, document, preset: dict | None = None, *, raise_errors: bool = False):
+    """Align `document` in place. A failure shows a message box, or is raised with
+    `raise_errors` (a script has to know that its step did not run)."""
     if document is None:
         from setiastro.saspro.widgets.action_prompt import offer_open_image
         offer_open_image(main_window, _tr("RGB Align"))
@@ -773,6 +775,8 @@ def run_rgb_align_headless(main_window, document, preset: dict | None = None):
             status=(lambda m: sb().showMessage(_tr("RGB Align: {0}").format(m))) if callable(sb) else None,
         )
     except Exception as e:
+        if raise_errors:
+            raise
         QMessageBox.critical(main_window, _tr("RGB Align (headless)"), str(e))
         return
 

@@ -33,6 +33,10 @@ from setiastro.saspro.help_support import (
 
 WIKI_URL = "https://github.com/setiastro/setiastrosuitepro/wiki"
 GENERAL = QT_TRANSLATE_NOOP("DocsExplorer", "Workspace & General")
+SCRIPTING = QT_TRANSLATE_NOOP("DocsExplorer", "Scripting")
+# The pages about scripts, in reading order: a section of their own after Workflows.
+SCRIPT_DOCS = ("scripting", "scripting_api", "scripting_cookbook", "script_publishing",
+               "script_repositories")
 _SETTINGS = "docs_explorer"
 _ROLE_DOC = Qt.ItemDataRole.UserRole
 
@@ -64,8 +68,6 @@ _DOC_ACTIONS: dict[str, str] = {
     "star_registration": "act_star_register",
     "supernova_asteroid_hunter": "act_supernova_hunter",
     "workflow_assistant": "act_workflows",
-    "script_repositories": "act_workflows",
-    "script_publishing": "act_workflows",
 }
 
 
@@ -122,8 +124,11 @@ def doc_tree(main_window, doc_ids) -> list:
         if cid:
             by_cid.setdefault(cid, a)
 
+    script_docs = [d for d in SCRIPT_DOCS if d in docs]
     docs_for_attr: dict[str, list[str]] = {}
     for d in docs:
+        if d in script_docs:
+            continue
         a = _DOC_ACTIONS.get(d)
         if a is None and f"act_{d}" in attrset:
             a = f"act_{d}"
@@ -157,6 +162,9 @@ def doc_tree(main_window, doc_ids) -> list:
                 out_groups.append((_menu_label(menu_spec._tr(main_window, label)) if label else None, ids))
         if out_groups:
             tree.append((title, out_groups))
+        if key == "workflows" and script_docs:
+            tree.append((_tr(SCRIPTING), [(None, script_docs)]))
+            placed.update(script_docs)
 
     rest = sorted((d for d in docs if d not in placed), key=by_title)
     if rest:

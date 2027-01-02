@@ -115,6 +115,7 @@ Open the dialog from the <b>Planetary Stacker</b> via <b>Batch Stack&hellip;</b>
   <li>The same result is pushed as a new SASpro document with the same name and header, opened in a sub-window, ready for stretch and post-processing. The log lists the capture times found for that file.</li>
 </ol>
 <p>By the end of a 20-file batch you'll have 20 TIFFs on disk and 20 open sub-windows in SASpro. On completion, a message box tells you how many succeeded and how many failed, plus the output path.</p>
+<p><b>Ephemeris and Maps&hellip;</b> then sends all of the batch's stacks together to <b>Planetary Ephemeris and Maps</b>, each with its own capture time, to derotate them to one moment (separate R, G and B stacks become one colour image) or to draw one map. Stacks that are still open are sent as they are now, sharpening included, and those you have closed are left out. If you have closed them all, the saved files are used. The button isn't shown for Surface tracking.</p>
 
 <h2>9. Technical details</h2>
 <p class="tech-lead">The batch orchestration architecture.</p>

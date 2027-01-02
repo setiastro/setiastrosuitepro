@@ -78,7 +78,8 @@ SEED_K, SEED_REL = 6.0, 0.15   # a neighbour is its own star when it stands this
 BLOCK, MARGIN = 2048, 256      # a large frame is done in blocks of BLOCK px, each seen with MARGIN px around it
 MAX_WORKERS = 4                # blocks at once on any computer ...
 MAX_WORKERS_FAST = 12          # ... and up to this many where the cores and the free memory are there
-BLOCK_BYTES = 2 * 1024 ** 3    # free memory counted per extra block at once (one block peaks near 1 GB)
+FIRST_BLOCK = 2 * 1024 ** 3    # free memory counted for the step itself (measured: 2.3 GB with one block at a time) ...
+BLOCK_BYTES = 512 * 1024 ** 2  # ... and for every block at once (measured: 0.3 GB)
 
 
 def _smoothstep(x, lo, hi):
@@ -264,10 +265,10 @@ def _workers(n_jobs):
     of 36)."""
     cpu = (os.cpu_count() or 2) // 2
     w = max(1, min(MAX_WORKERS, n_jobs, cpu))
-    try:
-        import psutil
-        free = int(psutil.virtual_memory().available)
-        w = max(w, min(MAX_WORKERS_FAST, n_jobs, cpu, free // BLOCK_BYTES))
+    try:                                                       # (RAM, or what Windows still promises when that is less)
+        from setiastro.saspro.cosmicclarity_engines.ai5_blocks import free_memory
+        free = free_memory()
+        w = max(1, min(MAX_WORKERS_FAST, n_jobs, cpu, (free - FIRST_BLOCK) // BLOCK_BYTES))    # little memory left: fewer than usual
     except Exception:
         pass
     return int(w)
@@ -283,10 +284,12 @@ def _note(c, light=False, mono=False):
     return note + (f"; star light: {c[4]} of them held to the light they lost" if light else "")
 
 
-def keep_colour(given, out, head, head_given=None, cancelled=None, light=False, mono=False, progress=None, top=None):
+def keep_colour(given, out, head, head_given=None, cancelled=None, light=False, mono=False, progress=None, top=None,
+                cells=None):
     """-> (result HWC float32, note). `out` itself comes back when there is nothing to do.
     progress: called as progress(blocks done, blocks) on a frame large enough to be worked in blocks.
-    top: HW, the brightest channel of the image as it came in, for light=True (None = read from `given`)."""
+    top: HW, the brightest channel of the image as it came in, for light=True (None = read from `given`).
+    cells: [(y0, y1, x0, x1)]: only these parts are worked, each as one block (a piece of a larger frame, ai5_blocks)."""
     out = np.ascontiguousarray(out, np.float32)
     given = np.ascontiguousarray(given, np.float32)
     if (out.ndim != 3 or out.shape[2] != 3 or given.shape != out.shape or head is None
@@ -296,12 +299,13 @@ def keep_colour(given, out, head, head_given=None, cancelled=None, light=False, 
         return out, "cancelled"
     H, W = head.shape
     top = None if top is None or np.shape(top) != (H, W) else np.ascontiguousarray(top, np.float32)
-    if H <= BLOCK + 2 * MARGIN and W <= BLOCK + 2 * MARGIN:
+    if cells is None and H <= BLOCK + 2 * MARGIN and W <= BLOCK + 2 * MARGIN:
         res, c = _block(given, out, np.ascontiguousarray(head, np.float32),
                         None if head_given is None else np.ascontiguousarray(head_given, np.float32), None, light, top)
         return (out if res is None else res), _note(c, light, mono)
 
-    jobs = [(y, min(y + BLOCK, H), x, min(x + BLOCK, W)) for y in range(0, H, BLOCK) for x in range(0, W, BLOCK)]
+    jobs = (list(cells) if cells is not None else
+            [(y, min(y + BLOCK, H), x, min(x + BLOCK, W)) for y in range(0, H, BLOCK) for x in range(0, W, BLOCK)])
     res = out.copy()
 
     def work(job):

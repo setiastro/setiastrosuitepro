@@ -5,6 +5,7 @@ from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import os
 import traceback
+import weakref
 from typing import Optional, List
 
 import numpy as np
@@ -417,6 +418,7 @@ class SERBatchDialog(QDialog):
         self._out_dir        = ""
         self._worker: Optional[_BatchWorker] = None
         self._files: List[str] = []
+        self._stacks: list = []               # (weak reference to the opened image or None, saved file)
 
         self._build_ui()
 
@@ -553,9 +555,17 @@ class SERBatchDialog(QDialog):
         self.btn_cancel.setToolTip(self.tr(
             "Stop the batch after the file in progress: that file is still stacked and saved, "
             "the files after it are skipped."))
+        self.btn_maps   = QPushButton(self.tr("Ephemeris and Maps…"), self)
+        self.btn_maps.setToolTip(self.tr(
+            "Send the finished stacks together to Planetary Ephemeris and Maps, with their capture times, to derotate "
+            "them to one moment or draw one map. Stacks that are still open are sent as they are now, sharpening "
+            "included."))
+        self.btn_maps.setEnabled(False)
+        self.btn_maps.setVisible(self._track_mode != "surface")
         self.btn_reset  = make_reset_button(self)
         act.addWidget(self.btn_run)
         act.addWidget(self.btn_cancel)
+        act.addWidget(self.btn_maps)
         act.addStretch(1)
         act.addWidget(self.btn_reset)
         act.addWidget(self.btn_close)
@@ -573,6 +583,7 @@ class SERBatchDialog(QDialog):
         self.btn_out.clicked.connect(self._on_choose_out)
         self.btn_run.clicked.connect(self._on_run)
         self.btn_cancel.clicked.connect(self._on_cancel)
+        self.btn_maps.clicked.connect(self._to_planet_maps)
         self.btn_close.clicked.connect(self.close)
         self.btn_reset.clicked.connect(self._reset_to_factory)
         self._factory = snapshot_controls(self)
@@ -718,6 +729,8 @@ class SERBatchDialog(QDialog):
             item.setForeground(QBrush(_STATUS_COLORS[_ST_PENDING]))
 
         # Lock UI
+        self._stacks = []
+        self.btn_maps.setEnabled(False)
         self.btn_run.setEnabled(False)
         self.btn_add.setEnabled(False)
         self.btn_remove.setEnabled(False)
@@ -793,8 +806,9 @@ class SERBatchDialog(QDialog):
             self._log(f"     {line}")
 
         # Safe: this runs on the GUI thread because it's connected via signal
+        doc = None
         try:
-            _push_as_new_doc(
+            doc = _push_as_new_doc(
                 self._main,
                 None,
                 arr,
@@ -805,6 +819,7 @@ class SERBatchDialog(QDialog):
             )
         except Exception:
             pass
+        self._stacks.append((weakref.ref(doc) if doc is not None else None, out_path))
 
         done = sum(
             1 for r in range(self.lst.count())
@@ -834,6 +849,7 @@ class SERBatchDialog(QDialog):
         self.chk_auto_crop.setEnabled(True)
         self.btn_cancel.setEnabled(False)
         self.btn_close.setEnabled(True)
+        self.btn_maps.setEnabled(bool(self._stacks))
 
         done_count = sum(
             1 for r in range(self.lst.count())
@@ -859,6 +875,22 @@ class SERBatchDialog(QDialog):
                 self.tr("{0} stack(s) saved to:\n{1}").format(done_count, self._out_dir)
                 + (self.tr("\n\n{0} file(s) failed — see log.").format(fail_count) if fail_count else "")
             )
+
+    def _to_planet_maps(self):
+        """The stacks that are still open; when all were closed, the saved files."""
+        from setiastro.saspro.planet_maps_dialog import open_planet_maps
+        dm = getattr(self._main, "docman", None)
+        docs = [r() for r, _p in self._stacks if r is not None]
+        every = dm.all_documents() if dm is not None else []
+        found = [(d.image, getattr(d, "metadata", None) or {}, d.display_name(), d) for d in docs
+                 if d is not None and any(d is x for x in every) and getattr(d, "image", None) is not None]
+        files = [] if found else [p for _r, p in self._stacks if p and os.path.exists(p)]
+        if not found and not files:
+            self._log("The stacks are closed and their files are gone: nothing to send.")
+            return
+        open_planet_maps(self._main, found, files,
+                         str(self._base_cfg_kw.get("derotate_planet") or "") if self._base_cfg_kw.get("derotate_enabled")
+                         else "")
 
     def _log(self, s: str):
         try:

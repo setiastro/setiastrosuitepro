@@ -141,12 +141,71 @@ def _one_sided(St, lim):
     return one
 
 
+class _Plane:
+    """One channel of a picture, or of (inp - pic), cut out where a strip needs it instead of being made whole: on a
+    mosaic of hundreds of megapixels the whole planes were two more frames in memory."""
+
+    def __init__(self, pic, ci=None, inp=None):
+        self.pic, self.ci, self.inp, self.shape = pic, ci, inp, pic.shape[:2]
+
+    def crop(self, y0, y1, x0, x1):
+        cut = lambda a: a[y0:y1, x0:x1] if self.ci is None else a[y0:y1, x0:x1, self.ci]
+        return np.ascontiguousarray(cut(self.pic) if self.inp is None else cut(self.inp) - cut(self.pic))
+
+
+class _Patches:
+    """A picture that is 0 but for the arms' boxes, kept in blocks of B px that are made when first painted."""
+    B = 256
+
+    def __init__(self, shape):
+        self.nx = shape[1] // self.B + 1
+        self.nc = shape[2] if len(shape) == 3 else None
+        self.blocks = {}
+
+    def put(self, ya, xa, top, maps):
+        """maps (one per channel) written where top is set; both start at row ya, column xa."""
+        B, (h, w) = self.B, top.shape
+        for by in range(ya // B, (ya + h - 1) // B + 1):
+            for bx in range(xa // B, (xa + w - 1) // B + 1):
+                y0, y1, x0, x1 = max(ya, by * B), min(ya + h, (by + 1) * B), max(xa, bx * B), min(xa + w, (bx + 1) * B)
+                src = np.s_[y0 - ya:y1 - ya, x0 - xa:x1 - xa]
+                t = top[src]
+                if not t.any():
+                    continue
+                key = by * self.nx + bx
+                if key not in self.blocks:
+                    self.blocks[key] = np.zeros((B, B, self.nc or 1), np.float32)
+                box = self.blocks[key][y0 - by * B:y1 - by * B, x0 - bx * B:x1 - bx * B]
+                for ci, m in enumerate(maps):
+                    box[..., ci][t] = m[src][t]
+
+    def at(self, ys, xs):
+        """The pixels (ys, xs), as picture[ys, xs]."""
+        B = self.B
+        res = np.zeros((ys.size, self.nc or 1), np.float32)
+        key = (ys // B) * self.nx + xs // B
+        order = np.argsort(key, kind="stable")
+        keys, starts = np.unique(key[order], return_index=True)
+        for k, a, b in zip(keys, starts, np.append(starts[1:], ys.size)):
+            block = self.blocks.get(int(k))
+            if block is not None:
+                q = order[a:b]
+                res[q] = block[ys[q] % B, xs[q] % B]
+        return res if self.nc else res[:, 0]
+
+
 def _strip(a, cy, cx, ang, r0, r1, half):
     rr = np.arange(r0, r1 + 1, dtype=np.float32)
     tt = np.arange(-half, half + 1, dtype=np.float32)
     c, s = np.cos(np.radians(ang)), np.sin(np.radians(ang))
     mx = cx + rr[None, :] * c - tt[:, None] * s
     my = cy + rr[None, :] * s + tt[:, None] * c
+    if isinstance(a, _Plane):            # the box the strip lies in; whole-pixel shifts leave the same sampling points
+        H, W = a.shape
+        mx, my = mx.astype(np.float32), my.astype(np.float32)
+        x0, y0 = (min(max(0, int(np.floor(m.min())) - 1), n - 1) for m, n in ((mx, W), (my, H)))
+        x1, y1 = (max(o + 1, min(n, int(np.ceil(m.max())) + 2)) for m, n, o in ((mx, W, x0), (my, H, y0)))
+        a, mx, my = a.crop(y0, y1, x0, x1), mx - np.float32(x0), my - np.float32(y0)
     return cv2.remap(a, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
 
@@ -171,15 +230,19 @@ def _excess(L, cy, cx, ang, r0, r1, half):
     return S[half - 1:half + 2].mean(axis=0) - flank
 
 
-def find_stars(L, sig, max_stars=None, own_run=False):
+def find_stars(L, sig, max_stars=None, own_run=False, frame=None, cut=None):
     """Bright stars that could carry long spikes: local maxima of the lightly smoothed frame, far above the noise
     (300 sigma; on a stretched picture, where a clipped star is only ~50 sigma, half way to the brightest pixel),
-    the most light first. -> [(y, x, peak above the frame's median in sigma, core radius px)], median"""
+    the most light first. -> [(y, x, peak above the frame's median in sigma, core radius px)], median
+    frame: measure_frame's numbers of the frame L was cut from: the same stars are found in it as in the frame.
+    cut: a list that gets the light of the faintest peak looked at, where the frame has more peaks than that."""
+    if frame is not None:
+        max_stars = L.size
     if max_stars is None:
         max_stars = int(np.clip(MAX_STARS * L.size / 1.0e6, MAX_STARS, MAX_STARS_FRAME))
     g = cv2.GaussianBlur(L, (0, 0), 2.0)
-    med = float(np.median(L[::4, ::4]))
-    top = float(np.percentile(g[::2, ::2], 99.999)) - med
+    med = float(np.median(L[::4, ::4])) if frame is None else frame["med"]
+    top = (float(np.percentile(g[::2, ::2], 99.999)) - med) if frame is None else frame["top"]
     pk = cv2.dilate(g, np.ones((41, 41), np.uint8))
     ys, xs = np.nonzero((g == pk) & (g - med > min(300.0 * sig, 0.5 * top)))
     if ys.size == 0:
@@ -187,6 +250,10 @@ def find_stars(L, sig, max_stars=None, own_run=False):
     # rank by the light inside 31 px, not by the peak: clipped stars all have the same peak
     flux = cv2.boxFilter(L, -1, (31, 31), normalize=False, borderType=cv2.BORDER_REPLICATE)[ys, xs]
     order = np.argsort(-flux)[:max_stars * 3]
+    if cut is not None and ys.size > order.size:
+        cut.append(float(flux[order[-1]]))
+    if frame is not None:
+        order = order[flux[order] >= frame["flux_min"]]
     out = []
     for i in order:
         y, x = int(ys[i]), int(xs[i])
@@ -441,7 +508,8 @@ def _skirt_diff(E, y, x, a, r0, r1):
     planes = list(E) if isinstance(E, (list, tuple)) else ([E] if E.ndim == 2 else [E[..., c] for c in range(E.shape[2])])
     res = []
     for P in planes:
-        P = np.ascontiguousarray(P, np.float32)
+        if not isinstance(P, _Plane):
+            P = np.ascontiguousarray(P, np.float32)
         lines = np.stack([_strip(P, y, x, a + d, r0, r1, 1).mean(axis=0) for d in SKIRT_DEG])
         # (the second lowest of the four: another star's halo on one side of the arm lifts both lines of that side)
         d = np.sort(lines, axis=0)[1].astype(np.float32)
@@ -675,26 +743,98 @@ def _pre_mark(a):
     return (tuple(a.shape), float(a[::61, ::53].sum(dtype=np.float64)))
 
 
-def measure_ahead(inp, linear=True, cancelled=None):
+def measure_frame(inp, linear=True, after=()):
+    """For a frame that is worked in blocks (ai5_blocks): what the rule reads from the whole of it. Each block then
+    takes the same stars and angles, and measures against the same noise, as the frame would have.
+    after: [((y0, y1, x0, x1), picture)], what the frame has become there when the rule reads it (Correct runs first).
+    "near": the stars the arms' directions and strengths were read from."""
+    inp = np.asarray(inp, np.float32)
+    f = {"y0": None}
+    light = _lum_frame
+    if not linear:
+        y0 = f["y0"] = float(np.median(_lum(inp[::4, ::4])))
+        if 2.0 * X_MED < y0 < 0.9:
+            m = X_MED * (y0 - 1.0) / (2.0 * X_MED * y0 - X_MED - y0)
+            light = lambda p: _lum_frame(_rows(lambda sl: _mtf(1.0 - m, np.clip(p[sl], 0.0, 1.0)), p.shape))
+    L = light(inp)
+    if after:
+        L = np.array(L) if np.may_share_memory(L, inp) else L
+        for (y0_, y1_, x0_, x1_), p in after:
+            L[y0_:y1_, x0_:x1_] = light(np.asarray(p, np.float32))
+    f["sig"], f["sig_q"] = _sigma(L), _sigma_wide(L)
+    cut = []
+    stars, f["med"] = find_stars(L, f["sig"], own_run=True, cut=cut)
+    g = cv2.GaussianBlur(L, (0, 0), 2.0)
+    f["top"] = float(np.percentile(g[::2, ::2], 99.999)) - f["med"]
+    del g
+    f["flux_min"] = 0.999 * cut[0] if cut else -np.inf  # a crowded frame: its fainter peaks are never looked at
+    if len(stars) >= int(np.clip(MAX_STARS * L.size / 1.0e6, MAX_STARS, MAX_STARS_FRAME)):    # only so many are taken
+        y, x = stars[-1][:2]
+        f["flux_min"] = 0.999 * float(L[max(0, y - 15):y + 16, max(0, x - 15):x + 16].sum(dtype=np.float64))
+    f["notes"] = []
+    f["arms"] = find_arms(L, stars, f["med"], f["sig"], f["notes"], rescue=True) if stars else []
+    f["ref"], f["near"] = None, [s_[:2] for s_ in stars[:6]]
+    if f["arms"]:                                       # the cross's reference, as guard reads it from a whole frame
+        cand, close = [], []
+        nt = min(4, _n_threads())
+        batch = max(8, 4 * nt)
+        with ThreadPoolExecutor(nt) as pool:
+            for b0 in range(0, min(len(stars), REF_SCAN), batch):
+                part = range(b0, min(b0 + batch, REF_SCAN, len(stars)))
+                for q, m_ in zip(part, pool.map(lambda q: _measure_star(L, stars[q], f["arms"], f["med"], f["sig"], f["sig_q"], 14), part)):
+                    how = min(0.0 if g is None else g[6] / max(NEAR_MIN, NEAR_ROUGH * g[7]) for g in m_[2])
+                    if how >= 1.0:
+                        cand.append((q, np.array([g[6] for g in m_[2]], np.float64)))
+                    if how >= 0.5:                      # (a near miss may count once Correct has run)
+                        close.append(stars[q][:2])
+                if len(cand) >= REF_STARS:
+                    break
+        f["near"] += close[:12]
+        cand = cand[:REF_STARS]
+        f["ref"] = _cross_ref(cand, len(f["arms"]), len(stars))
+        y, x = stars[min(f["ref"][2], len(stars) - 1)][:2]                 # the first reference star, by its light
+        f["ref_flux"] = (1.001 * float(L[max(0, y - 15):y + 16, max(0, x - 15):x + 16].sum(dtype=np.float64))
+                         if cand else -np.inf)
+    return f
+
+
+def _cross_ref(cand, n_arms, n_stars):
+    """(each arm's share, the brightest reference star's typical arm, the first reference star's place in the list)."""
+    if cand:
+        return (np.median(np.stack([v / max(float(np.median(v)), 1e-9) for _, v in cand]), axis=0),
+                max(float(np.median(v)) for _, v in cand), cand[0][0])
+    return np.ones(n_arms), float("inf"), n_stars        # no such star (a crop; a star among neighbours): a spider's
+                                                         # arms are equal, and there is no cap
+
+
+def measure_ahead(inp, linear=True, cancelled=None, frame=None):
     """(12-27, speed) Everything guard / guard_any read from the picture Sharpen was GIVEN alone: its luminance and
     noise, the bright stars, the arms' angles and every star's arms laid flat (a third of the rule's time, on one
     core). The engine works it out while the GPU runs the Sharpen pass and hands it to guard_any as `pre`; the result
-    is the same, value for value, as without it. -> an opaque dict, or None (cancelled)."""
+    is the same, value for value, as without it. -> an opaque dict, or None (cancelled).
+    frame: measure_frame's numbers, when inp is a block of a larger frame."""
     inp = np.asarray(inp, np.float32)
     pre = {"mark": _pre_mark(inp), "linear": bool(linear), "on": "inp", "back": None}
     src = inp
     if not linear:                                    # as guard_any: a stretched picture is read on an un-stretched copy
-        y0 = float(np.median(_lum(inp[::4, ::4])))
+        y0 = float(np.median(_lum(inp[::4, ::4]))) if frame is None else frame["y0"]
+        pre["y0"] = y0
         if 2.0 * X_MED < y0 < 0.9:
             m = X_MED * (y0 - 1.0) / (2.0 * X_MED * y0 - X_MED - y0)
             src = _rows(lambda sl: _mtf(1.0 - m, np.clip(inp[sl], 0.0, 1.0)), inp.shape)
             pre["on"], pre["back"] = "back", src
     L = _lum_frame(src)
-    sig = _sigma(L)
-    sig_q = _sigma_wide(L)
-    stars, med = find_stars(L, sig, own_run=True)
+    sig = _sigma(L) if frame is None else frame["sig"]
+    sig_q = _sigma_wide(L) if frame is None else frame["sig_q"]
+    stars, med = find_stars(L, sig, own_run=True, frame=frame)
     notes = []
-    arms = find_arms(L, stars, med, sig, notes, rescue=True) if stars else []
+    if frame is None:
+        arms = find_arms(L, stars, med, sig, notes, rescue=True) if stars else []
+    else:
+        arms, notes = list(frame["arms"]), list(frame["notes"])
+        if frame["ref"] is not None:
+            light = [float(L[max(0, s_[0] - 15):s_[0] + 16, max(0, s_[1] - 15):s_[1] + 16].sum(dtype=np.float64)) for s_ in stars]
+            pre["ref"] = (*frame["ref"][:2], sum(v > frame["ref_flux"] for v in light))
     meas = {}
     if stars and arms:
         for q, st in enumerate(stars):
@@ -713,14 +853,9 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
     L = pre["L"] if pre is not None else _lum_frame(inp)   # pre: measure_ahead's reading of this same picture
     H, W = L.shape
     M = np.zeros((H, W), np.float32)
-    # the net's picture and (input - net), one whole array per channel, made once: every arm cuts strips out of
-    # them (cut from the frame's own channel they cost a copy of that channel per arm: 94 s on a 62 MP frame)
-    out_pl = [out] if out.ndim == 2 else [np.ascontiguousarray(out[..., ci]) for ci in range(out.shape[2])]
-    E_pl = [(inp if inp.ndim == 2 else inp[..., ci]) - o_ for ci, o_ in enumerate(out_pl)]
-    Lo_net = _lum_frame(out)                         # once: the net's picture is not changed until the arms are done
-    Dm = np.zeros(out.shape, np.float32)
+    Dm = _Patches(out.shape)
     M2 = np.zeros((H, W), np.float32)                # where the net's arm is straightened, and by what (D2)
-    D2 = np.zeros(out.shape, np.float32)
+    D2 = _Patches(out.shape)
     fills = []                                           # the arms' inner light the net took away with the halo
     if pre is not None:
         sig, sig_q, stars, med = pre["sig"], pre["sig_q"], pre["stars"], pre["med"]
@@ -738,6 +873,12 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
         arms = find_arms(L, stars, med, sig, notes, rescue=True)
     if not arms:
         notes.append("no spike arms on the brightest stars"); return out, M, notes
+    # the net's picture and (input - net) per channel: every arm cuts strips out of them, each from its own small box
+    # (from a copy of the whole channel per arm it took 94 s on a 62 MP frame)
+    chans = [None] if out.ndim == 2 else range(out.shape[2])
+    out_pl = [_Plane(out, ci) for ci in chans]
+    E_pl = [_Plane(out, ci, inp) for ci in chans]
+    Lo_net = _lum_frame(out)                         # once: the net's picture is not changed until the arms are done
     half = 14
     n_arm = 0
     ref, ref_level, ref_first = None, 0.0, 0             # the cross's reference: each arm's share (light over the
@@ -1117,7 +1258,8 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
         # middle of up to REF_STARS such stars, each one's arms over its own typical arm, and the stars brighter
         # than the first of them are compared too.
         meas, cand = (dict(pre["meas"]) if pre is not None else {}), []
-        if cross:
+        known = pre.get("ref") if pre is not None else None      # a block of a larger frame: that frame's reference
+        if cross and known is None:
             for b0 in range(0, min(len(stars), REF_SCAN), batch):
                 for i_, m_ in enumerate(run(lambda q: meas.get(q) or measure(stars[q]),
                                             range(b0, min(b0 + batch, REF_SCAN, len(stars))))):
@@ -1127,13 +1269,8 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
                 if len(cand) >= REF_STARS:
                     break
             cand = cand[:REF_STARS]
-        if cand:
-            ref = np.median(np.stack([v / max(float(np.median(v)), 1e-9) for _, v in cand]), axis=0)
-            ref_level = max(float(np.median(v)) for _, v in cand)
-            ref_first = cand[0][0]
-        elif cross:                                      # no such star (a crop; a star among neighbours): a
-            ref = np.ones(len(arms))                     # spider's arms are equal, and there is no cap
-            ref_level, ref_first = float("inf"), len(stars)
+        if cross:
+            ref, ref_level, ref_first = known if known is not None else _cross_ref(cand, len(arms), len(stars))
         for b0 in range(0, len(stars), batch):
             jobs = []
             for si, (r0, core, got) in enumerate(run(lambda q: meas.pop(q, None) or measure(stars[q]),
@@ -1208,15 +1345,11 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
                 for (ya, yb, xa, xb, m, dmaps, m2, dimgs) in packs:
                     if dmaps is not None:
                         top = m > M[ya:yb, xa:xb]
-                        for ci, dmap in enumerate(dmaps):
-                            box = Dm[ya:yb, xa:xb] if Dm.ndim == 2 else Dm[ya:yb, xa:xb, ci]
-                            box[top] = dmap[top]
+                        Dm.put(ya, xa, top, dmaps)
                     M[ya:yb, xa:xb] = np.maximum(M[ya:yb, xa:xb], m)
                     if m2 is not None:
                         top2 = m2 > M2[ya:yb, xa:xb]
-                        for ci, dimg in enumerate(dimgs):
-                            box = D2[ya:yb, xa:xb] if D2.ndim == 2 else D2[ya:yb, xa:xb, ci]
-                            box[top2] = dimg[top2]
+                        D2.put(ya, xa, top2, dimgs)
                         M2[ya:yb, xa:xb] = np.maximum(M2[ya:yb, xa:xb], m2)
                     n_arm += 1
                 fills.extend(fl)
@@ -1270,12 +1403,13 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
                  + (f", {n_sj} short arm(s) joined to their star" if n_sj else ""))
     # Only where an arm is does anything change: the net's picture is copied and those pixels rewritten. (Blending
     # the whole frame cost 15 s and gigabytes on a 62 MP colour frame; the numbers are the same.)
+    out_pl = E_pl = Lo_net = None                        # every arm is read: only the painting is left
     out = out.copy()
     if straighten:
         ys, xs = np.nonzero(M2)
         if ys.size:
             m2v = M2[ys, xs]
-            out[ys, xs] = out[ys, xs] + D2[ys, xs] * (m2v if out.ndim == 2 else m2v[:, None])
+            out[ys, xs] = out[ys, xs] + D2.at(ys, xs) * (m2v if out.ndim == 2 else m2v[:, None])
     def lay(late):                                       # the inner fills: before the hand-back for an arm kept from
         fl_now = [f for f in fills if f[8] == late] if fill else []   # the net, after it for an arm handed back
         if not fl_now:
@@ -1335,7 +1469,7 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
     ys, xs = np.nonzero(M)
     if ys.size:
         mv = M[ys, xs] if out.ndim == 2 else M[ys, xs][:, None]
-        out[ys, xs] = out[ys, xs] * (1.0 - mv) + (inp[ys, xs] - Dm[ys, xs]) * mv
+        out[ys, xs] = out[ys, xs] * (1.0 - mv) + (inp[ys, xs] - Dm.at(ys, xs)) * mv
     lay(True)
     return out, M, notes
 
@@ -1360,7 +1494,7 @@ def guard_any(inp, out, linear=True, notes=None, pre=None, **kw):
         pre = None                                    # (measure_ahead's reading of another picture: not used)
     if linear:
         return guard(inp, out, notes=notes, pre=pre, **kw)
-    y0 = float(np.median(_lum(inp[::4, ::4])))
+    y0 = pre["y0"] if (pre is not None and pre.get("y0") is not None) else float(np.median(_lum(inp[::4, ::4])))
     if not (2.0 * X_MED < y0 < 0.9):                  # already dark as a linear frame, or no sky to speak of
         return guard(inp, out, notes=notes, pre=(pre if (pre is not None and pre["on"] == "inp") else None), **kw)
     if pre is not None and pre["on"] != "back":

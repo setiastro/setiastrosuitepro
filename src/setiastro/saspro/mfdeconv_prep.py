@@ -557,11 +557,16 @@ class RegionStop:
         or None (all of the nebula is highlight).
     Both are soft, so a stopped region fades into a running one. NumPy or torch: the
     maps, du and eff only need to be of the same kind.
+    up: brings a map plane to the image's grid, for a solver that keeps the maps on the
+        frames' own grid and works one channel at a time (mfdeconv_gpu: freeze_plane,
+        add_crits). The whole-image calls (freeze_map, step with du) take the maps as
+        they are.
     """
     NAMES = ("stars", "shadows", "highlights")
 
-    def __init__(self, fp, hl, *, star_iters, shadow_tol, highlight_tol, min_iters):
+    def __init__(self, fp, hl, *, star_iters, shadow_tol, highlight_tol, min_iters, up=None):
         self.fp, self.hl = fp, hl
+        self._up = (lambda m: m) if up is None else up
         self.star_iters = max(0, int(star_iters))
         self.tol = {"shadows": float(shadow_tol), "highlights": float(highlight_tol)}
         self.min_iters = int(min_iters)
@@ -586,11 +591,12 @@ class RegionStop:
                 + part("shadows", f"stop {self.tol['shadows']:.0e}") + ", "
                 + part("highlights", f"stop {self.tol['highlights']:.0e}"))
 
-    def _w(self, name):
+    def _w(self, name, c=None):
+        """One region's weight map; for channel `c` only when given."""
         neb = 1.0 if self.fp is None else (1.0 - self.fp)
         if name == "stars":
             return 0.0 if self.fp is None else self.fp
-        h = 1.0 if self.hl is None else self.hl
+        h = 1.0 if self.hl is None else (self.hl if c is None else self._channel(self.hl, c))
         return neb * h if name == "highlights" else neb * (1.0 - h)
 
     def freeze_map(self):
@@ -606,6 +612,30 @@ class RegionStop:
             self._f_key = key
         return self._f
 
+    @staticmethod
+    def _channel(m, c):
+        return m if m.ndim == 2 else m[c if m.shape[0] > 1 else 0]
+
+    def freeze_plane(self, c):
+        """Channel `c` of the last freeze_map(), on the image's grid."""
+        return self._up(self._channel(self._f, c))
+
+    def add_crits(self, sums, du, eff, c):
+        """Add one channel (planes du, eff) to `sums`; mean_crits() gives what crits() gives."""
+        e = eff.to(du.dtype)
+        for k in ("shadows", "highlights"):
+            if self.frozen[k]:
+                continue
+            w = self._w(k, c)
+            w = e * (w if isinstance(w, float) else self._up(w))
+            a, s = sums.get(k, (0.0, 0.0))
+            sums[k] = (a + float((du * w).sum()), s + float(w.sum()))
+            del w
+
+    @staticmethod
+    def mean_crits(sums):
+        return {k: (a / s if s > 0 else 0.0) for k, (a, s) in sums.items()}
+
     def crits(self, du, eff):
         """Mean |u_k/u_k-1 - 1| over each running nebula region (soft weights)."""
         e = eff.astype(du.dtype) if isinstance(eff, np.ndarray) else eff.to(du.dtype)
@@ -619,9 +649,10 @@ class RegionStop:
             del w
         return out
 
-    def step(self, it, du=None, eff=None):
-        """After iteration `it`: stop what is done. Returns (crits, messages, all_stopped)."""
-        c = self.crits(du, eff) if du is not None else {}
+    def step(self, it, du=None, eff=None, crits=None):
+        """After iteration `it`: stop what is done. Returns (crits, messages, all_stopped).
+        The crits come from du and eff, or ready-made."""
+        c = self.crits(du, eff) if du is not None else (crits or {})
         msgs = []
         if not self.frozen["stars"] and it >= self.star_iters:
             self.frozen["stars"] = True

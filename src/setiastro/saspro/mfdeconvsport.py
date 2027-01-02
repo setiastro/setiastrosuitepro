@@ -54,6 +54,7 @@ try:
 except Exception:
     sep = None
 from setiastro.saspro.free_torch_memory import _free_torch_memory
+from setiastro.saspro.mfdeconv_gpu import ConvOps, add_frame, finish_iteration, plane
 torch = None        # filled by runtime loader if available
 TORCH_OK = False
 NO_GRAD = contextlib.nullcontext  # fallback
@@ -1958,12 +1959,6 @@ def _per_channel_kernel(K, fn):
     return fn(K)
 
 
-def _psf_tensor(K):
-    """(1,1,k,k) for one kernel, (C,1,k,k) for per-channel kernels."""
-    t = _to_t(_contig(K))
-    return t[None, None] if t.ndim == 2 else t[:, None]
-
-
 def _dering_floor(seed_native, radius: int, status_cb=lambda s: None):
     """Background floor around stars for local dark deringing, from the median seed.
 
@@ -2031,139 +2026,7 @@ def _tv_div_t(x, eps: float):
     return div if x.ndim == 3 else div[0]
 
 
-def _fft_good_size(n: int) -> int:
-    """Smallest m >= n with no prime factor above 7. cuFFT is fast there; on the raw
-    padded sizes it measured 17-64 ms per 47 MP convolution and seconds for 3 channels."""
-    m = int(n)
-    while True:
-        k = m
-        for p in (2, 3, 5, 7):
-            while k % p == 0:
-                k //= p
-        if k == 1:
-            return m
-        m += 1
-
-
-_CONV_CHOICE = {}
-
-
-class _ConvOps:
-    """Forward (convolution with each frame's PSF) and adjoint (correlation with it) for
-    the torch solver, by cuDNN direct convolution or by FFT, the same reflect-padded
-    'same' operator either way (they agree to float rounding).
-
-    Direct cost grows with the kernel area (19 px: ~50 ms, 41 px: 130 ms per 47 MP
-    frame); the FFT path costs the same for any size, which is what a kernel holding a
-    star's whole halo (70-80 px) needs. Per frame: one kernel transform (the adjoint
-    uses its conjugate), one inverse for the prediction, two forward/inverse pairs for
-    the adjoint; the image transform is made once per iteration. "auto" times one
-    frame's work both ways on the real image size and keeps the faster; a device
-    without FFT support (some DirectML builds) stays on direct.
-    """
-
-    def __init__(self, psfs, psf_t, psfT_t, shape_hw, dtype, device, mode="auto", status_cb=lambda s: None):
-        self.psfs, self.psf_t, self.psfT_t = psfs, psf_t, psfT_t
-        self.H, self.W = int(shape_hw[0]), int(shape_hw[1])
-        self.dtype, self.device = dtype, device
-        self.fft = False
-        self._xf = None
-        self._kf = (None, None)
-        kh, kw = (int(v) for v in psfs[0].shape[-2:])
-        self.kh, self.kw = kh, kw
-        if str(mode).lower() == "direct" or any(tuple(k.shape[-2:]) != (kh, kw) for k in psfs):
-            return
-        self.Nh = _fft_good_size(self.H + kh - 1)
-        self.Nw = _fft_good_size(self.W + kw - 1)
-        key = (self.H, self.W, kh, kw, int(psfs[0].shape[0]) if np.ndim(psfs[0]) == 3 else 1, str(device), str(mode))
-        if key in _CONV_CHOICE:                  # e.g. the second rejection pass: same answer
-            self.fft = _CONV_CHOICE[key]
-            return
-        try:
-            self.fft = self._choose(str(mode).lower(), status_cb)
-        except Exception as e:
-            self.fft = False
-            status_cb(f"MFDeconv: FFT convolution unavailable here ({type(e).__name__}); using direct")
-        _CONV_CHOICE[key] = self.fft
-
-    def _pad(self, t):
-        kh, kw = self.kh, self.kw
-        return torch.nn.functional.pad(t[None], (kw // 2, kw - kw // 2 - 1, kh // 2, kh - kh // 2 - 1),
-                                       mode="reflect")[0]
-
-    def _kernel(self, fidx):
-        if self._kf[0] != fidx:
-            k = torch.as_tensor(np.ascontiguousarray(self.psfs[fidx]), dtype=self.dtype, device=self.device)
-            self._kf = (fidx, torch.fft.rfft2(k, s=(self.Nh, self.Nw)))
-        return self._kf[1]
-
-    def begin(self, x):
-        """Once per iteration, before the frame loop: the transform every frame shares."""
-        if self.fft:
-            t = x if x.ndim == 3 else x[None]
-            self._xf = torch.fft.rfft2(self._pad(t), s=(self.Nh, self.Nw))
-            self._kf = (None, None)
-
-    def forward(self, x, fidx):
-        if not self.fft:
-            return _conv_same_torch(x, self.psf_t[fidx])
-        y = torch.fft.irfft2(self._xf * self._kernel(fidx), s=(self.Nh, self.Nw))
-        y = y[..., self.kh - 1:self.kh - 1 + self.H, self.kw - 1:self.kw - 1 + self.W]
-        return y if x.ndim == 3 else y[0]
-
-    def adjoint(self, a, fidx):
-        if not self.fft:
-            return _conv_same_torch(a, self.psfT_t[fidx])
-        t = a if a.ndim == 3 else a[None]
-        A = torch.fft.rfft2(self._pad(t), s=(self.Nh, self.Nw))
-        c = torch.fft.irfft2(A * torch.conj(self._kernel(fidx)), s=(self.Nh, self.Nw))[..., :self.H, :self.W]
-        return c if a.ndim == 3 else c[0]
-
-    def _choose(self, mode, status_cb):
-        import time as _time
-        C = int(self.psfs[0].shape[0]) if np.ndim(self.psfs[0]) == 3 else 1
-        x = torch.rand((C, self.H, self.W), dtype=self.dtype, device=self.device)
-
-        def frame(use_fft):
-            self.fft = use_fft
-            self.begin(x)
-            self._kf = (None, None)
-            p = self.forward(x, 0)
-            self.adjoint(p, 0)
-            self.adjoint(p, 0)
-
-        def sync():
-            if self.device.type == "cuda":
-                torch.cuda.synchronize()
-        frame(True); sync()                   # also proves the device can do it
-        if mode == "fft":
-            return True
-        times = {}
-        t0 = _time.perf_counter()
-        frame(True); sync()
-        times[True] = _time.perf_counter() - t0
-        # Direct cost is proportional to the output pixels, so it is timed on a quarter of
-        # the frame and scaled. Timing it on the full frame twice cost ~20 s per run for
-        # 314 px SR kernels (~10 s a frame); a warm-up already far slower than FFT decides.
-        h = min(self.H, max(self.H // 4, 4 * self.kh))
-        xs = x[:, :h].contiguous()
-
-        def strip():
-            p = _conv_same_torch(xs, self.psf_t[0])
-            _conv_same_torch(p, self.psfT_t[0])
-            _conv_same_torch(p, self.psfT_t[0])
-
-        t0 = _time.perf_counter()
-        strip(); sync()
-        times[False] = (_time.perf_counter() - t0) * self.H / h
-        if times[False] < 3.0 * times[True]:  # close: time it again, warmed up
-            t0 = _time.perf_counter()
-            strip(); sync()
-            times[False] = (_time.perf_counter() - t0) * self.H / h
-        pick = times[True] < times[False]
-        status_cb(f"MFDeconv: {self.kh}x{self.kw} kernels: FFT {1000 * times[True]:.0f} ms vs direct "
-                  f"{1000 * times[False]:.0f} ms per frame -> {'FFT' if pick else 'direct'}")
-        return pick
+_CONV_CHOICE = {}           # FFT or direct, per shape (mfdeconv_gpu.ConvOps)
 
 
 def _seed_kernel_size(fwhm_px: float) -> int:
@@ -2433,7 +2296,7 @@ def _model_variance_np(mv, fidx):
     return v[0] if mv["two_d"] else v
 
 
-def _model_variance_t(mv, fidx, like, cache):
+def _model_variance_t(mv, fidx, like, cache, c=None):
     """Torch version of _model_variance_np; the object map is uploaded once.
     Uses only the `like` tensor (dtype/device), not this module's torch global,
     so the Normal and cuDNN engines can call it too."""
@@ -2441,14 +2304,15 @@ def _model_variance_t(mv, fidx, like, cache):
     if "obj" not in cache:
         cache["obj"] = like.new_tensor(mv["obj"])
     H, W = mv["hw"]
-    bg = like.new_tensor(mv["bg"][fidx])[None]
+    pick = slice(None) if c is None else slice(c, c + 1)      # one channel, as a plane
+    bg = like.new_tensor(np.asarray(mv["bg"][fidx])[pick])[None]
     try:
         up = _F.interpolate(bg, size=(H, W), mode="bilinear", align_corners=False)[0]
     except Exception:
-        up = like.new_tensor(_model_variance_bg_np(mv, fidx))
-    aa = like.new_tensor(mv["a"][fidx])
-    v = (up + aa[:, None, None] * cache["obj"]).clamp(min=mv["floor"])
-    return v[0] if mv["two_d"] else v
+        up = like.new_tensor(_model_variance_bg_np(mv, fidx)[pick])
+    aa = like.new_tensor(np.asarray(mv["a"][fidx])[pick])
+    v = (up + aa[:, None, None] * cache["obj"][pick]).clamp(min=mv["floor"])
+    return v[0] if (mv["two_d"] or c is not None) else v
 
 
 def _psf_moment_sigma(psf: np.ndarray) -> float:
@@ -3095,10 +2959,10 @@ def multiframe_deconv(
     def _frame_var_np(fidx):
         return var_list_base[fidx] if mvar is None else _model_variance_np(mvar, fidx)
 
-    def _frame_var_t(fidx, vt_np, like):
+    def _frame_var_t(fidx, vt_np, like, c=None):
         if mvar is None:
             return None if vt_np is None else torch.as_tensor(vt_np, dtype=like.dtype, device=like.device)
-        return _model_variance_t(mvar, fidx, like, mvar_t)
+        return _model_variance_t(mvar, fidx, like, mvar_t, c)
 
     def _prep_star_mask_for_mf(m):
         if m is None:
@@ -3148,7 +3012,7 @@ def multiframe_deconv(
             hl_map = None
 
     def _region_stop_for(x_like):
-        """The stop regions on x's grid (SR: each native pixel repeated r x r), as x's kind."""
+        """The stop regions as x's kind (SR: each native pixel stands for r x r of x)."""
         if not (_PAPER_STOP and _REGION_STOP):
             return None
         from setiastro.saspro.mfdeconv_prep import RegionStop
@@ -3156,17 +3020,22 @@ def multiframe_deconv(
         def grid(m):
             if m is None:
                 return None
+            if not isinstance(x_like, np.ndarray):
+                # kept on the frames' grid; the solver repeats one plane when it needs it
+                h, w = (int(v) // r for v in x_like.shape[-2:])
+                m = np.ascontiguousarray(m[..., :h, :w], dtype=np.float32)
+                if (m.shape[-2] * r, m.shape[-1] * r) != tuple(x_like.shape[-2:]):
+                    return None
+                return torch.as_tensor(m, dtype=x_like.dtype, device=x_like.device)
             mm = m if r <= 1 else np.repeat(np.repeat(m, r, axis=-2), r, axis=-1)
             mm = mm[..., :x_like.shape[-2], :x_like.shape[-1]]
             if tuple(mm.shape[-2:]) != tuple(x_like.shape[-2:]):
                 return None
-            mm = np.ascontiguousarray(mm, dtype=np.float32)
-            if isinstance(x_like, np.ndarray):
-                return mm
-            return torch.as_tensor(mm, dtype=x_like.dtype, device=x_like.device)
+            return np.ascontiguousarray(mm, dtype=np.float32)
 
         rs = RegionStop(grid(freeze_fp), grid(hl_map), star_iters=star_iters, shadow_tol=shadow_tol,
-                        highlight_tol=highlight_tol, min_iters=min_iters)
+                        highlight_tol=highlight_tol, min_iters=min_iters,
+                        up=None if isinstance(x_like, np.ndarray) else (lambda t: _upsample_sum_t(t, r)))
         status_cb(rs.describe())
         return rs
 
@@ -3265,10 +3134,8 @@ def multiframe_deconv(
                 den   = torch.zeros_like(x_t)
                 # conv2d correlates: the forward operator gets the flipped PSF
                 # (a true convolution with the PSF), the adjoint the PSF itself.
-                psf_t  = [_psf_tensor(kT) for kT in flip_psf]
-                psfT_t = [_psf_tensor(k)  for k in psfs]
-                conv = _ConvOps(psfs, psf_t, psfT_t, x_t.shape[-2:], x_t.dtype, x_t.device,
-                                mode=_CONV_MODE, status_cb=status_cb)
+                conv = ConvOps(torch, _conv_same_torch, psfs, flip_psf, x_t.shape[-2:], x_t.dtype, x_t.device,
+                               mode=_CONV_MODE, choice=_CONV_CHOICE, status_cb=status_cb)
                 dmap = None if huber_dmap is None else torch.as_tensor(huber_dmap, dtype=x_t.dtype, device=x_t.device)
                 mask_cache = {}
                 rstop = _region_stop_for(x_t)
@@ -3340,150 +3207,42 @@ def multiframe_deconv(
                     if use_torch:
                         num.zero_()
                         den.zero_()
-                        conv.begin(x_t)
-
-                        if r > 1:
-                            for fidx, (wk, wkT) in enumerate(zip(psf_t, psfT_t)):
-                                yt_np = data[fidx]
-                                mt_np = mask_list[fidx]
-                                vt_np = var_list_base[fidx]
-
-                                yt = torch.as_tensor(yt_np, dtype=x_t.dtype, device=x_t.device)
-                                mt = _frame_mask_t(mt_np, x_t, mask_cache)
-                                vt = _frame_var_t(fidx, vt_np, x_t)
-
-                                pred_super = conv.forward(x_t, fidx)
-                                pred_low   = _downsample_avg_t(pred_super, r)
-
-                                # Per-pixel Huber needs the signed delta, not a cached scalar.
-                                if auto_delta_cache is not None and not (_HUBER_PER_PIXEL and vt is not None):
-                                    if (auto_delta_cache[fidx] is None) or (it % 5 == 1):
-                                        rnat = yt - pred_low
-                                        med  = torch.median(rnat)
-                                        mad  = torch.median(torch.abs(rnat - med)) + 1e-6
-                                        rms  = 1.4826 * mad
-                                        auto_delta_cache[fidx] = float(
-                                            (-huber_delta) * torch.clamp(rms, min=1e-6).item()
-                                        )
-                                    wmap_low = _weight_map(yt, pred_low, auto_delta_cache[fidx], var_map=vt, mask=mt)
-                                else:
-                                    wmap_low = _weight_map(yt, pred_low, local_delta, var_map=vt, mask=mt, delta_scale=dmap)
-                                if hide is not None and rstop.frozen["stars"]:
-                                    wmap_low = wmap_low * hide
-
-                                up_y    = _upsample_sum_t(wmap_low * yt,       r)
-                                up_pred = _upsample_sum_t(wmap_low * pred_low, r)
-                                num += conv.adjoint(up_y,    fidx)
-                                den += conv.adjoint(up_pred, fidx)
-
-                                del yt, mt, vt, pred_super, pred_low, wmap_low, up_y, up_pred
-                                # no empty_cache() per frame: it hands every buffer back to
-                                # the driver and the next frame re-allocates them (~35 ms a
-                                # frame on 47 MP); the caching allocator reuses them as is.
-
-                                if per_frame_logging and ((fidx & 7) == 0):
-                                    status_cb(f"Iter {it}/{max_iters} — frame {fidx+1}/{len(paths)} ({run_label}, SR spatial)")
-
-                        else:
-                            for fidx, (wk, wkT) in enumerate(zip(psf_t, psfT_t)):
-                                yt_np = data[fidx]
-                                mt_np = mask_list[fidx]
-                                vt_np = var_list_base[fidx]
-
-                                yt = torch.as_tensor(yt_np, dtype=x_t.dtype, device=x_t.device)
-                                mt = _frame_mask_t(mt_np, x_t, mask_cache)
-                                vt = _frame_var_t(fidx, vt_np, x_t)
-
-                                pred = conv.forward(x_t, fidx)
-                                if _DAMP_T > 0 and vt is not None:
-                                    # damped RL (White 1994): residuals already within ~T sigma
-                                    # stop driving the update (y -> pred + G*(y - pred))
-                                    _U = torch.clamp((yt - pred) ** 2 / (vt * (_DAMP_T ** 2)), max=1.0)
-                                    yt = pred + (_U ** 9) * (10.0 - 9.0 * _U) * (yt - pred)
-                                    del _U
-                                wmap = _weight_map(yt, pred, local_delta, var_map=vt, mask=mt, delta_scale=dmap)
-                                if hide is not None and rstop.frozen["stars"]:
-                                    wmap = wmap * hide
-                                num += conv.adjoint(wmap * yt,   fidx)
-                                den += conv.adjoint(wmap * pred, fidx)
-
-                                del yt, mt, vt, pred, wmap
-                                # no empty_cache() per frame: it hands every buffer back to
-                                # the driver and the next frame re-allocates them (~35 ms a
-                                # frame on 47 MP); the caching allocator reuses them as is.
-
-                        # ── FIX 2 (Torch): in-place update — avoids 3 extra full tensors.
-                        # neutral check MUST happen before den.add_(EPS) or it's always False
-                        neutral = (den.abs() < 1e-12) & (num.abs() < 1e-12)
-                        den.add_(EPS)
-                        num.div_(den)                       # num  = ratio  (in-place)
-                        num[neutral] = 1.0                  # neutral pixels → no update
-                        if _TV_LAMBDA > 0:
-                            # RL-TV (Dey et al. 2006): x <- x * ratio / (1 - lam * div(grad x / |grad x|)),
-                            # |grad x| smoothed at the noise level so plain noise is not flattened.
-                            num.div_(torch.clamp(1.0 - _TV_LAMBDA * _tv_div_t(x_t, tv_eps), 0.5, 1.5))
-                        num.clamp_(1.0 / kappa, kappa)      # num  = upd    (in-place)
-                        _fz = None if rstop is None else rstop.freeze_map()
-                        if _fz is not None:
-                            # stopped regions keep their state: u -> 1 there (soft edges)
-                            num.sub_(1.0).mul_(1.0 - _fz).add_(1.0)
-                            if rstop.changed and u_prev is not None:
-                                # measure like with like where a region has just stopped
-                                u_prev.sub_(1.0).mul_(1.0 - _fz).add_(1.0)
-
-                        # measure convergence BEFORE x_t changes
-                        upd_med    = torch.median(torch.abs(num - 1.0))
-                        um         = float(upd_med.detach().cpu().item())
-
-                        x_next     = x_t.mul(num).clamp_(min=0.0)   # one new tensor (unavoidable)
-                        if floor_t is not None:
-                            # local dark deringing: lift only the SMOOTH deficit below the floor
-                            # (a per-pixel clamp would clip the noise and leave a glow)
-                            x_next.add_(torch.clamp(floor_t - _gauss_blur_t(x_next, dering_sigma), min=0.0))
-                        rel_change = (
-                            torch.median(torch.abs(x_next - x_t)) /
-                            (torch.median(torch.abs(x_t)) + 1e-8)
-                        )
-                        rc = float(rel_change.detach().cpu().item())
-
-                        if _PAPER_STOP:
-                            stop_now = False
-                            du = None
-                            if u_prev is not None:
-                                # A pixel held at the kappa clamp repeats its update, so
-                                # u_k/u_k-1 = 1 though it still moves by kappa each step:
-                                # count it at |u - 1|. Without this an r = 2 run at kappa
-                                # 1.05 (every pixel clamped) "converged" at iteration 3.
-                                du = torch.abs(num / u_prev - 1.0)
-                                clamped = (num >= kappa * (1.0 - 1e-6)) | (num <= (1.0 / kappa) * (1.0 + 1e-6))
-                                du = torch.where(clamped, torch.maximum(du, torch.abs(num - 1.0)), du)
-                                del clamped
-                            if rstop is not None:
-                                crits, msgs, stop_now = rstop.step(it, du, None if du is None else ~neutral)
-                                if du is not None:
-                                    status_cb(rstop.line(it, max_iters, crits))
-                                for _m in msgs:
-                                    status_cb(f"MFDeconv iter {it}: {_m}")
-                            elif du is not None:
-                                eff = ~neutral
-                                crit = float(du[eff].mean().detach().cpu().item()) if bool(eff.any()) else 0.0
-                                status_cb(f"MFDeconv iter {it}/{max_iters}: mean|u_k/u_k-1 - 1| = {crit:.3e} (stop below {_PAPER_STOP_TOL:.0e})")
-                                stop_now = (it >= min_iters) and (crit < _PAPER_STOP_TOL)
-                            del du
-                            u_prev = num.clone()
-                        else:
-                            stop_now = early.step(it, max_iters, um, rc)
+                        conv.begin(x_t)              # the image transform every frame shares
+                        hide_now = hide if (hide is not None and rstop.frozen["stars"]) else None
+                        for fidx in range(len(data)):
+                            var = None
+                            if mvar is not None or var_list_base[fidx] is not None:
+                                var = lambda c, i=fidx: _frame_var_t(i, var_list_base[i], x_t, c)
+                            add_frame(
+                                torch, conv, x_t, num, den, fidx, data[fidx], r=r, weight_map=_weight_map,
+                                delta=local_delta, per_pixel_huber=_HUBER_PER_PIXEL, var=var,
+                                mask=_frame_mask_t(mask_list[fidx], x_t, mask_cache), delta_scale=dmap, hide=hide_now,
+                                auto_cache=auto_delta_cache if r > 1 else None, auto_renew=(it % 5 == 1),
+                                damp=_DAMP_T if r == 1 else 0.0,
+                                down=_downsample_avg_t, up=_upsample_sum_t)
+                            # no empty_cache() per frame: it hands every buffer back to
+                            # the driver and the next frame re-allocates them (~35 ms a
+                            # frame on 47 MP); the caching allocator reuses them as is.
+                            if per_frame_logging and ((fidx & 7) == 0):
+                                status_cb(f"Iter {it}/{max_iters} — frame {fidx+1}/{len(paths)} ({run_label}, SR spatial)")
+                        conv.end()                   # the transforms' memory goes to the update
+                        x_t, num, den, u_prev, stop_now = finish_iteration(
+                            torch, x_t, num, den, u_prev, rstop, it, max_iters=max_iters, min_iters=min_iters,
+                            kappa=kappa, relax=relax, eps=EPS, paper_stop=_PAPER_STOP, paper_tol=_PAPER_STOP_TOL,
+                            early=early, status_cb=status_cb,
+                            shrink=None if _TV_LAMBDA <= 0 else (
+                                # RL-TV (Dey et al. 2006): x <- x * ratio / (1 - lam * div(grad x / |grad x|)),
+                                # |grad x| smoothed at the noise level so plain noise is not flattened
+                                lambda xc: torch.clamp(1.0 - _TV_LAMBDA * _tv_div_t(xc, tv_eps), 0.5, 1.5)),
+                            lift=None if floor_t is None else (
+                                # local dark deringing: lift only the SMOOTH deficit below the floor
+                                # (a per-pixel clamp would clip the noise and leave a glow)
+                                lambda xc, c: torch.clamp(plane(floor_t, c) - _gauss_blur_t(xc, dering_sigma), min=0.0)))
                         if stop_now:
-                            x_t = x_next
-                            used_iters_local  = it
+                            used_iters_local = it
                             early_stopped_local = True
                             _process_gui_events_safely()
                             break
-
-                        # relax fully in-place — no extra allocation
-                        x_t.mul_(1.0 - relax)
-                        x_t.add_(relax * x_next)
-                        del x_next
 
                     # ── NUMPY ITERATION ───────────────────────────────────────────
                     else:
@@ -3564,7 +3323,8 @@ def multiframe_deconv(
                                 u_prev += 1.0
 
                         # convergence (before x_t changes)
-                        um = float(np.median(np.abs(num - 1.0)))
+                        # only the older stop rule reads the medians (seconds per iteration on a large image)
+                        um = 0.0 if _PAPER_STOP else float(np.median(np.abs(num - 1.0)))
 
                         # x_next into tmp_out (already allocated — saves ~400 MB)
                         np.multiply(x_t, num, out=tmp_out)
@@ -3577,7 +3337,7 @@ def multiframe_deconv(
                                 _b = _cv2.GaussianBlur(_xs[_c], (0, 0), dering_sigma, borderType=_cv2.BORDER_REFLECT)
                                 _xs[_c] += np.maximum(_fl[_c] - _b, 0.0)
 
-                        rc = float(
+                        rc = 0.0 if _PAPER_STOP else float(
                             np.median(np.abs(tmp_out - x_t)) /
                             (np.median(np.abs(x_t)) + 1e-8)
                         )
@@ -3648,10 +3408,7 @@ def multiframe_deconv(
                         del num, den
                     except Exception:
                         pass
-                    try:
-                        del psf_t, psfT_t
-                    except Exception:
-                        pass
+                    conv = u_prev = rstop = hide = dmap = None
                     _free_torch_memory()
             except Exception:
                 pass

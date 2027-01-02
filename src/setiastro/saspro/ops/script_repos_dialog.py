@@ -15,6 +15,7 @@ ScriptManager.refresh(), as it does for every other script.
 from __future__ import annotations
 
 import html
+import json
 import threading
 import traceback
 from pathlib import Path
@@ -699,8 +700,21 @@ class ScriptRepositoriesDialog(QDialog):
 
 
 # ------------------------------------------------------------------ updates found
+_SKIPPED = "updates/scripts_skipped"
+
+
+def skipped_versions(settings) -> dict[str, str]:
+    """{package id: the version not to offer at startup}."""
+    try:
+        d = json.loads(settings.value(_SKIPPED, "", type=str) or "{}")
+    except ValueError:
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
 class ScriptUpdatesDialog(QDialog):
-    """New versions of installed scripts, with what changed. The user picks."""
+    """New versions of installed scripts, with what changed. The user picks.
+    Closing it, like Later, leaves the startup check to ask again."""
 
     def __init__(self, manager, updates: list, parent=None):
         super().__init__(parent)
@@ -736,11 +750,16 @@ class ScriptUpdatesDialog(QDialog):
         lay.addWidget(area, 1)
 
         self.lbl_status = QLabel(self.tr(
-            "Scripts > Script Repositories shows these any time."))
+            "Later asks again the next time SASpro starts. Scripts > Script Repositories shows these any time."))
         self.lbl_status.setWordWrap(True)
         soft_text(self.lbl_status)
         lay.addWidget(self.lbl_status)
         row = QHBoxLayout()
+        self.btn_skip = QPushButton()
+        self.btn_skip.setToolTip(self.tr(
+            "Stops offering the ticked versions at startup. You are still told about newer ones."))
+        self.btn_skip.clicked.connect(self._skip)
+        row.addWidget(self.btn_skip)
         row.addStretch(1)
         self.btn_later = QPushButton(self.tr("Later"))
         self.btn_later.clicked.connect(self.reject)
@@ -761,10 +780,19 @@ class ScriptUpdatesDialog(QDialog):
         self.btn_go.setText(self.tr("Update All") if n == len(self._rows)
                             else self.tr("Update {0} of {1}").format(n, len(self._rows)))
         self.btn_go.setEnabled(n > 0)
+        self.btn_skip.setText(self.tr("Skip These Versions") if n > 1 else self.tr("Skip This Version"))
+        self.btn_skip.setEnabled(n > 0)
+
+    def _skip(self):
+        s = QSettings()
+        skipped = skipped_versions(s)
+        skipped.update((p.id, p.version) for p in self._picked())
+        s.setValue(_SKIPPED, json.dumps(skipped))
+        self.reject()
 
     def _go(self):
         pkgs = self._picked()
-        for w in (self.btn_go, self.btn_later, *(cb for cb, _p in self._rows)):
+        for w in (self.btn_go, self.btn_later, self.btn_skip, *(cb for cb, _p in self._rows)):
             w.setEnabled(False)
 
         def done(results, error):
@@ -1077,6 +1105,8 @@ class PublishScriptsDialog(QDialog):
         if bad := self._problem():
             point_at(*bad)
             return
+        if not self._id_is_right():
+            return
         ver, old = self.ed_version.text().strip(), self._old_entry()
         if old and not repos.is_newer(ver, old.version):
             if ask_action(self, self.tr("Publish Scripts"), self.tr(
@@ -1121,6 +1151,34 @@ class PublishScriptsDialog(QDialog):
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
         elif choice == "test":
             self._test(sri, entry["id"])
+
+    def _id_is_right(self) -> bool:
+        """Asks when this script already has another id, installed here or in the
+        repository folder: an update is only found under the id people installed.
+        False = back to the window."""
+        pid, mine = self.ed_id.text().strip(), {s.casefold() for s in self._menu_scripts()}
+        here = [(i, str(r.get("version") or "?"), r["scripts"]) for i, r in repos.installed().items()]
+        there = [(p.id, p.version, p.scripts) for p in (self._published.packages if self._published else ())]
+        other = None
+        for known in (here, there):
+            if other is None and all(i != pid for i, _v, _s in known):
+                other = next(((i, v) for i, v, s in known if mine & {str(x).casefold() for x in s}), None)
+        if other is None:
+            return True
+        choice = ask_action(self, self.tr("Publish Scripts"), self.tr(
+            "This script already has the package id {0} (version {1}).\n\nWith the id {2}, SASpro takes it for a "
+            "different script, and people who have it are not offered this version.").format(*other, pid), [
+            Action("old", self.tr("Use the Existing Id"), "recommended",
+                   self.tr("People who have the script are offered this version.")),
+            Action("new", self.tr("Use the New Id"), "risky", self.tr("Only if this is a different script.")),
+        ])
+        if choice == "old":
+            self.ed_id.setText(other[0])
+            self._id_edited = True
+            self._show_published()
+        elif choice is None:
+            point_at(self.ed_id)
+        return choice is not None
 
     def _read_folder_only(self):
         """What the folder holds now, without touching the fields."""

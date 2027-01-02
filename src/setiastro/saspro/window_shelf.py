@@ -177,6 +177,19 @@ class WindowShelf(QDockWidget):
             if self.list.count() == 0:
                 self.hide()
 
+    def restore_subwindow(self, sub) -> bool:
+        """Bring one minimized view back, as a click on its entry does. False
+        when it is not on the shelf."""
+        tok = getattr(sub, "_shelf_token", None)
+        if not tok or self._is_dead(self.list):
+            return False
+        for i in range(self.list.count()):
+            it = self.list.item(i)
+            if it is not None and it.data(Qt.ItemDataRole.UserRole) == tok:
+                self._restore(it)
+                return True
+        return False
+
     def remove_for_subwindow(self, sub):
         if self._is_dead(sub):
             return

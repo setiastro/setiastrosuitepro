@@ -213,8 +213,8 @@
 <p>Requires RGB input; falls back to zero on mono. The hard mask uses OpenCV's <code>COLOR_RGB2HLS</code> on the image converted to 8 bits, and the resulting hue (0&ndash;180 in OpenCV's 8-bit encoding) is remapped to 0&ndash;360&deg; before range testing.</p>
 
 <h2 id="s10">10. Edge blur</h2>
-<p>A single slider (0&ndash;300&nbsp;px) applies a final Gaussian blur to the mask after everything else. The kernel size is <code>2&nbsp;&middot;&nbsp;blur&nbsp;+&nbsp;1</code> (always odd) and the sigma is OpenCV's auto-chosen value. Edge Blur is applied once, after both the shape mask and the content-driven mask have been combined and multiplied together.</p>
-<p>Use small values (3&ndash;10&nbsp;px) to soften hard polygon or ellipse boundaries; use larger values (30+) when the mask will drive a tool that benefits from a broad feather (noise reduction edge handling, blended star removal).</p>
+<p>A single slider (0&ndash;1000&nbsp;px) applies a final Gaussian blur to the mask after everything else. The kernel size is <code>2&nbsp;&middot;&nbsp;blur&nbsp;+&nbsp;1</code> (always odd) and the sigma is OpenCV's auto-chosen value. Edge Blur is applied once, after both the shape mask and the content-driven mask have been combined and multiplied together.</p>
+<p>Use small values (3&ndash;10&nbsp;px) to soften hard polygon or ellipse boundaries; use larger values (30+) when the mask will drive a tool that benefits from a broad feather (noise reduction edge handling, blended star removal), and several hundred for a very smooth mask on a high-resolution image. The value is how far the blur reaches; the sigma is about 30&nbsp;% of it (300 gives about 90&nbsp;px, 1000 about 300&nbsp;px). For small values, type the number in the box beside the slider.</p>
 
 <h2 id="s11">11. Preview and apply</h2>
 <p><b>Preview Mask</b> renders the full-resolution mask (not the preview-sized one) and opens a dedicated <b>Mask Preview</b> window. The mask is kept, so OK right after it (same settings and shapes) does not build it again. The preview supports zoom (buttons, mouse wheel, keyboard), pan (middle- or right-drag), and a <b>Push as New Document</b> button that opens the mask as a new SASpro view directly from the preview without closing the dialog.</p>
@@ -242,7 +242,7 @@
 <div class="matheq">m_{\mathrm{screen}}(x) = m(x) \cdot x</div>
 <p>With invert enabled, the final mask is complemented:</p>
 <div class="matheq">m_{\mathrm{inv}}(x) = 1 - m(x)</div>
-<p>The Gaussian blur is applied in-place via <code>cv2.GaussianBlur(m, (0, 0), sigma)</code> with the user's sigma; a zero kernel-size tells OpenCV to size the kernel automatically from sigma. In the preview path, the sigma is scaled by the preview-downsample factor so the softening <i>looks</i> the same as it will at full resolution.</p>
+<p>The Gaussian blur is applied in-place via <code>cv2.GaussianBlur(m, (0, 0), sigma)</code> with the user's sigma; a zero kernel-size tells OpenCV to size the kernel automatically from sigma. From sigma 60 up, the blur runs on a shrunken copy of the mask, as described for Edge Blur in section 24. In the preview path, the sigma is scaled by the preview-downsample factor so the softening <i>looks</i> the same as it will at full resolution.</p>
 
 <h3>15. Lightness (Rec.&nbsp;601)</h3>
 <p>The lightness component used by Range Selection and the Lightness mask type is the standard Rec.&nbsp;601 weighted sum:</p>
@@ -309,6 +309,7 @@
 <p>Edge Blur applies a single Gaussian smoothing to the final mask after all other processing. The kernel size is always odd:</p>
 <div class="matheq">k = 2 \cdot \lfloor \mathrm{blur} \rfloor + 1</div>
 <p>with the sigma left for OpenCV to derive automatically from the kernel size via its internal <code>sigma&nbsp;=&nbsp;0.3&nbsp;&middot;&nbsp;((k&nbsp;&minus;&nbsp;1)&nbsp;&middot;&nbsp;0.5&nbsp;&minus;&nbsp;1)&nbsp;+&nbsp;0.8</code> formula. The blur is applied to the clipped-to-[0,&nbsp;1] mask output, so there's no range inflation on the edges. At full resolution it runs in row blocks on several threads, each block reading <code>k&nbsp;/&nbsp;2</code> extra rows above and below, so the result is identical to one whole-image blur.</p>
+<p>From about 200&nbsp;px up, the blur runs on a shrunken copy: the mask is area-averaged down until the sigma is about 12&nbsp;px, blurred there, and enlarged again with bilinear interpolation. The small amount of blur the shrinking and enlarging add is taken off the sigma. A mask that soft has no detail for the smaller copy to lose: the result stays within about 0.004 of the full-size blur on the 0&ndash;1 scale, and takes a fraction of a second where the full-size blur took a minute or more at 1000&nbsp;px.</p>
 
 <h2>Credits</h2>
 <div class="credit">

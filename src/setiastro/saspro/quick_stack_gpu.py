@@ -1051,18 +1051,16 @@ class _Run:
         return self.scratch
 
     def _points(self, gray, level):
-        """(points to match, stars found): the count is every star the detector
-        kept, before the matcher's cap of 25 per cell."""
+        """(points to match with their widths, stars found): the count is every
+        star the detector kept, before the matcher's cap of 25 per cell."""
         cfg = self.p["cfg"]
         r = self.gd.detect_stars_full(
             gray, detection_sigma=self.ladder[level], min_area=cfg["minarea"],
             max_stars=20000, min_fwhm=cfg["min_fwhm"], max_ellipticity=cfg["max_ellipticity"])
         if r is None or len(r["x"]) == 0:
-            return np.empty((0, 2), np.float32), 0
-        x = np.asarray(r["x"], np.float32)
-        return self.sa._grid_balance_uniform(
-            x, np.asarray(r["y"], np.float32),
-            self.h, self.w, (4, 4), 25, cfg["limit_stars"]), int(x.size)
+            return np.empty((0, 3), np.float32), 0
+        return engine.points_to_match(r["x"], r["y"], r["fwhm"], (self.h, self.w),
+                                      cfg["limit_stars"]), len(r["x"])
 
     TIME_EVERY = 16                      # one frame in 16 is timed step by step
 
@@ -1998,7 +1996,7 @@ def _loop(paths, as_u16, ref_i, ref_only, hw, nch, ds, cfg, cap, n_slots, mdesc,
                     skip(idx, info)
                 else:
                     info_of[idx] = {"angle": engine.rotation_deg(T_full), "inliers": info["inliers"],
-                                    "rms": info["rms"] * ds}
+                                    "rms": info["rms"] * ds, "hot": info.get("hot", 0)}
                     session.send("acc", token, idx, T_full)
         elif kind == "free":
             s = m[2]
