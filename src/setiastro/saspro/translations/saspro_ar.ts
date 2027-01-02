@@ -13545,6 +13545,156 @@ Whatever is still bright after this is line emission, not continuum.</source>
       <source>Mouse wheel: zoom. Drag: pan.</source>
       <translation>عجلة الفأرة: تكبير. السحب: تحريك.</translation>
     </message>
+    <message>
+      <source>Load open images into the empty slots their metadata points at: the filter keyword says Ha, SII, OIII, R, G or B (a colour image goes to OSC, a dual-band one to HaO3/S2O3); the file name is read only when there is no filter keyword. Images whose stars were removed in SASpro (StarNet, Dark Star, SyQon, StarXTerminator) go into the starless rows. Only one image per slot and one image size; anything ambiguous is left for you. Stars-only images are left out.</source>
+      <translation>يحمّل الصور المفتوحة إلى الخانات الفارغة التي تشير إليها بياناتها الوصفية: الكلمة المفتاحية للمرشح تحدد Ha أو SII أو OIII أو R أو G أو B (الصورة الملونة تذهب إلى OSC، والصورة ثنائية النطاق إلى HaO3/S2O3)؛ ولا يُقرأ اسم الملف إلا عند غياب الكلمة المفتاحية للمرشح. الصور التي أُزيلت نجومها في SASpro (StarNet، Dark Star، SyQon، StarXTerminator) تذهب إلى صفوف الصور بدون نجوم. صورة واحدة فقط لكل خانة وحجم صورة واحد فقط؛ وكل ما هو ملتبس يُترك لك. تُستبعد صور النجوم فقط.</translation>
+    </message>
+    <message>
+      <source>Make Starless Images</source>
+      <translation>إنشاء صور بدون نجوم</translation>
+    </message>
+    <message>
+      <source>Runs Dark Star on every loaded star-filled image that has no starless one yet, and puts the results in the +starless rows, on the same linear scale. It uses the Cosmic Clarity 5 models when they are installed, else the free AI4 ones. The images you loaded are not changed, and no new windows open.</source>
+      <translation>يشغّل Dark Star على كل صورة محمّلة ذات نجوم ليست لها بعد صورة بدون نجوم، ويضع النتائج في صفوف «+بدون نجوم» على المقياس الخطي نفسه. يستخدم نماذج Cosmic Clarity 5 إن كانت مثبّتة، وإلا فنماذج AI4 المجانية. لا تتغير الصور التي حمّلتها، ولا تُفتح نوافذ جديدة.</translation>
+    </message>
+    <message>
+      <source>This image</source>
+      <translation>هذه الصورة</translation>
+    </message>
+    <message>
+      <source>Pick the right image from disk.</source>
+      <translation>اختر الصورة الصحيحة من القرص.</translation>
+    </message>
+    <message>
+      <source>Pick Another Open Image</source>
+      <translation>اختيار صورة مفتوحة أخرى</translation>
+    </message>
+    <message>
+      <source>Choose the right one from the images open in SASpro.</source>
+      <translation>اختر الصورة الصحيحة من بين الصور المفتوحة في SASpro.</translation>
+    </message>
+    <message>
+      <source>Use It Anyway</source>
+      <translation>استخدامها على أي حال</translation>
+    </message>
+    <message>
+      <source>Only if this is not a stars-only image.</source>
+      <translation>فقط إذا لم تكن هذه صورة نجوم فقط.</translation>
+    </message>
+    <message>
+      <source>That Is a Stars-Only Image</source>
+      <translation>هذه صورة نجوم فقط</translation>
+    </message>
+    <message>
+      <source>{0} looks like a stars-only image: just the stars, with no sky or nebula behind them.</source>
+      <translation>تبدو {0} صورة نجوم فقط: النجوم وحدها، دون سماء أو سديم خلفها.</translation>
+    </message>
+    <message>
+      <source>Don't Load It</source>
+      <translation>عدم تحميلها</translation>
+    </message>
+    <message>
+      <source>Stars-only images are never used here. Load these instead:
+• Main row: your normal image with its stars in it, from before any star removal.
+• +starless row: that same image with its stars removed. If you don't have one, leave it empty and click Make Starless Images.</source>
+      <translation>لا تُستخدم صور النجوم فقط هنا أبدًا. حمّل هذه بدلًا منها:
+• الصف الرئيسي: صورتك العادية بنجومها، قبل أي إزالة للنجوم.
+• صف «+بدون نجوم»: الصورة نفسها بعد إزالة النجوم. إن لم تكن لديك، فاتركه فارغًا وانقر «إنشاء صور بدون نجوم».</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>Stars-Only Images Loaded</source>
+      <translation>تم تحميل صور نجوم فقط</translation>
+    </message>
+    <message>
+      <source>These look like stars-only images: just the stars, with no sky or nebula behind them.</source>
+      <translation>تبدو هذه صور نجوم فقط: النجوم وحدها، دون سماء أو سديم خلفها.</translation>
+    </message>
+    <message>
+      <source>Take Them Out</source>
+      <translation>إزالتها</translation>
+    </message>
+    <message>
+      <source>Empties those rows so you can load the right images. Nothing runs yet.</source>
+      <translation>يُفرغ تلك الصفوف لتتمكن من تحميل الصور الصحيحة. لا يُشغَّل شيء بعد.</translation>
+    </message>
+    <message>
+      <source>Use Them Anyway</source>
+      <translation>استخدامها على أي حال</translation>
+    </message>
+    <message>
+      <source>Only if they are not stars-only images.</source>
+      <translation>فقط إذا لم تكن صور نجوم فقط.</translation>
+    </message>
+    <message>
+      <source>Stars-only images taken out. Load your normal images, stars and all, in: {0}.</source>
+      <translation>أُزيلت صور النجوم فقط. حمّل صورك العادية بنجومها في: {0}.</translation>
+    </message>
+    <message>
+      <source>Stopping Dark Star…</source>
+      <translation>جارٍ إيقاف Dark Star…</translation>
+    </message>
+    <message>
+      <source>Every loaded image already has a starless one.</source>
+      <translation>لكل صورة محمّلة صورة بدون نجوم بالفعل.</translation>
+    </message>
+    <message>
+      <source>Load your normal star-filled images first. Dark Star makes the starless ones from them.</source>
+      <translation>حمّل أولًا صورك العادية ذات النجوم. ينشئ Dark Star منها الصور بدون نجوم.</translation>
+    </message>
+    <message>
+      <source>Stop Dark Star</source>
+      <translation>إيقاف Dark Star</translation>
+    </message>
+    <message>
+      <source>Dark Star ({0}) is removing the stars from {1} (image {2} of {3}): {4}%</source>
+      <translation>يزيل Dark Star ({0}) النجوم من {1} (الصورة {2} من {3}): {4}%</translation>
+    </message>
+    <message>
+      <source>{0}, stars removed by Dark Star</source>
+      <translation>{0}، أُزيلت النجوم بواسطة Dark Star</translation>
+    </message>
+    <message>
+      <source>Dark Star stopped. The starless images it had finished are loaded.</source>
+      <translation>تم إيقاف Dark Star. الصور بدون نجوم التي اكتملت محمّلة.</translation>
+    </message>
+    <message>
+      <source>Dark Star failed: {0}</source>
+      <translation>فشل Dark Star: {0}</translation>
+    </message>
+    <message>
+      <source>Dark Star Error</source>
+      <translation>خطأ Dark Star</translation>
+    </message>
+    <message>
+      <source>Dark Star failed:
+{0}</source>
+      <translation>فشل Dark Star:
+{0}</translation>
+    </message>
+    <message>
+      <source>Starless images are in the +starless rows.</source>
+      <translation>الصور بدون نجوم موجودة في صفوف «+بدون نجوم».</translation>
+    </message>
+    <message>
+      <source>Left out, stars-only images are not used here: {0}.</source>
+      <translation>استُبعدت، لا تُستخدم صور النجوم فقط هنا: {0}.</translation>
+    </message>
+    <message>
+      <source>As they are, those starless results would come out black or wrong. Dark Star can make matching ones from the star-filled images you loaded.</source>
+      <translation>على حالها هذه، ستخرج تلك النتائج بدون نجوم سوداء أو خاطئة. يمكن لـ Dark Star إنشاء صور مطابقة من الصور ذات النجوم التي حمّلتها.</translation>
+    </message>
+    <message>
+      <source>Make New Ones with Dark Star</source>
+      <translation>إنشاء صور جديدة باستخدام Dark Star</translation>
+    </message>
+    <message>
+      <source>Replaces those starless images here, then runs. Your open images are not changed.</source>
+      <translation>يستبدل هنا تلك الصور بدون نجوم، ثم يبدأ التشغيل. لا تتغير صورك المفتوحة.</translation>
+    </message>
   </context>
   <context>
     <name>ConvoDeconvoDialog</name>
@@ -50248,6 +50398,10 @@ Use [ and ] to decrease/increase brush size.</source>
       <source>Insert the selected command's first example into the Script Editor at the cursor. Docs pages and commands without examples insert nothing.</source>
       <translation>إدراج المثال الأول للأمر المحدد في محرر السكربتات عند المؤشر. صفحات Docs والأوامر التي بلا أمثلة لا تُدرج شيئًا.</translation>
     </message>
+    <message>
+      <source>Docs · {0}</source>
+      <translation>التوثيق · {0}</translation>
+    </message>
   </context>
   <context>
     <name>CommandPalette</name>
@@ -54225,6 +54379,10 @@ Showing the camera’s embedded JPEG preview instead (8-bit, non-linear). Some p
     <message>
       <source>Workspace &amp; General</source>
       <translation>مساحة العمل ومواضيع عامة</translation>
+    </message>
+    <message>
+      <source>Scripting</source>
+      <translation>البرمجة النصية</translation>
     </message>
   </context>
   <context>
@@ -59703,6 +59861,18 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Planetary Ephemeris and Maps</source>
       <translation>Planetary Ephemeris and Maps</translation>
+    </message>
+    <message>
+      <source>Scripting</source>
+      <translation>البرمجة النصية</translation>
+    </message>
+    <message>
+      <source>Script API Reference</source>
+      <translation>مرجع API للنصوص البرمجية</translation>
+    </message>
+    <message>
+      <source>Script Cookbook</source>
+      <translation>وصفات النصوص البرمجية</translation>
     </message>
   </context>
   <context>

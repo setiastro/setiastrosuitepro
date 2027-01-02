@@ -30000,3 +30000,60 @@ _ADDITIONS_2027_01_01_CC_BLOCKS = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_CC_BLOCKS.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Continuum Subtraction makes its own starless images and refuses stars-only ones; the scripting help pages.
+_ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS = {
+    'ContinuumSubtractTab': {
+        'Load open images into the empty slots their metadata points at: the filter keyword says Ha, SII, OIII, R, G or B (a colour image goes to OSC, a dual-band one to HaO3/S2O3); the file name is read only when there is no filter keyword. Images whose stars were removed in SASpro (StarNet, Dark Star, SyQon, StarXTerminator) go into the starless rows. Only one image per slot and one image size; anything ambiguous is left for you. Stars-only images are left out.': "Завантажує відкриті зображення в порожні слоти, на які вказують їхні метадані: ключове слово фільтра вказує Ha, SII, OIII, R, G або B (кольорове зображення йде в OSC, двосмугове — в HaO3/S2O3); ім'я файлу читається, лише якщо ключового слова фільтра немає. Зображення, з яких зірки було видалено в SASpro (StarNet, Dark Star, SyQon, StarXTerminator), йдуть у рядки без зірок. Лише одне зображення на слот і один розмір зображення; усе неоднозначне залишається на ваш розсуд. Зображення тільки із зірками пропускаються.",
+        'Make Starless Images': 'Створити беззоряні',
+        'Runs Dark Star on every loaded star-filled image that has no starless one yet, and puts the results in the +starless rows, on the same linear scale. It uses the Cosmic Clarity 5 models when they are installed, else the free AI4 ones. The images you loaded are not changed, and no new windows open.': 'Запускає Dark Star для кожного завантаженого зображення із зірками, яке ще не має беззоряного, і кладе результати в рядки «+без зір», у тому самому лінійному масштабі. Використовує моделі Cosmic Clarity 5, якщо їх встановлено, інакше безкоштовні AI4. Завантажені вами зображення не змінюються, нові вікна не відкриваються.',
+        'This image': 'Це зображення',
+        'Pick the right image from disk.': 'Виберіть потрібне зображення на диску.',
+        'Pick Another Open Image': 'Вибрати інше відкрите зображення',
+        'Choose the right one from the images open in SASpro.': 'Виберіть потрібне серед зображень, відкритих у SASpro.',
+        'Use It Anyway': 'Усе одно використати',
+        'Only if this is not a stars-only image.': 'Лише якщо це не зображення тільки із зірками.',
+        'That Is a Stars-Only Image': 'Це зображення тільки із зірками',
+        '{0} looks like a stars-only image: just the stars, with no sky or nebula behind them.': '{0} схоже на зображення тільки із зірками: самі зірки, без неба й туманності за ними.',
+        "Don't Load It": 'Не завантажувати',
+        "Stars-only images are never used here. Load these instead:\n• Main row: your normal image with its stars in it, from before any star removal.\n• +starless row: that same image with its stars removed. If you don't have one, leave it empty and click Make Starless Images.": 'Зображення тільки із зірками тут ніколи не використовуються. Натомість завантажте такі:\n• Основний рядок: ваше звичайне зображення із зірками, зроблене до будь-якого видалення зірок.\n• Рядок «+без зір»: те саме зображення з видаленими зірками. Якщо його немає, залиште рядок порожнім і натисніть «Створити беззоряні».',
+        '{0}: {1}': '{0}: {1}',
+        'Stars-Only Images Loaded': 'Завантажено зображення тільки із зірками',
+        'These look like stars-only images: just the stars, with no sky or nebula behind them.': 'Вони схожі на зображення тільки із зірками: самі зірки, без неба й туманності за ними.',
+        'Take Them Out': 'Прибрати їх',
+        'Empties those rows so you can load the right images. Nothing runs yet.': 'Очищає ці рядки, щоб ви могли завантажити потрібні зображення. Поки що нічого не запускається.',
+        'Use Them Anyway': 'Усе одно використати',
+        'Only if they are not stars-only images.': 'Лише якщо це не зображення тільки із зірками.',
+        'Stars-only images taken out. Load your normal images, stars and all, in: {0}.': 'Зображення тільки із зірками прибрано. Завантажте звичайні зображення із зірками в: {0}.',
+        'Stopping Dark Star…': 'Зупинка Dark Star…',
+        'Every loaded image already has a starless one.': 'Кожне завантажене зображення вже має беззоряне.',
+        'Load your normal star-filled images first. Dark Star makes the starless ones from them.': 'Спочатку завантажте звичайні зображення із зірками. Dark Star створить із них беззоряні.',
+        'Stop Dark Star': 'Зупинити Dark Star',
+        'Dark Star ({0}) is removing the stars from {1} (image {2} of {3}): {4}%': 'Dark Star ({0}) видаляє зірки з {1} (зображення {2} з {3}): {4}%',
+        '{0}, stars removed by Dark Star': '{0}, зірки видалено Dark Star',
+        'Dark Star stopped. The starless images it had finished are loaded.': 'Dark Star зупинено. Уже готові беззоряні зображення завантажено.',
+        'Dark Star failed: {0}': 'Помилка Dark Star: {0}',
+        'Dark Star Error': 'Помилка Dark Star',
+        'Dark Star failed:\n{0}': 'Dark Star не вдалося:\n{0}',
+        'Starless images are in the +starless rows.': 'Беззоряні зображення містяться в рядках «+без зір».',
+        'Left out, stars-only images are not used here: {0}.': 'Пропущено, зображення тільки із зірками тут не використовуються: {0}.',
+        'As they are, those starless results would come out black or wrong. Dark Star can make matching ones from the star-filled images you loaded.': 'У такому вигляді ці беззоряні результати вийдуть чорними або хибними. Dark Star може створити відповідні із завантажених зображень із зірками.',
+        'Make New Ones with Dark Star': 'Створити нові за допомогою Dark Star',
+        'Replaces those starless images here, then runs. Your open images are not changed.': 'Замінює тут ці беззоряні зображення, потім запускає віднімання. Ваші відкриті зображення не змінюються.',
+    },
+    'DocsExplorer': {
+        'Scripting': 'Робота зі скриптами',
+    },
+    'HelpSupport': {
+        'Scripting': 'Робота зі скриптами',
+        'Script API Reference': 'Довідник з API скриптів',
+        'Script Cookbook': 'Рецепти скриптів',
+    },
+    'CommandHelpDialog': {
+        'Docs · {0}': 'Документація · {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

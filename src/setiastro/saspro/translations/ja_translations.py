@@ -29640,3 +29640,60 @@ _ADDITIONS_2027_01_01_CC_BLOCKS = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_CC_BLOCKS.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Continuum Subtraction makes its own starless images and refuses stars-only ones; the scripting help pages.
+_ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS = {
+    'ContinuumSubtractTab': {
+        'Load open images into the empty slots their metadata points at: the filter keyword says Ha, SII, OIII, R, G or B (a colour image goes to OSC, a dual-band one to HaO3/S2O3); the file name is read only when there is no filter keyword. Images whose stars were removed in SASpro (StarNet, Dark Star, SyQon, StarXTerminator) go into the starless rows. Only one image per slot and one image size; anything ambiguous is left for you. Stars-only images are left out.': '開いている画像を、メタデータが示す空きスロットに読み込みます: フィルターキーワードが Ha、SII、OIII、R、G、B のいずれかであるもの (カラー画像は OSC、デュアルバンド画像は HaO3/S2O3 へ)。ファイル名はフィルターキーワードがない場合にのみ参照します。SASpro で星を除去した画像 (StarNet、Dark Star、SyQon、StarXTerminator) は星なしの行に入ります。1 スロットにつき画像は 1 枚、画像サイズは 1 種類のみです。あいまいなものはそのまま残し、ユーザーに任せます。星のみの画像は除外されます。',
+        'Make Starless Images': '星なし画像を作成',
+        'Runs Dark Star on every loaded star-filled image that has no starless one yet, and puts the results in the +starless rows, on the same linear scale. It uses the Cosmic Clarity 5 models when they are installed, else the free AI4 ones. The images you loaded are not changed, and no new windows open.': '読み込まれた星ありの画像のうち、まだ星なし画像がないものすべてに Dark Star を実行し、結果を同じリニアスケールのまま「+星なし」の行に入れます。Cosmic Clarity 5 のモデルがインストールされていればそれを使い、なければ無料の AI4 モデルを使います。読み込んだ画像は変更されず、新しいウィンドウも開きません。',
+        'This image': 'この画像',
+        'Pick the right image from disk.': '正しい画像をディスクから選びます。',
+        'Pick Another Open Image': '開いている別の画像を選択',
+        'Choose the right one from the images open in SASpro.': 'SASpro で開いている画像から正しいものを選びます。',
+        'Use It Anyway': 'それでも使用',
+        'Only if this is not a stars-only image.': '星のみの画像ではない場合だけ選んでください。',
+        'That Is a Stars-Only Image': 'これは星のみの画像です',
+        '{0} looks like a stars-only image: just the stars, with no sky or nebula behind them.': '{0} は星のみの画像のようです。星だけが写っていて、背後に空や星雲がありません。',
+        "Don't Load It": '読み込まない',
+        "Stars-only images are never used here. Load these instead:\n• Main row: your normal image with its stars in it, from before any star removal.\n• +starless row: that same image with its stars removed. If you don't have one, leave it empty and click Make Starless Images.": 'ここでは星のみの画像は使いません。代わりに次の画像を読み込んでください:\n• メインの行: 星が写っている通常の画像 (星除去を行う前のもの)。\n• 「+星なし」の行: 同じ画像から星を除去したもの。ない場合は空のままにして「星なし画像を作成」をクリックしてください。',
+        '{0}: {1}': '{0}: {1}',
+        'Stars-Only Images Loaded': '星のみの画像が読み込まれています',
+        'These look like stars-only images: just the stars, with no sky or nebula behind them.': 'これらは星のみの画像のようです。星だけが写っていて、背後に空や星雲がありません。',
+        'Take Them Out': '取り除く',
+        'Empties those rows so you can load the right images. Nothing runs yet.': '該当する行を空にして、正しい画像を読み込めるようにします。まだ何も実行されません。',
+        'Use Them Anyway': 'それでも使用',
+        'Only if they are not stars-only images.': '星のみの画像ではない場合だけ選んでください。',
+        'Stars-only images taken out. Load your normal images, stars and all, in: {0}.': '星のみの画像を取り除きました。星が写っている通常の画像を次に読み込んでください: {0}。',
+        'Stopping Dark Star…': 'Dark Star を停止中…',
+        'Every loaded image already has a starless one.': '読み込まれた画像にはすべて星なし画像があります。',
+        'Load your normal star-filled images first. Dark Star makes the starless ones from them.': '先に、星が写っている通常の画像を読み込んでください。Dark Star がそこから星なし画像を作成します。',
+        'Stop Dark Star': 'Dark Star を停止',
+        'Dark Star ({0}) is removing the stars from {1} (image {2} of {3}): {4}%': 'Dark Star ({0}) が {1} の星を除去しています (画像 {2}/{3}): {4}%',
+        '{0}, stars removed by Dark Star': '{0}、Dark Star で星を除去',
+        'Dark Star stopped. The starless images it had finished are loaded.': 'Dark Star を停止しました。完了していた星なし画像は読み込まれています。',
+        'Dark Star failed: {0}': 'Dark Star が失敗しました: {0}',
+        'Dark Star Error': 'Dark Star エラー',
+        'Dark Star failed:\n{0}': 'Dark Star が失敗しました:\n{0}',
+        'Starless images are in the +starless rows.': '星なし画像は「+星なし」の行に入りました。',
+        'Left out, stars-only images are not used here: {0}.': '除外しました。ここでは星のみの画像は使いません: {0}。',
+        'As they are, those starless results would come out black or wrong. Dark Star can make matching ones from the star-filled images you loaded.': 'このままでは、これらの星なしの結果は真っ黒になるか、正しくなりません。Dark Star を使えば、読み込んだ星ありの画像から一致するものを作成できます。',
+        'Make New Ones with Dark Star': 'Dark Star で作り直す',
+        'Replaces those starless images here, then runs. Your open images are not changed.': 'ここにある該当の星なし画像を置き換えてから実行します。開いている画像は変更されません。',
+    },
+    'DocsExplorer': {
+        'Scripting': 'スクリプト作成',
+    },
+    'HelpSupport': {
+        'Scripting': 'スクリプト作成',
+        'Script API Reference': 'スクリプト API リファレンス',
+        'Script Cookbook': 'スクリプト レシピ集',
+    },
+    'CommandHelpDialog': {
+        'Docs · {0}': 'ドキュメント · {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

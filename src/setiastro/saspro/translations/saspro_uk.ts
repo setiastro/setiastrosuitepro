@@ -14059,6 +14059,156 @@ Whatever is still bright after this is line emission, not continuum.</source>
       <source>Mouse wheel: zoom. Drag: pan.</source>
       <translation>Коліщатко миші: масштаб. Перетягування: панорамування.</translation>
     </message>
+    <message>
+      <source>Load open images into the empty slots their metadata points at: the filter keyword says Ha, SII, OIII, R, G or B (a colour image goes to OSC, a dual-band one to HaO3/S2O3); the file name is read only when there is no filter keyword. Images whose stars were removed in SASpro (StarNet, Dark Star, SyQon, StarXTerminator) go into the starless rows. Only one image per slot and one image size; anything ambiguous is left for you. Stars-only images are left out.</source>
+      <translation>Завантажує відкриті зображення в порожні слоти, на які вказують їхні метадані: ключове слово фільтра вказує Ha, SII, OIII, R, G або B (кольорове зображення йде в OSC, двосмугове — в HaO3/S2O3); ім'я файлу читається, лише якщо ключового слова фільтра немає. Зображення, з яких зірки було видалено в SASpro (StarNet, Dark Star, SyQon, StarXTerminator), йдуть у рядки без зірок. Лише одне зображення на слот і один розмір зображення; усе неоднозначне залишається на ваш розсуд. Зображення тільки із зірками пропускаються.</translation>
+    </message>
+    <message>
+      <source>Make Starless Images</source>
+      <translation>Створити беззоряні</translation>
+    </message>
+    <message>
+      <source>Runs Dark Star on every loaded star-filled image that has no starless one yet, and puts the results in the +starless rows, on the same linear scale. It uses the Cosmic Clarity 5 models when they are installed, else the free AI4 ones. The images you loaded are not changed, and no new windows open.</source>
+      <translation>Запускає Dark Star для кожного завантаженого зображення із зірками, яке ще не має беззоряного, і кладе результати в рядки «+без зір», у тому самому лінійному масштабі. Використовує моделі Cosmic Clarity 5, якщо їх встановлено, інакше безкоштовні AI4. Завантажені вами зображення не змінюються, нові вікна не відкриваються.</translation>
+    </message>
+    <message>
+      <source>This image</source>
+      <translation>Це зображення</translation>
+    </message>
+    <message>
+      <source>Pick the right image from disk.</source>
+      <translation>Виберіть потрібне зображення на диску.</translation>
+    </message>
+    <message>
+      <source>Pick Another Open Image</source>
+      <translation>Вибрати інше відкрите зображення</translation>
+    </message>
+    <message>
+      <source>Choose the right one from the images open in SASpro.</source>
+      <translation>Виберіть потрібне серед зображень, відкритих у SASpro.</translation>
+    </message>
+    <message>
+      <source>Use It Anyway</source>
+      <translation>Усе одно використати</translation>
+    </message>
+    <message>
+      <source>Only if this is not a stars-only image.</source>
+      <translation>Лише якщо це не зображення тільки із зірками.</translation>
+    </message>
+    <message>
+      <source>That Is a Stars-Only Image</source>
+      <translation>Це зображення тільки із зірками</translation>
+    </message>
+    <message>
+      <source>{0} looks like a stars-only image: just the stars, with no sky or nebula behind them.</source>
+      <translation>{0} схоже на зображення тільки із зірками: самі зірки, без неба й туманності за ними.</translation>
+    </message>
+    <message>
+      <source>Don't Load It</source>
+      <translation>Не завантажувати</translation>
+    </message>
+    <message>
+      <source>Stars-only images are never used here. Load these instead:
+• Main row: your normal image with its stars in it, from before any star removal.
+• +starless row: that same image with its stars removed. If you don't have one, leave it empty and click Make Starless Images.</source>
+      <translation>Зображення тільки із зірками тут ніколи не використовуються. Натомість завантажте такі:
+• Основний рядок: ваше звичайне зображення із зірками, зроблене до будь-якого видалення зірок.
+• Рядок «+без зір»: те саме зображення з видаленими зірками. Якщо його немає, залиште рядок порожнім і натисніть «Створити беззоряні».</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>Stars-Only Images Loaded</source>
+      <translation>Завантажено зображення тільки із зірками</translation>
+    </message>
+    <message>
+      <source>These look like stars-only images: just the stars, with no sky or nebula behind them.</source>
+      <translation>Вони схожі на зображення тільки із зірками: самі зірки, без неба й туманності за ними.</translation>
+    </message>
+    <message>
+      <source>Take Them Out</source>
+      <translation>Прибрати їх</translation>
+    </message>
+    <message>
+      <source>Empties those rows so you can load the right images. Nothing runs yet.</source>
+      <translation>Очищає ці рядки, щоб ви могли завантажити потрібні зображення. Поки що нічого не запускається.</translation>
+    </message>
+    <message>
+      <source>Use Them Anyway</source>
+      <translation>Усе одно використати</translation>
+    </message>
+    <message>
+      <source>Only if they are not stars-only images.</source>
+      <translation>Лише якщо це не зображення тільки із зірками.</translation>
+    </message>
+    <message>
+      <source>Stars-only images taken out. Load your normal images, stars and all, in: {0}.</source>
+      <translation>Зображення тільки із зірками прибрано. Завантажте звичайні зображення із зірками в: {0}.</translation>
+    </message>
+    <message>
+      <source>Stopping Dark Star…</source>
+      <translation>Зупинка Dark Star…</translation>
+    </message>
+    <message>
+      <source>Every loaded image already has a starless one.</source>
+      <translation>Кожне завантажене зображення вже має беззоряне.</translation>
+    </message>
+    <message>
+      <source>Load your normal star-filled images first. Dark Star makes the starless ones from them.</source>
+      <translation>Спочатку завантажте звичайні зображення із зірками. Dark Star створить із них беззоряні.</translation>
+    </message>
+    <message>
+      <source>Stop Dark Star</source>
+      <translation>Зупинити Dark Star</translation>
+    </message>
+    <message>
+      <source>Dark Star ({0}) is removing the stars from {1} (image {2} of {3}): {4}%</source>
+      <translation>Dark Star ({0}) видаляє зірки з {1} (зображення {2} з {3}): {4}%</translation>
+    </message>
+    <message>
+      <source>{0}, stars removed by Dark Star</source>
+      <translation>{0}, зірки видалено Dark Star</translation>
+    </message>
+    <message>
+      <source>Dark Star stopped. The starless images it had finished are loaded.</source>
+      <translation>Dark Star зупинено. Уже готові беззоряні зображення завантажено.</translation>
+    </message>
+    <message>
+      <source>Dark Star failed: {0}</source>
+      <translation>Помилка Dark Star: {0}</translation>
+    </message>
+    <message>
+      <source>Dark Star Error</source>
+      <translation>Помилка Dark Star</translation>
+    </message>
+    <message>
+      <source>Dark Star failed:
+{0}</source>
+      <translation>Dark Star не вдалося:
+{0}</translation>
+    </message>
+    <message>
+      <source>Starless images are in the +starless rows.</source>
+      <translation>Беззоряні зображення містяться в рядках «+без зір».</translation>
+    </message>
+    <message>
+      <source>Left out, stars-only images are not used here: {0}.</source>
+      <translation>Пропущено, зображення тільки із зірками тут не використовуються: {0}.</translation>
+    </message>
+    <message>
+      <source>As they are, those starless results would come out black or wrong. Dark Star can make matching ones from the star-filled images you loaded.</source>
+      <translation>У такому вигляді ці беззоряні результати вийдуть чорними або хибними. Dark Star може створити відповідні із завантажених зображень із зірками.</translation>
+    </message>
+    <message>
+      <source>Make New Ones with Dark Star</source>
+      <translation>Створити нові за допомогою Dark Star</translation>
+    </message>
+    <message>
+      <source>Replaces those starless images here, then runs. Your open images are not changed.</source>
+      <translation>Замінює тут ці беззоряні зображення, потім запускає віднімання. Ваші відкриті зображення не змінюються.</translation>
+    </message>
   </context>
   <context>
     <name>ConvoDeconvoDialog</name>
@@ -50078,6 +50228,10 @@ Use [ and ] to decrease/increase brush size.</source>
       <source>Insert the selected command's first example into the Script Editor at the cursor. Docs pages and commands without examples insert nothing.</source>
       <translation>Вставити перший приклад вибраної команди в редактор скриптів у позицію курсора. Сторінки документації й команди без прикладів нічого не вставляють.</translation>
     </message>
+    <message>
+      <source>Docs · {0}</source>
+      <translation>Документація · {0}</translation>
+    </message>
   </context>
   <context>
     <name>CommandPalette</name>
@@ -54089,6 +54243,10 @@ Showing the camera’s embedded JPEG preview instead (8-bit, non-linear). Some p
     <message>
       <source>Workspace &amp; General</source>
       <translation>Робоча область і загальне</translation>
+    </message>
+    <message>
+      <source>Scripting</source>
+      <translation>Робота зі скриптами</translation>
     </message>
   </context>
   <context>
@@ -59641,6 +59799,18 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Planetary Ephemeris and Maps</source>
       <translation>Planetary Ephemeris and Maps</translation>
+    </message>
+    <message>
+      <source>Scripting</source>
+      <translation>Робота зі скриптами</translation>
+    </message>
+    <message>
+      <source>Script API Reference</source>
+      <translation>Довідник з API скриптів</translation>
+    </message>
+    <message>
+      <source>Script Cookbook</source>
+      <translation>Рецепти скриптів</translation>
     </message>
   </context>
   <context>

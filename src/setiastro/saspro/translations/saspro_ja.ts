@@ -13441,6 +13441,156 @@ Whatever is still bright after this is line emission, not continuum.</source>
       <source>Mouse wheel: zoom. Drag: pan.</source>
       <translation>マウスホイール: ズーム。ドラッグ: パン。</translation>
     </message>
+    <message>
+      <source>Load open images into the empty slots their metadata points at: the filter keyword says Ha, SII, OIII, R, G or B (a colour image goes to OSC, a dual-band one to HaO3/S2O3); the file name is read only when there is no filter keyword. Images whose stars were removed in SASpro (StarNet, Dark Star, SyQon, StarXTerminator) go into the starless rows. Only one image per slot and one image size; anything ambiguous is left for you. Stars-only images are left out.</source>
+      <translation>開いている画像を、メタデータが示す空きスロットに読み込みます: フィルターキーワードが Ha、SII、OIII、R、G、B のいずれかであるもの (カラー画像は OSC、デュアルバンド画像は HaO3/S2O3 へ)。ファイル名はフィルターキーワードがない場合にのみ参照します。SASpro で星を除去した画像 (StarNet、Dark Star、SyQon、StarXTerminator) は星なしの行に入ります。1 スロットにつき画像は 1 枚、画像サイズは 1 種類のみです。あいまいなものはそのまま残し、ユーザーに任せます。星のみの画像は除外されます。</translation>
+    </message>
+    <message>
+      <source>Make Starless Images</source>
+      <translation>星なし画像を作成</translation>
+    </message>
+    <message>
+      <source>Runs Dark Star on every loaded star-filled image that has no starless one yet, and puts the results in the +starless rows, on the same linear scale. It uses the Cosmic Clarity 5 models when they are installed, else the free AI4 ones. The images you loaded are not changed, and no new windows open.</source>
+      <translation>読み込まれた星ありの画像のうち、まだ星なし画像がないものすべてに Dark Star を実行し、結果を同じリニアスケールのまま「+星なし」の行に入れます。Cosmic Clarity 5 のモデルがインストールされていればそれを使い、なければ無料の AI4 モデルを使います。読み込んだ画像は変更されず、新しいウィンドウも開きません。</translation>
+    </message>
+    <message>
+      <source>This image</source>
+      <translation>この画像</translation>
+    </message>
+    <message>
+      <source>Pick the right image from disk.</source>
+      <translation>正しい画像をディスクから選びます。</translation>
+    </message>
+    <message>
+      <source>Pick Another Open Image</source>
+      <translation>開いている別の画像を選択</translation>
+    </message>
+    <message>
+      <source>Choose the right one from the images open in SASpro.</source>
+      <translation>SASpro で開いている画像から正しいものを選びます。</translation>
+    </message>
+    <message>
+      <source>Use It Anyway</source>
+      <translation>それでも使用</translation>
+    </message>
+    <message>
+      <source>Only if this is not a stars-only image.</source>
+      <translation>星のみの画像ではない場合だけ選んでください。</translation>
+    </message>
+    <message>
+      <source>That Is a Stars-Only Image</source>
+      <translation>これは星のみの画像です</translation>
+    </message>
+    <message>
+      <source>{0} looks like a stars-only image: just the stars, with no sky or nebula behind them.</source>
+      <translation>{0} は星のみの画像のようです。星だけが写っていて、背後に空や星雲がありません。</translation>
+    </message>
+    <message>
+      <source>Don't Load It</source>
+      <translation>読み込まない</translation>
+    </message>
+    <message>
+      <source>Stars-only images are never used here. Load these instead:
+• Main row: your normal image with its stars in it, from before any star removal.
+• +starless row: that same image with its stars removed. If you don't have one, leave it empty and click Make Starless Images.</source>
+      <translation>ここでは星のみの画像は使いません。代わりに次の画像を読み込んでください:
+• メインの行: 星が写っている通常の画像 (星除去を行う前のもの)。
+• 「+星なし」の行: 同じ画像から星を除去したもの。ない場合は空のままにして「星なし画像を作成」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>Stars-Only Images Loaded</source>
+      <translation>星のみの画像が読み込まれています</translation>
+    </message>
+    <message>
+      <source>These look like stars-only images: just the stars, with no sky or nebula behind them.</source>
+      <translation>これらは星のみの画像のようです。星だけが写っていて、背後に空や星雲がありません。</translation>
+    </message>
+    <message>
+      <source>Take Them Out</source>
+      <translation>取り除く</translation>
+    </message>
+    <message>
+      <source>Empties those rows so you can load the right images. Nothing runs yet.</source>
+      <translation>該当する行を空にして、正しい画像を読み込めるようにします。まだ何も実行されません。</translation>
+    </message>
+    <message>
+      <source>Use Them Anyway</source>
+      <translation>それでも使用</translation>
+    </message>
+    <message>
+      <source>Only if they are not stars-only images.</source>
+      <translation>星のみの画像ではない場合だけ選んでください。</translation>
+    </message>
+    <message>
+      <source>Stars-only images taken out. Load your normal images, stars and all, in: {0}.</source>
+      <translation>星のみの画像を取り除きました。星が写っている通常の画像を次に読み込んでください: {0}。</translation>
+    </message>
+    <message>
+      <source>Stopping Dark Star…</source>
+      <translation>Dark Star を停止中…</translation>
+    </message>
+    <message>
+      <source>Every loaded image already has a starless one.</source>
+      <translation>読み込まれた画像にはすべて星なし画像があります。</translation>
+    </message>
+    <message>
+      <source>Load your normal star-filled images first. Dark Star makes the starless ones from them.</source>
+      <translation>先に、星が写っている通常の画像を読み込んでください。Dark Star がそこから星なし画像を作成します。</translation>
+    </message>
+    <message>
+      <source>Stop Dark Star</source>
+      <translation>Dark Star を停止</translation>
+    </message>
+    <message>
+      <source>Dark Star ({0}) is removing the stars from {1} (image {2} of {3}): {4}%</source>
+      <translation>Dark Star ({0}) が {1} の星を除去しています (画像 {2}/{3}): {4}%</translation>
+    </message>
+    <message>
+      <source>{0}, stars removed by Dark Star</source>
+      <translation>{0}、Dark Star で星を除去</translation>
+    </message>
+    <message>
+      <source>Dark Star stopped. The starless images it had finished are loaded.</source>
+      <translation>Dark Star を停止しました。完了していた星なし画像は読み込まれています。</translation>
+    </message>
+    <message>
+      <source>Dark Star failed: {0}</source>
+      <translation>Dark Star が失敗しました: {0}</translation>
+    </message>
+    <message>
+      <source>Dark Star Error</source>
+      <translation>Dark Star エラー</translation>
+    </message>
+    <message>
+      <source>Dark Star failed:
+{0}</source>
+      <translation>Dark Star が失敗しました:
+{0}</translation>
+    </message>
+    <message>
+      <source>Starless images are in the +starless rows.</source>
+      <translation>星なし画像は「+星なし」の行に入りました。</translation>
+    </message>
+    <message>
+      <source>Left out, stars-only images are not used here: {0}.</source>
+      <translation>除外しました。ここでは星のみの画像は使いません: {0}。</translation>
+    </message>
+    <message>
+      <source>As they are, those starless results would come out black or wrong. Dark Star can make matching ones from the star-filled images you loaded.</source>
+      <translation>このままでは、これらの星なしの結果は真っ黒になるか、正しくなりません。Dark Star を使えば、読み込んだ星ありの画像から一致するものを作成できます。</translation>
+    </message>
+    <message>
+      <source>Make New Ones with Dark Star</source>
+      <translation>Dark Star で作り直す</translation>
+    </message>
+    <message>
+      <source>Replaces those starless images here, then runs. Your open images are not changed.</source>
+      <translation>ここにある該当の星なし画像を置き換えてから実行します。開いている画像は変更されません。</translation>
+    </message>
   </context>
   <context>
     <name>ConvoDeconvoDialog</name>
@@ -49127,6 +49277,10 @@ Use [ and ] to decrease/increase brush size.</source>
       <source>Insert the selected command's first example into the Script Editor at the cursor. Docs pages and commands without examples insert nothing.</source>
       <translation>選択したコマンドの最初の例を、スクリプトエディターのカーソル位置に挿入します。ドキュメントのページや例のないコマンドでは何も挿入されません。</translation>
     </message>
+    <message>
+      <source>Docs · {0}</source>
+      <translation>ドキュメント · {0}</translation>
+    </message>
   </context>
   <context>
     <name>CommandPalette</name>
@@ -53138,6 +53292,10 @@ Showing the camera’s embedded JPEG preview instead (8-bit, non-linear). Some p
     <message>
       <source>Workspace &amp; General</source>
       <translation>ワークスペースと一般</translation>
+    </message>
+    <message>
+      <source>Scripting</source>
+      <translation>スクリプト作成</translation>
     </message>
   </context>
   <context>
@@ -58616,6 +58774,18 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Planetary Ephemeris and Maps</source>
       <translation>Planetary Ephemeris and Maps</translation>
+    </message>
+    <message>
+      <source>Scripting</source>
+      <translation>スクリプト作成</translation>
+    </message>
+    <message>
+      <source>Script API Reference</source>
+      <translation>スクリプト API リファレンス</translation>
+    </message>
+    <message>
+      <source>Script Cookbook</source>
+      <translation>スクリプト レシピ集</translation>
     </message>
   </context>
   <context>

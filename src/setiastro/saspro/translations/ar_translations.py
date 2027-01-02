@@ -29961,3 +29961,60 @@ _ADDITIONS_2027_01_01_CC_BLOCKS = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_CC_BLOCKS.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Continuum Subtraction makes its own starless images and refuses stars-only ones; the scripting help pages.
+_ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS = {
+    'ContinuumSubtractTab': {
+        'Load open images into the empty slots their metadata points at: the filter keyword says Ha, SII, OIII, R, G or B (a colour image goes to OSC, a dual-band one to HaO3/S2O3); the file name is read only when there is no filter keyword. Images whose stars were removed in SASpro (StarNet, Dark Star, SyQon, StarXTerminator) go into the starless rows. Only one image per slot and one image size; anything ambiguous is left for you. Stars-only images are left out.': 'يحمّل الصور المفتوحة إلى الخانات الفارغة التي تشير إليها بياناتها الوصفية: الكلمة المفتاحية للمرشح تحدد Ha أو SII أو OIII أو R أو G أو B (الصورة الملونة تذهب إلى OSC، والصورة ثنائية النطاق إلى HaO3/S2O3)؛ ولا يُقرأ اسم الملف إلا عند غياب الكلمة المفتاحية للمرشح. الصور التي أُزيلت نجومها في SASpro (StarNet، Dark Star، SyQon، StarXTerminator) تذهب إلى صفوف الصور بدون نجوم. صورة واحدة فقط لكل خانة وحجم صورة واحد فقط؛ وكل ما هو ملتبس يُترك لك. تُستبعد صور النجوم فقط.',
+        'Make Starless Images': 'إنشاء صور بدون نجوم',
+        'Runs Dark Star on every loaded star-filled image that has no starless one yet, and puts the results in the +starless rows, on the same linear scale. It uses the Cosmic Clarity 5 models when they are installed, else the free AI4 ones. The images you loaded are not changed, and no new windows open.': 'يشغّل Dark Star على كل صورة محمّلة ذات نجوم ليست لها بعد صورة بدون نجوم، ويضع النتائج في صفوف «+بدون نجوم» على المقياس الخطي نفسه. يستخدم نماذج Cosmic Clarity 5 إن كانت مثبّتة، وإلا فنماذج AI4 المجانية. لا تتغير الصور التي حمّلتها، ولا تُفتح نوافذ جديدة.',
+        'This image': 'هذه الصورة',
+        'Pick the right image from disk.': 'اختر الصورة الصحيحة من القرص.',
+        'Pick Another Open Image': 'اختيار صورة مفتوحة أخرى',
+        'Choose the right one from the images open in SASpro.': 'اختر الصورة الصحيحة من بين الصور المفتوحة في SASpro.',
+        'Use It Anyway': 'استخدامها على أي حال',
+        'Only if this is not a stars-only image.': 'فقط إذا لم تكن هذه صورة نجوم فقط.',
+        'That Is a Stars-Only Image': 'هذه صورة نجوم فقط',
+        '{0} looks like a stars-only image: just the stars, with no sky or nebula behind them.': 'تبدو {0} صورة نجوم فقط: النجوم وحدها، دون سماء أو سديم خلفها.',
+        "Don't Load It": 'عدم تحميلها',
+        "Stars-only images are never used here. Load these instead:\n• Main row: your normal image with its stars in it, from before any star removal.\n• +starless row: that same image with its stars removed. If you don't have one, leave it empty and click Make Starless Images.": 'لا تُستخدم صور النجوم فقط هنا أبدًا. حمّل هذه بدلًا منها:\n• الصف الرئيسي: صورتك العادية بنجومها، قبل أي إزالة للنجوم.\n• صف «+بدون نجوم»: الصورة نفسها بعد إزالة النجوم. إن لم تكن لديك، فاتركه فارغًا وانقر «إنشاء صور بدون نجوم».',
+        '{0}: {1}': '{0}: {1}',
+        'Stars-Only Images Loaded': 'تم تحميل صور نجوم فقط',
+        'These look like stars-only images: just the stars, with no sky or nebula behind them.': 'تبدو هذه صور نجوم فقط: النجوم وحدها، دون سماء أو سديم خلفها.',
+        'Take Them Out': 'إزالتها',
+        'Empties those rows so you can load the right images. Nothing runs yet.': 'يُفرغ تلك الصفوف لتتمكن من تحميل الصور الصحيحة. لا يُشغَّل شيء بعد.',
+        'Use Them Anyway': 'استخدامها على أي حال',
+        'Only if they are not stars-only images.': 'فقط إذا لم تكن صور نجوم فقط.',
+        'Stars-only images taken out. Load your normal images, stars and all, in: {0}.': 'أُزيلت صور النجوم فقط. حمّل صورك العادية بنجومها في: {0}.',
+        'Stopping Dark Star…': 'جارٍ إيقاف Dark Star…',
+        'Every loaded image already has a starless one.': 'لكل صورة محمّلة صورة بدون نجوم بالفعل.',
+        'Load your normal star-filled images first. Dark Star makes the starless ones from them.': 'حمّل أولًا صورك العادية ذات النجوم. ينشئ Dark Star منها الصور بدون نجوم.',
+        'Stop Dark Star': 'إيقاف Dark Star',
+        'Dark Star ({0}) is removing the stars from {1} (image {2} of {3}): {4}%': 'يزيل Dark Star ({0}) النجوم من {1} (الصورة {2} من {3}): {4}%',
+        '{0}, stars removed by Dark Star': '{0}، أُزيلت النجوم بواسطة Dark Star',
+        'Dark Star stopped. The starless images it had finished are loaded.': 'تم إيقاف Dark Star. الصور بدون نجوم التي اكتملت محمّلة.',
+        'Dark Star failed: {0}': 'فشل Dark Star: {0}',
+        'Dark Star Error': 'خطأ Dark Star',
+        'Dark Star failed:\n{0}': 'فشل Dark Star:\n{0}',
+        'Starless images are in the +starless rows.': 'الصور بدون نجوم موجودة في صفوف «+بدون نجوم».',
+        'Left out, stars-only images are not used here: {0}.': 'استُبعدت، لا تُستخدم صور النجوم فقط هنا: {0}.',
+        'As they are, those starless results would come out black or wrong. Dark Star can make matching ones from the star-filled images you loaded.': 'على حالها هذه، ستخرج تلك النتائج بدون نجوم سوداء أو خاطئة. يمكن لـ Dark Star إنشاء صور مطابقة من الصور ذات النجوم التي حمّلتها.',
+        'Make New Ones with Dark Star': 'إنشاء صور جديدة باستخدام Dark Star',
+        'Replaces those starless images here, then runs. Your open images are not changed.': 'يستبدل هنا تلك الصور بدون نجوم، ثم يبدأ التشغيل. لا تتغير صورك المفتوحة.',
+    },
+    'DocsExplorer': {
+        'Scripting': 'البرمجة النصية',
+    },
+    'HelpSupport': {
+        'Scripting': 'البرمجة النصية',
+        'Script API Reference': 'مرجع API للنصوص البرمجية',
+        'Script Cookbook': 'وصفات النصوص البرمجية',
+    },
+    'CommandHelpDialog': {
+        'Docs · {0}': 'التوثيق · {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

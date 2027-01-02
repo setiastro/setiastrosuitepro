@@ -29978,3 +29978,60 @@ _ADDITIONS_2027_01_01_CC_BLOCKS = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_CC_BLOCKS.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Continuum Subtraction makes its own starless images and refuses stars-only ones; the scripting help pages.
+_ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS = {
+    'ContinuumSubtractTab': {
+        'Load open images into the empty slots their metadata points at: the filter keyword says Ha, SII, OIII, R, G or B (a colour image goes to OSC, a dual-band one to HaO3/S2O3); the file name is read only when there is no filter keyword. Images whose stars were removed in SASpro (StarNet, Dark Star, SyQon, StarXTerminator) go into the starless rows. Only one image per slot and one image size; anything ambiguous is left for you. Stars-only images are left out.': "Charge les images ouvertes dans les emplacements vides désignés par leurs métadonnées: le mot-clé de filtre indique Ha, SII, OIII, R, G ou B (une image couleur va dans OSC, une image bi-bande dans HaO3/S2O3); le nom de fichier n'est lu qu'en l'absence de mot-clé de filtre. Les images dont les étoiles ont été retirées dans SASpro (StarNet, Dark Star, SyQon, StarXTerminator) vont dans les lignes sans étoiles. Une seule image par emplacement et une seule taille d'image; tout ce qui est ambigu vous est laissé. Les images d'étoiles seules sont laissées de côté.",
+        'Make Starless Images': 'Créer sans étoiles',
+        'Runs Dark Star on every loaded star-filled image that has no starless one yet, and puts the results in the +starless rows, on the same linear scale. It uses the Cosmic Clarity 5 models when they are installed, else the free AI4 ones. The images you loaded are not changed, and no new windows open.': "Applique Dark Star à chaque image avec étoiles chargée qui n'a pas encore de version sans étoiles et place les résultats dans les lignes +sans étoiles, à la même échelle linéaire. Utilise les modèles Cosmic Clarity 5 s'ils sont installés, sinon les modèles AI4 gratuits. Les images que vous avez chargées ne sont pas modifiées et aucune nouvelle fenêtre ne s'ouvre.",
+        'This image': 'Cette image',
+        'Pick the right image from disk.': 'Choisissez la bonne image sur le disque.',
+        'Pick Another Open Image': 'Choisir une autre image ouverte',
+        'Choose the right one from the images open in SASpro.': 'Choisissez la bonne parmi les images ouvertes dans SASpro.',
+        'Use It Anyway': "L'utiliser quand même",
+        'Only if this is not a stars-only image.': "Uniquement si ce n'est pas une image d'étoiles seules.",
+        'That Is a Stars-Only Image': "C'est une image d'étoiles seules",
+        '{0} looks like a stars-only image: just the stars, with no sky or nebula behind them.': "{0} ressemble à une image d'étoiles seules: rien que les étoiles, sans ciel ni nébuleuse derrière.",
+        "Don't Load It": 'Ne pas la charger',
+        "Stars-only images are never used here. Load these instead:\n• Main row: your normal image with its stars in it, from before any star removal.\n• +starless row: that same image with its stars removed. If you don't have one, leave it empty and click Make Starless Images.": "Les images d'étoiles seules ne sont jamais utilisées ici. Chargez plutôt celles-ci:\n• Ligne principale: votre image normale avec ses étoiles, d'avant toute suppression d'étoiles.\n• Ligne +sans étoiles: cette même image, étoiles supprimées. Si vous n'en avez pas, laissez-la vide et cliquez sur « Créer sans étoiles ».",
+        '{0}: {1}': '{0}: {1}',
+        'Stars-Only Images Loaded': "Images d'étoiles seules chargées",
+        'These look like stars-only images: just the stars, with no sky or nebula behind them.': "Celles-ci ressemblent à des images d'étoiles seules: rien que les étoiles, sans ciel ni nébuleuse derrière.",
+        'Take Them Out': 'Les retirer',
+        'Empties those rows so you can load the right images. Nothing runs yet.': "Vide ces lignes pour que vous puissiez charger les bonnes images. Rien ne s'exécute encore.",
+        'Use Them Anyway': 'Les utiliser quand même',
+        'Only if they are not stars-only images.': "Uniquement si ce ne sont pas des images d'étoiles seules.",
+        'Stars-only images taken out. Load your normal images, stars and all, in: {0}.': "Images d'étoiles seules retirées. Chargez vos images normales, avec leurs étoiles, dans: {0}.",
+        'Stopping Dark Star…': 'Arrêt de Dark Star…',
+        'Every loaded image already has a starless one.': 'Chaque image chargée a déjà sa version sans étoiles.',
+        'Load your normal star-filled images first. Dark Star makes the starless ones from them.': "Chargez d'abord vos images normales avec étoiles. Dark Star en tire les versions sans étoiles.",
+        'Stop Dark Star': 'Arrêter Dark Star',
+        'Dark Star ({0}) is removing the stars from {1} (image {2} of {3}): {4}%': 'Dark Star ({0}) supprime les étoiles de {1} (image {2} sur {3}): {4}%',
+        '{0}, stars removed by Dark Star': '{0}, étoiles supprimées par Dark Star',
+        'Dark Star stopped. The starless images it had finished are loaded.': 'Dark Star a été arrêté. Les images sans étoiles déjà terminées sont chargées.',
+        'Dark Star failed: {0}': 'Échec de Dark Star: {0}',
+        'Dark Star Error': 'Erreur Dark Star',
+        'Dark Star failed:\n{0}': 'Échec de Dark Star:\n{0}',
+        'Starless images are in the +starless rows.': 'Les images sans étoiles sont dans les lignes +sans étoiles.',
+        'Left out, stars-only images are not used here: {0}.': "Laissées de côté, les images d'étoiles seules ne sont pas utilisées ici: {0}.",
+        'As they are, those starless results would come out black or wrong. Dark Star can make matching ones from the star-filled images you loaded.': "En l'état, ces résultats sans étoiles seraient noirs ou faux. Dark Star peut en créer qui correspondent à partir des images avec étoiles que vous avez chargées.",
+        'Make New Ones with Dark Star': 'En créer de nouvelles avec Dark Star',
+        'Replaces those starless images here, then runs. Your open images are not changed.': "Remplace ici ces images sans étoiles, puis lance l'exécution. Vos images ouvertes ne sont pas modifiées.",
+    },
+    'DocsExplorer': {
+        'Scripting': 'Écriture de scripts',
+    },
+    'HelpSupport': {
+        'Scripting': 'Écriture de scripts',
+        'Script API Reference': "Référence de l'API de scripts",
+        'Script Cookbook': 'Recettes de scripts',
+    },
+    'CommandHelpDialog': {
+        'Docs · {0}': 'Doc · {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -13585,6 +13585,156 @@ Chochote kinachobaki angavu baada ya hili ni line emission, si continuum.</trans
       <source>Mouse wheel: zoom. Drag: pan.</source>
       <translation>Gurudumu la kipanya: kuza. Vuta: sogeza.</translation>
     </message>
+    <message>
+      <source>Load open images into the empty slots their metadata points at: the filter keyword says Ha, SII, OIII, R, G or B (a colour image goes to OSC, a dual-band one to HaO3/S2O3); the file name is read only when there is no filter keyword. Images whose stars were removed in SASpro (StarNet, Dark Star, SyQon, StarXTerminator) go into the starless rows. Only one image per slot and one image size; anything ambiguous is left for you. Stars-only images are left out.</source>
+      <translation>Pakia picha zilizofunguliwa kwenye nafasi tupu ambazo metadata yao inaelekeza: neno kuu la kichujio linasema Ha, SII, OIII, R, G au B (picha ya rangi huenda kwa OSC, ya bendi mbili huenda kwa HaO3/S2O3); jina la faili husomwa tu wakati hakuna neno kuu la kichujio. Picha ambazo nyota zake ziliondolewa ndani ya SASpro (StarNet, Dark Star, SyQon, StarXTerminator) huenda kwenye safu za picha zisizo na nyota. Picha moja tu kwa kila nafasi na ukubwa mmoja wa picha; chochote chenye utata kinaachwa kwako. Picha za nyota pekee huachwa nje.</translation>
+    </message>
+    <message>
+      <source>Make Starless Images</source>
+      <translation>Tengeneza Picha Zisizo na Nyota</translation>
+    </message>
+    <message>
+      <source>Runs Dark Star on every loaded star-filled image that has no starless one yet, and puts the results in the +starless rows, on the same linear scale. It uses the Cosmic Clarity 5 models when they are installed, else the free AI4 ones. The images you loaded are not changed, and no new windows open.</source>
+      <translation>Huendesha Dark Star kwenye kila picha yenye nyota iliyopakiwa ambayo bado haina toleo lisilo na nyota, na kuweka matokeo kwenye safu za +isiyo na nyota, kwa kipimo kilekile cha linear. Hutumia modeli za Cosmic Clarity 5 zikiwa zimesakinishwa, vinginevyo zile za bure za AI4. Picha ulizopakia hazibadilishwi, na hakuna madirisha mapya yanayofunguka.</translation>
+    </message>
+    <message>
+      <source>This image</source>
+      <translation>Picha hii</translation>
+    </message>
+    <message>
+      <source>Pick the right image from disk.</source>
+      <translation>Chagua picha sahihi kutoka kwenye diski.</translation>
+    </message>
+    <message>
+      <source>Pick Another Open Image</source>
+      <translation>Chagua Picha Nyingine Iliyofunguliwa</translation>
+    </message>
+    <message>
+      <source>Choose the right one from the images open in SASpro.</source>
+      <translation>Chagua iliyo sahihi kati ya picha zilizofunguliwa katika SASpro.</translation>
+    </message>
+    <message>
+      <source>Use It Anyway</source>
+      <translation>Itumie Hata Hivyo</translation>
+    </message>
+    <message>
+      <source>Only if this is not a stars-only image.</source>
+      <translation>Ikiwa tu hii si picha ya nyota pekee.</translation>
+    </message>
+    <message>
+      <source>That Is a Stars-Only Image</source>
+      <translation>Hiyo ni Picha ya Nyota Pekee</translation>
+    </message>
+    <message>
+      <source>{0} looks like a stars-only image: just the stars, with no sky or nebula behind them.</source>
+      <translation>{0} inaonekana kuwa picha ya nyota pekee: nyota tu, bila anga wala nebula nyuma yake.</translation>
+    </message>
+    <message>
+      <source>Don't Load It</source>
+      <translation>Usiipakie</translation>
+    </message>
+    <message>
+      <source>Stars-only images are never used here. Load these instead:
+• Main row: your normal image with its stars in it, from before any star removal.
+• +starless row: that same image with its stars removed. If you don't have one, leave it empty and click Make Starless Images.</source>
+      <translation>Picha za nyota pekee hazitumiki hapa kamwe. Badala yake pakia hizi:
+• Safu kuu: picha yako ya kawaida ikiwa na nyota zake, ya kabla ya uondoaji wowote wa nyota.
+• Safu ya +isiyo na nyota: picha hiyohiyo ikiwa nyota zimeondolewa. Kama huna, iache tupu na ubofye "Tengeneza Picha Zisizo na Nyota".</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>Stars-Only Images Loaded</source>
+      <translation>Picha za Nyota Pekee Zimepakiwa</translation>
+    </message>
+    <message>
+      <source>These look like stars-only images: just the stars, with no sky or nebula behind them.</source>
+      <translation>Hizi zinaonekana kuwa picha za nyota pekee: nyota tu, bila anga wala nebula nyuma yake.</translation>
+    </message>
+    <message>
+      <source>Take Them Out</source>
+      <translation>Ziondoe</translation>
+    </message>
+    <message>
+      <source>Empties those rows so you can load the right images. Nothing runs yet.</source>
+      <translation>Huacha safu hizo tupu ili uweze kupakia picha sahihi. Hakuna kinachoendeshwa bado.</translation>
+    </message>
+    <message>
+      <source>Use Them Anyway</source>
+      <translation>Zitumie Hata Hivyo</translation>
+    </message>
+    <message>
+      <source>Only if they are not stars-only images.</source>
+      <translation>Ikiwa tu si picha za nyota pekee.</translation>
+    </message>
+    <message>
+      <source>Stars-only images taken out. Load your normal images, stars and all, in: {0}.</source>
+      <translation>Picha za nyota pekee zimeondolewa. Pakia picha zako za kawaida, zikiwa na nyota zake, katika: {0}.</translation>
+    </message>
+    <message>
+      <source>Stopping Dark Star…</source>
+      <translation>Inasimamisha Dark Star…</translation>
+    </message>
+    <message>
+      <source>Every loaded image already has a starless one.</source>
+      <translation>Kila picha iliyopakiwa tayari ina toleo lisilo na nyota.</translation>
+    </message>
+    <message>
+      <source>Load your normal star-filled images first. Dark Star makes the starless ones from them.</source>
+      <translation>Pakia kwanza picha zako za kawaida zenye nyota. Dark Star hutengeneza zisizo na nyota kutokana nazo.</translation>
+    </message>
+    <message>
+      <source>Stop Dark Star</source>
+      <translation>Simamisha Dark Star</translation>
+    </message>
+    <message>
+      <source>Dark Star ({0}) is removing the stars from {1} (image {2} of {3}): {4}%</source>
+      <translation>Dark Star ({0}) inaondoa nyota kwenye {1} (picha {2} kati ya {3}): {4}%</translation>
+    </message>
+    <message>
+      <source>{0}, stars removed by Dark Star</source>
+      <translation>{0}, nyota zimeondolewa na Dark Star</translation>
+    </message>
+    <message>
+      <source>Dark Star stopped. The starless images it had finished are loaded.</source>
+      <translation>Dark Star imesimamishwa. Picha zisizo na nyota zilizokuwa zimekamilika zimepakiwa.</translation>
+    </message>
+    <message>
+      <source>Dark Star failed: {0}</source>
+      <translation>Dark Star imeshindwa: {0}</translation>
+    </message>
+    <message>
+      <source>Dark Star Error</source>
+      <translation>Hitilafu ya Dark Star</translation>
+    </message>
+    <message>
+      <source>Dark Star failed:
+{0}</source>
+      <translation>Dark Star imeshindwa:
+{0}</translation>
+    </message>
+    <message>
+      <source>Starless images are in the +starless rows.</source>
+      <translation>Picha zisizo na nyota ziko kwenye safu za +isiyo na nyota.</translation>
+    </message>
+    <message>
+      <source>Left out, stars-only images are not used here: {0}.</source>
+      <translation>Zimeachwa nje, picha za nyota pekee hazitumiki hapa: {0}.</translation>
+    </message>
+    <message>
+      <source>As they are, those starless results would come out black or wrong. Dark Star can make matching ones from the star-filled images you loaded.</source>
+      <translation>Zikiwa kama zilivyo, matokeo hayo yasiyo na nyota yangetoka meusi au yasiyo sahihi. Dark Star inaweza kutengeneza zinazolingana kutokana na picha zenye nyota ulizopakia.</translation>
+    </message>
+    <message>
+      <source>Make New Ones with Dark Star</source>
+      <translation>Tengeneza Mpya kwa Dark Star</translation>
+    </message>
+    <message>
+      <source>Replaces those starless images here, then runs. Your open images are not changed.</source>
+      <translation>Hubadilisha picha hizo zisizo na nyota hapa, kisha huendesha. Picha zako zilizofunguliwa hazibadilishwi.</translation>
+    </message>
   </context>
   <context>
     <name>ConvoDeconvoDialog</name>
@@ -49346,6 +49496,10 @@ Tumia [ na ] kupunguza/kuongeza ukubwa wa brashi.</translation>
       <source>Insert the selected command's first example into the Script Editor at the cursor. Docs pages and commands without examples insert nothing.</source>
       <translation>Ingiza mfano wa kwanza wa amri iliyochaguliwa kwenye Kihariri cha Script mahali kiashiria kilipo. Kurasa za Docs na amri zisizo na mifano haziingizi chochote.</translation>
     </message>
+    <message>
+      <source>Docs · {0}</source>
+      <translation>Nyaraka · {0}</translation>
+    </message>
   </context>
   <context>
     <name>CommandPalette</name>
@@ -53357,6 +53511,10 @@ Inaonyesha muhtasari wa JPEG uliopachikwa wa kamera badala yake (8-bit, usio wa 
     <message>
       <source>Workspace &amp; General</source>
       <translation>Eneo la Kazi &amp; Jumla</translation>
+    </message>
+    <message>
+      <source>Scripting</source>
+      <translation>Uandishi wa Hati</translation>
     </message>
   </context>
   <context>
@@ -58909,6 +59067,18 @@ Idondoshe moja kwa moja kwenye picha kuitumia bila dirisha.</translation>
     <message>
       <source>Planetary Ephemeris and Maps</source>
       <translation>Planetary Ephemeris and Maps</translation>
+    </message>
+    <message>
+      <source>Scripting</source>
+      <translation>Uandishi wa Hati</translation>
+    </message>
+    <message>
+      <source>Script API Reference</source>
+      <translation>Marejeleo ya API ya Hati</translation>
+    </message>
+    <message>
+      <source>Script Cookbook</source>
+      <translation>Mapishi ya Hati</translation>
     </message>
   </context>
   <context>

@@ -29712,3 +29712,60 @@ _ADDITIONS_2027_01_01_CC_BLOCKS = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_CC_BLOCKS.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Continuum Subtraction makes its own starless images and refuses stars-only ones; the scripting help pages.
+_ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS = {
+    'ContinuumSubtractTab': {
+        'Load open images into the empty slots their metadata points at: the filter keyword says Ha, SII, OIII, R, G or B (a colour image goes to OSC, a dual-band one to HaO3/S2O3); the file name is read only when there is no filter keyword. Images whose stars were removed in SASpro (StarNet, Dark Star, SyQon, StarXTerminator) go into the starless rows. Only one image per slot and one image size; anything ambiguous is left for you. Stars-only images are left out.': '将打开的图像载入其元数据所指向的空槽位：滤镜关键字为 Ha、SII、OIII、R、G 或 B（彩色图像进入 OSC，双窄带图像进入 HaO3/S2O3）；仅在没有滤镜关键字时才读取文件名。在 SASpro 中去除了恒星的图像（StarNet、Dark Star、SyQon、StarXTerminator）进入无星行。每个槽位只放一幅图像，且只接受一种图像尺寸；任何有歧义的情况都留给您处理。纯星点图像会被排除。',
+        'Make Starless Images': '制作无星图像',
+        'Runs Dark Star on every loaded star-filled image that has no starless one yet, and puts the results in the +starless rows, on the same linear scale. It uses the Cosmic Clarity 5 models when they are installed, else the free AI4 ones. The images you loaded are not changed, and no new windows open.': '对每幅已加载但还没有无星版本的有星图像运行 Dark Star，并将结果以相同的线性尺度放入“+无星”行。已安装 Cosmic Clarity 5 模型时使用该模型，否则使用免费的 AI4 模型。您加载的图像不会改变，也不会打开新窗口。',
+        'This image': '此图像',
+        'Pick the right image from disk.': '从磁盘中选择正确的图像。',
+        'Pick Another Open Image': '选择另一幅打开的图像',
+        'Choose the right one from the images open in SASpro.': '从 SASpro 中打开的图像里选择正确的一幅。',
+        'Use It Anyway': '仍然使用',
+        'Only if this is not a stars-only image.': '仅当它不是纯星点图像时。',
+        'That Is a Stars-Only Image': '这是纯星点图像',
+        '{0} looks like a stars-only image: just the stars, with no sky or nebula behind them.': '{0} 看起来是纯星点图像：只有恒星，背后没有天空或星云。',
+        "Don't Load It": '不加载',
+        "Stars-only images are never used here. Load these instead:\n• Main row: your normal image with its stars in it, from before any star removal.\n• +starless row: that same image with its stars removed. If you don't have one, leave it empty and click Make Starless Images.": '此处从不使用纯星点图像。请改为加载以下图像：\n• 主行：您带有恒星的普通图像，即未做过任何去星处理的图像。\n• “+无星”行：去除恒星后的同一幅图像。如果没有，请留空并单击“制作无星图像”。',
+        '{0}: {1}': '{0}：{1}',
+        'Stars-Only Images Loaded': '已加载纯星点图像',
+        'These look like stars-only images: just the stars, with no sky or nebula behind them.': '这些看起来是纯星点图像：只有恒星，背后没有天空或星云。',
+        'Take Them Out': '将其移除',
+        'Empties those rows so you can load the right images. Nothing runs yet.': '清空这些行，以便您加载正确的图像。暂时不会运行任何处理。',
+        'Use Them Anyway': '仍然使用',
+        'Only if they are not stars-only images.': '仅当它们不是纯星点图像时。',
+        'Stars-only images taken out. Load your normal images, stars and all, in: {0}.': '已移除纯星点图像。请将您带有恒星的普通图像加载到：{0}。',
+        'Stopping Dark Star…': '正在停止 Dark Star…',
+        'Every loaded image already has a starless one.': '每幅已加载的图像都已有无星版本。',
+        'Load your normal star-filled images first. Dark Star makes the starless ones from them.': '请先加载您带有恒星的普通图像。Dark Star 会由它们制作无星图像。',
+        'Stop Dark Star': '停止 Dark Star',
+        'Dark Star ({0}) is removing the stars from {1} (image {2} of {3}): {4}%': 'Dark Star（{0}）正在去除 {1} 中的恒星（第 {2} 幅，共 {3} 幅）：{4}%',
+        '{0}, stars removed by Dark Star': '{0}，已用 Dark Star 去除恒星',
+        'Dark Star stopped. The starless images it had finished are loaded.': 'Dark Star 已停止。已完成的无星图像已加载。',
+        'Dark Star failed: {0}': 'Dark Star 失败：{0}',
+        'Dark Star Error': 'Dark Star 错误',
+        'Dark Star failed:\n{0}': 'Dark Star 失败：\n{0}',
+        'Starless images are in the +starless rows.': '无星图像已放入“+无星”行。',
+        'Left out, stars-only images are not used here: {0}.': '已排除，此处不使用纯星点图像：{0}。',
+        'As they are, those starless results would come out black or wrong. Dark Star can make matching ones from the star-filled images you loaded.': '按现状，这些无星结果会变黑或出错。Dark Star 可以由您加载的有星图像制作匹配的无星图像。',
+        'Make New Ones with Dark Star': '用 Dark Star 重新制作',
+        'Replaces those starless images here, then runs. Your open images are not changed.': '替换此处的这些无星图像，然后运行。您打开的图像不会改变。',
+    },
+    'DocsExplorer': {
+        'Scripting': '脚本编写',
+    },
+    'HelpSupport': {
+        'Scripting': '脚本编写',
+        'Script API Reference': '脚本 API 参考',
+        'Script Cookbook': '脚本示例集',
+    },
+    'CommandHelpDialog': {
+        'Docs · {0}': '文档 · {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

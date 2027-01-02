@@ -29486,3 +29486,60 @@ _ADDITIONS_2027_01_01_CC_BLOCKS = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_CC_BLOCKS.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Continuum Subtraction makes its own starless images and refuses stars-only ones; the scripting help pages.
+_ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS = {
+    'ContinuumSubtractTab': {
+        'Load open images into the empty slots their metadata points at: the filter keyword says Ha, SII, OIII, R, G or B (a colour image goes to OSC, a dual-band one to HaO3/S2O3); the file name is read only when there is no filter keyword. Images whose stars were removed in SASpro (StarNet, Dark Star, SyQon, StarXTerminator) go into the starless rows. Only one image per slot and one image size; anything ambiguous is left for you. Stars-only images are left out.': 'Загружает открытые изображения в пустые слоты, на которые указывают их метаданные: ключевое слово фильтра указывает Ha, SII, OIII, R, G или B (цветное изображение идет в OSC, двухполосное — в HaO3/S2O3); имя файла читается, только если ключевого слова фильтра нет. Изображения, с которых звезды были удалены в SASpro (StarNet, Dark Star, SyQon, StarXTerminator), идут в беззвездные строки. Только одно изображение на слот и один размер изображения; все неоднозначное остается на ваше усмотрение. Изображения только со звездами пропускаются.',
+        'Make Starless Images': 'Создать беззвездные',
+        'Runs Dark Star on every loaded star-filled image that has no starless one yet, and puts the results in the +starless rows, on the same linear scale. It uses the Cosmic Clarity 5 models when they are installed, else the free AI4 ones. The images you loaded are not changed, and no new windows open.': 'Запускает Dark Star для каждого загруженного изображения со звездами, у которого еще нет беззвездного, и помещает результаты в строки «+беззв.», в том же линейном масштабе. Используются модели Cosmic Clarity 5, если они установлены, иначе бесплатные AI4. Загруженные вами изображения не меняются, новые окна не открываются.',
+        'This image': 'Это изображение',
+        'Pick the right image from disk.': 'Выберите нужное изображение на диске.',
+        'Pick Another Open Image': 'Выбрать другое открытое изображение',
+        'Choose the right one from the images open in SASpro.': 'Выберите нужное среди изображений, открытых в SASpro.',
+        'Use It Anyway': 'Все равно использовать',
+        'Only if this is not a stars-only image.': 'Только если это не изображение только со звездами.',
+        'That Is a Stars-Only Image': 'Это изображение только со звездами',
+        '{0} looks like a stars-only image: just the stars, with no sky or nebula behind them.': '{0} похоже на изображение только со звездами: одни звезды, без неба и туманности за ними.',
+        "Don't Load It": 'Не загружать',
+        "Stars-only images are never used here. Load these instead:\n• Main row: your normal image with its stars in it, from before any star removal.\n• +starless row: that same image with its stars removed. If you don't have one, leave it empty and click Make Starless Images.": 'Изображения только со звездами здесь никогда не используются. Вместо них загрузите следующие:\n• Основная строка: ваше обычное изображение со звездами, сделанное до любого удаления звезд.\n• Строка «+беззв.»: то же изображение с удаленными звездами. Если его нет, оставьте строку пустой и нажмите «Создать беззвездные».',
+        '{0}: {1}': '{0}: {1}',
+        'Stars-Only Images Loaded': 'Загружены изображения только со звездами',
+        'These look like stars-only images: just the stars, with no sky or nebula behind them.': 'Они похожи на изображения только со звездами: одни звезды, без неба и туманности за ними.',
+        'Take Them Out': 'Убрать их',
+        'Empties those rows so you can load the right images. Nothing runs yet.': 'Очищает эти строки, чтобы вы могли загрузить нужные изображения. Пока ничего не запускается.',
+        'Use Them Anyway': 'Все равно использовать',
+        'Only if they are not stars-only images.': 'Только если это не изображения только со звездами.',
+        'Stars-only images taken out. Load your normal images, stars and all, in: {0}.': 'Изображения только со звездами убраны. Загрузите обычные изображения со звездами в: {0}.',
+        'Stopping Dark Star…': 'Остановка Dark Star…',
+        'Every loaded image already has a starless one.': 'У каждого загруженного изображения уже есть беззвездное.',
+        'Load your normal star-filled images first. Dark Star makes the starless ones from them.': 'Сначала загрузите обычные изображения со звездами. Dark Star создаст из них беззвездные.',
+        'Stop Dark Star': 'Остановить Dark Star',
+        'Dark Star ({0}) is removing the stars from {1} (image {2} of {3}): {4}%': 'Dark Star ({0}) удаляет звезды с {1} (изображение {2} из {3}): {4}%',
+        '{0}, stars removed by Dark Star': '{0}, звезды удалены Dark Star',
+        'Dark Star stopped. The starless images it had finished are loaded.': 'Dark Star остановлен. Уже готовые беззвездные изображения загружены.',
+        'Dark Star failed: {0}': 'Ошибка Dark Star: {0}',
+        'Dark Star Error': 'Ошибка Dark Star',
+        'Dark Star failed:\n{0}': 'Ошибка Dark Star:\n{0}',
+        'Starless images are in the +starless rows.': 'Беззвездные изображения находятся в строках «+беззв.».',
+        'Left out, stars-only images are not used here: {0}.': 'Пропущены, изображения только со звездами здесь не используются: {0}.',
+        'As they are, those starless results would come out black or wrong. Dark Star can make matching ones from the star-filled images you loaded.': 'В таком виде эти беззвездные результаты получатся черными или неверными. Dark Star может создать подходящие из загруженных изображений со звездами.',
+        'Make New Ones with Dark Star': 'Создать новые с помощью Dark Star',
+        'Replaces those starless images here, then runs. Your open images are not changed.': 'Заменяет здесь эти беззвездные изображения, затем запускает вычитание. Ваши открытые изображения не меняются.',
+    },
+    'DocsExplorer': {
+        'Scripting': 'Работа со скриптами',
+    },
+    'HelpSupport': {
+        'Scripting': 'Работа со скриптами',
+        'Script API Reference': 'Справочник по API скриптов',
+        'Script Cookbook': 'Рецепты скриптов',
+    },
+    'CommandHelpDialog': {
+        'Docs · {0}': 'Документация · {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

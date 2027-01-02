@@ -29775,3 +29775,60 @@ _ADDITIONS_2027_01_01_CC_BLOCKS = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_CC_BLOCKS.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Continuum Subtraction makes its own starless images and refuses stars-only ones; the scripting help pages.
+_ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS = {
+    'ContinuumSubtractTab': {
+        'Load open images into the empty slots their metadata points at: the filter keyword says Ha, SII, OIII, R, G or B (a colour image goes to OSC, a dual-band one to HaO3/S2O3); the file name is read only when there is no filter keyword. Images whose stars were removed in SASpro (StarNet, Dark Star, SyQon, StarXTerminator) go into the starless rows. Only one image per slot and one image size; anything ambiguous is left for you. Stars-only images are left out.': 'Pakia picha zilizofunguliwa kwenye nafasi tupu ambazo metadata yao inaelekeza: neno kuu la kichujio linasema Ha, SII, OIII, R, G au B (picha ya rangi huenda kwa OSC, ya bendi mbili huenda kwa HaO3/S2O3); jina la faili husomwa tu wakati hakuna neno kuu la kichujio. Picha ambazo nyota zake ziliondolewa ndani ya SASpro (StarNet, Dark Star, SyQon, StarXTerminator) huenda kwenye safu za picha zisizo na nyota. Picha moja tu kwa kila nafasi na ukubwa mmoja wa picha; chochote chenye utata kinaachwa kwako. Picha za nyota pekee huachwa nje.',
+        'Make Starless Images': 'Tengeneza Picha Zisizo na Nyota',
+        'Runs Dark Star on every loaded star-filled image that has no starless one yet, and puts the results in the +starless rows, on the same linear scale. It uses the Cosmic Clarity 5 models when they are installed, else the free AI4 ones. The images you loaded are not changed, and no new windows open.': 'Huendesha Dark Star kwenye kila picha yenye nyota iliyopakiwa ambayo bado haina toleo lisilo na nyota, na kuweka matokeo kwenye safu za +isiyo na nyota, kwa kipimo kilekile cha linear. Hutumia modeli za Cosmic Clarity 5 zikiwa zimesakinishwa, vinginevyo zile za bure za AI4. Picha ulizopakia hazibadilishwi, na hakuna madirisha mapya yanayofunguka.',
+        'This image': 'Picha hii',
+        'Pick the right image from disk.': 'Chagua picha sahihi kutoka kwenye diski.',
+        'Pick Another Open Image': 'Chagua Picha Nyingine Iliyofunguliwa',
+        'Choose the right one from the images open in SASpro.': 'Chagua iliyo sahihi kati ya picha zilizofunguliwa katika SASpro.',
+        'Use It Anyway': 'Itumie Hata Hivyo',
+        'Only if this is not a stars-only image.': 'Ikiwa tu hii si picha ya nyota pekee.',
+        'That Is a Stars-Only Image': 'Hiyo ni Picha ya Nyota Pekee',
+        '{0} looks like a stars-only image: just the stars, with no sky or nebula behind them.': '{0} inaonekana kuwa picha ya nyota pekee: nyota tu, bila anga wala nebula nyuma yake.',
+        "Don't Load It": 'Usiipakie',
+        "Stars-only images are never used here. Load these instead:\n• Main row: your normal image with its stars in it, from before any star removal.\n• +starless row: that same image with its stars removed. If you don't have one, leave it empty and click Make Starless Images.": 'Picha za nyota pekee hazitumiki hapa kamwe. Badala yake pakia hizi:\n• Safu kuu: picha yako ya kawaida ikiwa na nyota zake, ya kabla ya uondoaji wowote wa nyota.\n• Safu ya +isiyo na nyota: picha hiyohiyo ikiwa nyota zimeondolewa. Kama huna, iache tupu na ubofye "Tengeneza Picha Zisizo na Nyota".',
+        '{0}: {1}': '{0}: {1}',
+        'Stars-Only Images Loaded': 'Picha za Nyota Pekee Zimepakiwa',
+        'These look like stars-only images: just the stars, with no sky or nebula behind them.': 'Hizi zinaonekana kuwa picha za nyota pekee: nyota tu, bila anga wala nebula nyuma yake.',
+        'Take Them Out': 'Ziondoe',
+        'Empties those rows so you can load the right images. Nothing runs yet.': 'Huacha safu hizo tupu ili uweze kupakia picha sahihi. Hakuna kinachoendeshwa bado.',
+        'Use Them Anyway': 'Zitumie Hata Hivyo',
+        'Only if they are not stars-only images.': 'Ikiwa tu si picha za nyota pekee.',
+        'Stars-only images taken out. Load your normal images, stars and all, in: {0}.': 'Picha za nyota pekee zimeondolewa. Pakia picha zako za kawaida, zikiwa na nyota zake, katika: {0}.',
+        'Stopping Dark Star…': 'Inasimamisha Dark Star…',
+        'Every loaded image already has a starless one.': 'Kila picha iliyopakiwa tayari ina toleo lisilo na nyota.',
+        'Load your normal star-filled images first. Dark Star makes the starless ones from them.': 'Pakia kwanza picha zako za kawaida zenye nyota. Dark Star hutengeneza zisizo na nyota kutokana nazo.',
+        'Stop Dark Star': 'Simamisha Dark Star',
+        'Dark Star ({0}) is removing the stars from {1} (image {2} of {3}): {4}%': 'Dark Star ({0}) inaondoa nyota kwenye {1} (picha {2} kati ya {3}): {4}%',
+        '{0}, stars removed by Dark Star': '{0}, nyota zimeondolewa na Dark Star',
+        'Dark Star stopped. The starless images it had finished are loaded.': 'Dark Star imesimamishwa. Picha zisizo na nyota zilizokuwa zimekamilika zimepakiwa.',
+        'Dark Star failed: {0}': 'Dark Star imeshindwa: {0}',
+        'Dark Star Error': 'Hitilafu ya Dark Star',
+        'Dark Star failed:\n{0}': 'Dark Star imeshindwa:\n{0}',
+        'Starless images are in the +starless rows.': 'Picha zisizo na nyota ziko kwenye safu za +isiyo na nyota.',
+        'Left out, stars-only images are not used here: {0}.': 'Zimeachwa nje, picha za nyota pekee hazitumiki hapa: {0}.',
+        'As they are, those starless results would come out black or wrong. Dark Star can make matching ones from the star-filled images you loaded.': 'Zikiwa kama zilivyo, matokeo hayo yasiyo na nyota yangetoka meusi au yasiyo sahihi. Dark Star inaweza kutengeneza zinazolingana kutokana na picha zenye nyota ulizopakia.',
+        'Make New Ones with Dark Star': 'Tengeneza Mpya kwa Dark Star',
+        'Replaces those starless images here, then runs. Your open images are not changed.': 'Hubadilisha picha hizo zisizo na nyota hapa, kisha huendesha. Picha zako zilizofunguliwa hazibadilishwi.',
+    },
+    'DocsExplorer': {
+        'Scripting': 'Uandishi wa Hati',
+    },
+    'HelpSupport': {
+        'Scripting': 'Uandishi wa Hati',
+        'Script API Reference': 'Marejeleo ya API ya Hati',
+        'Script Cookbook': 'Mapishi ya Hati',
+    },
+    'CommandHelpDialog': {
+        'Docs · {0}': 'Nyaraka · {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

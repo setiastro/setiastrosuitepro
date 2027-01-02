@@ -13441,6 +13441,156 @@ O que ainda estiver brilhante depois disso é emissão de linha, não contínuo.
       <source>Mouse wheel: zoom. Drag: pan.</source>
       <translation>Roda do mouse: zoom. Arrastar: mover.</translation>
     </message>
+    <message>
+      <source>Load open images into the empty slots their metadata points at: the filter keyword says Ha, SII, OIII, R, G or B (a colour image goes to OSC, a dual-band one to HaO3/S2O3); the file name is read only when there is no filter keyword. Images whose stars were removed in SASpro (StarNet, Dark Star, SyQon, StarXTerminator) go into the starless rows. Only one image per slot and one image size; anything ambiguous is left for you. Stars-only images are left out.</source>
+      <translation>Carrega as imagens abertas nos slots vazios indicados pelos seus metadados: a palavra-chave de filtro diz Ha, SII, OIII, R, G ou B (uma imagem colorida vai para OSC, uma dual-band para HaO3/S2O3); o nome do arquivo só é lido quando não há palavra-chave de filtro. Imagens cujas estrelas foram removidas no SASpro (StarNet, Dark Star, SyQon, StarXTerminator) vão para as linhas sem estrelas. Apenas uma imagem por slot e um único tamanho de imagem; qualquer caso ambíguo fica para você decidir. Imagens só de estrelas ficam de fora.</translation>
+    </message>
+    <message>
+      <source>Make Starless Images</source>
+      <translation>Criar imagens sem estrelas</translation>
+    </message>
+    <message>
+      <source>Runs Dark Star on every loaded star-filled image that has no starless one yet, and puts the results in the +starless rows, on the same linear scale. It uses the Cosmic Clarity 5 models when they are installed, else the free AI4 ones. The images you loaded are not changed, and no new windows open.</source>
+      <translation>Executa o Dark Star em cada imagem com estrelas carregada que ainda não tem uma sem estrelas e coloca os resultados nas linhas +starless, na mesma escala linear. Usa os modelos do Cosmic Clarity 5 quando estão instalados; caso contrário, os AI4 gratuitos. As imagens que você carregou não são alteradas e nenhuma janela nova é aberta.</translation>
+    </message>
+    <message>
+      <source>This image</source>
+      <translation>Esta imagem</translation>
+    </message>
+    <message>
+      <source>Pick the right image from disk.</source>
+      <translation>Escolha a imagem certa no disco.</translation>
+    </message>
+    <message>
+      <source>Pick Another Open Image</source>
+      <translation>Escolher outra imagem aberta</translation>
+    </message>
+    <message>
+      <source>Choose the right one from the images open in SASpro.</source>
+      <translation>Escolha a certa entre as imagens abertas no SASpro.</translation>
+    </message>
+    <message>
+      <source>Use It Anyway</source>
+      <translation>Usar mesmo assim</translation>
+    </message>
+    <message>
+      <source>Only if this is not a stars-only image.</source>
+      <translation>Somente se esta não for uma imagem só de estrelas.</translation>
+    </message>
+    <message>
+      <source>That Is a Stars-Only Image</source>
+      <translation>Esta é uma imagem só de estrelas</translation>
+    </message>
+    <message>
+      <source>{0} looks like a stars-only image: just the stars, with no sky or nebula behind them.</source>
+      <translation>{0} parece uma imagem só de estrelas: apenas as estrelas, sem céu nem nebulosa atrás.</translation>
+    </message>
+    <message>
+      <source>Don't Load It</source>
+      <translation>Não carregar</translation>
+    </message>
+    <message>
+      <source>Stars-only images are never used here. Load these instead:
+• Main row: your normal image with its stars in it, from before any star removal.
+• +starless row: that same image with its stars removed. If you don't have one, leave it empty and click Make Starless Images.</source>
+      <translation>Imagens só de estrelas nunca são usadas aqui. Carregue estas no lugar:
+• Linha principal: sua imagem normal com as estrelas, de antes de qualquer remoção de estrelas.
+• Linha +starless: essa mesma imagem com as estrelas removidas. Se não tiver uma, deixe-a vazia e clique em "Criar imagens sem estrelas".</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>Stars-Only Images Loaded</source>
+      <translation>Imagens só de estrelas carregadas</translation>
+    </message>
+    <message>
+      <source>These look like stars-only images: just the stars, with no sky or nebula behind them.</source>
+      <translation>Estas parecem imagens só de estrelas: apenas as estrelas, sem céu nem nebulosa atrás.</translation>
+    </message>
+    <message>
+      <source>Take Them Out</source>
+      <translation>Retirá-las</translation>
+    </message>
+    <message>
+      <source>Empties those rows so you can load the right images. Nothing runs yet.</source>
+      <translation>Esvazia essas linhas para você carregar as imagens certas. Nada é executado ainda.</translation>
+    </message>
+    <message>
+      <source>Use Them Anyway</source>
+      <translation>Usá-las mesmo assim</translation>
+    </message>
+    <message>
+      <source>Only if they are not stars-only images.</source>
+      <translation>Somente se não forem imagens só de estrelas.</translation>
+    </message>
+    <message>
+      <source>Stars-only images taken out. Load your normal images, stars and all, in: {0}.</source>
+      <translation>Imagens só de estrelas retiradas. Carregue suas imagens normais, com as estrelas, em: {0}.</translation>
+    </message>
+    <message>
+      <source>Stopping Dark Star…</source>
+      <translation>Interrompendo o Dark Star…</translation>
+    </message>
+    <message>
+      <source>Every loaded image already has a starless one.</source>
+      <translation>Toda imagem carregada já tem uma sem estrelas.</translation>
+    </message>
+    <message>
+      <source>Load your normal star-filled images first. Dark Star makes the starless ones from them.</source>
+      <translation>Carregue primeiro suas imagens normais com estrelas. O Dark Star cria a partir delas as sem estrelas.</translation>
+    </message>
+    <message>
+      <source>Stop Dark Star</source>
+      <translation>Interromper o Dark Star</translation>
+    </message>
+    <message>
+      <source>Dark Star ({0}) is removing the stars from {1} (image {2} of {3}): {4}%</source>
+      <translation>O Dark Star ({0}) está removendo as estrelas de {1} (imagem {2} de {3}): {4}%</translation>
+    </message>
+    <message>
+      <source>{0}, stars removed by Dark Star</source>
+      <translation>{0}, estrelas removidas pelo Dark Star</translation>
+    </message>
+    <message>
+      <source>Dark Star stopped. The starless images it had finished are loaded.</source>
+      <translation>O Dark Star foi interrompido. As imagens sem estrelas já concluídas estão carregadas.</translation>
+    </message>
+    <message>
+      <source>Dark Star failed: {0}</source>
+      <translation>O Dark Star falhou: {0}</translation>
+    </message>
+    <message>
+      <source>Dark Star Error</source>
+      <translation>Erro do Dark Star</translation>
+    </message>
+    <message>
+      <source>Dark Star failed:
+{0}</source>
+      <translation>O Dark Star falhou:
+{0}</translation>
+    </message>
+    <message>
+      <source>Starless images are in the +starless rows.</source>
+      <translation>As imagens sem estrelas estão nas linhas +starless.</translation>
+    </message>
+    <message>
+      <source>Left out, stars-only images are not used here: {0}.</source>
+      <translation>Deixadas de fora, imagens só de estrelas não são usadas aqui: {0}.</translation>
+    </message>
+    <message>
+      <source>As they are, those starless results would come out black or wrong. Dark Star can make matching ones from the star-filled images you loaded.</source>
+      <translation>Do jeito que estão, esses resultados sem estrelas sairiam pretos ou errados. O Dark Star pode criar imagens correspondentes a partir das imagens com estrelas que você carregou.</translation>
+    </message>
+    <message>
+      <source>Make New Ones with Dark Star</source>
+      <translation>Criar novas com o Dark Star</translation>
+    </message>
+    <message>
+      <source>Replaces those starless images here, then runs. Your open images are not changed.</source>
+      <translation>Substitui aqui essas imagens sem estrelas e depois executa. Suas imagens abertas não são alteradas.</translation>
+    </message>
   </context>
   <context>
     <name>ConvoDeconvoDialog</name>
@@ -49183,6 +49333,10 @@ Use [ e ] para diminuir/aumentar o tamanho do pincel.</translation>
       <source>Insert the selected command's first example into the Script Editor at the cursor. Docs pages and commands without examples insert nothing.</source>
       <translation>Insere o primeiro exemplo do comando selecionado no Editor de Scripts, na posição do cursor. Páginas Docs e comandos sem exemplos não inserem nada.</translation>
     </message>
+    <message>
+      <source>Docs · {0}</source>
+      <translation>Documentação · {0}</translation>
+    </message>
   </context>
   <context>
     <name>CommandPalette</name>
@@ -53194,6 +53348,10 @@ Mostrando a visualização JPEG incorporada da câmera (8 bits, não linear). Al
     <message>
       <source>Workspace &amp; General</source>
       <translation>Área de trabalho &amp; geral</translation>
+    </message>
+    <message>
+      <source>Scripting</source>
+      <translation>Programação de Scripts</translation>
     </message>
   </context>
   <context>
@@ -58746,6 +58904,18 @@ Solte diretamente sobre uma imagem para aplicá-las sem abrir a janela.</transla
     <message>
       <source>Planetary Ephemeris and Maps</source>
       <translation>Planetary Ephemeris and Maps</translation>
+    </message>
+    <message>
+      <source>Scripting</source>
+      <translation>Programação de Scripts</translation>
+    </message>
+    <message>
+      <source>Script API Reference</source>
+      <translation>Referência da API de Scripts</translation>
+    </message>
+    <message>
+      <source>Script Cookbook</source>
+      <translation>Receitas de Scripts</translation>
     </message>
   </context>
   <context>

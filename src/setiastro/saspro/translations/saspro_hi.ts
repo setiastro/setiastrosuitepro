@@ -13609,6 +13609,156 @@ Whatever is still bright after this is line emission, not continuum.</source>
       <source>Mouse wheel: zoom. Drag: pan.</source>
       <translation>माउस व्हील: ज़ूम। खींचें: पैन।</translation>
     </message>
+    <message>
+      <source>Load open images into the empty slots their metadata points at: the filter keyword says Ha, SII, OIII, R, G or B (a colour image goes to OSC, a dual-band one to HaO3/S2O3); the file name is read only when there is no filter keyword. Images whose stars were removed in SASpro (StarNet, Dark Star, SyQon, StarXTerminator) go into the starless rows. Only one image per slot and one image size; anything ambiguous is left for you. Stars-only images are left out.</source>
+      <translation>खुली छवियों को उन खाली स्लॉट में लोड करता है जिनकी ओर उनका मेटाडेटा संकेत करता है: फ़िल्टर कीवर्ड Ha, SII, OIII, R, G या B बताता है (रंगीन छवि OSC में जाती है, डुअल-बैंड छवि HaO3/S2O3 में); फ़ाइल नाम केवल तभी पढ़ा जाता है जब कोई फ़िल्टर कीवर्ड न हो। जिन छवियों के तारे SASpro में हटाए गए थे (StarNet, Dark Star, SyQon, StarXTerminator) वे तारारहित पंक्तियों में जाती हैं। प्रति स्लॉट केवल एक छवि और एक ही छवि आकार; जो कुछ भी अस्पष्ट हो, वह आपके लिए छोड़ दिया जाता है। केवल-तारे छवियाँ छोड़ दी जाती हैं।</translation>
+    </message>
+    <message>
+      <source>Make Starless Images</source>
+      <translation>तारारहित छवियाँ बनाएँ</translation>
+    </message>
+    <message>
+      <source>Runs Dark Star on every loaded star-filled image that has no starless one yet, and puts the results in the +starless rows, on the same linear scale. It uses the Cosmic Clarity 5 models when they are installed, else the free AI4 ones. The images you loaded are not changed, and no new windows open.</source>
+      <translation>लोड की गई हर तारों वाली छवि पर, जिसकी अभी तारारहित छवि नहीं है, Dark Star चलाता है और परिणाम उसी रैखिक पैमाने पर +तारारहित पंक्तियों में रखता है। Cosmic Clarity 5 मॉडल इंस्टॉल हों तो वही, नहीं तो मुफ़्त AI4 मॉडल इस्तेमाल होते हैं। आपकी लोड की गई छवियाँ नहीं बदलतीं और कोई नई विंडो नहीं खुलती।</translation>
+    </message>
+    <message>
+      <source>This image</source>
+      <translation>यह छवि</translation>
+    </message>
+    <message>
+      <source>Pick the right image from disk.</source>
+      <translation>डिस्क से सही छवि चुनें।</translation>
+    </message>
+    <message>
+      <source>Pick Another Open Image</source>
+      <translation>कोई और खुली छवि चुनें</translation>
+    </message>
+    <message>
+      <source>Choose the right one from the images open in SASpro.</source>
+      <translation>SASpro में खुली छवियों में से सही छवि चुनें।</translation>
+    </message>
+    <message>
+      <source>Use It Anyway</source>
+      <translation>फिर भी इस्तेमाल करें</translation>
+    </message>
+    <message>
+      <source>Only if this is not a stars-only image.</source>
+      <translation>केवल तभी, जब यह केवल-तारे छवि न हो।</translation>
+    </message>
+    <message>
+      <source>That Is a Stars-Only Image</source>
+      <translation>यह केवल-तारे छवि है</translation>
+    </message>
+    <message>
+      <source>{0} looks like a stars-only image: just the stars, with no sky or nebula behind them.</source>
+      <translation>{0} केवल-तारे छवि लगती है: सिर्फ़ तारे, उनके पीछे न आकाश है न नेबुला।</translation>
+    </message>
+    <message>
+      <source>Don't Load It</source>
+      <translation>लोड न करें</translation>
+    </message>
+    <message>
+      <source>Stars-only images are never used here. Load these instead:
+• Main row: your normal image with its stars in it, from before any star removal.
+• +starless row: that same image with its stars removed. If you don't have one, leave it empty and click Make Starless Images.</source>
+      <translation>केवल-तारे छवियाँ यहाँ कभी इस्तेमाल नहीं होतीं। इनकी जगह ये लोड करें:
+• मुख्य पंक्ति: तारों सहित आपकी सामान्य छवि, तारे हटाने से पहले की।
+• +तारारहित पंक्ति: वही छवि, जिसमें से तारे हटा दिए गए हों। अगर आपके पास नहीं है, तो इसे खाली छोड़ें और "तारारहित छवियाँ बनाएँ" पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
+    </message>
+    <message>
+      <source>Stars-Only Images Loaded</source>
+      <translation>केवल-तारे छवियाँ लोड हैं</translation>
+    </message>
+    <message>
+      <source>These look like stars-only images: just the stars, with no sky or nebula behind them.</source>
+      <translation>ये केवल-तारे छवियाँ लगती हैं: सिर्फ़ तारे, उनके पीछे न आकाश है न नेबुला।</translation>
+    </message>
+    <message>
+      <source>Take Them Out</source>
+      <translation>इन्हें हटाएँ</translation>
+    </message>
+    <message>
+      <source>Empties those rows so you can load the right images. Nothing runs yet.</source>
+      <translation>उन पंक्तियों को खाली करता है ताकि आप सही छवियाँ लोड कर सकें। अभी कुछ नहीं चलता।</translation>
+    </message>
+    <message>
+      <source>Use Them Anyway</source>
+      <translation>फिर भी इस्तेमाल करें</translation>
+    </message>
+    <message>
+      <source>Only if they are not stars-only images.</source>
+      <translation>केवल तभी, जब ये केवल-तारे छवियाँ न हों।</translation>
+    </message>
+    <message>
+      <source>Stars-only images taken out. Load your normal images, stars and all, in: {0}.</source>
+      <translation>केवल-तारे छवियाँ हटा दी गईं। तारों सहित अपनी सामान्य छवियाँ इनमें लोड करें: {0}।</translation>
+    </message>
+    <message>
+      <source>Stopping Dark Star…</source>
+      <translation>Dark Star रोका जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Every loaded image already has a starless one.</source>
+      <translation>लोड की गई हर छवि की तारारहित छवि पहले से है।</translation>
+    </message>
+    <message>
+      <source>Load your normal star-filled images first. Dark Star makes the starless ones from them.</source>
+      <translation>पहले तारों वाली अपनी सामान्य छवियाँ लोड करें। Dark Star उन्हीं से तारारहित छवियाँ बनाता है।</translation>
+    </message>
+    <message>
+      <source>Stop Dark Star</source>
+      <translation>Dark Star रोकें</translation>
+    </message>
+    <message>
+      <source>Dark Star ({0}) is removing the stars from {1} (image {2} of {3}): {4}%</source>
+      <translation>Dark Star ({0}) {1} से तारे हटा रहा है (छवि {2}, कुल {3}): {4}%</translation>
+    </message>
+    <message>
+      <source>{0}, stars removed by Dark Star</source>
+      <translation>{0}, Dark Star से तारे हटाए गए</translation>
+    </message>
+    <message>
+      <source>Dark Star stopped. The starless images it had finished are loaded.</source>
+      <translation>Dark Star रोक दिया गया। जो तारारहित छवियाँ पूरी हो चुकी थीं, वे लोड हैं।</translation>
+    </message>
+    <message>
+      <source>Dark Star failed: {0}</source>
+      <translation>Dark Star विफल: {0}</translation>
+    </message>
+    <message>
+      <source>Dark Star Error</source>
+      <translation>Dark Star त्रुटि</translation>
+    </message>
+    <message>
+      <source>Dark Star failed:
+{0}</source>
+      <translation>Dark Star विफल:
+{0}</translation>
+    </message>
+    <message>
+      <source>Starless images are in the +starless rows.</source>
+      <translation>तारारहित छवियाँ +तारारहित पंक्तियों में हैं।</translation>
+    </message>
+    <message>
+      <source>Left out, stars-only images are not used here: {0}.</source>
+      <translation>छोड़ी गईं, केवल-तारे छवियाँ यहाँ इस्तेमाल नहीं होतीं: {0}।</translation>
+    </message>
+    <message>
+      <source>As they are, those starless results would come out black or wrong. Dark Star can make matching ones from the star-filled images you loaded.</source>
+      <translation>अपनी मौजूदा हालत में इनसे बने तारारहित परिणाम काले या गलत निकलेंगे। Dark Star आपकी लोड की गई तारों वाली छवियों से मेल खाने वाली छवियाँ बना सकता है।</translation>
+    </message>
+    <message>
+      <source>Make New Ones with Dark Star</source>
+      <translation>Dark Star से नई बनाएँ</translation>
+    </message>
+    <message>
+      <source>Replaces those starless images here, then runs. Your open images are not changed.</source>
+      <translation>यहाँ उन तारारहित छवियों को बदलता है, फिर चलाता है। आपकी खुली छवियाँ नहीं बदलतीं।</translation>
+    </message>
   </context>
   <context>
     <name>ConvoDeconvoDialog</name>
@@ -49042,6 +49192,10 @@ Use [ and ] to decrease/increase brush size.</source>
       <source>Insert the selected command's first example into the Script Editor at the cursor. Docs pages and commands without examples insert nothing.</source>
       <translation>चयनित कमांड का पहला उदाहरण स्क्रिप्ट संपादक में कर्सर पर सम्मिलित करें। Docs पेज और बिना उदाहरण वाली कमांड कुछ सम्मिलित नहीं करतीं।</translation>
     </message>
+    <message>
+      <source>Docs · {0}</source>
+      <translation>दस्तावेज़ · {0}</translation>
+    </message>
   </context>
   <context>
     <name>CommandPalette</name>
@@ -53053,6 +53207,10 @@ Showing the camera’s embedded JPEG preview instead (8-bit, non-linear). Some p
     <message>
       <source>Workspace &amp; General</source>
       <translation>वर्कस्पेस और सामान्य</translation>
+    </message>
+    <message>
+      <source>Scripting</source>
+      <translation>स्क्रिप्टिंग</translation>
     </message>
   </context>
   <context>
@@ -58531,6 +58689,18 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Planetary Ephemeris and Maps</source>
       <translation>Planetary Ephemeris and Maps</translation>
+    </message>
+    <message>
+      <source>Scripting</source>
+      <translation>स्क्रिप्टिंग</translation>
+    </message>
+    <message>
+      <source>Script API Reference</source>
+      <translation>स्क्रिप्ट API संदर्भ</translation>
+    </message>
+    <message>
+      <source>Script Cookbook</source>
+      <translation>स्क्रिप्ट रेसिपी संग्रह</translation>
     </message>
   </context>
   <context>

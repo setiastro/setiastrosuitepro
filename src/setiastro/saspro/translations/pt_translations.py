@@ -29705,3 +29705,60 @@ _ADDITIONS_2027_01_01_CC_BLOCKS = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_CC_BLOCKS.items():
     TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Continuum Subtraction makes its own starless images and refuses stars-only ones; the scripting help pages.
+_ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS = {
+    'ContinuumSubtractTab': {
+        'Load open images into the empty slots their metadata points at: the filter keyword says Ha, SII, OIII, R, G or B (a colour image goes to OSC, a dual-band one to HaO3/S2O3); the file name is read only when there is no filter keyword. Images whose stars were removed in SASpro (StarNet, Dark Star, SyQon, StarXTerminator) go into the starless rows. Only one image per slot and one image size; anything ambiguous is left for you. Stars-only images are left out.': 'Carrega as imagens abertas nos slots vazios indicados pelos seus metadados: a palavra-chave de filtro diz Ha, SII, OIII, R, G ou B (uma imagem colorida vai para OSC, uma dual-band para HaO3/S2O3); o nome do arquivo só é lido quando não há palavra-chave de filtro. Imagens cujas estrelas foram removidas no SASpro (StarNet, Dark Star, SyQon, StarXTerminator) vão para as linhas sem estrelas. Apenas uma imagem por slot e um único tamanho de imagem; qualquer caso ambíguo fica para você decidir. Imagens só de estrelas ficam de fora.',
+        'Make Starless Images': 'Criar imagens sem estrelas',
+        'Runs Dark Star on every loaded star-filled image that has no starless one yet, and puts the results in the +starless rows, on the same linear scale. It uses the Cosmic Clarity 5 models when they are installed, else the free AI4 ones. The images you loaded are not changed, and no new windows open.': 'Executa o Dark Star em cada imagem com estrelas carregada que ainda não tem uma sem estrelas e coloca os resultados nas linhas +starless, na mesma escala linear. Usa os modelos do Cosmic Clarity 5 quando estão instalados; caso contrário, os AI4 gratuitos. As imagens que você carregou não são alteradas e nenhuma janela nova é aberta.',
+        'This image': 'Esta imagem',
+        'Pick the right image from disk.': 'Escolha a imagem certa no disco.',
+        'Pick Another Open Image': 'Escolher outra imagem aberta',
+        'Choose the right one from the images open in SASpro.': 'Escolha a certa entre as imagens abertas no SASpro.',
+        'Use It Anyway': 'Usar mesmo assim',
+        'Only if this is not a stars-only image.': 'Somente se esta não for uma imagem só de estrelas.',
+        'That Is a Stars-Only Image': 'Esta é uma imagem só de estrelas',
+        '{0} looks like a stars-only image: just the stars, with no sky or nebula behind them.': '{0} parece uma imagem só de estrelas: apenas as estrelas, sem céu nem nebulosa atrás.',
+        "Don't Load It": 'Não carregar',
+        "Stars-only images are never used here. Load these instead:\n• Main row: your normal image with its stars in it, from before any star removal.\n• +starless row: that same image with its stars removed. If you don't have one, leave it empty and click Make Starless Images.": 'Imagens só de estrelas nunca são usadas aqui. Carregue estas no lugar:\n• Linha principal: sua imagem normal com as estrelas, de antes de qualquer remoção de estrelas.\n• Linha +starless: essa mesma imagem com as estrelas removidas. Se não tiver uma, deixe-a vazia e clique em "Criar imagens sem estrelas".',
+        '{0}: {1}': '{0}: {1}',
+        'Stars-Only Images Loaded': 'Imagens só de estrelas carregadas',
+        'These look like stars-only images: just the stars, with no sky or nebula behind them.': 'Estas parecem imagens só de estrelas: apenas as estrelas, sem céu nem nebulosa atrás.',
+        'Take Them Out': 'Retirá-las',
+        'Empties those rows so you can load the right images. Nothing runs yet.': 'Esvazia essas linhas para você carregar as imagens certas. Nada é executado ainda.',
+        'Use Them Anyway': 'Usá-las mesmo assim',
+        'Only if they are not stars-only images.': 'Somente se não forem imagens só de estrelas.',
+        'Stars-only images taken out. Load your normal images, stars and all, in: {0}.': 'Imagens só de estrelas retiradas. Carregue suas imagens normais, com as estrelas, em: {0}.',
+        'Stopping Dark Star…': 'Interrompendo o Dark Star…',
+        'Every loaded image already has a starless one.': 'Toda imagem carregada já tem uma sem estrelas.',
+        'Load your normal star-filled images first. Dark Star makes the starless ones from them.': 'Carregue primeiro suas imagens normais com estrelas. O Dark Star cria a partir delas as sem estrelas.',
+        'Stop Dark Star': 'Interromper o Dark Star',
+        'Dark Star ({0}) is removing the stars from {1} (image {2} of {3}): {4}%': 'O Dark Star ({0}) está removendo as estrelas de {1} (imagem {2} de {3}): {4}%',
+        '{0}, stars removed by Dark Star': '{0}, estrelas removidas pelo Dark Star',
+        'Dark Star stopped. The starless images it had finished are loaded.': 'O Dark Star foi interrompido. As imagens sem estrelas já concluídas estão carregadas.',
+        'Dark Star failed: {0}': 'O Dark Star falhou: {0}',
+        'Dark Star Error': 'Erro do Dark Star',
+        'Dark Star failed:\n{0}': 'O Dark Star falhou:\n{0}',
+        'Starless images are in the +starless rows.': 'As imagens sem estrelas estão nas linhas +starless.',
+        'Left out, stars-only images are not used here: {0}.': 'Deixadas de fora, imagens só de estrelas não são usadas aqui: {0}.',
+        'As they are, those starless results would come out black or wrong. Dark Star can make matching ones from the star-filled images you loaded.': 'Do jeito que estão, esses resultados sem estrelas sairiam pretos ou errados. O Dark Star pode criar imagens correspondentes a partir das imagens com estrelas que você carregou.',
+        'Make New Ones with Dark Star': 'Criar novas com o Dark Star',
+        'Replaces those starless images here, then runs. Your open images are not changed.': 'Substitui aqui essas imagens sem estrelas e depois executa. Suas imagens abertas não são alteradas.',
+    },
+    'DocsExplorer': {
+        'Scripting': 'Programação de Scripts',
+    },
+    'HelpSupport': {
+        'Scripting': 'Programação de Scripts',
+        'Script API Reference': 'Referência da API de Scripts',
+        'Script Cookbook': 'Receitas de Scripts',
+    },
+    'CommandHelpDialog': {
+        'Docs · {0}': 'Documentação · {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

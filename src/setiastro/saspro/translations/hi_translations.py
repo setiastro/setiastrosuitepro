@@ -29608,3 +29608,60 @@ _ADDITIONS_2027_01_01_CC_BLOCKS = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_CC_BLOCKS.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-01: Continuum Subtraction makes its own starless images and refuses stars-only ones; the scripting help pages.
+_ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS = {
+    'ContinuumSubtractTab': {
+        'Load open images into the empty slots their metadata points at: the filter keyword says Ha, SII, OIII, R, G or B (a colour image goes to OSC, a dual-band one to HaO3/S2O3); the file name is read only when there is no filter keyword. Images whose stars were removed in SASpro (StarNet, Dark Star, SyQon, StarXTerminator) go into the starless rows. Only one image per slot and one image size; anything ambiguous is left for you. Stars-only images are left out.': 'खुली छवियों को उन खाली स्लॉट में लोड करता है जिनकी ओर उनका मेटाडेटा संकेत करता है: फ़िल्टर कीवर्ड Ha, SII, OIII, R, G या B बताता है (रंगीन छवि OSC में जाती है, डुअल-बैंड छवि HaO3/S2O3 में); फ़ाइल नाम केवल तभी पढ़ा जाता है जब कोई फ़िल्टर कीवर्ड न हो। जिन छवियों के तारे SASpro में हटाए गए थे (StarNet, Dark Star, SyQon, StarXTerminator) वे तारारहित पंक्तियों में जाती हैं। प्रति स्लॉट केवल एक छवि और एक ही छवि आकार; जो कुछ भी अस्पष्ट हो, वह आपके लिए छोड़ दिया जाता है। केवल-तारे छवियाँ छोड़ दी जाती हैं।',
+        'Make Starless Images': 'तारारहित छवियाँ बनाएँ',
+        'Runs Dark Star on every loaded star-filled image that has no starless one yet, and puts the results in the +starless rows, on the same linear scale. It uses the Cosmic Clarity 5 models when they are installed, else the free AI4 ones. The images you loaded are not changed, and no new windows open.': 'लोड की गई हर तारों वाली छवि पर, जिसकी अभी तारारहित छवि नहीं है, Dark Star चलाता है और परिणाम उसी रैखिक पैमाने पर +तारारहित पंक्तियों में रखता है। Cosmic Clarity 5 मॉडल इंस्टॉल हों तो वही, नहीं तो मुफ़्त AI4 मॉडल इस्तेमाल होते हैं। आपकी लोड की गई छवियाँ नहीं बदलतीं और कोई नई विंडो नहीं खुलती।',
+        'This image': 'यह छवि',
+        'Pick the right image from disk.': 'डिस्क से सही छवि चुनें।',
+        'Pick Another Open Image': 'कोई और खुली छवि चुनें',
+        'Choose the right one from the images open in SASpro.': 'SASpro में खुली छवियों में से सही छवि चुनें।',
+        'Use It Anyway': 'फिर भी इस्तेमाल करें',
+        'Only if this is not a stars-only image.': 'केवल तभी, जब यह केवल-तारे छवि न हो।',
+        'That Is a Stars-Only Image': 'यह केवल-तारे छवि है',
+        '{0} looks like a stars-only image: just the stars, with no sky or nebula behind them.': '{0} केवल-तारे छवि लगती है: सिर्फ़ तारे, उनके पीछे न आकाश है न नेबुला।',
+        "Don't Load It": 'लोड न करें',
+        "Stars-only images are never used here. Load these instead:\n• Main row: your normal image with its stars in it, from before any star removal.\n• +starless row: that same image with its stars removed. If you don't have one, leave it empty and click Make Starless Images.": 'केवल-तारे छवियाँ यहाँ कभी इस्तेमाल नहीं होतीं। इनकी जगह ये लोड करें:\n• मुख्य पंक्ति: तारों सहित आपकी सामान्य छवि, तारे हटाने से पहले की।\n• +तारारहित पंक्ति: वही छवि, जिसमें से तारे हटा दिए गए हों। अगर आपके पास नहीं है, तो इसे खाली छोड़ें और "तारारहित छवियाँ बनाएँ" पर क्लिक करें।',
+        '{0}: {1}': '{0}: {1}',
+        'Stars-Only Images Loaded': 'केवल-तारे छवियाँ लोड हैं',
+        'These look like stars-only images: just the stars, with no sky or nebula behind them.': 'ये केवल-तारे छवियाँ लगती हैं: सिर्फ़ तारे, उनके पीछे न आकाश है न नेबुला।',
+        'Take Them Out': 'इन्हें हटाएँ',
+        'Empties those rows so you can load the right images. Nothing runs yet.': 'उन पंक्तियों को खाली करता है ताकि आप सही छवियाँ लोड कर सकें। अभी कुछ नहीं चलता।',
+        'Use Them Anyway': 'फिर भी इस्तेमाल करें',
+        'Only if they are not stars-only images.': 'केवल तभी, जब ये केवल-तारे छवियाँ न हों।',
+        'Stars-only images taken out. Load your normal images, stars and all, in: {0}.': 'केवल-तारे छवियाँ हटा दी गईं। तारों सहित अपनी सामान्य छवियाँ इनमें लोड करें: {0}।',
+        'Stopping Dark Star…': 'Dark Star रोका जा रहा है…',
+        'Every loaded image already has a starless one.': 'लोड की गई हर छवि की तारारहित छवि पहले से है।',
+        'Load your normal star-filled images first. Dark Star makes the starless ones from them.': 'पहले तारों वाली अपनी सामान्य छवियाँ लोड करें। Dark Star उन्हीं से तारारहित छवियाँ बनाता है।',
+        'Stop Dark Star': 'Dark Star रोकें',
+        'Dark Star ({0}) is removing the stars from {1} (image {2} of {3}): {4}%': 'Dark Star ({0}) {1} से तारे हटा रहा है (छवि {2}, कुल {3}): {4}%',
+        '{0}, stars removed by Dark Star': '{0}, Dark Star से तारे हटाए गए',
+        'Dark Star stopped. The starless images it had finished are loaded.': 'Dark Star रोक दिया गया। जो तारारहित छवियाँ पूरी हो चुकी थीं, वे लोड हैं।',
+        'Dark Star failed: {0}': 'Dark Star विफल: {0}',
+        'Dark Star Error': 'Dark Star त्रुटि',
+        'Dark Star failed:\n{0}': 'Dark Star विफल:\n{0}',
+        'Starless images are in the +starless rows.': 'तारारहित छवियाँ +तारारहित पंक्तियों में हैं।',
+        'Left out, stars-only images are not used here: {0}.': 'छोड़ी गईं, केवल-तारे छवियाँ यहाँ इस्तेमाल नहीं होतीं: {0}।',
+        'As they are, those starless results would come out black or wrong. Dark Star can make matching ones from the star-filled images you loaded.': 'अपनी मौजूदा हालत में इनसे बने तारारहित परिणाम काले या गलत निकलेंगे। Dark Star आपकी लोड की गई तारों वाली छवियों से मेल खाने वाली छवियाँ बना सकता है।',
+        'Make New Ones with Dark Star': 'Dark Star से नई बनाएँ',
+        'Replaces those starless images here, then runs. Your open images are not changed.': 'यहाँ उन तारारहित छवियों को बदलता है, फिर चलाता है। आपकी खुली छवियाँ नहीं बदलतीं।',
+    },
+    'DocsExplorer': {
+        'Scripting': 'स्क्रिप्टिंग',
+    },
+    'HelpSupport': {
+        'Scripting': 'स्क्रिप्टिंग',
+        'Script API Reference': 'स्क्रिप्ट API संदर्भ',
+        'Script Cookbook': 'स्क्रिप्ट रेसिपी संग्रह',
+    },
+    'CommandHelpDialog': {
+        'Docs · {0}': 'दस्तावेज़ · {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
