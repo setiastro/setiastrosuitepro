@@ -562,10 +562,11 @@ def index_store(entries: dict, fp, target_xbin, target_ybin, payload,
 # Bump ANALYSIS_VERSION when Blink's measurement or blink_frame_analysis
 # changes what these numbers mean; cached records of another version are
 # measured again.
-ANALYSIS_VERSION = 1
+#   2: the pedestal calibration added (SASPED) is not counted as sky.
+ANALYSIS_VERSION = 2
 
 _HDR_KEYS = ("DATE-OBS", "OBJECT", "FILTER", "EXPOSURE", "EXPTIME", "XBINNING",
-             "FOCALLEN", "XPIXSZ", "PIXSIZE", "APTDIA", "BITPIX")
+             "FOCALLEN", "XPIXSZ", "PIXSIZE", "APTDIA", "BITPIX", "SASPED")
 
 
 def _header_cards(fp) -> dict:
@@ -609,7 +610,7 @@ def analyze_preview(fp, preview, target_xbin, target_ybin):
     preview (2x2-binned, linear, NaN already filled). A plain dict for the
     measurement index, or None."""
     try:
-        from setiastro.saspro.blink_measure_worker import measure_linear_frame
+        from setiastro.saspro.blink_measure_worker import measure_linear_frame, sky_saturated
         cards = _header_cards(fp)
         a = np.asarray(preview, dtype=np.float32)
         # Full scale to 1.0, as load_image gives Blink. Integer FITS: the
@@ -632,6 +633,11 @@ def analyze_preview(fp, preview, target_xbin, target_ybin):
         rec = measure_linear_frame(a / np.float32(white), scale=scale)
         if rec is None:
             return None
+        # The automatic pedestal differs per frame and is largest under the
+        # darkest sky: counted as sky it would hide a moonlit sub.
+        ped = cards.get("SASPED")
+        if isinstance(ped, float) and ped > 0.0 and not sky_saturated(rec["sky"]):
+            rec["sky"] = max(0.0, float(rec["sky"]) - ped / 65535.0 / white)
         rec["v"] = ANALYSIS_VERSION
         rec["hdr"] = cards
         return rec

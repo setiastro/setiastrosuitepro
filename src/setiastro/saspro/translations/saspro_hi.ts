@@ -38694,6 +38694,10 @@ This does not limit how far apart or how rotated your frames may be: any offset 
 
 यह इस बात की सीमा नहीं है कि आपके फ़्रेम एक-दूसरे से कितने खिसके या घूमे हुए हो सकते हैं: रातों के बीच कोई भी विस्थापन या घुमाव ठीक है। इसे बढ़ाने से केवल खराब संरेखित फ़्रेम अंदर आते हैं। डिफ़ॉल्ट 2। तेज़ मोड में और धूमकेतु स्टैक के लिए उपयोग नहीं होता।</translation>
     </message>
+    <message>
+      <source>Star-removal tool run on each comet-aligned frame. SyQon needs the SyQon Studio app (1.2 or later), and uses the Axiom model you last picked in SyQon Tools.</source>
+      <translation>हर धूमकेतु-संरेखित फ़्रेम पर चलाया जाने वाला तारा हटाने का टूल। SyQon को SyQon Studio ऐप (1.2 या बाद का) चाहिए, और यह वही Axiom मॉडल उपयोग करता है जो आपने SyQon Tools में पिछली बार चुना था।</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -74655,6 +74659,18 @@ No: the image goes to StarNet as it is.</source>
       <source>Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.</source>
       <translation>छोटी आकाशगंगाओं को तारे समझकर हटाए जाने से बचाता है। कौन-सी वस्तुएँ आकाशगंगाएँ हैं, यह आकाशगंगा सूची HyperLEDA बताती है, इसलिए छवि का प्लेट सॉल्व होना आवश्यक है। यह सूची AI मॉडल के साथ डाउनलोड होती है। प्लेट समाधान न होने पर Dark Star इस सुरक्षा के बिना चलता है और लॉग में यह बताता है।</translation>
     </message>
+    <message>
+      <source>Choose a tool:
+• SyQon Studio (Axiom) needs the SyQon Studio app, and opens SyQon Tools on its Axiom model.
+• StarNet needs the separate StarNet program.
+• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.
+• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.</source>
+      <translation>एक टूल चुनें:
+• SyQon Studio (Axiom) को SyQon Studio ऐप चाहिए, और यह SyQon Tools को उसके Axiom मॉडल पर खोलता है।
+• StarNet को अलग StarNet प्रोग्राम चाहिए।
+• CosmicClarity Dark Star SASpro के अपने AI मॉडल का उपयोग करता है। यह Cosmic Clarity का एक मोड भी है।
+• StarXTerminator को RC-Astro का rc-astro प्रोग्राम चाहिए, और यह RC-Astro टूल्स को StarXTerminator टैब पर खोलता है।</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -74936,6 +74952,30 @@ Run the interactive SyQon tool once to install it.</source>
     <message>
       <source>Protect catalogued galaxies</source>
       <translation>सूचीबद्ध आकाशगंगाओं को सुरक्षित रखें</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>स्वचालित (Auto)</translation>
+    </message>
+    <message>
+      <source>Axiom stretch:</source>
+      <translation>Axiom स्ट्रेच:</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>कस्टम</translation>
+    </message>
+    <message>
+      <source>Identity (already stretched)</source>
+      <translation>आइडेंटिटी (पहले से स्ट्रेच्ड)</translation>
+    </message>
+    <message>
+      <source>How Axiom stretches the image for star removal. Auto: Axiom picks a stretch (for linear images). Identity: the image is already stretched.</source>
+      <translation>तारे हटाने के लिए Axiom छवि को कैसे स्ट्रेच करता है। स्वचालित (Auto): Axiom स्ट्रेच चुनता है (लीनियर छवियों के लिए)। आइडेंटिटी: छवि पहले से स्ट्रेच्ड है।</translation>
+    </message>
+    <message>
+      <source>Which Axiom model SyQon Studio runs. Axiom Mini is free with a signed-in Studio account; Axiom V4 must be part of your SyQon license.</source>
+      <translation>SyQon Studio कौन सा Axiom मॉडल चलाता है। Axiom Mini साइन-इन किए गए Studio खाते के साथ मुफ़्त है; Axiom V4 आपके SyQon लाइसेंस में शामिल होना चाहिए।</translation>
     </message>
   </context>
   <context>
@@ -91909,6 +91949,54 @@ AxiomV3 के लिए उपलब्ध नहीं (वह मॉडल �
       <source>Choose the image you saved in SyQon Studio</source>
       <translation>SyQon Studio में सहेजी गई छवि चुनें</translation>
     </message>
+    <message>
+      <source>Prism Quantum — Denoise</source>
+      <translation>Prism Quantum — डीनोइज़</translation>
+    </message>
+    <message>
+      <source>Parallax V2 Fast — Correct / Reduce / Deblur</source>
+      <translation>Parallax V2 Fast — सुधार / कमी / डीब्लर</translation>
+    </message>
+    <message>
+      <source>Parallax V2 Ultra — Correct / Reduce / Deblur</source>
+      <translation>Parallax V2 Ultra — सुधार / कमी / डीब्लर</translation>
+    </message>
+    <message>
+      <source>Parallax V2 Natural — Correct / Reduce / Deblur</source>
+      <translation>Parallax V2 Natural — सुधार / कमी / डीब्लर</translation>
+    </message>
+    <message>
+      <source>Deep Gradient Mini — Gradient removal</source>
+      <translation>Deep Gradient Mini — ग्रेडिएंट हटाना</translation>
+    </message>
+    <message>
+      <source>Deep Gradient Pro (Untested Beta) — Gradient removal</source>
+      <translation>Deep Gradient Pro (अपरीक्षित बीटा) — ग्रेडिएंट हटाना</translation>
+    </message>
+    <message>
+      <source>Parallax Planet — Planetary sharpening</source>
+      <translation>Parallax Planet — प्लैनेटरी शार्पनिंग</translation>
+    </message>
+    <message>
+      <source>Parallax Super Resolution — Deep sky</source>
+      <translation>Parallax Super Resolution — डीप स्काई</translation>
+    </message>
+    <message>
+      <source>Parallax Super Resolution — Planetary</source>
+      <translation>Parallax Super Resolution — ग्रह</translation>
+    </message>
+    <message>
+      <source>Linear RGB or mono; needs the internet</source>
+      <translation>लीनियर RGB या मोनो; इंटरनेट चाहिए</translation>
+    </message>
+    <message>
+      <source>Super resolution makes the image larger, so it can't run on a preview. Click the full image, then run it again.</source>
+      <translation>सुपर रिज़ॉल्यूशन छवि को बड़ा करता है, इसलिए यह प्रीव्यू पर नहीं चल सकता। पूरी छवि पर क्लिक करें, फिर इसे दोबारा चलाएँ।</translation>
+    </message>
+    <message>
+      <source>SyQon Studio {0} does not have this model. Update SyQon Studio, then run it again.</source>
+      <translation>SyQon Studio {0} में यह मॉडल नहीं है। SyQon Studio को अपडेट करें, फिर दोबारा चलाएँ।</translation>
+    </message>
   </context>
   <context>
     <name>SyQonTools</name>
@@ -92042,6 +92130,36 @@ AxiomV3 के लिए उपलब्ध नहीं (वह मॉडल �
     <message>
       <source>Runs the selected tool on the active image. The result replaces the image; Ctrl+Z undoes it.</source>
       <translation>सक्रिय छवि पर चयनित टूल चलाता है। परिणाम छवि की जगह ले लेता है; Ctrl+Z इसे पूर्ववत करता है।</translation>
+    </message>
+    <message>
+      <source>Standalone models (discontinued)</source>
+      <translation>स्टैंडअलोन मॉडल (बंद)</translation>
+    </message>
+    <message>
+      <source>SyQon Studio runs every SyQon model; the Studio app must be installed. SyQon has discontinued the separate Starless, Prism and Parallax model files.</source>
+      <translation>SyQon Studio सभी SyQon मॉडल चलाता है; Studio ऐप इंस्टॉल होना चाहिए। SyQon ने अलग Starless, Prism और Parallax मॉडल फ़ाइलें बंद कर दी हैं।</translation>
+    </message>
+    <message>
+      <source>SyQon has discontinued its standalone models</source>
+      <translation>SyQon ने अपने स्टैंडअलोन मॉडल बंद कर दिए हैं</translation>
+    </message>
+    <message>
+      <source>The Starless, Prism and Parallax model files, and the separate Starless program, are no longer supported by SyQon. Every SyQon model now runs in SyQon Studio.</source>
+      <translation>SyQon अब Starless, Prism और Parallax मॉडल फ़ाइलों और अलग Starless प्रोग्राम का समर्थन नहीं करता। अब हर SyQon मॉडल SyQon Studio में चलता है।</translation>
+    </message>
+    <message>
+      <source>Shortcuts, workflows and scripts you saved with the old models now run the matching Studio model. You don't have to change them.</source>
+      <translation>पुराने मॉडल के साथ सहेजे गए आपके शॉर्टकट, वर्कफ़्लो और स्क्रिप्ट अब मेल खाने वाला Studio मॉडल चलाते हैं। आपको उन्हें बदलने की ज़रूरत नहीं है।</translation>
+    </message>
+    <message>
+      <source>SASpro no longer uses the model files in these folders, so you can delete them:
+{0}</source>
+      <translation>SASpro अब इन फ़ोल्डरों की मॉडल फ़ाइलों का उपयोग नहीं करता, इसलिए आप इन्हें हटा सकते हैं:
+{0}</translation>
+    </message>
+    <message>
+      <source>Use SyQon Studio</source>
+      <translation>SyQon Studio का उपयोग करें</translation>
     </message>
   </context>
   <context>
@@ -101819,6 +101937,42 @@ Cancel it and close? (May take a moment to finish the current tile.)</source>
       <source>Complete. The active mask was not applied: SyQon Studio returned a different image size.</source>
       <translation>पूर्ण। सक्रिय मास्क लागू नहीं किया गया: SyQon Studio ने अलग आकार की छवि लौटाई।</translation>
     </message>
+    <message>
+      <source>Amount:</source>
+      <translation>मात्रा:</translation>
+    </message>
+    <message>
+      <source>Enlarge:</source>
+      <translation>बड़ा करें:</translation>
+    </message>
+    <message>
+      <source>How many times wider and taller the result is. 2x has 4 times as many pixels, 5x has 25 times, and the memory it takes grows with them.</source>
+      <translation>परिणाम कितने गुना चौड़ा और ऊँचा होगा। 2x में 4 गुना पिक्सेल होते हैं, 5x में 25 गुना, और लगने वाली मेमोरी भी उसी के साथ बढ़ती है।</translation>
+    </message>
+    <message>
+      <source>How strongly detail is brought out, from 1 % to 100 %. Typical 50 %.</source>
+      <translation>डिटेल को कितनी मज़बूती से उभारा जाए, 1 % से 100 % तक। सामान्यतः 50 %।</translation>
+    </message>
+    <message>
+      <source>Planet Ultra (slower)</source>
+      <translation>Planet Ultra (धीमा)</translation>
+    </message>
+    <message>
+      <source>Runs Studio's Planet Ultra model instead of the standard one. It takes much longer.</source>
+      <translation>मानक मॉडल के बजाय Studio का Planet Ultra मॉडल चलाता है। इसमें काफ़ी अधिक समय लगता है।</translation>
+    </message>
+    <message>
+      <source>Which Parallax model set to use: Classic (natural look) or Aesthetics (more defined). Only the Parallax model has both, so this is off for the others.</source>
+      <translation>कौन सा Parallax मॉडल सेट उपयोग करना है: क्लासिक (प्राकृतिक रूप) या सौंदर्य (अधिक परिभाषित)। केवल Parallax मॉडल में दोनों हैं, इसलिए बाकी मॉडलों के लिए यह बंद है।</translation>
+    </message>
+    <message>
+      <source>For stacked planetary images.</source>
+      <translation>स्टैक की गई ग्रहों की छवियों के लिए।</translation>
+    </message>
+    <message>
+      <source>The larger image replaces this one (Ctrl+Z undoes it), and its plate solution is updated. An active mask is not used.</source>
+      <translation>बड़ी छवि इस छवि की जगह ले लेती है (Ctrl+Z से वापस करें), और इसका प्लेट सॉल्यूशन अपडेट हो जाता है। सक्रिय मास्क का उपयोग नहीं होता।</translation>
+    </message>
   </context>
   <context>
     <name>_SyQonToolsPresetDialog</name>
@@ -102171,6 +102325,38 @@ Defined — aesthetics models.</source>
 Linked stretch uses one combined stretch for all channels, preserving star colors.</source>
       <translation>अनलिंक्ड स्ट्रेच प्रति-चैनल स्वतंत्र ब्लैकपॉइंट लागू करता है जो तारों के रंग बदल सकता है।
 लिंक्ड स्ट्रेच सभी चैनलों के लिए एक संयुक्त स्ट्रेच उपयोग करता है, जिससे तारों के रंग सुरक्षित रहते हैं।</translation>
+    </message>
+    <message>
+      <source>Amount:</source>
+      <translation>मात्रा:</translation>
+    </message>
+    <message>
+      <source>Enlarge:</source>
+      <translation>बड़ा करें:</translation>
+    </message>
+    <message>
+      <source>How many times wider and taller the result is. 2x has 4 times as many pixels, 5x has 25 times, and the memory it takes grows with them.</source>
+      <translation>परिणाम कितने गुना चौड़ा और ऊँचा होगा। 2x में 4 गुना पिक्सेल होते हैं, 5x में 25 गुना, और लगने वाली मेमोरी भी उसी के साथ बढ़ती है।</translation>
+    </message>
+    <message>
+      <source>How strongly detail is brought out, from 1 % to 100 %. Typical 50 %.</source>
+      <translation>डिटेल को कितनी मज़बूती से उभारा जाए, 1 % से 100 % तक। सामान्यतः 50 %।</translation>
+    </message>
+    <message>
+      <source>Planet Ultra (slower)</source>
+      <translation>Planet Ultra (धीमा)</translation>
+    </message>
+    <message>
+      <source>Runs Studio's Planet Ultra model instead of the standard one. It takes much longer.</source>
+      <translation>मानक मॉडल के बजाय Studio का Planet Ultra मॉडल चलाता है। इसमें काफ़ी अधिक समय लगता है।</translation>
+    </message>
+    <message>
+      <source>Which Parallax model set to use: Classic (natural look) or Aesthetics (more defined). Only the Parallax model has both, so this is off for the others.</source>
+      <translation>कौन सा Parallax मॉडल सेट उपयोग करना है: क्लासिक (प्राकृतिक रूप) या सौंदर्य (अधिक परिभाषित)। केवल Parallax मॉडल में दोनों हैं, इसलिए बाकी मॉडलों के लिए यह बंद है।</translation>
+    </message>
+    <message>
+      <source>Which SyQon model runs: Prism denoises, Parallax corrects stars, reduces them and deblurs (Planet sharpens planets, Super Resolution enlarges the image), Axiom removes stars, Deep Gradient removes gradients.</source>
+      <translation>कौन सा SyQon मॉडल चलता है: Prism डीनोइज़ करता है, Parallax तारों को सुधारता, छोटा करता और डीब्लर करता है (Planet ग्रहों को शार्प करता है, Super Resolution छवि को बड़ा करता है), Axiom तारे हटाता है, Deep Gradient ग्रेडिएंट हटाता है।</translation>
     </message>
   </context>
   <context>

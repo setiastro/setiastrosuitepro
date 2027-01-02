@@ -2,10 +2,11 @@
 """
 SyQon Studio integration for SASpro.
 
-This is the consolidated "Studio" path for the SyQon Tools hub. Instead of the
-legacy per-tool integrated PyTorch engines (Prism / Parallax / Axiom / Starless),
-this drives SyQon's single all-inclusive local **neural CLI** that ships inside
-SyQon Studio (see https://syqon.eu/develop).
+This is how SASpro runs every SyQon model. It drives SyQon's single
+all-inclusive local **neural CLI** that ships inside SyQon Studio (see
+https://syqon.eu/develop). The standalone models SASpro used to run itself
+(Nadir / Axiom, Prism, Parallax) and the standalone Starless program are
+discontinued; syqon_presets.studio_preset() maps their old presets to this.
 
 The CLI runs every SyQon neural process behind one stable, versioned contract:
 
@@ -53,10 +54,8 @@ Design notes / invariants (per the published developer contract):
     and the saved file is picked up from the run's folder (_run_in_app).
 
   * SASpro documents are in-memory float arrays, so we round-trip through a
-    32-bit-float temp file (the same idiom the legacy standalone Starless path
-    uses) and let the CLI own all preprocessing / tiling / reconstruction. No
-    SASpro-side MTF stretch is applied on this path — that is the whole point
-    of the consolidation.
+    32-bit-float temp file and let the CLI own all preprocessing / tiling /
+    reconstruction. No SASpro-side stretch is applied.
 
 This module is intentionally standalone. `syqon_tools.py` imports the page
 lazily so there is no import cycle (this module imports a couple of shared
@@ -89,9 +88,9 @@ from setiastro.saspro.legacy.image_manager import save_image, load_image
 
 # Shared helpers from the hub. syqon_tools imports THIS module lazily, so this
 # top-level import does not create a cycle.
-from setiastro.saspro.syqon_tools import (
-    _WorkerCloseGuardMixin, _start_syqon_thread,
-)
+from setiastro.saspro.syqon_tools import _WorkerCloseGuardMixin
+from setiastro.saspro.syqon_presets import AXIOM_FREE, SR_SCALES, STUDIO_DEFAULTS, sr_scale
+from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 from setiastro.saspro.widgets.image_utils import extract_mask_resized, nearest_resize_2d
 
 # Stars-only / gradient side-products are pushed into a new view.
@@ -128,13 +127,21 @@ STUDIO_MODELS: list[tuple[str, str, str, str, str]] = [
     ("prism-advanced",  QT_TRANSLATE_NOOP("SyQonStudio", "Prism Deep Advanced — Denoise"),   "Licensed", "prism",         QT_TRANSLATE_NOOP("SyQonStudio", "Linear RGB or mono")),
     ("prism-ultra",     QT_TRANSLATE_NOOP("SyQonStudio", "Prism Deep Ultra — Denoise"),      "Licensed", "prism",         QT_TRANSLATE_NOOP("SyQonStudio", "Linear or non-linear")),
     ("prism-max",       QT_TRANSLATE_NOOP("SyQonStudio", "Prism Deep Max — Denoise"),        "Licensed", "prism",         QT_TRANSLATE_NOOP("SyQonStudio", "Linear or non-linear")),
+    ("prism-quantum",   QT_TRANSLATE_NOOP("SyQonStudio", "Prism Quantum — Denoise"),         "Licensed", "prism",         QT_TRANSLATE_NOOP("SyQonStudio", "Linear or non-linear")),
     ("prism-legacy-v1", QT_TRANSLATE_NOOP("SyQonStudio", "Prism Legacy V1 — Denoise"),       "Licensed", "prism",         QT_TRANSLATE_NOOP("SyQonStudio", "Legacy display-domain input")),
     ("prism-legacy-v2", QT_TRANSLATE_NOOP("SyQonStudio", "Prism Legacy V2 — Denoise"),       "Licensed", "prism",         QT_TRANSLATE_NOOP("SyQonStudio", "Robust linear input")),
     ("parallax-nano",   QT_TRANSLATE_NOOP("SyQonStudio", "Parallax Nano — Correct / Reduce / Deblur"), "Free", "parallax", QT_TRANSLATE_NOOP("SyQonStudio", "Linear or non-linear")),
     ("parallax",        QT_TRANSLATE_NOOP("SyQonStudio", "Parallax — Correct / Reduce / Deblur"), "Licensed", "parallax",  QT_TRANSLATE_NOOP("SyQonStudio", "Linear or non-linear")),
+    ("parallax-v2",     QT_TRANSLATE_NOOP("SyQonStudio", "Parallax V2 Fast — Correct / Reduce / Deblur"), "Licensed", "parallax", QT_TRANSLATE_NOOP("SyQonStudio", "Linear or non-linear")),
+    ("parallax-ultra",  QT_TRANSLATE_NOOP("SyQonStudio", "Parallax V2 Ultra — Correct / Reduce / Deblur"), "Licensed", "parallax", QT_TRANSLATE_NOOP("SyQonStudio", "Linear or non-linear")),
+    ("parallax-natural", QT_TRANSLATE_NOOP("SyQonStudio", "Parallax V2 Natural — Correct / Reduce / Deblur"), "Licensed", "parallax", QT_TRANSLATE_NOOP("SyQonStudio", "Linear or non-linear")),
+    ("parallax-planet", QT_TRANSLATE_NOOP("SyQonStudio", "Parallax Planet — Planetary sharpening"), "Licensed", "planet", QT_TRANSLATE_NOOP("SyQonStudio", "Linear or non-linear")),
+    ("parallax-sr",     QT_TRANSLATE_NOOP("SyQonStudio", "Parallax Super Resolution — Deep sky"), "Licensed", "superres", QT_TRANSLATE_NOOP("SyQonStudio", "Linear or non-linear")),
+    ("parallax-sr-planet", QT_TRANSLATE_NOOP("SyQonStudio", "Parallax Super Resolution — Planetary"), "Licensed", "superres", QT_TRANSLATE_NOOP("SyQonStudio", "Linear or non-linear")),
     ("axiom-mini",      QT_TRANSLATE_NOOP("SyQonStudio", "Axiom Mini — Starless"),           "Free",     "axiom",         QT_TRANSLATE_NOOP("SyQonStudio", "Linear (Axiom stretch) or non-linear")),
     ("axiom",           QT_TRANSLATE_NOOP("SyQonStudio", "Axiom V4 — Starless"),             "Licensed", "axiom",         QT_TRANSLATE_NOOP("SyQonStudio", "Linear (Axiom stretch) or non-linear")),
-    ("deep-gradient",   QT_TRANSLATE_NOOP("SyQonStudio", "Deep Gradient (Untested Beta) — Gradient removal"), "Included", "deep-gradient", QT_TRANSLATE_NOOP("SyQonStudio", "Linear RGB or mono")),
+    ("deep-gradient-mini", QT_TRANSLATE_NOOP("SyQonStudio", "Deep Gradient Mini — Gradient removal"), "Free", "deep-gradient", QT_TRANSLATE_NOOP("SyQonStudio", "Linear RGB or mono")),
+    ("deep-gradient",   QT_TRANSLATE_NOOP("SyQonStudio", "Deep Gradient Pro (Untested Beta) — Gradient removal"), "Licensed", "deep-gradient", QT_TRANSLATE_NOOP("SyQonStudio", "Linear RGB or mono; needs the internet")),
 ]
 
 _MODEL_INDEX = {m[0]: m for m in STUDIO_MODELS}
@@ -145,7 +152,83 @@ def studio_family_for(model_id: str) -> str:
     return m[3] if m else "prism"
 
 
+# The step an applied result gets in the image's history, by model family.
+STUDIO_STEPS = {
+    "prism": "Denoise (SyQon Studio)",
+    "parallax": "Sharpen (SyQon Studio)",
+    "planet": "Planetary Sharpen (SyQon Studio)",
+    "superres": "Super Resolution (SyQon Studio)",
+    "axiom": "Stars Removed (SyQon Studio)",
+    "deep-gradient": "Gradient Removed (SyQon Studio)",
+    "gui": "SyQon Studio Edit",
+}
+
+
+def studio_preview_refusal(doc, model_id: str) -> str:
+    """Why this model can't run on this image, or "". A preview stands for part
+    of an image, so a result of another size has nowhere to go."""
+    if studio_family_for(model_id) == "superres" and getattr(doc, "_roi_info", None):
+        return _tr("Super resolution makes the image larger, so it can't run on a preview. "
+                   "Click the full image, then run it again.")
+    return ""
+
+
+def studio_size_metadata(doc, in_shape, out_shape, step_name: str) -> dict:
+    """The document's metadata carried over to a super resolution result: plate
+    solution, Lunar Solver placement, pixel size and scale cards. {} when the
+    size did not change (or not by a whole factor)."""
+    try:
+        (ih, iw), (oh, ow) = in_shape[:2], out_shape[:2]
+        if (ih, iw) == (oh, ow) or np.asarray(doc.image).shape[:2] != (ih, iw):
+            return {}
+        s = ow // iw
+        if (oh, ow) != (ih * s, iw * s):
+            return {}
+        # Studio puts pixel centres where cv2.resize does (measured on 1.2.4).
+        off = (s - 1.0) / 2.0
+        M = np.array([[s, 0.0, off], [0.0, s, off], [0.0, 0.0, 1.0]])
+        from setiastro.saspro.wcs_update import metadata_after_geometry
+        meta = metadata_after_geometry(dict(getattr(doc, "metadata", None) or {}),
+                                       M, in_shape, out_shape, step_name=step_name)
+        for k in ("command_id", "cid", "preset", "preset_dict"):
+            meta.pop(k, None)
+        return meta
+    except Exception as e:
+        print(f"[SyQon Studio] header update after super resolution failed: {e}")
+        return {}
+
+
+def fill_sr_scales(combo: QComboBox, model_id: str, scale) -> None:
+    """The enlargements `model_id` offers, with the nearest to `scale` picked."""
+    combo.blockSignals(True)
+    combo.clear()
+    for s in SR_SCALES.get(str(model_id), SR_SCALES["parallax-sr"]):
+        combo.addItem(f"{s}x", userData=s)
+    combo.setCurrentIndex(combo.findData(sr_scale(model_id, scale)))
+    combo.blockSignals(False)
+
+
 _STUDIO_BUY_URL = "https://syqon.eu/syqonstudio"
+
+
+def studio_axiom_model(settings: QSettings | None = None) -> str:
+    """The Axiom model star removal starts with: the one picked last in SyQon
+    Tools, else the free one (an account always has it)."""
+    s = settings if settings is not None else QSettings()
+    for key in ("syqon/studio/axiom_model", "syqon/studio/model"):
+        mid = str(s.value(key, "", type=str) or "")
+        if mid in _MODEL_INDEX and studio_family_for(mid) == "axiom":
+            return mid
+    return AXIOM_FREE
+
+
+def saved_studio_preset(settings: QSettings | None = None) -> dict:
+    """SyQon Tools' own settings, as saved by its last run: what a shortcut with
+    no settings of its own runs."""
+    s = settings if settings is not None else QSettings()
+    return {"family": "studio",
+            **{k: s.value("syqon/studio/" + k[len("studio_"):], d, type=type(d))
+               for k, d in STUDIO_DEFAULTS.items()}}
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -365,6 +448,11 @@ def build_studio_argv(
     stars_output: str | None = None,
     # deep gradient
     gradient_output: str | None = None,
+    # planetary sharpening
+    planet_amount: int = 50,
+    planet_ultra: bool = False,
+    # super resolution
+    scale: int = 2,
     precision: str = "f32",
     overwrite: bool = True,
 ) -> list[str]:
@@ -411,8 +499,8 @@ def build_studio_argv(
         argv += ["--application", f"{float(application):.4f}"]
 
     if family == "parallax":
-        # Parallax Nano has no family selector; only the full model takes one.
-        if model_id != "parallax-nano":
+        # Nano and the V2 models have one set each and refuse --family.
+        if model_id == "parallax":
             argv += ["--family", str(parallax_family)]
         argv += ["--correction", "true" if parallax_correction else "false"]
         argv += ["--reduction", "true" if parallax_reduction else "false"]
@@ -437,6 +525,14 @@ def build_studio_argv(
     elif family == "deep-gradient":
         if gradient_output:
             argv += ["--gradient-output", str(gradient_output)]
+
+    elif family == "planet":
+        argv += ["--planet-amount", str(min(100, max(1, int(planet_amount))))]  # 0 is refused
+        if planet_ultra:
+            argv += ["--planet-ultra"]
+
+    elif family == "superres":
+        argv += ["--scale", str(sr_scale(model_id, scale))]
 
     if overwrite:
         argv += ["--overwrite"]
@@ -1100,6 +1196,9 @@ class _SyQonStudioCLIThread(QThread):
                 if rc != 0:
                     msg = (_tr(_EXIT_MESSAGES[rc]) if rc in _EXIT_MESSAGES
                            else _tr("SyQon CLI exited with code {0}.").format(rc))
+                    if any("unknown model" in ln.lower() for ln in stderr_lines):
+                        msg = _tr("SyQon Studio {0} does not have this model. Update SyQon Studio, "
+                                  "then run it again.").format(probe["version"])
                     tail = "\n".join(stderr_lines[-6:]).strip()
                     if tail:
                         msg = f"{msg}\n\n{tail}"
@@ -1169,6 +1268,44 @@ class _SyQonStudioCLIThread(QThread):
             _stop_cli_process(self._p)
             if self._run_dir:
                 shutil.rmtree(self._run_dir, ignore_errors=True)
+
+
+def studio_cli_for_arrays(settings: QSettings | None = None) -> str:
+    """syqon-cli for studio_starless_from_array, or a RuntimeError saying what
+    is missing. Studio before 1.2 cannot run without its window."""
+    exe = find_studio_cli(settings if settings is not None else QSettings())
+    if not exe:
+        raise RuntimeError("SyQon Studio was not found. Install it, sign in, and set it up once "
+                           "in Smart Tools > SyQon Tools.")
+    if not probe_studio(exe)["cli"]:
+        raise RuntimeError(f"SyQon Studio {probe_studio(exe)['version']} cannot run on its own; "
+                           "this needs Studio 1.2 or later.")
+    return exe
+
+
+def studio_starless_from_array(img: np.ndarray, settings: QSettings | None = None) -> np.ndarray:
+    """
+    One linear frame with its stars removed by Axiom, same shape as given, for
+    callers that have an array and no window (the comet stacker). Blocks: call
+    it from a worker thread. Raises RuntimeError with Studio's own reason.
+    """
+    s = settings if settings is not None else QSettings()
+    job = _SyQonStudioCLIThread(
+        input_image=img, exe=studio_cli_for_arrays(s), model_id=studio_axiom_model(s),
+        argv_opts=dict(domain="linear", axiom_stretch="auto"),
+        want_secondary=False, secondary_flag=None)
+    got = {}
+    job.result.connect(lambda starless, _sec, _info, err: got.update(img=starless, err=err))
+    job.run()                       # on this thread, not as a QThread of its own
+    if got.get("img") is None:
+        raise RuntimeError(got.get("err") or "SyQon Studio returned no image.")
+    out = np.asarray(got["img"], dtype=np.float32)
+    src = np.asarray(img)
+    if out.ndim == 2 and src.ndim == 3:
+        out = np.repeat(out[..., None], src.shape[2], axis=2)
+    if out.shape != src.shape:
+        raise RuntimeError(f"SyQon Studio returned a different image size: {out.shape}, not {src.shape}.")
+    return out
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1367,7 +1504,10 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         self.opt_stack.addWidget(self._build_axiom_page())
         self.opt_stack.addWidget(self._build_gradient_page())
         self.opt_stack.addWidget(self._build_gui_page())
-        self._family_page = {"prism": 0, "parallax": 1, "axiom": 2, "deep-gradient": 3, "gui": 4}
+        self.opt_stack.addWidget(self._build_planet_page())
+        self.opt_stack.addWidget(self._build_superres_page())
+        self._family_page = {"prism": 0, "parallax": 1, "axiom": 2, "deep-gradient": 3, "gui": 4,
+                             "planet": 5, "superres": 6}
         lay.addWidget(self.opt_stack)
 
         #sasprogress + cancel
@@ -1454,7 +1594,7 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         form.addRow(self.tr("Family:"), self.cmb_px_family)
         _set_tip(self.tr(
             "Which Parallax model set to use: Classic (natural look) or Aesthetics (more "
-            "defined). Parallax Nano has a single set, so this is off for it."),
+            "defined). Only the Parallax model has both, so this is off for the others."),
             self.cmb_px_family, form.labelForField(self.cmb_px_family))
 
         self.chk_px_correct = QCheckBox(self.tr("Stellar correction / defect repair"), self)
@@ -1569,6 +1709,47 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
             "Also opens the removed gradient as a new image, so you can check what was taken out."))
         form.addRow("", self.chk_dg_gradient)
         note = QLabel(self.tr("Fixed internal contract (tile/overlap managed by the CLI) · linear input."), self)
+        note.setWordWrap(True); note.setStyleSheet("color:#8e8e93; font-size:11px;")
+        form.addRow("", note)
+        return w
+
+    def _build_planet_page(self) -> QWidget:
+        w = QWidget(self)
+        form = QFormLayout(w)
+        self.spin_pl_amount = QSpinBox(self); self.spin_pl_amount.setRange(1, 100)
+        self.spin_pl_amount.setSuffix(" %")
+        self.spin_pl_amount.setValue(int(self.settings.value("syqon/studio/pl_amount", 50)))
+        form.addRow(self.tr("Amount:"), self.spin_pl_amount)
+        _set_tip(self.tr(
+            "How strongly detail is brought out, from 1 % to 100 %. Typical 50 %."),
+            self.spin_pl_amount, form.labelForField(self.spin_pl_amount))
+        self.chk_pl_ultra = QCheckBox(self.tr("Planet Ultra (slower)"), self)
+        self.chk_pl_ultra.setChecked(bool(self.settings.value("syqon/studio/pl_ultra", False, type=bool)))
+        self.chk_pl_ultra.setToolTip(self.tr(
+            "Runs Studio's Planet Ultra model instead of the standard one. It takes much longer."))
+        form.addRow("", self.chk_pl_ultra)
+        note = QLabel(self.tr("For stacked planetary images."), self)
+        note.setWordWrap(True); note.setStyleSheet("color:#8e8e93; font-size:11px;")
+        form.addRow("", note)
+        return w
+
+    def _build_superres_page(self) -> QWidget:
+        w = QWidget(self)
+        form = QFormLayout(w)
+        self._sr_want = int(self.settings.value("syqon/studio/sr_scale", 2))
+        self.cmb_sr_scale = QComboBox(self)
+        fill_sr_scales(self.cmb_sr_scale, "parallax-sr", self._sr_want)
+        # only the user's own pick is remembered, not one a model change forced
+        self.cmb_sr_scale.activated.connect(
+            lambda *_: setattr(self, "_sr_want", int(self.cmb_sr_scale.currentData())))
+        form.addRow(self.tr("Enlarge:"), self.cmb_sr_scale)
+        _set_tip(self.tr(
+            "How many times wider and taller the result is. 2x has 4 times as many pixels, 5x "
+            "has 25 times, and the memory it takes grows with them."),
+            self.cmb_sr_scale, form.labelForField(self.cmb_sr_scale))
+        note = QLabel(self.tr(
+            "The larger image replaces this one (Ctrl+Z undoes it), and its plate solution is "
+            "updated. An active mask is not used."), self)
         note.setWordWrap(True); note.setStyleSheet("color:#8e8e93; font-size:11px;")
         form.addRow("", note)
         return w
@@ -1689,6 +1870,8 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         m = _MODEL_INDEX.get(mid)
         fam = studio_family_for(mid)
         self.settings.setValue("syqon/studio/model", mid)
+        if fam == "axiom":
+            self.settings.setValue("syqon/studio/axiom_model", mid)
 
         if m:
             access = m[2]; note = QCoreApplication.translate("SyQonStudio", m[4])
@@ -1716,7 +1899,9 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         self.spin_tile.setEnabled(uses_tiles and not is_gui)
         self.spin_overlap.setEnabled(uses_tiles and not is_gui)
         self.cmb_domain.setEnabled(not is_gui)
-        self.cmb_px_family.setEnabled(mid != "parallax-nano")
+        self.cmb_px_family.setEnabled(mid == "parallax")
+        if fam == "superres":
+            fill_sr_scales(self.cmb_sr_scale, mid, self._sr_want)
 
     # ---- preset ------------------------------------------------------------
     def get_preset(self) -> dict:
@@ -1739,6 +1924,9 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
             "studio_ax_white": float(self.spin_ax_white.value()),
             "studio_ax_make_stars": bool(self.chk_ax_stars.isChecked()),
             "studio_dg_make_gradient": bool(self.chk_dg_gradient.isChecked()),
+            "studio_pl_amount": int(self.spin_pl_amount.value()),
+            "studio_pl_ultra": bool(self.chk_pl_ultra.isChecked()),
+            "studio_sr_scale": int(self.cmb_sr_scale.currentData() or 2),
         }
 
     def seed_from_preset(self, preset: dict | None):
@@ -1792,7 +1980,20 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
             self.chk_ax_stars.setChecked(bool(p["studio_ax_make_stars"]))
         if "studio_dg_make_gradient" in p:
             self.chk_dg_gradient.setChecked(bool(p["studio_dg_make_gradient"]))
+        _seti(self.spin_pl_amount, "studio_pl_amount", 1, 100)
+        if "studio_pl_ultra" in p:
+            self.chk_pl_ultra.setChecked(bool(p["studio_pl_ultra"]))
+        if "studio_sr_scale" in p:
+            self._sr_want = sr_scale("parallax-sr", p["studio_sr_scale"])
+            fill_sr_scales(self.cmb_sr_scale, self.current_model(), self._sr_want)
         self._on_model_changed()
+
+    def _reset_to_factory(self):
+        # Where syqon-cli is stays as set.
+        if thread_running(self.proc_thr):
+            return
+        self.seed_from_preset(STUDIO_DEFAULTS)
+        self._persist()         # otherwise saved only on Process
 
     # ---- run ---------------------------------------------------------------
     def _persist(self):
@@ -1814,6 +2015,9 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         s.setValue("syqon/studio/ax_white", float(self.spin_ax_white.value()))
         s.setValue("syqon/studio/ax_make_stars", bool(self.chk_ax_stars.isChecked()))
         s.setValue("syqon/studio/dg_make_gradient", bool(self.chk_dg_gradient.isChecked()))
+        s.setValue("syqon/studio/pl_amount", int(self.spin_pl_amount.value()))
+        s.setValue("syqon/studio/pl_ultra", bool(self.chk_pl_ultra.isChecked()))
+        s.setValue("syqon/studio/sr_scale", int(self._sr_want))
 
     def _collect_opts(self) -> dict:
         return dict(
@@ -1831,6 +2035,9 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
             axiom_black=float(self.spin_ax_black.value()),
             axiom_mid=float(self.spin_ax_mid.value()),
             axiom_white=float(self.spin_ax_white.value()),
+            planet_amount=int(self.spin_pl_amount.value()),
+            planet_ultra=bool(self.chk_pl_ultra.isChecked()),
+            scale=int(self.cmb_sr_scale.currentData() or 2),
             precision="f32",
         )
 
@@ -1863,6 +2070,11 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         )):
             point_at(self.chk_px_correct, self.tr(
                 "Turn on at least one Parallax stage: Stellar correction, Star reduction or Deblur."))
+            return
+
+        refusal = "" if fam == "gui" else studio_preview_refusal(doc, mid)
+        if refusal:
+            point_at(self.cmb_model, refusal)
             return
 
         self.doc = doc
@@ -1927,7 +2139,7 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         self.proc_thr.progress.connect(self._on_worker_progress)
         self.proc_thr.result.connect(self._on_worker_finished)
         self.proc_thr.app_wait.connect(self._on_app_wait)
-        _start_syqon_thread(self.proc_thr)
+        start_owned_thread(self.proc_thr)
 
     def _on_app_wait(self, _run_dir: str):
         thr = getattr(self, "proc_thr", None)
@@ -2039,15 +2251,11 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         if getattr(self, "_doc_in_unit_range", True):
             final_to_apply = np.clip(final_to_apply, 0.0, 1.0).astype(np.float32, copy=False)
 
-        step_name = {
-            "prism": "Denoise (SyQon Studio)",
-            "parallax": "Sharpen (SyQon Studio)",
-            "axiom": "Stars Removed (SyQon Studio)",
-            "deep-gradient": "Gradient Removed (SyQon Studio)",
-            "gui": "SyQon Studio Edit",
-        }.get(fam, "SyQon Studio")
+        step_name = STUDIO_STEPS.get(fam, "SyQon Studio")
 
         meta = {
+            **(studio_size_metadata(self.doc, orig.shape, final_to_apply.shape, step_name)
+               if fam == "superres" else {}),
             "step_name": step_name,
             "command_id": "syqontools",
             "preset": self.get_preset(),
@@ -2078,6 +2286,12 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
             import traceback
             print(f"[SyQon apply] apply_edit RAISED: {_ae!r}", file=_sys.stderr, flush=True)
             traceback.print_exc(file=_sys.stderr); _sys.stderr.flush()
+            self._set_busy(False)
+            self.proc_thr = None
+            self._run_src = self._run_mask = None
+            self.lbl_status.setText(self.tr("Failed."))
+            QMessageBox.critical(self, "SyQon Studio", str(_ae) or type(_ae).__name__)
+            return
 
         # Now push the secondary as a new view (stars-only for Axiom or an
         # editor star removal, gradient for Deep Gradient). Done AFTER

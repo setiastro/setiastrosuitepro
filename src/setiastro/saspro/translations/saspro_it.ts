@@ -40800,6 +40800,10 @@ This does not limit how far apart or how rotated your frames may be: any offset 
 
 Questo non limita quanto i frame possano essere spostati o ruotati tra loro: qualsiasi spostamento o rotazione tra una notte e l'altra va bene. Aumentarlo fa solo entrare frame allineati male. Predefinito 2. Non usato in modalità Veloce né per gli stack cometari.</translation>
     </message>
+    <message>
+      <source>Star-removal tool run on each comet-aligned frame. SyQon needs the SyQon Studio app (1.2 or later), and uses the Axiom model you last picked in SyQon Tools.</source>
+      <translation>Strumento di rimozione stelle eseguito su ogni frame allineato alla cometa. SyQon richiede l'app SyQon Studio (1.2 o successiva) e usa il modello Axiom scelto per ultimo in SyQon Tools.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -78704,6 +78708,18 @@ No: l'immagine va a StarNet così com'è.</translation>
       <source>Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.</source>
       <translation>Evita che le piccole galassie vengano rimosse come stelle. HyperLEDA, un catalogo di galassie, indica quali oggetti sono galassie, quindi l'immagine deve essere risolta astrometricamente. L'elenco viene scaricato insieme ai modelli IA. Senza soluzione astrometrica, Dark Star funziona senza questa protezione e lo segnala nel registro.</translation>
     </message>
+    <message>
+      <source>Choose a tool:
+• SyQon Studio (Axiom) needs the SyQon Studio app, and opens SyQon Tools on its Axiom model.
+• StarNet needs the separate StarNet program.
+• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.
+• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.</source>
+      <translation>Scegli uno strumento:
+• SyQon Studio (Axiom) richiede l'app SyQon Studio e apre SyQon Tools sul suo modello Axiom.
+• StarNet richiede il programma StarNet separato.
+• CosmicClarity Dark Star usa i modelli AI di SASpro. È anche una modalità di Cosmic Clarity.
+• StarXTerminator richiede il programma rc-astro di RC-Astro e apre Strumenti RC-Astro sulla scheda StarXTerminator.</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -78985,6 +79001,30 @@ Esegui una volta lo strumento SyQon interattivo per installarlo.</translation>
     <message>
       <source>Protect catalogued galaxies</source>
       <translation>Proteggi le galassie catalogate</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Auto</translation>
+    </message>
+    <message>
+      <source>Axiom stretch:</source>
+      <translation>Stretch Axiom:</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>Personalizzato</translation>
+    </message>
+    <message>
+      <source>Identity (already stretched)</source>
+      <translation>Identità (già con stretch)</translation>
+    </message>
+    <message>
+      <source>How Axiom stretches the image for star removal. Auto: Axiom picks a stretch (for linear images). Identity: the image is already stretched.</source>
+      <translation>Come Axiom applica lo stretch all'immagine per rimuovere le stelle. Auto: Axiom sceglie uno stretch (per immagini lineari). Identità: l'immagine ha già lo stretch.</translation>
+    </message>
+    <message>
+      <source>Which Axiom model SyQon Studio runs. Axiom Mini is free with a signed-in Studio account; Axiom V4 must be part of your SyQon license.</source>
+      <translation>Quale modello Axiom esegue SyQon Studio. Axiom Mini è gratuito con un account Studio con accesso effettuato; Axiom V4 deve essere incluso nella tua licenza SyQon.</translation>
     </message>
   </context>
   <context>
@@ -96067,6 +96107,54 @@ Non disponibile per AxiomV3 (quel modello normalizza da sé ogni tile).</transla
       <source>Choose the image you saved in SyQon Studio</source>
       <translation>Scegli l'immagine salvata in SyQon Studio</translation>
     </message>
+    <message>
+      <source>Prism Quantum — Denoise</source>
+      <translation>Prism Quantum — Riduzione rumore</translation>
+    </message>
+    <message>
+      <source>Parallax V2 Fast — Correct / Reduce / Deblur</source>
+      <translation>Parallax V2 Fast — Correggi / Riduci / Deblur</translation>
+    </message>
+    <message>
+      <source>Parallax V2 Ultra — Correct / Reduce / Deblur</source>
+      <translation>Parallax V2 Ultra — Correggi / Riduci / Deblur</translation>
+    </message>
+    <message>
+      <source>Parallax V2 Natural — Correct / Reduce / Deblur</source>
+      <translation>Parallax V2 Natural — Correggi / Riduci / Deblur</translation>
+    </message>
+    <message>
+      <source>Deep Gradient Mini — Gradient removal</source>
+      <translation>Deep Gradient Mini — Rimozione gradiente</translation>
+    </message>
+    <message>
+      <source>Deep Gradient Pro (Untested Beta) — Gradient removal</source>
+      <translation>Deep Gradient Pro (Beta non testata) — Rimozione gradiente</translation>
+    </message>
+    <message>
+      <source>Parallax Planet — Planetary sharpening</source>
+      <translation>Parallax Planet — Nitidezza planetaria</translation>
+    </message>
+    <message>
+      <source>Parallax Super Resolution — Deep sky</source>
+      <translation>Parallax Super Resolution — Cielo profondo</translation>
+    </message>
+    <message>
+      <source>Parallax Super Resolution — Planetary</source>
+      <translation>Parallax Super Resolution — Pianeti</translation>
+    </message>
+    <message>
+      <source>Linear RGB or mono; needs the internet</source>
+      <translation>RGB lineare o mono; richiede Internet</translation>
+    </message>
+    <message>
+      <source>Super resolution makes the image larger, so it can't run on a preview. Click the full image, then run it again.</source>
+      <translation>La super risoluzione ingrandisce l'immagine, quindi non può essere eseguita su un'anteprima. Fai clic sull'immagine intera, poi esegui di nuovo.</translation>
+    </message>
+    <message>
+      <source>SyQon Studio {0} does not have this model. Update SyQon Studio, then run it again.</source>
+      <translation>SyQon Studio {0} non ha questo modello. Aggiorna SyQon Studio, poi esegui di nuovo.</translation>
+    </message>
   </context>
   <context>
     <name>SyQonTools</name>
@@ -96200,6 +96288,36 @@ Non disponibile per AxiomV3 (quel modello normalizza da sé ogni tile).</transla
     <message>
       <source>Runs the selected tool on the active image. The result replaces the image; Ctrl+Z undoes it.</source>
       <translation>Esegue lo strumento selezionato sull'immagine attiva. Il risultato sostituisce l'immagine; Ctrl+Z lo annulla.</translation>
+    </message>
+    <message>
+      <source>Standalone models (discontinued)</source>
+      <translation>Modelli standalone (non più disponibili)</translation>
+    </message>
+    <message>
+      <source>SyQon Studio runs every SyQon model; the Studio app must be installed. SyQon has discontinued the separate Starless, Prism and Parallax model files.</source>
+      <translation>SyQon Studio esegue tutti i modelli SyQon; l'app Studio deve essere installata. SyQon ha dismesso i file dei modelli separati Starless, Prism e Parallax.</translation>
+    </message>
+    <message>
+      <source>SyQon has discontinued its standalone models</source>
+      <translation>SyQon ha dismesso i suoi modelli standalone</translation>
+    </message>
+    <message>
+      <source>The Starless, Prism and Parallax model files, and the separate Starless program, are no longer supported by SyQon. Every SyQon model now runs in SyQon Studio.</source>
+      <translation>I file dei modelli Starless, Prism e Parallax e il programma Starless separato non sono più supportati da SyQon. Ora tutti i modelli SyQon funzionano in SyQon Studio.</translation>
+    </message>
+    <message>
+      <source>Shortcuts, workflows and scripts you saved with the old models now run the matching Studio model. You don't have to change them.</source>
+      <translation>Le scorciatoie, i flussi di lavoro e gli script salvati con i vecchi modelli ora eseguono il modello Studio corrispondente. Non devi modificarli.</translation>
+    </message>
+    <message>
+      <source>SASpro no longer uses the model files in these folders, so you can delete them:
+{0}</source>
+      <translation>SASpro non usa più i file dei modelli in queste cartelle, quindi puoi eliminarle:
+{0}</translation>
+    </message>
+    <message>
+      <source>Use SyQon Studio</source>
+      <translation>Usa SyQon Studio</translation>
     </message>
   </context>
   <context>
@@ -106076,6 +106194,42 @@ Annullare e chiudere? (Potrebbe richiedere un momento per completare il riquadro
       <source>Complete. The active mask was not applied: SyQon Studio returned a different image size.</source>
       <translation>Completato. La maschera attiva non è stata applicata: SyQon Studio ha restituito un'immagine di dimensioni diverse.</translation>
     </message>
+    <message>
+      <source>Amount:</source>
+      <translation>Quantità:</translation>
+    </message>
+    <message>
+      <source>Enlarge:</source>
+      <translation>Ingrandisci:</translation>
+    </message>
+    <message>
+      <source>How many times wider and taller the result is. 2x has 4 times as many pixels, 5x has 25 times, and the memory it takes grows with them.</source>
+      <translation>Di quante volte il risultato è più largo e più alto. 2x ha 4 volte i pixel, 5x ne ha 25 volte, e la memoria necessaria cresce di conseguenza.</translation>
+    </message>
+    <message>
+      <source>How strongly detail is brought out, from 1 % to 100 %. Typical 50 %.</source>
+      <translation>Con quanta forza viene fatto emergere il dettaglio, da 1 % a 100 %. Tipico 50 %.</translation>
+    </message>
+    <message>
+      <source>Planet Ultra (slower)</source>
+      <translation>Planet Ultra (più lento)</translation>
+    </message>
+    <message>
+      <source>Runs Studio's Planet Ultra model instead of the standard one. It takes much longer.</source>
+      <translation>Esegue il modello Planet Ultra di Studio invece di quello standard. Richiede molto più tempo.</translation>
+    </message>
+    <message>
+      <source>Which Parallax model set to use: Classic (natural look) or Aesthetics (more defined). Only the Parallax model has both, so this is off for the others.</source>
+      <translation>Quale set di modelli Parallax usare: Classica (aspetto naturale) o Estetica (più definito). Solo il modello Parallax li ha entrambi, quindi per gli altri questa opzione è disattivata.</translation>
+    </message>
+    <message>
+      <source>For stacked planetary images.</source>
+      <translation>Per immagini planetarie impilate.</translation>
+    </message>
+    <message>
+      <source>The larger image replaces this one (Ctrl+Z undoes it), and its plate solution is updated. An active mask is not used.</source>
+      <translation>L'immagine ingrandita sostituisce questa (Ctrl+Z annulla) e la sua soluzione astrometrica viene aggiornata. Una maschera attiva non viene usata.</translation>
+    </message>
   </context>
   <context>
     <name>_SyQonToolsPresetDialog</name>
@@ -106428,6 +106582,38 @@ Definito — modelli estetici.</translation>
 Linked stretch uses one combined stretch for all channels, preserving star colors.</source>
       <translation>Lo stretch non collegato applica un punto del nero indipendente per canale, che può alterare i colori delle stelle.
 Lo stretch collegato usa un unico stretch combinato per tutti i canali, preservando i colori delle stelle.</translation>
+    </message>
+    <message>
+      <source>Amount:</source>
+      <translation>Quantità:</translation>
+    </message>
+    <message>
+      <source>Enlarge:</source>
+      <translation>Ingrandisci:</translation>
+    </message>
+    <message>
+      <source>How many times wider and taller the result is. 2x has 4 times as many pixels, 5x has 25 times, and the memory it takes grows with them.</source>
+      <translation>Di quante volte il risultato è più largo e più alto. 2x ha 4 volte i pixel, 5x ne ha 25 volte, e la memoria necessaria cresce di conseguenza.</translation>
+    </message>
+    <message>
+      <source>How strongly detail is brought out, from 1 % to 100 %. Typical 50 %.</source>
+      <translation>Con quanta forza viene fatto emergere il dettaglio, da 1 % a 100 %. Tipico 50 %.</translation>
+    </message>
+    <message>
+      <source>Planet Ultra (slower)</source>
+      <translation>Planet Ultra (più lento)</translation>
+    </message>
+    <message>
+      <source>Runs Studio's Planet Ultra model instead of the standard one. It takes much longer.</source>
+      <translation>Esegue il modello Planet Ultra di Studio invece di quello standard. Richiede molto più tempo.</translation>
+    </message>
+    <message>
+      <source>Which Parallax model set to use: Classic (natural look) or Aesthetics (more defined). Only the Parallax model has both, so this is off for the others.</source>
+      <translation>Quale set di modelli Parallax usare: Classica (aspetto naturale) o Estetica (più definito). Solo il modello Parallax li ha entrambi, quindi per gli altri questa opzione è disattivata.</translation>
+    </message>
+    <message>
+      <source>Which SyQon model runs: Prism denoises, Parallax corrects stars, reduces them and deblurs (Planet sharpens planets, Super Resolution enlarges the image), Axiom removes stars, Deep Gradient removes gradients.</source>
+      <translation>Quale modello SyQon viene eseguito: Prism riduce il rumore, Parallax corregge le stelle, le riduce e rimuove la sfocatura (Planet aumenta la nitidezza dei pianeti, Super Resolution ingrandisce l'immagine), Axiom rimuove le stelle, Deep Gradient rimuove i gradienti.</translation>
     </message>
   </context>
   <context>

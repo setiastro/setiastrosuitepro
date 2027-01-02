@@ -29697,3 +29697,77 @@ _ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-02: SyQon runs only through SyQon Studio; the standalone models are discontinued.
+_ADDITIONS_2027_01_02_SYQON_STUDIO_ONLY = {
+    'RemoveStars': {
+        "Choose a tool:\n• SyQon Studio (Axiom) needs the SyQon Studio app, and opens SyQon Tools on its Axiom model.\n• StarNet needs the separate StarNet program.\n• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.\n• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.": 'ツールを選択してください:\n• SyQon Studio (Axiom) には SyQon Studio アプリが必要です。SyQon ツールを Axiom モデルで開きます。\n• StarNet には別途 StarNet プログラムが必要です。\n• CosmicClarity Dark Star は SASpro 独自の AI モデルを使用します。Cosmic Clarity のモードとしても使えます。\n• StarXTerminator には RC-Astro の rc-astro プログラムが必要です。RC-Astro ツールを StarXTerminator タブで開きます。',
+    },
+    'RemoveStarsPresetDialog': {
+        'Auto': '自動',
+        'Axiom stretch:': 'Axiom ストレッチ:',
+        'Custom': 'カスタム',
+        'Identity (already stretched)': '恒等 (ストレッチ済み)',
+        'How Axiom stretches the image for star removal. Auto: Axiom picks a stretch (for linear images). Identity: the image is already stretched.': '星を除去するときに Axiom が画像をストレッチする方法。自動: Axiom がストレッチを選びます (リニア画像向け)。恒等: 画像はストレッチ済みです。',
+        'Which Axiom model SyQon Studio runs. Axiom Mini is free with a signed-in Studio account; Axiom V4 must be part of your SyQon license.': 'SyQon Studio で実行する Axiom モデル。Axiom Mini はサインインした Studio アカウントで無料です。Axiom V4 は SyQon のライセンスに含まれている必要があります。',
+    },
+    'StackingSuiteDialog': {
+        'Star-removal tool run on each comet-aligned frame. SyQon needs the SyQon Studio app (1.2 or later), and uses the Axiom model you last picked in SyQon Tools.': '彗星に合わせた各フレームで実行する星の除去ツール。SyQon には SyQon Studio アプリ (1.2 以降) が必要で、SyQon ツールで最後に選んだ Axiom モデルを使用します。',
+    },
+    'SyQonToolsDialog': {
+        'Standalone models (discontinued)': 'スタンドアロンモデル (提供終了)',
+        'SyQon Studio runs every SyQon model; the Studio app must be installed. SyQon has discontinued the separate Starless, Prism and Parallax model files.': 'すべての SyQon モデルは SyQon Studio で実行されます。Studio アプリのインストールが必要です。個別の Starless、Prism、Parallax モデルファイルは SyQon が提供を終了しました。',
+        'SyQon has discontinued its standalone models': 'SyQon はスタンドアロンモデルの提供を終了しました',
+        'The Starless, Prism and Parallax model files, and the separate Starless program, are no longer supported by SyQon. Every SyQon model now runs in SyQon Studio.': 'Starless、Prism、Parallax のモデルファイルと個別の Starless プログラムは、SyQon のサポート対象外になりました。現在、すべての SyQon モデルは SyQon Studio で実行されます。',
+        "Shortcuts, workflows and scripts you saved with the old models now run the matching Studio model. You don't have to change them.": '以前のモデルで保存したショートカット、ワークフロー、スクリプトは、対応する Studio モデルを実行するようになりました。変更する必要はありません。',
+        'SASpro no longer uses the model files in these folders, so you can delete them:\n{0}': 'SASpro は次のフォルダー内のモデルファイルを使用しなくなったため、削除してかまいません:\n{0}',
+        'Use SyQon Studio': 'SyQon Studio を使用',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_SYQON_STUDIO_ONLY.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2027-01-02: newer SyQon Studio models (Quantum, V2, Planet, Super Resolution, Deep Gradient Mini).
+_ADDITIONS_2027_01_02_SYQON_NEW_MODELS = {
+    'SyQonStudio': {
+        'Prism Quantum — Denoise': 'Prism Quantum — ノイズ除去',
+        'Parallax V2 Fast — Correct / Reduce / Deblur': 'Parallax V2 Fast — 補正 / 縮小 / ぼけ除去',
+        'Parallax V2 Ultra — Correct / Reduce / Deblur': 'Parallax V2 Ultra — 補正 / 縮小 / ぼけ除去',
+        'Parallax V2 Natural — Correct / Reduce / Deblur': 'Parallax V2 Natural — 補正 / 縮小 / ぼけ除去',
+        'Deep Gradient Mini — Gradient removal': 'Deep Gradient Mini — グラデーション除去',
+        'Deep Gradient Pro (Untested Beta) — Gradient removal': 'Deep Gradient Pro (未テストのベータ) — グラデーション除去',
+        'Parallax Planet — Planetary sharpening': 'Parallax Planet — 惑星シャープ化',
+        'Parallax Super Resolution — Deep sky': 'Parallax Super Resolution — ディープスカイ',
+        'Parallax Super Resolution — Planetary': 'Parallax Super Resolution — 惑星',
+        'Linear RGB or mono; needs the internet': '線形 RGB またはモノクロ。インターネット接続が必要',
+        "Super resolution makes the image larger, so it can't run on a preview. Click the full image, then run it again.": '超解像は画像を拡大するため、プレビューでは実行できません。画像全体をクリックしてから、もう一度実行してください。',
+        'SyQon Studio {0} does not have this model. Update SyQon Studio, then run it again.': 'SyQon Studio {0} にはこのモデルがありません。SyQon Studio を更新してから、もう一度実行してください。',
+    },
+    '_SyQonStudioHubPage': {
+        'Amount:': '量:',
+        'Enlarge:': '拡大:',
+        'How many times wider and taller the result is. 2x has 4 times as many pixels, 5x has 25 times, and the memory it takes grows with them.': '結果の幅と高さが何倍になるか。2x ではピクセル数が 4 倍、5x では 25 倍になり、必要なメモリもそれに応じて増えます。',
+        'How strongly detail is brought out, from 1 % to 100 %. Typical 50 %.': 'ディテールを引き出す強さ (1 % ～ 100 %)。標準は 50 %。',
+        'Planet Ultra (slower)': 'Planet Ultra (低速)',
+        "Runs Studio's Planet Ultra model instead of the standard one. It takes much longer.": '標準モデルの代わりに Studio の Planet Ultra モデルを実行します。時間はかなり長くなります。',
+        'Which Parallax model set to use: Classic (natural look) or Aesthetics (more defined). Only the Parallax model has both, so this is off for the others.': '使用する Parallax モデルのセット: クラシック (自然な仕上がり) または美観 (よりくっきり)。両方を備えるのは Parallax モデルだけのため、他のモデルではこの設定は無効になります。',
+        'For stacked planetary images.': 'スタック済みの惑星画像用です。',
+        'The larger image replaces this one (Ctrl+Z undoes it), and its plate solution is updated. An active mask is not used.': '拡大した画像がこの画像を置き換え (Ctrl+Z で元に戻せます)、プレートソルブ結果も更新されます。有効なマスクは使用されません。',
+    },
+    '_SyQonToolsPresetDialog': {
+        'Amount:': '量:',
+        'Enlarge:': '拡大:',
+        'How many times wider and taller the result is. 2x has 4 times as many pixels, 5x has 25 times, and the memory it takes grows with them.': '結果の幅と高さが何倍になるか。2x ではピクセル数が 4 倍、5x では 25 倍になり、必要なメモリもそれに応じて増えます。',
+        'How strongly detail is brought out, from 1 % to 100 %. Typical 50 %.': 'ディテールを引き出す強さ (1 % ～ 100 %)。標準は 50 %。',
+        'Planet Ultra (slower)': 'Planet Ultra (低速)',
+        "Runs Studio's Planet Ultra model instead of the standard one. It takes much longer.": '標準モデルの代わりに Studio の Planet Ultra モデルを実行します。時間はかなり長くなります。',
+        'Which Parallax model set to use: Classic (natural look) or Aesthetics (more defined). Only the Parallax model has both, so this is off for the others.': '使用する Parallax モデルのセット: クラシック (自然な仕上がり) または美観 (よりくっきり)。両方を備えるのは Parallax モデルだけのため、他のモデルではこの設定は無効になります。',
+        'Which SyQon model runs: Prism denoises, Parallax corrects stars, reduces them and deblurs (Planet sharpens planets, Super Resolution enlarges the image), Axiom removes stars, Deep Gradient removes gradients.': '実行する SyQon モデル: Prism はノイズ除去、Parallax は星の補正・縮小とぼけ除去 (Planet は惑星のシャープ化、Super Resolution は画像の拡大)、Axiom は星の除去、Deep Gradient はグラデーションの除去を行います。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_SYQON_NEW_MODELS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -812,6 +812,13 @@ def _mark_band_schema_current(settings, log=None) -> bool:
         cur = 0
     if cur < int(_STACKING_SCHEMA_VERSION):
         _seed_recommended_stacking_defaults(settings)
+        if cur < 4:
+            # stamping the version would skip this step for good
+            try:
+                from setiastro.saspro.stacking_suite import _turn_on_auto_pedestal
+                _turn_on_auto_pedestal(settings)
+            except Exception:
+                pass
         settings.setValue("stacking/settings_schema_version",
                           int(_STACKING_SCHEMA_VERSION))
         if log:

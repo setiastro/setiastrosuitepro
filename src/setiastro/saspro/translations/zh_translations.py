@@ -29769,3 +29769,77 @@ _ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-02: SyQon runs only through SyQon Studio; the standalone models are discontinued.
+_ADDITIONS_2027_01_02_SYQON_STUDIO_ONLY = {
+    'RemoveStars': {
+        "Choose a tool:\n• SyQon Studio (Axiom) needs the SyQon Studio app, and opens SyQon Tools on its Axiom model.\n• StarNet needs the separate StarNet program.\n• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.\n• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.": '选择一个工具：\n• SyQon Studio (Axiom) 需要 SyQon Studio 应用，并会打开 SyQon 工具，选中其 Axiom 模型。\n• StarNet 需要单独的 StarNet 程序。\n• CosmicClarity Dark Star 使用 SASpro 自带的 AI 模型，它也是 Cosmic Clarity 的一个模式。\n• StarXTerminator 需要 RC-Astro 的 rc-astro 程序，并会在 StarXTerminator 标签页上打开 RC-Astro 工具。',
+    },
+    'RemoveStarsPresetDialog': {
+        'Auto': '自动',
+        'Axiom stretch:': 'Axiom 拉伸：',
+        'Custom': '自定义',
+        'Identity (already stretched)': '恒等（已拉伸）',
+        'How Axiom stretches the image for star removal. Auto: Axiom picks a stretch (for linear images). Identity: the image is already stretched.': 'Axiom 去星时如何拉伸图像。自动：由 Axiom 选择拉伸（适用于线性图像）。恒等：图像已拉伸。',
+        'Which Axiom model SyQon Studio runs. Axiom Mini is free with a signed-in Studio account; Axiom V4 must be part of your SyQon license.': 'SyQon Studio 运行哪个 Axiom 模型。Axiom Mini 在已登录的 Studio 账户下免费；Axiom V4 必须包含在您的 SyQon 许可中。',
+    },
+    'StackingSuiteDialog': {
+        'Star-removal tool run on each comet-aligned frame. SyQon needs the SyQon Studio app (1.2 or later), and uses the Axiom model you last picked in SyQon Tools.': '在每个以彗星对齐的帧上运行的去星工具。SyQon 需要 SyQon Studio 应用（1.2 或更高版本），并使用您上次在 SyQon 工具中选择的 Axiom 模型。',
+    },
+    'SyQonToolsDialog': {
+        'Standalone models (discontinued)': '独立模型（已停用）',
+        'SyQon Studio runs every SyQon model; the Studio app must be installed. SyQon has discontinued the separate Starless, Prism and Parallax model files.': 'SyQon Studio 运行所有 SyQon 模型；必须安装 Studio 应用。SyQon 已停用单独的 Starless、Prism 和 Parallax 模型文件。',
+        'SyQon has discontinued its standalone models': 'SyQon 已停用其独立模型',
+        'The Starless, Prism and Parallax model files, and the separate Starless program, are no longer supported by SyQon. Every SyQon model now runs in SyQon Studio.': 'SyQon 不再支持 Starless、Prism 和 Parallax 模型文件以及单独的 Starless 程序。现在所有 SyQon 模型都在 SyQon Studio 中运行。',
+        "Shortcuts, workflows and scripts you saved with the old models now run the matching Studio model. You don't have to change them.": '您用旧模型保存的快捷方式、工作流和脚本现在会运行对应的 Studio 模型，无需修改。',
+        'SASpro no longer uses the model files in these folders, so you can delete them:\n{0}': 'SASpro 不再使用这些文件夹中的模型文件，您可以将其删除：\n{0}',
+        'Use SyQon Studio': '使用 SyQon Studio',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_SYQON_STUDIO_ONLY.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2027-01-02: newer SyQon Studio models (Quantum, V2, Planet, Super Resolution, Deep Gradient Mini).
+_ADDITIONS_2027_01_02_SYQON_NEW_MODELS = {
+    'SyQonStudio': {
+        'Prism Quantum — Denoise': 'Prism Quantum — 降噪',
+        'Parallax V2 Fast — Correct / Reduce / Deblur': 'Parallax V2 Fast — 校正 / 缩减 / 去模糊',
+        'Parallax V2 Ultra — Correct / Reduce / Deblur': 'Parallax V2 Ultra — 校正 / 缩减 / 去模糊',
+        'Parallax V2 Natural — Correct / Reduce / Deblur': 'Parallax V2 Natural — 校正 / 缩减 / 去模糊',
+        'Deep Gradient Mini — Gradient removal': 'Deep Gradient Mini — 梯度去除',
+        'Deep Gradient Pro (Untested Beta) — Gradient removal': 'Deep Gradient Pro（未测试 Beta）— 梯度去除',
+        'Parallax Planet — Planetary sharpening': 'Parallax Planet — 行星锐化',
+        'Parallax Super Resolution — Deep sky': 'Parallax Super Resolution — 深空',
+        'Parallax Super Resolution — Planetary': 'Parallax Super Resolution — 行星',
+        'Linear RGB or mono; needs the internet': '线性 RGB 或单色；需要联网',
+        "Super resolution makes the image larger, so it can't run on a preview. Click the full image, then run it again.": '超分辨率会放大图像，因此无法在预览上运行。请点击完整图像，然后重新运行。',
+        'SyQon Studio {0} does not have this model. Update SyQon Studio, then run it again.': 'SyQon Studio {0} 没有此模型。请更新 SyQon Studio，然后重新运行。',
+    },
+    '_SyQonStudioHubPage': {
+        'Amount:': '强度：',
+        'Enlarge:': '放大：',
+        'How many times wider and taller the result is. 2x has 4 times as many pixels, 5x has 25 times, and the memory it takes grows with them.': '结果的宽度和高度是原来的多少倍。2x 的像素数是原来的 4 倍，5x 是 25 倍，所需内存也随之增加。',
+        'How strongly detail is brought out, from 1 % to 100 %. Typical 50 %.': '细节增强的强度，从 1 % 到 100 %。典型值 50 %。',
+        'Planet Ultra (slower)': 'Planet Ultra（较慢）',
+        "Runs Studio's Planet Ultra model instead of the standard one. It takes much longer.": '运行 Studio 的 Planet Ultra 模型，而不是标准模型。耗时要长得多。',
+        'Which Parallax model set to use: Classic (natural look) or Aesthetics (more defined). Only the Parallax model has both, so this is off for the others.': '使用哪套 Parallax 模型：经典（自然效果）或 美学（更清晰）。只有 Parallax 模型两套都有，因此对其他模型不可用。',
+        'For stacked planetary images.': '用于叠加后的行星图像。',
+        'The larger image replaces this one (Ctrl+Z undoes it), and its plate solution is updated. An active mask is not used.': '放大后的图像会替换当前图像（Ctrl+Z 可撤销），其天文定位解也会更新。不使用活动蒙版。',
+    },
+    '_SyQonToolsPresetDialog': {
+        'Amount:': '强度：',
+        'Enlarge:': '放大：',
+        'How many times wider and taller the result is. 2x has 4 times as many pixels, 5x has 25 times, and the memory it takes grows with them.': '结果的宽度和高度是原来的多少倍。2x 的像素数是原来的 4 倍，5x 是 25 倍，所需内存也随之增加。',
+        'How strongly detail is brought out, from 1 % to 100 %. Typical 50 %.': '细节增强的强度，从 1 % 到 100 %。典型值 50 %。',
+        'Planet Ultra (slower)': 'Planet Ultra（较慢）',
+        "Runs Studio's Planet Ultra model instead of the standard one. It takes much longer.": '运行 Studio 的 Planet Ultra 模型，而不是标准模型。耗时要长得多。',
+        'Which Parallax model set to use: Classic (natural look) or Aesthetics (more defined). Only the Parallax model has both, so this is off for the others.': '使用哪套 Parallax 模型：经典（自然效果）或 美学（更清晰）。只有 Parallax 模型两套都有，因此对其他模型不可用。',
+        'Which SyQon model runs: Prism denoises, Parallax corrects stars, reduces them and deblurs (Planet sharpens planets, Super Resolution enlarges the image), Axiom removes stars, Deep Gradient removes gradients.': '运行哪个 SyQon 模型：Prism 降噪，Parallax 校正星点、缩小星点并去模糊（Planet 锐化行星，Super Resolution 放大图像），Axiom 去除星点，Deep Gradient 去除梯度。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_SYQON_NEW_MODELS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

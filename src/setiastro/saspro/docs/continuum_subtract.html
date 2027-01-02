@@ -61,7 +61,7 @@ Load&nbsp;NB&nbsp;+ matching&nbsp;continuum &rarr; <b>Execute</b> &rarr; calibra
 <p><b>Filled for you.</b> When the tool opens, and whenever you click <b>Fill from Open Images</b>, open images go into the empty slots their metadata points at:</p>
 <ul>
   <li><b>The filter keyword</b> (FILTER, FILTER1 and the INDI/ESO forms, from the FITS header or the XISF properties) says Ha, SII, OIII, R, G or B. It is read with the same parser the Stacking Suite's dual-band split and NBExtract use. A colour image goes to <b>OSC</b>, or to <b>HaO3</b> / <b>S2O3</b> when its filter is a dual-band one (L-eXtreme, ALP-T and the like).</li>
-  <li><b>Starless rows</b> take images whose stars were removed in SASpro. StarNet, Dark Star, SyQon (Starless and Studio) and RC-Astro StarXTerminator all mark the image when they remove its stars (see <i>How starless images are recognised</i>, below).</li>
+  <li><b>Starless rows</b> take images whose stars were removed in SASpro. StarNet, Dark Star, SyQon Studio and RC-Astro StarXTerminator all mark the image when they remove its stars (see <i>How starless images are recognised</i>, below).</li>
   <li><b>The file name</b> is read only when the metadata has no filter keyword at all; the status line marks those slots <i>(by name)</i>. A keyword that names something else (L, UV/IR) is an answer too: that image is not placed by its name.</li>
   <li>Only one image per slot and one image size: two Ha images, or frames of different sizes, are left for you to load. Slots you filled yourself are never replaced.</li>
   <li><b>Stars-only images</b> are left out, and the status line names them.</li>
@@ -86,7 +86,7 @@ Load&nbsp;NB&nbsp;+ matching&nbsp;continuum &rarr; <b>Execute</b> &rarr; calibra
 <p>If a starless image you loaded does not match its starry one (made from a stretched copy, for example), <b>Execute</b> says which, and <b>Make New Ones with Dark Star</b> replaces it and then runs.</p>
 
 <h3>How starless images are recognised</h3>
-<p>Every star removal SASpro runs on a whole image (StarNet, Dark Star, SyQon, SyQon Studio's star model, RC-Astro StarXTerminator) records it on the image:</p>
+<p>Every star removal SASpro runs on a whole image (StarNet, Dark Star, SyQon Studio's star model, RC-Astro StarXTerminator) records it on the image:</p>
 <ul>
   <li>in its metadata, with the tool that did it;</li>
   <li>as a <code>STARLESS = T</code> card and a <code>HISTORY</code> line in the header that is saved, so a reopened file is recognised too.</li>

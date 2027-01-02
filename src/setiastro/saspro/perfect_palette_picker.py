@@ -634,13 +634,36 @@ def _ppp_as_header(hdr):
     return None
 
 
+def _ppp_doc_header(doc):
+    """The header of an open image as a Header, or None. An image opened from a file keeps it
+    under fits_header, one a tool made under original_header. original_header comes first: a
+    Preview crop has its own, shifted plate solution there and the whole image's in fits_header.
+    The stars-only image Remove Stars opens has none, but it brings its source's history along:
+    the step it was taken out in knows the header of the image both belong to."""
+    target = getattr(doc, "_target", None)      # a view's _DocProxy
+    if callable(target):
+        doc = target() or doc
+    metas = [getattr(doc, "metadata", None)]
+    undo = getattr(doc, "_undo", None)
+    if undo:
+        metas.append(undo[-1][1])
+    for meta in metas:
+        for key in ("original_header", "fits_header", "header"):
+            hdr = _ppp_as_header((meta or {}).get(key))
+            if hdr:                             # an empty one is no header
+                return hdr
+    return None
+
+
 def _ppp_has_wcs(hdr) -> bool:
     return all(k in hdr for k in ("CTYPE1", "CTYPE2", "CRVAL1", "CRVAL2"))
 
 
-def _ppp_merged_header(sources, out_hw, palette, linear_out=False):
+def _ppp_merged_header(sources, out_hw, palette, linear_out=False, *, order=_PPP_HEADER_ORDER, tool=None):
     """One header for the pushed palette. sources: {input name: (header, (h, w))} of the
-    loaded inputs; out_hw: the output's (h, w). FILTER becomes the palette name."""
+    loaded inputs; out_hw: the output's (h, w). FILTER becomes the palette name.
+    Another tool that combines channels (NB->RGB Stars) gives its own input names, in the
+    `order` their headers count, and its name as `tool`."""
     import copy
     from astropy.io import fits
 
@@ -654,7 +677,7 @@ def _ppp_merged_header(sources, out_hw, palette, linear_out=False):
     merged["NAXIS3"] = 3
 
     used = []                                   # (input name, Header or None)
-    for name in _PPP_HEADER_ORDER:
+    for name in order:
         if name in sources:
             hdr, _hw = sources[name]
             used.append((name, _ppp_as_header(hdr)))
@@ -706,19 +729,20 @@ def _ppp_merged_header(sources, out_hw, palette, linear_out=False):
             except Exception:
                 filt = ""
         inputs.append(f"{name} ({filt})" if filt else name)
-    merged["FILTER"] = (str(palette), "Perfect Palette Picker palette")
-    note = f"Perfect Palette Picker: {palette} palette from {', '.join(inputs)}"
+    merged["FILTER"] = (str(palette), tool or "Perfect Palette Picker palette")
+    note = (f"{tool}: made from" if tool else f"Perfect Palette Picker: {palette} palette from")
+    note += f" {', '.join(inputs)}"
     if linear_out:
         note += ", linear output"
     merged.add_history(note)
     return merged
 
 
-def _ppp_push_metadata(sources, out_img, palette, linear_out=False):
+def _ppp_push_metadata(sources, out_img, palette, linear_out=False, **kw):
     """Metadata for the pushed document: the merged header plus the WCS built from it."""
     meta = {"is_mono": False, "bit_depth": "32-bit floating point"}
     try:
-        hdr = _ppp_merged_header(sources, out_img.shape[:2], palette, linear_out)
+        hdr = _ppp_merged_header(sources, out_img.shape[:2], palette, linear_out, **kw)
     except Exception as e:
         print(f"[PerfectPalettePicker] could not merge input headers: {e}")
         return meta
@@ -1918,8 +1942,7 @@ class PerfectPalettePicker(QWidget):
         if doc is None or getattr(doc, "image", None) is None:
             QMessageBox.warning(self, self.tr("Empty View"), self.tr("Selected view has no image."))
             return None
-        meta = getattr(doc, "metadata", {}) or {}
-        return doc.image, meta.get("original_header", None)
+        return doc.image, _ppp_doc_header(doc)
 
     def _load_from_file(self, which):
         """((image, header), file name) from the file dialog, or None."""

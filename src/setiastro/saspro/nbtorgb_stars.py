@@ -1,40 +1,166 @@
 #saspro/nbtorgb_stars.py
 from __future__ import annotations
-from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
-import os
-import numpy as np
 
-from PyQt6.QtCore import (
-    Qt, QSize, QEvent, QTimer, QPoint, QThread, pyqtSignal, QSettings, QByteArray
-)
+import os
+import re
+import threading
+import weakref
+
+import numpy as np
+from numba import njit
+
+from PyQt6.QtCore import QSettings, Qt, QThread, QTimer, pyqtSignal
+from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea,
-    QFileDialog, QInputDialog, QMessageBox, QGridLayout, QCheckBox, QSizePolicy,
-    QSlider
-)
-from PyQt6.QtGui import (
-    QPixmap, QImage, QIcon, QPainter, QPen, QColor, QFont, QFontMetrics,
-    QCursor, QMovie
+    QCheckBox, QComboBox, QFileDialog, QGridLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton,
+    QSlider, QVBoxLayout, QWidget
 )
 
 # Legacy I/O (same used elsewhere in SASpro)
 from setiastro.saspro.legacy.image_manager import load_image as legacy_load_image
 
-from setiastro.saspro.legacy.numba_utils import applySCNR_numba, adjust_saturation_numba
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread
-from setiastro.saspro.widgets.guide_hint import point_at
-from setiastro.saspro.widgets.action_prompt import Action, ask_action
 from setiastro.saspro.view_drop import install_view_drop
+from setiastro.saspro.widgets.factory_reset import make_reset_button, restore_controls, snapshot_controls
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.image_utils import run_row_blocks
+from setiastro.saspro.widgets.theme_colors import soft_text
+from setiastro.saspro.widgets.viewport_preview import ViewportPreview
 
-# Optional: your stretch helpers (only used if you’d like to pre-stretch inputs)
-# from imageops.stretch import stretch_mono_image, stretch_color_image
+
+# ---------------------------------------------------------------------------
+# The combine, per pixel: mix -> star stretch -> SCNR -> saturation.
+#
+# One pass over the rows instead of a full-size array per stage, so the preview
+# can follow a slider. It gives exactly the pixels of the stages it replaced
+# (numpy mixing and stretch, applySCNR_numba, adjust_saturation_numba), which
+# is why _saturate repeats that kernel's source, fastmath included.
+# It holds no numba threads of its own: run_row_blocks calls it from Python
+# threads, so the preview and a push can run at the same time on every platform.
+# ---------------------------------------------------------------------------
+
+@njit(fastmath=True, cache=True)
+def _saturate(r, g, b, saturation_factor):
+    """One pixel of legacy.numba_utils.adjust_saturation_numba."""
+    max_val = max(r, g, b)
+    min_val = min(r, g, b)
+    delta = max_val - min_val
+
+    if delta == 0:
+        h = 0
+    elif max_val == r:
+        h = (60 * ((g - b) / delta) + 360) % 360
+    elif max_val == g:
+        h = (60 * ((b - r) / delta) + 120) % 360
+    else:
+        h = (60 * ((r - g) / delta) + 240) % 360
+
+    s = (delta / max_val) if max_val != 0 else 0
+    s *= saturation_factor
+    s = min(max(s, 0.0), 1.0)
+
+    if s == 0:
+        return np.float32(max_val), np.float32(max_val), np.float32(max_val)
+    c = s * max_val
+    x_val = c * (1 - abs((h / 60) % 2 - 1))
+    m = max_val - c
+    if 0 <= h < 60:
+        r1, g1, b1 = c, x_val, 0.0
+    elif 60 <= h < 120:
+        r1, g1, b1 = x_val, c, 0.0
+    elif 120 <= h < 180:
+        r1, g1, b1 = 0.0, c, x_val
+    elif 180 <= h < 240:
+        r1, g1, b1 = 0.0, x_val, c
+    elif 240 <= h < 300:
+        r1, g1, b1 = x_val, 0.0, c
+    else:
+        r1, g1, b1 = c, 0.0, x_val
+    return np.float32(r1 + m), np.float32(g1 + m), np.float32(b1 + m)
+
+
+@njit(cache=True)
+def _unit(v):
+    """np.clip(v, 0, 1)."""
+    if v < np.float32(0.0):
+        return np.float32(0.0)
+    if v > np.float32(1.0):
+        return np.float32(1.0)
+    return v
+
+
+def _star_rows(ra, rb, ga, gb, bb, mix, rest, stretch, t, t1, saturate, sat, out, out8, y0, y1):
+    """Rows y0:y1. R = (ra + rb)/2, G = mix*ga + rest*gb, B = bb, each stretched by
+    t*x / (t1*x + 1). Written to `out` (float32) and `out8` (uint8), where they have rows."""
+    half, one, top = np.float32(0.5), np.float32(1.0), np.float32(255.0)
+    floats, bytes8 = out.shape[0] > 0, out8.shape[0] > 0
+    for y in range(y0, y1):
+        for x in range(ra.shape[1]):
+            r = _unit(half * ra[y, x] + half * rb[y, x])
+            g = _unit(mix * ga[y, x] + rest * gb[y, x])
+            b = _unit(bb[y, x])
+            if stretch:
+                r = _unit((r * t) / (t1 * r + one))
+                g = _unit((g * t) / (t1 * g + one))
+                b = _unit((b * t) / (t1 * b + one))
+            g = np.float32(min(g, (r + b) / 2))
+            if saturate:
+                r, g, b = _saturate(r, g, b, sat)
+            r, g, b = _unit(r), _unit(g), _unit(b)
+            if floats:
+                out[y, x, 0], out[y, x, 1], out[y, x, 2] = r, g, b
+            if bytes8:
+                out8[y, x, 0] = np.uint8(r * top)
+                out8[y, x, 1] = np.uint8(g * top)
+                out8[y, x, 2] = np.uint8(b * top)
+
+
+_kernel = None
+_kernel_lock = threading.Lock()
+
+
+def _star_kernel():
+    """_star_rows compiled, on first use and not at import: the first time ever takes seconds.
+    One signature for whole planes and strided pieces of them."""
+    global _kernel
+    with _kernel_lock:
+        if _kernel is None:
+            _kernel = njit("void(f4[:,:],f4[:,:],f4[:,:],f4[:,:],f4[:,:],f4,f4,b1,f4,f4,b1,f8,"
+                           "f4[:,:,::1],u1[:,:,::1],i8,i8)", nogil=True, cache=True)(_star_rows)
+        return _kernel
+
+
+def star_planes(ha, oiii, sii, osc):
+    """The five planes _star_rows mixes, or None while there is too little to combine:
+    R = (1st + 2nd)/2, G = ratio*3rd + (1 - ratio)*4th, B = 5th. A color image is the base
+    when there is one, and the narrowband images are mixed into it."""
+    if osc is not None:
+        r, g, b = (osc, osc, osc) if osc.ndim == 2 else (osc[..., 0], osc[..., 1], osc[..., 2])
+        return (r, sii if sii is not None else r, ha if ha is not None else r, g,
+                oiii if oiii is not None else b)
+    if ha is None or oiii is None:
+        return None
+    return ha, sii if sii is not None else ha, ha, oiii, oiii
+
+
+def combine_stars(planes, ratio, star_stretch, stretch_k, sat, *, floats=False, bytes8=False):
+    """(float32 image or None, its 8-bit display version or None) of star_planes()."""
+    h, w = planes[0].shape
+    run = _star_kernel()
+    out = np.empty((h if floats else 0, w, 3), np.float32)
+    out8 = np.empty((h if bytes8 else 0, w, 3), np.uint8)
+    t = 3.0 ** float(stretch_k)
+    args = (*planes, np.float32(ratio), np.float32(1.0 - float(ratio)), bool(star_stretch),
+            np.float32(t), np.float32(t - 1.0), abs(float(sat) - 1.0) > 1e-3, float(sat), out, out8)
+    run_row_blocks(h, lambda y0, y1: run(*args, y0, y1), block=max(16, (1 << 17) // max(1, w)))
+    return (out if floats else None), (out8 if bytes8 else None)
 
 
 def _describe_nbrgb_stars(pc: dict | None, title: str) -> None:
     """Process-console lines for a pushed NB→RGB Stars composite: the
-    _combine_arrays / _combine_job math with the inputs and settings of the
-    combine that made it (recorded by _combine_job; no pixels read)."""
+    combine_stars math with the inputs and settings of the combine that made it
+    (no pixels read)."""
     try:
         if not pc:
             return
@@ -77,7 +203,7 @@ def _describe_nbrgb_stars(pc: dict | None, title: str) -> None:
 
 
 class _NBCombineJob(QThread):
-    """Preview Combine off the GUI thread: fn(**kwargs) -> dict through
+    """A full-size combine off the GUI thread: fn(**kwargs) -> dict through
     `ready` ({"error": text} if it raised). No parent: started with
     thread_keeper.start_owned_thread, so the window may close mid-run."""
     ready = pyqtSignal(object)
@@ -91,24 +217,38 @@ class _NBCombineJob(QThread):
         try:
             out = self._fn(**self._kwargs)
         except Exception as e:
-            out = {"error": str(e)}
+            out = {"error": str(e) or type(e).__name__}
         self._kwargs = None
         self.ready.emit(out)
+
+
+class _SlotCombo(QComboBox):
+    """A slot's list of open views. It asks for a fresh list each time it opens."""
+    about_to_open = pyqtSignal()
+
+    def showPopup(self):
+        self.about_to_open.emit()
+        super().showPopup()
 
 
 class NBtoRGBStars(QWidget):
     """
     SASpro version of NB→RGB Stars:
-    - Ha/OIII/SII mono (any subset) and/or OSC stars image
-    - Ha↔OIII ratio
-    - Optional "star stretch"
-    - Live preview on the right (with PPP-style zoom/pan/fit)
-    - Push final to a new view via DocManager
-    """
-    THUMB_ICON_SIZE = QSize(22, 22)  # just for button decoration if icon_path provided
+    - Ha/OIII/SII mono (any subset) and/or a color stars image, filled from the open
+      stars-only views
+    - Ha↔OIII ratio, optional star stretch, saturation
+    - A preview that follows every change; there is nothing to click
+    - Push final to a new view via DocManager, with the inputs' header
 
-    # Default adjustment values — single source of truth shared by the initial
-    # UI build and the Reset button.
+    The preview: _pixels() hands ViewportPreview the region on screen, from the finished
+    full-size result (_shown) when it is up to date, else worked out on the spot from the
+    inputs. _settle() makes the full-size one in a worker once the settings rest.
+    """
+    # input -> the slot name nb_filter_names.palette_slot_for() gives an image for it
+    SLOTS = {"Ha": "ha", "OIII": "oiii", "SII": "sii", "OSC": None}
+    FILTER_NAME = "NB-RGB Stars"
+
+    # Default adjustment values
     DEFAULT_RATIO        = 30    # Ha:OIII ratio  -> 0.30
     DEFAULT_STAR_STRETCH = True
     DEFAULT_STRETCH      = 500   # stretch factor -> 5.00
@@ -125,100 +265,83 @@ class NBtoRGBStars(QWidget):
             except Exception:
                 pass
 
-        # raw inputs (float32 ~[0..1])
-        self.ha   : np.ndarray | None = None
-        self.oiii : np.ndarray | None = None
-        self.sii  : np.ndarray | None = None
-        self.osc  : np.ndarray | None = None    # 3-channel stars-only (optional)
+        # inputs: float32 [0..1], mono ones 2-D; osc is (h, w, 3), or 2-D when it was mono
+        self.ha = self.oiii = self.sii = self.osc = None
+        self._planes = None                     # star_planes() of them, None = not ready
+        self._src_meta: dict[str, tuple] = {}   # input -> (header, (h, w)), merged into the result's
+        self._slot_src: dict[str, dict] = {}    # input -> {"title", "view" (weakref) or None for a file}
+        self._slot_views: list = []             # weak references, in the order of the lists
+        self._hands_off: set[str] = set()       # slots the user emptied: never filled by themselves
 
-        # filenames / metadata (best-effort)
-        self._file_ha   = None
-        self._file_oiii = None
-        self._file_sii  = None
-        self._file_osc  = None
+        # the preview
+        self._rev = 0                           # bumped by every change of an input or a setting
+        self._shown = None                      # the full-size 8-bit result ...
+        self._shown_rev = -1                    # ... and the _rev it is for
+        self._job = None                        # the combine running now ...
+        self._job_is = (False, 0)               # ... (for a push, the _rev it is for)
+        self._warm = False                      # the kernel is compiled: pieces can be made on the spot
+        self._pushing = False
+        self._settle_timer = QTimer(self)
+        self._settle_timer.setSingleShot(True)
+        self._settle_timer.setInterval(150)
+        self._settle_timer.timeout.connect(self._settle)
 
-        # output
-        self.final: np.ndarray | None = None
-        self._combine_thread = None      # Preview Combine worker
+        self._views_dm = None
+        self._views_timer = QTimer(self)
+        self._views_timer.setSingleShot(True)
+        self._views_timer.setInterval(200)
+        self._views_timer.timeout.connect(self._on_views_changed)
 
-        # preview pixmap/zoom state
-        self._base_pm: QPixmap | None = None
-        self._zoom    = 1.0
-        self._min_zoom = 0.05
-        self._max_zoom = 20.0
-        self._panning = False
-        self._pan_last: QPoint | None = None
         self._settings = QSettings()
         self._persist_prefix = "nbtorgb_stars"
         self._geom_restored = False
-        self._restoring_ui = True  # blocks saves during restore
         self._build_ui()
+        self._factory = snapshot_controls(self, exclude=tuple(self._slots.values()))
 
     def _k(self, key: str) -> str:
         return f"{self._persist_prefix}/{key}"
 
     def _save_ui_state(self):
         # Don’t save until we have restored once (prevents default geometry overwriting saved one)
-        if getattr(self, "_restoring_ui", False) or not getattr(self, "_geom_restored", False):
+        if not self._geom_restored:
             return
         try:
             s = self._settings
             s.setValue(self._k("window_geometry"), self.saveGeometry())
-
             s.setValue(self._k("ratio"), int(self.sld_ratio.value()))
             s.setValue(self._k("star_stretch"), bool(self.chk_star_stretch.isChecked()))
             s.setValue(self._k("stretch"), int(self.sld_stretch.value()))
             s.setValue(self._k("sat"), int(self.sld_sat.value()))
-
-            try:
-                s.sync()
-            except Exception:
-                pass
         except Exception:
             pass
 
     def _restore_ui_state(self):
-        self._restoring_ui = True
         try:
             s = self._settings
-
             g = s.value(self._k("window_geometry"), None)
             if g is not None:
                 self.restoreGeometry(g)
-
-            # restore knobs (block signals so we don’t spam preview)
-            r = int(s.value(self._k("ratio"), 30))
-            st_on = bool(s.value(self._k("star_stretch"), True, type=bool))
-            st = int(s.value(self._k("stretch"), 500))
-            sat = int(s.value(self._k("sat"), 100))
-
-            for w in (self.sld_ratio, self.sld_stretch, self.sld_sat, self.chk_star_stretch):
-                w.blockSignals(True)
-            try:
-                self.sld_ratio.setValue(max(0, min(100, r)))
-                self.chk_star_stretch.setChecked(bool(st_on))
-                self.sld_stretch.setValue(max(0, min(800, st)))
-                self.sld_sat.setValue(max(0, min(300, sat)))
-            finally:
-                for w in (self.sld_ratio, self.sld_stretch, self.sld_sat, self.chk_star_stretch):
-                    w.blockSignals(False)
-
-            # refresh labels
-            self.lbl_ratio.setText(self.tr("Ha:OIII ratio = {0:.2f}").format(self.sld_ratio.value()/100))
-            self.lbl_stretch.setText(self.tr("Stretch factor = {0:.2f}").format(self.sld_stretch.value()/100))
-            self.lbl_sat.setText(self.tr("Saturation = {0:.2f}×").format(self.sld_sat.value()/100))
-
-        finally:
-            self._restoring_ui = False
+            self.sld_ratio.setValue(int(s.value(self._k("ratio"), self.DEFAULT_RATIO)))
+            self.chk_star_stretch.setChecked(bool(s.value(self._k("star_stretch"),
+                                                          self.DEFAULT_STAR_STRETCH, type=bool)))
+            self.sld_stretch.setValue(int(s.value(self._k("stretch"), self.DEFAULT_STRETCH)))
+            self.sld_sat.setValue(int(s.value(self._k("sat"), self.DEFAULT_SAT)))
+        except Exception:
+            pass
 
     def showEvent(self, e):
         super().showEvent(e)
+        if self._geom_restored:
+            return
 
-        if not getattr(self, "_geom_restored", False):
+        def _after():
+            if getattr(self, "_memory_released", False):
+                return
+            self._restore_ui_state()
             self._geom_restored = True
-            QTimer.singleShot(0, self._restore_ui_state)
-
-        QTimer.singleShot(0, self._center_scrollbars)
+            self._follow_views()
+            self._fill_empty_slots()
+        QTimer.singleShot(0, _after)
 
     def closeEvent(self, e):
         try:
@@ -232,17 +355,19 @@ class NBtoRGBStars(QWidget):
         super().closeEvent(e)
 
     def _release_memory(self):
-        """Drop channel arrays and preview pixmap so RAM can be reclaimed on close."""
+        """Drop channel arrays and the preview so RAM can be reclaimed on close."""
         if getattr(self, "_memory_released", False):
             return
         self._memory_released = True
-
+        self._unfollow_views()
+        self._settle_timer.stop()
         self.ha = self.oiii = self.sii = self.osc = None
-        self.final = None
-        self._base_pm = None
+        self._planes = self._shown = None
+        self._src_meta = {}
+        self._slot_src = {}
         self.doc_manager = None
         try:
-            self.preview.clear()
+            self.preview.clear_image()
         except Exception:
             pass
 
@@ -254,604 +379,512 @@ class NBtoRGBStars(QWidget):
 
     # ---------------- UI ----------------
     def _build_ui(self):
+        from setiastro.saspro.shortcuts import ShortcutGrip
+        from setiastro.saspro.stat_stretch_ui import SettingsCard, number_box, primary_button
+        from setiastro.saspro.widgets.settings_scroll import SettingsScroll
         root = QHBoxLayout(self)
+        root.setSpacing(10)
 
-        # -------- left controls
-        left = QVBoxLayout()
-        left_host = QWidget(self); left_host.setLayout(left); left_host.setFixedWidth(320)
+        # -------- left: the images and the settings, in cards that scroll when they must
+        cards = QWidget()
+        left = QVBoxLayout(cards)
+        left.setContentsMargins(0, 0, 4, 0)
+        left.setSpacing(8)
 
-        left.addWidget(QLabel(self.tr(
-            "<b>NB→RGB Stars</b><br>"
-            "Load Ha / OIII / (optional SII) and/or OSC stars.<br>"
-            "Tune ratio and preview; push to a new view."
-        )))
-
-        # Load buttons + status labels
-        self.btn_ha   = QPushButton(self.tr("Load Ha…"));   self.btn_ha.clicked.connect(lambda: self._load_channel("Ha"))
-        self.btn_oiii = QPushButton(self.tr("Load OIII…")); self.btn_oiii.clicked.connect(lambda: self._load_channel("OIII"))
-        self.btn_sii  = QPushButton(self.tr("Load SII (optional)…"));  self.btn_sii.clicked.connect(lambda: self._load_channel("SII"))
-        self.btn_osc  = QPushButton(self.tr("Load OSC stars (optional)…")); self.btn_osc.clicked.connect(lambda: self._load_channel("OSC"))
-
-        self.lbl_ha   = QLabel(self.tr("No {0} loaded.").format("Ha"))
-        self.lbl_oiii = QLabel(self.tr("No {0} loaded.").format("OIII"))
-        self.lbl_sii  = QLabel(self.tr("No {0} loaded.").format("SII"))
-        self.lbl_osc  = QLabel(self.tr("No OSC stars loaded."))
-        self.btn_ha.setToolTip(self.tr(
-            "Load the stars-only Ha image (Remove Stars run on the Ha master), from an open view or a "
-            "file. Needed unless you load an OSC stars image."))
-        self.btn_oiii.setToolTip(self.tr(
-            "Load the stars-only OIII image, from an open view or a file. "
-            "Needed unless you load an OSC stars image."))
-        self.btn_sii.setToolTip(self.tr(
-            "Optional stars-only SII image. It is averaged 50/50 into red; "
-            "without it, red comes from Ha (or the OSC red)."))
-        self.btn_osc.setToolTip(self.tr(
-            "Optional stars-only color image from a one-shot-color camera. Its channels are the base: "
-            "a loaded Ha is mixed into green, SII into red, and OIII replaces blue."))
-
-        for lab in (self.lbl_ha, self.lbl_oiii, self.lbl_sii, self.lbl_osc):
-            lab.setWordWrap(True); lab.setStyleSheet("color:#888; margin-left:8px;")
-
-        for btn, lab in ((self.btn_ha, self.lbl_ha),
-                         (self.btn_oiii, self.lbl_oiii),
-                         (self.btn_sii, self.lbl_sii),
-                         (self.btn_osc, self.lbl_osc)):
-            left.addWidget(btn); left.addWidget(lab)
-
-        # A view's ⧉ tab dropped on a slot's button or label loads it there, as From View does
-        for which, btn, lab in (("Ha", self.btn_ha, self.lbl_ha),
-                                ("OIII", self.btn_oiii, self.lbl_oiii),
-                                ("SII", self.btn_sii, self.lbl_sii),
-                                ("OSC", self.btn_osc, self.lbl_osc)):
-            for w in (btn, lab):
-                install_view_drop(w, lambda dv, which=which: self._on_view_dropped(which, dv))
-
-        # Ratio (Ha to OIII)
-        row = QHBoxLayout()
-        self.lbl_ratio = QLabel(self.tr("Ha:OIII ratio = {0:.2f}").format(0.30))
-        self.sld_ratio = QSlider(Qt.Orientation.Horizontal); self.sld_ratio.setRange(0, 100); self.sld_ratio.setValue(self.DEFAULT_RATIO)
-        self.sld_ratio.valueChanged.connect(lambda v: self.lbl_ratio.setText(self.tr("Ha:OIII ratio = {0:.2f}").format(v/100)))
-        row.addWidget(self.lbl_ratio); left.addLayout(row)
-        left.addWidget(self.sld_ratio)
-        ratio_tip = self.tr(
-            "Share of Ha in the green channel; the rest is OIII (or the OSC green). "
-            "Higher = warmer, yellower stars; lower = bluer. Default 0.30.")
-        self.lbl_ratio.setToolTip(ratio_tip)
-        self.sld_ratio.setToolTip(ratio_tip)
-
-        # Star Stretch
-        self.chk_star_stretch = QCheckBox(self.tr("Enable star stretch")); self.chk_star_stretch.setChecked(self.DEFAULT_STAR_STRETCH)
-        self.chk_star_stretch.setToolTip(self.tr(
-            "Brighten the stars with a curve whose strength is set by Stretch factor. "
-            "Turn it off to keep the input brightness."))
-        left.addWidget(self.chk_star_stretch)
-
-        row2 = QHBoxLayout()
-        self.lbl_stretch = QLabel(self.tr("Stretch factor = {0:.2f}").format(5.00))
-        self.sld_stretch = QSlider(Qt.Orientation.Horizontal); self.sld_stretch.setRange(0, 800); self.sld_stretch.setValue(self.DEFAULT_STRETCH)
-        self.sld_stretch.valueChanged.connect(lambda v: self.lbl_stretch.setText(self.tr("Stretch factor = {0:.2f}").format(v/100)))
-        row2.addWidget(self.lbl_stretch); left.addLayout(row2)
-        left.addWidget(self.sld_stretch)
-        stretch_tip = self.tr(
-            "Strength of the star stretch. Higher = brighter, more compressed stars; 0 = no change. "
-            "Default 5.00. Used only when star stretch is on.")
-        self.lbl_stretch.setToolTip(stretch_tip)
-        self.sld_stretch.setToolTip(stretch_tip)
-
-        row3 = QHBoxLayout()
-        self.lbl_sat = QLabel(self.tr("Saturation = {0:.2f}×").format(1.00))
-        self.sld_sat = QSlider(Qt.Orientation.Horizontal)
-        self.sld_sat.setRange(0, 300)         # 0.00× … 3.00×
-        self.sld_sat.setValue(self.DEFAULT_SAT)            # 1.00× by default
-        self.sld_sat.valueChanged.connect(lambda v: self.lbl_sat.setText(self.tr("Saturation = {0:.2f}×").format(v/100)))
-        row3.addWidget(self.lbl_sat)
-        left.addLayout(row3)
-        left.addWidget(self.sld_sat)
-        sat_tip = self.tr("Color saturation of the final stars. 1.00 = unchanged, higher = more "
-                          "colorful, 0 = gray.")
-        self.lbl_sat.setToolTip(sat_tip)
-        self.sld_sat.setToolTip(sat_tip)
-
-        # Actions
-        act = QHBoxLayout()
-        self.btn_preview = QPushButton(self.tr("Preview Combine")); self.btn_preview.clicked.connect(self._preview_combine)
-        self.btn_push = QPushButton(self.tr("Push Final to New View")); self.btn_push.clicked.connect(self._push_final)
-        self.btn_preview.setToolTip(self.tr(
-            "Combine the loaded images with the current settings and show the result. "
-            "Click again after changing a setting; the preview does not update by itself."))
-        self.btn_push.setToolTip(self.tr(
-            "Open the last Preview Combine result as a new image window."))
-        act.addWidget(self.btn_preview); act.addWidget(self.btn_push)
-        left.addLayout(act)
-
-        from setiastro.saspro.resources import get_resources
-
-        clr_row = QHBoxLayout()
-        self.btn_reset = QPushButton(self.tr("Reset Adjustments"))
-        self.btn_reset.setToolTip(self.tr("Restore ratio, star stretch, stretch factor and\n"
-                                  "saturation to their defaults (loaded images are kept)."))
-        self.btn_reset.clicked.connect(self._reset_adjustments)
+        # Images: one list of open views per input
+        card = SettingsCard(self.tr("Stars-only images"))
+        slots = QGridLayout()
+        slots.setHorizontalSpacing(8)
+        slots.setVerticalSpacing(6)
+        slots.setColumnStretch(1, 1)
+        self._slots: dict[str, _SlotCombo] = {}
+        self._slot_tips = {
+            "Ha": self.tr("The stars-only Ha image: the one Remove Stars makes from your Ha master. "
+                          "Needed unless you use a color stars image."),
+            "OIII": self.tr("The stars-only OIII image: the one Remove Stars makes from your OIII master. "
+                            "Needed unless you use a color stars image."),
+            "SII": self.tr(
+                "Optional stars-only SII image. It is averaged 50/50 into red; "
+                "without it, red comes from Ha (or the OSC red)."),
+            "OSC": self.tr(
+                "Optional stars-only color image from a one-shot-color camera. Its channels are the base: "
+                "a loaded Ha is mixed into green, SII into red, and OIII replaces blue."),
+        }
+        for row, (which, text) in enumerate((("Ha", "Ha"), ("OIII", "OIII"), ("SII", "SII"),
+                                             ("OSC", self.tr("Color stars")))):
+            lab, cmb = QLabel(text), _SlotCombo()
+            cmb.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+            cmb.setMinimumContentsLength(12)
+            cmb.setAccessibleName(text)
+            lab.setBuddy(cmb)
+            slots.addWidget(lab, row, 0)
+            slots.addWidget(cmb, row, 1)
+            self._slots[which] = cmb
+            cmb.about_to_open.connect(self._refresh_slots)
+            cmb.activated.connect(lambda i, which=which: self._on_slot_picked(which, i))
+            # A view's ⧉ tab dropped on a slot loads it there, as picking it from the list does
+            for w in (lab, cmb):
+                w.setToolTip(self._slot_tips[which])
+                install_view_drop(w, lambda dv, which=which: self._on_view_dropped(which, dv), hint=False)
+        card.body.addLayout(slots)
+        note = soft_text(QLabel(self.tr("Ha and OIII are enough, or a color stars image alone.")))
+        note.setWordWrap(True)
+        card.body.addWidget(note)
+        row_btn = QHBoxLayout()
+        self.btn_reload = QPushButton(self.tr("Reload from Views"))
+        self.btn_reload.setToolTip(self.tr(
+            "Reads the chosen views again, for example after you changed one, and looks for stars-only "
+            "images among the open views for the slots that are empty."))
+        self.btn_reload.clicked.connect(self._reload_from_views)
         self.btn_clear = QPushButton(self.tr("Clear Inputs"))
         self.btn_clear.setToolTip(self.tr("Unload all loaded images and clear the preview. Settings stay."))
         self.btn_clear.clicked.connect(self._clear_inputs)
-        clr_row.addWidget(self.btn_reset)
-        clr_row.addWidget(self.btn_clear)
-        left.addLayout(clr_row)
+        row_btn.addWidget(self.btn_reload)
+        row_btn.addWidget(self.btn_clear)
+        row_btn.addStretch(1)
+        card.body.addLayout(row_btn)
+        left.addWidget(card)
 
-        # Spinner (resource-based)
-        self.spinner = QLabel(self)
-        self.spinner.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.spinner.hide()
+        def slider(grid, row, text, tip, top, value):
+            """Name and number on one line, the slider under them."""
+            lab, sld = QLabel(text), QSlider(Qt.Orientation.Horizontal)
+            sld.setRange(0, top)
+            sld.setValue(value)
+            sld.setToolTip(tip)
+            sld.setAccessibleName(text)
+            lab.setToolTip(tip)
+            box = number_box(sld)
+            box.setAccessibleName(text)
+            grid.addWidget(lab, 2 * row, 0)
+            grid.addWidget(box, 2 * row, 1)
+            grid.addWidget(sld, 2 * row + 1, 0, 1, 2)
+            sld.valueChanged.connect(self._changed)
+            return sld, (lab, sld, box)
 
-        gif_path = os.path.normpath(get_resources().SPINNER_GIF)
-        self.spinner_movie = QMovie(gif_path, parent=self)   # keep ref on self
-        self.spinner_movie.setCacheMode(QMovie.CacheMode.CacheAll)
-        self.spinner.setMovie(self.spinner_movie)
+        # Colors
+        card = SettingsCard(self.tr("Star colors"))
+        grid = QGridLayout()
+        grid.setColumnStretch(0, 1)
+        self.sld_ratio, _w = slider(grid, 0, self.tr("Ha:OIII ratio"), self.tr(
+            "Share of Ha in the green channel; the rest is OIII (or the OSC green). "
+            "Higher = warmer, yellower stars; lower = bluer. Default 0.30."), 100, self.DEFAULT_RATIO)
+        self.sld_sat, _w = slider(grid, 1, self.tr("Saturation"), self.tr(
+            "Color saturation of the final stars. 1.00 = unchanged, higher = more "
+            "colorful, 0 = gray."), 300, self.DEFAULT_SAT)
+        card.body.addLayout(grid)
+        left.addWidget(card)
 
-        left.addWidget(self.spinner)
-
+        # Star stretch
+        card = SettingsCard(self.tr("Star stretch"))
+        self.chk_star_stretch = QCheckBox(self.tr("Enable star stretch"))
+        self.chk_star_stretch.setChecked(self.DEFAULT_STAR_STRETCH)
+        self.chk_star_stretch.setToolTip(self.tr(
+            "Brighten the stars with a curve whose strength is set by Stretch factor. "
+            "Turn it off to keep the input brightness."))
+        card.body.addWidget(self.chk_star_stretch)
+        grid = QGridLayout()
+        grid.setColumnStretch(0, 1)
+        self.sld_stretch, self._stretch_row = slider(grid, 0, self.tr("Stretch factor"), self.tr(
+            "Strength of the star stretch. Higher = brighter, more compressed stars; 0 = no change. "
+            "Default 5.00. Used only when star stretch is on."), 800, self.DEFAULT_STRETCH)
+        card.body.addLayout(grid)
+        self.chk_star_stretch.toggled.connect(self._on_star_stretch_toggled)
+        left.addWidget(card)
         left.addStretch(1)
+
+        self.cards_scroll = SettingsScroll()
+        self.cards_scroll.setWidget(cards)
+        left_host = QWidget(self)
+        lh = QVBoxLayout(left_host)
+        lh.setContentsMargins(0, 0, 0, 0)
+        lh.addWidget(self.cards_scroll, 1)
+        self.btn_reset = make_reset_button(self)
+        self.btn_reset.clicked.connect(lambda: restore_controls(self._factory))
+        reset_row = QHBoxLayout()
+        reset_row.addWidget(self.btn_reset)
+        reset_row.addStretch(1)
+        lh.addLayout(reset_row)
         # Grip + help: their own row at the bottom of the left column
-        from setiastro.saspro.shortcuts import ShortcutGrip
         self.btn_doc_help = make_help_button("nb_rgb_stars", self)
         grip_row = QHBoxLayout()
         grip_row.setContentsMargins(0, 0, 0, 0)
         grip_row.addWidget(ShortcutGrip("nbtorgb", self))
         grip_row.addStretch(1)
         grip_row.addWidget(self.btn_doc_help)
-        left.addLayout(grip_row)
+        lh.addLayout(grip_row)
+        # a fixed column: a long view name must not resize the preview
+        left_host.setFixedWidth(max(320, cards.minimumSizeHint().width() + 20))
         root.addWidget(left_host, 0)
 
-        # -------- right: preview (zoom/pan like PPP)
+        # -------- right: the preview, which follows every change, and what to do with it
         right = QVBoxLayout()
-
-        self.scroll = QScrollArea(self); self.scroll.setWidgetResizable(True)
-        self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.preview = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
-        self.scroll.setWidget(self.preview)
-        self.scroll.setToolTip(self.tr("Mouse wheel zooms at the cursor; left-drag pans."))
-        self.preview.setMouseTracking(True)
-
-        # Intercept wheel everywhere to prevent scroll while zooming; pan via drag
-        for obj in (self.preview, self.scroll, self.scroll.viewport(),
-                    self.scroll.horizontalScrollBar(), self.scroll.verticalScrollBar()):
-            obj.installEventFilter(self)
-
-        right.addWidget(self.scroll, 1)
-        self.status = QLabel(""); right.addWidget(self.status, 0)
-
-        right_host = QWidget(self); right_host.setLayout(right)
+        right.setContentsMargins(0, 0, 0, 0)
+        bar = QHBoxLayout()
+        self.status = QLabel("")
+        self.status.setWordWrap(True)
+        self.btn_push = primary_button(self.tr("Push Final to New View"))
+        self.btn_push.setToolTip(self.tr(
+            "Open these stars as a new image at full size, with the header and plate solution of the "
+            "images they were made from."))
+        self.btn_push.clicked.connect(self._push_final)
+        bar.addWidget(self.status, 1)
+        bar.addWidget(self.btn_push)
+        right.addLayout(bar)
+        self.preview = ViewportPreview(self._pixels, self)
+        self.preview.setToolTip(self.tr("Mouse wheel zooms at the cursor; left-drag pans."))
+        right.addWidget(self.preview, 1)
+        right_host = QWidget(self)
+        right_host.setLayout(right)
         root.addWidget(right_host, 1)
-        # --- persist changes (don’t spam writes while dragging) ---
-        self.chk_star_stretch.toggled.connect(lambda *_: self._save_ui_state())
-        self.sld_ratio.sliderReleased.connect(lambda: self._save_ui_state())
-        self.sld_stretch.sliderReleased.connect(lambda: self._save_ui_state())
-        self.sld_sat.sliderReleased.connect(lambda: self._save_ui_state())
 
-        # also save if user types / keyboard nudges (no sliderReleased in that case)
-        self.sld_ratio.valueChanged.connect(lambda *_: None)  # already used for label
-        self.sld_stretch.valueChanged.connect(lambda *_: None)
-        self.sld_sat.valueChanged.connect(lambda *_: None)
-        self.setLayout(root)
-        self.setMinimumSize(980, 640)
+        self.zoom_bar = self.preview.zoom_bar_under(self)
+        self.setMinimumSize(left_host.width() + 540, 480)
+        scr = self.screen().availableGeometry()     # the first time; later the saved size
+        self.resize(min(1240, int(scr.width() * 0.85)), min(800, int(scr.height() * 0.85)))
+        self._refresh_slots()
+        self._show_hint()
 
-        self.zoom_bar = PreviewZoomBar.under(
-            self,
-            self.scroll.viewport(),
-            actual=lambda: self._zoom_at(1.0 / max(self._zoom, 1e-09)),
-            zoom_out=lambda: self._zoom_at(0.8),
-            zoom_in=lambda: self._zoom_at(1.25),
-            fit=self._fit_to_preview,
-            scale=lambda: self._zoom,
-        )
+    def _on_star_stretch_toggled(self, on: bool):
+        for w in self._stretch_row:
+            w.setEnabled(on)
+        self._changed()
 
-    def _spinner_on(self, text: str = "Working…"):
-        # optional: disable button to prevent re-entry
-        try:
-            self.btn_preview.setEnabled(False)
-            self.btn_push.setEnabled(False)
-            self.btn_clear.setEnabled(False)
-            self.btn_reset.setEnabled(False)
-        except Exception:
-            pass
-
-        try:
-            self.status.setText(text)
-        except Exception:
-            pass
-
-        if getattr(self, "spinner", None) is None or getattr(self, "spinner_movie", None) is None:
-            return
-
-        self.spinner.show()
-
-        # Only start if not already running
-        if self.spinner_movie.state() != QMovie.MovieState.Running:
-            self.spinner_movie.start()
-
-        # Force a paint so the spinner actually appears before heavy work
-        QTimer.singleShot(0, lambda: None)
-
-
-    def _spinner_off(self):
-        try:
-            self.btn_preview.setEnabled(True)
-            self.btn_push.setEnabled(True)
-            self.btn_clear.setEnabled(True)
-            self.btn_reset.setEnabled(True)
-        except Exception:
-            pass
-
-        if getattr(self, "spinner", None) is None or getattr(self, "spinner_movie", None) is None:
-            return
-
-        # Stop first, then hide
-        try:
-            self.spinner_movie.stop()
-        except Exception:
-            pass
-        self.spinner.hide()
-
-
-    # ---------- file/view loading ----------
-    def _set_status_label(self, which: str, text: str | None):
-        lab = getattr(self, f"lbl_{which.lower()}")
-        if text:
-            lab.setText(text); lab.setStyleSheet("color:#2a7; font-weight:600; margin-left:8px;")
-        else:
-            lab.setText(self.tr("No {0} loaded.").format(which)); lab.setStyleSheet("color:#888; margin-left:8px;")
-
-    def _load_channel(self, which: str):
-        sources = [self.tr("From View"), self.tr("From File")]
-        src, ok = QInputDialog.getItem(self, self.tr("Load {0}").format(which), self.tr("Source:"), sources, 0, False)
-        if not ok: return
-
-        # getItem returns the item's text: match it by position in the list.
-        out = self._load_from_file(which) if src == sources[1] else self._load_from_view(which)
-        if out is None: return
-        self._store_channel(which, out)
-
-    def _store_channel(self, which: str, out):
-        """Keep a loaded image as input `which`: the part of a Load after the source
-        was chosen, shared by the Load buttons and a dropped view."""
-        img, header, bit_depth, is_mono, path, label = out
-
-        # Normalize to floats in [0,1]; collapse mono to 2D; ensure OSC is RGB
-        if which in ("Ha","OIII","SII"):
-            if img.ndim == 3: img = img[...,0]
-            setattr(self, which.lower(), self._as_float01(img))
-        else:  # OSC
-            # Optimization: Store mono OSC as-is (2D) to save memory
-            # The combine step will handle expansion.
-            if img.ndim == 3 and img.shape[2] == 1:
-                img = img[..., 0]
-            setattr(self, which.lower(), self._as_float01(img))
-
-        setattr(self, f"_file_{which.lower()}", path)
-        self._set_status_label(which, label)
-        self.status.setText(self.tr("{0} loaded ({1}) shape={2}").format(which, self.tr("mono") if img.ndim==2 else "RGB", img.shape))
-
-    def _load_from_view(self, which):
+    # ---------- the slots ----------
+    def _refresh_slots(self, *_):
+        """Fill every slot's list with the open views, keeping what each one holds."""
         views = self._list_open_views()
-        if not views:
-            choice = ask_action(self, self.tr("No Views"), self.tr(
-                "No images are open, so there is no view to load {0} from.").format(which), [
-                Action("open", self.tr("Open Image…"), "recommended", self.tr(
-                    "Opens File > Open, then lists the open images so you can pick the {0} one."
-                ).format(which)),
-                Action("file", self.tr("Load From File…"), "neutral", self.tr(
-                    "Loads {0} straight from a file instead.").format(which))],
-                icon="info")
-            if choice == "file":
-                return self._load_from_file(which)
-            if choice == "open" and self._open_image_via_main():
-                return self._load_from_view(which)
-            return None
+        self._slot_views = [weakref.ref(sub.widget()) for _t, sub in views]
+        for which, cmb in self._slots.items():
+            src = self._slot_src.get(which)
+            held = src["view"]() if src and src["view"] is not None else None
+            cmb.blockSignals(True)
+            cmb.clear()
+            cmb.addItem(self.tr("— none —"), "none")
+            at = 0
+            for n, (title, sub) in enumerate(views):
+                cmb.addItem(title, f"view:{n}")
+                if held is not None and sub.widget() is held:
+                    at = cmb.count() - 1
+                    src["title"] = title
+            if src and not at:          # a file, or a view closed since: it stays loaded
+                cmb.addItem(src["title"] if src["view"] is None else
+                            self.tr("{0} (closed)").format(src["title"]), "kept")
+                at = cmb.count() - 1
+            cmb.insertSeparator(cmb.count())
+            cmb.addItem(self.tr("From a file…"), "file")
+            cmb.setCurrentIndex(at)
+            cmb.blockSignals(False)
+            tip = self._slot_tips[which]
+            cmb.setToolTip(f"{src['title']}\n\n{tip}" if src else tip)
 
-        labels = [lab for lab, _ in views]
-        choice, ok = QInputDialog.getItem(self, self.tr("Select View for {0}").format(which), self.tr("Choose a view:"), labels, 0, False)
-        if not ok or not choice:
-            return None
+    def _on_slot_picked(self, which: str, i: int):
+        key = str(self._slots[which].itemData(i) or "")
+        if key == "none":
+            self._hands_off.add(which)
+            self._unload(which)
+        elif key == "file":
+            got = self._load_from_file(which)
+            if got is not None:
+                img, header, title = got
+                self._store_channel(which, img, header, title)
+        elif key.startswith("view:"):
+            view = self._slot_views[int(key[5:])]()
+            try:
+                if view is not None:
+                    self._load_view(which, getattr(view, "document", None), self._slots[which].itemText(i), view)
+            except RuntimeError:        # closed while the list was open
+                pass
+        self._refresh_slots()           # a cancelled pick goes back to what the slot holds
 
-        sub = dict(views)[choice]          # QMdiSubWindow
-        view = sub.widget()                # ImageSubWindow
-        doc = getattr(view, "document", None)
-        return self._read_view(doc, choice)
+    def _unload(self, which: str):
+        setattr(self, which.lower(), None)
+        self._src_meta.pop(which, None)
+        self._slot_src.pop(which, None)
+        self._inputs_changed()
 
-    def _read_view(self, doc, choice):
-        """From View's load tuple for a view's document; `choice` is its name in the list."""
-        if doc is None or getattr(doc, "image", None) is None:
+    def _load_view(self, which: str, doc, title: str, view=None) -> bool:
+        """Load a view's document into a slot; `title` is its name in the list."""
+        img = getattr(doc, "image", None) if doc is not None else None
+        if img is None:
             QMessageBox.warning(self, self.tr("Empty View"), self.tr("Selected view has no image."))
-            return None
+            return False
+        self._store_channel(which, img, self._header_of(doc), title, view)
+        return True
 
-        img = doc.image
-        meta = getattr(doc, "metadata", {}) or {}
-        header = meta.get("original_header", None)
-        bit_depth = meta.get("bit_depth", "Unknown")
-        is_mono = (img.ndim == 2) or (img.ndim == 3 and img.shape[2] == 1)
-        path = meta.get("file_path", None)
-        return img, header, bit_depth, is_mono, path, self.tr("From View: {0}").format(choice)
+    @staticmethod
+    def _header_of(doc):
+        """The header of a document, its source's for the stars-only image Remove Stars opens."""
+        from setiastro.saspro.perfect_palette_picker import _ppp_doc_header
+        return _ppp_doc_header(doc)
+
+    def _store_channel(self, which: str, img, header, title: str, view=None):
+        """Keep a loaded image as input `which`: the one way in, for a pick from the list, a
+        file, a dropped view and a slot that fills itself. `view` = the view it is from."""
+        from setiastro.saspro.perfect_palette_picker import _ppp_as_header
+        # Ha / OIII / SII: one plane. A color stars image keeps its three; a mono one stays 2-D.
+        if img.ndim == 3 and (which != "OSC" or img.shape[2] < 3):
+            img = img[..., 0]
+        setattr(self, which.lower(), self._as_float01(img[..., :3] if img.ndim == 3 else img))
+        # a copy: a view's header must not change under the one a push is made from
+        try:
+            hdr = _ppp_as_header(header)
+            hdr = hdr.copy() if hdr is not None else None
+        except Exception:
+            hdr = None
+        self._src_meta[which] = (hdr, tuple(img.shape[:2]))
+        self._slot_src[which] = dict(title=title, view=weakref.ref(view) if view is not None else None)
+        self._hands_off.discard(which)
+        self._inputs_changed()
 
     def _load_from_file(self, which):
+        """(image, header, file name) from the file dialog, or None."""
         filt = "Images (*.png *.tif *.tiff *.fits *.fit *.xisf)"
         path, _ = QFileDialog.getOpenFileName(self, self.tr("Select {0} File").format(which), "", filt)
-        if not path: return None
-        img, header, bit_depth, is_mono = legacy_load_image(path)
+        if not path:
+            return None
+        img, header, _bit_depth, _is_mono = legacy_load_image(path)
         if img is None:
-            QMessageBox.critical(self, self.tr("Load Error"), self.tr("Could not load {0}").format(os.path.basename(path))); return None
-        return img, header, bit_depth, is_mono, path, self.tr("From File: {0}").format(os.path.basename(path))
+            QMessageBox.critical(self, self.tr("Load Error"), self.tr("Could not load {0}").format(os.path.basename(path)))
+            return None
+        return img, header, os.path.basename(path)
 
     def _on_view_dropped(self, which: str, dv):
-        """A view's ⧉ tab dropped on a slot: load it as picking it under From View would,
-        named as the view list names it."""
-        choice = dv.title
+        """A view's ⧉ tab dropped on a slot: load it as picking it from the slot's list would,
+        named as that list names it."""
+        choice, view = dv.title, None
         for title, sub in self._list_open_views():
             try:
                 if dv.view is not None and sub.widget() is dv.view:
-                    choice = title
+                    choice, view = title, dv.view
                     break
             except Exception:
                 continue
-        out = self._read_view(dv.proxy, choice)
-        if out is not None:
-            self._store_channel(which, out)
+        if self._load_view(which, dv.proxy, choice, view):
+            self._refresh_slots()
 
-    # ---------- combine / preview ----------
-    def _preview_combine(self):
-        if (self.osc is None) and not (self.ha is not None and self.oiii is not None):
-            point_at(self.btn_ha if self.ha is None else self.btn_oiii, self.tr(
-                "Load the stars-only Ha and OIII images (SII optional), or one OSC stars image: "
-                "click a Load button, then choose From View or From File."))
+    # ---------- slots that fill themselves ----------
+    def _looks_stars_only(self, doc, title) -> bool:
+        from setiastro.saspro.imageops.stars_only import looks_stars_only, name_says_stars_only
+        md = getattr(doc, "metadata", None) or {}
+        source = str(md.get("source") or "")
+        if source.startswith("Stars-Only"):         # Remove Stars says so itself
+            return True
+        path = os.path.basename(str(md.get("file_path") or "").split("::")[0])
+        return looks_stars_only(doc.image, named=name_says_stars_only(title, source, path))
+
+    def _fill_empty_slots(self, again: bool = False) -> list:
+        """Put the open stars-only views into the empty slots they belong in, by filter keyword
+        or name (nb_filter_names.palette_slot_for). Only stars-only images, and all of one size:
+        a normal or starless image never loads by itself. A color one is taken when Ha and OIII
+        are not both there: it would change the mix unasked. A slot the user emptied stays empty.
+        Returns the slots filled."""
+        from setiastro.saspro.nb_filter_names import filter_name_from_metadata, palette_slot_for
+        from setiastro.saspro.perfect_palette_picker import PerfectPalettePicker
+        empty = [w for w in self.SLOTS if getattr(self, w.lower()) is None and w not in self._hands_off]
+        if not empty or (self._planes is not None and not again):
+            return []
+        palettes = {p.lower() for p in PerfectPalettePicker.PALETTES}
+        used = [s["view"]() for s in self._slot_src.values() if s["view"] is not None]
+        found: dict[str, list] = {}
+        for n, (title, sub) in enumerate(self._list_open_views()):
+            view = sub.widget()
+            doc = getattr(view, "document", None)
+            img = getattr(doc, "image", None)
+            if img is None or any(view is u for u in used):
+                continue
+            meta = {"original_header": self._header_of(doc)}
+            if img.ndim == 3 and img.shape[2] >= 3:
+                # the stars of a finished palette, and this tool's own result, are not camera colors
+                said = f"{filter_name_from_metadata(meta) or ''} {title}".lower()
+                if self.FILTER_NAME.lower() in said or palettes & set(re.split(r"[^a-z0-9]+", said)):
+                    continue
+                slot, score = "OSC", 0
+            else:
+                slot, score = palette_slot_for(meta, title, False)
+                slot = next((w for w, s in self.SLOTS.items() if s == slot and s), None)
+            if slot in empty and self._looks_stars_only(doc, title):
+                found.setdefault(slot, []).append((score, n, title, view, doc))
+        size = next((hw for _h, hw in self._src_meta.values()), None)
+        filled = []
+        for which in empty:
+            if which == "OSC" and self.ha is not None and self.oiii is not None:
+                continue
+            # the surest match, and of several the one opened last
+            for _score, _n, title, view, doc in sorted(found.get(which, []), key=lambda c: c[:2], reverse=True):
+                hw = tuple(doc.image.shape[:2])
+                if size is not None and hw != size:
+                    continue
+                self._store_channel(which, doc.image, self._header_of(doc), title, view)
+                size = hw
+                filled.append(which)
+                break
+        self._refresh_slots()
+        return filled
+
+    def _reload_from_views(self):
+        """Read the chosen views again (they may have changed) and fill what is empty."""
+        for which, src in list(self._slot_src.items()):
+            view = src["view"]() if src["view"] is not None else None
+            try:
+                doc = getattr(view, "document", None) if view is not None else None
+                if doc is None or getattr(doc, "image", None) is None:
+                    continue            # a file, or closed: it stays as it was loaded
+                self._store_channel(which, doc.image, self._header_of(doc), src["title"], view)
+            except RuntimeError:
+                continue
+        self._hands_off.clear()
+        self._fill_empty_slots(again=True)
+
+    def _on_views_changed(self):
+        if getattr(self, "_memory_released", False):
             return
-        sizes = [(name, arr.shape[:2]) for name, arr in
-                 (("Ha", self.ha), ("OIII", self.oiii), ("SII", self.sii), ("OSC", self.osc))
-                 if arr is not None]
-        if len({hw for _, hw in sizes}) > 1:
-            QMessageBox.warning(self, self.tr("Different Sizes"), self.tr(
+        self._refresh_slots()
+        self._fill_empty_slots()        # until there is a preview: one opened later must not change it
+
+    def _follow_views(self):
+        """Keep the lists up to date while images open and close."""
+        dm = self._get_doc_manager()
+        if self._views_dm is not None or not (hasattr(dm, "documentAdded") and hasattr(dm, "documentRemoved")):
+            return
+        dm.documentAdded.connect(self._views_timer_start)
+        dm.documentRemoved.connect(self._views_timer_start)
+        self._views_dm = dm
+
+    def _views_timer_start(self, *_):
+        if not getattr(self, "_memory_released", False):
+            self._views_timer.start()
+
+    def _unfollow_views(self):
+        dm, self._views_dm = self._views_dm, None
+        self._views_timer.stop()
+        if dm is not None:
+            for sig in (dm.documentAdded, dm.documentRemoved):
+                try:
+                    sig.disconnect(self._views_timer_start)
+                except Exception:
+                    pass
+
+    def _clear_inputs(self):
+        self._hands_off = set(self.SLOTS)       # empty because the user said so
+        self.ha = self.oiii = self.sii = self.osc = None
+        self._src_meta = {}
+        self._slot_src = {}
+        self._refresh_slots()
+        self._inputs_changed()
+
+    # ---------- the live preview ----------
+    def _params(self) -> dict:
+        return dict(ratio=self.sld_ratio.value() / 100.0, star_stretch=self.chk_star_stretch.isChecked(),
+                    stretch_k=self.sld_stretch.value() / 100.0, sat=self.sld_sat.value() / 100.0)
+
+    def _sizes(self) -> dict:
+        return {name: hw for name, (_hdr, hw) in self._src_meta.items()}
+
+    def _inputs_changed(self):
+        """An image was loaded or unloaded."""
+        same_size = len(set(self._sizes().values())) <= 1
+        self._planes = star_planes(self.ha, self.oiii, self.sii, self.osc) if same_size else None
+        self._shown = None
+        if self._planes is None:
+            self.preview.clear_image()
+        else:
+            h, w = self._planes[0].shape
+            self.preview.set_image_size(w, h)
+        self._show_hint()
+        self._changed()
+
+    def _show_hint(self):
+        """What is loaded, or in the empty preview what is still missing."""
+        sizes = self._sizes()
+        names = [self._label_of(w) for w in self.SLOTS if w in sizes]
+        if self._planes is not None:
+            h, w = self._planes[0].shape
+            self.preview.set_hint("" if self._warm else self.tr("Preparing the preview…"))
+            self.status.setText(f"{', '.join(names)} · {w} × {h} px")
+            return
+        self.status.setText("")
+        if len(set(sizes.values())) > 1:
+            self.preview.set_hint(self.tr(
                 "The loaded images are different sizes: {0}. They are combined pixel by pixel, so "
                 "they must be the same size and lined up. Register them to one another first."
-            ).format(", ".join(f"{name} {hw[1]} × {hw[0]}" for name, hw in sizes)))
-            return
+            ).format(", ".join(f"{self._label_of(n)} {hw[1]} × {hw[0]}" for n, hw in sizes.items())))
+        elif names:
+            missing = "OIII" if "Ha" in sizes else "Ha" if "OIII" in sizes else "Ha + OIII"
+            self.preview.set_hint(self.tr(
+                "{0} is loaded. Choose the stars-only {1} image too, in its list on the left.").format(
+                    ", ".join(names), missing))
+        else:
+            self.preview.set_hint(self.tr(
+                "Open your stars-only Ha and OIII images (SII is optional), or a stars-only color image. "
+                "Images whose filter or name says which is which load by themselves; pick the others "
+                "from the lists on the left. Remove Stars makes them."))
 
-        self._spinner_on(self.tr("Combining…"))
-        thr = _NBCombineJob(self._combine_job, dict(
-            ha=self.ha, oiii=self.oiii, sii=self.sii, osc=self.osc,
-            ratio=self.sld_ratio.value() / 100.0,
-            star_stretch=self.chk_star_stretch.isChecked(),
-            stretch_k=self.sld_stretch.value() / 100.0,
-            sat_factor=self.sld_sat.value() / 100.0))
-        thr.ready.connect(self._on_combine_ready)
-        self._combine_thread = thr
-        start_owned_thread(thr)
+    def _label_of(self, which: str) -> str:
+        return self.tr("Color stars") if which == "OSC" else which
 
-    def _on_combine_ready(self, res: dict):
-        self._combine_thread = None
+    def _changed(self, *_):
+        """A setting or an image changed: redraw what is on screen now, the rest shortly."""
+        self._rev += 1
+        self.preview.refresh()
+        self._settle_timer.start()
+
+    def _pixels(self, x0, y0, x1, y1, step):
+        """ViewportPreview: the 8-bit pixels of a region."""
+        if self._planes is None:
+            return None
+        if self._shown is None or self._shown_rev != self._rev:
+            if self._warm:
+                part = tuple(p[y0:y1:step, x0:x1:step] for p in self._planes)
+                return combine_stars(part, **self._params(), bytes8=True)[1]
+        return None if self._shown is None else self._shown[y0:y1, x0:x1]
+
+    def _settle(self):
+        """The settings rest: save them, and make the whole preview."""
+        self._save_ui_state()
+        if self._planes is None or self._shown_rev == self._rev or self._job is not None:
+            return                              # _on_ready looks again
+        self._start()
+
+    def _start(self, *, push=False):
+        """Combine the whole image in a worker: for the preview, or as a float image to push."""
+        planes, params = self._planes, self._params()
+        used = {"sources": dict(self._src_meta), "osc_mono": self.osc is not None and self.osc.ndim == 2}
+
+        def work():
+            img, img8 = combine_stars(planes, **params, floats=push, bytes8=not push)
+            return {"img": img, "img8": img8, "params": params, **used}
+        self._job = _NBCombineJob(work, {})
+        self._job_is = (push, self._rev)
+        self._job.ready.connect(self._on_ready)
+        start_owned_thread(self._job)
+
+    def _on_ready(self, res: dict):
+        self._job = None
+        push, rev = self._job_is
         if getattr(self, "_memory_released", False):
             return                       # closed while it ran
-        try:
-            if "error" in res:
-                QMessageBox.critical(self, self.tr("Combine Error"), res["error"])
-                return
-            self.final = res["final"]
-            self._pc_final = res.get("pc")
-            self._set_preview_image(res["qimg"])
-            self.status.setText(self.tr("Preview updated."))
-        finally:
-            self._spinner_off()
-
-    @classmethod
-    def _combine_job(cls, ha, oiii, sii, osc, ratio, star_stretch, stretch_k, sat_factor):
-        """Worker: the whole Preview Combine on the captured inputs. Returns
-        the final image (what Push sends) and its preview QImage."""
-        # 1) combine (no SCNR here)
-        rgb = cls._combine_arrays(ha, oiii, sii, osc, ratio, star_stretch, stretch_k)
-
-        # 2) ensure float32 & contiguous for numba (no copy when it already is)
-        rgb = np.ascontiguousarray(rgb, dtype=np.float32)
-
-        # 3) SCNR (numba)
-        rgb = applySCNR_numba(rgb)
-
-        # 4) Saturation (numba)
-        if abs(sat_factor - 1.0) > 1e-3:
-            rgb = adjust_saturation_numba(rgb, sat_factor)
-
-        # rgb is the kernel's fresh output: clip it in place
-        final = np.clip(rgb, 0.0, 1.0, out=rgb)
-        # what this combine used, for the process console at Push (no pixels read)
-        pc = {"Ha": ha is not None, "OIII": oiii is not None, "SII": sii is not None,
-              "OSC": osc is not None, "osc_mono": osc is not None and getattr(osc, "ndim", 3) != 3,
-              "ratio": float(ratio), "star_stretch": bool(star_stretch),
-              "stretch_k": float(stretch_k), "sat": float(sat_factor)}
-        return {"final": final, "qimg": cls._to_qimage(final), "pc": pc}
-
-    def _combine_nb_rgb(self, ratio: float, star_stretch: bool, stretch_k: float) -> np.ndarray:
-        return self._combine_arrays(self.ha, self.oiii, self.sii, self.osc,
-                                    ratio, star_stretch, stretch_k)
-
-    @staticmethod
-    def _combine_arrays(ha_in, oiii_in, sii_in, osc, ratio: float, star_stretch: bool,
-                        stretch_k: float) -> np.ndarray:
-        """
-        Combine to RGB:
-        - If OSC present: use channels from OSC, optionally blend Ha/SII/OO into them.
-        - Else NB-only: R ~ 0.5*(Ha+SII), G ~ mix(Ha, OIII) via ratio, B ~ OIII.
-        Shapes must match.
-        """
-        # Ensure shapes
-        shapes = [x.shape[:2] for x in (ha_in, oiii_in, sii_in) if x is not None]
-        if osc is not None:
-            shapes.append(osc.shape[:2])
-        if shapes and len(set(shapes)) != 1:
-            raise ValueError(f"Channel sizes differ: {set(shapes)}")
-
-        if osc is not None:
-            if osc.ndim == 2:
-                r = osc; g = osc; b = osc
-            elif osc.ndim == 3 and osc.shape[2] >= 3:
-                r = osc[...,0]; g = osc[...,1]; b = osc[...,2]
-            else:
-                 # fallback for unexpected shapes (e.g. 3D but 1-channel)
-                 r = osc.squeeze(); g = r; b = r
-
-            sii = sii_in if sii_in is not None else r
-            ha  = ha_in  if ha_in  is not None else r
-            oiii= oiii_in if oiii_in is not None else b
-
-            r_out = 0.5*r + 0.5*sii
-            g_out = ratio*ha + (1.0 - ratio)*g
-            b_out = oiii
+        if push or self._planes is None:
+            self._pushing = False
+        if "error" in res:
+            self.status.setText(self.tr("Could not combine the images: {0}").format(res["error"]))
+            if not push:
+                self._shown, self._shown_rev = None, rev        # not again until something changes
         else:
-            if ha_in is None or oiii_in is None:
-                raise ValueError("Need Ha and OIII if no OSC image is provided.")
-            ha = ha_in
-            sii = sii_in if sii_in is not None else ha
-            oiii = oiii_in
-            r_out = 0.5*ha + 0.5*sii
-            g_out = ratio*ha + (1.0 - ratio)*oiii
-            b_out = oiii
-
-        # In place from here on: the same float32 operations, fewer full-size copies.
-        rgb = np.stack([r_out, g_out, b_out], axis=2).astype(np.float32, copy=False)
-        np.clip(rgb, 0, 1, out=rgb)
-
-        if star_stretch:
-            # Simple non-linear boost; bounded and monotonic
-            # ((3^k)*x) / ((3^k - 1)*x + 1)
-            t = 3.0 ** float(stretch_k)
-            den = (t - 1.0)*rgb
-            den += 1.0
-            rgb *= t
-            rgb /= den
-            np.clip(rgb, 0, 1, out=rgb)
-
-        return rgb
-
-
-    # ---------- preview helpers + zoom/pan ----------
-    def _set_preview_image(self, qimg: QImage):
-        new_pm = QPixmap.fromImage(qimg)
-        old_pm = self._base_pm
-        self._base_pm = new_pm
-
-        # First preview, or the inputs changed size: fit the whole image (as PPP does).
-        if old_pm is None or old_pm.size() != new_pm.size():
-            self._fit_to_preview()
-            return
-
-        # Re-combine of the same inputs (slider changes): keep the user's zoom and pan.
-        # Same zoom on a same-size image gives the same scroll range, so the
-        # scrollbar positions carry over as they are.
-        hbar = self.scroll.horizontalScrollBar()
-        vbar = self.scroll.verticalScrollBar()
-        h, v = hbar.value(), vbar.value()
-        self._update_preview_pixmap()
-        hbar.setValue(h)
-        vbar.setValue(v)
-
-    def _update_preview_pixmap(self):
-        if self._base_pm is None: return
-        scaled = self._base_pm.scaled(
-            self._base_pm.size() * self._zoom,
-            Qt.AspectRatioMode.KeepAspectRatio,
-            Qt.TransformationMode.SmoothTransformation
-        )
-        self.preview.setPixmap(scaled)
-        self.preview.resize(scaled.size())
-
-    def _set_zoom(self, new_zoom: float, *, fitting=False):
-        self._zoom = max(1e-6, float(new_zoom)) if fitting else zoom_step(
-            self._zoom, new_zoom / self._zoom, self._min_zoom, self._max_zoom)
-        self._update_preview_pixmap()
-
-    def _zoom_at(self, factor: float = 1.25, anchor_vp: QPoint | None = None):
-        if self._base_pm is None: return
-
-        old_zoom = self._zoom
-        new_zoom = zoom_step(old_zoom, factor, self._min_zoom, self._max_zoom)
-        ratio = new_zoom / max(1e-6, old_zoom)
-
-        vp = self.scroll.viewport()
-        if anchor_vp is None:
-            anchor_vp = QPoint(vp.width() // 2, vp.height() // 2)  # center of view
-
-        hbar = self.scroll.horizontalScrollBar()
-        vbar = self.scroll.verticalScrollBar()
-
-        content_x = hbar.value() + anchor_vp.x()
-        content_y = vbar.value() + anchor_vp.y()
-
-        self._set_zoom(new_zoom)
-
-        if self.preview.width() <= vp.width():
-            hbar.setValue((hbar.maximum() + hbar.minimum()) // 2)
-        else:
-            new_h = int(content_x * ratio - anchor_vp.x())
-            hbar.setValue(max(hbar.minimum(), min(hbar.maximum(), new_h)))
-
-        if self.preview.height() <= vp.height():
-            vbar.setValue((vbar.maximum() + vbar.minimum()) // 2)
-        else:
-            new_v = int(content_y * ratio - anchor_vp.y())
-            vbar.setValue(max(vbar.minimum(), min(vbar.maximum(), new_v)))
-
-    def _fit_to_preview(self):
-        if self._base_pm is None: return
-        vp = self.scroll.viewport().size()
-        pm = self._base_pm.size()
-        if pm.width() == 0 or pm.height() == 0: return
-        k = min(vp.width() / pm.width(), vp.height() / pm.height())
-        self._set_zoom(k, fitting=True)
-        self._center_scrollbars()
-
-    def _center_scrollbars(self):
-        h = self.scroll.horizontalScrollBar()
-        v = self.scroll.verticalScrollBar()
-        h.setValue((h.maximum() + h.minimum()) // 2)
-        v.setValue((v.maximum() + v.minimum()) // 2)
+            if not self._warm:
+                self._warm = True
+                self._show_hint()
+            if push:
+                self._open_result(res)
+            elif self._planes is not None and res["img8"].shape[:2] == self._planes[0].shape:
+                self._shown, self._shown_rev = res["img8"], rev
+                self.preview.refresh()
+        self.btn_push.setEnabled(not self._pushing)
+        if self._pushing:                       # clicked while the preview was being made
+            self._start(push=True)
+        elif self._planes is not None and self._shown_rev != self._rev and not self._settle_timer.isActive():
+            self._settle_timer.start()
 
     # ---------- utilities ----------
-    def _clear_inputs(self):
-        self.ha = self.oiii = self.sii = self.osc = None
-        self._file_ha = self._file_oiii = self._file_sii = self._file_osc = None
-        self.final = None
-        self.preview.clear(); self._base_pm = None
-        for which in ("Ha","OIII","SII","OSC"):
-            self._set_status_label(which, None)
-        self.status.setText(self.tr("Cleared inputs."))
-
-    def _reset_adjustments(self):
-        """Restore the ratio / star-stretch / stretch / saturation controls to defaults.
-
-        Loaded images are left untouched (use "Clear Inputs" for those). If a preview
-        has already been generated, it is re-combined so it reflects the reset values.
-        """
-        widgets = (self.sld_ratio, self.sld_stretch, self.sld_sat, self.chk_star_stretch)
-        for w in widgets:
-            w.blockSignals(True)
-        try:
-            self.sld_ratio.setValue(self.DEFAULT_RATIO)
-            self.chk_star_stretch.setChecked(self.DEFAULT_STAR_STRETCH)
-            self.sld_stretch.setValue(self.DEFAULT_STRETCH)
-            self.sld_sat.setValue(self.DEFAULT_SAT)
-        finally:
-            for w in widgets:
-                w.blockSignals(False)
-
-        # Signals were blocked, so refresh the value labels ourselves.
-        self.lbl_ratio.setText(self.tr("Ha:OIII ratio = {0:.2f}").format(self.sld_ratio.value()/100))
-        self.lbl_stretch.setText(self.tr("Stretch factor = {0:.2f}").format(self.sld_stretch.value()/100))
-        self.lbl_sat.setText(self.tr("Saturation = {0:.2f}×").format(self.sld_sat.value()/100))
-
-        self._save_ui_state()
-
-        # Only re-run the combine if the user has already produced a preview;
-        # otherwise just report, so Reset never kicks off work unprompted.
-        if self.final is not None:
-            self._preview_combine()
-        else:
-            self.status.setText(self.tr("Adjustments reset to defaults."))
-
     @staticmethod
     def _as_float01(arr):
         a = np.asarray(arr)
@@ -859,16 +892,11 @@ class NBtoRGBStars(QWidget):
         if a.dtype == np.uint16: return a.astype(np.float32)/65535.0
         return np.clip(a.astype(np.float32), 0.0, 1.0)
 
-    @staticmethod
-    def _to_qimage(arr):
-        a = np.clip(arr, 0, 1)
-        if a.ndim == 2:
-            u = (a * 255).astype(np.uint8); h, w = u.shape
-            return QImage(u.data, w, h, w, QImage.Format.Format_Grayscale8).copy()
-        if a.ndim == 3 and a.shape[2] == 3:
-            u = (a * 255).astype(np.uint8); h, w, _ = u.shape
-            return QImage(u.data, w, h, w*3, QImage.Format.Format_RGB888).copy()
-        raise ValueError(f"Unexpected image shape: {a.shape}")
+    def _get_doc_manager(self):
+        if self.doc_manager is not None:
+            return self.doc_manager
+        mw = self._find_main_window()
+        return getattr(mw, "docman", None) or getattr(mw, "doc_manager", None)
 
     def _find_main_window(self):
         from PyQt6.QtWidgets import QMainWindow, QApplication
@@ -900,14 +928,6 @@ class NBtoRGBStars(QWidget):
                 return tlw
 
         return None
-
-    def _open_image_via_main(self) -> bool:
-        """File > Open in the main window. True once an image view is open."""
-        act = getattr(self._find_main_window(), "act_open", None)
-        if act is None:
-            return False
-        act.trigger()
-        return bool(self._list_open_views())
 
     def _list_open_views(self):
         mw = self._find_main_window()
@@ -1015,104 +1035,42 @@ class NBtoRGBStars(QWidget):
 
         return uniq
 
-
+    # ---------- push ----------
     def _push_final(self):
-        if self.final is None:
-            point_at(self.btn_preview, self.tr(
-                "Click Preview Combine first. Push sends the previewed result to a new view."))
+        if self._planes is None:
+            first = next((w for w in ("Ha", "OIII") if w not in self._src_meta), "Ha")
+            point_at(self._slots[first], self.tr(
+                "Choose the stars-only Ha and OIII images (SII optional), or one color stars image."))
             return
-        mw = self._find_main_window()
-        dm = getattr(mw, "docman", None)
-        if not mw or not dm:
-            QMessageBox.critical(self, "UI", self.tr("Main window or DocManager not available.")); return
+        if self._pushing:
+            return
+        self._pushing = True
+        self.btn_push.setEnabled(False)
+        if self._job is None:                   # else _on_ready starts it
+            self._start(push=True)
+
+    def _open_result(self, res: dict):
+        """Open a full-size combine as a new view, with its inputs' header."""
+        from setiastro.saspro.perfect_palette_picker import _ppp_push_metadata
+        p, used = res["params"], res["sources"]
         title = "NB→RGB Stars"
         try:
+            dm = self._get_doc_manager()
+            if dm is None:
+                raise RuntimeError("DocManager not available")
+            meta = _ppp_push_metadata(used, res["img"], self.FILTER_NAME, order=("OSC", "Ha", "OIII", "SII"),
+                                      tool="NB->RGB Stars")
+            hdr = meta.get("original_header")
+            if hdr is not None:
+                hdr.add_history(f"NB->RGB Stars: Ha:OIII ratio {p['ratio']:.2f}, star stretch "
+                                + (f"{p['stretch_k']:.2f}" if p["star_stretch"] else "off")
+                                + f", saturation {p['sat']:.2f}")
             if hasattr(dm, "open_array"):
-                doc = dm.open_array(self.final, metadata={"is_mono": False}, title=title)
-            elif hasattr(dm, "create_document"):
-                doc = dm.create_document(image=self.final, metadata={"is_mono": False}, name=title)
+                dm.open_array(res["img"], metadata=meta, title=title)
             else:
-                raise RuntimeError("DocManager lacks open_array/create_document")
-            if hasattr(mw, "_spawn_subwindow_for"):
-                mw._spawn_subwindow_for(doc)
-            else:
-                from setiastro.saspro.subwindow import ImageSubWindow
-                sw = ImageSubWindow(doc, parent=mw); sw.setWindowTitle(title); sw.show()
-            _describe_nbrgb_stars(getattr(self, "_pc_final", None), title)
-            self.status.setText(self.tr("Opened final composite in a new view."))
+                dm.create_document(image=res["img"], metadata=meta, name=title)
         except Exception as e:
             QMessageBox.critical(self, self.tr("Error"), self.tr("Failed to open new view:\n{0}").format(e))
-
-    # ---------- event filter (zoom/pan like PPP) ----------
-    def eventFilter(self, obj, ev):
-        # A window whose Python side is being torn down can still get events,
-        # and self.scroll would then resolve to QWidget.scroll().
-        if "scroll" not in self.__dict__:
-            return False
-        # Ctrl+wheel zoom at mouse (prevent scrolling); wheel without Ctrl: eat it (no scroll)
-        # Wheel zoom at mouse (plain wheel + Ctrl+wheel); prevent scrolling.
-        if ev.type() == QEvent.Type.Wheel and (
-            obj is self.preview
-            or obj is self.scroll
-            or obj is self.scroll.viewport()
-            or obj is self.scroll.horizontalScrollBar()
-            or obj is self.scroll.verticalScrollBar()
-        ):
-            ev.accept()
-
-            # safer: compute anchor in viewport coords via global position
-            try:
-                anchor_vp = self.scroll.viewport().mapFromGlobal(ev.globalPosition().toPoint())
-            except Exception:
-                vp = self.scroll.viewport()
-                anchor_vp = QPoint(vp.width() // 2, vp.height() // 2)
-
-            dy = ev.pixelDelta().y()
-
-            if dy != 0:
-                abs_dy = abs(dy)
-                ctrl_down = bool(ev.modifiers() & Qt.KeyboardModifier.ControlModifier)
-
-                if abs_dy <= 3:
-                    base_factor = 1.012 if ctrl_down else 1.010
-                elif abs_dy <= 10:
-                    base_factor = 1.025 if ctrl_down else 1.020
-                else:
-                    base_factor = 1.040 if ctrl_down else 1.030
-
-                factor = base_factor if dy > 0 else 1.0 / base_factor
-            else:
-                dy = ev.angleDelta().y()
-                if dy == 0:
-                    return True
-
-                ctrl_down = bool(ev.modifiers() & Qt.KeyboardModifier.ControlModifier)
-                step = 1.25 if ctrl_down else 1.15
-                factor = step if dy > 0 else 1.0 / step
-
-            self._zoom_at(factor, anchor_vp)
-            return True
-
-        # click-drag pan on viewport
-        if obj is self.scroll.viewport():
-            if ev.type() == QEvent.Type.MouseButtonPress and ev.button() == Qt.MouseButton.LeftButton:
-                self._panning = True
-                self._pan_last = ev.position().toPoint()
-                self.scroll.viewport().setCursor(QCursor(Qt.CursorShape.ClosedHandCursor))
-                return True
-            if ev.type() == QEvent.Type.MouseMove and self._panning:
-                cur = ev.position().toPoint()
-                delta = cur - (self._pan_last or cur)
-                self._pan_last = cur
-                h = self.scroll.horizontalScrollBar()
-                v = self.scroll.verticalScrollBar()
-                h.setValue(h.value() - delta.x())
-                v.setValue(v.value() - delta.y())
-                return True
-            if ev.type() == QEvent.Type.MouseButtonRelease and ev.button() == Qt.MouseButton.LeftButton:
-                self._panning = False
-                self._pan_last = None
-                self.scroll.viewport().setCursor(QCursor(Qt.CursorShape.ArrowCursor))
-                return True
-
-        return super().eventFilter(obj, ev)
+            return
+        _describe_nbrgb_stars({**p, **{k: k in used for k in self.SLOTS}, "osc_mono": res["osc_mono"]}, title)
+        self.status.setText(self.tr("Opened final composite in a new view."))

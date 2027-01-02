@@ -8,10 +8,9 @@ import numpy as np
 
 from PyQt6.QtWidgets import (
     QMessageBox, QDialog, QFormLayout, QDialogButtonBox, QComboBox,
-    QCheckBox, QSpinBox, QDoubleSpinBox, QLabel,
-    QLineEdit, QPushButton, QHBoxLayout, QWidget, QFileDialog,
+    QCheckBox, QLabel,
 )
-from PyQt6.QtCore import QThread, pyqtSignal, QSettings, QCoreApplication
+from PyQt6.QtCore import QCoreApplication
 from setiastro.saspro.legacy.image_manager import save_image, load_image
 from setiastro.saspro.cosmicclarity_engines.darkstar_engine import (
     DarkStarParams,
@@ -21,17 +20,20 @@ from .remove_stars import (
     _ProcThread, _ProcDialog,
     _mtf_params_unlinked, _apply_mtf_unlinked_rgb, _invert_mtf_unlinked_rgb,
     _active_mask3_from_doc, _mask_blend_with_doc_mask, _push_as_new_doc,
-    _ensure_exec_bit, _pad_reflect, _crop_unpad, _extract_stars_only,
+    _ensure_exec_bit,
     _detect_starnet_version, _safe_rmdir, _DarkStarAI5Thread, _DarkStarThread,
     _darkstar_saved_values, protect_galaxies_tip,
 )
-from setiastro.saspro.starless_engines.syqon_nafnet_engine import nafnet_starless_rgb01
+from setiastro.saspro.syqon_presets import studio_preset
 # Worker QThreads have no Qt parent (CLAUDE.md); this holds them until they finish.
 from setiastro.saspro.thread_keeper import start_owned_thread
 
 
 def _tr(text: str) -> str:
     return QCoreApplication.translate("RemoveStarsPreset", text)
+
+
+_SYQON_TOOLS = ("syqon", "syqon_starless", "nafnet")
 
 
 # ---------- Headless public entry ----------
@@ -82,8 +84,11 @@ def run_remove_stars_via_preset(main, doc_or_preset=None, preset: dict | None = 
             _run_starnet_headless(main, doc, p)
         elif tool in ("darkstar", "cosmicclarity", "cosmic_clarity"):
             _run_darkstar_headless(main, doc, p)
-        elif tool in ("syqon", "syqon_starless"):
-            _run_syqon_headless(main, doc, p)
+        elif tool in _SYQON_TOOLS:
+            # Axiom in SyQon Studio; presets for the discontinued standalone
+            # models run the matching Studio model.
+            from setiastro.saspro.syqon_tools import run_syqon_tools_via_preset
+            run_syqon_tools_via_preset(main, doc, studio_preset(p, family="starless"))
         else:
             QMessageBox.critical(main, _tr("Remove Stars"), _tr("Unknown tool '{0}'.").format(tool))
     finally:
@@ -469,7 +474,7 @@ class RemoveStarsPresetDialog(QDialog):
         tool = str(p.get("tool", "starnet")).strip().lower()
         if tool in ("starnet", "star_net", "sn"):
             idx = 0
-        elif tool in ("syqon", "syqon_starless", "nafnet"):
+        elif tool in _SYQON_TOOLS:
             idx = 2
         else:
             idx = 1
@@ -499,83 +504,25 @@ class RemoveStarsPresetDialog(QDialog):
         self.chk_galaxies.setToolTip(protect_galaxies_tip())
         self._processing_path = p.get("processing_path")    # kept as it came (no control here)
 
-        # SyQon options
-        self.syq_engine = QComboBox()
-        self.syq_engine.addItem(self.tr("Integrated (built-in model)"), "integrated")
-        self.syq_engine.addItem(self.tr("Standalone CLI (SyQonStarless)"), "standalone_cli")
-        em = str(p.get("engine_mode", "integrated")).strip().lower()
-        self.syq_engine.setCurrentIndex(
-            1 if em in ("standalone_cli", "cli", "standalone") else 0
-        )
-
-        self.lbl_cli_path   = QLabel(self.tr("CLI executable:"))
-        self.syq_cli_path   = QLineEdit()
-        self.syq_cli_browse = QPushButton(self.tr("Browse…"))
-        self.syq_cli_browse.clicked.connect(self._browse_syqon_cli)
-        cli_default = str(p.get("cli_path") or "")
-        if not cli_default:
-            try:
-                cli_default = str(QSettings().value("syqon/standalone_cli_path", "", type=str))
-            except Exception:
-                cli_default = ""
-        self.syq_cli_path.setText(cli_default)
-
-        self.syq_cli_row = QWidget()
-        _cli_row_lay = QHBoxLayout(self.syq_cli_row)
-        _cli_row_lay.setContentsMargins(0, 0, 0, 0)
-        _cli_row_lay.addWidget(self.syq_cli_path, 1)
-        _cli_row_lay.addWidget(self.syq_cli_browse)
-
+        # SyQon options: Axiom in SyQon Studio. A preset saved for a discontinued
+        # standalone model shows the Studio settings it now runs with.
+        from .syqon_studio import STUDIO_MODELS, studio_axiom_model
+        self._syq = (studio_preset(p, family="starless") if idx == 2
+                     else {"studio_model": studio_axiom_model()})
         self.syq_model = QComboBox()
-        self.syq_model.addItem("Nadir",     "nadir")
-        self.syq_model.addItem("AxiomV2",   "axiomv2")
-        self.syq_model.addItem("AxiomV2.1", "axiomv2.1")
-        self.syq_model.addItem("AxiomV2.2", "axiomv2.2")
-        self.syq_model.addItem("AxiomV3", "axiomv3")
-        self.syq_model.setCurrentIndex(0)
-        mk = str(p.get("model_kind", "nadir")).strip().lower()
-        from .remove_stars import _syqon_norm_kind
-        j = self.syq_model.findData(_syqon_norm_kind(mk))
-        if j >= 0: self.syq_model.setCurrentIndex(j)
-
-        # A new SyQon preset starts from the SyQon Starless window's defaults. A
-        # saved SyQon preset keeps the fallbacks _run_syqon_headless uses for a
-        # key it lacks, so the editor shows what that preset runs with.
-        _syq_saved = idx == 2 and any(k in p for k in (
-            "tile_size", "overlap", "pad_pixels", "mtf_target_median", "stars_extract",
-            "use_mtf", "make_stars", "pad_edges", "model_kind", "engine_mode"))
-        _d_overlap, _d_pad, _d_median, _d_extract = (
-            (64, 128, 0.25, "subtract") if _syq_saved else (128, 256, 0.10, "unscreen"))
-
-        self.syq_tile    = QSpinBox(); self.syq_tile.setRange(128, 2048); self.syq_tile.setSingleStep(64)
-        self.syq_overlap = QSpinBox(); self.syq_overlap.setRange(16, 512); self.syq_overlap.setSingleStep(16)
-        self.syq_tile.setValue(int(p.get("tile_size", 512)))
-        self.syq_overlap.setValue(int(p.get("overlap", _d_overlap)))
-
-        # Temp stretch controls
-        self.syq_use_mtf = QCheckBox(self.tr("Apply temporary stretch before inference (recommended for linear data)"))
-        self.syq_use_mtf.setChecked(bool(p.get("use_mtf", True)))
-
-        self.syq_mtf_median = QDoubleSpinBox()
-        self.syq_mtf_median.setRange(0.01, 0.50)
-        self.syq_mtf_median.setSingleStep(0.01)
-        self.syq_mtf_median.setDecimals(3)
-        self.syq_mtf_median.setValue(float(p.get("mtf_target_median", _d_median)))
-        self.syq_mtf_median.setEnabled(self.syq_use_mtf.isChecked())
-        self.syq_use_mtf.toggled.connect(self.syq_mtf_median.setEnabled)
-        self.lbl_mtf_median = QLabel(self.tr("Stretch target median:"))
-
+        for m in STUDIO_MODELS:
+            if m[3] == "axiom":
+                self.syq_model.addItem(QCoreApplication.translate("SyQonStudio", m[1]), m[0])
+        self.syq_model.setCurrentIndex(max(0, self.syq_model.findData(self._syq.get("studio_model"))))
+        stretch = str(self._syq.get("studio_ax_stretch", "auto"))
+        self.syq_stretch = QComboBox()
+        self.syq_stretch.addItem(self.tr("Auto"), "auto")
+        self.syq_stretch.addItem(self.tr("Identity (already stretched)"), "identity")
+        if stretch == "custom":         # made in SyQon Tools; its points are kept
+            self.syq_stretch.addItem(self.tr("Custom"), "custom")
+        self.syq_stretch.setCurrentIndex(max(0, self.syq_stretch.findData(stretch)))
         self.syq_make_stars = QCheckBox(self.tr("Also create stars-only document (_stars)"))
-        self.syq_make_stars.setChecked(bool(p.get("make_stars", True)))
-
-        self.syq_pad = QCheckBox(self.tr("Pad edges (reflect)"))
-        self.syq_pad.setChecked(bool(p.get("pad_edges", True)))
-        self.syq_pad_px = QSpinBox(); self.syq_pad_px.setRange(0, 1024); self.syq_pad_px.setSingleStep(16)
-        self.syq_pad_px.setValue(int(p.get("pad_pixels", _d_pad)))
-
-        self.syq_extract = QComboBox(); self.syq_extract.addItems(["subtract", "unscreen"])
-        sx = str(p.get("stars_extract", _d_extract)).lower()
-        self.syq_extract.setCurrentText("unscreen" if sx == "unscreen" else "subtract")
+        self.syq_make_stars.setChecked(bool(self._syq.get("studio_ax_make_stars", True)))
 
         # Tooltips: same wording as the matching controls in remove_stars.py.
         self.cmb_tool.setToolTip(self.tr(
@@ -593,40 +540,13 @@ class RemoveStarsPresetDialog(QDialog):
         self.chk_show.setToolTip(self.tr(
             "Also opens the removed stars as a new image (name ending in _stars), for adding back "
             "later with Add Stars."))
-        self.syq_engine.setToolTip(self.tr(
-            "Integrated runs an installed SyQon model inside SASpro. Standalone CLI runs SyQon's "
-            "separate Starless program instead."))
-        tip = self.tr("Location of SyQon's standalone Starless program, which you install "
-                      "yourself (the .exe on Windows, the .app on macOS). Click Browse… to pick it.")
-        self.lbl_cli_path.setToolTip(tip)
-        self.syq_cli_path.setToolTip(tip)
-        self.syq_cli_browse.setToolTip(self.tr("Pick SyQon's standalone Starless program file."))
         self.syq_model.setToolTip(self.tr(
-            "Which SyQon starless model to use. It must be installed first, from the SyQon "
-            "Starless window (Install Downloaded Model…)."))
-        self.syq_tile.setToolTip(self.tr(
-            "Size in pixels of the tiles the model processes at a time. Larger = fewer seams but "
-            "more GPU memory. 512 is typical."))
-        self.syq_overlap.setToolTip(self.tr(
-            "Pixels shared by neighboring tiles, blended to hide seams. Must be smaller than "
-            "Tile size."))
-        self.syq_use_mtf.setToolTip(self.tr(
-            "Stretches the image for the model and reverses the stretch afterwards, so linear "
-            "data stays linear. Leave on unless the image is already stretched."))
-        tip = self.tr("Background level the temporary stretch aims for (0.01 to 0.50). "
-                      "Higher = brighter stretched image for the model.")
-        self.lbl_mtf_median.setToolTip(tip)
-        self.syq_mtf_median.setToolTip(tip)
+            "Which Axiom model SyQon Studio runs. Axiom Mini is free with a signed-in Studio "
+            "account; Axiom V4 must be part of your SyQon license."))
+        self.syq_stretch.setToolTip(self.tr(
+            "How Axiom stretches the image for star removal. Auto: Axiom picks a stretch (for "
+            "linear images). Identity: the image is already stretched."))
         self.syq_make_stars.setToolTip(self.chk_show.toolTip())
-        self.syq_pad.setToolTip(self.tr(
-            "Adds a mirrored border before processing and crops it afterwards, so stars at the "
-            "image edges are removed cleanly."))
-        self.syq_pad_px.setToolTip(self.tr(
-            "Width of the mirrored border added on each side, in pixels. Larger is slower."))
-        self.syq_extract.setToolTip(self.tr(
-            "How the stars-only image is computed. unscreen: for adding stars back with a Screen "
-            "blend; cleaner around bright cores. subtract: original minus starless, for adding "
-            "back with an Add blend."))
 
         form = QFormLayout(self)
         form.addRow(self.tr("Tool:"), self.cmb_tool)
@@ -639,20 +559,11 @@ class RemoveStarsPresetDialog(QDialog):
         form.addRow("", self.chk_disable_gpu)
         form.addRow("", self.chk_show)
         form.addRow("", self.chk_galaxies)
-        form.addRow(QLabel("— SyQon —"))
-        form.addRow(self.tr("Engine:"), self.syq_engine)
-        form.addRow(self.lbl_cli_path, self.syq_cli_row)
+        form.addRow(QLabel("— SyQon Studio —"))
         form.addRow(self.tr("Model:"), self.syq_model)
-        form.addRow(self.tr("Tile size:"), self.syq_tile)
-        form.addRow(self.tr("Overlap:"), self.syq_overlap)
-        form.addRow("", self.syq_use_mtf)
-        form.addRow(self.lbl_mtf_median, self.syq_mtf_median)
+        form.addRow(self.tr("Axiom stretch:"), self.syq_stretch)
         form.addRow("", self.syq_make_stars)
-        form.addRow("", self.syq_pad)
-        form.addRow(self.tr("Pad pixels:"), self.syq_pad_px)
-        form.addRow(self.tr("Stars-only extraction:"), self.syq_extract)
-        for _w in (self.cmb_tool, self.cmb_mode, self.cmb_stride, self.syq_engine, self.syq_model,
-                   self.syq_tile, self.syq_overlap, self.syq_pad_px, self.syq_extract):
+        for _w in (self.cmb_tool, self.cmb_mode, self.cmb_stride, self.syq_model, self.syq_stretch):
             _lbl = form.labelForField(_w)
             if _lbl is not None:
                 _lbl.setToolTip(_w.toolTip())
@@ -671,49 +582,12 @@ class RemoveStarsPresetDialog(QDialog):
                       self.chk_galaxies):
                 w.setEnabled(is_darkstar)
             self.cmb_stride.setEnabled(is_darkstar and not self.chk_ai5.isChecked())
-            for w in (self.syq_engine, self.syq_model, self.syq_tile, self.syq_overlap,
-                      self.syq_use_mtf, self.syq_mtf_median, self.lbl_mtf_median,
-                      self.syq_make_stars, self.syq_pad, self.syq_pad_px, self.syq_extract,
-                      self.syq_cli_path, self.syq_cli_browse, self.lbl_cli_path,
-                      self.syq_cli_row):
+            for w in (self.syq_model, self.syq_stretch, self.syq_make_stars):
                 w.setEnabled(is_syqon)
-            if is_syqon:
-                is_cli = (self.syq_engine.currentData() == "standalone_cli")
-                # Model + MTF only apply to the integrated engine
-                for w in (self.syq_model, self.syq_use_mtf,
-                          self.syq_mtf_median, self.lbl_mtf_median):
-                    w.setEnabled(not is_cli)
-                # CLI path row only visible for standalone CLI
-                for w in (self.syq_cli_row, self.lbl_cli_path):
-                    w.setVisible(is_cli)
-                if not is_cli:
-                    self.syq_mtf_median.setEnabled(self.syq_use_mtf.isChecked())
-            else:
-                for w in (self.syq_cli_row, self.lbl_cli_path):
-                    w.setVisible(False)
 
         self.cmb_tool.currentIndexChanged.connect(lambda _: _toggle())
-        self.syq_engine.currentIndexChanged.connect(lambda _: _toggle())
         self.chk_ai5.toggled.connect(lambda _: _toggle())
         _toggle()
-
-    def _browse_syqon_cli(self):
-        start = self.syq_cli_path.text().strip()
-        if not start:
-            try:
-                start = str(QSettings().value("syqon/standalone_cli_path", "", type=str))
-            except Exception:
-                start = ""
-        filt = "Executable (*.exe)" if os.name == "nt" else "All Files (*)"
-        path, _ = QFileDialog.getOpenFileName(
-            self, self.tr("Select Starless Standalone Executable"), start, filt
-        )
-        if path:
-            self.syq_cli_path.setText(path)
-            try:
-                QSettings().setValue("syqon/standalone_cli_path", path)
-            except Exception:
-                pass
 
     def result_dict(self) -> dict:
         idx = self.cmb_tool.currentIndex()
@@ -734,370 +608,12 @@ class RemoveStarsPresetDialog(QDialog):
             return out
         # SyQon
         return {
-            "tool":               "syqon",
-            "engine_mode":        str(self.syq_engine.currentData() or "integrated"),
-            "cli_path":           self.syq_cli_path.text().strip(),
-            "model_kind":         str(self.syq_model.currentData() or "nadir"),
-            "tile_size":          int(self.syq_tile.value()),
-            "overlap":            int(self.syq_overlap.value()),
-            "use_mtf":            bool(self.syq_use_mtf.isChecked()),
-            "mtf_target_median":  float(self.syq_mtf_median.value()),
-            "make_stars":         bool(self.syq_make_stars.isChecked()),
-            "pad_edges":          bool(self.syq_pad.isChecked()),
-            "pad_pixels":         int(self.syq_pad_px.value()),
-            "stars_extract":      str(self.syq_extract.currentText()),
+            **self._syq,
+            "tool":                 "syqon",
+            "studio_model":         str(self.syq_model.currentData()),
+            "studio_ax_stretch":    str(self.syq_stretch.currentData() or "auto"),
+            "studio_ax_make_stars": bool(self.syq_make_stars.isChecked()),
         }
-
-
-class _SyQonEngineThread(QThread):
-    progress_signal = pyqtSignal(int, int, str)
-    finished_signal = pyqtSignal(object, dict, dict, str)
-
-    def __init__(self, x_for_net_rgb01: np.ndarray, ckpt_path: str,
-                 tile: int, overlap: int, model_kind: str = "nadir", parent=None):
-        super().__init__(parent)
-        self._x       = x_for_net_rgb01
-        self._ckpt    = ckpt_path
-        self._tile    = int(tile)
-        self._overlap = int(overlap)
-        self._kind    = (model_kind or "nadir").lower().strip()
-
-    def run(self):
-        try:
-            def prog(done, total, stage):
-                self.progress_signal.emit(int(done), int(total), str(stage))
-            starless_s, stars_s, info = nafnet_starless_rgb01(
-                self._x,
-                ckpt_path=self._ckpt,
-                tile=self._tile,
-                overlap=self._overlap,
-                use_gpu=True,
-                prefer_dml=True,
-                model_kind=self._kind,
-                residual_mode=True,   # auto-resolved inside engine
-                progress_cb=prog,
-            )
-            self.finished_signal.emit(starless_s, info, {"stars_s": stars_s}, "")
-        except Exception as e:
-            self.finished_signal.emit(None, None, {}, str(e))
-
-
-def _run_syqon_headless(main, doc, p):
-    engine_mode = str(p.get("engine_mode", "integrated")).strip().lower()
-    if engine_mode in ("standalone_cli", "cli", "standalone"):
-        _run_syqon_standalone_cli_headless(main, doc, p)
-        return
-
-    from .remove_stars import _syqon_norm_kind, _syqon_data_dir, _syqon_model_path
-    model_kind = _syqon_norm_kind(str(p.get("model_kind", "nadir")))
-
-    # ---- resolve ckpt path ----
-    ckpt_path = ""
-    try:
-        s = getattr(main, "settings", None)
-        if s:
-            ckpt_path = str(s.value(f"syqon/model_installed_path/{model_kind}", "", type=str)).strip()
-    except Exception:
-        pass
-    if not ckpt_path:
-        try:
-            ckpt_path = str(_syqon_model_path(_syqon_data_dir(), model_kind))
-        except Exception:
-            ckpt_path = str(p.get("model_path", "")).strip()
-    if not ckpt_path or not os.path.exists(ckpt_path):
-        QMessageBox.warning(
-            main, "SyQon",
-            _tr("The SyQon model '{0}' is not installed. Open Remove Stars, choose SyQon Starless, "
-            "select that model variant and click Install Downloaded Model… to install it.").format(model_kind)
-        )
-        return
-
-    # ---- params ----
-    tile              = int(p.get("tile_size", 512))
-    overlap           = int(p.get("overlap", 64))
-    shadow_clip       = float(p.get("shadow_clip", 2.8))
-    make_stars        = bool(p.get("make_stars", True))
-    pad_edges         = bool(p.get("pad_edges", True))
-    pad_pixels        = int(p.get("pad_pixels", 128))
-    stars_extract     = str(p.get("stars_extract", "subtract")).lower()
-    do_mtf            = bool(p.get("use_mtf", True))
-    mtf_target_median = float(p.get("mtf_target_median", 0.25))
-
-    # ---- prep image ----
-    src = np.asarray(doc.image)
-    orig_was_mono = (src.ndim == 2) or (src.ndim == 3 and src.shape[2] == 1)
-
-    x = np.nan_to_num(src.astype(np.float32, copy=False), nan=0.0, posinf=0.0, neginf=0.0)
-    scale_factor = float(np.max(x)) if x.size else 1.0
-    x01 = (x / scale_factor) if scale_factor > 1.01 else x
-    x01 = np.clip(x01, 0.0, 1.0).astype(np.float32, copy=False)
-
-    if x01.ndim == 2:
-        xrgb = np.stack([x01] * 3, axis=-1)
-    elif x01.ndim == 3 and x01.shape[2] == 1:
-        xrgb = np.repeat(x01, 3, axis=2)
-    else:
-        xrgb = x01[..., :3]
-
-    H0, W0 = xrgb.shape[:2]
-    if pad_edges and pad_pixels > 0:
-        xrgb = _pad_reflect(xrgb, pad_pixels)
-
-    # ---- optional temp stretch ----
-    if do_mtf:
-        mtf_params = _mtf_params_unlinked(xrgb, shadows_clipping=-2.8, targetbg=mtf_target_median)
-        x_for_net  = _apply_mtf_unlinked_rgb(xrgb, mtf_params)
-    else:
-        mtf_params = None
-        x_for_net  = xrgb
-
-    # ---- UI progress dialog + thread ----
-    dlg = _ProcDialog(main, title=_tr("SyQon Progress"))
-    dlg.append_text("Starting SyQon…\n")
-
-    thr = _SyQonEngineThread(
-        x_for_net, ckpt_path=ckpt_path, tile=tile, overlap=overlap,
-        model_kind=model_kind, parent=None   # owned by start_owned_thread, not the dialog
-    )
-
-    def _on_prog(done, total, stage):
-        dlg.set_progress(done, total, stage)
-
-    def _on_done(starless_s, info, aux, err):
-        if err or starless_s is None:
-            QMessageBox.critical(main, "SyQon", _tr("SyQon failed:\n{0}").format(err or _tr("Unknown error")))
-            dlg.close(); return
-
-        starless_s = np.asarray(starless_s, dtype=np.float32)
-        if starless_s.ndim == 2:
-            starless_s = np.stack([starless_s] * 3, axis=-1)
-
-        # invert stretch if we applied it
-        if do_mtf and mtf_params is not None:
-            starless_lin = _invert_mtf_unlinked_rgb(starless_s, mtf_params)
-        else:
-            starless_lin = starless_s
-
-        if scale_factor > 1.01:
-            starless_lin = np.clip(starless_lin * scale_factor, 0.0, 1.0).astype(np.float32, copy=False)
-
-        if pad_edges and pad_pixels > 0:
-            starless_lin = _crop_unpad(starless_lin, pad_pixels, H0, W0)
-
-        orig = np.asarray(doc.image, dtype=np.float32)
-        if orig.ndim == 2: original_rgb = np.stack([orig] * 3, axis=-1)
-        elif orig.ndim == 3 and orig.shape[2] == 1: original_rgb = np.repeat(orig, 3, axis=2)
-        else: original_rgb = orig[..., :3]
-
-        starless_rgb = starless_lin.astype(np.float32, copy=False)
-
-        final_starless = _mask_blend_with_doc_mask(doc, starless_rgb, original_rgb)
-        final_to_apply = final_starless.mean(axis=2).astype(np.float32, copy=False) if orig_was_mono else final_starless
-        final_to_apply = np.clip(final_to_apply, 0.0, 1.0).astype(np.float32, copy=False)
-
-        meta = {
-            "step_name": "Stars Removed (SyQon)",
-            "bit_depth": "32-bit floating point",
-            "is_mono":   bool(orig_was_mono),
-            "replay_last": {
-                "op": "remove_stars",
-                "params": {
-                    "tool":              "syqon",
-                    "tile_size":         tile,
-                    "overlap":           overlap,
-                    "shadow_clip":       shadow_clip,
-                    "make_stars":        make_stars,
-                    "pad_edges":         pad_edges,
-                    "pad_pixels":        pad_pixels,
-                    "stars_extract":     stars_extract,
-                    "model_path":        ckpt_path,
-                    "model_kind":        model_kind,
-                    "use_mtf":           do_mtf,
-                    "mtf_target_median": mtf_target_median,
-                }
-            }
-        }
-        meta["command_id"] = "remove_stars"
-        meta["preset"] = dict(meta["replay_last"]["params"])
-
-        try:
-            doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed (SyQon)")
-            if hasattr(main, "_log"):
-                main._log("Stars Removed (SyQon, headless)")
-        except Exception as e:
-            QMessageBox.critical(main, "SyQon", _tr("Failed to apply result:\n{0}").format(e))
-
-        # Push after the apply so the new doc's copied history includes the removal step.
-        if make_stars:
-            stars_only = _extract_stars_only(original_rgb, starless_rgb, mode=stars_extract)
-            m3 = _active_mask3_from_doc(doc, stars_only.shape[1], stars_only.shape[0])
-            if m3 is not None: stars_only *= m3
-            stars_to_push = stars_only.mean(axis=2).astype(np.float32, copy=False) if orig_was_mono else stars_only
-            _push_as_new_doc(main, doc, stars_to_push, title_suffix="_stars", source="Stars-Only (SyQon)")
-
-        dlg.close()
-
-    thr.progress_signal.connect(_on_prog)
-    thr.finished_signal.connect(_on_done)
-    dlg.cancel_button.clicked.connect(lambda: dlg.append_text("Cancel not supported for SyQon thread yet.\n"))
-    dlg.show(); start_owned_thread(thr); dlg.exec()
-
-
-# ---------- SyQon Standalone CLI headless ----------
-def _run_syqon_standalone_cli_headless(main, doc, p):
-    from .remove_stars import _SyQonStandaloneCLIThread
-
-    # Resolve exe path — preset first, then QSettings
-    exe_path = str(p.get("cli_path") or p.get("exe_path") or "").strip()
-    if not exe_path:
-        try:
-            s = getattr(main, "settings", None) or QSettings()
-            exe_path = str(s.value("syqon/standalone_cli_path", "", type=str)).strip()
-        except Exception:
-            pass
-
-    # Resolve macOS .app bundles to the actual binary inside
-    if exe_path.endswith(".app") and os.path.isdir(exe_path):
-        app_name = os.path.splitext(os.path.basename(exe_path))[0]
-        exe_path = os.path.join(exe_path, "Contents", "MacOS", app_name)
-
-    if not exe_path or not (os.path.isfile(exe_path) or os.path.isdir(exe_path)):
-        QMessageBox.warning(
-            main, "SyQon",
-            _tr("SyQon's standalone Starless program is not set up. Open Remove Stars, choose "
-            "SyQon Starless, set Processing engine to Starless Standalone CLI and click Browse… "
-            "to pick the program.")
-        )
-        return
-
-    tile          = int(p.get("tile_size", 512))
-    overlap       = int(p.get("overlap", 64))
-    make_stars    = bool(p.get("make_stars", True))
-    pad_edges     = bool(p.get("pad_edges", True))
-    pad_pixels    = int(p.get("pad_pixels", 128))
-    stars_extract = str(p.get("stars_extract", "subtract")).lower()
-    device        = str(p.get("device", "Auto"))
-
-    # ---- prep image ----
-    src = np.asarray(doc.image)
-    orig_was_mono = (src.ndim == 2) or (src.ndim == 3 and src.shape[2] == 1)
-
-    x = np.nan_to_num(src.astype(np.float32, copy=False),
-                      nan=0.0, posinf=0.0, neginf=0.0)
-    scale_factor = float(np.max(x)) if x.size else 1.0
-    x01 = (x / scale_factor) if scale_factor > 1.01 else x
-    x01 = np.clip(x01, 0.0, 1.0).astype(np.float32, copy=False)
-
-    if x01.ndim == 2:
-        xrgb = np.stack([x01] * 3, axis=-1)
-    elif x01.ndim == 3 and x01.shape[2] == 1:
-        xrgb = np.repeat(x01, 3, axis=2)
-    else:
-        xrgb = x01[..., :3]
-
-    H0, W0 = xrgb.shape[:2]
-    if pad_edges and pad_pixels > 0:
-        xrgb = _pad_reflect(xrgb, pad_pixels)
-
-    # ---- progress dialog + thread ----
-    dlg = _ProcDialog(main, title=_tr("SyQon Starless CLI Progress"))
-    dlg.append_text("Starting SyQon Starless (standalone CLI)…\n")
-
-    thr = _SyQonStandaloneCLIThread(
-        input_rgb01=xrgb, exe_path=exe_path,
-        tile=tile, overlap=overlap, device=device,
-        parent=None,   # owned by start_owned_thread, not the dialog
-    )
-
-    def _on_prog(pct, stage):
-        dlg.set_progress(int(pct), 100, str(stage or ""))
-
-    def _on_done(starless_rgb, stars_rgb, info, err):
-        if err or starless_rgb is None:
-            QMessageBox.critical(main, "SyQon",
-                                 _tr("SyQon Starless failed:\n{0}").format(err or _tr("Unknown error")))
-            dlg.close(); return
-
-        starless_lin = np.asarray(starless_rgb, dtype=np.float32)
-        if starless_lin.ndim == 2:
-            starless_lin = np.stack([starless_lin] * 3, axis=-1)
-
-        if scale_factor > 1.01:
-            starless_lin = np.clip(starless_lin * scale_factor,
-                                   0.0, 1.0).astype(np.float32, copy=False)
-
-        if pad_edges and pad_pixels > 0:
-            starless_lin = _crop_unpad(starless_lin, pad_pixels, H0, W0)
-
-        orig = np.asarray(doc.image, dtype=np.float32)
-        if orig.ndim == 2:
-            original_rgb = np.stack([orig] * 3, axis=-1)
-        elif orig.ndim == 3 and orig.shape[2] == 1:
-            original_rgb = np.repeat(orig, 3, axis=2)
-        else:
-            original_rgb = orig[..., :3]
-
-        starless_rgb_out = starless_lin.astype(np.float32, copy=False)
-
-        final_starless = _mask_blend_with_doc_mask(doc, starless_rgb_out, original_rgb)
-        final_to_apply = (final_starless.mean(axis=2).astype(np.float32, copy=False)
-                          if orig_was_mono else final_starless)
-        final_to_apply = np.clip(final_to_apply, 0.0, 1.0).astype(np.float32, copy=False)
-
-        meta = {
-            "step_name": "Stars Removed (SyQon)",
-            "bit_depth": "32-bit floating point",
-            "is_mono":   bool(orig_was_mono),
-            "replay_last": {
-                "op": "remove_stars",
-                "params": {
-                    "tool":          "syqon",
-                    "engine_mode":   "standalone_cli",
-                    "cli_path":      exe_path,
-                    "tile_size":     tile,
-                    "overlap":       overlap,
-                    "make_stars":    make_stars,
-                    "pad_edges":     pad_edges,
-                    "pad_pixels":    pad_pixels,
-                    "stars_extract": stars_extract,
-                    "device":        device,
-                    "label":         "Remove Stars (SyQon CLI)",
-                }
-            }
-        }
-        meta["command_id"] = "remove_stars"
-        meta["preset"] = dict(meta["replay_last"]["params"])
-
-        try:
-            doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed (SyQon)")
-            if hasattr(main, "_log"):
-                main._log("Stars Removed (SyQon Standalone CLI, headless)")
-        except Exception as e:
-            QMessageBox.critical(main, "SyQon",
-                                 _tr("Failed to apply starless result:\n{0}").format(e))
-
-        # Push after the apply so the new doc's copied history includes the removal step.
-        if make_stars:
-            stars_only = _extract_stars_only(original_rgb, starless_rgb_out,
-                                             mode=stars_extract)
-            m3 = _active_mask3_from_doc(doc, stars_only.shape[1], stars_only.shape[0])
-            if m3 is not None:
-                stars_only *= m3
-            stars_to_push = (stars_only.mean(axis=2).astype(np.float32, copy=False)
-                             if orig_was_mono else stars_only)
-            _push_as_new_doc(main, doc, stars_to_push,
-                             title_suffix="_stars",
-                             source="Stars-Only (SyQon CLI)")
-
-        dlg.close()
-
-    thr.progress.connect(_on_prog)
-    # `result` (4 args), not QThread.finished (no args): the thread's own signal
-    # was renamed to stop it shadowing QThread.finished, and this connect was
-    # left pointing at the no-arg Qt signal, so the result was never applied.
-    thr.result.connect(_on_done)
-    dlg.cancel_button.clicked.connect(thr.cancel)
-    dlg.show(); start_owned_thread(thr); dlg.exec()
 
 
 # ---------- local util ----------
@@ -1112,7 +628,7 @@ def _safe_rm(p):
 def open_remove_stars_with_preset(main_window, preset: dict | None = None):
     """
     Double-click a Remove Stars shortcut -> open the matching tool dialog seeded.
-      tool=syqon    -> SyQon Starless dialog (non-modal), seeded
+      tool=syqon    -> SyQon Tools on its Axiom model (non-modal), seeded
       tool=darkstar -> DarkStar config dialog (non-modal), seeded
       tool=starnet  -> no settings dialog; run headless with the seeded preset
     Drop-on-image still routes through run_remove_stars_via_preset().
@@ -1136,9 +652,9 @@ def open_remove_stars_with_preset(main_window, preset: dict | None = None):
     if doc is None or getattr(doc, "image", None) is None:
         return None
 
-    if tool in ("syqon", "syqon_starless", "nafnet"):
-        from .remove_stars import open_syqon_starless_with_preset
-        return open_syqon_starless_with_preset(main_window, doc, p)
+    if tool in _SYQON_TOOLS:
+        from .syqon_tools import open_syqontools_with_preset
+        return open_syqontools_with_preset(main_window, studio_preset(p, family="starless"))
 
     if tool in ("darkstar", "cosmicclarity", "cosmic_clarity"):
         from .remove_stars import open_darkstar_with_preset

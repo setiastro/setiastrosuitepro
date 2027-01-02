@@ -119,6 +119,8 @@ from setiastro.saspro.legacy.image_manager import load_image, save_image, get_va
 # (load_image is wrapped for camera raws and TIFFs further down, and
 # get_valid_header is this module's own; see _FRAME_EXTS.)
 from setiastro.saspro.calibration_io import write_calibrated_fast, MasterCache, StageTimer
+from setiastro.saspro.calibration_io import (
+    PEDESTAL_MODE_CARD, PEDESTAL_MODE_COMMENT, pedestal_mode, pedestal_setting_differs)
 from setiastro.saspro.star_alignment import StarRegistrationWorker, StarRegistrationThread, IDENTITY_2x3, _stall_timeout_sec
 from setiastro.saspro.log_bus import LogBus
 from setiastro.saspro import dwarf_names
@@ -3396,7 +3398,8 @@ _DEFAULT_BAND_ROWS = 16
 #   1 -> 2  re-homes esd_threshold after esd_critical_values was recalibrated.
 #   2 -> 3  re-homes kappa: the recommended table seeded 1.0, at which
 #           Kappa-Sigma rejected 75-94% of every pixel stack.
-_STACKING_SCHEMA_VERSION = 3
+#   3 -> 4  turns Apply Pedestal on, with Auto, where it was off.
+_STACKING_SCHEMA_VERSION = 4
 _KAPPA_RECOMMENDED = 3.0
 
 # Frank's recommended stacking configuration. ONE table, two consumers:
@@ -3415,7 +3418,7 @@ _KAPPA_RECOMMENDED = 3.0
 # Bump _RECOMMENDED_STACKING_VERSION whenever this table changes, or installs
 # that already have the profile keep the old one.
 _RECOMMENDED_STACKING_PROFILE = "Frank's Settings (Recommended)"
-_RECOMMENDED_STACKING_VERSION = 5
+_RECOMMENDED_STACKING_VERSION = 6
 _RECOMMENDED_STACKING_VERSION_KEY = "stacking/profiles/_builtin_version"
 _RECOMMENDED_STACKING = {
     # General / performance
@@ -3444,7 +3447,12 @@ _RECOMMENDED_STACKING = {
     "cosmetic/star_mean_ratio": 0.22,
     "cosmetic/star_max_ratio": 0.55,
     "cosmetic/sat_quantile": 0.9995,
-    "pedestal_enabled": False,
+    # On, with Auto: a sky that reaches 0.0 after the dark loses its darkest
+    # pixels as no-data, and the share lost follows the sub-pixel shift, which
+    # shows in the stack as a faint grid of bands. Auto adds nothing to a
+    # frame whose sky is clear of zero.
+    "pedestal_enabled": True,
+    "pedestal_auto": True,
     "pedestal_value": 1000,
     "flat_exposure_tolerance": 0.39,
     "interactive_flat_strength": False,
@@ -3627,6 +3635,72 @@ def _seed_recommended_stacking_defaults(settings) -> int:
         return written
     except Exception:
         return 0
+
+
+def _migrate_stacking_settings(settings) -> set:
+    """
+    The one-time settings migrations (see _STACKING_SCHEMA_VERSION). Returns
+    which of "band", "esd", "kappa", "pedestal" changed a stored value.
+
+    Runs when the suite opens, and in the `stack` command before its options
+    are applied, so a --set is not overruled by a migration that comes later.
+    A profile or settings file brings its own version along, so an old one is
+    migrated after it is loaded.
+    """
+    done = set()
+    now = int(settings.value("stacking/settings_schema_version", 0, type=int))
+    if now < 1:
+        # Pre-band builds stored chunk_height as a TILE height (256/512/2048
+        # were fine as 2D tiles). In band mode the same number means FULL-WIDTH
+        # rows, so a stale 256 builds a 256xWidth band that hammers the GPU.
+        settings.setValue("stacking/chunk_height", _DEFAULT_BAND_ROWS)
+        settings.setValue("stacking/chunk_width", 0)  # ignored (full width)
+        done.add("band")
+    if now < 2:
+        # SASPRO_ESD_THRESHOLD_MIGRATION_V1
+        # esd_critical_values was recalibrated, so a stored 3.0 is a much
+        # stricter test than the one that value was chosen under and would
+        # reject almost nothing. Re-home the OLD DEFAULT only: a user who
+        # deliberately dialled in something else keeps their number.
+        if abs(float(settings.value("stacking/esd_threshold", _ESD_DEFAULT_THRESHOLD,
+                                    type=float)) - 3.0) < 1e-9:
+            settings.setValue("stacking/esd_threshold", _ESD_DEFAULT_THRESHOLD)
+            done.add("esd")
+    if now < 3:
+        # The recommended table seeded kappa = 1.0: a 1-sigma clip that threw
+        # out 75-94% of every pixel stack. Re-home that seeded value only; a
+        # kappa someone dialled in themselves stays.
+        if abs(float(settings.value("stacking/kappa", 2.5, type=float)) - 1.0) < 1e-9:
+            settings.setValue("stacking/kappa", _KAPPA_RECOMMENDED)
+            done.add("kappa")
+    if now < 4 and _turn_on_auto_pedestal(settings):
+        done.add("pedestal")
+    if now < _STACKING_SCHEMA_VERSION:
+        settings.setValue("stacking/settings_schema_version", _STACKING_SCHEMA_VERSION)
+        try: settings.sync()
+        except Exception: pass
+    return done
+
+
+def _turn_on_auto_pedestal(settings) -> bool:
+    """Apply Pedestal with Auto, for a user who has it off. The recommended
+    table seeded "off" into every install, so a stored "off" says nothing
+    about a choice. A pedestal someone uses already, typed in or Auto, stays."""
+    if settings.value("stacking/pedestal_enabled", False, type=bool):
+        return False
+    settings.setValue("stacking/pedestal_enabled", True)
+    settings.setValue("stacking/pedestal_auto", True)
+    return True
+
+
+def _keep_typed_pedestal(settings, loaded) -> None:
+    """After loading a profile or settings file (`loaded`: its keys, without
+    "stacking/"). One saved with a typed-in pedestal before Auto was ever
+    touched has no pedestal_auto key, and must not pick up an Auto that is on
+    now. No key reads as off."""
+    if "pedestal_enabled" in loaded and "pedestal_auto" not in loaded:
+        settings.remove("stacking/pedestal_auto")
+
 
 # Default ESD sigma. Deliberately below the historical 3.0: the corrected
 # critical values (|t| folding + max-over-n) made lambda(n=20) rise 3.21 ->
@@ -7584,47 +7658,6 @@ def _sxt_starless_from_array_via_rcastro(rgb01: np.ndarray, settings, log=None) 
         except Exception:
             pass
 
-def _resolve_syqon_ckpt_for_comet(settings) -> str:
-    """
-    Resolve SyQon NAFNet checkpoint path with fallbacks:
-      1) stacking/comet_starrem/syqon_ckpt   (explicit override)
-      2) syqon/model_installed_path          (what Remove Stars dialog writes)
-      3) default models_root()/syqon_starless/nadir
-    Returns a filesystem path string (may not exist).
-    """
-    import os
-    from pathlib import Path
-
-    def _get_str(key: str) -> str:
-        try:
-            v = settings.value(key, "", type=str)
-        except Exception:
-            v = settings.value(key, "")
-        return (v or "").strip()
-
-    ckpt = _get_str("stacking/comet_starrem/syqon_ckpt")
-    if ckpt:
-        return ckpt
-
-    ckpt = _get_str("syqon/model_installed_path")
-    if ckpt:
-        return ckpt
-
-    # Default location used by Remove Stars
-    try:
-        from setiastro.saspro.remove_stars import _syqon_data_dir, _syqon_model_path
-        ckpt = str(_syqon_model_path(_syqon_data_dir()))
-        return ckpt
-    except Exception:
-        # Last-resort fallback without importing remove_stars
-        try:
-            from setiastro.saspro.resources import get_resources
-            r = get_resources()
-            models_dir = Path(getattr(r, "MODELS_DIR"))
-            return str(models_dir / "syqon_starless" / "nadir")
-        except Exception:
-            return str(Path.home() / ".saspro" / "models" / "syqon_starless" / "nadir")
-
 class QuickStackCard(QFrame):
     """One step on the Pipeline page. Its buttons are plain grey; only the
     step to do next has one lit in the suite's orange (set_glow), so a new
@@ -9570,40 +9603,13 @@ class StackingSuiteDialog(QDialog):
         self.biweight_constant = self.settings.value("stacking/biweight_constant", 6.0, type=float)
         self.trim_fraction = self.settings.value("stacking/trim_fraction", 0.1, type=float)
         self.modz_threshold = self.settings.value("stacking/modz_threshold", 3.5, type=float)
-        # ── One-time migration to row-band processing ──────────────────────
-        # Pre-band builds stored chunk_height as a TILE height (256/512/2048 were
-        # fine as 2D tiles). In band mode the same number means FULL-WIDTH rows,
-        # so a stale 256 builds a 256xWidth band that hammers the GPU. Reset the
-        # stored height ONCE to a safe band default; the schema flag stops it from
-        # re-running, so a user's later choice is preserved.
-        _schema_now = int(self.settings.value(
-            "stacking/settings_schema_version", 0, type=int))
-        if _schema_now < 1:
-            self.settings.setValue("stacking/chunk_height", _DEFAULT_BAND_ROWS)
-            self.settings.setValue("stacking/chunk_width", 0)  # ignored (full width)
-        if _schema_now < 2:
-            # SASPRO_ESD_THRESHOLD_MIGRATION_V1
-            # esd_critical_values was recalibrated, so a stored 3.0 is a much
-            # stricter test than the one that value was chosen under and would
-            # reject almost nothing. Re-home the OLD DEFAULT only: a user who
-            # deliberately dialled in something else keeps their number.
-            if abs(float(self.settings.value(
-                    "stacking/esd_threshold", _ESD_DEFAULT_THRESHOLD,
-                    type=float)) - 3.0) < 1e-9:
-                self.settings.setValue("stacking/esd_threshold",
-                                       _ESD_DEFAULT_THRESHOLD)
-                self.esd_threshold = _ESD_DEFAULT_THRESHOLD
-        if _schema_now < 3:
-            # The recommended table seeded kappa = 1.0: a 1-sigma clip that
-            # threw out 75-94% of every pixel stack. Re-home that seeded value
-            # only; a kappa someone dialled in themselves stays.
-            if abs(float(self.settings.value("stacking/kappa", 2.5, type=float)) - 1.0) < 1e-9:
-                self.settings.setValue("stacking/kappa", _KAPPA_RECOMMENDED)
-                self.kappa = _KAPPA_RECOMMENDED
-        if _schema_now < _STACKING_SCHEMA_VERSION:
-            self.settings.setValue("stacking/settings_schema_version", _STACKING_SCHEMA_VERSION)
-            try: self.settings.sync()
-            except Exception: pass
+        # One-time settings migrations; the schema version stops them from
+        # running again, so a user's later choice is preserved.
+        _migrated = _migrate_stacking_settings(self.settings)
+        if "esd" in _migrated:
+            self.esd_threshold = _ESD_DEFAULT_THRESHOLD
+        if "kappa" in _migrated:
+            self.kappa = _KAPPA_RECOMMENDED
         self.chunk_height = self.settings.value("stacking/chunk_height", _DEFAULT_BAND_ROWS, type=int)
         self.chunk_width = self.settings.value("stacking/chunk_width", 0, type=int)  # ignored: bands are always full image width
 
@@ -9841,6 +9847,11 @@ class StackingSuiteDialog(QDialog):
         self._refresh_quick_stack_summary_later()
 
         self._migrate_drizzle_keys_once()
+
+        if "pedestal" in _migrated:
+            self.update_status("🧮 Apply Pedestal is now on, with Auto (it was off). A light whose "
+                "sky sits at zero after the dark gets the pedestal it needs; all others "
+                "stay as they are. To go back, untick Apply Pedestal on the Lights tab.")
 
         # Factory values of the tab options that are never saved: each session
         # opens them as built (used by Reset, see _factory_reload).
@@ -12256,6 +12267,7 @@ class StackingSuiteDialog(QDialog):
         base_prefix    = "stacking/"
         profile_prefix = f"stacking/profiles/{profile_name}/"
 
+        loaded = set()
         for key in self.settings.allKeys():
             if not key.startswith(profile_prefix):
                 continue
@@ -12263,6 +12275,8 @@ class StackingSuiteDialog(QDialog):
             base_key = base_prefix + subkey          # 'stacking/align/model'
             val      = self.settings.value(key)
             self.settings.setValue(base_key, val)
+            loaded.add(subkey)
+        _keep_typed_pedestal(self.settings, loaded)
 
         self.settings.setValue("stacking/active_profile", profile_name)
         self.settings.sync()
@@ -12430,6 +12444,7 @@ class StackingSuiteDialog(QDialog):
             if self._is_shareable_stacking_key(key):
                 self.settings.setValue(key, val)
                 applied += 1
+        _keep_typed_pedestal(self.settings, {str(k)[len("stacking/"):] for k in data})
 
         self.settings.sync()
         dialog.accept()
@@ -12466,7 +12481,7 @@ class StackingSuiteDialog(QDialog):
         "mfdeconv/save_intermediate", "mfdeconv/iters", "mfdeconv/min_iters",
         "mfdeconv/color_mode", "mfdeconv/rho", "mfdeconv/use_star_masks",
         "mfdeconv/use_noise_maps", "save_rejection_frames", "prerun_check",
-        "plan_before_run", "analyze_subs", "pedestal_auto",
+        "plan_before_run", "analyze_subs",
     )
 
     # The tab options their builders read from QSettings: (attribute, key,
@@ -14452,7 +14467,7 @@ class StackingSuiteDialog(QDialog):
         CSR_TOOLS = [
             ("starnet", "StarNet"),
             ("darkstar", "CosmicClarityDarkStar"),
-            ("syqonnafnet", "SyQon"),
+            ("syqon", "SyQon Studio (Axiom)"),
             ("starxterminator", "StarXTerminator"),
         ]
         for key, label in CSR_TOOLS:
@@ -14469,7 +14484,8 @@ class StackingSuiteDialog(QDialog):
             "starnet": "starnet",
             "cosmicclaritydarkstar": "darkstar",
             "darkstar": "darkstar",
-            "syqonnafnet": "syqonnafnet",
+            "syqon": "syqon",
+            "syqonnafnet": "syqon",     # SyQon's discontinued standalone model
             "starxterminator": "starxterminator",
             "sxt":             "starxterminator",   # tolerate short form
         }
@@ -14482,7 +14498,8 @@ class StackingSuiteDialog(QDialog):
 
         fl_csr.addRow(self.tr("Tool:"), self.csr_tool)
         _tip(fl_csr, self.csr_tool, self.tr(
-            "Star-removal tool run on each comet-aligned frame."))
+            "Star-removal tool run on each comet-aligned frame. SyQon needs the SyQon Studio "
+            "app (1.2 or later), and uses the Axiom model you last picked in SyQon Tools."))
 
         self.csr_core_r = QDoubleSpinBox(); self.csr_core_r.setRange(2.0, 200.0); self.csr_core_r.setDecimals(1)
         self.csr_core_r.setValue(self.settings.value("stacking/comet_starrem/core_r", 22.0, type=float))
@@ -28085,6 +28102,9 @@ class StackingSuiteDialog(QDialog):
                     if _ped_added > 0.0:
                         hdr["SASPED"] = (round(_ped_added * 65535.0, 3),
                                          "Pedestal added at calibration (16-bit ADU)")
+                    hdr[PEDESTAL_MODE_CARD] = (
+                        pedestal_mode(fi.get("pedestal_auto"), fi["pedestal_value"],
+                                      _dark_subtracted), PEDESTAL_MODE_COMMENT)
                     if has_mask:
                         hdr["SATMASK"] = (1, "Binary satellite reject mask written as sidecar")
 
@@ -29600,6 +29620,9 @@ class StackingSuiteDialog(QDialog):
                     if _ped_added > 0.0:
                         hdr["SASPED"] = (round(_ped_added * 65535.0, 3),
                                          "Pedestal added at calibration (16-bit ADU)")
+                    hdr[PEDESTAL_MODE_CARD] = (
+                        pedestal_mode(fi.get("pedestal_auto"), fi["pedestal_value"],
+                                      dark_t is not None), PEDESTAL_MODE_COMMENT)
                 except Exception:
                     pass
 
@@ -35085,6 +35108,7 @@ class StackingSuiteDialog(QDialog):
                         # these pixels (and must not reach the master).
                         try:
                             orig_header.remove("SASPED", ignore_missing=True)
+                            orig_header.remove(PEDESTAL_MODE_CARD, ignore_missing=True)
                         except Exception:
                             pass
 
@@ -40865,8 +40889,6 @@ class StackingSuiteDialog(QDialog):
         *,
         algo_override: str | None = None
     ):
-        from setiastro.saspro.starless_engines.syqon_nafnet_engine import syqon_starless_from_array
-        from setiastro.saspro.starless_engines.syqon_nafnet_engine import nafnet_starless_rgb01
         collect_per_file = bool(self._get_drizzle_enabled())
         debug_starrem = bool(self.settings.value("stacking/comet_starrem/debug_dump", False, type=bool))
         debug_dir = os.path.join(self.stacking_directory, "debug_comet_starrem")
@@ -41052,7 +41074,8 @@ class StackingSuiteDialog(QDialog):
         _csr_tool_norm = {
             "cosmicclaritydarkstar": "darkstar",
             "darkstar":              "darkstar",
-            "syqonnafnet":           "syqonnafnet",
+            "syqon":                 "syqon",
+            "syqonnafnet":           "syqon",
             "starnet":               "starnet",
             "starxterminator":       "starxterminator",
             "sxt":                   "starxterminator",
@@ -41071,22 +41094,11 @@ class StackingSuiteDialog(QDialog):
             starless_map = {}
             tmp_root = tempfile.mkdtemp(prefix="sas_comet_starless_")
 
-            if csr_tool == "syqonnafnet":
-                ckpt = _resolve_syqon_ckpt_for_comet(self.settings)
-                if (not ckpt) or (not os.path.exists(ckpt)):
-                    raise RuntimeError(f"SyQon checkpoint path is not configured or missing: {ckpt!r}")
-                try:
-                    self.settings.setValue("stacking/comet_starrem/syqon_ckpt", ckpt)
-                except Exception:
-                    pass
-                syq_tile    = int(self.settings.value("stacking/comet_starrem/syqon_tile", 512, type=int))
-                syq_ov      = int(self.settings.value("stacking/comet_starrem/syqon_overlap", 64, type=int))
-                syq_amp     = bool(self.settings.value("stacking/comet_starrem/syqon_amp", False, type=bool))
-                syq_dtype   = str(self.settings.value("stacking/comet_starrem/syqon_amp_dtype", "fp16", type=str))
-                prefer_dml  = bool(self.settings.value("stacking/comet_starrem/syqon_prefer_dml", True, type=bool))
-                syq_use_gpu = bool(self.settings.value("stacking/comet_starrem/syqon_use_gpu", True, type=bool))
-
             try:
+                if csr_tool == "syqon":
+                    from setiastro.saspro.syqon_studio import (
+                        studio_cli_for_arrays, studio_starless_from_array)
+                    studio_cli_for_arrays()     # say now if Studio is missing, not once per frame
                 for i, p in enumerate(file_list, 1):
                     try:
                         src = sources[i-1].read_full()
@@ -41102,17 +41114,9 @@ class StackingSuiteDialog(QDialog):
                         ).astype(np.float32, copy=False)
 
                         print(f"CSR_Tool chosen: {csr_tool}")
-                        if csr_tool == "syqonnafnet":
-                            def _syq_prog(done, total, stage):
-                                if done == 1 or done == total or (done % 10 == 0):
-                                    log(f"    · {stage} {done}/{total}")
-                            starless, _stars, info = nafnet_starless_rgb01(
-                                warped, ckpt,
-                                tile=syq_tile, overlap=syq_ov,
-                                residual_mode=True, use_amp=syq_amp,
-                                amp_dtype=syq_dtype, use_gpu=syq_use_gpu,
-                                prefer_dml=prefer_dml, progress_cb=_syq_prog,
-                            )
+                        if csr_tool == "syqon":
+                            log("  ◦ SyQon Studio (Axiom) comet star removal…")
+                            starless = studio_starless_from_array(warped)
                             m3 = _expand_mask_for(warped, core_mask)
                             protected = np.clip(starless * (1.0 - m3) + warped * m3, 0.0, 1.0).astype(np.float32)
 
@@ -42615,6 +42619,37 @@ class StackingSuiteDialog(QDialog):
     # catches the "re-ingested lights" case where a user re-copies the raw
     # files but keeps the old Calibrated folder in place.
     # ─────────────────────────────────────────────────────────────────────────
+    def _pedestal_setting_now(self) -> tuple:
+        """The Lights tab's pedestal: ("OFF" | "FIXED" | "AUTO", 16-bit ADU)."""
+        if not self.pedestal_checkbox.isChecked():
+            return "OFF", 0.0
+        if self.pedestal_auto_checkbox.isChecked():
+            return "AUTO", 0.0
+        adu = float(self.pedestal_spinbox.value())
+        return ("FIXED", adu) if adu > 0.0 else ("OFF", 0.0)
+
+    def _lights_with_other_pedestal(self, light_files: dict, calibrated_dir: str) -> set:
+        """The lights whose calibrated copy would come out different with the
+        pedestal setting as it is now (calibration_io.pedestal_setting_differs)."""
+        pairs = []
+        for p in {p for lst in light_files.values() for p in lst}:
+            cal = _cal_out_name(p, calibrated_dir)
+            if os.path.exists(cal) and self._twin_is_fresh(p, cal):
+                pairs.append((p, cal))
+        if not pairs:
+            return set()
+        mode, adu = self._pedestal_setting_now()
+        with ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as ex:
+            differs = list(ex.map(lambda pc: pedestal_setting_differs(pc[1], mode, adu), pairs))
+        out = {p for (p, _c), d in zip(pairs, differs) if d}
+        if out:
+            now = {"OFF": "off", "AUTO": "Auto"}.get(mode, f"{adu:.0f} ADU")
+            self.update_status(
+                f"♻️ {len(out)} of {len(pairs)} calibrated frame(s) were made with another "
+                f"pedestal setting and would come out different now (pedestal: {now}). "
+                f"They will be calibrated again.")
+        return out
+
     def _precheck_calibrated_counterparts(self, calibrated_dir: str):
         """
         Run at the top of calibrate_lights (before any heavy work).
@@ -42667,6 +42702,13 @@ class StackingSuiteDialog(QDialog):
             # No Calibrated folder yet → first run, nothing to match against.
             return None
 
+        # A fresh twin made with another pedestal setting is not a match.
+        try:
+            other_ped = self._lights_with_other_pedestal(light_files, calibrated_dir)
+        except Exception as _e:
+            self.update_status(f"ℹ️ Pedestal check of the calibrated frames skipped: {_e}")
+            other_ped = set()
+
         # Partition each group into matched (fresh twin) vs unmatched.
         matched_lf, unmatched_lf = {}, {}
         n_matched = n_unmatched = 0
@@ -42682,11 +42724,16 @@ class StackingSuiteDialog(QDialog):
                     _dbg_err += 1
                     cal = None
 
-                if cal and os.path.exists(cal) and self._twin_is_fresh(p, cal):
+                if (cal and os.path.exists(cal) and self._twin_is_fresh(p, cal)
+                        and p not in other_ped):
                     mkeep.append(p); n_matched += 1
                 else:
                     ukeep.append(p); n_unmatched += 1
-                    if cal is None:
+                    if p in other_ped:
+                        if len(_dbg_sample) < 4:
+                            _dbg_sample.append(
+                                f"{os.path.basename(p)} → other pedestal setting")
+                    elif cal is None:
                         if len(_dbg_sample) < 4:
                             _dbg_sample.append(
                                 f"{os.path.basename(p)} → could not derive twin name"
@@ -42786,7 +42833,10 @@ class StackingSuiteDialog(QDialog):
             "calibrated versions in the Calibrated folder.\n\n"
             "Calibrate only the {2} new frame(s) and reuse "
             "the existing calibrated frames for the rest?"
-        ).format(n_matched, n_total, n_unmatched))
+        ).format(n_matched, n_total, n_unmatched)
+            + ("\n\n" + self.tr(
+                "{0} of them count as new because their calibrated versions were made "
+                "with another pedestal setting.").format(len(other_ped)) if other_ped else ""))
         new_btn = box.addButton(
             self.tr("Calibrate {0} New Only").format(n_unmatched),
             QMessageBox.ButtonRole.AcceptRole)

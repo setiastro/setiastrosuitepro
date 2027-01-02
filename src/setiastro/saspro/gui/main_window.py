@@ -4842,11 +4842,9 @@ class AstroSuiteProMainWindow(
             print(f"Failed to open Aberration AI: {e}")
 
     def _execute_syqon_tools_command(self, preset: dict | None = None, target_sw=None):
-        from setiastro.saspro.remove_stars_preset import run_remove_stars_via_preset
         from setiastro.saspro.syqon_tools import run_syqon_tools_via_preset
 
         preset = dict(preset or {})
-        family = str(preset.get("family", "starless") or "starless").strip().lower()
 
         # Resolve the doc: prefer the explicit drop target, else the active doc.
         doc = None
@@ -4872,27 +4870,13 @@ class AstroSuiteProMainWindow(
             self._open_syqon_tools(preset)
             return
 
-        # Starless is owned by remove_stars' preset runner.
-        if family == "starless":
-            remove_stars_preset = {
-                "tool": "syqon",
-                "model_kind": str(preset.get("starless_model_kind", "nadir") or "nadir"),
-                "tile_size": int(preset.get("starless_tile_size", 512)),
-                "overlap": int(preset.get("starless_overlap", 64)),
-                "make_stars": bool(preset.get("starless_make_stars", True)),
-                "pad_edges": bool(preset.get("starless_pad_edges", True)),
-                "pad_pixels": int(preset.get("starless_pad_pixels", 128)),
-                "stars_extract": str(preset.get("starless_stars_extract", "subtract")),
-            }
-            run_remove_stars_via_preset(self, doc, remove_stars_preset)
-            return
-
-        # Denoise (Prism) AND Sharpening (Parallax) both route through the shared
-        # headless entrypoint, which dispatches on family internally.
         run_syqon_tools_via_preset(self, doc, preset)
-        
-    def _open_syqon_tools(self):
+
+    def _open_syqon_tools(self, preset=None):
+        """Open SyQon Tools, or raise it; `preset` (a dict) sets its controls.
+        The menu action passes its checked state here instead."""
         from setiastro.saspro.syqon_tools import SyQonToolsDialog
+        preset = preset if isinstance(preset, dict) else None
 
         sw = self.mdi.activeSubWindow()
         if not sw:
@@ -4913,6 +4897,8 @@ class AstroSuiteProMainWindow(
             # if already open, just bring it forward
             if self._syqon_tools_dialog is not None:
                 try:
+                    if preset:
+                        self._syqon_tools_dialog.show_preset(preset)
                     self._syqon_tools_dialog.show()
                     self._syqon_tools_dialog.raise_()
                     self._syqon_tools_dialog.activateWindow()
@@ -4955,6 +4941,8 @@ class AstroSuiteProMainWindow(
             dlg.destroyed.connect(lambda *_: setattr(self, "_syqon_tools_dialog", None))
 
             self._syqon_tools_dialog = dlg
+            if preset:
+                dlg.show_preset(preset)
             dlg.show()
             dlg.raise_()
             dlg.activateWindow()

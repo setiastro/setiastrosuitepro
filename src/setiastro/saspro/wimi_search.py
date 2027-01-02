@@ -35,6 +35,30 @@ RUNNING, OK, EMPTY, FAILED, TIMEOUT, UNAVAILABLE, CANCELLED, SKIPPED = (
 _LIVE: set = set()
 
 
+class VisibilityCheck(QThread):
+    """Which objects can be seen in the image (wimi_visible), off the GUI thread. The first check of an image also makes it
+    ready; the others reuse that (vis)."""
+    done = pyqtSignal(object, object, object, object)     # the image, its WCS, its Visibility, {key: True, False or None}
+
+    def __init__(self, image, wcs, vis, keys, places):
+        super().__init__(None)                            # parent=None: Qt lifetime rule
+        self._image, self._wcs, self._vis, self._keys, self._places = image, wcs, vis, keys, places
+        _LIVE.add(self)
+        self.finished.connect(lambda: _LIVE.discard(self))
+
+    def run(self):
+        vis = self._vis
+        try:
+            from setiastro.saspro import wimi_visible
+            if vis is None:
+                vis = wimi_visible.Visibility(self._image)
+            seen = dict(zip(self._keys, vis.check(*zip(*self._places))))
+        except Exception as e:                            # nothing is hidden that was not looked at
+            print(f"[WIMI] visible objects: {type(e).__name__}: {e}")
+            vis, seen = None, dict.fromkeys(self._keys)
+        self.done.emit(self._image, self._wcs, vis, seen)
+
+
 class CatalogSearch(QThread):
     sourceState = pyqtSignal(str, str, int, float, str)   # key, state, hits, seconds, message
     partial = pyqtSignal(list)                            # merged rows so far

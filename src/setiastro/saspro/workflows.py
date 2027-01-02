@@ -1303,10 +1303,16 @@ def _derive_step_label(command_id: str, preset: dict, catalog) -> str:
                 fam = "gui"
             elif mid.startswith("deep-gradient"):
                 fam = "deep-gradient"
+            elif mid.startswith("parallax-sr"):
+                fam = "superres"
+            elif mid == "parallax-planet":
+                fam = "planet"
             else:
                 fam = mid.split("-")[0]
             f = {"prism": "Prism Denoise", "parallax": "Parallax", "axiom": "Starless",
-                 "deep-gradient": "Deep Gradient", "gui": "Studio Editor"}.get(fam)
+                 "deep-gradient": "Deep Gradient", "gui": "Studio Editor",
+                 "planet": "Parallax Planet",
+                 "superres": "Parallax Super Resolution"}.get(fam)
             return f"SyQon — {f}" if f else (base or "SyQon Tools")
         f = {"denoise": "Prism Denoise", "sharpening": "Parallax",
              "starless": "Starless"}.get(fam)

@@ -534,3 +534,75 @@ def auto_pedestal(img, nodata2d=None, **kw):
             if nd is not None:
                 nd.append(nd2[sl] if nd2.shape == plane.shape else None)
     return auto_pedestal_from_samples(samples, nd, **kw)
+
+
+# ── the pedestal setting a calibrated frame was made with ────────────────────
+# Run Full Pipeline reuses calibrated frames by name and date, so a changed
+# pedestal setting used to bring the old frames back. Calibration now writes
+# the setting beside the amount (SASPED, 16-bit ADU, only when one was added).
+PEDESTAL_MODE_CARD = "SASPEDM"
+PEDESTAL_MODE_COMMENT = "Pedestal setting at calibration"
+_SKY_CHUNKS = 8          # places down the frame, the top and bottom included
+_SKY_CHUNK_ROWS = 16
+
+
+def pedestal_mode(pedestal_auto, pedestal01, dark_subtracted) -> str:
+    """What PEDESTAL_MODE_CARD says. Without a dark no pedestal is ever
+    added, so the setting does not matter to that frame."""
+    if not dark_subtracted:
+        return "NODARK"
+    if pedestal_auto:
+        return "AUTO"
+    return "FIXED" if float(pedestal01 or 0.0) > 0.0 else "OFF"
+
+
+def _sky_reaches_zero(fh, hdr) -> bool:
+    """True when the automatic pedestal would have lifted this calibrated
+    frame. `fh` stands at the start of the pixels. Reads a few strips, not the
+    frame: with hundreds of frames on a hard disk a full read takes minutes."""
+    shape = tuple(int(hdr[f"NAXIS{i}"]) for i in range(int(hdr["NAXIS"]), 0, -1))
+    if (int(hdr["BITPIX"]) != -32 or len(shape) not in (2, 3)
+            or (len(shape) == 3 and shape[-1] != 3)):
+        return False             # not a layout calibration writes
+    h, row = shape[0], int(np.prod(shape[1:]))
+    n = min(h, _SKY_CHUNK_ROWS)
+    start = fh.tell()
+    for y in sorted({int(v) // 2 * 2 for v in np.linspace(0, h - n, _SKY_CHUNKS)}):
+        fh.seek(start + y * row * 4)
+        a = np.frombuffer(fh.read(n * row * 4), dtype=">f4").astype(np.float32)
+        if a.size != n * row:
+            return False
+        # Where over half the sky was floored, median and MAD are both 0 and
+        # ask for nothing: the zeros themselves give that frame away.
+        if np.count_nonzero(a == 0.0) >= 0.01 * a.size:
+            return True
+        if auto_pedestal(a.reshape((n,) + shape[1:]))[0] > 0.0:
+            return True
+    return False
+
+
+def pedestal_setting_differs(path: str, mode: str, adu: float = 0.0) -> bool:
+    """Would calibrating with this pedestal setting change this calibrated
+    frame? mode is "OFF", "FIXED" (with `adu`, 16-bit ADU) or "AUTO".
+
+    Auto adds nothing to a frame whose sky is clear of zero, so such a frame
+    made with the pedestal off is already what Auto would give and is kept.
+    Frames from before the card existed are judged the same way. A file that
+    cannot be read is left to the caller's other checks.
+    """
+    try:
+        with open(path, "rb") as fh:
+            hdr = fits.Header.fromfile(fh)
+            had = str(hdr.get(PEDESTAL_MODE_CARD, "") or "").strip().upper()
+            was = float(hdr.get("SASPED", 0.0) or 0.0)
+            if had == "NODARK":
+                return False
+            if mode == "OFF":
+                return was > 0.0
+            if mode == "FIXED":
+                return abs(was - float(adu)) > 0.01
+            if had in ("AUTO", "FIXED"):
+                return had == "FIXED"
+            return _sky_reaches_zero(fh, hdr)
+    except Exception:
+        return False

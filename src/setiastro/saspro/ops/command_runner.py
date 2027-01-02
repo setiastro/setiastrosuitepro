@@ -24,11 +24,13 @@ def _registry_tool(name: str):
 
 # Settings a tool reads that its help doesn't list (older spellings, paths a
 # preset carries). _hint_unknown_settings stays quiet about them.
+# The SyQon ones belonged to its discontinued standalone models; a script that
+# still sends them runs the matching Studio model (syqon_presets).
 _SYQON_KEYS = {
     "ai5", "cli_path", "device", "disable_gpu", "engine_mode", "exe", "exe_path", "family", "linear",
-    "make_stars", "mode", "model_kind", "model_path", "mtf_target_median", "overlap", "pad_edges",
+    "make_stars", "mode", "model_kind", "model_path", "mtf_target_median", "overlap", "pad", "pad_edges",
     "pad_pixels", "processing_path", "protect_galaxies", "shadow_clip", "show_extracted_stars",
-    "starnet_exe", "stars_extract", "stride", "tile_size", "tool", "use_mtf",
+    "starnet_exe", "stars_extract", "strength", "stride", "tile_size", "tool", "use_amp", "use_mtf",
 }
 _ALSO_READ = {
     "abe": {"exclusion_areas", "exclusion_polygons", "manual_sample_count", "multiscale", "seed"},

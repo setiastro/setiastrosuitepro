@@ -1830,49 +1830,40 @@ register(CommandSpec(
     import_path="setiastro.saspro.syqon_tools",
     callable_name="run_syqon_prism_via_preset",
     summary=(
-        "SyQon Prism denoise. Uses the installed Prism model and the same "
-        "headless path as the SyQon Tools panel. Supports optional temporary "
-        "MTF stretch, AMP, tiling, overlap, reflect edge padding, and strength."
+        "SyQon Prism denoise, run by SyQon Studio as SyQon Tools does. Needs "
+        "Studio installed and signed in. Settings from the discontinued "
+        "standalone Prism models (model_kind, strength, tile_size, overlap) "
+        "still work and run the matching Studio model."
     ),
     presets=[
         PresetSpec(
-            "model_kind", "enum", default="prism_mini",
-            enum=["prism_mini", "prism_deep"],
-            desc="Which installed Prism model to use."
+            "studio_model", "enum", default="prism-essential",
+            enum=["prism-essential", "prism-advanced", "prism-ultra", "prism-max",
+                  "prism-quantum", "prism-legacy-v1", "prism-legacy-v2"],
+            desc="Which Prism model to run. Essential comes with every account; the "
+                 "others must be part of your SyQon license."
         ),
         PresetSpec(
-            "tile_size", "int", default=512, min=128, max=2048,
-            desc="Tile size for Prism inference."
-        ),
-        PresetSpec(
-            "overlap", "int", default=64, min=0, max=1024,
-            desc="Tile overlap in pixels."
-        ),
-        PresetSpec(
-            "pad", "int", default=96, min=0, max=2048,
-            desc="Whole-image reflect padding in pixels before inference."
-        ),
-        PresetSpec(
-            "strength", "float", default=0.85, min=0.0, max=1.0,
+            "studio_application", "float", default=1.0, min=0.0, max=1.0,
             desc="Blend amount between original and denoised result."
         ),
         PresetSpec(
-            "use_mtf", "bool", default=False,
-            desc="Apply temporary MTF stretch before Prism."
+            "studio_domain", "enum", default="auto",
+            enum=["auto", "linear", "nonlinear"],
+            desc="Whether the image is linear or stretched; auto reads its metadata."
         ),
         PresetSpec(
-            "mtf_target_median", "float", default=0.10, min=0.01, max=0.50,
-            desc="Temporary MTF stretch target median."
+            "studio_tile", "int", default=512, min=256, max=2048,
+            desc="Tile size in pixels."
         ),
         PresetSpec(
-            "use_amp", "bool", default=False,
-            desc="Use mixed precision when supported."
+            "studio_overlap", "int", default=64, min=0, max=512,
+            desc="Tile overlap in pixels."
         ),
     ],
     examples=[
-        "ctx.run_command('syqon_prism', {'model_kind': 'prism_mini'})",
-        "ctx.run_command('syqon_prism', {'model_kind': 'prism_deep', 'tile_size': 768, 'overlap': 96, 'strength': 0.9})",
-        "ctx.run_command('prism', {'use_mtf': True, 'mtf_target_median': 0.10, 'use_amp': True})",
+        "ctx.run_command('syqon_prism', {})",
+        "ctx.run_command('syqon_prism', {'studio_model': 'prism-max', 'studio_application': 0.9})",
     ],
     supports_mono=True,
     supports_rgb=True,
@@ -1887,46 +1878,49 @@ register(CommandSpec(
     import_path="setiastro.saspro.syqon_tools",
     callable_name="run_syqon_starless_via_preset",
     summary=(
-        "SyQon starless / Axiom-style star removal through the SyQon Tools "
-        "headless path. Internally routes to the SyQon starless engine via the "
-        "remove-stars preset pipeline."
+        "SyQon Axiom star removal, run by SyQon Studio as SyQon Tools does. "
+        "Needs Studio installed and signed in. Settings from the discontinued "
+        "standalone Nadir and Axiom models still work and run the matching "
+        "Studio model."
     ),
     presets=[
         PresetSpec(
-            "starless_model_kind", "enum", default="nadir",
-            enum=["nadir"],
-            desc="SyQon starless model variant. Current default is nadir."
+            "studio_model", "enum", default="axiom-mini",
+            enum=["axiom-mini", "axiom"],
+            desc="Which Axiom model to run. Axiom Mini is free with a signed-in "
+                 "account; Axiom must be part of your SyQon license."
         ),
         PresetSpec(
-            "starless_tile_size", "int", default=512, min=128, max=2048,
-            desc="Tile size for starless inference."
+            "studio_ax_stretch", "enum", default="auto",
+            enum=["auto", "identity", "custom"],
+            desc="Axiom's own stretch: auto for linear images, identity for images "
+                 "already stretched, custom for studio_ax_black / _mid / _white."
         ),
         PresetSpec(
-            "starless_overlap", "int", default=64, min=0, max=1024,
-            desc="Tile overlap in pixels."
+            "studio_ax_black", "float", default=0.0, min=0.0, max=1.0,
+            desc="Custom stretch: black point."
         ),
         PresetSpec(
-            "starless_make_stars", "bool", default=True,
-            desc="Also create a stars-only companion result if supported."
+            "studio_ax_mid", "float", default=0.25, min=0.0, max=1.0,
+            desc="Custom stretch: midtone."
         ),
         PresetSpec(
-            "starless_pad_edges", "bool", default=True,
-            desc="Reflect-pad edges before inference."
+            "studio_ax_white", "float", default=1.0, min=0.0, max=1.0,
+            desc="Custom stretch: white point."
         ),
         PresetSpec(
-            "starless_pad_pixels", "int", default=128, min=0, max=2048,
-            desc="Edge padding size in pixels."
+            "studio_ax_make_stars", "bool", default=True,
+            desc="Also open the removed stars as a new image."
         ),
         PresetSpec(
-            "starless_stars_extract", "enum", default="subtract",
-            enum=["subtract", "unscreen", "additive"],
-            desc="Stars-only extraction/blend mode."
+            "studio_domain", "enum", default="auto",
+            enum=["auto", "linear", "nonlinear"],
+            desc="Whether the image is linear or stretched; auto reads its metadata."
         ),
     ],
     examples=[
         "ctx.run_command('syqon_starless', {})",
-        "ctx.run_command('axiom', {'starless_tile_size': 768, 'starless_overlap': 96})",
-        "ctx.run_command('syqon_starless', {'starless_make_stars': True, 'starless_pad_edges': True, 'starless_pad_pixels': 128, 'starless_stars_extract': 'subtract'})",
+        "ctx.run_command('syqon_starless', {'studio_model': 'axiom', 'studio_ax_make_stars': False})",
     ],
     supports_mono=True,
     supports_rgb=True,

@@ -37,7 +37,7 @@
 
 <h1>Remove Stars</h1>
 <p class="sub">Separate stars from the background with your choice of engine
-&mdash; SyQon Starless, StarNet, CosmicClarity Dark Star, or RC-Astro's StarXTerminator. The result replaces
+&mdash; SyQon Studio's Axiom, StarNet, CosmicClarity Dark Star, or RC-Astro's StarXTerminator. The result replaces
 the view (mask-blended), and you can optionally keep a stars-only image. Linear
 data is temporarily stretched for the network and un-stretched afterward, so
 photometry survives.</p>
@@ -49,8 +49,9 @@ active mask and applied as a &ldquo;Stars Removed&rdquo; step, and &mdash; if yo
 ask for it &mdash; a stars-only image opens as a new <code>_stars</code>
 document.</p>
 
-<p>Two of the engines also live in their own family's window, and the chooser hands over to it:</p>
+<p>Three of the engines also live in their own family's window, and the chooser hands over to it:</p>
 <ul>
+  <li><b>SyQon Studio (Axiom)</b> opens <b>SyQon Tools</b> on its Axiom model (the same window as SyQon Tools in the menus, raised if it is already open). It needs the SyQon Studio app.</li>
   <li><b>CosmicClarity Dark Star</b> is also the <b>Dark Star (Star Removal)</b> mode of Cosmic Clarity. Both windows share the same Dark Star settings and run the same code, so the result is the same whichever you start from.</li>
   <li><b>StarXTerminator (RC-Astro)</b> opens the <b>RC-Astro Tools</b> window on its StarXTerminator tab (the same window as RC-Astro Tools in the menus, raised if it is already open). It needs RC-Astro's rc-astro program; the first time, SASpro asks you to locate it.</li>
 </ul>
@@ -65,35 +66,35 @@ stars-only image.</p>
 <p>RC-Astro clips input to [0, 1]. Protection uses this clipped input, so values
 outside that range are not preserved.</p>
 
-<h3>SyQon Starless</h3>
-<div class="credit">SyQon's starless models (Nadir, Axiom V2 / V2.1 / V2.2 / V3,
-Signal 1.0) are SyQon's own, obtained from SyQon &mdash; SASpro integrates them.
-Use the <b>Get Starless Model Here…</b> button to obtain a model, then
-<b>Install Downloaded Model…</b>.</div>
+<h3>SyQon Studio (Axiom)</h3>
+<div class="credit">Axiom is SyQon's star removal model. It runs in SyQon's own
+program, SyQon Studio, which you install and sign in to once. SASpro sends the
+image to Studio and takes the result back; Studio 1.2 or later does this without
+opening its own window.</div>
 <table>
   <tr><th>Control</th><th>What it does</th></tr>
-  <tr><td>Processing engine</td><td><b>SyQon Model (Integrated)</b> runs the model
-      inside SASpro; <b>Starless Standalone CLI</b> drives SyQon's separate
-      executable instead (browse to it).</td></tr>
-  <tr><td>Model variant</td><td>Nadir / AxiomV2 / V2.1 / V2.2 / V3. Install, remove,
-      or buy from the buttons. AxiomV2.2 can also use the optional Signal 1.0
-      model for star-core inpainting.</td></tr>
-  <tr><td>Tile size / Overlap</td><td>The image is processed in overlapping tiles;
-      overlap must be smaller than the tile.</td></tr>
-  <tr><td>Apply temporary stretch (+ target median)</td><td>Stretch the image for
-      the model and invert afterward (recommended for linear data) &mdash; see
-      &sect;2.1.</td></tr>
-  <tr><td>Also create stars-only document</td><td>Push the extracted stars as a new
-      <code>_stars</code> view.</td></tr>
-  <tr><td>Pad edges / Pad pixels</td><td>Reflect-pad the frame before processing to
-      improve edge-star removal, cropped back after.</td></tr>
-  <tr><td>Use AMP / RGB + Per-Channel</td><td>Mixed-precision for speed; the
-      per-channel mode runs RGB and per-channel passes and averages them (slower,
-      not available for AxiomV3).</td></tr>
-  <tr><td>Stars-only extraction</td><td><b>unscreen</b> or <b>subtract</b> (see
-      &sect;2.2).</td></tr>
-  <tr><td>Live tile preview</td><td>Show tiles as they complete in a side window
-      (slower; integrated engine only).</td></tr>
+  <tr><td>Model</td><td><b>Axiom Mini</b> is free with a signed-in SyQon account.
+      <b>Axiom</b> must be part of your SyQon license.</td></tr>
+  <tr><td>Input domain</td><td>Whether the image is linear or stretched. <b>Auto</b>
+      reads it from the image's metadata.</td></tr>
+  <tr><td>Axiom stretch</td><td><b>Auto</b> stretches the image for the model and undoes
+      it afterwards. <b>Identity</b> is for images that are already stretched.
+      <b>Custom</b> uses your own black point, midtone and white point.</td></tr>
+  <tr><td>Also create a Stars-Only document</td><td>Opens the removed stars as a new
+      <code>_stars</code> document.</td></tr>
+</table>
+<p><b>The old standalone models.</b> SyQon has discontinued its separate model files
+(Nadir, Axiom V2 / V2.1 / V2.2 / V3, Signal, Prism and Parallax) and the separate
+Starless program, and SASpro no longer runs them. Shortcuts, workflows, bundles
+and scripts you saved with them still work: they now run the matching Studio
+model.</p>
+<table>
+  <tr><th>Saved with</th><th>Now runs</th></tr>
+  <tr><td>Nadir</td><td>Axiom Mini</td></tr>
+  <tr><td>Axiom V2, V2.1, V2.2, V3, or the Starless program</td><td>Axiom</td></tr>
+  <tr><td>Prism Mini</td><td>Prism Essential</td></tr>
+  <tr><td>Prism Deep</td><td>Prism Deep Advanced</td></tr>
+  <tr><td>Parallax</td><td>Parallax</td></tr>
 </table>
 
 <h3>StarNet</h3>
@@ -200,8 +201,8 @@ one of two ways. <b>Subtract</b> is the straight difference:</p>
 sit <i>over</i> the background rather than adding to it:</p>
 <div class="matheq">\mathrm{screen}(A,B)=1-(1-A)(1-B)\;\Rightarrow\;\mathrm{stars}=1-\frac{1-\mathrm{orig}}{1-\mathrm{starless}}</div>
 <p>Unscreen is usually cleaner around bright cores (it doesn't leave dark halos
-where a star saturated), which is why it's the default for both SyQon and
-Dark Star.</p>
+where a star saturated), which is why it's the default for Dark Star. SyQon
+Studio always makes its stars-only image this way.</p>
 <p>It also returns each star at its own brightness. Subtract takes away whatever
 the starless image holds under a star, so the same star comes back dimmer, and
 tinted, wherever the nebula behind it is bright:</p>
@@ -251,8 +252,8 @@ Analysis Consortium (DPAC).</p>
 
 <h3>2.5 Notes</h3>
 <ul>
-  <li>StarNet and the SyQon Standalone CLI are external programs; SyQon's models
-      are obtained from SyQon. Dark Star runs in-process but needs its mono AI
+  <li>StarNet and SyQon Studio are external programs. Dark Star runs in-process
+      but needs its mono AI
       model installed. Each engine's own stretch/processing happens inside it;
       SASpro's MTF round-trip wraps the engines that expect stretched input.</li>
   <li>Every engine records a replayable <code>remove_stars</code> preset (tool +

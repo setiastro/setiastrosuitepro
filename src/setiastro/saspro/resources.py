@@ -304,9 +304,6 @@ class Icons:
     VIEW_BUNDLES = property(lambda self: _resource_path('viewbundle.png'))
     ICON_TABLE = property(lambda self: _resource_path('icontable.png'))
     FINDER_CHART = property(lambda self: _resource_path('finderchart.png'))
-    SYQON_PRISM = property(lambda self: _resource_path('prism.png'))
-    SYQON_AXIOM = property(lambda self: _resource_path('axiom.png'))
-    SYQON_PARALLAX = property(lambda self: _resource_path('parallax.png'))
 
     # Dock panel rail icons
     PANEL_CONSOLE   = property(lambda self: _resource_path('consolepanel.png'))
@@ -482,7 +479,6 @@ _LEGACY_ICON_MAP = {
     'flythrough_path': 'flythrough.png',
     'sssc_path': 'sssc.png',
     'rcastro_path': 'rcastro.png',
-    'parallex_path': 'parallax.png',
     'satchroma_path': 'satchroma.png',
     'fx_path': 'fx.png',
     'unwarp_path': 'unwarp.png',

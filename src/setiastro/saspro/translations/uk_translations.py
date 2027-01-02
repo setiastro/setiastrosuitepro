@@ -30057,3 +30057,77 @@ _ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS = {
 for _ctx, _msgs in _ADDITIONS_2027_01_01_CONTSUB_STARLESS_DOCS.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-02: SyQon runs only through SyQon Studio; the standalone models are discontinued.
+_ADDITIONS_2027_01_02_SYQON_STUDIO_ONLY = {
+    'RemoveStars': {
+        "Choose a tool:\n• SyQon Studio (Axiom) needs the SyQon Studio app, and opens SyQon Tools on its Axiom model.\n• StarNet needs the separate StarNet program.\n• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.\n• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.": 'Виберіть інструмент:\n• SyQon Studio (Axiom) потребує програми SyQon Studio і відкриває SyQon Tools на моделі Axiom.\n• StarNet потребує окремої програми StarNet.\n• CosmicClarity Dark Star використовує власні AI-моделі SASpro. Це також режим Cosmic Clarity.\n• StarXTerminator потребує програми rc-astro від RC-Astro і відкриває «Інструменти RC-Astro» на вкладці StarXTerminator.',
+    },
+    'RemoveStarsPresetDialog': {
+        'Auto': 'Авто',
+        'Axiom stretch:': 'Стретч Axiom:',
+        'Custom': 'Власне',
+        'Identity (already stretched)': 'Тотожне (вже розтягнуто)',
+        'How Axiom stretches the image for star removal. Auto: Axiom picks a stretch (for linear images). Identity: the image is already stretched.': 'Як Axiom розтягує зображення для видалення зірок. Авто: Axiom сам вибирає стретч (для лінійних зображень). Тотожне: зображення вже розтягнуто.',
+        'Which Axiom model SyQon Studio runs. Axiom Mini is free with a signed-in Studio account; Axiom V4 must be part of your SyQon license.': 'Яку модель Axiom запускає SyQon Studio. Axiom Mini безкоштовна, якщо виконано вхід в обліковий запис Studio; Axiom V4 має входити до вашої ліцензії SyQon.',
+    },
+    'StackingSuiteDialog': {
+        'Star-removal tool run on each comet-aligned frame. SyQon needs the SyQon Studio app (1.2 or later), and uses the Axiom model you last picked in SyQon Tools.': 'Інструмент видалення зірок, що запускається на кожному вирівняному по кометі кадрі. SyQon потребує програми SyQon Studio (1.2 або новішої) і використовує модель Axiom, яку ви востаннє вибрали в SyQon Tools.',
+    },
+    'SyQonToolsDialog': {
+        'Standalone models (discontinued)': 'Окремі моделі (припинено)',
+        'SyQon Studio runs every SyQon model; the Studio app must be installed. SyQon has discontinued the separate Starless, Prism and Parallax model files.': 'SyQon Studio запускає всі моделі SyQon; програму Studio має бути встановлено. SyQon припинила випуск окремих файлів моделей Starless, Prism і Parallax.',
+        'SyQon has discontinued its standalone models': 'SyQon припинила підтримку своїх окремих моделей',
+        'The Starless, Prism and Parallax model files, and the separate Starless program, are no longer supported by SyQon. Every SyQon model now runs in SyQon Studio.': 'SyQon більше не підтримує файли моделей Starless, Prism і Parallax та окрему програму Starless. Тепер усі моделі SyQon працюють у SyQon Studio.',
+        "Shortcuts, workflows and scripts you saved with the old models now run the matching Studio model. You don't have to change them.": 'Ярлики, робочі процеси та скрипти, збережені зі старими моделями, тепер запускають відповідну модель Studio. Змінювати їх не потрібно.',
+        'SASpro no longer uses the model files in these folders, so you can delete them:\n{0}': 'SASpro більше не використовує файли моделей у цих папках, тож їх можна видалити:\n{0}',
+        'Use SyQon Studio': 'Використовувати SyQon Studio',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_SYQON_STUDIO_ONLY.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2027-01-02: newer SyQon Studio models (Quantum, V2, Planet, Super Resolution, Deep Gradient Mini).
+_ADDITIONS_2027_01_02_SYQON_NEW_MODELS = {
+    'SyQonStudio': {
+        'Prism Quantum — Denoise': 'Prism Quantum — шумозаглушення',
+        'Parallax V2 Fast — Correct / Reduce / Deblur': 'Parallax V2 Fast — корекція / зменшення / усунення розмиття',
+        'Parallax V2 Ultra — Correct / Reduce / Deblur': 'Parallax V2 Ultra — корекція / зменшення / усунення розмиття',
+        'Parallax V2 Natural — Correct / Reduce / Deblur': 'Parallax V2 Natural — корекція / зменшення / усунення розмиття',
+        'Deep Gradient Mini — Gradient removal': 'Deep Gradient Mini — видалення градієнта',
+        'Deep Gradient Pro (Untested Beta) — Gradient removal': 'Deep Gradient Pro (неперевірена бета) — видалення градієнта',
+        'Parallax Planet — Planetary sharpening': 'Parallax Planet — різкість планет',
+        'Parallax Super Resolution — Deep sky': 'Parallax Super Resolution — далекий космос',
+        'Parallax Super Resolution — Planetary': 'Parallax Super Resolution — планети',
+        'Linear RGB or mono; needs the internet': 'Лінійний RGB або моно; потрібен інтернет',
+        "Super resolution makes the image larger, so it can't run on a preview. Click the full image, then run it again.": 'Супер-роздільність збільшує зображення, тому її не можна запустити на попередньому перегляді. Клацніть повне зображення й запустіть знову.',
+        'SyQon Studio {0} does not have this model. Update SyQon Studio, then run it again.': 'SyQon Studio {0} не має цієї моделі. Оновіть SyQon Studio й запустіть знову.',
+    },
+    '_SyQonStudioHubPage': {
+        'Amount:': 'Сила:',
+        'Enlarge:': 'Збільшити:',
+        'How many times wider and taller the result is. 2x has 4 times as many pixels, 5x has 25 times, and the memory it takes grows with them.': "У скільки разів результат ширший і вищий. 2x має в 4 рази більше пікселів, 5x — у 25 разів, і потрібна пам'ять зростає разом із ними.",
+        'How strongly detail is brought out, from 1 % to 100 %. Typical 50 %.': 'Наскільки сильно проявляються деталі, від 1 % до 100 %. Типово 50 %.',
+        'Planet Ultra (slower)': 'Planet Ultra (повільніше)',
+        "Runs Studio's Planet Ultra model instead of the standard one. It takes much longer.": 'Запускає модель Planet Ultra зі Studio замість стандартної. Це триває значно довше.',
+        'Which Parallax model set to use: Classic (natural look) or Aesthetics (more defined). Only the Parallax model has both, so this is off for the others.': 'Який набір моделей Parallax використовувати: «Класичний» (природний вигляд) чи «Естетичний» (чіткіший). Обидва набори має лише модель Parallax, тож для інших це вимкнено.',
+        'For stacked planetary images.': 'Для складених зображень планет.',
+        'The larger image replaces this one (Ctrl+Z undoes it), and its plate solution is updated. An active mask is not used.': "Збільшене зображення замінює це (Ctrl+Z скасовує), а його астрометричний розв'язок оновлюється. Активна маска не використовується.",
+    },
+    '_SyQonToolsPresetDialog': {
+        'Amount:': 'Сила:',
+        'Enlarge:': 'Збільшити:',
+        'How many times wider and taller the result is. 2x has 4 times as many pixels, 5x has 25 times, and the memory it takes grows with them.': "У скільки разів результат ширший і вищий. 2x має в 4 рази більше пікселів, 5x — у 25 разів, і потрібна пам'ять зростає разом із ними.",
+        'How strongly detail is brought out, from 1 % to 100 %. Typical 50 %.': 'Наскільки сильно проявляються деталі, від 1 % до 100 %. Типово 50 %.',
+        'Planet Ultra (slower)': 'Planet Ultra (повільніше)',
+        "Runs Studio's Planet Ultra model instead of the standard one. It takes much longer.": 'Запускає модель Planet Ultra зі Studio замість стандартної. Це триває значно довше.',
+        'Which Parallax model set to use: Classic (natural look) or Aesthetics (more defined). Only the Parallax model has both, so this is off for the others.': 'Який набір моделей Parallax використовувати: «Класичний» (природний вигляд) чи «Естетичний» (чіткіший). Обидва набори має лише модель Parallax, тож для інших це вимкнено.',
+        'Which SyQon model runs: Prism denoises, Parallax corrects stars, reduces them and deblurs (Planet sharpens planets, Super Resolution enlarges the image), Axiom removes stars, Deep Gradient removes gradients.': 'Яка модель SyQon запускається: Prism заглушує шум, Parallax коригує й зменшує зірки та усуває розмиття (Planet підвищує різкість планет, Super Resolution збільшує зображення), Axiom видаляє зірки, Deep Gradient прибирає градієнти.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_SYQON_NEW_MODELS.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -363,12 +363,19 @@ def _apply_settings(store, args, out_dir: str, file_values: dict, out: _Out) -> 
                                 if names else " (none are saved)"))
         for k in keys:
             store.setValue("stacking/" + k[len(prefix):], store.value(k))
+        SS._keep_typed_pedestal(store, {k[len(prefix):] for k in keys})
         changed.append(("profile", args.profile.strip()))
     for k, v in (file_values or {}).items():
         if shareable(k):
             store.setValue(k, v)
     if file_values:
+        SS._keep_typed_pedestal(store, {str(k)[len("stacking/"):] for k in file_values})
         changed.append(("settings file", os.path.basename(args.settings)))
+
+    # What the window does when it opens, done here so that the options below
+    # have the last word over a one-time change of a default.
+    SS._seed_recommended_stacking_defaults(store)
+    SS._migrate_stacking_settings(store)
 
     def put(key, val):
         store.setValue(key, val)

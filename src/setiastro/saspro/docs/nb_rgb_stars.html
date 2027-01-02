@@ -74,26 +74,44 @@ different relative weights depending on their spectral type.</p>
 starless nebula can be as SHO-weird as you like, and your stars will
 still read as roughly natural-coloured.</p>
 
-<h2>2. Loading inputs</h2>
-<p>Four load slots on the left column, each with a <b>From View</b>
-or <b>From File</b> picker:</p>
+<h2>2. The images</h2>
+<p>Four lists on the left, each with the open views, <b>From a
+file&hellip;</b> and <b>none</b>:</p>
 <ul>
-  <li><b>Load Ha&hellip;</b> &mdash; mono Ha star frame (required
-      for NB-only mode).</li>
-  <li><b>Load OIII&hellip;</b> &mdash; mono OIII star frame
-      (required for NB-only mode).</li>
-  <li><b>Load SII (optional)&hellip;</b> &mdash; mono SII star frame.
-      If absent, SII is treated as a clone of Ha for the red channel.</li>
-  <li><b>Load OSC stars (optional)&hellip;</b> &mdash; a 3-channel
-      star-only image from a dual-band OSC (L-eXtreme, L-eNhance, NBZ,
-      ALP-T, etc.). Can be used on its own, or alongside the mono
-      channels.</li>
+  <li><b>Ha</b> &mdash; mono Ha star image.</li>
+  <li><b>OIII</b> &mdash; mono OIII star image.</li>
+  <li><b>SII</b> (optional) &mdash; mono SII star image. Without it,
+      red comes from Ha alone.</li>
+  <li><b>Color stars</b> (optional) &mdash; a star-only image from a
+      color camera with a dual-band filter (L-eXtreme, L-eNhance, NBZ,
+      ALP-T, etc.). Use it on its own, or with the mono images: then it
+      is the base and they are mixed into it.</li>
 </ul>
-<p>Minimum: either an OSC stars frame, or Ha&nbsp;+&nbsp;OIII mono.
-When both are provided, OSC drives the base R / G / B and the mono
-channels are blended in. Each loaded source shows a green confirmation
-line underneath its load button. You can also drag an image's &#x29C9;
-tab onto a slot's button or confirmation line to load that view there.</p>
+<p>Ha&nbsp;+&nbsp;OIII, or a color stars image alone, is enough. All of
+them must be the same size and lined up with each other.</p>
+
+<h3>2.1 They load by themselves</h3>
+<p>When the tool opens, it looks through the open views and puts the
+star-only ones where they belong:</p>
+<ul>
+  <li>Which line an image is comes from its FILTER keyword, or from its
+      name (<code>M31_Ha_stars</code>). Images made by <b>Remove
+      Stars</b> are also known by the filter of the image they were
+      taken from.</li>
+  <li>Only star-only images are used. Your normal and starless images
+      are never loaded by themselves, whatever they are called.</li>
+  <li>If several fit, the one you opened last is taken. Images of
+      another size are left out.</li>
+  <li>A color stars image loads by itself only when Ha and OIII are not
+      both there, because it would change the mix.</li>
+  <li>Images you open later still fill empty slots until there is a
+      preview. After that nothing changes unless you ask for it.</li>
+</ul>
+<p>Anything else you pick from the lists. You can also drag an
+image&#x2019;s &#x29C9; tab onto a list. <b>Reload from Views</b> reads the
+chosen views again (after you changed one) and looks once more for
+images for the empty slots. <b>Clear Inputs</b> empties all four; they
+then stay empty until you choose an image or click Reload from Views.</p>
 
 <p class="tip"><b>Make these star-only images.</b> Feed this tool
 images produced by <b>Remove Stars</b> on your raw channels (not the
@@ -134,73 +152,65 @@ factor</b> slider (0.00 to 8.00, default 5.00) controls the strength.</p>
 </ul>
 <p>Because the curve is monotonic and bounded in <code>[0,&nbsp;1]</code>,
 it never clips or inverts; it just reshapes the midtones. See
-&sect;&nbsp;11.3.</p>
+&sect;&nbsp;10.3.</p>
 
 <h2>5. Saturation</h2>
 <p>The <b>Saturation</b> slider (0.00&times; to 3.00&times;, default
-1.00&times;) applies a chromatic scaling against the luminance axis
-after the combine and SCNR passes. At 1.00&times; it's a no-op; at
-0.00&times; stars become grayscale; at 2.0&times;&ndash;3.0&times;
-colours get vivid for showing off hue variety across spectral types.
-Push this harder than you would for broadband data &mdash; synthetic
-NB stars are naturally a little muted.</p>
+1.00&times;) scales the colour of the finished stars, after the combine
+and SCNR. At 1.00&times; it does nothing; at 0.00&times; stars become
+grey; at 2.0&times;&ndash;3.0&times; colours get vivid and show off the
+variety of spectral types. Push this harder than you would for broadband
+data &mdash; synthetic NB stars are naturally a little muted.</p>
 
-<h2>6. Preview Combine</h2>
-<p><b>Preview Combine</b> runs the full pipeline (combine &rarr;
-star stretch &rarr; SCNR &rarr; saturation) and renders the result in
-the right-side preview. A spinner shows while work runs; action
-buttons are disabled during the pass to prevent re-entry on big
-images. The pipeline is lightweight &mdash; all four stages are
-NumPy or Numba, so a 32-megapixel star field previews in seconds, not
-minutes.</p>
-
-<h2>7. Reset Adjustments vs Clear Inputs</h2>
+<h2>6. The preview</h2>
+<p>There is nothing to click: the preview appears as soon as the images
+are loaded and follows every slider while you drag it. What you see are
+real pixels at the current settings, not an estimate. The part on screen
+is worked out at once, and the whole image right after you stop.</p>
+<p>The very first time the tool is used after an installation or update,
+the preview can take a few seconds to appear.</p>
 <ul>
-  <li><b>Reset Adjustments</b> &mdash; returns the four knobs
-      (ratio, star-stretch toggle, stretch factor, saturation) to
-      defaults. Loaded images are kept. If a preview already exists,
-      it re-combines automatically with the reset values; otherwise
-      it just reports and leaves the preview alone.</li>
-  <li><b>Clear Inputs</b> &mdash; wipes all four loaded channels,
-      clears the preview and the final buffer. Use when switching
-      targets.</li>
+  <li>The mouse wheel zooms at the cursor, from 5&nbsp;% to
+      2000&nbsp;%.</li>
+  <li>Drag with the left button to pan.</li>
+  <li>The buttons under the preview zoom out and in, show the image at
+      100&nbsp;%, and fit it to the window.</li>
 </ul>
+
+<h2>7. Reset</h2>
+<p><b>Reset</b> puts the ratio, saturation, star stretch and stretch
+factor back to their defaults. The loaded images stay.</p>
 
 <h2>8. Push Final to New View</h2>
-<p>Opens the combined result as a new SASpro document titled
-&ldquo;NB&rarr;RGB Stars&rdquo;. From there, feed it into <b>Add
-Stars</b> alongside your starless palette image to produce the final
-composite. The pushed image is the exact pixels shown in the preview
-&mdash; adjust the sliders until the preview looks right, then push.</p>
+<p>Opens the full-size result as a new image titled
+&ldquo;NB&rarr;RGB Stars&rdquo;: the same pixels the preview shows, in
+32-bit. From there, feed it into <b>Add Stars</b> alongside your
+starless palette image to produce the final composite.</p>
+<p>The new image carries the header of the images it was made from,
+plate solution included. A star-only image from Remove Stars has no
+header of its own, so the tool takes the one of the image its stars came
+from. FILTER becomes <code>NB-RGB Stars</code>, and the HISTORY lines
+list the images and settings used. Where two headers disagree on a
+keyword, the first one counts, in the order color stars, Ha, OIII,
+SII.</p>
 
-<h2>9. Preview interaction</h2>
-<ul>
-  <li><b>Zoom In</b> / <b>Zoom Out</b> / <b>Fit to Preview</b>
-      toolbuttons at the top of the preview.</li>
-  <li>Mouse wheel (with or without Ctrl) zooms cursor-anchored.
-      Range 0.05&times; to 20&times;.</li>
-  <li>Left-click-drag anywhere in the preview to pan.</li>
-</ul>
-
-<h2>10. Persistence</h2>
+<h2>9. What is remembered</h2>
 <p>Saved to QSettings under <code>nbtorgb_stars/</code>:</p>
 <ul>
   <li>Window geometry.</li>
   <li>Ha:OIII ratio, star-stretch toggle, stretch factor,
       saturation.</li>
 </ul>
-<p>Loaded images are not persisted; reopening the tool starts with
-empty slots so you can't accidentally combine stale data.</p>
+<p>The images themselves are not remembered: each time, the tool starts
+from the star-only images that are open.</p>
 
-<h2>11. Technical details</h2>
-<p class="tech-lead">All inputs normalised to float32 in [0,&nbsp;1].
-Sizes must match across channels &mdash; if they differ the combine
-raises an error, which is why you should feed in channels already
-registered and star-extracted from the same project. The combine
-runs in NumPy; SCNR and saturation use Numba-compiled kernels from
-SASpro's <code>legacy.numba_utils</code>.</p>
+<h2>10. Technical details</h2>
+<p class="tech-lead">All inputs are normalised to float32 in [0,&nbsp;1].
+Sizes must match across the images; if they differ, the preview says
+which is which, and nothing is combined. All steps run in one
+Numba-compiled pass over the rows, spread over the processor cores.</p>
 
-<h3>11.1 Why synthesis works at all</h3>
+<h3>10.1 Why synthesis works at all</h3>
 <p>Narrowband filters are not infinitely narrow. A typical 3&nbsp;nm
 Ha filter still passes a few nanometres of continuum, and stellar
 spectra (unlike nebular emission) are dominated by continuum. So a
@@ -214,7 +224,7 @@ that: they build an R / G / B triplet whose relative weights
 mirror what a Johnson B / V / R photometric system would produce,
 within the limits of the filter bandwidths.</p>
 
-<h3>11.2 Combine formulas</h3>
+<h3>10.2 Combine formulas</h3>
 <p>With <code>r</code> &equiv; the Ha:OIII ratio slider value.</p>
 
 <p><b>NB-only mode</b> (Ha + OIII required; SII optional):</p>
@@ -236,7 +246,7 @@ loaded (single-channel), it is treated as if the three channels all
 hold the same mono data; the combine still runs but the result is
 effectively monochromatic until another channel is added.</p>
 
-<h3>11.3 Star stretch (midtone transfer function)</h3>
+<h3>10.3 Star stretch (midtone transfer function)</h3>
 <p>When Star Stretch is enabled, each RGB plane is passed through
 the classical bounded rational MTF:</p>
 <div class="matheq-hero">s(x) \;=\; \frac{t \cdot x}{(t - 1)\,x \;+\; 1}, \quad\mathrm{where}\quad t = 3^{k}</div>
@@ -258,9 +268,8 @@ Properties:</p>
 typical narrowband star data (<code>t&nbsp;=&nbsp;243</code>, which
 maps <code>x&nbsp;=&nbsp;0.01</code> to roughly 0.71).</p>
 
-<h3>11.4 SCNR (green noise removal)</h3>
-<p>After combine (and star stretch if enabled), SCNR is applied via
-<code>applySCNR_numba</code>. The standard SCNR formulation suppresses
+<h3>10.4 SCNR (green noise removal)</h3>
+<p>After combine (and star stretch if enabled), SCNR is applied. The standard SCNR formulation suppresses
 excess green by clamping the green channel to the average of red
 and blue:</p>
 <div class="matheq-hero">G' \;=\; \min\!\left(G,\; \frac{R + B}{2}\right)</div>
@@ -270,28 +279,25 @@ emission lines &mdash; so without SCNR synthetic stars often come out
 with an unnatural green cast. SCNR removes it without touching the
 luminance of real colour information in R or B.</p>
 
-<h3>11.5 Saturation</h3>
-<p><code>adjust_saturation_numba</code> implements the standard
-luminance-preserving saturation scaling:</p>
-<div class="matheq-hero">\mathrm{RGB}' \;=\; L + s \cdot (\mathrm{RGB} - L)</div>
-<p>where <code>s</code> is the slider factor and <code>L</code> is
-the per-pixel luminance (Rec. 709 weights
-<code>0.2126&nbsp;R&nbsp;+&nbsp;0.7152&nbsp;G&nbsp;+&nbsp;0.0722&nbsp;B</code>).
-Values below 1 desaturate toward grey; values above 1 push colour
-away from the luminance axis, bounded by the final clip to
-[0,&nbsp;1].</p>
+<h3>10.5 Saturation</h3>
+<p>Each pixel is converted to HSV, its saturation is multiplied by the
+slider value and kept within [0,&nbsp;1], and hue and value stay as they
+are:</p>
+<div class="matheq-hero">S' \;=\; \mathrm{clip}(s \cdot S,\; 0,\; 1)</div>
+<p>So the brightest channel of a star never changes: values below 1 lift
+the other two toward it (grey at 0), values above 1 pull them down.</p>
 
-<h3>11.6 Pipeline order</h3>
+<h3>10.6 Pipeline order</h3>
 <p>The ordering matters for the final look:</p>
 <ol>
   <li>Combine Ha / OIII / SII / OSC into R, G, B per the formulas
-      in &sect;&nbsp;11.2.</li>
+      in &sect;&nbsp;10.2.</li>
   <li>Clip to [0,&nbsp;1].</li>
-  <li>If Star Stretch is enabled, apply the MTF of &sect;&nbsp;11.3
+  <li>If Star Stretch is enabled, apply the MTF of &sect;&nbsp;10.3
       to each plane independently.</li>
   <li>Clip again.</li>
-  <li>Apply SCNR (&sect;&nbsp;11.4).</li>
-  <li>Apply saturation (&sect;&nbsp;11.5) if the slider isn't at
+  <li>Apply SCNR (&sect;&nbsp;10.4).</li>
+  <li>Apply saturation (&sect;&nbsp;10.5) if the slider isn't at
       1.00&times;.</li>
   <li>Final clip, cast back to float32.</li>
 </ol>
@@ -300,14 +306,13 @@ amplified by the stretch is then removed; and saturation happens
 <i>last</i> so it operates on the final luminance of the composite,
 not the raw combine.</p>
 
-<h3>11.7 Threading and spinner</h3>
-<p>The combine runs on the GUI thread but is fast enough that it
-doesn't need background threading for typical star fields. A spinner
-(resource-loaded QMovie) is shown and action buttons are disabled
-during the pass so you can't fire two combines on top of each other
-and get a corrupted preview. If future performance work moves the
-pipeline into a QThread, the spinner infrastructure is already there
-to support it.</p>
+<h3>10.7 How the preview keeps up</h3>
+<p>Every step works on one pixel at a time, so any part of the image can
+be computed on its own. While a slider moves, only the part on screen is
+computed, and when zoomed out only as many pixels as the screen can
+show. A moment after the last change, the full-size image is computed in
+the background and takes its place. Push computes the full-size image in
+32-bit with the same code.</p>
 
 <div class="credit">
 <b>Credits.</b> The specific NB&rarr;RGB combine formulas and the
@@ -317,12 +322,10 @@ imaging data from Louisiana skies where the clear-night budget makes
 synthesising stars from narrowband data the pragmatic choice.
 <b>SCNR</b> (Subtractive Chromatic Noise Reduction) is the standard
 astroimaging convention for suppressing green bias; the specific
-<code>min(G, (R+B)/2)</code> variant is implemented in SASpro's
-<code>applySCNR_numba</code>. The <b>MTF rational stretch</b> is the
+<code>min(G, (R+B)/2)</code> variant is the one used here. The <b>MTF rational stretch</b> is the
 classical bounded tone curve used across many astroimaging packages;
 the <code>t&nbsp;=&nbsp;3<sup>k</sup></code> parameterisation is
-SASpro's choice. Saturation uses the Rec. 709 luminance basis and is
-implemented in <code>adjust_saturation_numba</code>. Image loading
+SASpro's choice. Saturation is scaled in HSV. Image loading
 uses SASpro's <code>legacy.image_manager.load_image</code>.
 OSC filter examples (Optolong L-eXtreme / L-eNhance, IDAS NBZ,
 Antlia ALP-T) are third-party products referenced for context.

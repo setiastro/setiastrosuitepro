@@ -196,9 +196,10 @@ _darkstar = _cmd("darkstar", "DarkStar star removal", [
           "Reflect-padding applied before DarkStar to reduce edge artifacts."),
     Param("compatibility_mode", "bool", False, "Enable DarkStar GPU compatibility mode.",
           negatable=True),
-    Param("protect_galaxies", "bool", False,
+    Param("protect_galaxies", "bool", True,
           "Keep small galaxies from being removed as stars: HyperLEDA says which ones are galaxies, so "
-          "the file must hold a plate solution. The galaxy list (7 MB) is downloaded once if it is missing.",
+          "the file must hold a plate solution; without one Dark Star runs as usual and the log says so. "
+          "The galaxy list (7 MB) is downloaded once if it is missing.",
           negatable=True),
     replace(_AI, help="Cosmic Clarity generation: AI4, or AI5 (the Cosmic Clarity 5 Dark Star models; needs "
                       "the AI5 licence and models on this computer). With AI5, chunk, overlap, padding "

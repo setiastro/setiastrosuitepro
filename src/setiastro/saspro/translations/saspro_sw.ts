@@ -38998,6 +38998,10 @@ This does not limit how far apart or how rotated your frames may be: any offset 
 
 Hii haiwekei kikomo umbali au mzunguko kati ya fremu zako: tofauti yoyote ya nafasi au mzunguko kati ya usiku mmoja na mwingine ni sawa. Kuiongeza huruhusu tu fremu zilizopangiliwa vibaya. Chaguo-msingi ni 2. Haitumiki katika hali ya Haraka wala kwa stacks za comet.</translation>
     </message>
+    <message>
+      <source>Star-removal tool run on each comet-aligned frame. SyQon needs the SyQon Studio app (1.2 or later), and uses the Axiom model you last picked in SyQon Tools.</source>
+      <translation>Zana ya kuondoa nyota inayoendeshwa kwenye kila fremu iliyopangiliwa na comet. SyQon inahitaji programu ya SyQon Studio (1.2 au baadaye), na hutumia modeli ya Axiom uliyochagua mwisho kwenye SyQon Tools.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -75075,6 +75079,18 @@ Hapana: picha huenda kwa StarNet kama ilivyo.</translation>
       <source>Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.</source>
       <translation>Huzuia galaksi ndogo zisiondolewe kana kwamba ni nyota. HyperLEDA, katalogi ya galaksi, huonyesha zipi ni galaksi, kwa hiyo picha lazima iwe imetatuliwa kwa plate solve. Orodha hupakuliwa pamoja na modeli za AI. Bila suluhisho la plate solve, Dark Star hufanya kazi bila ulinzi huu na husema hivyo kwenye kumbukumbu.</translation>
     </message>
+    <message>
+      <source>Choose a tool:
+• SyQon Studio (Axiom) needs the SyQon Studio app, and opens SyQon Tools on its Axiom model.
+• StarNet needs the separate StarNet program.
+• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.
+• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.</source>
+      <translation>Chagua zana:
+• SyQon Studio (Axiom) inahitaji programu ya SyQon Studio, na hufungua SyQon Tools kwenye modeli yake ya Axiom.
+• StarNet inahitaji programu tofauti ya StarNet.
+• CosmicClarity Dark Star hutumia modeli za AI za SASpro zenyewe. Pia ni hali ya Cosmic Clarity.
+• StarXTerminator inahitaji programu ya rc-astro ya RC-Astro, na hufungua Zana za RC-Astro kwenye kichupo cha StarXTerminator.</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -75356,6 +75372,30 @@ Endesha zana shirikishi ya SyQon mara moja ili kuisakinisha.</translation>
     <message>
       <source>Protect catalogued galaxies</source>
       <translation>Linda galaksi zilizo kwenye katalogi</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Moja kwa moja</translation>
+    </message>
+    <message>
+      <source>Axiom stretch:</source>
+      <translation>Stretch ya Axiom:</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>Maalum</translation>
+    </message>
+    <message>
+      <source>Identity (already stretched)</source>
+      <translation>Identity (tayari imefanyiwa stretch)</translation>
+    </message>
+    <message>
+      <source>How Axiom stretches the image for star removal. Auto: Axiom picks a stretch (for linear images). Identity: the image is already stretched.</source>
+      <translation>Jinsi Axiom inavyofanyia picha stretch ili kuondoa nyota. Moja kwa moja: Axiom huchagua stretch (kwa picha za linear). Identity: picha tayari imefanyiwa stretch.</translation>
+    </message>
+    <message>
+      <source>Which Axiom model SyQon Studio runs. Axiom Mini is free with a signed-in Studio account; Axiom V4 must be part of your SyQon license.</source>
+      <translation>Modeli ipi ya Axiom inayoendeshwa na SyQon Studio. Axiom Mini ni bure ukiwa na akaunti ya Studio iliyoingia; Axiom V4 lazima ijumuishwe kwenye leseni yako ya SyQon.</translation>
     </message>
   </context>
   <context>
@@ -92449,6 +92489,54 @@ Haipatikani kwa AxiomV3 (modeli hiyo husawazisha kila tile yenyewe).</translatio
       <source>Choose the image you saved in SyQon Studio</source>
       <translation>Chagua picha uliyohifadhi katika SyQon Studio</translation>
     </message>
+    <message>
+      <source>Prism Quantum — Denoise</source>
+      <translation>Prism Quantum — Denoise</translation>
+    </message>
+    <message>
+      <source>Parallax V2 Fast — Correct / Reduce / Deblur</source>
+      <translation>Parallax V2 Fast — Sahihisha / Punguza / Deblur</translation>
+    </message>
+    <message>
+      <source>Parallax V2 Ultra — Correct / Reduce / Deblur</source>
+      <translation>Parallax V2 Ultra — Sahihisha / Punguza / Deblur</translation>
+    </message>
+    <message>
+      <source>Parallax V2 Natural — Correct / Reduce / Deblur</source>
+      <translation>Parallax V2 Natural — Sahihisha / Punguza / Deblur</translation>
+    </message>
+    <message>
+      <source>Deep Gradient Mini — Gradient removal</source>
+      <translation>Deep Gradient Mini — Uondoaji wa gradient</translation>
+    </message>
+    <message>
+      <source>Deep Gradient Pro (Untested Beta) — Gradient removal</source>
+      <translation>Deep Gradient Pro (Beta Isiyojaribiwa) — Uondoaji wa gradient</translation>
+    </message>
+    <message>
+      <source>Parallax Planet — Planetary sharpening</source>
+      <translation>Parallax Planet — Sharpening ya sayari</translation>
+    </message>
+    <message>
+      <source>Parallax Super Resolution — Deep sky</source>
+      <translation>Parallax Super Resolution — Anga la kina</translation>
+    </message>
+    <message>
+      <source>Parallax Super Resolution — Planetary</source>
+      <translation>Parallax Super Resolution — Sayari</translation>
+    </message>
+    <message>
+      <source>Linear RGB or mono; needs the internet</source>
+      <translation>RGB ya linear au mono; inahitaji intaneti</translation>
+    </message>
+    <message>
+      <source>Super resolution makes the image larger, so it can't run on a preview. Click the full image, then run it again.</source>
+      <translation>Super resolution hukuza picha, kwa hiyo haiwezi kuendeshwa kwenye hakikisho. Bofya picha kamili, kisha uiendeshe tena.</translation>
+    </message>
+    <message>
+      <source>SyQon Studio {0} does not have this model. Update SyQon Studio, then run it again.</source>
+      <translation>SyQon Studio {0} haina modeli hii. Sasisha SyQon Studio, kisha uiendeshe tena.</translation>
+    </message>
   </context>
   <context>
     <name>SyQonTools</name>
@@ -92582,6 +92670,36 @@ Haipatikani kwa AxiomV3 (modeli hiyo husawazisha kila tile yenyewe).</translatio
     <message>
       <source>Runs the selected tool on the active image. The result replaces the image; Ctrl+Z undoes it.</source>
       <translation>Huendesha zana iliyochaguliwa kwenye picha inayotumika. Matokeo hubadilisha picha; Ctrl+Z hutendua.</translation>
+    </message>
+    <message>
+      <source>Standalone models (discontinued)</source>
+      <translation>Modeli za kujitegemea (zimesitishwa)</translation>
+    </message>
+    <message>
+      <source>SyQon Studio runs every SyQon model; the Studio app must be installed. SyQon has discontinued the separate Starless, Prism and Parallax model files.</source>
+      <translation>SyQon Studio huendesha kila modeli ya SyQon; lazima programu ya Studio iwe imesakinishwa. SyQon imesitisha faili tofauti za modeli za Starless, Prism na Parallax.</translation>
+    </message>
+    <message>
+      <source>SyQon has discontinued its standalone models</source>
+      <translation>SyQon imesitisha modeli zake za kujitegemea</translation>
+    </message>
+    <message>
+      <source>The Starless, Prism and Parallax model files, and the separate Starless program, are no longer supported by SyQon. Every SyQon model now runs in SyQon Studio.</source>
+      <translation>Faili za modeli za Starless, Prism na Parallax, pamoja na programu tofauti ya Starless, hazitumiki tena na SyQon. Sasa kila modeli ya SyQon huendeshwa ndani ya SyQon Studio.</translation>
+    </message>
+    <message>
+      <source>Shortcuts, workflows and scripts you saved with the old models now run the matching Studio model. You don't have to change them.</source>
+      <translation>Njia za mkato, mitiririko ya kazi na hati ulizohifadhi kwa modeli za zamani sasa huendesha modeli inayolingana ya Studio. Huhitaji kuzibadilisha.</translation>
+    </message>
+    <message>
+      <source>SASpro no longer uses the model files in these folders, so you can delete them:
+{0}</source>
+      <translation>SASpro haitumii tena faili za modeli zilizo kwenye folda hizi, kwa hiyo unaweza kuzifuta:
+{0}</translation>
+    </message>
+    <message>
+      <source>Use SyQon Studio</source>
+      <translation>Tumia SyQon Studio</translation>
     </message>
   </context>
   <context>
@@ -102458,6 +102576,42 @@ Ighairi na ufunge? (Inaweza kuchukua muda kidogo kumaliza kigae cha sasa.)</tran
       <source>Complete. The active mask was not applied: SyQon Studio returned a different image size.</source>
       <translation>Imekamilika. Maski inayotumika haikutumiwa: SyQon Studio ilirudisha picha yenye ukubwa tofauti.</translation>
     </message>
+    <message>
+      <source>Amount:</source>
+      <translation>Kiasi:</translation>
+    </message>
+    <message>
+      <source>Enlarge:</source>
+      <translation>Kuza:</translation>
+    </message>
+    <message>
+      <source>How many times wider and taller the result is. 2x has 4 times as many pixels, 5x has 25 times, and the memory it takes grows with them.</source>
+      <translation>Mara ngapi matokeo ni mapana na marefu zaidi. 2x ina pikseli mara 4, 5x ina mara 25, na kumbukumbu inayohitajika huongezeka nazo.</translation>
+    </message>
+    <message>
+      <source>How strongly detail is brought out, from 1 % to 100 %. Typical 50 %.</source>
+      <translation>Nguvu ya kuonyesha maelezo, kutoka 1 % hadi 100 %. Kawaida 50 %.</translation>
+    </message>
+    <message>
+      <source>Planet Ultra (slower)</source>
+      <translation>Planet Ultra (polepole zaidi)</translation>
+    </message>
+    <message>
+      <source>Runs Studio's Planet Ultra model instead of the standard one. It takes much longer.</source>
+      <translation>Huendesha modeli ya Planet Ultra ya Studio badala ya ile ya kawaida. Huchukua muda mrefu zaidi.</translation>
+    </message>
+    <message>
+      <source>Which Parallax model set to use: Classic (natural look) or Aesthetics (more defined). Only the Parallax model has both, so this is off for the others.</source>
+      <translation>Seti ipi ya modeli ya Parallax itumike: Ya kawaida (mwonekano wa asili) au Urembo (iliyofafanuliwa zaidi). Ni modeli ya Parallax pekee iliyo na zote mbili, kwa hiyo hii imezimwa kwa nyingine.</translation>
+    </message>
+    <message>
+      <source>For stacked planetary images.</source>
+      <translation>Kwa picha za sayari zilizopangwa (stacked).</translation>
+    </message>
+    <message>
+      <source>The larger image replaces this one (Ctrl+Z undoes it), and its plate solution is updated. An active mask is not used.</source>
+      <translation>Picha iliyokuzwa hubadilisha hii (Ctrl+Z hutendua), na suluhisho lake la plate husasishwa. Mask inayotumika haitumiki.</translation>
+    </message>
   </context>
   <context>
     <name>_SyQonToolsPresetDialog</name>
@@ -102810,6 +102964,38 @@ Imefafanuliwa — modeli za urembo.</translation>
 Linked stretch uses one combined stretch for all channels, preserving star colors.</source>
       <translation>Stretch isiyounganishwa hutumia blackpoint huru kwa kila chaneli ambayo inaweza kubadilisha rangi za nyota.
 Stretch iliyounganishwa hutumia stretch moja ya pamoja kwa chaneli zote, ikihifadhi rangi za nyota.</translation>
+    </message>
+    <message>
+      <source>Amount:</source>
+      <translation>Kiasi:</translation>
+    </message>
+    <message>
+      <source>Enlarge:</source>
+      <translation>Kuza:</translation>
+    </message>
+    <message>
+      <source>How many times wider and taller the result is. 2x has 4 times as many pixels, 5x has 25 times, and the memory it takes grows with them.</source>
+      <translation>Mara ngapi matokeo ni mapana na marefu zaidi. 2x ina pikseli mara 4, 5x ina mara 25, na kumbukumbu inayohitajika huongezeka nazo.</translation>
+    </message>
+    <message>
+      <source>How strongly detail is brought out, from 1 % to 100 %. Typical 50 %.</source>
+      <translation>Nguvu ya kuonyesha maelezo, kutoka 1 % hadi 100 %. Kawaida 50 %.</translation>
+    </message>
+    <message>
+      <source>Planet Ultra (slower)</source>
+      <translation>Planet Ultra (polepole zaidi)</translation>
+    </message>
+    <message>
+      <source>Runs Studio's Planet Ultra model instead of the standard one. It takes much longer.</source>
+      <translation>Huendesha modeli ya Planet Ultra ya Studio badala ya ile ya kawaida. Huchukua muda mrefu zaidi.</translation>
+    </message>
+    <message>
+      <source>Which Parallax model set to use: Classic (natural look) or Aesthetics (more defined). Only the Parallax model has both, so this is off for the others.</source>
+      <translation>Seti ipi ya modeli ya Parallax itumike: Ya kawaida (mwonekano wa asili) au Urembo (iliyofafanuliwa zaidi). Ni modeli ya Parallax pekee iliyo na zote mbili, kwa hiyo hii imezimwa kwa nyingine.</translation>
+    </message>
+    <message>
+      <source>Which SyQon model runs: Prism denoises, Parallax corrects stars, reduces them and deblurs (Planet sharpens planets, Super Resolution enlarges the image), Axiom removes stars, Deep Gradient removes gradients.</source>
+      <translation>Modeli ipi ya SyQon inaendeshwa: Prism hupunguza kelele, Parallax husahihisha nyota, huzipunguza na huondoa ukungu (Planet hunoa sayari, Super Resolution hukuza picha), Axiom huondoa nyota, Deep Gradient huondoa gradients.</translation>
     </message>
   </context>
   <context>

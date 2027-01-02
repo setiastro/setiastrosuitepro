@@ -39920,6 +39920,10 @@ This does not limit how far apart or how rotated your frames may be: any offset 
 
 هذا لا يحدّ من مقدار الإزاحة أو الدوران بين إطاراتك: أي إزاحة أو دوران بين الليالي مقبول. رفع القيمة لا يفعل سوى إدخال إطارات سيئة المحاذاة. الافتراضي 2. لا يُستخدم في الوضع السريع ولا لتكديسات المذنب.</translation>
     </message>
+    <message>
+      <source>Star-removal tool run on each comet-aligned frame. SyQon needs the SyQon Studio app (1.2 or later), and uses the Axiom model you last picked in SyQon Tools.</source>
+      <translation>أداة إزالة النجوم التي تعمل على كل إطار محاذى للمذنب. يحتاج SyQon إلى تطبيق SyQon Studio (الإصدار 1.2 أو أحدث)، ويستخدم آخر نموذج Axiom اخترته في SyQon Tools.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -75795,6 +75799,18 @@ No: the image goes to StarNet as it is.</source>
       <source>Keeps small galaxies from being removed as stars. HyperLEDA, a galaxy catalogue, says which ones are galaxies, so the image must be plate-solved. The list comes with the AI models. Without a plate solution, Dark Star runs without this and says so in the log.</source>
       <translation>يمنع إزالة المجرات الصغيرة على أنها نجوم. يحدد HyperLEDA، وهو فهرس للمجرات، أيّ الأجرام مجرات، لذلك يجب أن تكون الصورة محلولة فلكيًا. تُنزَّل القائمة مع نماذج الذكاء الاصطناعي. من دون حل فلكي، يعمل Dark Star من دون هذه الحماية ويذكر ذلك في السجل.</translation>
     </message>
+    <message>
+      <source>Choose a tool:
+• SyQon Studio (Axiom) needs the SyQon Studio app, and opens SyQon Tools on its Axiom model.
+• StarNet needs the separate StarNet program.
+• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.
+• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.</source>
+      <translation>اختر أداة:
+• يحتاج SyQon Studio (Axiom) إلى تطبيق SyQon Studio، ويفتح SyQon Tools على نموذج Axiom.
+• يحتاج StarNet إلى برنامج StarNet المنفصل.
+• يستخدم CosmicClarity Dark Star نماذج الذكاء الاصطناعي الخاصة بـ SASpro، وهو أيضًا وضع من أوضاع Cosmic Clarity.
+• يحتاج StarXTerminator إلى برنامج rc-astro من RC-Astro، ويفتح أدوات RC-Astro على تبويب StarXTerminator.</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -76076,6 +76092,30 @@ Run the interactive SyQon tool once to install it.</source>
     <message>
       <source>Protect catalogued galaxies</source>
       <translation>حماية المجرات المفهرسة</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>تلقائي</translation>
+    </message>
+    <message>
+      <source>Axiom stretch:</source>
+      <translation>تمدد Axiom:</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>مخصص</translation>
+    </message>
+    <message>
+      <source>Identity (already stretched)</source>
+      <translation>محايد (ممدد بالفعل)</translation>
+    </message>
+    <message>
+      <source>How Axiom stretches the image for star removal. Auto: Axiom picks a stretch (for linear images). Identity: the image is already stretched.</source>
+      <translation>كيف يمدد Axiom الصورة لإزالة النجوم. تلقائي: يختار Axiom التمدد (للصور الخطية). محايد: الصورة ممددة بالفعل.</translation>
+    </message>
+    <message>
+      <source>Which Axiom model SyQon Studio runs. Axiom Mini is free with a signed-in Studio account; Axiom V4 must be part of your SyQon license.</source>
+      <translation>نموذج Axiom الذي يشغّله SyQon Studio. ‏Axiom Mini مجاني مع حساب Studio مسجّل الدخول؛ أما Axiom V4 فيجب أن يكون مشمولًا في ترخيص SyQon الخاص بك.</translation>
     </message>
   </context>
   <context>
@@ -93027,6 +93067,54 @@ Not available for AxiomV3 (that model normalizes each tile itself).</source>
       <source>Choose the image you saved in SyQon Studio</source>
       <translation>اختر الصورة التي حفظتها في SyQon Studio</translation>
     </message>
+    <message>
+      <source>Prism Quantum — Denoise</source>
+      <translation>Prism Quantum — إزالة الضوضاء</translation>
+    </message>
+    <message>
+      <source>Parallax V2 Fast — Correct / Reduce / Deblur</source>
+      <translation>Parallax V2 Fast — تصحيح / تقليص / إزالة الضبابية</translation>
+    </message>
+    <message>
+      <source>Parallax V2 Ultra — Correct / Reduce / Deblur</source>
+      <translation>Parallax V2 Ultra — تصحيح / تقليص / إزالة الضبابية</translation>
+    </message>
+    <message>
+      <source>Parallax V2 Natural — Correct / Reduce / Deblur</source>
+      <translation>Parallax V2 Natural — تصحيح / تقليص / إزالة الضبابية</translation>
+    </message>
+    <message>
+      <source>Deep Gradient Mini — Gradient removal</source>
+      <translation>Deep Gradient Mini — إزالة التدرج</translation>
+    </message>
+    <message>
+      <source>Deep Gradient Pro (Untested Beta) — Gradient removal</source>
+      <translation>Deep Gradient Pro (تجريبي غير مختبر) — إزالة التدرج</translation>
+    </message>
+    <message>
+      <source>Parallax Planet — Planetary sharpening</source>
+      <translation>Parallax Planet — توضيح الكواكب</translation>
+    </message>
+    <message>
+      <source>Parallax Super Resolution — Deep sky</source>
+      <translation>Parallax Super Resolution — السماء العميقة</translation>
+    </message>
+    <message>
+      <source>Parallax Super Resolution — Planetary</source>
+      <translation>Parallax Super Resolution — الكواكب</translation>
+    </message>
+    <message>
+      <source>Linear RGB or mono; needs the internet</source>
+      <translation>RGB خطي أو أحادي؛ يحتاج إلى الإنترنت</translation>
+    </message>
+    <message>
+      <source>Super resolution makes the image larger, so it can't run on a preview. Click the full image, then run it again.</source>
+      <translation>الدقة الفائقة تكبّر الصورة، لذا لا يمكن تشغيلها على معاينة. انقر على الصورة الكاملة، ثم شغّلها مرة أخرى.</translation>
+    </message>
+    <message>
+      <source>SyQon Studio {0} does not have this model. Update SyQon Studio, then run it again.</source>
+      <translation>لا يتضمن SyQon Studio {0} هذا النموذج. حدّث SyQon Studio، ثم شغّله مرة أخرى.</translation>
+    </message>
   </context>
   <context>
     <name>SyQonTools</name>
@@ -93160,6 +93248,36 @@ Not available for AxiomV3 (that model normalizes each tile itself).</source>
     <message>
       <source>Runs the selected tool on the active image. The result replaces the image; Ctrl+Z undoes it.</source>
       <translation>يشغّل الأداة المحددة على الصورة النشطة. تحل النتيجة محل الصورة؛ ويتراجع Ctrl+Z عنها.</translation>
+    </message>
+    <message>
+      <source>Standalone models (discontinued)</source>
+      <translation>النماذج المستقلة (متوقفة)</translation>
+    </message>
+    <message>
+      <source>SyQon Studio runs every SyQon model; the Studio app must be installed. SyQon has discontinued the separate Starless, Prism and Parallax model files.</source>
+      <translation>يشغّل SyQon Studio جميع نماذج SyQon؛ ويجب تثبيت تطبيق Studio. أوقفت SyQon ملفات نماذج Starless وPrism وParallax المنفصلة.</translation>
+    </message>
+    <message>
+      <source>SyQon has discontinued its standalone models</source>
+      <translation>أوقفت SyQon نماذجها المستقلة</translation>
+    </message>
+    <message>
+      <source>The Starless, Prism and Parallax model files, and the separate Starless program, are no longer supported by SyQon. Every SyQon model now runs in SyQon Studio.</source>
+      <translation>لم تعد SyQon تدعم ملفات نماذج Starless وPrism وParallax ولا برنامج Starless المنفصل. تعمل جميع نماذج SyQon الآن في SyQon Studio.</translation>
+    </message>
+    <message>
+      <source>Shortcuts, workflows and scripts you saved with the old models now run the matching Studio model. You don't have to change them.</source>
+      <translation>الاختصارات ومسارات العمل والبرامج النصية التي حفظتها مع النماذج القديمة تشغّل الآن نموذج Studio المطابق. لا حاجة إلى تغييرها.</translation>
+    </message>
+    <message>
+      <source>SASpro no longer uses the model files in these folders, so you can delete them:
+{0}</source>
+      <translation>لم يعد SASpro يستخدم ملفات النماذج الموجودة في هذه المجلدات، لذا يمكنك حذفها:
+{0}</translation>
+    </message>
+    <message>
+      <source>Use SyQon Studio</source>
+      <translation>استخدام SyQon Studio</translation>
     </message>
   </context>
   <context>
@@ -102937,6 +103055,42 @@ Cancel it and close? (May take a moment to finish the current tile.)</source>
       <source>Complete. The active mask was not applied: SyQon Studio returned a different image size.</source>
       <translation>اكتمل. لم يُطبَّق القناع النشط: أعاد SyQon Studio صورة بحجم مختلف.</translation>
     </message>
+    <message>
+      <source>Amount:</source>
+      <translation>المقدار:</translation>
+    </message>
+    <message>
+      <source>Enlarge:</source>
+      <translation>التكبير:</translation>
+    </message>
+    <message>
+      <source>How many times wider and taller the result is. 2x has 4 times as many pixels, 5x has 25 times, and the memory it takes grows with them.</source>
+      <translation>كم مرة يزيد عرض النتيجة وارتفاعها. يحتوي 2x على 4 أضعاف عدد البكسلات، و5x على 25 ضعفًا، وتزداد الذاكرة المطلوبة معها.</translation>
+    </message>
+    <message>
+      <source>How strongly detail is brought out, from 1 % to 100 %. Typical 50 %.</source>
+      <translation>مدى قوة إبراز التفاصيل، من 1 % إلى 100 %. المعتاد 50 %.</translation>
+    </message>
+    <message>
+      <source>Planet Ultra (slower)</source>
+      <translation>Planet Ultra (أبطأ)</translation>
+    </message>
+    <message>
+      <source>Runs Studio's Planet Ultra model instead of the standard one. It takes much longer.</source>
+      <translation>يشغّل نموذج Planet Ultra في Studio بدلًا من النموذج القياسي. ويستغرق وقتًا أطول بكثير.</translation>
+    </message>
+    <message>
+      <source>Which Parallax model set to use: Classic (natural look) or Aesthetics (more defined). Only the Parallax model has both, so this is off for the others.</source>
+      <translation>مجموعة نماذج Parallax المراد استخدامها: «كلاسيكي» (مظهر طبيعي) أو «الجماليات» (أكثر تحديداً). نموذج Parallax وحده لديه المجموعتان، لذا يكون هذا معطّلاً للنماذج الأخرى.</translation>
+    </message>
+    <message>
+      <source>For stacked planetary images.</source>
+      <translation>لصور الكواكب المكدّسة.</translation>
+    </message>
+    <message>
+      <source>The larger image replaces this one (Ctrl+Z undoes it), and its plate solution is updated. An active mask is not used.</source>
+      <translation>تحل الصورة المكبّرة محل هذه الصورة (Ctrl+Z للتراجع)، ويُحدَّث حلها الفلكي. ولا يُستخدم القناع النشط.</translation>
+    </message>
   </context>
   <context>
     <name>_SyQonToolsPresetDialog</name>
@@ -103289,6 +103443,38 @@ Defined — aesthetics models.</source>
 Linked stretch uses one combined stretch for all channels, preserving star colors.</source>
       <translation>التمدد غير المرتبط يطبق نقطة سوداء مستقلة لكل قناة مما قد يغيّر ألوان النجوم.
 التمدد المرتبط يستخدم تمددًا واحدًا مشتركًا لجميع القنوات، محافظًا على ألوان النجوم.</translation>
+    </message>
+    <message>
+      <source>Amount:</source>
+      <translation>المقدار:</translation>
+    </message>
+    <message>
+      <source>Enlarge:</source>
+      <translation>التكبير:</translation>
+    </message>
+    <message>
+      <source>How many times wider and taller the result is. 2x has 4 times as many pixels, 5x has 25 times, and the memory it takes grows with them.</source>
+      <translation>كم مرة يزيد عرض النتيجة وارتفاعها. يحتوي 2x على 4 أضعاف عدد البكسلات، و5x على 25 ضعفًا، وتزداد الذاكرة المطلوبة معها.</translation>
+    </message>
+    <message>
+      <source>How strongly detail is brought out, from 1 % to 100 %. Typical 50 %.</source>
+      <translation>مدى قوة إبراز التفاصيل، من 1 % إلى 100 %. المعتاد 50 %.</translation>
+    </message>
+    <message>
+      <source>Planet Ultra (slower)</source>
+      <translation>Planet Ultra (أبطأ)</translation>
+    </message>
+    <message>
+      <source>Runs Studio's Planet Ultra model instead of the standard one. It takes much longer.</source>
+      <translation>يشغّل نموذج Planet Ultra في Studio بدلًا من النموذج القياسي. ويستغرق وقتًا أطول بكثير.</translation>
+    </message>
+    <message>
+      <source>Which Parallax model set to use: Classic (natural look) or Aesthetics (more defined). Only the Parallax model has both, so this is off for the others.</source>
+      <translation>مجموعة نماذج Parallax المراد استخدامها: «كلاسيكي» (مظهر طبيعي) أو «الجماليات» (أكثر تحديداً). نموذج Parallax وحده لديه المجموعتان، لذا يكون هذا معطّلاً للنماذج الأخرى.</translation>
+    </message>
+    <message>
+      <source>Which SyQon model runs: Prism denoises, Parallax corrects stars, reduces them and deblurs (Planet sharpens planets, Super Resolution enlarges the image), Axiom removes stars, Deep Gradient removes gradients.</source>
+      <translation>نموذج SyQon الذي يعمل: Prism يزيل الضوضاء، وParallax يصحح النجوم ويقلّصها ويزيل الضبابية (Planet يوضّح الكواكب، وSuper Resolution يكبّر الصورة)، وAxiom يزيل النجوم، وDeep Gradient يزيل التدرجات.</translation>
     </message>
   </context>
   <context>

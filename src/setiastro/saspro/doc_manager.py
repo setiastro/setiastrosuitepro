@@ -837,8 +837,8 @@ _IDENTITY_KEYS_EXACT: frozenset[str] = frozenset({
 
 
 # Star removal leaves a durable mark. Every whole-image star removal applies
-# with one of these step names: StarNet, Dark Star and SyQon (remove_stars
-# and its presets), SyQon Studio's star model ("Stars Removed"), and RC-Astro
+# with one of these step names: StarNet and Dark Star (remove_stars and its
+# presets), SyQon Studio's star model ("Stars Removed"), and RC-Astro
 # StarXTerminator (its product label). A "(tool)" annotation names the tool
 # in the History line and is ignored here. Continuum Subtract reads the mark
 # to put a starless image in a starless slot.

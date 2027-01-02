@@ -4222,9 +4222,9 @@ class WIMIDialog(QDialog):
         self.toggle_visible_objects_button.setIcon(QIcon(eye_icon_path))
         self.toggle_visible_objects_button.clicked.connect(self.filter_visible_objects)
         self.toggle_visible_objects_button.setToolTip(self.tr(
-            "Remove the results whose spot on the displayed image is no brighter than the "
-            "background (8×8 px average under median + 0.2 σ). With a linear image, AutoStretch "
-            "first. Search again to get them back."))
+            "Hide the objects that cannot be seen in this image. Each one is compared with the places "
+            "around it, at its own size, shape and angle. It works on the image's own data, so "
+            "AutoStretch makes no difference. Click again to show all of them."))
         button_layout.addWidget(self.toggle_visible_objects_button)
 
         # Save CSV button
@@ -6002,54 +6002,59 @@ class WIMIDialog(QDialog):
     def _get_selected_name(self):
         return self._selected_name
 
+    def _size_in_pixels(self, obj, x, y):
+        """A result's size in the image -> (radius along the major axis or None, (semi major, semi minor, angle in deg) or
+        None when the catalog gives no minor axis or angle). x, y: where it is."""
+        ra, dec = obj.get("ra"), obj.get("dec")
+        # Compute angular size radius in pixels if available
+        radius_px = None
+        ellipse = None  # (semi_major_px, semi_minor_px, angle_deg) in scene space, if orientable
+        diam = obj.get("diameter")
+        if diam not in (None, "N/A", "", "--"):
+            try:
+                diam_arcmin = float(diam)  # galdim_majaxis is in arcmin
+                if diam_arcmin > 0 and self.pixscale and self.pixscale > 0:
+                    diam_arcsec = diam_arcmin * 60.0
+                    radius_px = (diam_arcsec / self.pixscale) / 2.0
+
+                    # Upgrade the circle to a true oriented ellipse when the catalog
+                    # gave a minor axis + position angle. PA is a SKY angle (deg,
+                    # North->East); map it into image space with a WCS round-trip so
+                    # rotation / flip / parity are handled automatically. (An ellipse
+                    # is 180-deg symmetric, so the East sign convention is irrelevant.)
+                    minor = obj.get("minor_arcmin")
+                    pa    = obj.get("pa_deg")
+                    if (minor not in (None, "N/A", "", "--")
+                            and pa not in (None, "N/A", "", "--")):
+                        minor_val = float(minor)
+                        pa_val    = float(pa)
+                        if minor_val > 0 and minor_val <= diam_arcmin:
+                            a_arcsec = diam_arcsec / 2.0
+                            dd = (a_arcsec / 3600.0) * math.cos(math.radians(pa_val))
+                            dr = ((a_arcsec / 3600.0) * math.sin(math.radians(pa_val))
+                                  / max(1e-6, math.cos(math.radians(float(dec)))))
+                            tip = self.calculate_pixel_from_ra_dec(float(ra) + dr,
+                                                                   float(dec) + dd)
+                            if tip and tip[0] is not None and tip[1] is not None:
+                                ang_deg = math.degrees(math.atan2(tip[1] - y, tip[0] - x))
+                                b_px = radius_px * (minor_val / diam_arcmin)
+                                ellipse = (radius_px, b_px, ang_deg)
+            except (ValueError, TypeError):
+                radius_px = None
+                ellipse = None
+        return radius_px, ellipse
+
     def _set_marker_points_from_results(self):
         self._ensure_marker_layer()
         if not _qt_is_alive(self._marker_layer):
             return
         pts = []
-        for obj in getattr(self, "results", []):
-            ra, dec = obj.get("ra"), obj.get("dec")
-            xy = self.calculate_pixel_from_ra_dec(ra, dec)
-            if not xy: continue
-            x, y = xy
+        results = getattr(self, "results", [])
+        for obj, (x, y) in zip(results, self._pixels_of(results)):
             if x is None or y is None: continue
+            x, y = int(round(x)), int(round(y))
 
-            # Compute angular size radius in pixels if available
-            radius_px = None
-            ellipse = None  # (semi_major_px, semi_minor_px, angle_deg) in scene space, if orientable
-            diam = obj.get("diameter")
-            if diam not in (None, "N/A", "", "--"):
-                try:
-                    diam_arcmin = float(diam)  # galdim_majaxis is in arcmin
-                    if diam_arcmin > 0 and self.pixscale and self.pixscale > 0:
-                        diam_arcsec = diam_arcmin * 60.0
-                        radius_px = (diam_arcsec / self.pixscale) / 2.0
-
-                        # Upgrade the circle to a true oriented ellipse when the catalog
-                        # gave a minor axis + position angle. PA is a SKY angle (deg,
-                        # North->East); map it into image space with a WCS round-trip so
-                        # rotation / flip / parity are handled automatically. (An ellipse
-                        # is 180-deg symmetric, so the East sign convention is irrelevant.)
-                        minor = obj.get("minor_arcmin")
-                        pa    = obj.get("pa_deg")
-                        if (minor not in (None, "N/A", "", "--")
-                                and pa not in (None, "N/A", "", "--")):
-                            minor_val = float(minor)
-                            pa_val    = float(pa)
-                            if minor_val > 0 and minor_val <= diam_arcmin:
-                                a_arcsec = diam_arcsec / 2.0
-                                dd = (a_arcsec / 3600.0) * math.cos(math.radians(pa_val))
-                                dr = ((a_arcsec / 3600.0) * math.sin(math.radians(pa_val))
-                                      / max(1e-6, math.cos(math.radians(float(dec)))))
-                                tip = self.calculate_pixel_from_ra_dec(float(ra) + dr,
-                                                                       float(dec) + dd)
-                                if tip and tip[0] is not None and tip[1] is not None:
-                                    ang_deg = math.degrees(math.atan2(tip[1] - y, tip[0] - x))
-                                    b_px = radius_px * (minor_val / diam_arcmin)
-                                    ellipse = (radius_px, b_px, ang_deg)
-                except (ValueError, TypeError):
-                    radius_px = None
-                    ellipse = None
+            radius_px, ellipse = self._size_in_pixels(obj, x, y)
 
             pts.append({
                 "x": float(x), "y": float(y),
@@ -6067,6 +6072,16 @@ class WIMIDialog(QDialog):
                 self._marker_layer.set_points(pts)
 
     # ---- drop-in replacements (proxies) that your existing code already calls ----
+    def _pixels_of(self, results) -> list:
+        """(x, y) of each result, unrounded; (None, None) where the sky position has no pixel. All in one call: one by one
+        takes 0.2 ms each, on the GUI thread, at every refresh."""
+        try:
+            x, y = self.wcs.world_to_pixel_values(np.array([float(o["ra"]) for o in results]),
+                                                  np.array([float(o["dec"]) for o in results]))
+            return [(float(a), float(b)) if math.isfinite(a) and math.isfinite(b) else (None, None) for a, b in zip(x, y)]
+        except Exception:                               # one unusable position fails them all
+            return [self.calculate_pixel_from_ra_dec(o.get("ra"), o.get("dec")) for o in results]
+
     def _filter_results_to_image(self, results):
         """Drop objects whose pixel position falls outside the loaded image.
 
@@ -6081,10 +6096,9 @@ class WIMIDialog(QDialog):
         w = int(self.main_image.width())
         h = int(self.main_image.height())
         kept = []
-        for obj in results:
-            x, y = self.calculate_pixel_from_ra_dec(obj.get("ra"), obj.get("dec"))
+        for obj, (x, y) in zip(results, self._pixels_of(results)):
             on_frame = (x is not None and y is not None
-                        and 0 <= x < w and 0 <= y < h)
+                        and 0 <= round(x) < w and 0 <= round(y) < h)
             # Minor bodies are different from a catalog dump: the cone search
             # already narrowed to a handful, each one is individually
             # meaningful, and the object you are hunting often sits just past
@@ -6223,6 +6237,7 @@ class WIMIDialog(QDialog):
         try:
             results = self._filter_results_to_image(src)
             results = self._filter_results_by_magnitude(results)
+            results = self._filter_results_by_visibility(results)
             for obj in results:
                 short_type = obj.get("short_type", "")
                 category = OTYPE_TO_CATEGORY.get(short_type, "Errors & Artefacts")
@@ -6259,6 +6274,7 @@ class WIMIDialog(QDialog):
         # Order matters: image-bounds first (cheap WCS projection), magnitude
         # second (only pays the dict walk for objects we would keep anyway).
         results = self._filter_results_by_magnitude(results)
+        results = self._filter_results_by_visibility(results)
         for obj in results:
             short_type = obj.get("short_type", "")
             category = OTYPE_TO_CATEGORY.get(short_type, "Errors & Artefacts")
@@ -6279,6 +6295,7 @@ class WIMIDialog(QDialog):
 
     def _cg_clear_query_results_proxy(self):
         self.results = []
+        self._results_unfiltered = []    # cleared: a filter toggled later must not bring them back
         if self._marker_layer:
             self._marker_layer.set_points([])
         QTimer.singleShot(0, self.update_green_box)
@@ -8755,84 +8772,101 @@ class WIMIDialog(QDialog):
 
       
 
+    # ── Show Visible Objects Only (wimi_visible) ─────────────────────────
     def filter_visible_objects(self):
-        """Filter objects based on visibility threshold."""
-        if not self.main_image:  # Ensure there's an image loaded
+        """The button: on hides what cannot be seen in the image, off brings it back."""
+        on = self.toggle_visible_objects_button.isChecked()
+        if on and self.main_image is None:
+            self.toggle_visible_objects_button.setChecked(False)
             self._hint_load_image()
             return
+        if not getattr(self, "_results_unfiltered", None):
+            return                                      # stays on for the next search
+        self._reapply_mag_filter_live()
+        if on:
+            self._say_how_many_visible()
+        else:
+            self.status_label.setText(self.tr("Status: all {0} objects are shown again.").format(len(self.results)))
 
-        n = 0.2  # Threshold multiplier, adjust as needed
-        median, std_dev = self.calculate_image_statistics(self.main_image)
+    @staticmethod
+    def _visibility_key(o) -> tuple:
+        """What decides whether an object can be seen: the verdicts are kept under this."""
+        return (o.get("short_type"), o.get("ra"), o.get("dec"), o.get("diameter"), o.get("minor_arcmin"), o.get("pa_deg"),
+                o.get("pos_err"), bool(o.get("_minor_body")))
 
-        # Remove objects below threshold from results
-        filtered_results = []
-        for obj in self.results:
-            if self.is_marker_visible(obj, median, std_dev, n):
-                filtered_results.append(obj)
-
-        # Update the results and redraw the markers
-        self.results = filtered_results
-        self.main_preview.results = filtered_results
-        self.update_results_tree()
-        self.main_preview.draw_query_results()
-
-    def calculate_image_statistics(self, image):
-        """Calculate median and standard deviation for a grayscale image efficiently using OpenCV."""
-        
-        # Convert QPixmap to QImage if necessary
-        qimage = image.toImage()
-
-        # Convert QImage to a format compatible with OpenCV
-        width = qimage.width()
-        height = qimage.height()
-        ptr = qimage.bits()
-        ptr.setsize(height * width * 4)  # 4 channels (RGBA)
-        img_array = np.array(ptr).reshape(height, width, 4)  # Convert to RGBA array
-
-        # Convert to grayscale for analysis
-        gray_image = cv2.cvtColor(img_array, cv2.COLOR_RGBA2GRAY)
-
-        # Calculate median and standard deviation
-        median = np.median(gray_image)
-        _, std_dev = cv2.meanStdDev(gray_image)
-
-        return median, std_dev[0][0]  # std_dev returns a 2D array, so we extract the single value
-    
-    def is_marker_visible(self, marker, median, std_dev, n):
-        """Check if the marker's brightness is above the threshold."""
-        threshold = median + n * std_dev
-        check_size = 8  # Define a 4x4 region around the marker
-
-        # Convert QPixmap to QImage to access pixel colors
-        image = self.main_image.toImage()
-
-        # Get marker coordinates in pixel space
-        ra, dec = marker.get('ra'), marker.get('dec')
-        if ra is not None and dec is not None:
-            x, y = self.calculate_pixel_from_ra_dec(ra, dec)
+    def _visibility_places(self, results) -> list:
+        """For wimi_visible: kind, x, y (px), half width (px), axis ratio, angle (deg), tolerance (px) of each result."""
+        from setiastro.saspro import wimi_visible
+        out = []
+        for o, (x, y) in zip(results, self._pixels_of(results)):
             if x is None or y is None:
-                return False  # Skip marker if it can't be converted to pixels
+                x = y = -1.0                            # not in the image: cannot be judged
+            half, ellipse = self._size_in_pixels(o, x, y)
+            if o.get("_minor_body"):
+                tol = 1e6                               # a predicted place: as loose as the check allows
+            else:
+                tol = float(o.get("pos_err") or 0.0) / float(self.pixscale or 1.0)
+            out.append((wimi_visible.kind_of(o.get("short_type")), x, y, half,
+                        ellipse[1] / ellipse[0] if ellipse else None, ellipse[2] if ellipse else None, tol))
+        return out
+
+    def _filter_results_by_visibility(self, results):
+        """Drop what cannot be seen in the image, when the button is on. What has not been looked at yet stays for now and
+        goes to a worker; its answer brings this filter back (_on_visibility_checked)."""
+        if (not self.toggle_visible_objects_button.isChecked() or not results
+                or getattr(self, "image_data", None) is None or getattr(self, "wcs", None) is None):
+            return list(results)
+        if getattr(self, "_vis_image", None) is not self.image_data:
+            self._vis_image, self._vis, self._vis_wcs = self.image_data, None, None
+        if self._vis_wcs is not self.wcs:               # solved again: every object may be somewhere else now
+            self._vis_wcs, self._vis_seen = self.wcs, {}
+        keys = [self._visibility_key(o) for o in results]
+        new = {k: o for k, o in zip(keys, results) if k not in self._vis_seen}
+        if new and getattr(self, "_vis_check", None) is None:
+            from setiastro.saspro.wimi_search import VisibilityCheck
+            th = VisibilityCheck(self.image_data, self.wcs, self._vis, list(new), self._visibility_places(list(new.values())))
+            th.done.connect(self._on_visibility_checked)
+            self._vis_check = th
+            self.status_label.setText(self.tr("Status: checking which objects can be seen in the image…"))
+            th.start()
+        self._vis_all = results                         # for the status line
+        return [o for o, k in zip(results, keys) if self._vis_seen.get(k) is not False]
+
+    def _on_visibility_checked(self, image, wcs, vis, seen):
+        self._vis_check = None
+        if image is self.image_data:
+            self._vis = vis                             # None: the check failed, the next one starts afresh
+            if wcs is self.wcs:
+                self._vis_seen.update(seen)
+        if (not self.toggle_visible_objects_button.isChecked() or self.wcs is None
+                or not getattr(self, "_results_unfiltered", None)):
+            return
+        self._reapply_mag_filter_live()                 # starts the next check if a search has added objects meanwhile
+        if vis is None and self._vis_check is None:
+            self.status_label.setText(self.tr("Status: the image could not be checked for visible objects (the log says why); "
+                                              "all of them are shown."))
         else:
-            return False
+            self._say_how_many_visible()
 
-        # Calculate brightness in a 4x4 region around marker coordinates
-        brightness_values = []
-        for dx in range(-check_size // 2, check_size // 2):
-            for dy in range(-check_size // 2, check_size // 2):
-                px = x + dx
-                py = y + dy
-                if 0 <= px < image.width() and 0 <= py < image.height():
-                    color = image.pixelColor(px, py)  # Get color from QImage
-                    brightness = color.value() if color.isValid() else 0  # Adjust for grayscale
-                    brightness_values.append(brightness)
+    def _say_how_many_visible(self):
+        search = getattr(self, "_catalog_search", None)
+        if (getattr(self, "_vis_check", None) is not None or getattr(self, "_vis", None) is None
+                or (search is not None and search.isRunning())):
+            return                                      # not known yet, or the search has its own status
+        everything = self._vis_all
+        text = self.tr("Status: {0} of {1} objects can be seen in the image.").format(len(self.results), len(everything))
+        if self._solution_looks_off(everything):
+            text += " " + self.tr("Most of the brightest stars are not where the plate solution puts them. Unless this is "
+                                  "a starless image, plate solve it again.")
+        self.status_label.setText(text)
 
-        if brightness_values:
-            average_brightness = sum(brightness_values) / len(brightness_values)
-            return average_brightness > threshold
-        else:
-            return False
-
-
+    def _solution_looks_off(self, results) -> bool:
+        """True when the image shows nothing at the places of most of the brightest stars found."""
+        from setiastro.saspro import wimi_visible
+        stars = [(self._extract_mag_from_result(o), self._vis_seen.get(self._visibility_key(o))) for o in results
+                 if wimi_visible.kind_of(o.get("short_type")) == wimi_visible.SPOT and not o.get("_minor_body")]
+        stars = sorted((s for s in stars if None not in s), key=lambda s: s[0])[:30]
+        return len(stars) >= 12 and sum(seen for _mag, seen in stars) < 0.5 * len(stars)
 
     def update_results_tree(self):
         """Refresh the TreeWidget to reflect current results."""
@@ -8876,9 +8910,11 @@ class WIMIDialog(QDialog):
         """Clear the search results and remove all markers."""
         self.results_tree.clear()        # Clear the results from the tree
         self.results = []                # Clear the results list
+        self._results_unfiltered = []    # a filter toggled later must not bring them back
         self.main_preview.results = []   # Clear results from the main preview
         self.main_preview.selected_object = None
         self.main_preview.draw_query_results()  # Redraw the main image without markers
+        self.update_object_count()
         self.status_label.setText(self.tr("Results cleared."))
         if getattr(self, "details_panel", None) is not None:
             self.details_panel.show_object(None)
@@ -12627,6 +12663,12 @@ class WIMIDialog(QDialog):
                 th.cancel()
                 for sig in (th.sourceState, th.partial, th.finishedAll):
                     sig.disconnect()
+            except Exception:
+                pass
+        vc = getattr(self, "_vis_check", None)
+        if vc is not None:
+            try:
+                vc.done.disconnect()
             except Exception:
                 pass
         super().closeEvent(event)

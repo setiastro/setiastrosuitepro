@@ -24,9 +24,11 @@ from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDialog, QGridLayout, QGroupB
                              QLabel, QProgressBar, QPushButton, QSpinBox, QVBoxLayout)
 
 from setiastro.saspro.thread_keeper import start_owned_thread
+from setiastro.saspro.widgets.viewport_preview import ViewportPreview
 
 _KEY = "perfect_palette_picker/collage/"
-_PREVIEW_W, _PREVIEW_H = 460, 340
+_PREVIEW_SIDE = 2600     # longest side of the preview's own picture, in px
+_TILE_BOX = 560          # the preview's tiles are made to cover about twice this width
 _BIG_MP = 150.0          # above this the size label turns amber
 
 
@@ -125,6 +127,20 @@ def build_collage(mapper, names, picks, out_w, out_h, cols, rows, gap, bg,
     if progress is not None:
         progress(len(names), len(names), "")
     return canvas, placed, tuple(src.shape[:2])
+
+
+def preview_tiles(mapper, names, picks, box_w, box_h):
+    """{palette: QImage} for the preview: the collage's own maths on channels shrunk to about
+    twice box_w x box_h, whole frame each. A palette that cannot be built is left out."""
+    from setiastro.saspro.perfect_palette_picker import (
+        _ppp_finish_rgb, _ppp_map, _ppp_thumb_channels)
+    ha, oo, si = _ppp_thumb_channels(*picks, box_w, box_h)
+    out = {}
+    for name in names:
+        r, g, b = _ppp_map(mapper, name, ha, oo, si)
+        if not any(c is None for c in (r, g, b)):
+            out[name] = _ppp_finish_rgb(r, g, b)[2]
+    return out
 
 
 class _CollageJob(QThread):
@@ -240,6 +256,12 @@ class PopArtCollageDialog(QDialog):
         self.setWindowTitle(self.tr("Pop Art Collage"))
         self._job = None
         self._settings = QSettings()
+        self._tiles: dict = {}          # palette -> QPixmap, sharper than the gallery's thumbnails
+        self._tiles_rev = None          # the picker's _inputs_rev they were made from
+        self._tiles_job, self._tiles_for = None, None
+        self._closed = False
+        self._picture = None            # the preview as an (h, w, 3) uint8 array
+        self._ratio = 1.0               # its pixels per pixel of the finished collage
 
         # (key, label, w, h, unit) with w <= h for prints (portrait), screens as landscape
         self._sizes = [
@@ -382,11 +404,11 @@ class PopArtCollageDialog(QDialog):
         # --- preview + info ----------------------------------------------------
         right = QVBoxLayout()
         top.addLayout(right, 1)
-        self.preview = QLabel(self)
-        self.preview.setMinimumSize(_PREVIEW_W, _PREVIEW_H)
-        self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.preview = ViewportPreview(lambda x0, y0, x1, y1, _step: None if self._picture is None
+                                       else self._picture[y0:y1, x0:x1], self)
+        self.preview.setMinimumSize(460, 340)
         self.preview.setToolTip(self.tr(
-            "Layout preview, made from the Palette Gallery's thumbnails; "
+            "Mouse wheel zooms at the cursor; left-drag pans. The preview is made at a reduced size; "
             "the collage itself is built from the full-resolution palettes."))
         right.addWidget(self.preview, 1)
         self.info = QLabel(self)
@@ -425,6 +447,12 @@ class PopArtCollageDialog(QDialog):
         btns.addWidget(self.btn_cancel)
         btns.addWidget(self.btn_close)
         root.addLayout(btns)
+        # 100 % is one pixel of the finished collage per screen pixel
+        self.zoom_bar = self.preview.zoom_bar_under(
+            self, actual=lambda: self.preview.zoom_by(1.0 / max(self.preview.zoom * self._ratio, 1e-9)),
+            scale=lambda: self.preview.zoom * self._ratio, reduced=lambda: self._ratio < 1.0)
+        scr = self.screen().availableGeometry()
+        self.resize(min(1180, int(scr.width() * 0.8)), min(820, int(scr.height() * 0.85)))
 
         for w in (self.cmb_size, self.cmb_orient, self.cmb_bg, self.cmb_pos, self.cmb_style):
             w.currentIndexChanged.connect(self._changed)
@@ -592,17 +620,46 @@ class PopArtCollageDialog(QDialog):
             self.info.setText(self.tr("Tick at least one palette."))
         self._render_preview(names, w, h)
 
+    def _sharpen_tiles(self):
+        """Make this window's own tiles from the picker's images, off the GUI thread; until they
+        are there, and while the images change, the preview shows the gallery's thumbnails."""
+        o = self._owner
+        rev = getattr(o, "_inputs_rev", 0)
+        if self._tiles_job is not None or self._tiles_rev == rev:
+            return
+        from setiastro.saspro.perfect_palette_picker import _PPPJob, _ppp_present_count
+        picks = o._picked_inputs()
+        if _ppp_present_count(*picks) < 2:
+            return
+        names = [n for n in o.PALETTES if self._pal_chk[n].isEnabled()]
+        job = _PPPJob(preview_tiles, o._map_channels_or_special, names, picks,
+                      _TILE_BOX, max(1, int(_TILE_BOX / max(0.1, self._src_aspect()))))
+        job.result.connect(self._on_tiles)
+        self._tiles_job, self._tiles_for = job, rev
+        start_owned_thread(job)
+
+    def _on_tiles(self, out):
+        self._tiles_job = None
+        if self._closed:
+            return
+        kind, val = out
+        self._tiles_rev = self._tiles_for       # a failed one is not tried again either
+        self._tiles = {} if kind == "err" else {n: QPixmap.fromImage(q) for n, q in val.items()}
+        self._changed()
+
     def _render_preview(self, names, w, h):
-        s = min(_PREVIEW_W / w, _PREVIEW_H / h)
+        s = self._ratio = min(1.0, _PREVIEW_SIDE / max(w, h))
         pw, ph = max(16, int(round(w * s))), max(16, int(round(h * s)))
-        pm = QPixmap(pw, ph)
+        pm = QImage(pw, ph, QImage.Format.Format_RGB888)
         bg = self.cmb_bg.currentData() or (0.0, 0.0, 0.0)
         pm.fill(QColor.fromRgbF(*bg))
         if names:
+            self._sharpen_tiles()
             cols, rows = self._grid(len(names), w, h)
             gap = self.sp_gap.value()
             gp = 0 if gap == 0 else max(1, int(round(gap * s)))
-            thumbs = getattr(self._owner, "_thumb_base_pm", {}) or {}
+            fresh = self._tiles_rev == getattr(self._owner, "_inputs_rev", 0)
+            thumbs = {**(getattr(self._owner, "_thumb_base_pm", {}) or {}), **(self._tiles if fresh else {})}
             p = QPainter(pm)
             p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
             for k, (name, (x, y, cw, ch)) in enumerate(zip(names, tile_rects(len(names), pw, ph,
@@ -626,7 +683,11 @@ class PopArtCollageDialog(QDialog):
                                                    self.cmb_pos.currentData())
                     _paint_label(p, name, font, fm, ow, box, self.cmb_style.currentData() or 0)
             p.end()
-        self.preview.setPixmap(pm)
+        ptr = pm.constBits()
+        ptr.setsize(pm.sizeInBytes())
+        self._picture = np.frombuffer(ptr, np.uint8).reshape(ph, pm.bytesPerLine())[:, :pw * 3] \
+            .reshape(ph, pw, 3).copy()
+        self.preview.set_image_size(pw, ph)
 
     # -- build ---------------------------------------------------------------------
     def _create(self):
@@ -754,7 +815,12 @@ class PopArtCollageDialog(QDialog):
         except Exception:
             pass
 
+    def done(self, r):                          # Esc, which sends no close event
+        self._closed = True
+        super().done(r)
+
     def closeEvent(self, e):
+        self._closed = True
         self._save()
         if self._job is not None:
             self._job.cancel()

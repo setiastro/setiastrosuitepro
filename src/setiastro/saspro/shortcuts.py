@@ -4994,65 +4994,22 @@ class _TextureClarityPresetDialog(QDialog):
 
 class _SyQonToolsPresetDialog(QDialog):
     """
-    Preset editor for command_id="syqontools"
-
-    Families:
-      studio     — SyQon Studio neural CLI (all models: Prism / Parallax /
-                   Axiom / Deep Gradient) — the consolidated path
-      starless   — (legacy) model kind + temp stretch
-      denoise    — (legacy) Prism Mini/Deep + all Prism settings
-      sharpening — (legacy) Parallax: correction, star reduction, sharpen strength
+    Preset editor for command_id="syqontools": SyQon Studio, which runs every
+    SyQon model. A preset saved for a discontinued standalone model opens with
+    the Studio settings it now runs with (studio_preset).
     """
     def __init__(self, parent=None, initial: dict | None = None):
         super().__init__(parent)
         self.setWindowTitle(self.tr("SyQon Tools — Preset"))
-        init = dict(initial or {})
- 
+        from setiastro.saspro.syqon_presets import studio_preset
+        init = studio_preset(initial)
+
         lay = QVBoxLayout(self)
-        form = QFormLayout()
- 
-        # ── Family ──
-        self.cmb_family = QComboBox(self)
-        self.cmb_family.addItem(self.tr("Studio (all models)"),   "studio")
-        self.cmb_family.addItem(self.tr("Starless (legacy)"),     "starless")
-        self.cmb_family.addItem(self.tr("Denoise (legacy)"),      "denoise")
-        self.cmb_family.addItem(self.tr("Sharpening (legacy)"),   "sharpening")
- 
-        fam0 = str(init.get("family", "studio") or "studio").strip().lower()
-        idx  = self.cmb_family.findData(fam0)
-        if idx < 0: idx = 0
-        self.cmb_family.setCurrentIndex(idx)
-        self.cmb_family.setToolTip(self.tr(
-            "Studio runs every SyQon model through the SyQon Studio app, which must be "
-            "installed. The legacy entries run SyQon model files you install into SASpro yourself."))
-        form.addRow(self.tr("Tool family:"), self.cmb_family)
- 
-        lay.addLayout(form)
 
         # ── Studio group (SyQon Studio neural CLI) ──
-        # Single source of truth for the model list; fall back to a static copy
-        # if the module can't be imported at editor-open time.
-        try:
-            from setiastro.saspro.syqon_studio import STUDIO_MODELS as _SM, studio_family_for as _sff
-            self._studio_fam = {m[0]: m[3] for m in _SM}
-            _studio_choices = [(m[0], _tr_ctx("SyQonStudio", m[1])) for m in _SM]
-        except Exception:
-            _studio_choices = [
-                ("prism-essential", "Prism Essential — Denoise"),
-                ("prism-advanced",  "Prism Deep Advanced — Denoise"),
-                ("prism-ultra",     "Prism Deep Ultra — Denoise"),
-                ("prism-max",       "Prism Deep Max — Denoise"),
-                ("prism-legacy-v1", "Prism Legacy V1 — Denoise"),
-                ("prism-legacy-v2", "Prism Legacy V2 — Denoise"),
-                ("parallax",        "Parallax — Correct / Reduce / Deblur"),
-                ("axiom",           "Axiom V3 — Starless"),
-                ("deep-gradient",   "Deep Gradient — Gradient removal"),
-            ]
-            self._studio_fam = {
-                "prism-essential": "prism", "prism-advanced": "prism", "prism-ultra": "prism",
-                "prism-max": "prism", "prism-legacy-v1": "prism", "prism-legacy-v2": "prism",
-                "parallax": "parallax", "axiom": "axiom", "deep-gradient": "deep-gradient",
-            }
+        from setiastro.saspro.syqon_studio import STUDIO_MODELS as _SM
+        self._studio_fam = {m[0]: m[3] for m in _SM}
+        _studio_choices = [(m[0], _tr_ctx("SyQonStudio", m[1])) for m in _SM]
 
         self.grp_studio = QGroupBox(self.tr("SyQon Studio Preset"), self)
         fst = QFormLayout(self.grp_studio)
@@ -5065,7 +5022,8 @@ class _SyQonToolsPresetDialog(QDialog):
         self.cmb_studio_model.setCurrentIndex(max(0, _smi))
         self.cmb_studio_model.setToolTip(self.tr(
             "Which SyQon model runs: Prism denoises, Parallax corrects stars, reduces them "
-            "and deblurs, Axiom removes stars, Deep Gradient removes gradients."))
+            "and deblurs (Planet sharpens planets, Super Resolution enlarges the image), "
+            "Axiom removes stars, Deep Gradient removes gradients."))
         fst.addRow(self.tr("Model:"), self.cmb_studio_model)
 
         self.cmb_studio_domain = QComboBox(self)
@@ -5113,7 +5071,7 @@ class _SyQonToolsPresetDialog(QDialog):
         self.cmb_studio_px_family.setCurrentIndex(max(0, _pf))
         self.cmb_studio_px_family.setToolTip(self.tr(
             "Which Parallax model set to use: Classic (natural look) or Aesthetics (more "
-            "defined). Parallax Nano has a single set and ignores this."))
+            "defined). Only the Parallax model has both, so this is off for the others."))
         self.row_studio_px_family_lbl = QLabel(self.tr("Parallax family:"), self)
         fst.addRow(self.row_studio_px_family_lbl, self.cmb_studio_px_family)
 
@@ -5135,6 +5093,7 @@ class _SyQonToolsPresetDialog(QDialog):
         _redl.addWidget(self.chk_studio_px_reduce); _redl.addWidget(QLabel(self.tr("level:"), self))
         _redl.addWidget(self.spin_studio_px_reduce); _redl.addStretch(1)
         fst.addRow("", _red)
+        self.row_studio_px_reduce = _red
 
         _deb = QWidget(self); _debl = QHBoxLayout(_deb); _debl.setContentsMargins(0, 0, 0, 0)
         self.chk_studio_px_deblur = QCheckBox(self.tr("Deblur (deconvolution)"), self)
@@ -5150,6 +5109,7 @@ class _SyQonToolsPresetDialog(QDialog):
         _debl.addWidget(self.chk_studio_px_deblur); _debl.addWidget(QLabel(self.tr("strength:"), self))
         _debl.addWidget(self.spin_studio_px_deblur); _debl.addStretch(1)
         fst.addRow("", _deb)
+        self.row_studio_px_deblur = _deb
 
         # Axiom sub-controls
         self.cmb_studio_ax_stretch = QComboBox(self)
@@ -5199,244 +5159,38 @@ class _SyQonToolsPresetDialog(QDialog):
             "Also opens the removed gradient as a new image, so you can check what was taken out."))
         fst.addRow("", self.chk_studio_dg_gradient)
 
+        # Parallax Planet sub-controls
+        self.spin_studio_pl_amount = QSpinBox(self); self.spin_studio_pl_amount.setRange(1, 100)
+        self.spin_studio_pl_amount.setSuffix(" %")
+        self.spin_studio_pl_amount.setValue(int(init.get("studio_pl_amount", 50)))
+        self.spin_studio_pl_amount.setToolTip(self.tr(
+            "How strongly detail is brought out, from 1 % to 100 %. Typical 50 %."))
+        self.lbl_studio_pl_amount = QLabel(self.tr("Amount:"), self)
+        fst.addRow(self.lbl_studio_pl_amount, self.spin_studio_pl_amount)
+        self.chk_studio_pl_ultra = QCheckBox(self.tr("Planet Ultra (slower)"), self)
+        self.chk_studio_pl_ultra.setChecked(bool(init.get("studio_pl_ultra", False)))
+        self.chk_studio_pl_ultra.setToolTip(self.tr(
+            "Runs Studio's Planet Ultra model instead of the standard one. It takes much longer."))
+        fst.addRow("", self.chk_studio_pl_ultra)
+
+        # Super resolution sub-control: the choices depend on the model
+        self._studio_sr_want = int(init.get("studio_sr_scale", 2))
+        self.cmb_studio_sr_scale = QComboBox(self)
+        self.cmb_studio_sr_scale.activated.connect(
+            lambda *_: setattr(self, "_studio_sr_want", int(self.cmb_studio_sr_scale.currentData())))
+        self.cmb_studio_sr_scale.setToolTip(self.tr(
+            "How many times wider and taller the result is. 2x has 4 times as many pixels, 5x "
+            "has 25 times, and the memory it takes grows with them."))
+        self.lbl_studio_sr_scale = QLabel(self.tr("Enlarge:"), self)
+        fst.addRow(self.lbl_studio_sr_scale, self.cmb_studio_sr_scale)
+
         lay.addWidget(self.grp_studio)
 
-        # keep a list of every studio widget so we can toggle the whole group
-        self._studio_widgets = [
-            self.cmb_studio_model, self.cmb_studio_domain, self.spin_studio_tile,
-            self.spin_studio_overlap, self.spin_studio_app, self.lbl_studio_app,
-            self.cmb_studio_px_family, self.row_studio_px_family_lbl,
-            self.chk_studio_px_correct, self.chk_studio_px_reduce, self.spin_studio_px_reduce,
-            self.chk_studio_px_deblur, self.spin_studio_px_deblur,
-            self.cmb_studio_ax_stretch, self.row_studio_ax_stretch_lbl,
-            self.row_studio_ax_custom, self.row_studio_ax_custom_lbl,
-            self.chk_studio_ax_stars, self.chk_studio_dg_gradient,
-        ]
         self.cmb_studio_model.currentIndexChanged.connect(self._studio_sync)
         self.cmb_studio_ax_stretch.currentIndexChanged.connect(self._studio_sync)
         self.chk_studio_px_reduce.toggled.connect(lambda on: self.spin_studio_px_reduce.setEnabled(on))
         self.chk_studio_px_deblur.toggled.connect(lambda on: self.spin_studio_px_deblur.setEnabled(on))
 
-        # ── Starless group ──
-        self.grp_starless = QGroupBox(self.tr("Starless Preset"), self)
-        fs = QFormLayout(self.grp_starless)
- 
-        self.cmb_starless_model = QComboBox(self)
-        self.cmb_starless_model.addItem("Nadir",     "nadir")
-        self.cmb_starless_model.addItem("AxiomV2",   "axiomv2")
-        self.cmb_starless_model.addItem("AxiomV2.1", "axiomv2.1")
-        self.cmb_starless_model.addItem("AxiomV2.2", "axiomv2.2")
-        sm0 = str(init.get("starless_model_kind", "nadir") or "nadir").strip().lower()
-        idx = self.cmb_starless_model.findData(sm0)
-        self.cmb_starless_model.setCurrentIndex(max(0, idx))
-        fs.addRow(self.tr("Model:"), self.cmb_starless_model)
- 
-        self.chk_starless_mtf = QCheckBox(self.tr("Apply temporary stretch (recommended for linear data)"), self)
-        self.chk_starless_mtf.setChecked(bool(init.get("starless_use_mtf", True)))
-        self.chk_starless_mtf.setToolTip(self.tr(
-            "Stretches a linear image before the model sees it and undoes the stretch on the "
-            "result, so the image stays linear. Turn off only if the image is already stretched."))
-        fs.addRow("", self.chk_starless_mtf)
- 
-        self.spin_starless_mtf = QDoubleSpinBox(self)
-        self.spin_starless_mtf.setRange(0.01, 0.50); self.spin_starless_mtf.setDecimals(3)
-        self.spin_starless_mtf.setSingleStep(0.01)
-        self.spin_starless_mtf.setValue(float(init.get("starless_mtf_target_median", 0.25)))
-        self.spin_starless_mtf.setToolTip(self.tr(
-            "Background brightness the temporary stretch aims for, on a 0-1 scale. "
-            "Higher = brighter image fed to the model. Typical 0.25."))
-        self.spin_starless_mtf.setEnabled(self.chk_starless_mtf.isChecked())
-        self.chk_starless_mtf.toggled.connect(self.spin_starless_mtf.setEnabled)
-        fs.addRow(self.tr("Stretch target median:"), self.spin_starless_mtf)
- 
-        lay.addWidget(self.grp_starless)
- 
-        # ── Prism group ──
-        self.grp_prism = QGroupBox(self.tr("Prism Preset"), self)
-        fp = QFormLayout(self.grp_prism)
- 
-        self.cmb_prism_model = QComboBox(self)
-        self.cmb_prism_model.addItem(self.tr("Prism Mini (free)"), "prism_mini")
-        self.cmb_prism_model.addItem(self.tr("Prism Deep (paid)"), "prism_deep")
-        pm0 = str(init.get("prism_model_kind", "prism_mini") or "prism_mini").strip().lower()
-        idx = self.cmb_prism_model.findData(pm0)
-        self.cmb_prism_model.setCurrentIndex(max(0, idx))
-        self.cmb_prism_model.setToolTip(self.tr(
-            "Which Prism denoise model to run. Mini is free; Deep is bought from SyQon. "
-            "Install it in SyQon Tools first."))
-        fp.addRow(self.tr("Model:"), self.cmb_prism_model)
- 
-        tip_tile = self.tr(
-            "The image is processed in square tiles of this size, in pixels. Larger tiles "
-            "need more GPU memory; lower it if a run fails for lack of memory. Typical 512.")
-        tip_overlap = self.tr(
-            "Pixels each tile shares with its neighbors, blended to hide seams. "
-            "Higher = smoother seams, slower. Typical 64.")
-        tip_pad = self.tr(
-            "Mirrors this many pixels around the image border before tiling so edge tiles "
-            "have context; they are cropped off afterward. 0 = no padding. Typical: same as Overlap.")
-        tip_mtf = self.tr(
-            "Stretches a linear image before the model sees it and undoes the stretch on the "
-            "result, so the image stays linear. Turn off only if the image is already stretched.")
-
-        self.spin_prism_tile = QSpinBox(self)
-        self.spin_prism_tile.setRange(128, 2048)
-        self.spin_prism_tile.setValue(int(init.get("prism_tile_size", 512)))
-        self.spin_prism_tile.setToolTip(tip_tile)
-        fp.addRow(self.tr("Tile size:"), self.spin_prism_tile)
- 
-        self.spin_prism_overlap = QSpinBox(self)
-        self.spin_prism_overlap.setRange(16, 512)
-        self.spin_prism_overlap.setValue(int(init.get("prism_overlap", 64)))
-        self.spin_prism_overlap.setToolTip(tip_overlap)
-        fp.addRow(self.tr("Overlap:"), self.spin_prism_overlap)
- 
-        self.spin_prism_pad = QSpinBox(self)
-        self.spin_prism_pad.setRange(0, 2048)
-        self.spin_prism_pad.setValue(int(init.get("prism_pad", 64)))
-        self.spin_prism_pad.setToolTip(tip_pad)
-        fp.addRow(self.tr("Edge pad:"), self.spin_prism_pad)
- 
-        self.spin_prism_strength = QDoubleSpinBox(self)
-        self.spin_prism_strength.setRange(0.0, 1.0); self.spin_prism_strength.setDecimals(2)
-        self.spin_prism_strength.setSingleStep(0.01)
-        self.spin_prism_strength.setValue(float(init.get("prism_strength", 0.85)))
-        self.spin_prism_strength.setToolTip(self.tr(
-            "Blend of the denoised result with the original: 1.00 = fully denoised, "
-            "0 = unchanged. Lower keeps more of the original grain. Typical 0.85."))
-        fp.addRow(self.tr("Strength:"), self.spin_prism_strength)
- 
-        self.chk_prism_mtf = QCheckBox(self.tr("Apply temporary stretch for model"), self)
-        self.chk_prism_mtf.setChecked(bool(init.get("prism_use_mtf", True)))
-        self.chk_prism_mtf.setToolTip(tip_mtf)
-        fp.addRow("", self.chk_prism_mtf)
- 
-        self.spin_prism_mtf = QDoubleSpinBox(self)
-        self.spin_prism_mtf.setRange(0.01, 0.50); self.spin_prism_mtf.setDecimals(3)
-        self.spin_prism_mtf.setSingleStep(0.01)
-        self.spin_prism_mtf.setValue(float(init.get("prism_mtf_target_median", 0.10)))
-        self.spin_prism_mtf.setEnabled(self.chk_prism_mtf.isChecked())
-        self.chk_prism_mtf.toggled.connect(self.spin_prism_mtf.setEnabled)
-        self.spin_prism_mtf.setToolTip(self.tr(
-            "Background brightness the temporary stretch aims for, on a 0-1 scale. "
-            "Higher = brighter image fed to the model. Typical 0.10."))
-        fp.addRow(self.tr("MTF target median:"), self.spin_prism_mtf)
- 
-        self.chk_prism_amp = QCheckBox(self.tr("Use AMP (mixed precision)"), self)
-        self.chk_prism_amp.setChecked(bool(init.get("prism_use_amp", False)))
-        self.chk_prism_amp.setToolTip(self.tr(
-            "Runs the model at 16-bit precision on NVIDIA and Apple Silicon GPUs: faster "
-            "and uses less GPU memory. Has no effect on other devices."))
-        fp.addRow("", self.chk_prism_amp)
- 
-        lay.addWidget(self.grp_prism)
- 
-        # ── Parallax group ──
-        self.grp_parallax = QGroupBox(self.tr("Parallax Preset"), self)
-        fpar = QFormLayout(self.grp_parallax)
-
-        self.cmb_par_mode = QComboBox(self)
-        self.cmb_par_mode.addItem(self.tr("Natural"), userData="classic")
-        self.cmb_par_mode.addItem(self.tr("Defined"), userData="aesthetics")
-        _pm = str(init.get("parallax_mode", "classic") or "classic").strip().lower()
-        _pmi = self.cmb_par_mode.findData(_pm)
-        self.cmb_par_mode.setCurrentIndex(max(0, _pmi))
-        self.cmb_par_mode.setToolTip(self.tr(
-            "Which Parallax model set to run. Natural and Defined are separate sets with "
-            "different looks; each needs its own model files."))
-        fpar.addRow(self.tr("Mode:"), self.cmb_par_mode)
-
-        self.chk_par_correct = QCheckBox(self.tr("Aberration correction"), self)
-        self.chk_par_correct.setChecked(bool(init.get("parallax_correct", True)))
-        self.chk_par_correct.setToolTip(self.tr(
-            "Runs the Correction model first, which fixes star shapes distorted by the "
-            "optics (aberrations). Needs the Correction model for the selected mode."))
-        fpar.addRow("", self.chk_par_correct)
- 
-        # Star reduction + correction on same row
-        star_row = QWidget(self)
-        star_lay = QHBoxLayout(star_row)
-        star_lay.setContentsMargins(0, 0, 0, 0); star_lay.setSpacing(12)
-        star_lbl = QLabel(self.tr("Star reduction (0=off, 1–10):"), self)
-        self.spin_par_star = QSpinBox(self)
-        self.spin_par_star.setRange(0, 10)
-        self.spin_par_star.setValue(int(init.get("parallax_star_level", 3)))
-        self.spin_par_star.setFixedWidth(52)
-        self.spin_par_star.setToolTip(self.tr(
-            "How much to shrink stars. 0 = off; 1–6 set the model's strength; 7–10 run the "
-            "model at 5 and then erode the star cores (10 = stars nearly removed). Typical 3."))
-        star_lay.addWidget(star_lbl)
-        star_lay.addWidget(self.spin_par_star)
-        star_lay.addStretch(1)
-        fpar.addRow(star_row)
- 
-        self.spin_par_sharpen = QDoubleSpinBox(self)
-        self.spin_par_sharpen.setRange(0.0, 1.0); self.spin_par_sharpen.setDecimals(2)
-        self.spin_par_sharpen.setSingleStep(0.05)
-        self.spin_par_sharpen.setValue(float(init.get("parallax_sharpen_alpha", 0.7)))
-        self.spin_par_sharpen.setToolTip(self.tr(
-            "How strongly the Sharpen model is applied: 0 = off, 1.00 = the model's full "
-            "result. Typical 0.70."))
-        fpar.addRow(self.tr("Sharpen strength:"), self.spin_par_sharpen)
- 
-        self.spin_par_tile = QSpinBox(self)
-        self.spin_par_tile.setRange(128, 2048)
-        self.spin_par_tile.setValue(int(init.get("parallax_tile_size", 512)))
-        self.spin_par_tile.setToolTip(tip_tile)
-        fpar.addRow(self.tr("Tile size:"), self.spin_par_tile)
- 
-        self.spin_par_overlap = QSpinBox(self)
-        self.spin_par_overlap.setRange(8, 512)
-        self.spin_par_overlap.setValue(int(init.get("parallax_overlap", 64)))
-        self.spin_par_overlap.setToolTip(tip_overlap)
-        fpar.addRow(self.tr("Overlap:"), self.spin_par_overlap)
- 
-        self.spin_par_pad = QSpinBox(self)
-        self.spin_par_pad.setRange(0, 2048)
-        self.spin_par_pad.setValue(int(init.get("parallax_pad", 96)))
-        self.spin_par_pad.setToolTip(tip_pad)
-        fpar.addRow(self.tr("Edge pad:"), self.spin_par_pad)
-
-        self.cmb_par_batch = QComboBox(self)
-        for _l in ("Auto", "1", "2", "4", "8"):
-            self.cmb_par_batch.addItem(_l, userData=_l)
-        _b = str(init.get("parallax_batch_size", "Auto") or "Auto")
-        _bi = self.cmb_par_batch.findData(_b)
-        self.cmb_par_batch.setCurrentIndex(max(0, _bi))
-        self.cmb_par_batch.setToolTip(self.tr(
-            "How many tiles the GPU processes at once. Auto picks from the tile size and GPU "
-            "memory. Higher can be faster on a GPU with plenty of memory but may run out of "
-            "it. CPU always uses 1; DirectML at most 2."))
-        fpar.addRow(self.tr("Batch size:"), self.cmb_par_batch)
- 
-        self.chk_par_mtf = QCheckBox(self.tr("Apply temporary stretch (recommended for linear data)"), self)
-        self.chk_par_mtf.setChecked(bool(init.get("parallax_use_mtf", True)))
-        self.chk_par_mtf.setToolTip(tip_mtf)
-        fpar.addRow("", self.chk_par_mtf)
- 
-        self.spin_par_mtf = QDoubleSpinBox(self)
-        self.spin_par_mtf.setRange(0.01, 0.50); self.spin_par_mtf.setDecimals(3)
-        self.spin_par_mtf.setSingleStep(0.01)
-        self.spin_par_mtf.setValue(float(init.get("parallax_mtf_target", 0.15)))
-        self.spin_par_mtf.setEnabled(self.chk_par_mtf.isChecked())
-        self.spin_par_mtf.setToolTip(self.tr(
-            "Background brightness the temporary stretch aims for, on a 0-1 scale. "
-            "Higher = brighter image fed to the model. Typical 0.15."))
-        fpar.addRow(self.tr("MTF target median:"), self.spin_par_mtf)
-
-        self.chk_par_mtf_linked = QCheckBox(self.tr("Linked stretch (preserves star colors)"), self)
-        self.chk_par_mtf_linked.setChecked(bool(init.get("parallax_mtf_linked", False)))
-        self.chk_par_mtf_linked.setEnabled(self.chk_par_mtf.isChecked())
-        self.chk_par_mtf_linked.setToolTip(self.tr(
-            "Unlinked stretch applies independent per-channel blackpoint which can shift star colors.\n"
-            "Linked stretch uses one combined stretch for all channels, preserving star colors."
-        ))
-        fpar.addRow("", self.chk_par_mtf_linked)
-        self.chk_par_mtf.toggled.connect(self.spin_par_mtf.setEnabled)
-        self.chk_par_mtf.toggled.connect(self.chk_par_mtf_linked.setEnabled)
- 
-        lay.addWidget(self.grp_parallax)
- 
         btns = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel,
             parent=self
@@ -5445,18 +5199,8 @@ class _SyQonToolsPresetDialog(QDialog):
         btns.rejected.connect(self.reject)
         lay.addWidget(btns)
  
-        self.cmb_family.currentIndexChanged.connect(self._sync_visibility)
-        self._sync_visibility()
+        self._studio_sync()
         _label_tips(self)
- 
-    def _sync_visibility(self):
-        fam = str(self.cmb_family.currentData() or "studio")
-        self.grp_studio.setVisible(fam == "studio")
-        self.grp_starless.setVisible(fam == "starless")
-        self.grp_prism.setVisible(fam == "denoise")
-        self.grp_parallax.setVisible(fam == "sharpening")
-        if fam == "studio":
-            self._studio_sync()
 
     def _studio_sync(self):
         """Enable only the sub-controls relevant to the selected Studio model."""
@@ -5475,10 +5219,10 @@ class _SyQonToolsPresetDialog(QDialog):
         self.spin_studio_overlap.setEnabled(is_prism or is_parallax)
 
         for w in (self.cmb_studio_px_family, self.row_studio_px_family_lbl,
-                  self.chk_studio_px_correct, self.chk_studio_px_reduce,
-                  self.spin_studio_px_reduce, self.chk_studio_px_deblur,
-                  self.spin_studio_px_deblur):
+                  self.chk_studio_px_correct, self.row_studio_px_reduce,
+                  self.row_studio_px_deblur):
             w.setVisible(is_parallax)
+        self.cmb_studio_px_family.setEnabled(mid == "parallax")
         # keep the reduction/deblur amount enable-state honest even when shown
         self.spin_studio_px_reduce.setEnabled(is_parallax and self.chk_studio_px_reduce.isChecked())
         self.spin_studio_px_deblur.setEnabled(is_parallax and self.chk_studio_px_deblur.isChecked())
@@ -5492,13 +5236,19 @@ class _SyQonToolsPresetDialog(QDialog):
         )
 
         self.chk_studio_dg_gradient.setVisible(is_gradient)
- 
+
+        for w in (self.lbl_studio_pl_amount, self.spin_studio_pl_amount, self.chk_studio_pl_ultra):
+            w.setVisible(fam == "planet")
+        from setiastro.saspro.syqon_studio import fill_sr_scales
+        fill_sr_scales(self.cmb_studio_sr_scale, mid, self._studio_sr_want)
+        for w in (self.lbl_studio_sr_scale, self.cmb_studio_sr_scale):
+            w.setVisible(fam == "superres")
+
     def result_dict(self) -> dict:
         return {
-            "family":   str(self.cmb_family.currentData() or "studio"),
+            "family":   "studio",
             "auto_run": True,
 
-            # Studio (SyQon neural CLI)
             "studio_model":             str(self.cmb_studio_model.currentData() or "prism-essential"),
             "studio_domain":            str(self.cmb_studio_domain.currentData() or "auto"),
             "studio_tile":              int(self.spin_studio_tile.value()),
@@ -5516,34 +5266,9 @@ class _SyQonToolsPresetDialog(QDialog):
             "studio_ax_white":          float(self.spin_studio_ax_white.value()),
             "studio_ax_make_stars":     bool(self.chk_studio_ax_stars.isChecked()),
             "studio_dg_make_gradient":  bool(self.chk_studio_dg_gradient.isChecked()),
-
-            # Starless
-            "starless_model_kind":        str(self.cmb_starless_model.currentData() or "nadir"),
-            "starless_use_mtf":           bool(self.chk_starless_mtf.isChecked()),
-            "starless_mtf_target_median": float(self.spin_starless_mtf.value()),
- 
-            # Prism
-            "prism_model_kind":        str(self.cmb_prism_model.currentData() or "prism_mini"),
-            "prism_tile_size":         int(self.spin_prism_tile.value()),
-            "prism_overlap":           int(self.spin_prism_overlap.value()),
-            "prism_pad":               int(self.spin_prism_pad.value()),
-            "prism_strength":          float(self.spin_prism_strength.value()),
-            "prism_use_mtf":           bool(self.chk_prism_mtf.isChecked()),
-            "prism_mtf_target_median": float(self.spin_prism_mtf.value()),
-            "prism_use_amp":           bool(self.chk_prism_amp.isChecked()),
- 
-            # Parallax
-            "parallax_mode":          str(self.cmb_par_mode.currentData() or "classic"),
-            "parallax_correct":       bool(self.chk_par_correct.isChecked()),
-            "parallax_star_level":    int(self.spin_par_star.value()),
-            "parallax_sharpen_alpha": float(self.spin_par_sharpen.value()),
-            "parallax_tile_size":     int(self.spin_par_tile.value()),
-            "parallax_overlap":       int(self.spin_par_overlap.value()),
-            "parallax_pad":           int(self.spin_par_pad.value()),
-            "parallax_use_mtf":       bool(self.chk_par_mtf.isChecked()),
-            "parallax_mtf_target":    float(self.spin_par_mtf.value()),
-            "parallax_mtf_linked":    bool(self.chk_par_mtf_linked.isChecked()),
-            "parallax_batch_size":    str(self.cmb_par_batch.currentData() or "Auto"),
+            "studio_pl_amount":         int(self.spin_studio_pl_amount.value()),
+            "studio_pl_ultra":          bool(self.chk_studio_pl_ultra.isChecked()),
+            "studio_sr_scale":          int(self.cmb_studio_sr_scale.currentData() or 2),
         }
 
 class _SRGCPresetDialog(QDialog):

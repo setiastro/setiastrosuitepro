@@ -2066,8 +2066,8 @@ class SettingsDialog(QDialog):
         QMessageBox.information(self, title, "\n\n".join(lines))
 
     def _retarget_stored_model_paths(self, old: Path, new: Path) -> int:
-        """Saved settings that name a file in the old models folder (the SyQon
-        installs remember theirs) now name the same file in the new one."""
+        """Saved settings that name a file in the old models folder (the
+        discontinued SyQon installs did) now name the same file in the new one."""
         old_n = os.path.normcase(os.path.abspath(str(old))).rstrip("\\/") + os.sep
         n = 0
         for k in self.settings.allKeys():

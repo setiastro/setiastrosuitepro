@@ -91,6 +91,15 @@ p { margin: 6px 0; }
 
 <p>The <b>Augment search with local Gaia</b> checkbox (Search tab) adds Gaia stars from your installed astrometric library (DR4 or DR3; see the Gaia Library docs) that the other catalogs don't return. Essential for faint fields where most of what you imaged isn't in SIMBAD. A Gaia star at the position of a star already found merges into that row instead of adding a duplicate. <b>Limit by magnitude</b> drops every result fainter than the limit (and any result with no magnitude) without searching again. Local Gaia carries no color photometry (only G + parallax from the astrometric band), so these sources are flagged <code>GaiaLocal</code> and skipped by the H-R diagram when color is required.</p>
 
+<p><b>Show Visible Objects Only</b> (Search tab, under Display) hides the objects that cannot be seen in your image. Each one is compared with the places around it, at the size, shape and angle the catalog lists:</p>
+<ul>
+<li><b>Stars, quasars and other small sources</b> need a peak the size of your stars. The glow of a brighter star next to them does not count.</li>
+<li><b>Galaxies, nebulae and clusters</b> need an area that stands out from areas of the same size around it. Smaller and smaller parts are tried too, so a galaxy that fills the frame is found by its core.</li>
+<li><b>Dark nebulae</b> also count when they are darker than what is around them.</li>
+<li>An object larger than the image that shows no core cannot be judged, so it stays in the list. So does an asteroid or comet just outside the frame.</li>
+</ul>
+<p>It works on the image's own data, so AutoStretch makes no difference. The check runs in the background, and the status line then says how many of the objects can be seen. While the button is on, new searches are checked too. Click it again to bring every object back. If most of the brightest stars aren't found where they should be, the status line suggests plate solving again.</p>
+
 <h2>6. Minor Planets &amp; Comets</h2>
 <p>WIMI ships with a local SQLite catalog of 1.4M+ asteroids and ~4,000 comets. First-run flow, in the <b>Minor Bodies</b> tab:</p>
 <ol>
@@ -460,6 +469,12 @@ Simbad astronomical database and VizieR catalogs operated by the Centre de DonnÃ
 <li>Very young stars still sit above the band, because they really are brighter.</li>
 <li>A cool star and a hot star behind more dust can look alike to the fit. When it picks the wrong one, the star lands far to the left.</li>
 </ul>
+
+<h3>22.20. Show Visible Objects Only</h3>
+<p><b>The image.</b> Each channel is measured in units of its own noise above the sky, the channels are added, and an asinh curve is applied that is linear up to about 3Ïƒ. It is a hard stretch inside the check; the image on screen is not changed.</p>
+<p><b>Small sources.</b> There must be a peak within the position's tolerance (0.8 to 2 star widths) that stands at least 4 times the local scatter above a ring at 3.5 and 5 star widths. Saturated stars are wider than that ring, so what is missed is looked at again at 2, 4 and 8 times the width.</p>
+<p><b>Extended objects.</b> The median of the catalog's ellipse (the mean for a cluster) is compared with 24 ellipses of the same size and shape around it, and must differ by at least 4 times their scatter. The same is repeated at 1/2, 1/4 and so on of the size. A nebula often lies in more nebulosity, so it is compared with the darker half of its surroundings and of the whole image, and must stand out 6 times.</p>
+<p><b>What to expect.</b> On 13 images, 79 to 99 % of the catalogued objects were counted as visible. The same objects put at random places were counted 1 to 6 % of the time, mostly because something else is there. A very faint object at the limit can go either way.</p>
 
 </body>
 </html>

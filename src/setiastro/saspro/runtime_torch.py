@@ -1733,7 +1733,7 @@ def _install_torch(
         status_cb("Installing PyTorch for macOS Intel x86_64 (CPU only, PyPI)…")
         # torch 2.2.2 / torchvision 0.17.2 / torchaudio 2.2.2 are the last
         # x86_64 macOS wheels (cp38–cp312).  Install all three as a matched set —
-        # Cosmic Clarity / SyQon import torchaudio, and a cp312 wheel exists, so
+        # Cosmic Clarity imports torchaudio, and a cp312 wheel exists, so
         # there is no reason to omit it (this was the "No module named
         # 'torchaudio'" failure Intel users hit after a "successful" install).
         macos_x86_ladder = ["2.2.*", "2.1.*", "2.0.*"]
@@ -2440,7 +2440,7 @@ def import_torch(
         if gpu:
             parts.append(
                 "Please go to Settings -> Preferences and install GPU "
-                "Acceleration before running Cosmic Clarity, SyQon, or other "
+                "Acceleration before running Cosmic Clarity or other "
                 "hardware accelerated tools."
             )
         msg = "\n\n".join(parts)
