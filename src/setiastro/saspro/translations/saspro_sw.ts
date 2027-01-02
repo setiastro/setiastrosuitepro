@@ -46490,6 +46490,30 @@ Utafutaji wa minor-body, utafutaji wa kina wa VizieR na uongezaji wa Gaia ya nda
       <source>Not corrected for dust</source>
       <translation>Hazijasahihishwa kwa vumbi</translation>
     </message>
+    <message>
+      <source>Hide the objects that cannot be seen in this image. Each one is compared with the places around it, at its own size, shape and angle. It works on the image's own data, so AutoStretch makes no difference. Click again to show all of them.</source>
+      <translation>Huficha vitu visivyoonekana kwenye picha hii. Kila kimoja hulinganishwa na maeneo yanayokizunguka, kwa ukubwa, umbo na pembe yake. Hutumia data ya picha yenyewe, kwa hiyo AutoStretch haibadilishi matokeo. Bofya tena ili kuonyesha vyote.</translation>
+    </message>
+    <message>
+      <source>Status: all {0} objects are shown again.</source>
+      <translation>Hali: vitu vyote {0} vinaonyeshwa tena.</translation>
+    </message>
+    <message>
+      <source>Status: checking which objects can be seen in the image…</source>
+      <translation>Hali: inakagua ni vitu gani vinavyoonekana kwenye picha…</translation>
+    </message>
+    <message>
+      <source>Status: the image could not be checked for visible objects (the log says why); all of them are shown.</source>
+      <translation>Hali: haikuwezekana kukagua ni vitu gani vinavyoonekana kwenye picha (log inaeleza sababu); vyote vinaonyeshwa.</translation>
+    </message>
+    <message>
+      <source>Status: {0} of {1} objects can be seen in the image.</source>
+      <translation>Hali: vitu {0} kati ya {1} vinaonekana kwenye picha.</translation>
+    </message>
+    <message>
+      <source>Most of the brightest stars are not where the plate solution puts them. Unless this is a starless image, plate solve it again.</source>
+      <translation>Nyota nyingi kati ya zile angavu zaidi hazipo mahali ambapo suluhisho la astrometric linaziweka. Isipokuwa hii ni picha isiyo na nyota, fanya plate solve tena.</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>

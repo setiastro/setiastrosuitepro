@@ -46327,6 +46327,30 @@ A busca de corpos menores, a busca profunda no VizieR e a ampliação com o Gaia
       <source>Not corrected for dust</source>
       <translation>Sem correção da poeira</translation>
     </message>
+    <message>
+      <source>Hide the objects that cannot be seen in this image. Each one is compared with the places around it, at its own size, shape and angle. It works on the image's own data, so AutoStretch makes no difference. Click again to show all of them.</source>
+      <translation>Oculta os objetos que não podem ser vistos nesta imagem. Cada um é comparado com os locais ao redor, no seu próprio tamanho, forma e ângulo. São usados os dados da própria imagem, portanto o AutoStretch não faz diferença. Clique novamente para mostrar todos.</translation>
+    </message>
+    <message>
+      <source>Status: all {0} objects are shown again.</source>
+      <translation>Status: todos os {0} objetos estão sendo mostrados novamente.</translation>
+    </message>
+    <message>
+      <source>Status: checking which objects can be seen in the image…</source>
+      <translation>Status: verificando quais objetos podem ser vistos na imagem…</translation>
+    </message>
+    <message>
+      <source>Status: the image could not be checked for visible objects (the log says why); all of them are shown.</source>
+      <translation>Status: não foi possível verificar quais objetos podem ser vistos na imagem (o log diz o motivo); todos são mostrados.</translation>
+    </message>
+    <message>
+      <source>Status: {0} of {1} objects can be seen in the image.</source>
+      <translation>Status: {0} de {1} objetos podem ser vistos na imagem.</translation>
+    </message>
+    <message>
+      <source>Most of the brightest stars are not where the plate solution puts them. Unless this is a starless image, plate solve it again.</source>
+      <translation>A maioria das estrelas mais brilhantes não está onde a solução astrométrica as coloca. A menos que esta seja uma imagem sem estrelas, faça o plate solve novamente.</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>

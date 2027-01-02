@@ -29739,3 +29739,20 @@ _ADDITIONS_2027_01_02_SYQON_NEW_MODELS = {
 for _ctx, _msgs in _ADDITIONS_2027_01_02_SYQON_NEW_MODELS.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-02: What's In My Image, Show Visible Objects Only compares each object with its surroundings.
+_ADDITIONS_2027_01_02_WIMI_VISIBLE = {
+    'WIMIDialog': {
+        "Hide the objects that cannot be seen in this image. Each one is compared with the places around it, at its own size, shape and angle. It works on the image's own data, so AutoStretch makes no difference. Click again to show all of them.": 'इस छवि में न दिखने वाले ऑब्जेक्ट छिपाता है। हर ऑब्जेक्ट की तुलना उसके अपने आकार, आकृति और कोण पर आसपास की जगहों से की जाती है। इसमें छवि का अपना डेटा उपयोग होता है, इसलिए AutoStretch से कोई फ़र्क नहीं पड़ता। सभी को दिखाने के लिए फिर से क्लिक करें।',
+        'Status: all {0} objects are shown again.': 'स्थिति: सभी {0} ऑब्जेक्ट फिर से दिखाए जा रहे हैं।',
+        'Status: checking which objects can be seen in the image…': 'स्थिति: जाँच हो रही है कि छवि में कौन-से ऑब्जेक्ट दिखते हैं…',
+        'Status: the image could not be checked for visible objects (the log says why); all of them are shown.': 'स्थिति: यह जाँच नहीं हो सकी कि छवि में कौन-से ऑब्जेक्ट दिखते हैं (कारण लॉग में है); सभी दिखाए जा रहे हैं।',
+        'Status: {0} of {1} objects can be seen in the image.': 'स्थिति: {1} में से {0} ऑब्जेक्ट छवि में दिखते हैं।',
+        'Most of the brightest stars are not where the plate solution puts them. Unless this is a starless image, plate solve it again.': 'ज़्यादातर सबसे चमकीले तारे वहाँ नहीं हैं जहाँ एस्ट्रोमेट्रिक समाधान उन्हें बताता है। यदि यह तारारहित छवि नहीं है, तो इसे फिर से प्लेट सॉल्व करें।',
+        'Save Plate Solved Fits': 'प्लेट सॉल्व की गई FITS सहेजें',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_WIMI_VISIBLE.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -44117,7 +44117,7 @@ Ctrl を押しながらドラッグすると、アストロメトリ解 (WCS) �
     </message>
     <message>
       <source>Show Visible Objects Only</source>
-      <translation>表示されているオブジェクトのみ表示</translation>
+      <translation>写っている天体のみ表示</translation>
     </message>
     <message>
       <source>Undo</source>
@@ -46270,6 +46270,30 @@ CDS (ストラスブール) には計画的および予定外の停止があり�
     <message>
       <source>Not corrected for dust</source>
       <translation>塵は未補正</translation>
+    </message>
+    <message>
+      <source>Hide the objects that cannot be seen in this image. Each one is compared with the places around it, at its own size, shape and angle. It works on the image's own data, so AutoStretch makes no difference. Click again to show all of them.</source>
+      <translation>この画像に写っていない天体を非表示にします。それぞれの天体を、その大きさ、形、角度のまま周囲の場所と比較します。画像そのもののデータを使うため、AutoStretch の有無で結果は変わりません。もう一度クリックするとすべて表示します。</translation>
+    </message>
+    <message>
+      <source>Status: all {0} objects are shown again.</source>
+      <translation>ステータス: {0} 個の天体をすべて再表示しました。</translation>
+    </message>
+    <message>
+      <source>Status: checking which objects can be seen in the image…</source>
+      <translation>ステータス: 画像に写っている天体を確認中…</translation>
+    </message>
+    <message>
+      <source>Status: the image could not be checked for visible objects (the log says why); all of them are shown.</source>
+      <translation>ステータス: 画像に写っている天体を確認できませんでした (理由はログにあります)。すべて表示しています。</translation>
+    </message>
+    <message>
+      <source>Status: {0} of {1} objects can be seen in the image.</source>
+      <translation>ステータス: {1} 個中 {0} 個の天体が画像に写っています。</translation>
+    </message>
+    <message>
+      <source>Most of the brightest stars are not where the plate solution puts them. Unless this is a starless image, plate solve it again.</source>
+      <translation>最も明るい星の多くが、プレートソルブの解が示す位置にありません。星なし画像でなければ、もう一度プレートソルブしてください。</translation>
     </message>
   </context>
   <context>

@@ -47222,6 +47222,30 @@ CDS (Страсбург) має заплановані та позапланов
       <source>Not corrected for dust</source>
       <translation>Без урахування пилу</translation>
     </message>
+    <message>
+      <source>Hide the objects that cannot be seen in this image. Each one is compared with the places around it, at its own size, shape and angle. It works on the image's own data, so AutoStretch makes no difference. Click again to show all of them.</source>
+      <translation>Приховує об'єкти, яких не видно на цьому зображенні. Кожен порівнюється з місцями навколо нього, з урахуванням його розміру, форми та кута. Використовуються дані самого зображення, тому «Авторозтягування» ні на що не впливає. Натисніть ще раз, щоб показати всі.</translation>
+    </message>
+    <message>
+      <source>Status: all {0} objects are shown again.</source>
+      <translation>Стан: знову показано всі об'єкти ({0}).</translation>
+    </message>
+    <message>
+      <source>Status: checking which objects can be seen in the image…</source>
+      <translation>Стан: перевіряється, які об'єкти видно на зображенні…</translation>
+    </message>
+    <message>
+      <source>Status: the image could not be checked for visible objects (the log says why); all of them are shown.</source>
+      <translation>Стан: не вдалося перевірити, які об'єкти видно на зображенні (причину вказано в журналі); показано всі.</translation>
+    </message>
+    <message>
+      <source>Status: {0} of {1} objects can be seen in the image.</source>
+      <translation>Стан: на зображенні видно об'єктів: {0} з {1}.</translation>
+    </message>
+    <message>
+      <source>Most of the brightest stars are not where the plate solution puts them. Unless this is a starless image, plate solve it again.</source>
+      <translation>Більшість найяскравіших зірок розташовані не там, де їх вказує астрометричний розв'язок. Якщо це не зображення без зірок, виконайте вирішення координат ще раз.</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>

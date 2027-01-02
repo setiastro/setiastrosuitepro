@@ -47005,6 +47005,30 @@ La recherche de petits corps, la recherche VizieR approfondie et le complément 
       <source>Not corrected for dust</source>
       <translation>Non corrigé de la poussière</translation>
     </message>
+    <message>
+      <source>Hide the objects that cannot be seen in this image. Each one is compared with the places around it, at its own size, shape and angle. It works on the image's own data, so AutoStretch makes no difference. Click again to show all of them.</source>
+      <translation>Masque les objets qui ne sont pas visibles sur cette image. Chacun est comparé aux endroits qui l'entourent, avec sa propre taille, sa forme et son angle. Ce sont les données de l'image elle-même qui sont utilisées, donc AutoStretch ne change rien. Cliquez à nouveau pour tout afficher.</translation>
+    </message>
+    <message>
+      <source>Status: all {0} objects are shown again.</source>
+      <translation>État: les {0} objets sont de nouveau affichés.</translation>
+    </message>
+    <message>
+      <source>Status: checking which objects can be seen in the image…</source>
+      <translation>État: vérification des objets visibles sur l'image…</translation>
+    </message>
+    <message>
+      <source>Status: the image could not be checked for visible objects (the log says why); all of them are shown.</source>
+      <translation>État: impossible de vérifier quels objets sont visibles sur l'image (le journal indique pourquoi); ils sont tous affichés.</translation>
+    </message>
+    <message>
+      <source>Status: {0} of {1} objects can be seen in the image.</source>
+      <translation>État: {0} objets sur {1} sont visibles sur l'image.</translation>
+    </message>
+    <message>
+      <source>Most of the brightest stars are not where the plate solution puts them. Unless this is a starless image, plate solve it again.</source>
+      <translation>La plupart des étoiles les plus brillantes ne sont pas là où la solution astrométrique les place. Sauf s'il s'agit d'une image sans étoiles, refaites la résolution astrométrique.</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>

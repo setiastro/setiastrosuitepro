@@ -440,6 +440,13 @@ def run_cosmicclarity_on_file(
     img, hdr, bd, mono = load_image(input_path)
     if img is None:
         raise RuntimeError(f"Failed to load: {input_path}")
+    top = float(np.nanmax(img))
+    if top > 1.0:
+        # A floating-point file may hold 0..65535 (ASTAP, DeepSkyStacker). Without this the run clips it to pure white.
+        _get_darkstar()         # the Linux / PixInsight library-path fix, before Qt loads
+        from setiastro.saspro.doc_manager import _normalize_image_01
+        img = _normalize_image_01(img)
+        print(f"[CC] Pixel values go up to {top:g}: scaled to 0..1, as SASpro does when it opens the file.", flush=True)
     src_bottom_up = header_loaded_bottom_up(hdr)
 
     extras: dict = {}

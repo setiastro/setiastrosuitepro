@@ -30131,3 +30131,19 @@ _ADDITIONS_2027_01_02_SYQON_NEW_MODELS = {
 for _ctx, _msgs in _ADDITIONS_2027_01_02_SYQON_NEW_MODELS.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-02: What's In My Image, Show Visible Objects Only compares each object with its surroundings.
+_ADDITIONS_2027_01_02_WIMI_VISIBLE = {
+    'WIMIDialog': {
+        "Hide the objects that cannot be seen in this image. Each one is compared with the places around it, at its own size, shape and angle. It works on the image's own data, so AutoStretch makes no difference. Click again to show all of them.": "Приховує об'єкти, яких не видно на цьому зображенні. Кожен порівнюється з місцями навколо нього, з урахуванням його розміру, форми та кута. Використовуються дані самого зображення, тому «Авторозтягування» ні на що не впливає. Натисніть ще раз, щоб показати всі.",
+        'Status: all {0} objects are shown again.': "Стан: знову показано всі об'єкти ({0}).",
+        'Status: checking which objects can be seen in the image…': "Стан: перевіряється, які об'єкти видно на зображенні…",
+        'Status: the image could not be checked for visible objects (the log says why); all of them are shown.': "Стан: не вдалося перевірити, які об'єкти видно на зображенні (причину вказано в журналі); показано всі.",
+        'Status: {0} of {1} objects can be seen in the image.': "Стан: на зображенні видно об'єктів: {0} з {1}.",
+        'Most of the brightest stars are not where the plate solution puts them. Unless this is a starless image, plate solve it again.': "Більшість найяскравіших зірок розташовані не там, де їх вказує астрометричний розв'язок. Якщо це не зображення без зірок, виконайте вирішення координат ще раз.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_WIMI_VISIBLE.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

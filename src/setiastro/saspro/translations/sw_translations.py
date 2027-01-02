@@ -29906,3 +29906,19 @@ _ADDITIONS_2027_01_02_SYQON_NEW_MODELS = {
 for _ctx, _msgs in _ADDITIONS_2027_01_02_SYQON_NEW_MODELS.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-02: What's In My Image, Show Visible Objects Only compares each object with its surroundings.
+_ADDITIONS_2027_01_02_WIMI_VISIBLE = {
+    'WIMIDialog': {
+        "Hide the objects that cannot be seen in this image. Each one is compared with the places around it, at its own size, shape and angle. It works on the image's own data, so AutoStretch makes no difference. Click again to show all of them.": 'Huficha vitu visivyoonekana kwenye picha hii. Kila kimoja hulinganishwa na maeneo yanayokizunguka, kwa ukubwa, umbo na pembe yake. Hutumia data ya picha yenyewe, kwa hiyo AutoStretch haibadilishi matokeo. Bofya tena ili kuonyesha vyote.',
+        'Status: all {0} objects are shown again.': 'Hali: vitu vyote {0} vinaonyeshwa tena.',
+        'Status: checking which objects can be seen in the image…': 'Hali: inakagua ni vitu gani vinavyoonekana kwenye picha…',
+        'Status: the image could not be checked for visible objects (the log says why); all of them are shown.': 'Hali: haikuwezekana kukagua ni vitu gani vinavyoonekana kwenye picha (log inaeleza sababu); vyote vinaonyeshwa.',
+        'Status: {0} of {1} objects can be seen in the image.': 'Hali: vitu {0} kati ya {1} vinaonekana kwenye picha.',
+        'Most of the brightest stars are not where the plate solution puts them. Unless this is a starless image, plate solve it again.': 'Nyota nyingi kati ya zile angavu zaidi hazipo mahali ambapo suluhisho la astrometric linaziweka. Isipokuwa hii ni picha isiyo na nyota, fanya plate solve tena.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_WIMI_VISIBLE.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

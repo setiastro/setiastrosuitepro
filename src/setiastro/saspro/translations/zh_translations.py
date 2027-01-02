@@ -29843,3 +29843,19 @@ _ADDITIONS_2027_01_02_SYQON_NEW_MODELS = {
 for _ctx, _msgs in _ADDITIONS_2027_01_02_SYQON_NEW_MODELS.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-02: What's In My Image, Show Visible Objects Only compares each object with its surroundings.
+_ADDITIONS_2027_01_02_WIMI_VISIBLE = {
+    'WIMIDialog': {
+        "Hide the objects that cannot be seen in this image. Each one is compared with the places around it, at its own size, shape and angle. It works on the image's own data, so AutoStretch makes no difference. Click again to show all of them.": '隐藏在此图像中看不到的天体。每个天体都会按其自身的大小、形状和角度与周围位置进行比较。比较使用图像本身的数据，因此 AutoStretch 不影响结果。再次单击可显示全部天体。',
+        'Status: all {0} objects are shown again.': '状态：已重新显示全部 {0} 个天体。',
+        'Status: checking which objects can be seen in the image…': '状态：正在检查图像中能看到哪些天体…',
+        'Status: the image could not be checked for visible objects (the log says why); all of them are shown.': '状态：无法检查图像中能看到哪些天体（原因见日志）；已显示全部天体。',
+        'Status: {0} of {1} objects can be seen in the image.': '状态：{1} 个天体中有 {0} 个在图像中可见。',
+        'Most of the brightest stars are not where the plate solution puts them. Unless this is a starless image, plate solve it again.': '大多数最亮的恒星不在天体测量解所指的位置。除非这是无星图像，否则请重新解析此图像。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_WIMI_VISIBLE.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

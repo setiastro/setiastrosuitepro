@@ -47396,6 +47396,30 @@ Minor-body search, the deep VizieR search and the local Gaia augment do not depe
       <source>Not corrected for dust</source>
       <translation>غير مصحّح من أثر الغبار</translation>
     </message>
+    <message>
+      <source>Hide the objects that cannot be seen in this image. Each one is compared with the places around it, at its own size, shape and angle. It works on the image's own data, so AutoStretch makes no difference. Click again to show all of them.</source>
+      <translation>يخفي الأجرام التي لا يمكن رؤيتها في هذه الصورة. يُقارَن كل جرم بالمواضع المحيطة به وفق حجمه وشكله وزاويته. تُستخدم بيانات الصورة نفسها، لذا لا يغيّر «تطويل تلقائي» النتيجة. انقر مرة أخرى لإظهار جميع الأجرام.</translation>
+    </message>
+    <message>
+      <source>Status: all {0} objects are shown again.</source>
+      <translation>الحالة: تظهر جميع الأجرام ({0}) من جديد.</translation>
+    </message>
+    <message>
+      <source>Status: checking which objects can be seen in the image…</source>
+      <translation>الحالة: جارٍ التحقق من الأجرام التي يمكن رؤيتها في الصورة…</translation>
+    </message>
+    <message>
+      <source>Status: the image could not be checked for visible objects (the log says why); all of them are shown.</source>
+      <translation>الحالة: تعذر التحقق من الأجرام التي يمكن رؤيتها في الصورة (السبب في السجل)؛ جميعها معروضة.</translation>
+    </message>
+    <message>
+      <source>Status: {0} of {1} objects can be seen in the image.</source>
+      <translation>الحالة: يمكن رؤية {0} من أصل {1} من الأجرام في الصورة.</translation>
+    </message>
+    <message>
+      <source>Most of the brightest stars are not where the plate solution puts them. Unless this is a starless image, plate solve it again.</source>
+      <translation>معظم ألمع النجوم ليست في المواضع التي يحددها الحل الفلكي. ما لم تكن هذه صورة بدون نجوم، أعد حل اللوحة.</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>

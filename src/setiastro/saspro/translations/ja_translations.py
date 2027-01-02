@@ -29771,3 +29771,20 @@ _ADDITIONS_2027_01_02_SYQON_NEW_MODELS = {
 for _ctx, _msgs in _ADDITIONS_2027_01_02_SYQON_NEW_MODELS.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-02: What's In My Image, Show Visible Objects Only compares each object with its surroundings.
+_ADDITIONS_2027_01_02_WIMI_VISIBLE = {
+    'WIMIDialog': {
+        "Hide the objects that cannot be seen in this image. Each one is compared with the places around it, at its own size, shape and angle. It works on the image's own data, so AutoStretch makes no difference. Click again to show all of them.": 'この画像に写っていない天体を非表示にします。それぞれの天体を、その大きさ、形、角度のまま周囲の場所と比較します。画像そのもののデータを使うため、AutoStretch の有無で結果は変わりません。もう一度クリックするとすべて表示します。',
+        'Status: all {0} objects are shown again.': 'ステータス: {0} 個の天体をすべて再表示しました。',
+        'Status: checking which objects can be seen in the image…': 'ステータス: 画像に写っている天体を確認中…',
+        'Status: the image could not be checked for visible objects (the log says why); all of them are shown.': 'ステータス: 画像に写っている天体を確認できませんでした (理由はログにあります)。すべて表示しています。',
+        'Status: {0} of {1} objects can be seen in the image.': 'ステータス: {1} 個中 {0} 個の天体が画像に写っています。',
+        'Most of the brightest stars are not where the plate solution puts them. Unless this is a starless image, plate solve it again.': '最も明るい星の多くが、プレートソルブの解が示す位置にありません。星なし画像でなければ、もう一度プレートソルブしてください。',
+        'Show Visible Objects Only': '写っている天体のみ表示',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_WIMI_VISIBLE.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

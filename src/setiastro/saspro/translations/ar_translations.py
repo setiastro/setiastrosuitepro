@@ -30092,3 +30092,19 @@ _ADDITIONS_2027_01_02_SYQON_NEW_MODELS = {
 for _ctx, _msgs in _ADDITIONS_2027_01_02_SYQON_NEW_MODELS.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-02: What's In My Image, Show Visible Objects Only compares each object with its surroundings.
+_ADDITIONS_2027_01_02_WIMI_VISIBLE = {
+    'WIMIDialog': {
+        "Hide the objects that cannot be seen in this image. Each one is compared with the places around it, at its own size, shape and angle. It works on the image's own data, so AutoStretch makes no difference. Click again to show all of them.": 'يخفي الأجرام التي لا يمكن رؤيتها في هذه الصورة. يُقارَن كل جرم بالمواضع المحيطة به وفق حجمه وشكله وزاويته. تُستخدم بيانات الصورة نفسها، لذا لا يغيّر «تطويل تلقائي» النتيجة. انقر مرة أخرى لإظهار جميع الأجرام.',
+        'Status: all {0} objects are shown again.': 'الحالة: تظهر جميع الأجرام ({0}) من جديد.',
+        'Status: checking which objects can be seen in the image…': 'الحالة: جارٍ التحقق من الأجرام التي يمكن رؤيتها في الصورة…',
+        'Status: the image could not be checked for visible objects (the log says why); all of them are shown.': 'الحالة: تعذر التحقق من الأجرام التي يمكن رؤيتها في الصورة (السبب في السجل)؛ جميعها معروضة.',
+        'Status: {0} of {1} objects can be seen in the image.': 'الحالة: يمكن رؤية {0} من أصل {1} من الأجرام في الصورة.',
+        'Most of the brightest stars are not where the plate solution puts them. Unless this is a starless image, plate solve it again.': 'معظم ألمع النجوم ليست في المواضع التي يحددها الحل الفلكي. ما لم تكن هذه صورة بدون نجوم، أعد حل اللوحة.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_WIMI_VISIBLE.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

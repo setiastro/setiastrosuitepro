@@ -46456,6 +46456,30 @@ CDS（斯特拉斯堡）有计划内和计划外的停机；请查看 https://cd
       <source>Not corrected for dust</source>
       <translation>未校正尘埃</translation>
     </message>
+    <message>
+      <source>Hide the objects that cannot be seen in this image. Each one is compared with the places around it, at its own size, shape and angle. It works on the image's own data, so AutoStretch makes no difference. Click again to show all of them.</source>
+      <translation>隐藏在此图像中看不到的天体。每个天体都会按其自身的大小、形状和角度与周围位置进行比较。比较使用图像本身的数据，因此 AutoStretch 不影响结果。再次单击可显示全部天体。</translation>
+    </message>
+    <message>
+      <source>Status: all {0} objects are shown again.</source>
+      <translation>状态：已重新显示全部 {0} 个天体。</translation>
+    </message>
+    <message>
+      <source>Status: checking which objects can be seen in the image…</source>
+      <translation>状态：正在检查图像中能看到哪些天体…</translation>
+    </message>
+    <message>
+      <source>Status: the image could not be checked for visible objects (the log says why); all of them are shown.</source>
+      <translation>状态：无法检查图像中能看到哪些天体（原因见日志）；已显示全部天体。</translation>
+    </message>
+    <message>
+      <source>Status: {0} of {1} objects can be seen in the image.</source>
+      <translation>状态：{1} 个天体中有 {0} 个在图像中可见。</translation>
+    </message>
+    <message>
+      <source>Most of the brightest stars are not where the plate solution puts them. Unless this is a starless image, plate solve it again.</source>
+      <translation>大多数最亮的恒星不在天体测量解所指的位置。除非这是无星图像，否则请重新解析此图像。</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>

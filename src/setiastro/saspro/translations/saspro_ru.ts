@@ -43390,6 +43390,30 @@ Minor-body search, the deep VizieR search and the local Gaia augment do not depe
       <source>Not corrected for dust</source>
       <translation>Без учёта пыли</translation>
     </message>
+    <message>
+      <source>Hide the objects that cannot be seen in this image. Each one is compared with the places around it, at its own size, shape and angle. It works on the image's own data, so AutoStretch makes no difference. Click again to show all of them.</source>
+      <translation>Скрывает объекты, которых не видно на этом изображении. Каждый сравнивается с местами вокруг него, с учетом его размера, формы и угла. Используются данные самого изображения, поэтому «Авторастяжение» ни на что не влияет. Нажмите еще раз, чтобы показать все.</translation>
+    </message>
+    <message>
+      <source>Status: all {0} objects are shown again.</source>
+      <translation>Статус: снова показаны все объекты ({0}).</translation>
+    </message>
+    <message>
+      <source>Status: checking which objects can be seen in the image…</source>
+      <translation>Статус: проверяется, какие объекты видны на изображении…</translation>
+    </message>
+    <message>
+      <source>Status: the image could not be checked for visible objects (the log says why); all of them are shown.</source>
+      <translation>Статус: не удалось проверить, какие объекты видны на изображении (причина указана в журнале); показаны все.</translation>
+    </message>
+    <message>
+      <source>Status: {0} of {1} objects can be seen in the image.</source>
+      <translation>Статус: на изображении видно объектов: {0} из {1}.</translation>
+    </message>
+    <message>
+      <source>Most of the brightest stars are not where the plate solution puts them. Unless this is a starless image, plate solve it again.</source>
+      <translation>Большинство самых ярких звезд находятся не там, где их указывает астрометрическое решение. Если это не беззвездное изображение, выполните Plate Solve еще раз.</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>

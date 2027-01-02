@@ -44048,7 +44048,7 @@ Hold Ctrl while dragging to copy the astrometric solution (WCS) to another view,
     </message>
     <message>
       <source>Save Plate Solved Fits</source>
-      <translation>प्लेट वेल्ड FITS सहेजें</translation>
+      <translation>प्लेट सॉल्व की गई FITS सहेजें</translation>
     </message>
     <message>
       <source>RA: N/A</source>
@@ -46185,6 +46185,30 @@ CDS (Strasbourg) में निर्धारित और अनिर्ध
     <message>
       <source>Not corrected for dust</source>
       <translation>धूल के लिए सुधार नहीं किया गया</translation>
+    </message>
+    <message>
+      <source>Hide the objects that cannot be seen in this image. Each one is compared with the places around it, at its own size, shape and angle. It works on the image's own data, so AutoStretch makes no difference. Click again to show all of them.</source>
+      <translation>इस छवि में न दिखने वाले ऑब्जेक्ट छिपाता है। हर ऑब्जेक्ट की तुलना उसके अपने आकार, आकृति और कोण पर आसपास की जगहों से की जाती है। इसमें छवि का अपना डेटा उपयोग होता है, इसलिए AutoStretch से कोई फ़र्क नहीं पड़ता। सभी को दिखाने के लिए फिर से क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Status: all {0} objects are shown again.</source>
+      <translation>स्थिति: सभी {0} ऑब्जेक्ट फिर से दिखाए जा रहे हैं।</translation>
+    </message>
+    <message>
+      <source>Status: checking which objects can be seen in the image…</source>
+      <translation>स्थिति: जाँच हो रही है कि छवि में कौन-से ऑब्जेक्ट दिखते हैं…</translation>
+    </message>
+    <message>
+      <source>Status: the image could not be checked for visible objects (the log says why); all of them are shown.</source>
+      <translation>स्थिति: यह जाँच नहीं हो सकी कि छवि में कौन-से ऑब्जेक्ट दिखते हैं (कारण लॉग में है); सभी दिखाए जा रहे हैं।</translation>
+    </message>
+    <message>
+      <source>Status: {0} of {1} objects can be seen in the image.</source>
+      <translation>स्थिति: {1} में से {0} ऑब्जेक्ट छवि में दिखते हैं।</translation>
+    </message>
+    <message>
+      <source>Most of the brightest stars are not where the plate solution puts them. Unless this is a starless image, plate solve it again.</source>
+      <translation>ज़्यादातर सबसे चमकीले तारे वहाँ नहीं हैं जहाँ एस्ट्रोमेट्रिक समाधान उन्हें बताता है। यदि यह तारारहित छवि नहीं है, तो इसे फिर से प्लेट सॉल्व करें।</translation>
     </message>
   </context>
   <context>

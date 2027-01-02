@@ -29836,3 +29836,19 @@ _ADDITIONS_2027_01_02_SYQON_NEW_MODELS = {
 for _ctx, _msgs in _ADDITIONS_2027_01_02_SYQON_NEW_MODELS.items():
     TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-02: What's In My Image, Show Visible Objects Only compares each object with its surroundings.
+_ADDITIONS_2027_01_02_WIMI_VISIBLE = {
+    'WIMIDialog': {
+        "Hide the objects that cannot be seen in this image. Each one is compared with the places around it, at its own size, shape and angle. It works on the image's own data, so AutoStretch makes no difference. Click again to show all of them.": 'Oculta os objetos que não podem ser vistos nesta imagem. Cada um é comparado com os locais ao redor, no seu próprio tamanho, forma e ângulo. São usados os dados da própria imagem, portanto o AutoStretch não faz diferença. Clique novamente para mostrar todos.',
+        'Status: all {0} objects are shown again.': 'Status: todos os {0} objetos estão sendo mostrados novamente.',
+        'Status: checking which objects can be seen in the image…': 'Status: verificando quais objetos podem ser vistos na imagem…',
+        'Status: the image could not be checked for visible objects (the log says why); all of them are shown.': 'Status: não foi possível verificar quais objetos podem ser vistos na imagem (o log diz o motivo); todos são mostrados.',
+        'Status: {0} of {1} objects can be seen in the image.': 'Status: {0} de {1} objetos podem ser vistos na imagem.',
+        'Most of the brightest stars are not where the plate solution puts them. Unless this is a starless image, plate solve it again.': 'A maioria das estrelas mais brilhantes não está onde a solução astrométrica as coloca. A menos que esta seja uma imagem sem estrelas, faça o plate solve novamente.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_WIMI_VISIBLE.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

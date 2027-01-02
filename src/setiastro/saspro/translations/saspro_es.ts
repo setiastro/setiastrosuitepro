@@ -47313,6 +47313,30 @@ La búsqueda de cuerpos menores, la búsqueda profunda en VizieR y la ampliació
       <source>Not corrected for dust</source>
       <translation>Sin corregir por polvo</translation>
     </message>
+    <message>
+      <source>Hide the objects that cannot be seen in this image. Each one is compared with the places around it, at its own size, shape and angle. It works on the image's own data, so AutoStretch makes no difference. Click again to show all of them.</source>
+      <translation>Oculta los objetos que no se ven en esta imagen. Cada uno se compara con los lugares que lo rodean, con su propio tamaño, forma y ángulo. Se usan los datos de la propia imagen, así que AutoStretch no cambia el resultado. Haga clic de nuevo para mostrarlos todos.</translation>
+    </message>
+    <message>
+      <source>Status: all {0} objects are shown again.</source>
+      <translation>Estado: se muestran de nuevo los {0} objetos.</translation>
+    </message>
+    <message>
+      <source>Status: checking which objects can be seen in the image…</source>
+      <translation>Estado: comprobando qué objetos se ven en la imagen…</translation>
+    </message>
+    <message>
+      <source>Status: the image could not be checked for visible objects (the log says why); all of them are shown.</source>
+      <translation>Estado: no se pudo comprobar qué objetos se ven en la imagen (el registro indica por qué); se muestran todos.</translation>
+    </message>
+    <message>
+      <source>Status: {0} of {1} objects can be seen in the image.</source>
+      <translation>Estado: {0} de {1} objetos se ven en la imagen.</translation>
+    </message>
+    <message>
+      <source>Most of the brightest stars are not where the plate solution puts them. Unless this is a starless image, plate solve it again.</source>
+      <translation>La mayoría de las estrellas más brillantes no están donde las sitúa la solución astrométrica. Salvo que sea una imagen sin estrellas, resuélvala astrométricamente de nuevo.</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>

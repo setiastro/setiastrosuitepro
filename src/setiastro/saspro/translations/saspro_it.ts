@@ -48303,6 +48303,30 @@ La ricerca dei corpi minori, la ricerca VizieR approfondita e l'integrazione Gai
       <source>Not corrected for dust</source>
       <translation>Non corretto per la polvere</translation>
     </message>
+    <message>
+      <source>Hide the objects that cannot be seen in this image. Each one is compared with the places around it, at its own size, shape and angle. It works on the image's own data, so AutoStretch makes no difference. Click again to show all of them.</source>
+      <translation>Nasconde gli oggetti che non si vedono in questa immagine. Ognuno viene confrontato con i punti che lo circondano, con la sua dimensione, forma e angolazione. Si usano i dati dell'immagine stessa, quindi AutoStretch non cambia nulla. Fai di nuovo clic per mostrarli tutti.</translation>
+    </message>
+    <message>
+      <source>Status: all {0} objects are shown again.</source>
+      <translation>Stato: tutti i {0} oggetti sono di nuovo visualizzati.</translation>
+    </message>
+    <message>
+      <source>Status: checking which objects can be seen in the image…</source>
+      <translation>Stato: verifica di quali oggetti si vedono nell'immagine…</translation>
+    </message>
+    <message>
+      <source>Status: the image could not be checked for visible objects (the log says why); all of them are shown.</source>
+      <translation>Stato: impossibile verificare quali oggetti si vedono nell'immagine (il log spiega perché); vengono mostrati tutti.</translation>
+    </message>
+    <message>
+      <source>Status: {0} of {1} objects can be seen in the image.</source>
+      <translation>Stato: {0} oggetti su {1} si vedono nell'immagine.</translation>
+    </message>
+    <message>
+      <source>Most of the brightest stars are not where the plate solution puts them. Unless this is a starless image, plate solve it again.</source>
+      <translation>La maggior parte delle stelle più luminose non si trova dove la colloca la soluzione astrometrica. A meno che non sia un'immagine senza stelle, esegui di nuovo il plate solving.</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
