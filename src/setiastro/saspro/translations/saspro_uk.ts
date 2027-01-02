@@ -7034,6 +7034,70 @@ Drop directly on an image to apply them headlessly.</source>
       <source>{0} describes how the pixel data is stored, so it can't be changed here.</source>
       <translation>{0} описує, як зберігаються піксельні дані, тож його не можна змінити тут.</translation>
     </message>
+    <message>
+      <source>Whose header the list shows: the first file's, until you pick another here. Run still changes every selected file.</source>
+      <translation>Заголовок якого файлу показує список: першого, доки ви не виберете тут інший. «Запустити» все одно змінює всі вибрані файли.</translation>
+    </message>
+    <message>
+      <source>Header of:</source>
+      <translation>Заголовок файлу:</translation>
+    </message>
+    <message>
+      <source>Search keywords, values and comments…</source>
+      <translation>Пошук ключових слів, значень і коментарів…</translation>
+    </message>
+    <message>
+      <source>Click a row to copy it into the fields below. Double-click it to start typing the new value. Keywords that describe how the pixel data is stored are not listed.</source>
+      <translation>Клацніть рядок, щоб скопіювати його в поля нижче. Двічі клацніть, щоб одразу ввести нове значення. Ключові слова, що описують, як зберігаються піксельні дані, не показано.</translation>
+    </message>
+    <message>
+      <source>Choose FITS files, and the keywords in the first one's header are listed here.</source>
+      <translation>Виберіть файли FITS, і тут з'являться ключові слова із заголовка першого з них.</translation>
+    </message>
+    <message>
+      <source>This file's header could not be read: {0}</source>
+      <translation>Не вдалося прочитати заголовок цього файлу: {0}</translation>
+    </message>
+    <message>
+      <source>This file's header has no keywords that can be changed here. You can still add one below.</source>
+      <translation>У заголовку цього файлу немає ключових слів, які можна змінити тут. Ви все одно можете додати нове нижче.</translation>
+    </message>
+    <message>
+      <source>Value Not Changed</source>
+      <translation>Значення не змінено</translation>
+    </message>
+    <message>
+      <source>The value is still the one copied from the list:
+
+{0} = {1}
+
+Write it to all {2} files? Files with a different value lose theirs, and this cannot be undone.</source>
+      <translation>Значення досі те саме, що скопійоване зі списку:
+
+{0} = {1}
+
+Записати його в усі файли ({2})? Файли з іншим значенням втратять своє, і цього не можна скасувати.</translation>
+    </message>
+    <message>
+      <source>Write to All Files</source>
+      <translation>Записати в усі файли</translation>
+    </message>
+    <message>
+      <source>Value to write in Add/Update mode; put text in quotes to keep a number as text. Delete mode ignores it, except for HISTORY or COMMENT: then only lines with this text go (leave value and comment blank to remove all).</source>
+      <translation>Значення для запису в режимі «Додати/Оновити»; візьміть у лапки, щоб зберегти число як текст. Режим «Видалити» ігнорує його, крім HISTORY або COMMENT: тоді видаляються лише рядки з цим текстом (залиште значення й коментар порожніми, щоб видалити всі).</translation>
+    </message>
+    <message>
+      <source>Type a keyword here first, or click a row in the list above to fill it in.</source>
+      <translation>Спершу введіть тут ключове слово або клацніть рядок у списку вище, щоб заповнити його.</translation>
+    </message>
+    <message>
+      <source>Keyword</source>
+      <translation>Ключове слово</translation>
+    </message>
+    <message>
+      <source>Comment</source>
+      <translation>Коментар</translation>
+    </message>
   </context>
   <context>
     <name>BatchRenamerDialog</name>

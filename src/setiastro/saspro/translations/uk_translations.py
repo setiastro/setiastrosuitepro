@@ -30147,3 +30147,27 @@ _ADDITIONS_2027_01_02_WIMI_VISIBLE = {
 for _ctx, _msgs in _ADDITIONS_2027_01_02_WIMI_VISIBLE.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-02: Batch Modify FITS Headers, the list of header keywords.
+_ADDITIONS_2027_01_02_BATCH_HEADER_LIST = {
+    'BatchFITSHeaderDialog': {
+        "Whose header the list shows: the first file's, until you pick another here. Run still changes every selected file.": 'Заголовок якого файлу показує список: першого, доки ви не виберете тут інший. «Запустити» все одно змінює всі вибрані файли.',
+        'Header of:': 'Заголовок файлу:',
+        'Search keywords, values and comments…': 'Пошук ключових слів, значень і коментарів…',
+        'Click a row to copy it into the fields below. Double-click it to start typing the new value. Keywords that describe how the pixel data is stored are not listed.': 'Клацніть рядок, щоб скопіювати його в поля нижче. Двічі клацніть, щоб одразу ввести нове значення. Ключові слова, що описують, як зберігаються піксельні дані, не показано.',
+        "Choose FITS files, and the keywords in the first one's header are listed here.": "Виберіть файли FITS, і тут з'являться ключові слова із заголовка першого з них.",
+        "This file's header could not be read: {0}": 'Не вдалося прочитати заголовок цього файлу: {0}',
+        "This file's header has no keywords that can be changed here. You can still add one below.": 'У заголовку цього файлу немає ключових слів, які можна змінити тут. Ви все одно можете додати нове нижче.',
+        'Value Not Changed': 'Значення не змінено',
+        'The value is still the one copied from the list:\n\n{0} = {1}\n\nWrite it to all {2} files? Files with a different value lose theirs, and this cannot be undone.': 'Значення досі те саме, що скопійоване зі списку:\n\n{0} = {1}\n\nЗаписати його в усі файли ({2})? Файли з іншим значенням втратять своє, і цього не можна скасувати.',
+        'Write to All Files': 'Записати в усі файли',
+        'Value to write in Add/Update mode; put text in quotes to keep a number as text. Delete mode ignores it, except for HISTORY or COMMENT: then only lines with this text go (leave value and comment blank to remove all).': 'Значення для запису в режимі «Додати/Оновити»; візьміть у лапки, щоб зберегти число як текст. Режим «Видалити» ігнорує його, крім HISTORY або COMMENT: тоді видаляються лише рядки з цим текстом (залиште значення й коментар порожніми, щоб видалити всі).',
+        'Type a keyword here first, or click a row in the list above to fill it in.': 'Спершу введіть тут ключове слово або клацніть рядок у списку вище, щоб заповнити його.',
+        'Keyword': 'Ключове слово',
+        'Comment': 'Коментар',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_BATCH_HEADER_LIST.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -29852,3 +29852,27 @@ _ADDITIONS_2027_01_02_WIMI_VISIBLE = {
 for _ctx, _msgs in _ADDITIONS_2027_01_02_WIMI_VISIBLE.items():
     TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-02: Batch Modify FITS Headers, the list of header keywords.
+_ADDITIONS_2027_01_02_BATCH_HEADER_LIST = {
+    'BatchFITSHeaderDialog': {
+        "Whose header the list shows: the first file's, until you pick another here. Run still changes every selected file.": 'De qual arquivo a lista mostra o cabeçalho: do primeiro, até você escolher outro aqui. Executar continua alterando todos os arquivos selecionados.',
+        'Header of:': 'Cabeçalho de:',
+        'Search keywords, values and comments…': 'Pesquisar palavras-chave, valores e comentários…',
+        'Click a row to copy it into the fields below. Double-click it to start typing the new value. Keywords that describe how the pixel data is stored are not listed.': 'Clique em uma linha para copiá-la para os campos abaixo. Clique duas vezes para já começar a digitar o novo valor. As palavras-chave que descrevem como os dados de pixel são armazenados não são listadas.',
+        "Choose FITS files, and the keywords in the first one's header are listed here.": 'Escolha arquivos FITS, e as palavras-chave do cabeçalho do primeiro serão listadas aqui.',
+        "This file's header could not be read: {0}": 'Não foi possível ler o cabeçalho deste arquivo: {0}',
+        "This file's header has no keywords that can be changed here. You can still add one below.": 'O cabeçalho deste arquivo não tem palavras-chave que possam ser alteradas aqui. Você ainda pode adicionar uma abaixo.',
+        'Value Not Changed': 'Valor não alterado',
+        'The value is still the one copied from the list:\n\n{0} = {1}\n\nWrite it to all {2} files? Files with a different value lose theirs, and this cannot be undone.': 'O valor ainda é o que foi copiado da lista:\n\n{0} = {1}\n\nGravá-lo em todos os {2} arquivos? Arquivos com um valor diferente perdem o deles, e isso não pode ser desfeito.',
+        'Write to All Files': 'Gravar em todos os arquivos',
+        'Value to write in Add/Update mode; put text in quotes to keep a number as text. Delete mode ignores it, except for HISTORY or COMMENT: then only lines with this text go (leave value and comment blank to remove all).': 'Valor a gravar no modo Adicionar/Atualizar; coloque o texto entre aspas para manter um número como texto. O modo Excluir o ignora, exceto para HISTORY ou COMMENT: então só saem as linhas com este texto (deixe valor e comentário em branco para remover todas).',
+        'Type a keyword here first, or click a row in the list above to fill it in.': 'Digite primeiro uma palavra-chave aqui ou clique em uma linha da lista acima para preenchê-la.',
+        'Keyword': 'Palavra-chave',
+        'Comment': 'Comentário',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_BATCH_HEADER_LIST.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

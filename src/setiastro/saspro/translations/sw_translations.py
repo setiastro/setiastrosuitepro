@@ -29922,3 +29922,27 @@ _ADDITIONS_2027_01_02_WIMI_VISIBLE = {
 for _ctx, _msgs in _ADDITIONS_2027_01_02_WIMI_VISIBLE.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-02: Batch Modify FITS Headers, the list of header keywords.
+_ADDITIONS_2027_01_02_BATCH_HEADER_LIST = {
+    'BatchFITSHeaderDialog': {
+        "Whose header the list shows: the first file's, until you pick another here. Run still changes every selected file.": 'Orodha inaonyesha kichwa cha faili gani: cha faili la kwanza, hadi uchague lingine hapa. Endesha bado hubadilisha kila faili lililochaguliwa.',
+        'Header of:': 'Kichwa cha:',
+        'Search keywords, values and comments…': 'Tafuta maneno makuu, thamani na maoni…',
+        'Click a row to copy it into the fields below. Double-click it to start typing the new value. Keywords that describe how the pixel data is stored are not listed.': 'Bofya safu kuinakili kwenye sehemu zilizo hapa chini. Bofya mara mbili ili kuanza kuandika thamani mpya mara moja. Maneno makuu yanayoeleza jinsi data ya pixel inavyohifadhiwa hayaorodheshwi.',
+        "Choose FITS files, and the keywords in the first one's header are listed here.": 'Chagua faili za FITS, na maneno makuu ya kichwa cha faili la kwanza yataorodheshwa hapa.',
+        "This file's header could not be read: {0}": 'Kichwa cha faili hili hakikuweza kusomwa: {0}',
+        "This file's header has no keywords that can be changed here. You can still add one below.": 'Kichwa cha faili hili hakina maneno makuu yanayoweza kubadilishwa hapa. Bado unaweza kuongeza moja hapa chini.',
+        'Value Not Changed': 'Thamani Haijabadilishwa',
+        'The value is still the one copied from the list:\n\n{0} = {1}\n\nWrite it to all {2} files? Files with a different value lose theirs, and this cannot be undone.': 'Thamani bado ni ile iliyonakiliwa kutoka kwenye orodha:\n\n{0} = {1}\n\nIandikwe kwenye faili zote {2}? Faili zenye thamani tofauti zitapoteza yake, na hili haliwezi kutenduliwa.',
+        'Write to All Files': 'Andika kwenye Faili Zote',
+        'Value to write in Add/Update mode; put text in quotes to keep a number as text. Delete mode ignores it, except for HISTORY or COMMENT: then only lines with this text go (leave value and comment blank to remove all).': 'Thamani ya kuandika katika hali ya Ongeza/Sasisha; weka maandishi katika alama za nukuu ili kuhifadhi namba kama maandishi. Hali ya Futa huipuuza, isipokuwa kwa HISTORY au COMMENT: basi mistari yenye maandishi haya pekee huondolewa (acha thamani na maoni tupu kuondoa yote).',
+        'Type a keyword here first, or click a row in the list above to fill it in.': 'Andika neno hapa kwanza, au bofya safu katika orodha iliyo hapo juu ili kulijaza.',
+        'Keyword': 'Neno kuu',
+        'Comment': 'Maoni',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_BATCH_HEADER_LIST.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

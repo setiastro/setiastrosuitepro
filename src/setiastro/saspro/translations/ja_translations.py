@@ -29788,3 +29788,27 @@ _ADDITIONS_2027_01_02_WIMI_VISIBLE = {
 for _ctx, _msgs in _ADDITIONS_2027_01_02_WIMI_VISIBLE.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-02: Batch Modify FITS Headers, the list of header keywords.
+_ADDITIONS_2027_01_02_BATCH_HEADER_LIST = {
+    'BatchFITSHeaderDialog': {
+        "Whose header the list shows: the first file's, until you pick another here. Run still changes every selected file.": 'リストにどのファイルのヘッダーを表示するか。ここで別のファイルを選ぶまでは最初のファイルです。「実行」は常に選択したすべてのファイルを変更します。',
+        'Header of:': 'ヘッダーの表示元:',
+        'Search keywords, values and comments…': 'キーワード、値、コメントを検索…',
+        'Click a row to copy it into the fields below. Double-click it to start typing the new value. Keywords that describe how the pixel data is stored are not listed.': '行をクリックすると下のフィールドにコピーされます。ダブルクリックするとすぐに新しい値を入力できます。ピクセルデータの格納方法を示すキーワードは表示されません。',
+        "Choose FITS files, and the keywords in the first one's header are listed here.": 'FITS ファイルを選択すると、最初のファイルのヘッダーのキーワードがここに表示されます。',
+        "This file's header could not be read: {0}": 'このファイルのヘッダーを読み込めませんでした: {0}',
+        "This file's header has no keywords that can be changed here. You can still add one below.": 'このファイルのヘッダーには、ここで変更できるキーワードがありません。下で追加することはできます。',
+        'Value Not Changed': '値が変更されていません',
+        'The value is still the one copied from the list:\n\n{0} = {1}\n\nWrite it to all {2} files? Files with a different value lose theirs, and this cannot be undone.': '値はリストからコピーしたときのままです:\n\n{0} = {1}\n\n{2} 個のファイルすべてに書き込みますか? 異なる値を持つファイルは元の値を失い、この操作は元に戻せません。',
+        'Write to All Files': 'すべてのファイルに書き込む',
+        'Value to write in Add/Update mode; put text in quotes to keep a number as text. Delete mode ignores it, except for HISTORY or COMMENT: then only lines with this text go (leave value and comment blank to remove all).': '追加/更新モードで書き込む値。数値をテキストとして保持するには引用符で囲みます。削除モードでは無視されますが、HISTORY と COMMENT の場合は、このテキストを含む行だけが削除されます (すべて削除するには値とコメントを空欄にします)。',
+        'Type a keyword here first, or click a row in the list above to fill it in.': '先にここにキーワードを入力するか、上のリストの行をクリックして入力してください。',
+        'Keyword': 'キーワード',
+        'Comment': 'コメント',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_BATCH_HEADER_LIST.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

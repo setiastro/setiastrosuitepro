@@ -6648,6 +6648,70 @@ Drop directly on an image to apply them headlessly.</source>
       <source>{0} describes how the pixel data is stored, so it can't be changed here.</source>
       <translation>{0} はピクセルデータの格納方法を示すため、ここでは変更できません。</translation>
     </message>
+    <message>
+      <source>Whose header the list shows: the first file's, until you pick another here. Run still changes every selected file.</source>
+      <translation>リストにどのファイルのヘッダーを表示するか。ここで別のファイルを選ぶまでは最初のファイルです。「実行」は常に選択したすべてのファイルを変更します。</translation>
+    </message>
+    <message>
+      <source>Header of:</source>
+      <translation>ヘッダーの表示元:</translation>
+    </message>
+    <message>
+      <source>Search keywords, values and comments…</source>
+      <translation>キーワード、値、コメントを検索…</translation>
+    </message>
+    <message>
+      <source>Click a row to copy it into the fields below. Double-click it to start typing the new value. Keywords that describe how the pixel data is stored are not listed.</source>
+      <translation>行をクリックすると下のフィールドにコピーされます。ダブルクリックするとすぐに新しい値を入力できます。ピクセルデータの格納方法を示すキーワードは表示されません。</translation>
+    </message>
+    <message>
+      <source>Choose FITS files, and the keywords in the first one's header are listed here.</source>
+      <translation>FITS ファイルを選択すると、最初のファイルのヘッダーのキーワードがここに表示されます。</translation>
+    </message>
+    <message>
+      <source>This file's header could not be read: {0}</source>
+      <translation>このファイルのヘッダーを読み込めませんでした: {0}</translation>
+    </message>
+    <message>
+      <source>This file's header has no keywords that can be changed here. You can still add one below.</source>
+      <translation>このファイルのヘッダーには、ここで変更できるキーワードがありません。下で追加することはできます。</translation>
+    </message>
+    <message>
+      <source>Value Not Changed</source>
+      <translation>値が変更されていません</translation>
+    </message>
+    <message>
+      <source>The value is still the one copied from the list:
+
+{0} = {1}
+
+Write it to all {2} files? Files with a different value lose theirs, and this cannot be undone.</source>
+      <translation>値はリストからコピーしたときのままです:
+
+{0} = {1}
+
+{2} 個のファイルすべてに書き込みますか? 異なる値を持つファイルは元の値を失い、この操作は元に戻せません。</translation>
+    </message>
+    <message>
+      <source>Write to All Files</source>
+      <translation>すべてのファイルに書き込む</translation>
+    </message>
+    <message>
+      <source>Value to write in Add/Update mode; put text in quotes to keep a number as text. Delete mode ignores it, except for HISTORY or COMMENT: then only lines with this text go (leave value and comment blank to remove all).</source>
+      <translation>追加/更新モードで書き込む値。数値をテキストとして保持するには引用符で囲みます。削除モードでは無視されますが、HISTORY と COMMENT の場合は、このテキストを含む行だけが削除されます (すべて削除するには値とコメントを空欄にします)。</translation>
+    </message>
+    <message>
+      <source>Type a keyword here first, or click a row in the list above to fill it in.</source>
+      <translation>先にここにキーワードを入力するか、上のリストの行をクリックして入力してください。</translation>
+    </message>
+    <message>
+      <source>Keyword</source>
+      <translation>キーワード</translation>
+    </message>
+    <message>
+      <source>Comment</source>
+      <translation>コメント</translation>
+    </message>
   </context>
   <context>
     <name>BatchRenamerDialog</name>

@@ -30108,3 +30108,27 @@ _ADDITIONS_2027_01_02_WIMI_VISIBLE = {
 for _ctx, _msgs in _ADDITIONS_2027_01_02_WIMI_VISIBLE.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-02: Batch Modify FITS Headers, the list of header keywords.
+_ADDITIONS_2027_01_02_BATCH_HEADER_LIST = {
+    'BatchFITSHeaderDialog': {
+        "Whose header the list shows: the first file's, until you pick another here. Run still changes every selected file.": 'ترويسة أي ملف تعرضها القائمة: ترويسة الملف الأول، إلى أن تختار ملفًا آخر هنا. يظل «تشغيل» يغيّر كل الملفات المحددة.',
+        'Header of:': 'ترويسة الملف:',
+        'Search keywords, values and comments…': 'ابحث في الكلمات المفتاحية والقيم والتعليقات…',
+        'Click a row to copy it into the fields below. Double-click it to start typing the new value. Keywords that describe how the pixel data is stored are not listed.': 'انقر صفًا لنسخه إلى الحقول أدناه. انقره نقرًا مزدوجًا لبدء كتابة القيمة الجديدة فورًا. الكلمات المفتاحية التي تصف طريقة تخزين بيانات البكسلات غير مدرجة.',
+        "Choose FITS files, and the keywords in the first one's header are listed here.": 'اختر ملفات FITS، وستُدرج هنا الكلمات المفتاحية من ترويسة الملف الأول.',
+        "This file's header could not be read: {0}": 'تعذّرت قراءة ترويسة هذا الملف: {0}',
+        "This file's header has no keywords that can be changed here. You can still add one below.": 'لا تحتوي ترويسة هذا الملف على كلمات مفتاحية يمكن تغييرها هنا. لا يزال بإمكانك إضافة واحدة أدناه.',
+        'Value Not Changed': 'لم تتغير القيمة',
+        'The value is still the one copied from the list:\n\n{0} = {1}\n\nWrite it to all {2} files? Files with a different value lose theirs, and this cannot be undone.': 'لا تزال القيمة هي المنسوخة من القائمة:\n\n{0} = {1}\n\nهل تريد كتابتها في كل الملفات وعددها {2}؟ ستفقد الملفات ذات القيمة المختلفة قيمتها، ولا يمكن التراجع عن ذلك.',
+        'Write to All Files': 'الكتابة في كل الملفات',
+        'Value to write in Add/Update mode; put text in quotes to keep a number as text. Delete mode ignores it, except for HISTORY or COMMENT: then only lines with this text go (leave value and comment blank to remove all).': 'القيمة المراد كتابتها في وضع «إضافة/تحديث»؛ ضع النص بين علامتي اقتباس للإبقاء على رقم كنص. يتجاهلها وضع «حذف»، إلا مع HISTORY أو COMMENT: حينها تُزال فقط الأسطر التي تحتوي على هذا النص (اترك القيمة والتعليق فارغين لإزالة الكل).',
+        'Type a keyword here first, or click a row in the list above to fill it in.': 'اكتب كلمة مفتاحية هنا أولًا، أو انقر صفًا في القائمة أعلاه لملئها.',
+        'Keyword': 'كلمة مفتاحية',
+        'Comment': 'تعليق',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_BATCH_HEADER_LIST.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

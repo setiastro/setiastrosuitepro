@@ -6652,6 +6652,70 @@ Drop directly on an image to apply them headlessly.</source>
       <source>{0} describes how the pixel data is stored, so it can't be changed here.</source>
       <translation>{0} बताता है कि पिक्सेल डेटा कैसे संग्रहीत है, इसलिए इसे यहाँ नहीं बदला जा सकता।</translation>
     </message>
+    <message>
+      <source>Whose header the list shows: the first file's, until you pick another here. Run still changes every selected file.</source>
+      <translation>सूची किस फ़ाइल का हेडर दिखाती है: पहली फ़ाइल का, जब तक आप यहाँ कोई दूसरी न चुनें। "चलाएँ" फिर भी सभी चयनित फ़ाइलें बदलता है।</translation>
+    </message>
+    <message>
+      <source>Header of:</source>
+      <translation>इसका हेडर:</translation>
+    </message>
+    <message>
+      <source>Search keywords, values and comments…</source>
+      <translation>कीवर्ड, मान और टिप्पणियाँ खोजें…</translation>
+    </message>
+    <message>
+      <source>Click a row to copy it into the fields below. Double-click it to start typing the new value. Keywords that describe how the pixel data is stored are not listed.</source>
+      <translation>किसी पंक्ति को नीचे के फ़ील्ड में कॉपी करने के लिए उस पर क्लिक करें। नया मान तुरंत लिखने के लिए डबल-क्लिक करें। पिक्सेल डेटा कैसे संग्रहीत है, यह बताने वाले कीवर्ड सूची में नहीं दिखते।</translation>
+    </message>
+    <message>
+      <source>Choose FITS files, and the keywords in the first one's header are listed here.</source>
+      <translation>FITS फ़ाइलें चुनें, और पहली फ़ाइल के हेडर के कीवर्ड यहाँ सूची में दिखेंगे।</translation>
+    </message>
+    <message>
+      <source>This file's header could not be read: {0}</source>
+      <translation>इस फ़ाइल का हेडर पढ़ा नहीं जा सका: {0}</translation>
+    </message>
+    <message>
+      <source>This file's header has no keywords that can be changed here. You can still add one below.</source>
+      <translation>इस फ़ाइल के हेडर में ऐसा कोई कीवर्ड नहीं है जिसे यहाँ बदला जा सके। आप फिर भी नीचे एक जोड़ सकते हैं।</translation>
+    </message>
+    <message>
+      <source>Value Not Changed</source>
+      <translation>मान नहीं बदला गया</translation>
+    </message>
+    <message>
+      <source>The value is still the one copied from the list:
+
+{0} = {1}
+
+Write it to all {2} files? Files with a different value lose theirs, and this cannot be undone.</source>
+      <translation>मान अब भी वही है जो सूची से कॉपी हुआ था:
+
+{0} = {1}
+
+इसे सभी {2} फ़ाइलों में लिखें? अलग मान वाली फ़ाइलें अपना मान खो देंगी, और इसे पूर्ववत नहीं किया जा सकता।</translation>
+    </message>
+    <message>
+      <source>Write to All Files</source>
+      <translation>सभी फ़ाइलों में लिखें</translation>
+    </message>
+    <message>
+      <source>Value to write in Add/Update mode; put text in quotes to keep a number as text. Delete mode ignores it, except for HISTORY or COMMENT: then only lines with this text go (leave value and comment blank to remove all).</source>
+      <translation>जोड़ें/अपडेट करें मोड में लिखने वाला मान; किसी संख्या को टेक्स्ट रखने के लिए उसे उद्धरण चिह्नों में लिखें। हटाएं मोड इसे अनदेखा करता है, HISTORY या COMMENT को छोड़कर: तब केवल इस टेक्स्ट वाली पंक्तियाँ हटती हैं (सभी हटाने के लिए मान और टिप्पणी खाली छोड़ें)।</translation>
+    </message>
+    <message>
+      <source>Type a keyword here first, or click a row in the list above to fill it in.</source>
+      <translation>पहले यहाँ एक कीवर्ड लिखें, या उसे भरने के लिए ऊपर की सूची में किसी पंक्ति पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Keyword</source>
+      <translation>कीवर्ड</translation>
+    </message>
+    <message>
+      <source>Comment</source>
+      <translation>टिप्पणी</translation>
+    </message>
   </context>
   <context>
     <name>BatchRenamerDialog</name>

@@ -6650,6 +6650,70 @@ Drop directly on an image to apply them headlessly.</source>
       <source>{0} describes how the pixel data is stored, so it can't be changed here.</source>
       <translation>{0} описывает способ хранения пиксельных данных, поэтому здесь его изменить нельзя.</translation>
     </message>
+    <message>
+      <source>Whose header the list shows: the first file's, until you pick another here. Run still changes every selected file.</source>
+      <translation>Заголовок какого файла показывает список: первого, пока вы не выберете здесь другой. «Запуск» по-прежнему изменяет все выбранные файлы.</translation>
+    </message>
+    <message>
+      <source>Header of:</source>
+      <translation>Заголовок файла:</translation>
+    </message>
+    <message>
+      <source>Search keywords, values and comments…</source>
+      <translation>Поиск ключей, значений и комментариев…</translation>
+    </message>
+    <message>
+      <source>Click a row to copy it into the fields below. Double-click it to start typing the new value. Keywords that describe how the pixel data is stored are not listed.</source>
+      <translation>Щелкните по строке, чтобы скопировать ее в поля ниже. Дважды щелкните, чтобы сразу ввести новое значение. Ключи, описывающие способ хранения пиксельных данных, не показаны.</translation>
+    </message>
+    <message>
+      <source>Choose FITS files, and the keywords in the first one's header are listed here.</source>
+      <translation>Выберите FITS файлы, и здесь появятся ключи из заголовка первого из них.</translation>
+    </message>
+    <message>
+      <source>This file's header could not be read: {0}</source>
+      <translation>Не удалось прочитать заголовок этого файла: {0}</translation>
+    </message>
+    <message>
+      <source>This file's header has no keywords that can be changed here. You can still add one below.</source>
+      <translation>В заголовке этого файла нет ключей, которые можно изменить здесь. Вы все равно можете добавить новый ниже.</translation>
+    </message>
+    <message>
+      <source>Value Not Changed</source>
+      <translation>Значение не изменено</translation>
+    </message>
+    <message>
+      <source>The value is still the one copied from the list:
+
+{0} = {1}
+
+Write it to all {2} files? Files with a different value lose theirs, and this cannot be undone.</source>
+      <translation>Значение все еще то, что скопировано из списка:
+
+{0} = {1}
+
+Записать его во все файлы ({2})? Файлы с другим значением потеряют свое, и отменить это нельзя.</translation>
+    </message>
+    <message>
+      <source>Write to All Files</source>
+      <translation>Записать во все файлы</translation>
+    </message>
+    <message>
+      <source>Value to write in Add/Update mode; put text in quotes to keep a number as text. Delete mode ignores it, except for HISTORY or COMMENT: then only lines with this text go (leave value and comment blank to remove all).</source>
+      <translation>Значение для записи в режиме «Добавить/Обновить»; заключите текст в кавычки, чтобы сохранить число как текст. Режим «Удалить» его игнорирует, кроме HISTORY или COMMENT: тогда удаляются только строки с этим текстом (оставьте значение и комментарий пустыми, чтобы удалить все).</translation>
+    </message>
+    <message>
+      <source>Type a keyword here first, or click a row in the list above to fill it in.</source>
+      <translation>Сначала введите здесь ключевое слово или щелкните по строке в списке выше, чтобы заполнить его.</translation>
+    </message>
+    <message>
+      <source>Keyword</source>
+      <translation>Ключ</translation>
+    </message>
+    <message>
+      <source>Comment</source>
+      <translation>Комментарий</translation>
+    </message>
   </context>
   <context>
     <name>BatchRenamerDialog</name>

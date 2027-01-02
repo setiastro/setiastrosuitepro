@@ -1147,6 +1147,10 @@ class BatchFITSHeaderDialog(QDialog):
         self.close_btn = QPushButton(self.tr("Close"))
         row4.addStretch(); row4.addWidget(self.run_btn); row4.addWidget(self.reset_btn); row4.addWidget(self.close_btn)
 
+        # Enter in a field presses no button: Qt would pick Reset, and Run can't be undone
+        for btn in (self.pick_btn, self.run_btn, self.reset_btn, self.close_btn):
+            btn.setAutoDefault(False)
+
         v.addLayout(row1)
         v.addLayout(row_hdr)
         v.addWidget(self.tree, 1)
@@ -1286,11 +1290,9 @@ class BatchFITSHeaderDialog(QDialog):
         text = it.text(1)
         if isinstance(val, str) and key not in ("HISTORY", "COMMENT"):
             text = self.value_as_typed(val)
-        self.key_edit.setText(key)
-        self.val_edit.setText(text)
-        self.val_edit.setCursorPosition(0)
-        self.com_edit.setText(it.text(2))
-        self.com_edit.setCursorPosition(0)
+        for edit, text_ in ((self.key_edit, key), (self.val_edit, text), (self.com_edit, it.text(2))):
+            edit.setText(text_)
+            edit.setCursorPosition(0)
         self._picked = (key, text)
 
     def _edit_row_value(self, it, *_):

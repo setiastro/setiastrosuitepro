@@ -6898,6 +6898,70 @@ Drop directly on an image to apply them headlessly.</source>
       <source>{0} describes how the pixel data is stored, so it can't be changed here.</source>
       <translation>{0} تصف طريقة تخزين بيانات البكسلات، لذا لا يمكن تغييرها هنا.</translation>
     </message>
+    <message>
+      <source>Whose header the list shows: the first file's, until you pick another here. Run still changes every selected file.</source>
+      <translation>ترويسة أي ملف تعرضها القائمة: ترويسة الملف الأول، إلى أن تختار ملفًا آخر هنا. يظل «تشغيل» يغيّر كل الملفات المحددة.</translation>
+    </message>
+    <message>
+      <source>Header of:</source>
+      <translation>ترويسة الملف:</translation>
+    </message>
+    <message>
+      <source>Search keywords, values and comments…</source>
+      <translation>ابحث في الكلمات المفتاحية والقيم والتعليقات…</translation>
+    </message>
+    <message>
+      <source>Click a row to copy it into the fields below. Double-click it to start typing the new value. Keywords that describe how the pixel data is stored are not listed.</source>
+      <translation>انقر صفًا لنسخه إلى الحقول أدناه. انقره نقرًا مزدوجًا لبدء كتابة القيمة الجديدة فورًا. الكلمات المفتاحية التي تصف طريقة تخزين بيانات البكسلات غير مدرجة.</translation>
+    </message>
+    <message>
+      <source>Choose FITS files, and the keywords in the first one's header are listed here.</source>
+      <translation>اختر ملفات FITS، وستُدرج هنا الكلمات المفتاحية من ترويسة الملف الأول.</translation>
+    </message>
+    <message>
+      <source>This file's header could not be read: {0}</source>
+      <translation>تعذّرت قراءة ترويسة هذا الملف: {0}</translation>
+    </message>
+    <message>
+      <source>This file's header has no keywords that can be changed here. You can still add one below.</source>
+      <translation>لا تحتوي ترويسة هذا الملف على كلمات مفتاحية يمكن تغييرها هنا. لا يزال بإمكانك إضافة واحدة أدناه.</translation>
+    </message>
+    <message>
+      <source>Value Not Changed</source>
+      <translation>لم تتغير القيمة</translation>
+    </message>
+    <message>
+      <source>The value is still the one copied from the list:
+
+{0} = {1}
+
+Write it to all {2} files? Files with a different value lose theirs, and this cannot be undone.</source>
+      <translation>لا تزال القيمة هي المنسوخة من القائمة:
+
+{0} = {1}
+
+هل تريد كتابتها في كل الملفات وعددها {2}؟ ستفقد الملفات ذات القيمة المختلفة قيمتها، ولا يمكن التراجع عن ذلك.</translation>
+    </message>
+    <message>
+      <source>Write to All Files</source>
+      <translation>الكتابة في كل الملفات</translation>
+    </message>
+    <message>
+      <source>Value to write in Add/Update mode; put text in quotes to keep a number as text. Delete mode ignores it, except for HISTORY or COMMENT: then only lines with this text go (leave value and comment blank to remove all).</source>
+      <translation>القيمة المراد كتابتها في وضع «إضافة/تحديث»؛ ضع النص بين علامتي اقتباس للإبقاء على رقم كنص. يتجاهلها وضع «حذف»، إلا مع HISTORY أو COMMENT: حينها تُزال فقط الأسطر التي تحتوي على هذا النص (اترك القيمة والتعليق فارغين لإزالة الكل).</translation>
+    </message>
+    <message>
+      <source>Type a keyword here first, or click a row in the list above to fill it in.</source>
+      <translation>اكتب كلمة مفتاحية هنا أولًا، أو انقر صفًا في القائمة أعلاه لملئها.</translation>
+    </message>
+    <message>
+      <source>Keyword</source>
+      <translation>كلمة مفتاحية</translation>
+    </message>
+    <message>
+      <source>Comment</source>
+      <translation>تعليق</translation>
+    </message>
   </context>
   <context>
     <name>BatchRenamerDialog</name>

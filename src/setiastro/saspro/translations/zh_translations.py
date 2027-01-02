@@ -29859,3 +29859,27 @@ _ADDITIONS_2027_01_02_WIMI_VISIBLE = {
 for _ctx, _msgs in _ADDITIONS_2027_01_02_WIMI_VISIBLE.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-02: Batch Modify FITS Headers, the list of header keywords.
+_ADDITIONS_2027_01_02_BATCH_HEADER_LIST = {
+    'BatchFITSHeaderDialog': {
+        "Whose header the list shows: the first file's, until you pick another here. Run still changes every selected file.": '列表显示哪个文件的文件头：默认是第一个文件，可在此选择其他文件。“运行”仍会更改所有选定的文件。',
+        'Header of:': '文件头：',
+        'Search keywords, values and comments…': '搜索关键字、值和注释…',
+        'Click a row to copy it into the fields below. Double-click it to start typing the new value. Keywords that describe how the pixel data is stored are not listed.': '单击某行可将其复制到下方字段中。双击可立即输入新值。描述像素数据存储方式的关键字不会列出。',
+        "Choose FITS files, and the keywords in the first one's header are listed here.": '选择 FITS 文件后，第一个文件的文件头关键字会列在这里。',
+        "This file's header could not be read: {0}": '无法读取此文件的文件头：{0}',
+        "This file's header has no keywords that can be changed here. You can still add one below.": '此文件的文件头中没有可在此更改的关键字。您仍可在下方添加。',
+        'Value Not Changed': '值未更改',
+        'The value is still the one copied from the list:\n\n{0} = {1}\n\nWrite it to all {2} files? Files with a different value lose theirs, and this cannot be undone.': '该值仍是从列表中复制的值：\n\n{0} = {1}\n\n要将其写入全部 {2} 个文件吗？值不同的文件将失去原有的值，且此操作无法撤消。',
+        'Write to All Files': '写入所有文件',
+        'Value to write in Add/Update mode; put text in quotes to keep a number as text. Delete mode ignores it, except for HISTORY or COMMENT: then only lines with this text go (leave value and comment blank to remove all).': '在“添加/更新”模式下写入的值；将数字放在引号中可将其存为文本。“删除”模式会忽略它，HISTORY 或 COMMENT 除外：此时仅删除包含此文本的行（值和注释留空则删除全部）。',
+        'Type a keyword here first, or click a row in the list above to fill it in.': '请先在此输入关键字，或单击上方列表中的某一行进行填充。',
+        'Keyword': '关键字',
+        'Comment': '注释',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_BATCH_HEADER_LIST.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

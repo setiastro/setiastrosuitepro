@@ -29837,3 +29837,27 @@ _ADDITIONS_2027_01_02_WIMI_VISIBLE = {
 for _ctx, _msgs in _ADDITIONS_2027_01_02_WIMI_VISIBLE.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-02: Batch Modify FITS Headers, the list of header keywords.
+_ADDITIONS_2027_01_02_BATCH_HEADER_LIST = {
+    'BatchFITSHeaderDialog': {
+        "Whose header the list shows: the first file's, until you pick another here. Run still changes every selected file.": 'Wessen Header die Liste zeigt: den der ersten Datei, bis Sie hier eine andere wählen. „Ausführen“ ändert weiterhin alle ausgewählten Dateien.',
+        'Header of:': 'Header von:',
+        'Search keywords, values and comments…': 'Schlüsselwörter, Werte und Kommentare suchen…',
+        'Click a row to copy it into the fields below. Double-click it to start typing the new value. Keywords that describe how the pixel data is stored are not listed.': 'Klicken Sie auf eine Zeile, um sie in die Felder unten zu kopieren. Ein Doppelklick lässt Sie sofort den neuen Wert eingeben. Schlüsselwörter, die beschreiben, wie die Pixeldaten gespeichert sind, werden nicht aufgeführt.',
+        "Choose FITS files, and the keywords in the first one's header are listed here.": 'Wählen Sie FITS-Dateien aus, dann werden hier die Schlüsselwörter aus dem Header der ersten aufgelistet.',
+        "This file's header could not be read: {0}": 'Der Header dieser Datei konnte nicht gelesen werden: {0}',
+        "This file's header has no keywords that can be changed here. You can still add one below.": 'Der Header dieser Datei enthält keine Schlüsselwörter, die hier geändert werden können. Sie können unten trotzdem eines hinzufügen.',
+        'Value Not Changed': 'Wert nicht geändert',
+        'The value is still the one copied from the list:\n\n{0} = {1}\n\nWrite it to all {2} files? Files with a different value lose theirs, and this cannot be undone.': 'Der Wert ist noch der aus der Liste kopierte:\n\n{0} = {1}\n\nIn alle {2} Dateien schreiben? Dateien mit einem anderen Wert verlieren ihren, und dies kann nicht rückgängig gemacht werden.',
+        'Write to All Files': 'In alle Dateien schreiben',
+        'Value to write in Add/Update mode; put text in quotes to keep a number as text. Delete mode ignores it, except for HISTORY or COMMENT: then only lines with this text go (leave value and comment blank to remove all).': 'Im Modus „Hinzufügen/Aktualisieren“ zu schreibender Wert; setzen Sie Text in Anführungszeichen, um eine Zahl als Text zu behalten. Der Modus „Löschen“ ignoriert ihn, außer bei HISTORY oder COMMENT: Dann werden nur Zeilen mit diesem Text entfernt (Wert und Kommentar leer lassen, um alle zu entfernen).',
+        'Type a keyword here first, or click a row in the list above to fill it in.': 'Geben Sie hier zuerst ein Schlüsselwort ein oder klicken Sie auf eine Zeile in der Liste oben, um es auszufüllen.',
+        'Keyword': 'Schlüsselwort',
+        'Comment': 'Kommentar',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_BATCH_HEADER_LIST.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

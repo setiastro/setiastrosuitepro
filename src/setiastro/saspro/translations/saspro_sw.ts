@@ -6652,6 +6652,70 @@ Idondoshe moja kwa moja kwenye picha kuitumia bila dirisha.</translation>
       <source>{0} describes how the pixel data is stored, so it can't be changed here.</source>
       <translation>{0} inaeleza jinsi data ya pixel inavyohifadhiwa, kwa hivyo haiwezi kubadilishwa hapa.</translation>
     </message>
+    <message>
+      <source>Whose header the list shows: the first file's, until you pick another here. Run still changes every selected file.</source>
+      <translation>Orodha inaonyesha kichwa cha faili gani: cha faili la kwanza, hadi uchague lingine hapa. Endesha bado hubadilisha kila faili lililochaguliwa.</translation>
+    </message>
+    <message>
+      <source>Header of:</source>
+      <translation>Kichwa cha:</translation>
+    </message>
+    <message>
+      <source>Search keywords, values and comments…</source>
+      <translation>Tafuta maneno makuu, thamani na maoni…</translation>
+    </message>
+    <message>
+      <source>Click a row to copy it into the fields below. Double-click it to start typing the new value. Keywords that describe how the pixel data is stored are not listed.</source>
+      <translation>Bofya safu kuinakili kwenye sehemu zilizo hapa chini. Bofya mara mbili ili kuanza kuandika thamani mpya mara moja. Maneno makuu yanayoeleza jinsi data ya pixel inavyohifadhiwa hayaorodheshwi.</translation>
+    </message>
+    <message>
+      <source>Choose FITS files, and the keywords in the first one's header are listed here.</source>
+      <translation>Chagua faili za FITS, na maneno makuu ya kichwa cha faili la kwanza yataorodheshwa hapa.</translation>
+    </message>
+    <message>
+      <source>This file's header could not be read: {0}</source>
+      <translation>Kichwa cha faili hili hakikuweza kusomwa: {0}</translation>
+    </message>
+    <message>
+      <source>This file's header has no keywords that can be changed here. You can still add one below.</source>
+      <translation>Kichwa cha faili hili hakina maneno makuu yanayoweza kubadilishwa hapa. Bado unaweza kuongeza moja hapa chini.</translation>
+    </message>
+    <message>
+      <source>Value Not Changed</source>
+      <translation>Thamani Haijabadilishwa</translation>
+    </message>
+    <message>
+      <source>The value is still the one copied from the list:
+
+{0} = {1}
+
+Write it to all {2} files? Files with a different value lose theirs, and this cannot be undone.</source>
+      <translation>Thamani bado ni ile iliyonakiliwa kutoka kwenye orodha:
+
+{0} = {1}
+
+Iandikwe kwenye faili zote {2}? Faili zenye thamani tofauti zitapoteza yake, na hili haliwezi kutenduliwa.</translation>
+    </message>
+    <message>
+      <source>Write to All Files</source>
+      <translation>Andika kwenye Faili Zote</translation>
+    </message>
+    <message>
+      <source>Value to write in Add/Update mode; put text in quotes to keep a number as text. Delete mode ignores it, except for HISTORY or COMMENT: then only lines with this text go (leave value and comment blank to remove all).</source>
+      <translation>Thamani ya kuandika katika hali ya Ongeza/Sasisha; weka maandishi katika alama za nukuu ili kuhifadhi namba kama maandishi. Hali ya Futa huipuuza, isipokuwa kwa HISTORY au COMMENT: basi mistari yenye maandishi haya pekee huondolewa (acha thamani na maoni tupu kuondoa yote).</translation>
+    </message>
+    <message>
+      <source>Type a keyword here first, or click a row in the list above to fill it in.</source>
+      <translation>Andika neno hapa kwanza, au bofya safu katika orodha iliyo hapo juu ili kulijaza.</translation>
+    </message>
+    <message>
+      <source>Keyword</source>
+      <translation>Neno kuu</translation>
+    </message>
+    <message>
+      <source>Comment</source>
+      <translation>Maoni</translation>
+    </message>
   </context>
   <context>
     <name>BatchRenamerDialog</name>

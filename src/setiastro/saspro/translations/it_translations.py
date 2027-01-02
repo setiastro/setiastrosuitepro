@@ -30694,3 +30694,27 @@ _ADDITIONS_2027_01_02_WIMI_VISIBLE = {
 for _ctx, _msgs in _ADDITIONS_2027_01_02_WIMI_VISIBLE.items():
     TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-02: Batch Modify FITS Headers, the list of header keywords.
+_ADDITIONS_2027_01_02_BATCH_HEADER_LIST = {
+    'BatchFITSHeaderDialog': {
+        "Whose header the list shows: the first file's, until you pick another here. Run still changes every selected file.": "Di quale file l'elenco mostra l'header: del primo, finché non ne scegli un altro qui. Esegui modifica comunque tutti i file selezionati.",
+        'Header of:': 'Header di:',
+        'Search keywords, values and comments…': 'Cerca parole chiave, valori e commenti…',
+        'Click a row to copy it into the fields below. Double-click it to start typing the new value. Keywords that describe how the pixel data is stored are not listed.': 'Clicca una riga per copiarla nei campi qui sotto. Fai doppio clic per iniziare subito a scrivere il nuovo valore. Le parole chiave che descrivono come sono memorizzati i dati dei pixel non sono elencate.',
+        "Choose FITS files, and the keywords in the first one's header are listed here.": "Scegli dei file FITS: le parole chiave dell'header del primo vengono elencate qui.",
+        "This file's header could not be read: {0}": "Impossibile leggere l'header di questo file: {0}",
+        "This file's header has no keywords that can be changed here. You can still add one below.": "L'header di questo file non ha parole chiave modificabili qui. Puoi comunque aggiungerne una qui sotto.",
+        'Value Not Changed': 'Valore non modificato',
+        'The value is still the one copied from the list:\n\n{0} = {1}\n\nWrite it to all {2} files? Files with a different value lose theirs, and this cannot be undone.': "Il valore è ancora quello copiato dall'elenco:\n\n{0} = {1}\n\nScriverlo in tutti i {2} file? I file con un valore diverso perdono il loro, e l'operazione non può essere annullata.",
+        'Write to All Files': 'Scrivi in tutti i file',
+        'Value to write in Add/Update mode; put text in quotes to keep a number as text. Delete mode ignores it, except for HISTORY or COMMENT: then only lines with this text go (leave value and comment blank to remove all).': 'Valore da scrivere in modalità Aggiungi/Aggiorna; metti il testo tra virgolette per mantenere un numero come testo. La modalità Elimina lo ignora, tranne per HISTORY o COMMENT: allora vengono rimosse solo le righe con questo testo (lascia vuoti valore e commento per rimuoverle tutte).',
+        'Type a keyword here first, or click a row in the list above to fill it in.': "Inserisci prima qui una parola chiave, oppure clicca una riga nell'elenco qui sopra per compilarla.",
+        'Keyword': 'Parola chiave',
+        'Comment': 'Commento',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_BATCH_HEADER_LIST.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

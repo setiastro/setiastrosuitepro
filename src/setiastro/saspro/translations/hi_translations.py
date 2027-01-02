@@ -29756,3 +29756,27 @@ _ADDITIONS_2027_01_02_WIMI_VISIBLE = {
 for _ctx, _msgs in _ADDITIONS_2027_01_02_WIMI_VISIBLE.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-02: Batch Modify FITS Headers, the list of header keywords.
+_ADDITIONS_2027_01_02_BATCH_HEADER_LIST = {
+    'BatchFITSHeaderDialog': {
+        "Whose header the list shows: the first file's, until you pick another here. Run still changes every selected file.": 'सूची किस फ़ाइल का हेडर दिखाती है: पहली फ़ाइल का, जब तक आप यहाँ कोई दूसरी न चुनें। "चलाएँ" फिर भी सभी चयनित फ़ाइलें बदलता है।',
+        'Header of:': 'इसका हेडर:',
+        'Search keywords, values and comments…': 'कीवर्ड, मान और टिप्पणियाँ खोजें…',
+        'Click a row to copy it into the fields below. Double-click it to start typing the new value. Keywords that describe how the pixel data is stored are not listed.': 'किसी पंक्ति को नीचे के फ़ील्ड में कॉपी करने के लिए उस पर क्लिक करें। नया मान तुरंत लिखने के लिए डबल-क्लिक करें। पिक्सेल डेटा कैसे संग्रहीत है, यह बताने वाले कीवर्ड सूची में नहीं दिखते।',
+        "Choose FITS files, and the keywords in the first one's header are listed here.": 'FITS फ़ाइलें चुनें, और पहली फ़ाइल के हेडर के कीवर्ड यहाँ सूची में दिखेंगे।',
+        "This file's header could not be read: {0}": 'इस फ़ाइल का हेडर पढ़ा नहीं जा सका: {0}',
+        "This file's header has no keywords that can be changed here. You can still add one below.": 'इस फ़ाइल के हेडर में ऐसा कोई कीवर्ड नहीं है जिसे यहाँ बदला जा सके। आप फिर भी नीचे एक जोड़ सकते हैं।',
+        'Value Not Changed': 'मान नहीं बदला गया',
+        'The value is still the one copied from the list:\n\n{0} = {1}\n\nWrite it to all {2} files? Files with a different value lose theirs, and this cannot be undone.': 'मान अब भी वही है जो सूची से कॉपी हुआ था:\n\n{0} = {1}\n\nइसे सभी {2} फ़ाइलों में लिखें? अलग मान वाली फ़ाइलें अपना मान खो देंगी, और इसे पूर्ववत नहीं किया जा सकता।',
+        'Write to All Files': 'सभी फ़ाइलों में लिखें',
+        'Value to write in Add/Update mode; put text in quotes to keep a number as text. Delete mode ignores it, except for HISTORY or COMMENT: then only lines with this text go (leave value and comment blank to remove all).': 'जोड़ें/अपडेट करें मोड में लिखने वाला मान; किसी संख्या को टेक्स्ट रखने के लिए उसे उद्धरण चिह्नों में लिखें। हटाएं मोड इसे अनदेखा करता है, HISTORY या COMMENT को छोड़कर: तब केवल इस टेक्स्ट वाली पंक्तियाँ हटती हैं (सभी हटाने के लिए मान और टिप्पणी खाली छोड़ें)।',
+        'Type a keyword here first, or click a row in the list above to fill it in.': 'पहले यहाँ एक कीवर्ड लिखें, या उसे भरने के लिए ऊपर की सूची में किसी पंक्ति पर क्लिक करें।',
+        'Keyword': 'कीवर्ड',
+        'Comment': 'टिप्पणी',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_BATCH_HEADER_LIST.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

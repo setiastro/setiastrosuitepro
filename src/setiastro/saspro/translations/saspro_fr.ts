@@ -7034,6 +7034,70 @@ Déposez directement sur une image pour les appliquer sans interface.</translati
       <source>{0} describes how the pixel data is stored, so it can't be changed here.</source>
       <translation>{0} décrit la façon dont les données de pixels sont stockées: il ne peut donc pas être modifié ici.</translation>
     </message>
+    <message>
+      <source>Whose header the list shows: the first file's, until you pick another here. Run still changes every selected file.</source>
+      <translation>Le fichier dont la liste montre l'en-tête: le premier, tant que vous n'en choisissez pas un autre ici. Exécuter modifie toujours tous les fichiers sélectionnés.</translation>
+    </message>
+    <message>
+      <source>Header of:</source>
+      <translation>En-tête de:</translation>
+    </message>
+    <message>
+      <source>Search keywords, values and comments…</source>
+      <translation>Rechercher mots-clés, valeurs et commentaires…</translation>
+    </message>
+    <message>
+      <source>Click a row to copy it into the fields below. Double-click it to start typing the new value. Keywords that describe how the pixel data is stored are not listed.</source>
+      <translation>Cliquez sur une ligne pour la copier dans les champs ci-dessous. Double-cliquez pour saisir aussitôt la nouvelle valeur. Les mots-clés qui décrivent le stockage des données de pixels ne sont pas listés.</translation>
+    </message>
+    <message>
+      <source>Choose FITS files, and the keywords in the first one's header are listed here.</source>
+      <translation>Choisissez des fichiers FITS: les mots-clés de l'en-tête du premier sont listés ici.</translation>
+    </message>
+    <message>
+      <source>This file's header could not be read: {0}</source>
+      <translation>Impossible de lire l'en-tête de ce fichier: {0}</translation>
+    </message>
+    <message>
+      <source>This file's header has no keywords that can be changed here. You can still add one below.</source>
+      <translation>L'en-tête de ce fichier n'a aucun mot-clé modifiable ici. Vous pouvez quand même en ajouter un ci-dessous.</translation>
+    </message>
+    <message>
+      <source>Value Not Changed</source>
+      <translation>Valeur non modifiée</translation>
+    </message>
+    <message>
+      <source>The value is still the one copied from the list:
+
+{0} = {1}
+
+Write it to all {2} files? Files with a different value lose theirs, and this cannot be undone.</source>
+      <translation>La valeur est encore celle copiée depuis la liste:
+
+{0} = {1}
+
+L'écrire dans les {2} fichiers? Les fichiers ayant une autre valeur perdent la leur, et cette opération est irréversible.</translation>
+    </message>
+    <message>
+      <source>Write to All Files</source>
+      <translation>Écrire dans tous les fichiers</translation>
+    </message>
+    <message>
+      <source>Value to write in Add/Update mode; put text in quotes to keep a number as text. Delete mode ignores it, except for HISTORY or COMMENT: then only lines with this text go (leave value and comment blank to remove all).</source>
+      <translation>Valeur à écrire en mode « Ajouter/Mettre à jour »; mettez entre guillemets pour garder un nombre sous forme de texte. Le mode « Supprimer » l'ignore, sauf pour HISTORY ou COMMENT: seules les lignes contenant ce texte sont alors supprimées (laissez valeur et commentaire vides pour tout supprimer).</translation>
+    </message>
+    <message>
+      <source>Type a keyword here first, or click a row in the list above to fill it in.</source>
+      <translation>Saisissez d'abord un mot-clé ici, ou cliquez sur une ligne de la liste ci-dessus pour le remplir.</translation>
+    </message>
+    <message>
+      <source>Keyword</source>
+      <translation>Mot-clé</translation>
+    </message>
+    <message>
+      <source>Comment</source>
+      <translation>Commentaire</translation>
+    </message>
   </context>
   <context>
     <name>BatchRenamerDialog</name>

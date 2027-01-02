@@ -30125,3 +30125,27 @@ _ADDITIONS_2027_01_02_WIMI_VISIBLE = {
 for _ctx, _msgs in _ADDITIONS_2027_01_02_WIMI_VISIBLE.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2027-01-02: Batch Modify FITS Headers, the list of header keywords.
+_ADDITIONS_2027_01_02_BATCH_HEADER_LIST = {
+    'BatchFITSHeaderDialog': {
+        "Whose header the list shows: the first file's, until you pick another here. Run still changes every selected file.": "Le fichier dont la liste montre l'en-tête: le premier, tant que vous n'en choisissez pas un autre ici. Exécuter modifie toujours tous les fichiers sélectionnés.",
+        'Header of:': 'En-tête de:',
+        'Search keywords, values and comments…': 'Rechercher mots-clés, valeurs et commentaires…',
+        'Click a row to copy it into the fields below. Double-click it to start typing the new value. Keywords that describe how the pixel data is stored are not listed.': 'Cliquez sur une ligne pour la copier dans les champs ci-dessous. Double-cliquez pour saisir aussitôt la nouvelle valeur. Les mots-clés qui décrivent le stockage des données de pixels ne sont pas listés.',
+        "Choose FITS files, and the keywords in the first one's header are listed here.": "Choisissez des fichiers FITS: les mots-clés de l'en-tête du premier sont listés ici.",
+        "This file's header could not be read: {0}": "Impossible de lire l'en-tête de ce fichier: {0}",
+        "This file's header has no keywords that can be changed here. You can still add one below.": "L'en-tête de ce fichier n'a aucun mot-clé modifiable ici. Vous pouvez quand même en ajouter un ci-dessous.",
+        'Value Not Changed': 'Valeur non modifiée',
+        'The value is still the one copied from the list:\n\n{0} = {1}\n\nWrite it to all {2} files? Files with a different value lose theirs, and this cannot be undone.': "La valeur est encore celle copiée depuis la liste:\n\n{0} = {1}\n\nL'écrire dans les {2} fichiers? Les fichiers ayant une autre valeur perdent la leur, et cette opération est irréversible.",
+        'Write to All Files': 'Écrire dans tous les fichiers',
+        'Value to write in Add/Update mode; put text in quotes to keep a number as text. Delete mode ignores it, except for HISTORY or COMMENT: then only lines with this text go (leave value and comment blank to remove all).': "Valeur à écrire en mode « Ajouter/Mettre à jour »; mettez entre guillemets pour garder un nombre sous forme de texte. Le mode « Supprimer » l'ignore, sauf pour HISTORY ou COMMENT: seules les lignes contenant ce texte sont alors supprimées (laissez valeur et commentaire vides pour tout supprimer).",
+        'Type a keyword here first, or click a row in the list above to fill it in.': "Saisissez d'abord un mot-clé ici, ou cliquez sur une ligne de la liste ci-dessus pour le remplir.",
+        'Keyword': 'Mot-clé',
+        'Comment': 'Commentaire',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2027_01_02_BATCH_HEADER_LIST.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -6652,6 +6652,70 @@ Drop directly on an image to apply them headlessly.</source>
       <source>{0} describes how the pixel data is stored, so it can't be changed here.</source>
       <translation>{0} 描述像素数据的存储方式，因此无法在此更改。</translation>
     </message>
+    <message>
+      <source>Whose header the list shows: the first file's, until you pick another here. Run still changes every selected file.</source>
+      <translation>列表显示哪个文件的文件头：默认是第一个文件，可在此选择其他文件。“运行”仍会更改所有选定的文件。</translation>
+    </message>
+    <message>
+      <source>Header of:</source>
+      <translation>文件头：</translation>
+    </message>
+    <message>
+      <source>Search keywords, values and comments…</source>
+      <translation>搜索关键字、值和注释…</translation>
+    </message>
+    <message>
+      <source>Click a row to copy it into the fields below. Double-click it to start typing the new value. Keywords that describe how the pixel data is stored are not listed.</source>
+      <translation>单击某行可将其复制到下方字段中。双击可立即输入新值。描述像素数据存储方式的关键字不会列出。</translation>
+    </message>
+    <message>
+      <source>Choose FITS files, and the keywords in the first one's header are listed here.</source>
+      <translation>选择 FITS 文件后，第一个文件的文件头关键字会列在这里。</translation>
+    </message>
+    <message>
+      <source>This file's header could not be read: {0}</source>
+      <translation>无法读取此文件的文件头：{0}</translation>
+    </message>
+    <message>
+      <source>This file's header has no keywords that can be changed here. You can still add one below.</source>
+      <translation>此文件的文件头中没有可在此更改的关键字。您仍可在下方添加。</translation>
+    </message>
+    <message>
+      <source>Value Not Changed</source>
+      <translation>值未更改</translation>
+    </message>
+    <message>
+      <source>The value is still the one copied from the list:
+
+{0} = {1}
+
+Write it to all {2} files? Files with a different value lose theirs, and this cannot be undone.</source>
+      <translation>该值仍是从列表中复制的值：
+
+{0} = {1}
+
+要将其写入全部 {2} 个文件吗？值不同的文件将失去原有的值，且此操作无法撤消。</translation>
+    </message>
+    <message>
+      <source>Write to All Files</source>
+      <translation>写入所有文件</translation>
+    </message>
+    <message>
+      <source>Value to write in Add/Update mode; put text in quotes to keep a number as text. Delete mode ignores it, except for HISTORY or COMMENT: then only lines with this text go (leave value and comment blank to remove all).</source>
+      <translation>在“添加/更新”模式下写入的值；将数字放在引号中可将其存为文本。“删除”模式会忽略它，HISTORY 或 COMMENT 除外：此时仅删除包含此文本的行（值和注释留空则删除全部）。</translation>
+    </message>
+    <message>
+      <source>Type a keyword here first, or click a row in the list above to fill it in.</source>
+      <translation>请先在此输入关键字，或单击上方列表中的某一行进行填充。</translation>
+    </message>
+    <message>
+      <source>Keyword</source>
+      <translation>关键字</translation>
+    </message>
+    <message>
+      <source>Comment</source>
+      <translation>注释</translation>
+    </message>
   </context>
   <context>
     <name>BatchRenamerDialog</name>
